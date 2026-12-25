@@ -105,7 +105,9 @@ void create_movie_player(s16 w, s16 h);
 void Movie_StopPlayback(void);
 void Movie_Destroy(void);
 
-/* Empties the 20 movie slots (D_0035C810): each one unused and numbered by its place.
+/* Empties a table of 20 two-byte slots (D_0035C810): each one marked unused and numbered by its place. No C code
+   reads the slots yet, so what they are for is not known. Runs when the in-game picture memory is taken
+   (Movie_SetFullScreenVram) and from the drop-shadow drawing (Shadow_DrawQueued) once a movie has been set up.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -118,7 +120,9 @@ void Movie_ClearSlots(void) {
     }
 }
 
-/* Frees the screen-sized block of graphics memory that movie frames and shadow drawing share, if it is held.
+/* Frees the screen-sized block of graphics memory that movie frames and shadow drawing share, if it is held. Runs when
+   a scene's or room's data is let go (release_scene_subsystems, release_scene_caches_variant, File 2's
+   release_room_resources).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -135,11 +139,14 @@ void Movie_FreeGsMemory(void) {
 extern s32 D_0024B004;      /* File 2: cleared whenever the picture's memory is asked for */
 #endif
 
-/* Takes a screen-sized block of graphics memory (the screen's width by 448 lines) for the in-game pictures, if none is
-   held, and empties the movie slots.
+/* Takes a screen-sized block of graphics memory for the in-game pictures (drop shadows and the like), if none is
+   held, and empties the 20 slots (Movie_ClearSlots). Its size is the screen's width in pixels (D_00281DBC) times
+   896 bytes (0x380): 448 lines at 2 bytes a pixel. Runs when a room finishes loading, when the map or the menu
+   icons open, after a movie gives its memory back, and when File 2 starts drawing play or a message screen.
    Name: worked out from what it does.
 
-   How the games differ: File 2 also clears D_0024B004, and empties the slots even when the memory is already held.
+   How the games differ: File 2 also sets the shadow drawing back to its first packet area (D_0024B004 = 0, which of
+   two areas the shadows are built in this frame), and empties the slots even when the memory is already held.
 
    Games: Both games.
    Versions: Japanese. */
@@ -166,7 +173,8 @@ void Movie_SetFullScreenVram(void) {
 }
 
 
-/* Drops every texture kept in graphics memory.
+/* Drops every texture kept in graphics memory. Runs when the title screen moves on to the character or scenario
+   step, when File 1's character select makes its choice, and when a message scene starts.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -174,8 +182,9 @@ void Vram_DeleteAllTextures(void) {
     flPS2DeleteAllVramList();
 }
 
-/* Takes graphics memory for a w by h movie picture, giving back the block held before. The screen waits three frames
-   first. Does nothing when debug switch 0xE (movies off) is on.
+/* Takes graphics memory for a w by h movie picture (4 bytes a pixel), giving back the block held before. The screen
+   waits three frames (a tenth of a second) first. Does nothing when debug switch 0xE (movies off) is on. Runs when a
+   movie player is made (create_movie_player, Movie_CreateFixedPlayer).
    Name: worked out from what it does.
 
    How the games differ: File 2 rounds the height up to whole 32-line pages of graphics memory.
@@ -213,7 +222,7 @@ void alloc_movie_gs_memory(s32 w, s32 h) {
 }
 
 /* Gives back the movie's graphics memory when it is held. During a game it then takes the screen-sized block again for
-   the in-game pictures.
+   the in-game pictures. Runs when the movie player is removed (Movie_Destroy).
    Name: worked out from what it does.
 
    How the games differ: File 2 first waits for the DMA to finish and for three frames.
@@ -236,9 +245,12 @@ void release_movie_gs_memory(void) {
     }
 }
 
-/* Builds the packet that copies a w by h picture into graphics memory at dbp (psm is its colour format). It is one copy
-   per 16 by 16 square, column by column; where each square comes from is filled in per frame. Returns the end of the
-   packet.
+/* Builds the packet that copies a w by h picture into graphics memory at dbp (the place in graphics memory, in the
+   chip's 256-byte units; psm is its colour format, the chip's number for how a pixel is stored). It is one copy per
+   16 by 16 square, column by column; where each square comes from is filled in per frame. Returns the end of the
+   packet. Runs when the movie's packets are built again for a new picture size (rebuild_movie_packets).
+   The numbers written are the graphics chip's own: DMA tags (how much the DMA chip sends next), GIF tags (how the GS
+   reads what follows) and GS register numbers, each said in words at its step.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -247,19 +259,26 @@ u32 *build_movie_upload_packet(u32 *p, u32 src, s32 dbp, s32 psm, s32 w, s32 h) 
     s32 bh;
     s32 bw;
     s32 y;
-    s32 fbw = gMovieWidth / 64;  /* match: read before the header's stores; declaration order sets the registers */
+    s32 fbw = gMovieWidth / 64;  /* the picture's width in 64-pixel units. Code note: read here, before the stores, as
+                                    the original does */
 
-    /* The packet's header: where the picture goes in graphics memory and how wide it is. */
+    /* The packet's header: where the picture goes in graphics memory and how wide it is. DMA tag: send the next 4
+       rows of 16 bytes. */
     p[0] = 0x10000004;
     p[1] = 0;
     p[2] = 0;
     p[3] = 0;
+    /* GIF tag: three register settings follow, each a value then its register number (0xE), and this is the last
+       tag (0x8000). */
     ((u64 *)p)[2] = 0x8003 | ((u64)0x10000000 << 32);
     ((u64 *)p)[3] = 0xE;
+    /* Register 0x3F (TEXFLUSH): finish with the old textures first. */
     ((u64 *)p)[4] = 0;
     ((u64 *)p)[5] = 0x3F;
+    /* Register 0x50 (BITBLTBUF): where the copy goes (dbp), its width in 64-pixel units and its colour format. */
     ((u64 *)p)[6] = ((u64)psm << 56) | (((u64)dbp << 32) | ((u64)fbw << 48));
     ((u64 *)p)[7] = 0x50;
+    /* Register 0x52 (TRXREG): each copy is 16 by 16 pixels. */
     ((u64 *)p)[8] = 0x10 | ((u64)0x10 << 32);
     ((u64 *)p)[9] = 0x52;
     x = 0;
@@ -270,18 +289,25 @@ u32 *build_movie_upload_packet(u32 *p, u32 src, s32 dbp, s32 psm, s32 w, s32 h) 
     /* One copy for each square, column by column. */
     for (; x < bw; x++) {
         for (y = 0; y < bh; y++) {
+            /* DMA tag: the next 4 rows of 16 bytes; GIF tag: two register settings follow. */
             p[0] = 0x10000004;
             p[1] = 0;
             p[2] = 0;
             p[3] = 0;
             ((u64 *)p)[2] = 2 | ((u64)0x10000000 << 32);
             ((u64 *)p)[3] = 0xE;
+            /* Register 0x51 (TRXPOS): where this square goes in the picture, in pixels. */
             ((u64 *)p)[4] = ((u64)(x * 16) << 32) | ((u64)(y * 16) << 48);
             ((u64 *)p)[5] = 0x51;
+            /* Register 0x53 (TRXDIR) = 0: start the copy from main memory into graphics memory. */
             ((u64 *)p)[6] = 0;
             ((u64 *)p)[7] = 0x53;
+            /* GIF tag: 64 rows of 16 bytes of picture follow (one 16 by 16 square at 4 bytes a pixel, 1 KB), and
+               this is the last tag. */
             ((u64 *)p)[8] = 0x8040 | ((u64)0x08000000 << 32);
             ((u64 *)p)[9] = 0;
+            /* DMA tag: send those 64 rows from src (filled in per frame by point_movie_upload_at_frame); then the
+               VIF code that passes them straight to the GS. */
             p[20] = 0x30000040;
             p[21] = src;
             p[22] = 0;
@@ -289,7 +315,7 @@ u32 *build_movie_upload_packet(u32 *p, u32 src, s32 dbp, s32 psm, s32 w, s32 h) 
             p += 24;
         }
     }
-    /* The end of the packet. */
+    /* The end of the packet (DMA tag: stop here). */
     p[0] = 0x70000000;
     p[1] = 0;
     p[2] = 0;
@@ -298,7 +324,8 @@ u32 *build_movie_upload_packet(u32 *p, u32 src, s32 dbp, s32 psm, s32 w, s32 h) 
 }
 
 /* Points the upload packet's square copies at a new frame (src), square by square. A 480-line movie skips two squares'
-   worth after each column.
+   worth (2 KB) after each column, so only its middle 448 lines are sent. Runs every frame a new movie picture is
+   sent (upload_and_draw_movie_frame).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -321,7 +348,8 @@ void point_movie_upload_at_frame(u32 *p, u32 src, s32 w, s32 h) {
     }
 }
 
-/* Packs a screen point for the GS: x and y (in sixteenths of a pixel) and the depth z.
+/* Packs a screen point for the GS: x and y (in sixteenths of a pixel) and the depth z. build_movie_sprite_packet uses
+   it for the movie rectangle's two corners.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -329,15 +357,14 @@ static inline u64 GsXyz(s32 x, s32 y, s32 z) {
     return ((s64)z << 32) | ((s64)x | ((s64)y << 16));
 }
 
-/* Builds the packet that draws the movie picture as one rectangle at (x, y), w by h on screen. Returns the end of the
-   packet.
+/* Builds the packet that draws the movie picture as one rectangle at (x, y), w by h pixels on screen. Returns the end
+   of the packet. Runs when the movie's packets are built again for a new picture size (rebuild_movie_packets). The
+   numbers written are the graphics chip's own (GS register numbers and their settings), each said in words at its
+   step.
    Name: worked out from what it does.
 
-   match: the top edge's texture row is scaled into tv and u is then used again for the right edge's column, before the
-   packet's last six words are written. With u used again the compiler cannot put `u * 16` back into the word it is
-   stored in, so it is worked out before z is widened (z in v0, the row in v1, the screen offset in a2 as the original);
-   written inside the word (`(u64)(u * 16) << 16`) the three take v0, a2 and t5. The first texture word is shifted in 64
-   bits and z is sign-extended.
+   Code note: u is used again for the right edge after the top edge's texture row is worked out, and the words are
+   written in this order, so the program comes out the same as the original.
 
    Games: Both games.
    Versions: Japanese. */
@@ -375,6 +402,7 @@ u32 *build_movie_sprite_packet(u32 *p, s32 x, s32 y, s32 z, s32 w, s32 h) {
     if (r != 0) {
         th++;
     }
+    /* DMA and VIF tags: send the next 10 rows of 16 bytes straight to the GS. GIF tag: five register settings. */
     p[0] = 0xF000000A;
     p[1] = 0;
     p[2] = 0;
@@ -382,16 +410,19 @@ u32 *build_movie_sprite_packet(u32 *p, s32 x, s32 y, s32 z, s32 w, s32 h) {
     ((u64 *)p)[2] = 5 | ((u64)0x10000000 << 32);
     ((u64 *)p)[3] = 0xE;
     ((u64 *)p)[4] = 0x44;
-    ((u64 *)p)[5] = 0x42;           /* ALPHA_1 */
+    ((u64 *)p)[5] = 0x42;           /* ALPHA_1: how the picture is mixed with what is behind it (setting 0x44) */
     ((u64 *)p)[6] = 5;
-    ((u64 *)p)[7] = 8;              /* TEST_1 */
+    ((u64 *)p)[7] = 8;              /* TEST_1: the drawing tests (setting 5) */
     ((u64 *)p)[8] = 0;
-    ((u64 *)p)[9] = 0x3F;           /* TEXFLUSH */
+    ((u64 *)p)[9] = 0x3F;           /* TEXFLUSH: finish with the old textures first */
     ((u64 *)p)[10] = gMovieMem->vram | ((u64)(gMovieWidth / 64) << 14) | ((u64)tw << 26) | ((u64)th << 30) |
                      ((u64)1 << 35);
-    ((u64 *)p)[11] = 6;             /* TEX0_1 */
+    ((u64 *)p)[11] = 6;             /* TEX0_1: the texture: where the movie picture is, its width, its size as
+                                       powers of two (tw, th) and how it is drawn */
     ((u64 *)p)[12] = 0;
-    ((u64 *)p)[13] = 0x14;          /* TEX1_1 */
+    ((u64 *)p)[13] = 0x14;          /* TEX1_1: 0, the texture's plain filtering */
+    /* GIF tag: one drawing of six values, the last tag; the six are (0x535310 read from the right) the shape, its
+       colour, then texture place and corner twice. */
     ((u64 *)p)[14] = 0x8001 | ((u64)0x64000000 << 32);
     ((u64 *)p)[15] = 0x535310;
     /* The rectangle's corners in sixteenths of a pixel, moved to the middle of the GS's drawing area. */
@@ -409,8 +440,8 @@ u32 *build_movie_sprite_packet(u32 *p, s32 x, s32 y, s32 z, s32 w, s32 h) {
     }
     tv = u * 16;
     u = gMovieWidth * 16;
-    ((u64 *)p)[16] = 0x116;
-    ((u64 *)p)[17] = (0x80808080) | ((u64)0x3F800000 << 32);
+    ((u64 *)p)[16] = 0x116;         /* the shape: a textured rectangle (sprite) */
+    ((u64 *)p)[17] = (0x80808080) | ((u64)0x3F800000 << 32); /* colour 128 of 255 in each part: the picture as is */
     ((u64 *)p)[18] = (u64)tv << 16;
     ((u64 *)p)[19] = GsXyz(ox + x0, y0 + 0x7200, z);
     ((u64 *)p)[20] = u | ((u64)(h * 16) << 16);
@@ -420,6 +451,8 @@ u32 *build_movie_sprite_packet(u32 *p, s32 x, s32 y, s32 z, s32 w, s32 h) {
 
 /* Builds the upload packet and the two drawing packets again for the current picture size. The small movie is drawn
    twice its size from the top left; the others fill the screen's width, centred top to bottom (448 lines at most).
+   The upload is first built pointing at a block of 1 KB of zeros (a black square); each new frame points it at the
+   frame's own squares. Runs when a movie picture is drawn and the graphics memory has moved or the size is new.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -446,7 +479,8 @@ void rebuild_movie_packets(void) {
 }
 
 /* Copies frame into graphics memory (unless frame is 0 or justDraw is 1) and queues the picture to be drawn. The two
-   drawing packets are used in turn, one per frame. Does nothing unless movie memory is held.
+   drawing packets are used in turn, one per frame. Does nothing unless movie memory is held. Runs every frame a movie
+   shows (through draw_movie_frame and redraw_movie_frame).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -461,6 +495,7 @@ void upload_and_draw_movie_frame(u32 frame, s32 w, s32 h, s32 justDraw) {
         if (justDraw != 1) {
             /* A new frame: point the upload at it and send it to the GS. */
             if (frame != 0) {
+                /* A 480-line movie starts one square (16 lines, 1 KB) in, so its middle 448 lines show. */
                 if (gMovieHeight == 0x1E0) {
                     frame += 0x400;
                 }
@@ -485,7 +520,8 @@ void upload_and_draw_movie_frame(u32 frame, s32 w, s32 h, s32 justDraw) {
     }
 }
 
-/* Copies movie frame into graphics memory and draws it at w by h. A new size builds the packets again first.
+/* Copies movie frame into graphics memory and draws it at w by h. A new size builds the packets again first. Runs
+   every frame a movie plays and has a new picture (update_movie); you see the movie move on.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -500,7 +536,8 @@ void draw_movie_frame(u32 frame, s32 w, s32 h) {
     }
 }
 
-/* Draws the last movie picture again at w by h, with no new frame. A new size builds the packets again first.
+/* Draws the last movie picture again at w by h, with no new frame. A new size builds the packets again first. Runs
+   when a movie player is made (create_movie_player, Movie_CreateFixedPlayer), before the first frame is decoded.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -516,7 +553,7 @@ void redraw_movie_frame(u32 frame, s32 w, s32 h) {
 }
 
 /* Clears the movie player's memory (1.8 to 5 MB, by the movie's kind) and lays out its parts: the decoder's work area,
-   then the packets.
+   then the packets. Runs when a movie player is made (create_movie_player, Movie_CreateFixedPlayer).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -544,7 +581,8 @@ void setup_movie_player_memory(s16 w, s16 h) {
         break;
     }
     memset(gMovieMem, 0, size);
-    /* The work area starts on a 64-byte line; the packets go after it. */
+    /* The work area starts on a 64-byte line after this record (0x6B rounds it up); the packets go after the work
+       area, with a little room to spare (0x1EB rounds that up). */
     gMovieMem->work = ((u32)gMovieMem + 0x6B) & ~0x3F;
     gMovieMem->packetSize = packets;
     gMovieMem->workSize = size - ((packets + 0x1EB) & ~0x3F);
@@ -553,9 +591,10 @@ void setup_movie_player_memory(s16 w, s16 h) {
     gMovieMem->height = h;
 }
 
-/* Makes the movie player for movies up to w by h: the memory, the decoder's settings and the graphics memory. When
-   anything fails no player is made (gMovie->ply stays empty). During a game no in-game movie is made while an event
-   scene runs (D_0048BF88), unless D_0048BF9B is set.
+/* Makes the movie player for movies up to w by h pixels: the memory, the decoder's settings and the graphics memory.
+   When anything fails no player is made (gMovie->ply stays empty). During a game no in-game movie is made while an
+   event scene runs (the switch D_0048BF88), unless the switch D_0048BF9B (not identified yet) is on. Runs each time a
+   movie starts: the opening, title, menu, select, ending, game over and message movies all call it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -573,6 +612,8 @@ void create_movie_player(s16 w, s16 h) {
     gMovie->height = h;
     c = &gMovie->cprm;
     memset(c, 0, sizeof(MwsfdCrePrm));
+    /* Sofdec's settings: ftype 3 is the kind of file (a Sofdec movie); unk20 (0x11) and unk14 (2) are not
+       identified yet. */
     c->unk20 = 0x11;
     c->ftype = 3;
     /* The decoder's settings: how fast the movie may read (bits a second) and how many frames it keeps, by movie
@@ -631,7 +672,8 @@ extern char D_0035BA70[];
 extern char D_0035BA80[];           /* (English titles) */
 
 /* Plays the opening movie once: PS2opening.sfd (D_0035BA70), or the English PS2opening_Evl.sfd (D_0035BA80). Does
-   nothing when debug switch 0xE (movies off) is on.
+   nothing when debug switch 0xE (movies off) is on. Runs when the title's demo shows the opening and when a new game
+   starts with its opening.
    Name: worked out from what it does.
 
    How the games differ: File 2's caller says which one to play (english); File 1 reads it from gOptionsLanguage. The
@@ -701,8 +743,9 @@ typedef struct {
 extern ScenarioMsgMovies D_00358B60[];
 
 /* Finds the message movie with this name for the current scenario and returns its file number in the movie archive; -1
-   when there is none, 0 in scenario 6. The names are stored with every bit flipped (each byte XOR 0xFF) so they cannot
-   be read on the disc.
+   when there is none, 0 in scenario 6 (End of the Road, a File 2 scenario; File 1's code answers 0 there without
+   looking). The names are stored with every bit flipped (each byte's bits all turned over) so they cannot be read on
+   the disc. Runs when a message scene's movies start (Movie_PlayMessageMovies) and when the title's demo cut starts.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -748,7 +791,8 @@ s32 Movie_FindMessageMovieId(const char *name) {
     return -1;
 }
 
-/* Adds the continue movie (PS2continue.sfd) to the player's list of movies to play. Always returns 1.
+/* Adds the continue movie (PS2continue.sfd) to the player's list of movies to play. Always returns 1. Runs when a
+   message scene's movies or the title's demo cut are queued.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -759,7 +803,9 @@ s32 Movie_QueueContinue(void) {
 }
 
 /* Plays the movies that go with the messages being shown, one after another. Each message's movie is named
-   "<message>_<text>_<speaker>"; message 0x63 is the continue movie. When none is found the player is removed.
+   "<message>_<text>_<speaker>"; message 99 (0x63) is the continue movie. When none is found the player is removed.
+   Runs when a message scene plays (Msg_Play) and in the scenario's opening (GamePhase_ScenarioIntro); you see the
+   story movie.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -826,7 +872,8 @@ void Movie_PlayMessageMovies(void) {
     set_background_colour(0);
 }
 
-/* Stops the movie. The player stays (Movie_Destroy removes it).
+/* Stops the movie. The player stays (Movie_Destroy removes it). Runs when a message scene's movie is cut short
+   (Msg_Play) and when update_movie sees the movie end.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -837,7 +884,10 @@ void Movie_StopPlayback(void) {
     }
 }
 
-/* Stops the movie, removes the player and gives back its graphics memory.
+/* Stops the movie, removes the player and gives back its graphics memory. It also forgets the file name and the movie
+   kind, turns off the switch that runs update_movie every frame (D_003065A5) and turns on D_0048BF9C (its use is not
+   known yet). Runs whenever a screen or scene with a movie ends: title, menus, select screens, scenario openings,
+   message scenes (48 callers).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -865,13 +915,13 @@ extern char D_0035BAC0[], D_0035BAD0[], D_0035BAE0[], D_0035BAF0[], D_0035BAF8[]
     D_0035BB18[], D_0035BB28[], D_0035BB38[];
 
 /* Runs every frame while a movie plays: shows its next frame and follows the decoder's state. State 1 (getting ready)
-   counts frames and gives up after 300; states 3 and 4 (finished, error) remove the player. Debug switch 0x76 shows the
-   time, frame and state on screen.
+   counts frames and gives up after 300 (10 seconds at 30 frames a second); states 3 and 4 (finished, error) remove
+   the player. Debug switch 0x76 shows the time, frame and state on screen.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void update_movie(void) {
-    s32 time;           /* match: the declaration order sets the stack layout */
+    s32 time;           /* Code note: the declaration order keeps the program the same as the original */
     s32 tunit;
     MwsfdFrmObj frm;
     StatNames names = D_00358E80;
@@ -952,7 +1002,8 @@ void update_movie(void) {
 }
 
 /* Answers the movie decoder's state (0 stopped, 1 getting ready, 2 playing, 3 finished, 4 error); 2 when no movie is
-   loaded or movies are off.
+   loaded or movies are off. The screens that wait for a movie ask it each frame: the select screens, the scenario
+   opening, message scenes, the title.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -969,7 +1020,8 @@ u8 Movie_GetState(void) {
     return gMovie->stat;
 }
 
-/* Answers 1 while a movie is loaded and not stopped, else 0.
+/* Answers 1 while a movie is loaded and not stopped, else 0. The scenario opening, message scenes and the title's
+   demo ask it each frame to know when the movie is over.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -985,7 +1037,7 @@ s32 Movie_IsRunning(void) {
 extern char D_0035BBC0[], D_0035BBE0[], D_0035BC00[], D_0035BC20[];   /* PS2title1/2_jpn/eng.sfd */
 
 /* Plays the title movie: part 1, then part 2 five times, without looping. gOptionsLanguage picks the Japanese or the
-   English one.
+   English one. Runs when the title screen starts its opening movie (start_opening_movie_if_enabled).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1028,7 +1080,7 @@ void Movie_PlayTitle(void) {
 
 void Movie_StartMenuLoop(void);
 /* Plays the menus' background: part 2 of the title movie, looping. gOptionsLanguage picks the Japanese or the English
-   one.
+   one. Runs when the main menu opens (Menu_StartMovieIfEnabled) and after the title movie.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1064,8 +1116,10 @@ extern char D_0035BB48[];        /* "PS2select.sfd" */
 
 void func_001A8BA0(void);
 
-/* Stops the movie, lets the three sound streams play on (unpauses them), stops the sound files' loading and locks the
-   sound library, then waits for the DMA to finish.
+/* Gets the movie and the sound out of the way when the console is switched off (PowerOffThread runs it). Steps: ask
+   the movie player to stop (its function at table place 0x28, with 1; not identified yet, taken as a stop by its use
+   here), unpause the three sound streams, run func_001A8BA0 (not identified yet), stop the sound files' loading, lock
+   the sound library (so it starts nothing new), and wait for the DMA to finish.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1092,6 +1146,7 @@ extern u32 D_0023BCB8;      /* its handle */
 u32 flCreateTextureHandle(u32 *tex, u32 flag);
 
 /* Makes the texture the movie frames are written into, w by h (the first value is not used), and returns its handle.
+   Runs when the effect movies' texture is loaded (rescache_alloc_load_type4).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1105,7 +1160,8 @@ u32 Movie_CreateTexture(s32 unused, s32 w, s32 h) {
 }
 
 void Movie_StartSelectLoop(void);
-/* Plays the select screen's background movie (PS2select.sfd), looping.
+/* Plays the select screen's background movie (PS2select.sfd), looping. Runs when the character and scenario select
+   screens open.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1130,7 +1186,9 @@ void Movie_StartSelectLoop(void) {
     }
 }
 
-/* Plays file 5 of movie archive 2 as the small movie (256 by 224), looping.
+/* Plays the online screens' background movie (file 5 of movie archive 2; its file name is not in the code) as the small
+   movie (256 by 224 pixels), looping. Runs when the network screens open or go back to their first page (account
+   screens, mail, the lobby list, network settings).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1151,7 +1209,8 @@ void Movie_PlaySmallLoop(void) {
 
 void load_font_and_start_text_list(u32 mode);
 
-/* Ends the movie, then loads the font, starts the text list (mode 7) and turns text drawing on.
+/* Ends the movie, then loads font file 7, starts the text list and turns text drawing on. Runs when the network screens
+   leave a page that had a movie behind it (account screens, the lobby list, the connection-lost screens).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1168,7 +1227,8 @@ extern char D_0035BC38[];
 char D_0035BC38[] = "PS2option.sfd";
 #endif
 
-/* Plays the OPTIONS screen's background movie (PS2option.sfd), looping.
+/* Plays the OPTIONS screen's background movie (PS2option.sfd), looping. Runs when the OPTIONS or COLLECTION screens
+   open or come back to their menu.
    Name: worked out from what it does.
 
    How the games differ: File 1 plays it small (256 by 224); File 2 full size.
@@ -1206,7 +1266,8 @@ void Movie_StartOptionsLoop(void) {
     }
 }
 
-/* Stops and removes the movie player (it only calls Movie_Destroy).
+/* Stops and removes the movie player (it only calls Movie_Destroy). File 1's OPTIONS and COLLECTION screens call it
+   when they leave a movie.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1214,7 +1275,8 @@ void Movie_StopAndDestroy(void) {
     Movie_Destroy();
 }
 
-/* Plays file fid of movie archive 2 at 512 by 128, looping.
+/* Plays file fid of movie archive 2 at 512 by 128 pixels, looping. Its one caller is the network front end's fade
+   out (StartFadeOut).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1237,8 +1299,9 @@ char D_0035BC48[] = "PS2demo01.sfd";
 char D_0035BC58[] = "PS2demo02.sfd";
 
 #ifndef VERSION_F2
-/* The same as create_movie_player, with fixed settings (3 Mbit a second), and the player marked as held at the start.
-   Returns 0 when it was made, -1 when it could not be.
+/* The same as create_movie_player, with fixed settings (3 million bits a second), but with no event-scene check, and
+   with the switch unk91 set to 1 at the start (create_movie_player sets 0; what the switch does is not known yet).
+   Returns 0 when it was made, -1 when it could not be. Runs when the title's demo cut and ending start.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1252,6 +1315,8 @@ s32 Movie_CreateFixedPlayer(s16 w, s16 h) {
     gMovie->height = h;
     c = &gMovie->cprm;
     memset(c, 0, sizeof(MwsfdCrePrm));
+    /* Sofdec's settings: ftype 3 is the kind of file (a Sofdec movie); unk20 (0x11) and unk14 (2) are not
+       identified yet. */
     c->unk20 = 0x11;
     c->ftype = 3;
     c->nfrmPool = 2;
@@ -1327,7 +1392,8 @@ extern char D_0035BBA0[];
 #ifndef VERSION_F2
 extern char D_0035BB58[], D_0035BB68[];
 
-/* Plays the ending movie once: PS2ending.sfd, or when english is set the English PS2end2.sfd (320 lines high).
+/* Plays the ending movie once: PS2ending.sfd, or when english is set the English PS2end2.sfd (320 lines high). Runs
+   when the title's demo plays the ending.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1378,8 +1444,9 @@ void Movie_PlayEnding(s32 english) {
 #endif
 
 #ifndef VERSION_F2
-/* Plays the game over movie (PS2youdead.sfd) once, then starts sound file D_0035BB88 on stream 1, paused, and clears
-   the screen's background.
+/* Plays the game over movie (PS2youdead.sfd) once, then starts the sound file named in D_0035BB88 (its name is not
+   in the C yet) on stream 1, paused, and clears the screen's background. No C code calls it; File 2 has its own
+   (movie_f2.c).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1412,8 +1479,9 @@ void Movie_PlayGameOver(void) {
 #endif
 
 #ifndef VERSION_F2
-/* Plays the continue movie (PS2continue.sfd) once, then starts sound file D_0035BBA0 on stream 1, paused, and clears
-   the screen's background.
+/* Plays the continue movie (PS2continue.sfd) once, then starts the sound file named in D_0035BBA0 (its name is not in
+   the C yet) on stream 1, paused, and clears the screen's background. No C code calls it; File 2 has its own
+   (movie_f2.c).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1452,10 +1520,10 @@ void Movie_PlayContinue(void) {
 #include "movie_decls.h"
 
 /* Copies a movie frame (w by h pixels, stored as 16 by 16 squares) out of src into a plain picture at dst, row by row,
-   for a texture.
+   for a texture. Runs each time an effect movie's picture is written into its texture (write_movie_frame_to_texture).
    Name: worked out from what it does.
 
-   match: the declaration order gives the original's registers.
+   Code note: the locals are declared in this order so the program comes out the same as the original.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1485,7 +1553,7 @@ void copy_movie_frame_blocks(u8 *dst, u8 *src, s32 w, s32 h) {
 }
 
 /* Writes a movie frame into texture h (numbered from 1) and drops the texture's old copy from graphics memory so the
-   new one is used.
+   new one is used. Runs each time an effect movie (a movie shown on a surface in play) decodes a new picture.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

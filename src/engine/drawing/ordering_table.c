@@ -8,8 +8,10 @@
    Versions: Japanese. */
 #include "common.h"
 
-/* plplInit: makes an empty row of buckets, each pointing to the next; the last points to nothing (0). The buckets
-   set the order things are drawn in: bucket 0 is drawn first. In: count, how many; buckets, the memory for them.
+/* plplInit: makes an empty row of buckets, each pointing to the next; the last points to nothing (0). The buckets set
+   the order things are drawn in: bucket 0 is drawn first. In: count, how many; buckets, the memory for them. The game's
+   list of things to draw each frame (pool.c's draw list) is built on these buckets; DrawCb_Init runs it at the start of
+   every frame.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -24,7 +26,7 @@ void plplInit(s32 count, u32 *buckets) {
 }
 
 /* plplAdd: puts a thing to draw into a bucket, in front of what is already there. In: item, the thing; bucket, the
-   bucket.
+   bucket. Runs each time something is queued to draw by its depth (DrawCb_AddByDepth), many times a frame.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -39,8 +41,8 @@ void plplAdd(u32 *item, u32 *bucket) {
 }
 
 /* plplNext: steps along the chain to the next thing to draw, passing over empty buckets. In: list, the place in the
-   chain reached so far; it is moved on to the thing found. Out: where the next thing is in memory (its address), or
-   0 at the end of the chain.
+   chain reached so far; it is moved on to the thing found. Out: where the next thing is in memory (its address), or 0
+   at the end of the chain. Runs once for each thing as the frame's draw list is drawn (DrawCb_RunFrame).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

@@ -2,7 +2,15 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_enc_dec.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_enc_dec.c).
    EVP_EncryptInit and EVP_DecryptUpdate, which holds back the last full block for its padding.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - scrambling method (cipher: DES, triple DES, RC2, RC4): a way of scrambling data with a key so only a key holder can
+     read it.
+   - block: the fixed-size piece of data a method works on at a time (8 bytes for DES and RC2, 64 for MD5 and SHA-1).
+   - starting value (IV): extra bytes mixed into the first block, so the same message scrambles differently each time.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/evp_enc.c */
@@ -66,7 +74,11 @@
 #include "ssl/crypto/cryptlib.h"
 #include "ssl/crypto/evp/evp_2.h"
 
-/* Starts scrambling: sets the method (when given) and hands it the key and starting value. Out: 1, or 0 on failure.
+/* Starts scrambling: sets the method (when one is given), hands the method the key and the starting value (the extra
+   bytes mixed into the first block) and empties the part-block store. Out: 1, or 0 when the method cannot be set.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_enc_dec.c EVP_EncryptInit
@@ -87,8 +99,12 @@ unsigned char *iv;
     return (1);
 }
 
-/* Feeds data in for unscrambling. The last whole block is held back each time, because the end step must strip the
-   filling from it.
+/* Feeds `inl` bytes in for unscrambling (`outl` gets how many came out). A block method works on whole blocks, and the
+   sender pads the end of its data with filling bytes up to a whole block. So when the data ends on a block edge the
+   last whole block is held back each time: it may be the final one, and the end step must strip the filling from it.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_enc_dec.c EVP_DecryptUpdate

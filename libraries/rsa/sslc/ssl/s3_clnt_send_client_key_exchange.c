@@ -81,6 +81,8 @@ int ssl3_send_client_key_exchange();
 /* SSL 3: sends the client's key message. With RSA it makes 48 secret bytes, scrambles them with the server's public
    key and sends them; with Diffie-Hellman it sends its public number. Both sides then work the session's master
    secret out from the shared secret.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_connect.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 #line 672 /* the line number is part of the binary */
@@ -125,7 +127,7 @@ SSL *s;
                 pkey = SSLCERT_get_pubkey(s->session->cert->pkeys[SSL_PKEY_RSA_ENC].x509);
                 if ((pkey == NULL) || (pkey->type != EVP_PKEY_RSA) || (pkey->pkey.rsa == NULL)) {
 #line 1390 /* the line number is part of the binary */
-                    SSLerr(153, 157);
+                    SSLerr(153, 157); /* error note: ssl3_send_client_key_exchange, "internal error" */
                     goto err;
                 }
                 rsa = pkey->pkey.rsa;
@@ -152,7 +154,7 @@ SSL *s;
             }
             if (n <= 0) {
 #line 1415 /* the line number is part of the binary */
-                SSLerr(153, SSL_R_BAD_RSA_ENCRYPT);
+                SSLerr(153, SSL_R_BAD_RSA_ENCRYPT); /* error note: ssl3_send_client_key_exchange, "bad rsa encrypt" */
                 goto err;
             }
 
@@ -179,17 +181,17 @@ SSL *s;
                 /* we get them from the cert */
                 ssl3_send_alert(s, SSL3_AL_FATAL, SSL_AD_HANDSHAKE_FAILURE);
 #line 1448 /* the line number is part of the binary */
-                SSLerr(153, 238);
+                SSLerr(153, 238); /* error note: ssl3_send_client_key_exchange, "unable to find dh parameters" */
                 goto err;
             }
 
             /* generate a new random key */
             if ((dh_clnt = DH_params_dup(dh_srvr)) == NULL) {
-                SSLerr(153, 2053);
+                SSLerr(153, 2053); /* error note: ssl3_send_client_key_exchange, reason 2053 (not in ssl.h) */
                 goto err;
             }
             if (!DH_generate_key(dh_clnt)) {
-                SSLerr(153, 2053);
+                SSLerr(153, 2053); /* error note: ssl3_send_client_key_exchange, reason 2053 (not in ssl.h) */
                 goto err;
             }
 
@@ -199,7 +201,7 @@ SSL *s;
             DH_get(dh_srvr, 3, &pub, &pub_len);
             if (DH_compute_key(p, &n, max - (p - d), pub, pub_len, dh_clnt) <= 0) {
 #line 1471 /* the line number is part of the binary */
-                SSLerr(153, 2053);
+                SSLerr(153, 2053); /* error note: ssl3_send_client_key_exchange, reason 2053 (not in ssl.h) */
                 goto err;
             }
 
@@ -224,7 +226,7 @@ SSL *s;
         {
             ssl3_send_alert(s, SSL3_AL_FATAL, SSL_AD_HANDSHAKE_FAILURE);
 #line 1499 /* the line number is part of the binary */
-            SSLerr(153, 157);
+            SSLerr(153, 157); /* error note: ssl3_send_client_key_exchange, "internal error" */
             goto err;
         }
 

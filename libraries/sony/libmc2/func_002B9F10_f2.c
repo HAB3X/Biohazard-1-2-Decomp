@@ -80,7 +80,8 @@ int func_00185EB0(int dev, char *path) {
     if (!func_00186E48(dev)) {
         return 0x8101006F;
     }
-    /* Step 6. Free the file's blocks: walk its chain, clearing the "in use" bit of each block, until the chain's end. */
+    /* Step 6. Free the file's blocks: walk its chain, taking the "in use" mark (0x80000000) off each block's table
+       entry, until the chain's end. */
     if (st.cl == 0xFFFFFFFF) {
         return 0;
     }

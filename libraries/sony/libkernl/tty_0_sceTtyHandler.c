@@ -70,6 +70,8 @@ extern char D_0021A628[];
 /* Runs when something happens on the debug text channel of the developer's cable. A player's console has no such
    cable, so this never runs for a player. In: `event`, what happened; `param`, how many bytes; `ti`, the channel's
    record.
+   sceTtyInit registers it; the console runs it when the debug cable has text.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tty.c sceTtyHandler
@@ -79,7 +81,8 @@ void sceTtyHandler(int event, int param, TtyInfo *ti)  {
 
     switch (event) {
     /* Text is arriving. While bytes keep coming, collect them. When the count is 0 the message is whole: copy its
-       text, after the header, into the waiting line for sceTtyRead. */
+       text, after the header (the short labelled part at the start of the message), into the waiting line for
+       sceTtyRead. */
     case DECI2_READ:
     case DECI2_READDONE:
         if (param != 0) {

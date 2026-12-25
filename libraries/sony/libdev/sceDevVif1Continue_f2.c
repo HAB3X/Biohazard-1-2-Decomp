@@ -10,8 +10,10 @@
 #define sceDevVif1GetStat classify_VIF1_status
 #include "sdk/libdev/libdev_internal.h"
 
-/* Lets VIF1 (the unit that unpacks drawing data) carry on after it was halted. Out: 1 when it was halted and now
-   carries on, 0 otherwise.
+/* Lets VIF1 carry on after sceDevVif1Pause halted it. VIF1 is the unit in front of VU1 that unpacks drawing data on its
+   way there. Out: 1 when it was halted and now carries on, 0 otherwise. A debugging aid from Sony's library: no code in
+   the game calls it.
+   Name: Sony's, from King's Field IV's decomp (other decomps have the same code under the same name).
    Games: File 2 only.
    Versions: Japanese. */
 // src: KFIV src/game/libdev/sceDevVif1Continue.c sceDevVif1Continue

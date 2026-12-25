@@ -35,8 +35,8 @@
    Games: File 1 only.
    Versions: Japanese. */
 void Char_RemoveDeadFromGame(DrawObjFull *o) {
-    /* Every frame: all five movement flags (walls do not stop it, it keeps its floor, nothing can hit it, it moves
-       as far as its animation does, flag 0x10) (among them: walls do not stop it, nothing can hit it). */
+    /* Every frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
+       does, and one more movement flag (0x10, what it does is not known yet). It can never be hit again. */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER;
     /* If it was just told to change its animation, start this step from its beginning. */
@@ -45,7 +45,7 @@ void Char_RemoveDeadFromGame(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        /* Piece 0: mark it. */
+        /* Piece 0 (the only real one): mark it dead and hidden, then move on to piece 1. */
         o->act[2]++;
         o->visible = 0; /* not drawn */
         o->motionKind = 0xA0; /* what others see it doing: 0xA0, "dying" */
@@ -69,8 +69,8 @@ void Char_RemoveDeadFromGame(DrawObjFull *o) {
 
 /* Dead action, step 10: a character dies where it stands, in view.
 
-   What the player sees: the character stays in sight, dead. If it is the character played on this machine, its sound 0
-   plays and the game notes that this player is out.
+   What the player sees: the character stays in sight, dead. If it is the character played on this machine, the first
+   sound in that character's own sound set plays and the game notes that this player is out.
    When the game runs it: once a frame while the character is in action 4, step 10; only the first call does anything.
    In: o, the character. Out: nothing; the character itself is changed.
 
@@ -81,6 +81,7 @@ void Char_RemoveDeadFromGame(DrawObjFull *o) {
    Games: File 1 only.
    Versions: Japanese. */
 void Actor_DieVisible(DrawObjFull *o) {
+    /* Every frame: the same five movement flags as Char_RemoveDeadFromGame above, and it can never be hit again. */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER;
     if (Char_TakeMotionChange(o)) {
@@ -104,7 +105,7 @@ void Actor_DieVisible(DrawObjFull *o) {
             announce_own_player_left_room(o->kind);
         }
         /* The character played on this machine: note that our character is out (the game then fades and ends the
-           scenario) and play its sound 0. */
+           scenario) and play the first sound of its own sound set. */
         if (is_locally_controlled_actor(o) == 1) {
             gGame.ownCharOut = 1;
             request_class0_actor_sound(o, 0);
@@ -117,6 +118,8 @@ void Actor_DieVisible(DrawObjFull *o) {
 
 /* Dead action, step 11: the same as Actor_DieVisible above. The game has it twice.
 
+   What the player sees: the character stays in sight, dead; for the character played on this machine its own sound
+   plays and the game notes that this player is out.
    When it runs: once a frame while the character is in step 11 of the dead action (Actor_RunDeadAction).
    In: o, the character. Out: nothing; the character itself is changed.
    Name: worked out from what it does.
@@ -125,7 +128,7 @@ void Actor_DieVisible(DrawObjFull *o) {
    Versions: Japanese. */
 void Actor_DieVisibleB(DrawObjFull *o) {
     /* Every frame: all five movement flags (walls do not stop it, it keeps its floor, nothing can hit it, it moves
-       as far as its animation does, flag 0x10), and it cannot be hit. */
+       as far as its animation does, and flag 0x10, not known yet), and it can never be hit again. */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER;
     if (Char_TakeMotionChange(o)) {

@@ -45,7 +45,8 @@ void save_personal_data_and_load_dictionary(NetFrontWork *w) {
         fade_screen_out(0, 0xA);
         break;
     case 1:
-        /* Step 1: once dark, keep a copy of the details; File 1 sets up the page's address. */
+        /* Step 1: once dark, keep a copy of the details (in D_0064A810, to see later whether they changed); File 1 sets
+           up the page's address (the text at D_005F29D8) and clears the screen's byte at 0x963 (use not known yet). */
         if (is_fade_idle() != 0) {
 #ifdef VERSION_F2
             w->step2 = 3;
@@ -89,13 +90,13 @@ void save_personal_data_and_load_dictionary(NetFrontWork *w) {
     case 5:
         w->step2++;
         w->countdown = 0;
-        /* Step 5: show message 0x14 with the server's text and fade in. */
+        /* Step 5: show the game's ready-made message 20 (0x14) with the server's text and fade in. */
         create_modal_for_tagged_text(0x14, w->serverMessage);
         fade_screen_in(0, 0xA);
         break;
     case 6:
-        /* Step 6: after 300 frames (10 seconds), or a button (pad bits 0x30) after the first 30 (1 second), fade out.
-           */
+        /* Step 6: after 300 frames (10 seconds), or the action button (0x20) or the 0x10 button after the first 30
+           frames (1 second), fade out. */
         if (w->countdown++ >= 0x12C || (w->countdown >= 0x1E && input_pressed(0x30) != 0)) {
             w->step2++;
             fade_screen_out(0, 0xA);

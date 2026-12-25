@@ -51,8 +51,10 @@ void Actor_UpdateContactSpheres(void *o);
 void Char_StepMove(void *o);
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
-/* Moves all 8 player slots and then every NPC along the floor for this frame (Char_StepMove, with the room grid's
-   floors on while they move), then puts the enemies back on the floor. Game_UpdateFrame calls it every frame.
+/* Moves all 8 player places (gPlayers has 8 places) and then every computer-run
+   person along the floor for this frame (Char_StepMove). While they move, the room grid (the room's solid parts kept
+   in a grid of squares for quick tests) also counts its floors (gGridHasFloors 1). Then it puts the enemies back on
+   the floor. Game_UpdateFrame calls it every frame.
    Name: worked out from what it does.
    How the games differ: File 2's copy is in not_sorted_yet_f2.c.
    Games: File 1 only.
@@ -105,10 +107,12 @@ void Npcs_UpdateContacts(void) {
     }
 }
 
-/* The same for every enemy; an enemy whose flag 2 is set moves its contact spheres its own way
-   (Actor_UpdateContactSpheres). Game_UpdateFrame calls it every frame.
+/* The same for every enemy; an enemy whose enemy flag 2 is set (one of the yes/no marks in its enemy record; what
+   it stands for is not named yet) moves its contact spheres its own way (Actor_UpdateContactSpheres).
+   Game_UpdateFrame calls it every frame.
    Name: worked out from what it does.
-   How the games differ: the flag word sits at 0xC94 in File 1 and 0xCB0 in File 2.
+   How the games differ: the enemy flags sit at a different place in the enemy record in each game (File 2's record
+   is longer), so the code reads them by place: 0xC94 in File 1, 0xCB0 in File 2.
    Games: Both games.
    Versions: Japanese. */
 void Enemies_UpdateContacts(void) {

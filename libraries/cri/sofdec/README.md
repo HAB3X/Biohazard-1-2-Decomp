@@ -530,7 +530,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [sftim_scan.c](sftim_scan.c) | Both games | `sftim_IsVbinStIncre`, `sftim_IsAudioStagnant`, `SFTIM_GetNowTime`, `sftim_GetTimeVsync`, `SFD_SetUsrIsSkipFn` and 4 more |
 | [sftim_scan2.c](sftim_scan2.c) | Both games | `SFTIM_InitTtu`, `SFTIM_UpdateItime`, `SFTIM_GetNextItime`, `sftim_CntupHnVbIn`, `sftim_IsTimeIncre` and 12 more |
 | [sftim_scan3.c](sftim_scan3.c) | Both games | `sftim_ResetVtimeTmr` |
-| [sftim_scan4.c](sftim_scan4.c) | Both games | `SFTIM_VbIn`, `SFD_SetUsrTimeFn`, `Sofdec_video_position_in_audio_rate`, `SFD_SetExtClockFn`, `sftim_Tc2TimeN` |
+| [sftim_scan4.c](sftim_scan4.c) | Both games | `SFTIM_VbIn`, `SFD_SetUsrTimeFn`, `SFTIM_GetVideoStartSample`, `SFD_SetExtClockFn`, `sftim_Tc2TimeN` |
 | [sftim_scan5.c](sftim_scan5.c) | Both games | `sftim_AddHnVbIn`, `sftim_AddExtClock` |
 | [sftim_scan6.c](sftim_scan6.c) | Both games | `SFTIM_GetTime` |
 | [sfuo_0_SFUO_Destroy_f2.c](sfuo_0_SFUO_Destroy_f2.c) | File 2 only | `SFUO_Destroy` |
@@ -600,6 +600,6 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [sud.c](sud.c) | Both games | `SUD_Init`, `sud_GetVersionStr`, `SUD_Finish`, `SUD_AnalyTypeDivField`, `SUD_AnalyTypeCcs` and 7 more |
 | [sud_f2.c](sud_f2.c) | File 2 only | `SUD_Init` |
 | [sud_scan.c](sud_scan.c) | Both games | `SUD_MakePicUsrDat`, `UTY_InitTmr` |
-| [vuGetDMAUseState_f2.c](vuGetDMAUseState_f2.c) | File 2 only | `vuGetDMAUseState` |
+| [vuGetDMAUseState_f2.c](vuGetDMAUseState_f2.c) | File 2 only | `SFX_GetForceSplit` |
 
 Made by `tools/signs.py`.

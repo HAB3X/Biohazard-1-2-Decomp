@@ -12,9 +12,11 @@
 
 typedef u32 u_long128 __attribute__((mode(TI)));
 
-/* Takes data waiting in the line that runs back from the graphics chip (through VIF1), 16 bytes at a time, until the
-   line is empty or enough has been read. In: `destination`, where to put it; `pieces`, the most 16-byte pieces
-   to take. Out: how many it took.
+/* Takes data waiting in the line that runs back from the graphics chip through VIF1, 16 bytes at a time, until the line
+   is empty or enough has been read. VIF1 is the unit in front of VU1 that unpacks drawing data on its way there. A
+   debugging aid from Sony's library: no code in the game calls it. In: `destination`, where to put it; `pieces`, the
+   most 16-byte pieces to take. Out: how many it took.
+   Name: Sony's, from King's Field IV's decomp (other decomps have the same code under the same name).
    Games: Both games.
    Versions: Japanese. */
 // src: KFIV src/game/libdev/sceDevVif1GetFifo.c sceDevVif1GetFifo

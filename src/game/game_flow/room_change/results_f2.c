@@ -39,9 +39,10 @@ void ResultScreen_DrawNote(void);
 char *ResultScreen_DecodeNote(s32 n);
 s32 get_first_screen_pack(void);
 
-/* Sets up File 2's online results screen as it opens (step 1 of GamePhase_ShowResultsOnline): clears its work (0x540
-   bytes in the script buffer), reads evelist.dat (the list of events) and newfact.dat (the new facts) one after the
-   other, loads the pictures, keeps the first loaded screen pack and adds this game's results to the system save
+/* Sets up File 2's online results screen as it opens (step 1 of GamePhase_ShowResultsOnline): clears its working
+   record (1,344 bytes, kept in the memory the room script used), reads evelist.dat (the list of events) and
+   newfact.dat (the new facts) one after the other, calls func_001DAC80 (not named yet), loads the pictures, keeps the
+   first loaded set of screen pictures ("screen pack") and adds this game's results to the system save
    (Results_AddToSystemSave).
    Name: worked out from what it does.
    How the games differ: File 1 also reads spitem.dat (the special items) and loads the pictures first.
@@ -62,9 +63,10 @@ void ResultScreen_Init(void) {
     Results_AddToSystemSave(0);
 }
 
-/* Loads the results screen's pictures from result.tex: the archive says how many pictures it holds, and each one is
-   unpacked into resources 0x2600 up and its slot kept. Then it reloads the item message files. ResultScreen_Init
-   calls it as the online results screen opens.
+/* Loads the results screen's pictures from result.tex: the packed file says how many pictures it holds, and each one
+   is unpacked and filed under the numbers from 0x2600 up, and where each one is kept. Then it calls func_006BA8C0
+   (not named yet) and reloads the item message files. ResultScreen_Init calls it as the online results screen
+   opens.
    Name: worked out from what it does.
    How the games differ: File 1 always loads six pictures, each at a fixed place in the unpacked file.
    Games: File 2 only.
@@ -100,9 +102,10 @@ void ResultScreen_LoadPictures(void) {
     }
 }
 
-/* Draws the results screen once a frame while it is open (ResultScreen_RunOnline calls it). In mode 1 it draws the
-   page of the current step: 0 the players and the difficulty, 1 func_005D2710's page, 2 func_005D2B60's page. In
-   mode 2 it draws a new-fact note instead.
+/* Draws the results screen once a frame while it is open: ResultScreen_RunOnline hands it to the drawing code to run
+   each frame. In mode 1 (the pages) it draws the page of the current step: 0 the players and the difficulty, 1 the
+   stats page and 2 the events list (File 2's copies of those two pages, func_005D2710 and func_005D2B60, are not
+   named yet). In mode 2 (the notes) it draws a new-fact note instead.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -182,8 +185,8 @@ void ResultScreen_DrawNote(void) {
    results pictures are loaded first, so the save picture does not replace it).
    Name: worked out from what it does.
    How the games differ: File 1 also writes two lines saying the game can be continued from LOAD GAME next time. File
-   2 keeps only the tests: 0x491346 and 0x491347 are gGame.unkA6 and gGame.ownCharOut, and 0x86BD53 is the address of
-   File 1's D_008B90A3; nothing is drawn after them.
+   2 keeps only the tests before them (the "scenario is ending" mark gGame.unkA6, ownCharOut and the lobby byte that
+   is File 1's D_008B90A3, all read by their File 2 addresses); nothing is drawn after them.
    Games: File 2 only.
    Versions: Japanese. */
 void SaveNotice_Draw(void) {
@@ -202,8 +205,7 @@ void SaveNotice_Draw(void) {
         set_blend_mode(4, 5);
         Sprite2D_DrawTexRectScreen(D_0071C390);
         if (get_session_mode_byte() == 1 && (*(s8 *)0x491346 == 0 || *(s8 *)0x491347 == 0)) {
-            /* Written this way so it rebuilds the original exactly; the game plays the same. match: an early return
-               that changes nothing: only the byte's load is left */
+            /* Code note: match: an early return that changes nothing; the original still reads the byte here. */
             if (*(s8 *)0x86BD53 == 0) {
                 return;
             }
@@ -214,13 +216,16 @@ void SaveNotice_Draw(void) {
 /* Phase 13 in File 2's online play: the player sees the results screen until it closes, then the save picture fades
    in, the memory card save screen runs, the picture fades out and the game leaves for the title screen (phase 15).
    Runs once a frame from GameTask_RunPhase (through GamePhase_ShowResults).
-   Step map (the step lives in D_0023AAD0->step; step2 counts frames, 30 a second):
-   0 stop the fades, free the cached textures and log event 0xD when unk2A is set;
+   Step map (the step lives in the game record, reached through the pointer D_0023AAD0; step2 counts frames, 30 a
+   second):
+   0 stop the fades, free the cached pictures, and log happening 13 (0xD) in the play log (Log_EventRecordWithValues)
+   when the game record's byte unk2A is set (not known yet);
    1 set up the results screen and run on into 2;
    2 run it until it closes;
-   3-4 wait a frame each, then load the save picture, start area fade 10 and wait 10 frames (a third of a second);
+   3-4 wait a frame each, then load the save picture, start screen fade kind 10 (the fade-in) and wait 10 frames (a
+     third of a second);
    5 set up the save screen;
-   6 run it until it returns 0, then start fade 9;
+   6 run it until it returns 0, then start fade kind 9 (the fade-out);
    7 a third of a second later release the picture;
    8 leave the game.
    Name: worked out from what it does.
@@ -303,9 +308,9 @@ void GamePhase_ShowResultsOnline(void) {
 }
 
 
-/* Reads the text of new-fact note n (0 to 16) for ResultScreen_DrawNote: each note is 0x100 bytes of newfact.dat
-   with every byte inverted (a simple scramble); it is copied back to plain text into noteLine and returned. Returns
-   NULL for a number out of range.
+/* Reads the text of new-fact note n (0 to 16) for ResultScreen_DrawNote: each note is 256 bytes (0x100) of
+   newfact.dat, stored with every bit of every byte flipped (a simple scramble); it is turned back into plain text in
+   the working record's note line (noteLine) and returned. Returns nothing (NULL) for a number out of range.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -321,8 +326,7 @@ char *ResultScreen_DecodeNote(s32 n) {
     }
     w = gResultWork;
     src = (char *)w->noteText;
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: one statement leaves src
-       and dst in the other registers. */
+    /* Code note: match: the note's start is worked out in its own statement, as in the original. */
     src += n << 8;
     dst = w->noteLine;
     len = strlen(src);
@@ -333,7 +337,8 @@ char *ResultScreen_DecodeNote(s32 n) {
     return gResultWork->noteLine;
 }
 
-/* Frees the error picture (resource 0x4000, written 16384) and packs memory. Nothing in the C calls it.
+/* Frees the error picture (the picture filed under 0x4000, written 16384; which error it shows, the code here does not
+   say) and packs the used memory together. Only parts of the game still kept as the original machine code use it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

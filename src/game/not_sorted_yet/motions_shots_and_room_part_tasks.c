@@ -321,10 +321,11 @@ typedef struct Obj250L Obj250L;
 void CodeEntry_RedrawLine(CodeEntryTask *task);
 void CharRequest_ClearQueue(void);
 
-/* Finds where a character must stand, and which way it must face, to use pose or door number id: numbers from 0x10
-   on are fixed poses (find_fixed_interaction_pose), lower ones come from func_005510C0. Answers 0 when there is no
-   such place. Enemies call it when they walk to a door or come through one (Thanatos_WalkToDoorStep,
-   AlphaHunter_ComeThroughDoor and others).
+/* Finds where a character must stand, and which way it must face, to use door or stand place number `id` (a "pose"
+   here is a fixed place and heading a character takes up, such as in front of a door): numbers from 0x10 on are
+   fixed places (find_fixed_interaction_pose), lower ones are the room's doors (func_005510C0, not named yet).
+   Answers 0 when there is no such place. Enemies call it when they walk to a door or come through one
+   (Thanatos_WalkToDoorStep, AlphaHunter_ComeThroughDoor and others).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -335,9 +336,10 @@ s32 Char_FindPosePlace(u8 id, DrawObjFull *o, f32 *pos, s32 *angle) {
     return func_005510C0(id, o, pos, angle);
 }
 
-/* Starts a character on a door or pose, by kind (mode): 1 and 5 walk it through door id (func_00550220), 2 starts
-   pose id (func_005508A0), 4 places it at lift id (Zone_PlaceActorAtLift), 0 and 3 do nothing. Enemies call it when
-   they appear at a door or a stored place (AlphaHunter_StepDoor, AlphaHunter_AppearAtStoredPlace and others).
+/* Starts a character at a door or a stand place, by `mode`: 1 and 5 walk it through door `id` (func_00550220, not
+   named yet), 2 puts it at stand place `id` (func_005508A0, not named yet), 4 places it at lift `id`
+   (Zone_PlaceActorAtLift), 0 and 3 do nothing. Enemies call it when they appear at a door or a stored place
+   (AlphaHunter_StepDoor, AlphaHunter_AppearAtStoredPlace and others); the player sees the enemy come in.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -359,9 +361,10 @@ void Char_StartDoorOrPose(u8 mode, s32 id, DrawObjFull *o) {
     }
 }
 
-/* Looks up room model number v in the room data's list of 16 (at 0x8000 in the room script) and answers its place in
-   the list, or 0xFF when it is not there. Called when a door light or a door's own motion starts
-   (Task_PlaceDoorLight, start_door_slot_program_for_character) and by RoomCamera_RunItemOrDoorView.
+/* Looks up one of the room's 3D models (a door, a shelf; by its model number `v`) in the room's list of 16 parts that
+   scripts can move (the list sits at 0x8000 in the room script's data) and answers its place in the list, or 0xFF
+   when it is not there. Called when a door light or a door's own animation starts (Task_PlaceDoorLight,
+   start_door_slot_program_for_character) and by RoomCamera_RunItemOrDoorView.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -377,13 +380,18 @@ u8 Room_FindModelIndex(u8 v) {
     return 0xFF;
 }
 
-/* A character fires its held weapon (item): a shot starts at the weapon's muzzle and its sound plays. Runs on the
-   attack frame of a firing motion (MotEvent_Attack), so you see the flash and hear the shot. Only a character in the
-   room on screen fires, and only when a shot is free (64 in the pool). The kind of shot comes from the weapon: items
-   with info flag 0x1000000 give kind 9 and weapons with flag 0x10400 kind 2, both placed at the item's own muzzle
-   and lasting until they end themselves (life -1); flag 0x10 gives kind 1 for 3 frames (a tenth of a second); flag
-   0x100000 gives kind 0xF, which keeps the weapon number. Every other shot is kind 0 at pos, turned by matrix m, for
-   1 frame.
+/* A character fires or swings its held weapon (`item`): a shot (the short-lived object that carries the attack)
+   starts and the weapon's sound plays. Runs on the attack frame of a firing or swinging animation (MotEvent_Attack),
+   so you see the flash and hear the shot. Only a character in the room on screen fires, and only when a shot is free
+   (64 in the pool). The kind of shot comes from the item's and the weapon's marks (which weapons carry which marks is
+   not listed here):
+   - item mark 0x1000000: kind 9, at the item's own muzzle, until it ends itself;
+   - weapon mark 0x10000 or 0x400: kind 2, at the item's muzzle, following it (Effect_FollowHeldItemMuzzle), until it
+     ends itself;
+   - weapon mark 0x10: kind 1, a swing (Weapon_StepShowAndHit), for 3 frames (a tenth of a second);
+   - weapon mark 0x100000: kind 0xF, a shot that flies straight (Shot_FlyStraightThenReplace), keeping the weapon's
+     number, until it ends itself;
+   - any other: kind 0 at `pos`, turned by `m`, for 1 frame.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -419,7 +427,7 @@ void Shot_Fire(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item) {
     s->unkC4 = 0;
     s->unkC0 = 0;
     s->unkC8 = 0;
-    o->unkF4[0x115 - 0xF4] &= ~1;
+    o->unkF4[0x115 - 0xF4] &= ~1; /* the character's byte 0x115, mark 1 off (what it does is not known yet) */
     if (*ItemSlot_GetInfo(item) & 0x1000000) {
         s->kind = 9;
         s->life = -1;
@@ -454,10 +462,11 @@ void Shot_Fire(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item) {
 
 #ifdef VERSION_F2
 /* Makes a shot for a character in the room on screen, mostly an enemy's spit or thrown attack (Caterpillar_SpitShot,
-   GiantSpider_SpitSlowStep, Enemy_FireShotAtFrame and others): it starts at pos with angles rot and matrix matrix
-   and lasts 180 frames (6 seconds) unless it ends sooner. item (0 to 10) picks its kind, its second number and its
-   sound from the table D_006D56A0; weapon is kept in it. Does nothing for a character in another room, an item past
-   10, or when no shot is free. File 1's copy is in effect_and_shot_tasks_f1.c.
+   GiantSpider_SpitSlowStep, Enemy_FireShotAtFrame and others): it starts at `pos`, facing by the angles `rot` and the
+   turn `matrix`, and lasts 180 frames (6 seconds) unless it ends sooner. `item` (0 to 10) picks a row of the enemy
+   shot table D_006D56A0: its kind, a second number kept at 0x30 (what it does is not known yet) and its sound;
+   `weapon` is kept in it. Does nothing for a character in another room, an item past 10, or when no shot is free.
+   File 1's copy is in effect_and_shot_tasks_f1.c.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -488,8 +497,8 @@ void Shot_Create(DrawObjFull *owner, f32 *matrix, f32 *pos, s16 *rot, s32 item, 
 }
 
 /* Shot_Create without the sound: the G-mutant's cues use it (GMutant_RunPendingCues). The shot lasts 180 frames (6
-   seconds). The VER() test and the #ifndef inside are left from File 1's copy; in this File 2 copy they keep the
-   item test and the table's kind.
+   seconds). The code is shared in form with File 1's copy: the VER() test picks File 2's item test (item 0 to 10),
+   and the line marked "File 1 only" below is left out of this File 2 build, so File 2 keeps the table's kind as it is.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -503,7 +512,7 @@ void Shot_CreateSilent(DrawObjFull *owner, f32 *matrix, f32 *pos, s16 *rot, s32 
             s->item = item;
             s->kind = D_006D56A0[(u8)item][0];
 #ifndef VERSION_F2
-            s->kind += 6;   /* File 2 keeps the table's kind */
+            s->kind += 6;   /* File 1 only: never built in this File 2 file */
 #endif
             s->weapon = weapon;
             s->unk30 = D_006D56A1[(u8)item][0];
@@ -546,8 +555,13 @@ void func_005542A0(Shot *s);
 
 /* One frame of a shot, every frame while it is live (its update hook, set by Shot_Fire, Shot_Create and the other
    shot makers): counts its life (in frames, 30 a second) down and gives the shot back to the pool when it reaches
-   0; otherwise runs the function for its kind (s->kind), which moves and draws it. Kinds 7, 8 and 100 do nothing.
-   A life of -1 never runs out in play: such shots end themselves.
+   0; otherwise runs the function for its kind (s->kind), which moves and draws it. A life of -1 never runs out in
+   play: such shots end themselves.
+   The kinds: 0 and 3 to 5 show it as its owner's action starts (Char_ShowAtActionStart); 1 a melee swing
+   (Weapon_StepShowAndHit); 2 a shot that follows the held item's muzzle; 6 a falling pose (a body part or item that
+   tumbles); 9, 17, 21, 22 and 101 to 104 not named yet; 11, 13 and 16 rising and falling poses; 12 a pose thrown in an
+   arc; 14 hold, then end; 15 fly straight, then become another shot; 18 drop below the floor; 19 move back, then count
+   down; 20 the orange light; 7, 8 and 100 do nothing.
    Name: worked out from what it does.
    How the games differ: File 2's kinds 0 and 3 to 5 use Char_ShowAtActionStart and kind 9 func_00553460; File 2
    drops kind 10 and adds 21, 22 and 101 to 104. File 1's copy is the next definition.
@@ -764,10 +778,12 @@ void Shot_Update(Shot *s) {
 #endif
 
 /* A room part that shakes while one of the room's counters (gRoomCounters[row][col]) is above 0: you see it jolt,
-   with a sound, each time the counter changes, and now and then on its own (a 1 in 128 chance each frame). When the
-   counter drops to 0 the part settles; 34 frames later (about a second) the task sets its event flag (flag) and
-   ends. A room script starts it as one of room 1's jobs (kind 3 of the job table D_006D5CD0, run by
-   RoomJob_RunByKind); it then runs every frame until it clears itself.
+   with a sound, each time the counter changes, and, while it is still, now and then on its own (a 1 in 128 chance
+   each frame). When the counter drops to 0 the part settles; 34 frames later (about a second at 30 a second) the
+   task sets its event flag (`flag`) and ends. A room script starts it as a job of Outbreak or Hellfire (kind 3 of
+   their job table D_006D5CD0, run by RoomJob_RunByKind); it then runs every frame until it clears itself.
+   The child task (RoomPart_TurnXOnSignal) moves the part; this task tells it what to do through its mode (byte 4: 0
+   jolt, 1 settle, 2 a small jolt, 3 keep still) and its busy mark (byte 0xB).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -803,17 +819,17 @@ void Task_ShakeRoomPartByCounter(WatchTask *task) {
             child->unkE = 0;
             child->pose = room->partMtx[child->slot];
             bind_model_slot_to_pose(child->slot, &child->pose);
-            child->unk4 = 1;
-            child->unk8 = 1;
-            child->unkB = 1;
+            child->unk4 = 1; /* mode: settle */
+            child->unk8 = 1; /* (what this does is not known yet) */
+            child->unkB = 1; /* busy */
             request_bank2_sound_remapped(NULL, 0x16 + (random_number(1) & 1));
         } else if (d->last != value) {
             child->unkC = 0;
             child->unkE = 0;
             child->pose = room->partMtx[child->slot];
             bind_model_slot_to_pose(child->slot, &child->pose);
-            child->unk4 = 0;
-            child->unkB = 1;
+            child->unk4 = 0; /* mode: jolt */
+            child->unkB = 1; /* busy */
             request_bank2_sound_remapped(NULL, 0x16 + (random_number(1) & 1));
         } else if (child->unkB == 0 && child->unk4 == 3) {
             if ((s16)(random_number(1) % 0x80) == 1) {
@@ -842,9 +858,10 @@ void Task_ShakeRoomPartByCounter(WatchTask *task) {
 }
 
 /* A room part that turns once each time one of the room's counters (gRoomCounters[row][col]) changes, with sound
-   0x13. Event flags 0x1000 and 0x2000 of bank 6 force the counter to 0. When the counter is 0 and the part has
-   stopped, the task sets its event flag (flag) and ends. A room script starts it as one of room 1's jobs (kind 4 of
-   the job table D_006D5CD0, run by RoomJob_RunByKind); it then runs every frame until it clears itself.
+   0x13. Event flags 0xC and 0xD (bank 6, bits 0x1000 and 0x2000 of its first word) force the counter to 0. When the
+   counter is 0 and the part has stopped, the task sets its event flag (`flag`) and ends. A room script starts it as
+   a job of Outbreak or Hellfire (kind 4 of their job table D_006D5CD0, run by RoomJob_RunByKind); it then runs every
+   frame until it clears itself.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -884,8 +901,8 @@ void Task_TurnRoomPartByCounter(WatchTask *task) {
         } else {
             if (d->last != value) {
                 child = d->child;
-                child->unk10 = 1;
-                child->unk12 = 1;
+                child->unk10 = 1; /* turn once */
+                child->unk12 = 1; /* busy until the turn is done */
                 request_bank2_sound_remapped(NULL, 0x13);
             }
             d->last = gRoomCounters[d->row][d->col];
@@ -903,9 +920,11 @@ void Task_TurnRoomPartByCounter(WatchTask *task) {
 
 /* Four room parts slide in turn (RoomPart_SlideZWithAcks, one child task each), with sound 0x19 at the start and
    0x1A after the first two moves; 20 seconds after they finish it sets event flag 0x78 (120) and ends. Each child
-   answers ("acknowledges") three times as it moves; the task counts the answers. The resource ids are base to base +
-   3; their modes come from D_0023A81C (0, 1, 1, 0). A room script starts it as one of room 1's jobs (kind 13 of the
-   job table D_006D5CD0, run by RoomJob_RunByKind); it then runs every frame until it clears itself.
+   answers ("acknowledges") three times as it moves; the task counts the answers. The parts are the room's movable
+   models with numbers `base` to `base` + 3; how each moves comes from D_0023A81C (0, 1, 1, 0: two move one way, the
+   middle two the other; not confirmed). Which room and parts these are is not known yet. A room script starts it as a
+   job of Outbreak or Hellfire (kind 13 of their job table D_006D5CD0, run by RoomJob_RunByKind); it then runs every
+   frame until it clears itself.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -981,11 +1000,11 @@ void Task_MoveFourRoomParts(HandshakeTask *task) {
 extern ChildModes D_0023A810;
 extern u32 D_003938E8[];
 
-/* Task_MoveFourRoomParts with the modes D_0023A810, which also holds a player flag while it runs and sets bit col +
-   28 of the room grid word D_003938E8 between the first and second answers. At the end it clears the player flag
-   and, for a job of kind 2, clears its event flag (0x78) again. A room script starts it as one of room 1's jobs
-   (kind 1 or 2 of the job table D_006D5CD0, run by RoomJob_RunByKind); it then runs every frame until it clears
-   itself.
+/* Task_MoveFourRoomParts with the moves D_0023A810, which also holds a player flag while it runs and, between the
+   first and second answers, turns on bit col + 28 of the room grid word D_003938E8 (the room's walk-grid marks; by
+   its use, a part in the way blocks that square, not confirmed). At the end it clears the player flag and, for a job
+   of kind 2, clears its event flag (0x78) again. A room script starts it as a job of Outbreak or Hellfire (kind 1 or
+   2 of their job table D_006D5CD0, run by RoomJob_RunByKind); it then runs every frame until it clears itself.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1066,15 +1085,17 @@ void Task_MoveFourRoomPartsWithGridBit(HandshakeTask *task) {
     }
 }
 
-/* The four-digit code lock: the camera cuts to room camera 23 (0x17) and a yes/no question shows; on yes you pick
-   four digits (0 to 9) with up/down and left/right. The right code sets the event flag solved with two sounds, shows
-   text 1 for 2 seconds (60 frames) and lets the camera go after 4 seconds (120 frames); a wrong one shows text 0 for
-   2 seconds. The code is one of four in D_006D5CC0, picked by world flags 2, 4 and 8 of gWorldState.flags[1]. The
-   lock ends at once if our player is hit or busy (status bit 0x20000, Player_IsBusy). A room script starts it as one
-   of room 1's jobs (kind 14 of the job table D_006D5CD0, run by RoomJob_RunByKind); it then runs every frame until
-   it clears itself.
-   Steps: 0 cut the camera and ask; 1 wait for yes (2) or no (6); 2 edit the digits; 3 check the code;
-   4 right code: wait, then end the camera job; 5 wrong code and 6 cancelled: let the camera go, free the player, end.
+/* The four-digit code lock: the camera cuts to room camera 23 (0x17) and a yes/no question shows; on yes you pick four
+   digits (0 to 9) with up/down and left/right. The right code sets the event flag `solved`, plays two sounds, lets
+   the camera go at once and shows text 1 for 60 frames (2 seconds at 30 a second); the job itself waits 120 frames (4
+   seconds) more, then ends (CameraJob_Finish frees the player). A wrong code shows text 0 for 2 seconds and ends.
+   The code is one of four in D_006D5CC0, picked by world flags 0x21, 0x22 and 0x23 (bits 2, 4 and 8 of
+   gWorldState.flags[1]; the last one set wins). The lock ends at once if our player is hit or busy (status bit
+   0x20000, Player_IsBusy). While it checks and waits it sets gGame's map lock byte (0xB9, seen here as D_0048C019)
+   to 3. A room script starts it as a job of Outbreak or Hellfire (kind 14 of their job table D_006D5CD0, run by
+   RoomJob_RunByKind); it then runs every frame until it clears itself.
+   Steps: 0 cut the camera and ask; 1 wait for yes (2) or no (6); 2 edit the digits; 3 check the code; 4 right code:
+   wait, then end the camera job; 5 wrong code and 6 cancelled: let the camera go, free the player, end.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1110,7 +1131,7 @@ void Task_RunCodeEntry(CodeEntryTask *task) {
         break;
     /* Pick the code for this game from the world flags, then compare the digits. */
     case 3:
-        D_0048C019[0] = 3;
+        D_0048C019[0] = 3; /* gGame's map lock byte: 3 */
         sel = 0;
         if (gWorldState.flags[1] & 2) {
             sel = 1;
@@ -1123,9 +1144,9 @@ void Task_RunCodeEntry(CodeEntryTask *task) {
         }
         if (Job_DigitsMatchCode(task, D_006D5CC0[sel]) == 1) {
             EvFlag_PutAsOurs(task->solved, 1);
-            RoomCamera_ReleaseForced();
+            RoomCamera_ReleaseForced(); /* the camera goes back at once */
             task->step = 4;
-            task->timer = 0x78;
+            task->timer = 0x78; /* the job waits 120 frames (4 seconds) */
             request_bank2_sound_remapped(NULL, 0x4F);
             task->text = 1;
             request_bank2_sound_remapped(NULL, 0xB9);
@@ -1137,7 +1158,7 @@ void Task_RunCodeEntry(CodeEntryTask *task) {
         }
         break;
     case 4:
-        D_0048C019[0] = 3;
+        D_0048C019[0] = 3; /* gGame's map lock byte: 3 */
         n = task->timer - 1;
         task->timer = n;
         if (n < 0) {
@@ -1157,7 +1178,8 @@ void Task_RunCodeEntry(CodeEntryTask *task) {
 }
 
 /* Redraws the code lock's line of four digits: the digit under the cursor in the selected style (0x31), the others
-   plain (0x37), each as the character for its digit. Task_RunCodeEntry and the digit editor call it.
+   plain (0x37), each as the character for its digit: the font's code for the first digit (made from the two bytes
+   D_0023A820 and D_0023A821) plus the digit. Task_RunCodeEntry and the digit editor call it.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1177,12 +1199,16 @@ void CodeEntry_RedrawLine(CodeEntryTask *task) {
     }
 }
 
-/* Picking up a special item: you are asked to confirm, with the item's name and the yes/no prompts; on yes the item
-   joins those you have (gWorldState.files) and its pick-up point goes away, and text 0x1F shows for 2 seconds (60
-   frames). It ends at once when the player is busy elsewhere. Started when you touch a zone whose flag has bit
-   0x4000 (trigger_zones.c, while fewer than 8 are held); runs every frame until it clears itself.
+/* Picking up a special item (a file): you are asked to confirm, with the item's name and the yes/no prompts; on yes
+   the item joins the files you have collected (gWorldState.files), its pick-up point goes away, and text 0x1F shows
+   for 60 frames (2 seconds at 30 a second). While the player is busy it waits (Job_WaitIfPlayerBusy); it ends early
+   when the game's hold-everything mark is on (gGame's byte 0xBD, seen here as D_0048C01D). It holds the player still
+   (reaction 5) while it asks. It starts when you touch a zone whose flag has mark 0x4000 (trigger_zones.c, while
+   fewer than 8 are held); it runs every frame until it clears itself.
    Steps: 0 open the question; 1 wait for the answer (2 yes, 3 no); 2 keep the item; 3 free the player and end.
    Name: worked out from what it does (first given by a fan's label list).
+   How the games differ: File 2's twin is Item_RunTextTask (enemy_frames_and_small_tasks_f2.c), which files the
+   item as a fact (D_00491166) in place of gWorldState.files.
    Games: File 1 only.
    Versions: Japanese. */
 void update_item_text_task(ItemTextTask *task) {
@@ -1212,6 +1238,7 @@ void update_item_text_task(ItemTextTask *task) {
         create_text_message_unless_suppressed(0, 0x50, 0x17C, 1, 0x18, text);
         create_text_message_unless_suppressed(0, 0x50, 0x198, 1, 0x18, get_interaction_prompt_string(0x1E));
         Actor_QueueReaction(&gPlayers[gGamePlayerNo[0]], 5);
+        /* 2: still waiting, but dropped if the player goes into another room (1 would not be) */
         gPlayers[gGamePlayerNo[0]].reactionPending = 2;
         break;
     case 2:
@@ -1228,15 +1255,16 @@ void update_item_text_task(ItemTextTask *task) {
     }
 }
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: built at optimization level
-   4 (7 of 57 words differ without it, checked with tools/try.py). */
+/* match: (kept this way to rebuild the original exactly) the next function is built with the compiler's level 4 of
+   speed work (the #pragma lines), as the original was; without it 7 of its 57 words differ. */
 #pragma push
 
 #pragma optimization_level 4
 
-/* Copies the bones that one motion track (layer) moves, their turn and position, from a character's first skeleton
-   to its second one. Called when a character's motion moves its root (play_paired_related_actor_motion, and the
-   viewers' Viewer_TakeRootDelta and consume_model_root_translation_delta).
+/* Copies the bones that one animation layer moves (their turn and place) from a character's first skeleton to its
+   second one (why a model keeps two is not known yet). Called when a character's animation moves its root bone (the
+   bone the whole body hangs from): play_paired_related_actor_motion, and the viewers' Viewer_TakeRootDelta and
+   consume_model_root_translation_delta.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1264,9 +1292,12 @@ void Char_CopyMotionTrackBones(DrawObjFull *o, u16 layer) {
 
 #pragma pop
 
-/* Notes in the character which motion set a motion comes from: 0 to 2 its own (the shared set, its number + 2 for a
-   player, 10 for a non-player character), 6 to 8 the character it is paired with, 9 to 14 the one that hit it or
-   that one's owner (the other's kind, with 0xFF). Char_GetMotionSet calls it each time it picks a set.
+/* Notes in the character where an animation set comes from, as two numbers (motionSource and motionSourceArg), so the
+   game knows whose animations it is playing. Sets 0 and 1: only whether the character has an animation group (1 yes,
+   0 no). Set 2: the shared set's number, the character's number + 2 for a player, 10 for a non-player character. Sets
+   3 to 5: nothing (0, 0). Sets 6 to 8: the paired character, and sets 9 to 11 the one that hit it, 12 to 14 that one's
+   owner: the other's kind, with 0xFF in the first number to mark "another character". Char_GetMotionSet calls it each
+   time it picks a set.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1326,9 +1357,16 @@ void Char_NoteMotionSource(DrawObjFull *o, u8 set) {
     o->motionSourceArg = b;
 }
 
-/* Unpacks motion reference m (four 16-bit numbers) into info: its motion set, its two tracks' motion numbers
-   (frame0, frame1), its move entries and its events. Set 0xF points on to the character's own entry (m's last number
-   plus the character number). Every motion start and length query calls it.
+/* Unpacks motion reference `m` (four two-byte numbers that describe one move) into `info`. Every animation start and
+   length question calls it.
+   - Its animation set (the high half of the first byte). Set 0xF points on to the character's own entry (m's last
+     number plus the player's character number, or the NPC's model number).
+   - A non-player character's set 2 or 0xF becomes set 1.
+   - Its two layers' animation numbers (frame0, frame1: the low 12 bits of the last two numbers).
+   - Its move entries (unk3 and unk4, from the third byte: which row of the character's move tables gives its
+     movement), its event marks (unk2, from the first byte, spread into the layers' event bits), a mark from the top
+     bits of the last two numbers (unk5) and the fourth byte (unk6); Char_ApplyMotionRef puts the last two into the
+     player's motion mark.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1363,12 +1401,13 @@ void Char_UnpackMotionRef(DrawObjFull *o, MotInfo *info, MotRef *m) {
     info->unk2 = ((info->unk2 & 0xC) << 3) | ((info->unk2 & 3) << 1);
 }
 
-/* Answers the motion reference for motion id: ids 0x1nnn are the same for everyone, 0x2nnn depend on the held
-   weapon's kind and the character's condition, 0x3nnn on the condition alone. Poison or bleeding counts as condition
-   3; one status flag counts as fine. Every motion start calls it.
+/* Answers the motion reference (the record that says which animation to play) for motion id: ids 0x1nnn are the same
+   for everyone, 0x2nnn depend on the held weapon's kind and the character's condition, 0x3nnn on the condition alone.
+   Poison or bleeding counts as condition 3 (the fourth column, not named yet); one status mark (see below) counts as
+   fine. Every motion start calls it.
    Name: worked out from what it does.
    How the games differ: The status bits differ: poison or bleeding is 0x18 in File 1 and 0x8 in File 2; the "count
-   as fine" bit is 0x20 in File 1 and 0x40 in File 2.
+   as fine" bit is 0x20 in File 1 and 0x40 in File 2 (what sets it is not known yet).
    Games: Both games.
    Versions: Japanese. */
 MotRef *Char_GetMotionRef(DrawObjFull *o, s32 id) {
@@ -1402,9 +1441,12 @@ MotRef *Char_GetMotionRef(DrawObjFull *o, s32 id) {
     }
 }
 
-/* Answers the motion file for motion set number set: 0 to 5 the character's own three sets (a non-player character
-   always uses its second), 6 to 8 the character it is paired with, 9 to 14 the one that hit it or that one's owner.
-   NULL when that other character is gone. Notes the source first (Char_NoteMotionSource).
+/* Answers the animation file (the set of animations) for set number `set`, or nothing (NULL) when that other
+   character is gone. It notes the source first (Char_NoteMotionSource).
+   - Sets 0 to 2: the character's own first to third set; a non-player character always gets its second.
+   - Sets 3 to 5: the character's own first to third set, for any character.
+   - Sets 6 to 8: the first to third set of the character it is paired with.
+   - Sets 9 to 11: of the one that hit it; 12 to 14: of that one's owner.
    Name: worked out from what it does.
    How the games differ: the paired character's pointer sits at 0xB24 in File 1 and 0xB3C in File 2.
    Games: Both games.
@@ -1459,10 +1501,11 @@ void *Char_GetMotionSet(DrawObjFull *o, s8 set) {
     return r;
 }
 
-/* Answers how long motion id's first track (which 0) or second track (1) is, in animation frames; 0 when its set is
+/* Answers how long motion id's first layer (`which` 0) or second layer (1) is, in animation frames; 0 when its set is
    missing. Used to time strides (Char_GetStrideFrame) and by Char_MapFrameToMotion.
    Name: worked out from what it does.
-   How the games differ: File 2 masks the motion slot to 15 bits (MOT_SLOT).
+   How the games differ: File 2 keeps only the low 15 bits of the animation's number (MOT_SLOT), since it uses the top
+   bit for something else.
    Games: Both games.
    Versions: Japanese. */
 f32 Char_GetMotionEndFrame(DrawObjFull *o, s32 id, u16 which) {
@@ -1488,11 +1531,11 @@ f32 Char_GetMotionEndFrame(DrawObjFull *o, s32 id, u16 which) {
     return flGetMotionSetTime(set->anims[MOT_SLOT(set, f) + which]);
 }
 
-/* Answers the animation frame that motion id's first track (which 0) or second track (1) loops back to; 0 when it
+/* Answers the animation frame that motion id's first layer (`which` 0) or second layer (1) loops back to; 0 when it
    does not loop or its set is missing. Used by the turn and aim steps (Char_StepTurn, Char_StepAimTurnPos/Neg) and
    by Char_MapFrameToMotion.
    Name: worked out from what it does.
-   How the games differ: File 2 masks the motion slot to 15 bits (MOT_SLOT).
+   How the games differ: File 2 keeps only the low 15 bits of the animation's number (MOT_SLOT).
    Games: Both games.
    Versions: Japanese. */
 f32 Char_GetMotionLoopFrame(DrawObjFull *o, s32 id, u16 which) {
@@ -1523,9 +1566,10 @@ f32 Char_GetMotionLoopFrame(DrawObjFull *o, s32 id, u16 which) {
     return len;
 }
 
-/* Answers where a track would be in motion id if it moved in step with what it plays now: the share of the current
-   motion already played, laid over motion id from its loop frame to its end frame. Lets a walk start in step with
-   the motion before it (Char_StartWalkMotion, Model_AdjustRootY).
+/* Answers where an animation layer would be in motion id if it moved in step with what it plays now: how far through
+   its current animation it is (as a share), placed on motion id between its loop frame and its end frame. A walk
+   then starts at the matching point of its stride (Char_StartWalkMotion, Model_AdjustRootY), so the feet do not
+   jump.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1553,10 +1597,12 @@ f32 Char_MapFrameToMotion(DrawObjFull *o, s32 id, u16 which) {
 }
 
 /* NOT USED BY FILE 2: its own is not finished yet. */
-/* Starts motion id on a character from animation frame a, blending into it over b frames. Almost every character
-   step calls it (over 200 places). Some cases first start another motion: motions 0x2050/0x2051 with a heavy weapon
-   (below danger) go on into 0x2002, blended over 10 frames; in caution they first run 0x200C/0x200D as if fine;
-   Alyssa's 0x2003 with a heavy weapon starts at frame 62.
+/* Starts motion id on a character from animation frame `a`, blending into it over `b` frames. Almost every character
+   step calls it (over 200 places). First, when the character's status has bit 0x80 (File 2: 0x20), a replacement
+   animation may take over and nothing else happens (Char_StartOverrideMotion; File 2 func_005A4AB0). Some ids first
+   start another motion: motions 0x2050/0x2051 (standing) with a heavy weapon (below danger) go on into 0x2002,
+   blended over 10 frames; in caution they first run 0x200C/0x200D as if fine; Alyssa's 0x2003 with a heavy weapon
+   starts at frame 62.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1592,7 +1638,7 @@ void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b) {
                 o->flags |= 2;
             }
             Char_StartMotion(o, 0x2002, 0.0f, 10.0f);
-            o->unk204[0xC] = 1;
+            o->unk204[0xC] = 1; /* (what this mark does is not known yet) */
             o->motion = id;
             return;
         }
@@ -1631,9 +1677,9 @@ void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b) {
     APPLY_MOTION(o, &m, a, b);
 }
 
-/* Starts motion reference m on a character from frame a, blending over b frames, and records its id (the reference's
-   last number) as its current motion. Used where the reference is already known (the paired grabs, the enemies'
-   steps).
+/* Starts motion reference `m` (the record that says which animation to play, as Char_GetMotionRef answers it) on a
+   character from frame `a`, blending over `b` frames, and records its id (the reference's last number) as its current
+   motion. Used where the reference is already known (the paired grabs, the enemies' steps).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1642,11 +1688,16 @@ void Char_StartMotionRef(DrawObjFull *o, f32 a, f32 b, MotRef *m) {
     APPLY_MOTION(o, m, a, b);
 }
 
-/* Starts motion reference m on a character from animation frame a, blending over b frames: works out its move per
-   frame (the distance from the move table, shared over the move's frames), starts the motions of its five tracks
-   and clears the old track links. Every motion start ends here (Char_StartMotion, Char_StartMotionRef,
-   Char_BlendTwoMotions). Not finished: a first draft that does not rebuild the original yet (180 of its 289
-   instructions differ), so the game uses the original's code.
+/* Starts motion reference `m` on a character from animation frame `a`, blending over `b` frames. Every motion start
+   ends here (Char_StartMotion, Char_StartMotionRef, Char_BlendTwoMotions).
+   Steps: find the character's move tables (by character, or an NPC's model); take its move per frame (the distance
+   in the move table, at 0xCB8, spread over the move's frames into 0xCC8 to 0xCD0); clear the two layers' restart
+   marks; add its event marks; find its animation set; start layers 1 and 0 (a player whose last move passed mark
+   0x20 blends a little longer, and flag 2 makes it start with no blend); undo the old links between layers 2 to 4 and
+   clear their records (0x224 to 0x283); start layers 2 to 4 on the second animation; for a player, note its motion
+   mark.
+   A draft: it does not rebuild the original yet (180 of the original's 289 machine steps differ), so the game uses the
+   original's code.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1743,9 +1794,11 @@ void Char_ApplyMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
 #endif
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/char_motion_and_held_item_f2.c. */
-/* Kevin's step: while motion 0x67 plays, takes the root bone's forward move out of the animation and adds it to his
-   own step distance (0x4EC, kept 0 to 10 game units), so he moves by it instead. Any other character's step distance
-   is only capped at 10. Every frame of the run and walk steps (Char_StepRun, Char_StepWalk).
+/* Kevin's step: while his motion 0x67 plays (which move that is is not known yet), takes the root bone's forward move
+   (the root bone is the one the whole body hangs from) out of the animation and adds it to his own step distance
+   (0x4EC, kept 0 to 10 game units), so he moves by it instead. In the animation's first frames (before frame 1 at 30
+   a second, 2 at 60) it only notes where the root starts. Any other character's step distance is only capped at 10.
+   Every frame of the run and walk steps (Char_StepRun, Char_StepWalk).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1772,7 +1825,7 @@ void Char_TakeStepMove(DrawObjFull *o) {
         if (!(v->pos <= v->end)) {
             break;
         }
-        if (v->pos < 3.0f - (gOptions.halfRate != 0 ? 1 : 2)) {
+        if (v->pos < 3.0f - (gOptions.halfRate != 0 ? 1 : 2)) { /* its first frames: note where the root starts */
             v->start = z;
         }
         if (v->flags & 2) {
@@ -1792,8 +1845,9 @@ void Char_TakeStepMove(DrawObjFull *o) {
     }
 }
 
-/* Clears the queue of character requests and the push walls when a room is left or loaded (Room_ClearForLeaving,
-   Room_FinishLoading, Msg_ReleaseForNext).
+/* When a room is left or loaded (Room_ClearForLeaving, Room_FinishLoading, Msg_ReleaseForNext): empties the list of
+   waiting character requests (messages characters leave for each other, such as "push me") and the push walls (the
+   flat surfaces that push characters apart, clear_push_walls).
    Name: worked out from what it does.
    How the games differ: each game calls its own clear_push_walls.
    Games: Both games.
@@ -1807,8 +1861,9 @@ void Char_ClearRequestsAndPushWalls(void) {
 #endif
 }
 
-/* Empties the queue of character requests (its count D_0023BD94 and the 256-byte list D_00386650). Called on a room
-   change and by Actors_UpdatePushing.
+/* Empties the list of waiting character requests (messages characters leave for each other, handled in order): its
+   count (D_0023BD94) goes to 0 and its 256-byte list (D_00386650) is wiped. Called on a room change and by
+   Actors_UpdatePushing.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1817,8 +1872,8 @@ void CharRequest_ClearQueue(void) {
     memset(D_00386650, 0, sizeof(D_00386650));
 }
 
-/* Makes effect 0x54 (84) at an offset from matrix m, or at its origin when ofs is NULL. Enemy60_AppearStep uses it
-   when that enemy appears.
+/* Makes effect 0x54 (84; what it looks like is not known yet) at an offset from the place and turn `m`, or right at
+   that place when `ofs` is NULL (none). Enemy60_AppearStep uses it when that enemy appears.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1831,8 +1886,10 @@ void Effect_Spawn54AtOffset(void *m, f32 *ofs) {
     Effect_Spawn(m, v, 0, 0x54, 0, 0x1A193, Eff_StepFacingParts);
 }
 
-/* Every fifth or sixth call, makes effect 0x80 (128) within 25 game units of one of ten parts of an enemy's model,
-   picked at random (D_006D7E00); t->hasGoal is the call counter. Nothing in our C calls it.
+/* Every fifth or sixth call (picked at random each time), makes effect 0x80 (128; what it looks like is not known
+   yet) within 25 game units of one of ten parts of an enemy's model, picked at random (D_006D7E00). It counts the
+   calls in the enemy's byte called hasGoal, which this enemy does not use for a goal. Nothing in the C code calls it,
+   so which enemy uses it is not known yet.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1854,8 +1911,9 @@ void Enemy_SpawnEffect80OnBody(Thing *t) {
     }
 }
 
-/* Answers 1 when the floor found from 200 game units above a character is of kind 0x81 and the character is at or
-   below it (under that surface), else 0. create_random_surface_mark asks it.
+/* Answers 1 when the floor found from 200 game units above a character is water (floor kind 0x81) and the character is
+   at or below it (under the water's surface), else 0. create_random_surface_mark asks it, so no floor mark is laid
+   under water.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

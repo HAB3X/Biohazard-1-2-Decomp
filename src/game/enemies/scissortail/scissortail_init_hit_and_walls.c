@@ -247,6 +247,114 @@ s32 Scissortail_TakeHit(Thing *t) {
 }
 #endif
 
+#ifdef VERSION_F1
+/* Lets a moving scissortail climb onto a wall it is about to run into.
+   When it runs: every frame from Scissortail_Update; the player sees the scissortail go from the floor straight up
+   a wall without stopping.
+   In: t, the scissortail. Nothing happens while it has a goal to reach (hasGoal 1), while unkC37 is set, or while it
+   is not moving.
+   How: it looks along its movement, 101 game units times its speed ahead, for something solid. Only a surface whose
+   kind has bits 1 and 0x100000 counts (a wall it may climb). The wall's facing gives a heading; by how far that is
+   from the scissortail's own heading (0x10000 is a full turn):
+     - within 0x1000 (a sixteenth of a turn): it takes the wall's heading and goes straight on (piece 2);
+     - 0x1000 to 0x3000 to one side: unless Scissortail_CheckSideWall says that side is blocked, it turns an eighth
+       of a turn (0x2000) off the wall's heading, to that side (pieces 12 and 22).
+     - anything else: nothing.
+   It is then put at the hit point, pushed out along the chosen direction by the same distance, and starts move step
+   0xF at that piece, remembering the step and motion it was in, the hit point and the wall's facing. It skips wall
+   collision for this frame (move flag 1) and sends event 7 to the other players.
+   Name: worked out from what it does (zm2283145's reading).
+   How the games differ: File 2 has its own copy.
+   Games: File 1 only.
+   Versions: Japanese. */
+void Scissortail_StepOntoWall(Thing *t) {
+    MoveView *m = (MoveView *)t;
+    s32 kind;
+    Vec3 hit;
+    Vec3 nrm;
+    Vec3 end;
+    Vec3 step;
+    Vec3 zero = {0};
+    Vec3 dir;
+    f32 len;
+    f32 d;
+    s16 yaw;
+    s16 ang;
+    s8 n;
+
+    if (t->hasGoal == 1) {
+        return;
+    }
+    if (t->unkC37 != 0) {
+        return;
+    }
+    /* The line to test: ahead along its movement. */
+    len = flvecCalcLength(m->vel);
+    if (len <= 0.0f) {
+        return;
+    }
+    d = 101.0f * m->speed;
+    Vec3_Scale(&step.x, m->vel, d / len);
+    Vec3_Add(&end.x, &step.x, t->pos);
+    if (Grid_ShortenSegment(
+            t->pos, &end.x, &hit.x, &nrm.x, -1, 0, &kind) == 0) {
+        return;
+    }
+    /* Only a wall of the right kind. */
+    if (!(kind & 1)) {
+        return;
+    }
+    if (!(kind & 0x100000)) {
+        return;
+    }
+    /* The heading the wall faces, against the scissortail's own. */
+    yaw = Geom_HeadingTo(&nrm.x, &zero.x);
+    ang = yaw - t->rot[1];
+    dir = nrm;
+    if (ang >= -0x1000 && ang <= 0x1000) {
+        t->rot[1] = yaw;
+        n = 0;
+        t->pos[0] = hit.x + dir.x * d;
+        t->pos[1] = hit.y + dir.y * d;
+        t->pos[2] = hit.z + dir.z * d;
+    } else if (ang > -0x3000 && ang < -0x1000) {
+        if (Scissortail_CheckSideWall(t, yaw, 0)) {
+            return;
+        }
+        t->rot[1] = yaw + 0x2000;
+        flvecRotY(&dir.x, D_00239E24);
+        n = 10;
+        t->pos[0] = hit.x + dir.x * d;
+        t->pos[1] = hit.y + dir.y * d;
+        t->pos[2] = hit.z + dir.z * d;
+    } else if (ang > 0x1000 && ang < 0x3000) {
+        if (Scissortail_CheckSideWall(t, yaw, 1)) {
+            return;
+        }
+        t->rot[1] = yaw - 0x2000;
+        flvecRotY(&dir.x, D_00239E28);
+        n = 20;
+        t->pos[0] = hit.x + dir.x * d;
+        t->pos[1] = hit.y + dir.y * d;
+        t->pos[2] = hit.z + dir.z * d;
+    } else {
+        return;
+    }
+    /* Start the climb: remember what it was doing and where it met the wall. */
+    t->prevAct[0] = t->act[0];
+    t->prevAct[1] = t->act[1];
+    ((ScissortailEdgeView *)t)->savedMotion = ((ScissortailEdgeView *)t)->motion;
+    t->act[3] = t->act[1];
+    t->act[1] = 0xF;
+    t->act[2] = n + 2;
+    t->moveFlags |= 1;
+    Scissortail_BuildMatrixAndMove(t);
+    t->tellOthers = 7;
+    *(Vec3 *)&((ScissortailEdgeView *)t)->contact = hit;
+    *(Vec3 *)&((ScissortailEdgeView *)t)->refVec = nrm;
+}
+#endif
+
 #ifdef VERSION_F2
 /* Picks the variant (act[3]) of the action and step the scissortail is starting.
 

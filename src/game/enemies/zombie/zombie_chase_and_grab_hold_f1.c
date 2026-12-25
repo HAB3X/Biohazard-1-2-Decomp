@@ -5,7 +5,9 @@
    Zombie_ChooseActionKind5).
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
+   gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
+   units.
 
    The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
    the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
@@ -134,8 +136,10 @@ void Enemy_SaveOldActionAndEnd(Thing *t);
 extern u16 gOptionsScenario[];
 extern EnemySet gEnemySets[];
 
-/* Chases its target while its first motion plays; leaves the chase when the target is near and ahead, when it has
-   no target or when it comes to a slope; otherwise starts the next motion when its motion ends.
+/* Chases its target while its first motion plays (at its speed times unkC40, its motion speed); leaves the chase
+   when the target is near (within 100 game units) and in front of it (inside half its view each side), when it has
+   no target (enemy mark 0x800 off) or when it comes to a slope (unkD45, the slope under it); otherwise, when its
+   motion ends, starts the motion it chases with (the field at 0xD62).
    Runs every frame it is in action 1 (Zombie_Move), step 4 (Zombie_Chase), piece 1.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -177,8 +181,11 @@ void Zombie_ChaseEntryLoop(Thing *t) {
     }
 }
 
-/* Chases, looping its motion: steers to its goal; when near the goal and facing it, or when its state changes, it
-   picks what to do next; otherwise it picks the turning step from the direction flag and times the cycle out.
+/* Chases, looping its motion: steers to its goal. When the target is near (within 100 game units) and in front of it
+   (inside half its view each side), it picks what to do next; with no target any more (enemy mark 0x800 off) it rushes
+   on (step 5) or idles. On a slope (unkD45, the slope under it: 1 up, -1 down) it takes the slope chase; else, when its
+   plays of the motion run out, it ends the chase. The fields read here by their place in the record: 0xC40 its motion
+   speed (unkC40), 0xC44 its goal, 0xC8C its view (sightAngle), 0xD62 the motion it chases with.
    Runs every frame it is in action 1 (Zombie_Move), step 4 (Zombie_Chase), piece 2.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -224,8 +231,9 @@ void Zombie_ChaseLoopTimeout(Thing *t) {
     }
 }
 
-/* Action 1, step 14: walks to its destination, turning to it; within 50 game units it picks what to do next, otherwise
-   on a slope it starts the slope step (0xF or 16).
+/* Action 1, step 14: walks to its destination (the place at 0xC44), turning to it; within 50 game units it picks what
+   to do next, otherwise on a slope (unkD45) it starts the slope step (15 uphill, 16 downhill).
+   Runs every frame it is in that step's walking piece; you see it walk to a place.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -252,8 +260,10 @@ void Zombie_GoToPointLoop(Thing *t) {
     }
 }
 
-/* Like Zombie_GoToPointLoop, but probes ahead first and starts the approach step (action 1 step 18,
-   Zombie_ApproachObstacle) when the probe finds something.
+/* Like Zombie_GoToPointLoop, but first looks for a locked door 100 game units ahead at a height of 110
+   (Coll_DoorLockAhead) and starts the approach step (action 1 step 18, Zombie_ApproachObstacle) when it finds one.
+   It walks at its type's speed (D_00239D80).
+   Runs every frame it is in that walking piece; you see it walk up to a door that blocks it.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -284,8 +294,9 @@ void Zombie_WalkToBarrierOrPoint(Thing *t) {
     }
 }
 
-/* The same walk as Zombie_GoToPointLoop, run while its motion is not in its second state or the tests for acting on
-   its target fail.
+/* The same walk as Zombie_GoToPointLoop (to the place at 0xC44), used while the zombie walks to its mark: it walks on
+   unless its motion has reached its second part and it can act on its target (both tests must pass to stop it).
+   Runs every frame it is in that walking piece of action 1, step 21 (Zombie_WalkToMark); you see it walk to its spot.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -304,8 +315,9 @@ void Zombie_WalkToMarkLoop(Thing *t) {
     }
 }
 
-/* Action 1, step 22: turns to the heading of its region and starts its next motion when the turn is done, then
-   moves five units a frame toward its destination until it is within five units.
+/* Action 1, step 22: turns to the heading of its region (kept in timer2, which this step uses for a heading, not a
+   time) and starts its next motion (0x69) when the turn is done, then moves 5 game units a frame toward its
+   destination until it is within 5. The byte at 0xC82 (skipRootMotion) is set: its animation does not move it.
    Runs every frame it is in action 1 (Zombie_Move), step 22 (Zombie_ActAtMark), piece 1.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -330,8 +342,11 @@ void Zombie_ActAtMarkTurn(Thing *t) {
     }
 }
 
-/* Action 1, step 29: while its linked partner keeps its flag set it probes ahead and walks toward its goal;
-   otherwise it starts its next motion. With no partner it picks what to do next.
+/* Action 1, step 29: the zombie walks after the character linked to it (the pointer at 0x24 of its record). With no
+   such character, or when that character's status (the word at 0xBA0) no longer has the 0x20000000 mark, it ends the
+   action and chooses again. Else it looks 120 game units ahead at a height of 110 (Coll_DoorLockAhead): unless a door
+   lock is there (answer 2), it goes on to piece 4, its attack off (mark 1 of parts[33] on), with motion 0x59. With
+   the lock there it keeps stepping 10 game units a frame towards its goal (the place at 0xC44).
    Runs every frame it is in action 1 (Zombie_Move), step 29 (Zombie_GoToTargetNode), piece 3.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -365,8 +380,11 @@ void Zombie_GoToTargetNodeProbe(Thing *t) {
     Zombie_StepTowardPoint(t, (f32 *)((u8 *)t + 0xC44), 10.0f);
 }
 
-/* Action 2, step 0, piece 1: waits for its target to be held, then starts its grab motion at a spot beside it;
-   gives up after its wait.
+/* Action 2, step 0, piece 1: waits for its target to be held (the target's motionKind 0xB0, the held pose), then
+   starts its grab motion (0x3E) and works out the move (kept in unkCC and unkD4) to its place 70 game units in front
+   of the target (D_006E5428 turned the way it faces, from the target); piece 2 makes that move over 5 frames (timer0).
+   The held character's grab byte (unkB1C[2]) becomes 0x62 and the byte at 0xCEF is cleared (not known yet). When its
+   wait (timer2) runs out first it gives up (Enemy_StartAction1ByOnline).
    Runs every frame it is in action 2 (Zombie_RunGrab), step 0 (Zombie_GrabA), piece 1.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -392,8 +410,9 @@ void Zombie_GrabAWaitForHold(Thing *t) {
     }
 }
 
-/* Action 2, step 0: moves a fifth of the way to its place beside its target each frame, for five frames, while its
-   motion plays, then starts the next motion.
+/* Action 2, step 0: moves a fifth of the way to its place beside its target each frame (the move kept in unkCC and
+   unkD4), for five frames, while its motion plays, then starts the next motion (0x5E, piece 3). Grab answer 6 sends it
+   to piece 6 with motion 0x40 at once.
    Runs every frame it is in action 2 (Zombie_RunGrab), step 0 (Zombie_GrabA), piece 2.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -421,8 +440,12 @@ void Zombie_GrabASnapToTarget(Thing *t) {
     }
 }
 
-/* Action 2, step 0: keeps beside its target at the close hold place and plays the motions that go with how the
-   target is held.
+/* Action 2, step 0: keeps beside its target at the close hold place (35 game units in front of it, D_006E5460) and
+   plays its holding motions (0x5D and 0x5E by turns, timer1 more times). By the grab answer (grabAnswer, set as the
+   held player struggles; what each answer stands for in the game has not been checked): 5, piece 6 with motion 0x41
+   and a wait of 0x8A (138 frames, about 4.6 seconds); 3, on to piece 4 with motion 0x4C, turned to the target; 4 or 6,
+   piece 6 with motion 0x40. When its holding plays run out, piece 6 with motion 0x40, and the held character's grab
+   byte (unkB1C[2]) becomes 0x63.
    Runs every frame it is in action 2 (Zombie_RunGrab), step 0 (Zombie_GrabA), piece 3.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -463,8 +486,10 @@ void Zombie_GrabAHoldClose(Thing *t) {
     }
 }
 
-/* Action 2, step 0: keeps beside its target at the far hold place and plays the motions that go with how the target
-   is held.
+/* Action 2, step 0: keeps beside its target at the far hold place (14 game units in front of it, D_006E5470) and
+   plays its holding motions. By the grab answer (as in Zombie_GrabAHoldClose): 4, 5 and 6 each end the hold their own
+   way (a wait of 0x6A, 106 frames, about 3.5 seconds, for one of them); the held character's grab byte (unkB1C[2])
+   becomes 2 at the end.
    Runs every frame it is in action 2 (Zombie_RunGrab), step 0 (Zombie_GrabA), piece 5.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -504,8 +529,10 @@ void Zombie_GrabAHoldFar(Thing *t) {
     }
 }
 
-/* Action 2, step 1, piece 1: waits for its target to be held, then starts its grab motion at a spot beside it;
-   gives up after its wait.
+/* Action 2, step 1, piece 1: the second grab (as Zombie_GrabAWaitForHold, with its own motion and place): waits for
+   its target to be held (motionKind 0xB0, the held pose), then starts its grab motion and works out the move (kept in
+   unkCC and unkD4) to its place 85 game units in front of the target (D_006E5490); the held character's grab byte
+   (unkB1C[2]) becomes 0x62 and the byte at 0xCEF is cleared. When its wait runs out first it gives up.
    Runs every frame it is in action 2 (Zombie_RunGrab), step 1 (Zombie_GrabB), piece 1.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -531,8 +558,9 @@ void Zombie_GrabBWaitForHold(Thing *t) {
     }
 }
 
-/* Action 2, step 1: moves a fifth of the way to its place beside its target each frame, for five frames, while its
-   motion plays, then starts the next motion.
+/* Action 2, step 1: moves a fifth of the way to its place beside its target each frame (the move kept in unkCC and
+   unkD4), for five frames, while its motion plays, then starts the next motion. Grab answer 6 sends it to piece 6
+   with motion 0x44 at once.
    Runs every frame it is in action 2 (Zombie_RunGrab), step 1 (Zombie_GrabB), piece 2.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -559,8 +587,10 @@ void Zombie_GrabBSnapToTarget(Thing *t) {
     }
 }
 
-/* Action 2, step 1: keeps beside its target at the close hold place and plays the motions that go with how the
-   target is held.
+/* Action 2, step 1: keeps beside its target at the close hold place (35 game units in front of it, D_006E54C0) and
+   plays its holding motions, as Zombie_GrabAHoldClose does; by the grab answer (grabAnswer: 3, 4, 5 or 6, set as the
+   held player struggles) it moves on, one answer with a wait of 0x66 (102 frames, 3.4 seconds). When its holding
+   plays run out the held character's grab byte (unkB1C[2]) becomes 0x63.
    Runs every frame it is in action 2 (Zombie_RunGrab), step 1 (Zombie_GrabB), piece 3.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -598,8 +628,9 @@ void Zombie_GrabBHoldClose(Thing *t) {
     }
 }
 
-/* Action 2, step 1: keeps beside its target at the far hold place and plays the motions that go with how the target
-   is held.
+/* Action 2, step 1: keeps beside its target at the far hold place (14 game units in front of it, D_006E54D0) and
+   plays its holding motions, as Zombie_GrabAHoldFar does; grab answers 4, 5 and 6 end the hold (one with a wait of
+   0x6C, 108 frames, 3.6 seconds); the held character's grab byte (unkB1C[2]) becomes 2 at the end.
    Runs every frame it is in action 2 (Zombie_RunGrab), step 1 (Zombie_GrabB), piece 5.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -656,6 +687,8 @@ void Zombie_ShowBiteEffect(Thing *t) {
 
     flip = t->unkB9B & 1;
     node = flip != 0 ? 0xE : 0x15;
+    /* its head bone (14 with the other body, else 21): the model's list of bone matrices starts at byte 0x820, one
+       pointer (4 bytes) a bone; the matrix's last row is the bone's place */
     m = **(Mat44 **)((node << 2) + (s32)(u8 *)t->model + 0x820);
     pos[0] = m.m[3][0];
     pos[1] = m.m[3][1];
@@ -674,8 +707,10 @@ void Zombie_ShowBiteEffect(Thing *t) {
     Effect_StartContactEffect0(pos, euler);
 }
 
-/* Action 2, step 2, piece 1: waits for its target to be held, then starts its grab motion and moves to a spot
-   beside it; gives up after its wait.
+/* Action 2, step 2, piece 1: waits for its target to be held (the target's motionKind 0xB0, the held pose), then
+   starts its grab motion and moves to its place by the target (16 game units to the side and 88 in front,
+   D_006E5508); the held character's grab byte (unkB1C[2]) is set and the byte at 0xCEF cleared. When its wait runs
+   out first it gives up: it lies and waits (action 1, step 25, 0x19).
    Runs every frame it is in action 2 (Zombie_RunGrab), step 2 (Zombie_GrabC), piece 1.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -699,8 +734,10 @@ void Zombie_GrabCWaitForHold(Thing *t) {
     }
 }
 
-/* Action 2, step 8, piece 1: waits for its target to be held, then starts its grab motion at a spot beside it;
-   gives up after its wait and goes to step 7.
+/* Action 2, step 8, piece 1: waits for its target to be held (the target's motionKind 0xB0, the held pose), then
+   starts its grab motion (0x6F) standing at its enemy set's place (D_0071A040 and D_0071A048, the set's x and z) plus
+   42 game units in front (D_006E5568, turned the way it faces), and marks the held character's grab byte (the byte at
+   0xB1E) with 0x62. When its wait (timer2) runs out first, it goes back to its post (step 7).
    Runs every frame it is in action 2 (Zombie_RunGrab), step 8 (Zombie_PlacedGrab), piece 1.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -728,8 +765,9 @@ void Zombie_PlacedGrabWait(Thing *t) {
     }
 }
 
-/* Moves the zombie four units back along its facing while its motion plays; when it ends the zombie dies: its enemy
-   set is marked dead and it goes to the down action (4, 8).
+/* Moves the zombie 4 game units back a frame (D_006E5598) along its facing while its motion plays; when it ends the
+   zombie dies: its reaction timer starts at step 8 (Enemy_StartReactionTimerAtStep), its enemy set is marked dead,
+   and it goes to down step 8 (Zombie_Reappear, which brings it back later).
    Runs every frame it is in action 2 (Zombie_RunGrab), step 8 (Zombie_PlacedGrab), piece 5.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -750,9 +788,10 @@ void Zombie_StepBackAndDie(Thing *t) {
     }
 }
 
-/* Action 4 (down): lies in its waiting motion; when its enemy set's timer runs out it gets up (action 4 step 3,
-   Zombie_GetUpNoBlend). A zombie with no health left waits until its set is ready to respawn, then comes back with full
-   health.
+/* Action 4 (down): lies in its waiting motion; when its own wait (timer1) runs out it gets up (action 4 step 3,
+   Zombie_GetUpNoBlend). A zombie with no health left waits until its enemy set's timer reads 0xFF (gEnemySetTimer:
+   ready to come back), then comes back with the health its set's record keeps (D_0071A04E). Between plays it rests 1
+   to 3 seconds ((a random 0 to 119, plus 60) sixtieths, divided by gFrameStep).
    Runs every frame it is in action 4 (Zombie_Downed), step 2.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -841,8 +880,9 @@ void Zombie_LieThenGetUp(Thing *t) {
     }
 }
 
-/* Action 7 (door): turns toward the stored heading and moves five units a frame toward the stored point until it is
-   within five units, then steps its motion.
+/* Action 7 (door): turns toward the stored heading and moves 5 game units a frame toward the stored point (the place
+   at 0xD48) until it is within 5 game units, while its motion plays on. The field at 0x54A is set to 4 and the byte
+   at 0xC82 (skipRootMotion) to 1: its animation does not move it (what 0x54A is for is not known yet).
    Runs every frame it is in action 7 (Zombie_UseDoor), step 0 (Zombie_GoThroughDoor), piece 1.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -867,8 +907,10 @@ void Zombie_WalkToDoorSpot(Thing *t) {
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
 }
 
-/* Action 7 (door): holds its pose, tells the other players where it is every 60 frames and moves on when the door
-   interaction ends.
+/* Action 7 (door): holds its pose, tells the other players where it is every 2 seconds (0x3C, 60 frames at 30 a
+   second; this count is not divided by gFrameStep) and moves on when the door opens (its state, Switch_GetStatus, is
+   1, 5 or 6, or the door zone answers with door action 7). unkC82 (skipRootMotion) is set: its animation does not move
+   it; unkAB8, unkAB9 and unk115 are door bytes whose use is not known yet.
    Runs every frame it is in action 7 (Zombie_UseDoor), step 4 (Zombie_ComeInDoor), piece 5; action 7 (Zombie_UseDoor),
    step 6 (Zombie_ComeInLinkedDoor), piece 5.
    Name: worked out from what it does.
@@ -914,18 +956,19 @@ void Zombie_WaitInDoorway(Thing *t) {
     }
 }
 
-/* Shows the zombie and plays three motions in turn (get up, walk, and the last one), then goes to action 4, step
-   0xC.
+/* Shows the zombie and plays three motions in turn (getting up, motion 0x36; its fast walk, motion 8; and motion
+   0x68, which has not been checked), then goes to action 4, step 12 (0xC, Zombie_GetUpBlend). A kind 1 zombie (unk4)
+   that follows a room script starts it over (unkD58 and its set's scriptStep 0); unkC37 0 is its normal walk.
    Runs every frame it is in action 10 (Zombie_ReenterRoom), step 2.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_AppearSequence(Thing *t) {
-    t->moveFlags = 5;
+    t->moveFlags = 5; /* for this frame: walls do not stop it (1) and nothing can hit it (4) */
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->enemyFlags |= 8;
+    t->enemyFlags |= 8; /* the 8 enemy mark on (not known yet) */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -961,19 +1004,20 @@ void Zombie_AppearSequence(Thing *t) {
     }
 }
 
-/* Shows the zombie walking for about three seconds and then puts it back in its start state; when the first three
-   scenario values are all 1 it plays the whole walk and the last motion instead and goes to action 4 step 12
+/* Shows the zombie walking in (its fast walk, motion 8) for 3 seconds (180 sixtieths), then ends the action and lets
+   it choose anew (Enemy_SaveOldActionAndEnd). In scenario 1 (Outbreak), room 1, variant 1 (the three numbers of
+   gOptionsScenario all 1) it plays the whole walk and the last motion instead and goes to action 4 step 12
    (Zombie_GetUpBlend).
    Runs every frame it is in action 10 (Zombie_ReenterRoom), step 3.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_AppearTimedOrSkip(Thing *t) {
-    t->moveFlags = 5;
+    t->moveFlags = 5; /* for this frame: walls do not stop it (1) and nothing can hit it (4) */
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    t->enemyFlags |= 8;
+    t->enemyFlags |= 8; /* the 8 enemy mark on (not known yet) */
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -1014,10 +1058,12 @@ void Zombie_AppearTimedOrSkip(Thing *t) {
     }
 }
 
-/* Picks the next step of action 1 for a zombie on a marked route: head for its route point (step 21), or step
-   0x16 within 50 game units of it; off the route, by how interested it is in its target and how far away that is.
+/* Picks the next step of action 1 for a zombie on a marked route: head for its route point (step 21,
+   Zombie_WalkToMark), or
+   act there (step 22, Zombie_ActAtMark) within 50 game units of it; off the route, by how interested it is in its
+   target and how far away that is.
    Held in row 2 of gZombieChoosersAfterAction, gZombieChoosersAfterMove and gZombieChoosersOnWander, which
-   Enemy_EndAction, Enemy_SaveOldActionAndEnd and Zombie_StartWander runs.
+   Enemy_EndAction, Enemy_SaveOldActionAndEnd and Zombie_StartWander run.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1115,7 +1161,7 @@ void Zombie_ChooseActionKind4(Thing *t) {
 /* Picks the next action for kind 5 zombies: a step of action 1 by how interested it is in its target and how far
    away that is, unless the tests for acting on its target take over.
    Held in row 5 of gZombieChoosersAfterAction and gZombieChoosersOnWander, which Enemy_EndAction and Zombie_StartWander
-   runs.
+   run.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1151,11 +1197,12 @@ void Zombie_ChooseActionKind5(Thing *t) {
     }
 }
 
-/* Picks a step of action 1: lie and wait (0x19) when its interest in its target is low, otherwise the reaching
-   chase (0x1B) or step 28 by whether the target is more than 150 game units away; the tests for acting on its target
+/* Picks a step of action 1: lie and wait (step 25, 0x19) when its interest in its target is low, otherwise the
+   reaching chase (step 27, 0x1B) or step 28 (Zombie_LieAfterGrab) by whether the target is more than 150 game units
+   away; the tests for acting on its target
    may take over.
    Held in row 9 of gZombieChoosersAfterAction and gZombieChoosersOnWander, which Enemy_EndAction and Zombie_StartWander
-   runs.
+   run.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1171,7 +1218,7 @@ void Zombie_ChooseChaseStepByDistance(Thing *t) {
     t->prevAct[1] = t->act[1];
     t->act[2] = 0;
     t->act[3] = 0;
-    if (t->interest[(u8)t->targetIsNpc][t->targetIndex] < 0xFA0) {
+    if (t->interest[(u8)t->targetIsNpc][t->targetIndex] < 0xFA0) { /* interest 4000 (it builds up to 8191) */
         Enemy_EnterAction(t, 1, 0x19);
         return;
     }
@@ -1191,7 +1238,8 @@ void Zombie_ChooseChaseStepByDistance(Thing *t) {
     }
 }
 
-/* Sets the scenario event flag that belongs to this zombie's enemy set, for this player.
+/* Sets the scenario event flag that belongs to this zombie's enemy set, for this player: the flag number comes from
+   the tables D_006E57D0 and D_006E57E0, by the set's unk29 number. It runs as the zombie leaves through a door.
    Called by EnemySet_SendIntoRoom and Zombie_FinishRouteToDoor.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -1207,7 +1255,15 @@ void Enemy_SetScenarioEventFlag(s32 idx, s32 on) {
     }
 }
 
-/* Chooses lunge, return-to-home, or distance-based pursuit after a reset.
+/* Chooses what a home-keeping zombie (kind 7) does next. When it can chase its target and notices it within 150 game
+   units (Enemy_Notices, a view of 0x10000, all round, and unkD55), it lunges (action 2, step 12, 0xC). Else, inside its
+   home circle (D_006E5380, its row picked by unkBA7: a centre and a radius): with a target it is keen on (interest,
+   unkBF8, 4000 or more; it builds up to 8191) more than 150 game units away it goes direct (step 19, 0x13), nearer it
+   pauses (step 6); with no such target it idles (step 0). Outside the circle it goes home (step 20, 0x14,
+   Zombie_ReturnHome).
+   Runs when a kind 7 zombie's action ends or it starts to wander (row 7 of gZombieChoosersOnWander and
+   gZombieChoosersAfterAction).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 // src: BEHAVIOUR (category 6 home-circle action choice)

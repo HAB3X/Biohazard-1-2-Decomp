@@ -25,8 +25,10 @@ void KanjiEuc2SjisEx();
 /* State 6 of a web transfer: copies the reply's body into the transfer's buffer (cut to fit, with an end marker), and
    turns Japanese text sent as EUC into Shift-JIS (the console's Japanese letter code) when the transfer asks and the
    page is not Shift-JIS already. Then moves on to state 7. Errors: 0x11 when the transfer was stopped, 7 when no reply
-   came.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   came. Runs once a frame during a page fetch, after the request is sent (http_test_proc calls it from the state
+   table).
+   Name: from Monster Hunter 1's decomp (mh1-xbox); the "test" in the name is Monster Hunter's naming for these states,
+   not a test.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005DA880
@@ -74,10 +76,11 @@ void http_test_06(CpHttp *http) {
 }
 
 /* State 1 of a web transfer: reads (parses) the web address, and the proxy addresses (a go-between server) the flags
-   ask for (bit 1 the normal proxy, bit 2 the secure one), then moves on to state 2. A step of its own runs first and
-   turns off the network's problem watch (CpInetInterfaceProblemEnable(0)). Errors: 0x11 when the transfer was stopped,
-   1 when an address cannot be read.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   ask for (flag value 1 the normal proxy, value 2 the secure one; both can be set), then moves on to state 2. A step
+   of its own runs first and turns off the network's problem watch (CpInetInterfaceProblemEnable(0)). Errors: 0x11
+   when the transfer was stopped, 1 when an address cannot be read. Runs once a frame at the start of a page fetch
+   (http_test_proc calls it from the state table).
+   Name: from Monster Hunter 1's decomp (mh1-xbox); "test" is Monster Hunter's naming for these states.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005D9B20
@@ -100,7 +103,8 @@ void http_test_01(CpHttp *http) {
             CP_HTTP_END(http, 1, 0, 0xB);
             return;
         }
-        /* match: the first test goes through an int copy of the byte, sign-extended again */
+        /* Code note: the flags are copied into a local first, as the original does, so the program comes out the
+           same. */
         flags = http->flags;
         if (flags != 0) {
             if ((signed char)flags & 1) {

@@ -32,17 +32,16 @@
 
 /* Moves the pointer or the focus on a lobby web page. Runs every frame while a page is up; you see the pointer glide or
    the highlight jump from link to link. Name: from Monster Hunter 2's decomp.
-     Step map: 1  the left stick moves the pointer, on a page with the pointer or with the stick at rest (File 2 keeps
-     it inside an
-        open list)
+     Step map:
+     1  the left stick moves the pointer, on a page with the pointer or with the stick at rest (File 2 keeps it
+        inside an open list)
      2  on a page without the pointer, the stick moves the focus: to the next object for directions 2 to 9 (right and
-        down), to the previous one for the rest; held, it repeats every 8 frames
+        down), to the previous one for the rest; held, it repeats every 8 frames (about a quarter of a second)
      3  the arrow keys, then the pad's directions, do the same; "next:" and "prev:" find the next or previous object
-     that
-        can be chosen (PageObj_Activate)
+        that can be chosen (PageObj_Activate); a page without the pointer goes round from the first to the last
      4  nothing pressed: note the stick as let go and clear the repeat count
-   The pointer's speed by the stick's tilt (0 to 3): 0, 2, 8 and 12 pixels a frame (D_005E1A50). The stick's direction
-   is one of 16 (0 up, 4 right, 8 down, 12 left).
+   The pointer's speed by the stick's tilt (0 to 3): 0, 2, 8 and 12 pixels a frame (the speed table D_005E1A50). The
+   stick's direction is one of 16 (0 up, 4 right, 8 down, 12 left).
 
    How the games differ: File 2 also moves an open list's cursor (Select_Down, Select_Up), and has Tab for the next
    object, Esc or cancel to close the list, and Page Up and Page Down to scroll it 9 rows. File 1 has none of these, and
@@ -66,8 +65,10 @@ void Page_Navigate(void) {
     BrowserObj *listObj;
 #endif
 
+    /* The pointer's speed for each tilt: 0, 2, 8, 12 pixels a frame. */
     speed = D_005E1A50;
-    /* Do nothing while a new page is being asked for (unless the page hides its message icon). */
+    /* Do nothing while a new page is being asked for. A page whose style hides the loading mark
+       (PAGE_STYLE_NO_MSG_ICON) keeps the pointer moving meanwhile. */
     if (gBrowserState->page == PAGE_LOAD_REQUESTED && (gBrowserState->style & PAGE_STYLE_NO_MSG_ICON) >> 9 == 0) {
         return;
     }
@@ -81,8 +82,8 @@ void Page_Navigate(void) {
         /* File 2: an open list keeps the pointer inside it: 10 pixels in from its sides, and over its rows (up to 10
            rows of 18 pixels) above or below the list's box. */
         if (gBrowserSub->listCount > 0) {
-            /* match: the open list's object is read as the array's address plus the byte offset: indexed as
-               pageObj[activeObj], the compiler adds the array's offset at another point than the game's code does */
+            /* The open list's object. (Code note: read through the list's place taken as a number plus 4 bytes per
+               object; the plain pageObj[activeObj] does not rebuild the original.) */
             listObj = *(BrowserObj **)((u32)gBrowserWork->pageObj + gBrowserSub->activeObj * 4);
             x = listObj->x - gBrowserState->x;
             if (gBrowserSub->cursorX < 10.0f + x) {
@@ -307,7 +308,8 @@ void Page_Navigate(void) {
                 }
                 return;
             } else {
-                /* Step 4: nothing pressed: the stick counts as let go, and the repeat count starts again. */
+                /* A page without the pointer goes round: find the last object, then the last one that can be chosen
+                   from there back. */
                 for (i = 0; i < PAGE_OBJ_COUNT; i++) {
                     if (PAGE_OBJ(i) == NULL || PAGE_OBJ(i)->active == 0) {
                         break;
@@ -321,6 +323,7 @@ void Page_Navigate(void) {
             }
         }
     } else {
+        /* Step 4: nothing pressed: the stick counts as let go, and the repeat count starts again. */
         gBrowserWork->stickReleased = 1;
         gBrowserSub->stickRepeat = 0;
     }
@@ -383,7 +386,8 @@ void Page_ReloadOrShow(void) {
     char *url;
 
     if (BsRouteReloadCheck() != 0) {
-        /* match: a switch on the one value; an if compiles to three instructions fewer. */
+        /* Only when no style wait runs (0). Code note: written as a switch on the one value, as the original's code
+           is; an if gives shorter code. */
         switch (gBrowserState->styleWait) {
         default:
             return;
@@ -409,6 +413,7 @@ void Page_ReloadOrShow(void) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 Page_ScrollInput (mh2-decomp, CC0): src/lobby/page_input.c (MH2 tests the pointer style bit)
 void Page_ScrollInput(void) {
+    /* The right stick's step across (dx) and down (dy) for each of its 16 directions: -1, 0 or +1 each. */
     StickSteps dx = D_005E1A60;
     StickSteps dy = D_005E1A70;
     s8 stepY;

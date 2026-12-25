@@ -16,14 +16,11 @@ s32 Npc_SendActionToOthers(ActorF2 *t, s32 a);
 
 extern NpcRecord gNpcRecords[];
 
-/* State 0 of the third kind of NPC: sets it up.
-
-   In: a, the NPC. Out: nothing; its record is marked (flags 9), its action and state bytes are cleared, and its step
-   counter (0x1168) starts at 0, 20 or 40 by its mode (the word at 0x105C: 3, 6 or 9).
-
-   The same as func_006A08C0, the first kind's.
-
-   The third kind's update (func_00713AC0) runs it every frame in that state.
+/* File 2: state 0 of the third kind of NPC in this folder (its update is func_00713AC0; which NPC models are of this
+   kind is decided by File 2's NPC code, still in assembly), once, when it is placed. It sets marks 1 and 8 on its saved
+   record (what they stand for is not known yet), clears its scene steps and actions, sets its way to 0 (standing), and
+   moves it on to state 1 (start). Its scene starts at step 0, 20 or 40 by its setting at byte 0x105C (3, 6 or 9; what
+   that setting is is not known yet). It is the same as func_006A08C0, the first kind's.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00713BB0(ActorF2 *a) {
@@ -57,16 +54,12 @@ void func_00713BB0(ActorF2 *a) {
     }
 }
 
-/* The third kind of NPC waits for a signal, plays one scene, and is then hidden.
-
-   What the player sees: the character stands until the story reaches a point, plays its one move (pose 0x65E), and is
-   gone.
-   When the game runs it: once a frame while the NPC is alive (from run_npc_commands_while_alive).
-   In: a, the NPC. Out: nothing.
-        step 0: when the game's flag word D_0048FE78 has bit 0x40, start the move, set bit 0x10 there, and (online)
-                tell the other players; once bit 0x10 is seen set at the start of a frame, the NPC is not drawn
-        step 1: when the move is over (0xFE8 back to 0), the NPC is not drawn
-
+/* File 2: the scene of the third kind of NPC, every frame while it lives (from run_npc_commands_while_alive): the
+   character stands until the story reaches a point, plays its one scripted motion (motion 0x65E, way 8) and is gone.
+   Step 0: when player flag 0x46 is set (bit 0x40 of D_0048FE78, word 2 of the first flag bank) it starts the motion,
+   sets player flag 0x44 there (bit 0x10), and tells the other players online; once flag 0x44 is already set at the
+   start of a frame, the character is hidden. When it starts the motion, step 0 moves on to step 1 (func_00713EA0). Step
+   1: when the motion is over (byte 0xFE8 back to 0), it is hidden.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00713D80(ActorF2 *a) {

@@ -9,8 +9,9 @@
 #include "online_connection_decls.h"
 #include "net_devices_decls.h"
 
-/* DeviceUpdateStatus: looks again at which USB network devices are plugged in, in case the player has plugged one in
-   or pulled one out.
+/* DeviceUpdateStatus: looks again at which USB network devices are plugged in, in case the player has plugged one in or
+   pulled one out. Runs when the network programs start (DeviceModuleInitialize_blocking), after an Ethernet driver is
+   taken out, and when the connection is closed.
 
    It does nothing once a device has been chosen. It asks the device searcher how many USB devices there are; if the
    number has changed, it asks about each of the 32 USB places in turn and files what is there (set_device_no), then
@@ -31,14 +32,14 @@ s32 DeviceUpdateStatus(void) {
     if (CurDevice != 0) {
         return 0;
     }
-    /* Ask the device searcher (question 0) how many USB devices there are; the answer comes back in the shared
-       block's first word. */
+    /* Ask the device searcher (question 0) how many USB devices there are; the answer comes back in the first
+       4-byte number of the block both chips share (SifRpcWork_buf). */
     search_sif_call_rpc(0);
     count = SifRpcWork_buf[0];
     if (count != UsbDeviceNum) {
         /* The number changed. For each USB place, ask about it (question 1, with the place's number in the first
-           word). The answer's words: 0 the device's number (-1: nothing there), 1 its product number, 2 a value
-           the game passes on but never uses, 3 its state. */
+           4-byte number). The answer's four numbers: 0 the device maker's number (-1: nothing there), 1 its product
+           number, 2 a value the game passes on but never uses, 3 its state. */
         i = 0;
         status = &SifRpcWork_buf[3];
         unused = &SifRpcWork_buf[2];
@@ -66,12 +67,13 @@ s32 DeviceUpdateStatus(void) {
     return 0;
 }
 
-/* bind_rpc_blocking: links the game to a helper program on the console's second processor, trying again and again
-   until that program is there. In: client, the link's notes; id, the helper's number.
+/* bind_rpc_blocking: links the game to a helper program on the console's second processor, trying again and again until
+   that program is there. In: client, the link's notes; id, the helper's number.
 
-   Between tries it does a little busy work that does nothing (sets a number to 0x10000, then to 0): what is left of
-   a pause between tries, made too short to matter.
-   match: the original keeps that number in memory and reads it back (volatile), so the code keeps it there too.
+   Between tries it does a little busy work that does nothing (sets a number to 65,536, then to 0): what is left of a
+   pause between tries, made too short to matter. Runs when the network programs start, and when the USB device searcher
+   is loaded again after a driver is taken out.
+   Code note: the original keeps that number in memory and reads it back, so the code does too ("volatile").
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
@@ -89,9 +91,9 @@ void bind_rpc_blocking(SifClientData *client, int id) {
     }
 }
 
-/* rpc_initialize: gets the network layer ready (CpInetInitialize), which talks to the network helper program by remote
-   calls (RPC: asking a program on the console's second processor to run a function) (rpc: remote call (RPC)). Out:
-   always 0.
+/* rpc_initialize: gets the game's internet calls ready (CpInetInitialize), which talk to the network program by remote
+   calls (RPC: asking a program on the console's second processor to run a function). Runs once the network device's
+   driver programs are loaded (DeviceLoadDriver, DeviceLoadDriver2). Out: always 0.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

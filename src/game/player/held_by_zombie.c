@@ -14,7 +14,9 @@
 
 #define FLOOR_MOTIONS VER(7, 5)     /* animations of gZombieFloorMotions for each motion set */
 
-/* Picks a number by whether the zombie holds the character from the front or from behind (act[3] 1).
+/* Picks one of two numbers by whether the zombie holds the character from the front (`front`) or from behind
+   (`behind`, when act[3] is 1). Char_HeldByZombie uses it to pick each bite's hit kind and animation.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 static inline u8 by_side(DrawObjFull *o, u8 front, u8 behind) {
@@ -24,21 +26,24 @@ static inline u8 by_side(DrawObjFull *o, u8 front, u8 behind) {
 /* A zombie has hold of the character. It waits for the zombie to reach it, is bitten again and again (each bite one
    of two animations, as gZombieBiteOrder says), and then breaks free, pushes the zombie off, or falls and is bitten
    on the floor until it dies or gets away. The zombie is moved along with the character's animation.
-   Runs every frame while the character is in action 5, step 1 (entry 1 of D_006DD850 and D_0071EA20); you see the
-   zombie grab and bite. In: o, the character. Out: nothing.
+   Runs every frame while the character is in action 5, step 1 (entry 1 of the tables the games run for a character
+   held by an enemy, D_006DD850 and D_0071EA20); you see the zombie grab and bite. In: o, the character. Out:
+   nothing. The holder is kept in unkB24.
    Name: worked out from what it does.
 
    Pieces (act[2]; act[3] is 1 when held from behind):
      0        pairs with the zombie (grab kind GRAB_KIND_FRONT or GRAB_KIND_BEHIND) and faces it
      1        waits up to one second for the zombie to be ready
      2        the caught animation
-     3 to 6   bitten (hit kinds 4 then 5 from the front, 6 then 7 from behind) until health runs out (piece 30) or
-              the zombie sends GRAB_KILL (piece 10 with health left, else 30)
-     10, 11   breaks free (Mark, with hit flag 1, kicks the zombie off: gKickOffMotions)
-     20, 21   pushes the zombie off (set from outside this function)
+     3 to 6   bitten (hit kinds 4 then 5 from the front, 6 then 7 from behind: the zombie bite's entries in the
+              game's table of hits) until health runs out (piece 30) or the zombie sends GRAB_KILL (piece 10 with
+              health left, else 30)
+     10, 11   breaks free (Mark, when hit mark 1 is on, kicks the zombie off instead: gKickOffMotions; which hits put
+              that mark on is not traced yet)
+     20, 21   pushes the zombie off (only other code sets piece 20; which code is not traced yet)
      30, 31   falls to the floor (File 1: nothing can hit it meanwhile)
      32 to 34 bitten on the floor, by the bite order, until the zombie sends GRAB_DEAD (piece 50)
-     35, 36   gets away from the floor; 37, 38 kicks it off from the floor (both set from outside)
+     35, 36   gets away from the floor; 37, 38 kicks it off from the floor (both set only by other code)
      50 to 52 dies
      0xFF     one second of not being hit; Mark (this machine's player, hit flag 1, run and aim held) goes straight
               into his special action (action 2, step 0x15; File 2 0x1F) at piece 10; else stands
@@ -54,7 +59,8 @@ void Char_HeldByZombie(DrawObjFull *o) {
     u8 step = o->act[2];
     s32 freed;
 
-    /* This frame: its animation moves it its own distance and (File 1) nothing can hit it (actor.h's MOVE_ bits). */
+    /* This frame: its animation moves it its own distance and (File 1) nothing can hit it (the frame's movement
+       marks, moveFlags). */
     o->moveFlags |= VER(0xC, 8);
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* Something outside the step asked for a new animation: stand up at once, blending over 10 frames. */

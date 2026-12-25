@@ -21,10 +21,11 @@ s32 __cnet_SendSet_MiniDataRegist(u8 *data, s32 len);
 s32 PersonalData_RequestSendF2(u8 *data, s32 len, void (*onReply)(NetMsg, NetMsg *));
 s32 Mail_RequestSendF2(u8 *user_id, u8 *text, void (*onReply)(NetMsg, NetMsg *));
 
-/* PersonalData_RequestSendF2: sends the player's own details to the lobby server (server request 0x6190). The answer
-   comes later, so the request takes one of the "waiting for the server" slots. In: data and len, the details and
-   their length; onReply, the function to call when the server answers. Out: the slot's number, or -1 when every slot
-   is taken and nothing was sent.
+/* File 2's request that saves the player's short profile (the details other players see) on the lobby server (command
+   0x6190). In: data and len, the profile and its length in bytes; onReply, the function to call when the server
+   answers. Gives back the number of the waiting request, or -1 when all 128 are in use and nothing was sent. Runs when
+   the player goes into or makes a room, or finishes the login.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 // src: MH2 0x007067F0 (the same shape as MH2's LobbyReq_Level1SetGroupInfo, with another request)
@@ -39,9 +40,11 @@ s32 PersonalData_RequestSendF2(u8 *data, s32 len, void (*onReply)(NetMsg, NetMsg
     return -1;
 }
 
-/* Mail_RequestSendF2: sends a mail to another player through the lobby server (server request 0x6704). In: user_id,
-   who it is for; text, the mail; onReply, the function to call when the server answers. Out: the slot's number, or
-   -1 when every slot is taken and nothing was sent.
+/* File 2's request that sends a mail to another player through the lobby server (command 0x6704). In: user_id, who it
+   is for; text, the mail; onReply, the function to call when the server answers. Gives back the number of the waiting
+   request, or -1 when all 128 are in use and nothing was sent. Runs when the player sends a mail from the mail screen
+   (send_mail_to_targets).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 // src: MH2 0x007067F0 (the same shape as MH2's LobbyReq_Level1SetGroupInfo, with another request)

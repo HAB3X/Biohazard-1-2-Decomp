@@ -10,12 +10,14 @@
 #include "capcom/browser.h"
 #include "netwk_browser.h"
 
-/* match: this compiler build at optimization level 4 (3.0b52 hoists the loop's loads differently) */
+/* match: this file rebuilds the original only with this compiler at its level 4 settings (a later compiler
+   build orders the loop's reads differently). */
 #pragma optimization_level 4
 
 /* Page_PointAt: works out what the pointer of the lobby's web page viewer is resting on.
 
-   When the game runs it: each frame the pointer has moved. A page with a status line first has it set to show the
+   When the game runs it: every frame a page is up and no page object is in use (Dialog_PageStep), and when cancel
+   puts the pointer on the page's back button. A page with a status line first has it set to show the
    page's title. Then, on a page that scrolls up and down, a pointer over a scroll bar changes nothing more. Otherwise
    it goes through the things on the page and takes the first one whose box holds the pointer and which can be
    chosen: a link that leads somewhere, a picture that can be clicked, or a box to type in. That thing becomes the
@@ -54,8 +56,8 @@ void Page_PointAt(void) {
         }
     }
     for (i = 0; i < PAGE_OBJ_COUNT; i++) {
-        /* Each thing on the page in turn, until the list ends.
-           match: the thing is read through where its place in the list is, as in Page_Click */
+        /* Each thing on the page in turn, until the list ends. (Code note: read through its place in the list taken
+           as a number, as in Page_Click, to rebuild the original.) */
         item = (*(BrowserObj **)((u32)&gBrowserWork->pageObj[i]));
         if (item == NULL) {
             break;

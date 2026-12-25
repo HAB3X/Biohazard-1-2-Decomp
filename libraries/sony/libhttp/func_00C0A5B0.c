@@ -13,8 +13,9 @@
 
 extern s32 sceHTTPClose(HttpClient *client);
 
-/* Stops a web connection's helper jobs and closes its network connection if anything is still open. In: `client`. Out:
-   0.
+/* Stops a web connection's helper jobs and closes its network connection if anything is still open. sceHTTPDestroy
+   calls it when the lobby's web browser is done with a connection. In: `client`. Out: 0.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00C0A5B0.c func_00C0A5B0

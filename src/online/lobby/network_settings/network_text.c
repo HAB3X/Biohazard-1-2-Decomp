@@ -76,10 +76,12 @@ s32 ncm_center_x(u8 *s, s32 width) {
     return (s16)((0x280 - width * wide - single * half) / 2);
 }
 
-/* Draws str at (x, y) in text colour col. Each two-letter code that starts with % is drawn in colour col2 instead: %s
-   the chosen slot's name, %y a number from net_common_w, %1 and %2 slot 1's and slot 2's names (File 2 adds %v); any
-   other code draws a full-width %. A two-byte letter is size dots wide and a one-byte one half of that. Colours above 4
-   count as 4. The help pages use it for each line, every frame while a network screen is up.
+/* Draws str at (x, y), in dots, in text colour col. Each two-letter code that starts with % is drawn in colour col2
+   instead: %s the chosen memory card slot's name, %y the number the memory card code left after loading the save's
+   card picture, %1 and %2 slot 1's and slot 2's names (File 2 adds %v, two numbers kept by the update steps); any
+   other code draws a full-width %. A two-byte (Japanese) letter is size dots wide and a one-byte one half of that.
+   Colours above 4 count as 4. The help pages use it for each line, every frame while a network screen is up, so the
+   player reads, for example, the slot their card is in.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -127,6 +129,7 @@ void ncm_str_disp_sub(u8 *str, s32 x, s32 y, s32 col, s32 col2, s32 size) {
             }
         }
 #ifdef VERSION_F2
+        /* File 2: a line that holds the %v code starts 4 half-letters further left, to make room for its numbers. */
         if (strstr((char *)str, D_005F6BB8) != NULL) {
             x -= half * 4;
         }
@@ -212,9 +215,10 @@ void start_net_screens(void) {
 void start_net_screens(void);
 #endif
 
-/* One frame of the network settings screens: the first call sets them up for task a, the next ones run the network
-   menus (ms_network_sub) until they end or are left, and after that each frame goes back to the front end
-   (Net_ReturnToFrontEnd). Runs every frame while the screens are up.
+/* One frame of the network settings screens: the first call keeps a (the task that runs them, passed on by
+   run_front_end_frame) and sets the screens up, the next ones run the network menus (ms_network_sub) until they end
+   or are left, and after that each frame goes back to the front end (Net_ReturnToFrontEnd). The front end's task
+   (run_front_end_frame) runs it every frame while the screens are up; the player sees the network menus.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */

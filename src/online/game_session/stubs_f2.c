@@ -9,7 +9,8 @@
 #include "online_game_session_decls.h"
 
 /* Hands its four inputs on to Result_FormatRecordLinesFromTexts, File 2's writer of a record's three lines. Runs when
-   the room's detail page lists a game's results (get_result_text_line).
+   the room's detail page lists a game's results (get_result_text_line). It keeps File 1's name and inputs, so the
+   shared code (aq_msg.c) calls the same name in both games, while File 2 does the work in its own function.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -19,9 +20,12 @@ void Result_FormatRecordLines(AQRESULT *r, char *a, char *b, char *c) {
 
 /* Writes the three lines of text for results record r into line1, line2 and line3; the room's detail page shows them
    (get_result_text_line asks for them). Line 1 is the time the event happened, as hours (at most 99) and minutes, then
-   what happened. The words come from the current language's text table (func_1C1F40, "text n" below); an item's name
-   comes from the lobby's item labels (func_5947C0, File 2's lookup_item_label). Most kinds end with the place, a map
-   label in brackets; line 3 is left empty when the place is on line 2.
+   what happened. The words come from the current language's text table (func_1C1F40, not named yet: "text n" below);
+   an item's name comes from the lobby's item labels (func_5947C0, File 2's lookup_item_label). The line patterns (the
+   D_007D75xx names: the time, a text, a name) only place those words. Most kinds end with the place, a map label in
+   brackets; line 3 is left empty when the place is on line 2. A "coded" player (MatchPlayer_HasCode) is named by text
+   3 instead of a character's name. The events are File 1's (see Result_FormatRecordLines in aq_leaf.c for the list
+   in English).
 
    The kinds (r->id) fall into six layouts:
      1-4, 19, 20      the item r->who names, then a text; the place; an empty line.
@@ -340,8 +344,8 @@ void Result_FormatRecordLinesFromTexts(AQRESULT *r, char *line1, char *line2, ch
 }
 
 /* Always answers 0 (File 1's get_network_auxiliary_flag_byte answers the byte its setter stored). Runs when File 2
-   keeps an online game's result (BattleResult_RecordF2): with 0, a kind 3 entry with a time sets w->unk439 to 1 (what
-   that marks is not known yet).
+   keeps an online game's result (BattleResult_RecordF2): with 0, a result entry of kind 3 that has a time sets the
+   entry's byte at 0x439 to 1 (what that marks is not known yet).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

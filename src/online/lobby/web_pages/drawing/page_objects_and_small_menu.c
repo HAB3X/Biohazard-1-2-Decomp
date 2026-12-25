@@ -14,13 +14,14 @@
 
 
 
-/* match: the game's code for the functions below comes out at optimisation level 4 only. */
+/* match: the functions below rebuild the original only with the compiler's level 4 settings. */
 #pragma optimization_level 4
 
 /* Draws the web page the player is looking at, every frame: first every item's background (from item 499 down to 1, so
-   the first items' backgrounds end on top), then the items themselves in order, with a see-through shade (colour
-   0x400000FF) over the one the cursor has chosen, then any open drop-down list. Nothing is drawn on the portal's first
-   two plain pages (gBrowserState->plain). State 0 draws nothing; 99 gives the object back.
+   the first items' backgrounds end on top), then the items themselves in order, with a faint see-through blue (colour
+   0x400000FF: blue at a quarter strength) over the one the cursor has chosen, then any open drop-down list. Nothing is
+   drawn on a plain page (one of the game's data pages, which set_csv_block_kind marks plain). State 0 draws nothing;
+   99 gives the object back.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

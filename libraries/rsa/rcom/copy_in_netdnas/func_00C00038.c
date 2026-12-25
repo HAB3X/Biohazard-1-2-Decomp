@@ -1,12 +1,13 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00C00038.c */
-/* netdnas: reads a big-endian 32-bit value.
-   The words these comments use are explained in libraries/README.md.
+/* netdnas: reads a 4-byte number. The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "rcom/netdnas_bsafe.h"
 
-/* Reads a 4-byte number stored highest byte first.
+/* Reads a 4-byte number (0 to about 4 billion) stored highest byte first, as numbers are sent over the network, into
+   the caller's place.
+   Runs during the DNAS check (Sony's online disc check, run before the game goes online).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00C00038.c func_00C00038

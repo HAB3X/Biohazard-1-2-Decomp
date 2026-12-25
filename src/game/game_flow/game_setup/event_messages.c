@@ -75,7 +75,8 @@ void Msg_Queue(EventMsg *m) {
 
 /* Turns a message's speaker code into the character the message is played for: 2 is our own character, 3 the
    character who holds the message's item (ours when nobody does). 1 and 5 give 1 when the item's holder is in the
-   game, else 0. Msg_ShowNext uses it to pick each message's file.
+   game (that player's motionGroup is not 0), else 0. Any other code (4 and up) gives 0. Msg_ShowNext uses it to pick
+   each message's file.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -115,8 +116,9 @@ static s32 Msg_GetSpeaker(s32 kind) {
 
 /* Starts the next event message from the queue, with the ones queued right after it (up to the first of kind 0) so
    they play as one scene. Kind 1 (kind 3 is made 1) opens the message screen (a text box); any other kind starts the
-   in-game drawing and func_006ABD70. Runs when a queued message is due (Msg_BeginNext, Msg_PlayQueued) and as a
-   scenario starts (GamePhase_ScenarioIntro).
+   in-game drawing and func_006ABD70 (not named yet; it gets the message's two numbers, a and b), which starts the
+   scene in the room. It marks a message as up (gGame.unk39 = 1). Runs when a queued message is due (Msg_BeginNext,
+   Msg_PlayQueued) and as a scenario starts (GamePhase_ScenarioIntro); you see a text box or a cutscene.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -157,8 +159,7 @@ void Msg_ShowNext(s16 unused) {
             gGame.msgs[gGame.msgCount][0] = gMsgQueue[k].v[1];
             gGame.msgs[gGame.msgCount][1] = gMsgQueue[k].v[2];
             gGame.msgs[gGame.msgCount][2] = Msg_GetSpeaker(gMsgQueue[k].v[3]);
-            /* Written this way so it rebuilds the original exactly; the game plays the same. match: two statements give
-               addiu then andi on one register. */
+            /* Code note: match: the step on and the wrap at 16 are two statements, as in the original. */
             k++;
             k &= 0xF;
             gGame.msgCount++;
@@ -176,7 +177,9 @@ void Msg_ShowNext(s16 unused) {
 }
 
 /* Gets the scenario-start message ready to play, right after Msg_ShowNext (GamePhase_ScenarioIntro): clears the
-   message work, loads its tables into the scenario's buffer (Msg_LoadShown mode 1) and starts on a black screen.
+   message's working record (gMsgWork) and two marks of the game record (gGame.unk3A, the "timed line is up" mark,
+   and gGame.unk1E[0], not known yet), loads its tables into the scenario's memory (Msg_LoadShown mode 1) and starts
+   on a black screen.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -190,7 +193,9 @@ void Msg_StartCuePlayback(void) {
 }
 
 /* Finds the three tables Msg_LoadShown needs in a message file (cues, actions, vibrations) by stepping over the
-   sections before them, and gives their counts and places in f. Always returns 0.
+   other parts of the file before them (their contents are not read here), and gives their counts and places in f.
+   It also keeps the file's word at byte 0x20 (unk0), which MsgFile_Append adds to the next message's times: the
+   message's length on the message clock. Always returns 0.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -250,9 +255,10 @@ s32 MsgFile_GetTables(u8 *file, MsgFile *f) {
     return 0;
 }
 
-/* Adds a message file's three tables (src) to the ones gathered so far (acc), so several messages play as one: a
-   table's closing entry (time 0xFFFF) is dropped first, and the new entries' caption numbers (the word at byte 2)
-   are moved past acc's. Always returns 0.
+/* Adds a message file's three tables (src) to the ones gathered so far (acc), so several messages play as one. Each
+   entry's time is its word at byte 2 (MsgCue.time). A table's closing entry (time 0xFFFF) is dropped first, and the
+   new entries' times are moved on by the length gathered so far (acc's unk0), so the new message plays after the
+   others; a time of 0xFFFF is left as it is. Always returns 0.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -313,8 +319,8 @@ s32 MsgFile_Append(MsgFile *src, MsgFile *acc) {
 
 /* Loads the file of each message being shown (gGame.msgs; data/edit/eve/rSSS/dmAABBc.bin: SSS the scenario, c the
    speaker's letter), merges their tables and copies them to the message data, ready for event_message_cues.c to
-   play. Mode 0 (a message in a room) uses the work memory; mode 1 (the scenario-start message) the scenario's
-   buffer. Always returns 0.
+   play. Mode 0 (a message in a room) gathers them in the game's spare working memory; mode 1 (the scenario-start
+   message) in the scenario's memory. Always returns 0.
    Name: worked out from what it does.
    How the games differ: File 1 passes the file's length to the loader; File 2 passes 0.
    Games: Both games.
@@ -332,7 +338,7 @@ s32 Msg_LoadShown(s32 mode) {
     acc.n1 = 0;
     acc.n2 = 0;
     acc.n3 = 0;
-    /* Where the tables are gathered: three 0x4000-byte areas (mode 0) or 0x1000-byte ones (mode 1). */
+    /* Where the tables are gathered: three areas of 16 KB each (0x4000 bytes, mode 0) or 4 KB each (mode 1). */
     if (mode == 0) {
         p = (u8 *)gOptions.workMemory;
         acc.t1 = p;

@@ -4,8 +4,9 @@
    Versions: Japanese. */
 #include "common.h"
 
-/* flpad_ram_clear: fills a block of memory with zeros, for the controller code. In: dst, where the block starts;
-   size, how many bytes. It clears four bytes at a time, then the one to three bytes left over.
+/* flpad_ram_clear: fills a block of memory with zeros, for the controller code: flPADWorkClear and ps2PADWorkClear use
+   it to wipe the controllers' records when the controllers start or stop. In: dst, where the block starts; size, how
+   many bytes. It clears four bytes at a time, then the one to three bytes left over.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

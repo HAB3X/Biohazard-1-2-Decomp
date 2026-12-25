@@ -10,7 +10,17 @@
    puts what the other machines need into the message being sent (and into the enemy set, the record each machine keeps
    for every enemy in the scenario); one whose name starts with Apply reads it on the other machine and puts the enemy
    in the state it names. Where the enemy is in a room this machine has not loaded, only its enemy set is changed.
-   Apply functions answer the enemy they changed, or NULL (none) when it is not in this room.
+   Apply functions answer the enemy they changed, or none when it is not in this room. The game picks a Write or Apply
+   function from its table of message handlers by the message number; none of them is called by name.
+
+   Words used here:
+   - action and step: most enemies share their action numbers: 1 moving about, 2 attacking, 3 hurt, 4 down or dead,
+     5 hidden or waiting to appear. The step is the part of the action it is in.
+   - hidden step: the step of action 5 an enemy waits in, plus one (0 when it is not hiding). Its set keeps it too.
+   - hit details: who hit the enemy and how: the type and number of the one who hit it, the type and number of whoever
+     fired the shot (0xFF when no one did), the kind of hit and which way it reels.
+   - packed position: a position squeezed into fewer bytes for the message (encode_float_xyz writes it,
+     decode_int_xyz reads it back).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -114,17 +124,18 @@ typedef struct {
 } ActorRows;
 u8 * read_low_order_integer_bits(s32 *out, u8 *p, s8 bit, s8 n, s8 *end);
 
-/* When its set's flag 0x20 is up (this clears it), makes an enemy go after the player or NPC its target number
-   (unkC43) names.
+/* When its set carries the "follow" mark (this clears it), makes an enemy go after the player or NPC whose number it
+   keeps as its target number.
 
-   When the game runs it: from an enemy's update, on the machine that runs it.
-   In: a, the enemy. Out: 1 when it took them as its target; 0 when the flag was not up or its type never does this
-   (D_00737A90 is 0 for it).
+   When the game runs it: online, when another machine sends message 88 (Enemy_ApplyFollowMsg88).
+   In: a, the enemy. Out: 1 when it took them as its target; 0 when the mark was not there or its type never does
+   this (its entry in the per-type table of hold times is 0).
 
-   It forgets its other targets, holds on to this one for its type's number of seconds (D_00737A90) and 5 seconds more
-   on a second timer, and its interest in them is full (0x1FFF).
+   It forgets its other targets, holds on to this one for its type's number of seconds (from that table) and for 5
+   seconds on a second timer, and its interest in them is set to the highest value (8191).
 
-   You see the enemy turn on that player. Seconds count at 60 frames a second.
+   You see the enemy turn on that player. Play runs at 30 frames a second: the code counts each second as 60 divided
+   by the frame step (2 in play), which is 30 frames.
    Name: worked out from what it does.
 
    How the games differ: File 1's Enemy_FollowPendingTarget does the same with File 1's fields.
@@ -160,9 +171,10 @@ s32 Enemy_FollowPendingTargetF2(ActorD *a) {
     return 1;
 }
 
-/* Tells whether an enemy in action 2 has the flag its type tests. A character it holds asks (held_by_zombie.c) and
-   gets free without it.
-   Name: from a community label, not checked against the game.
+/* Tells whether an enemy is still holding someone in its grip: it is attacking (action 2) and its "holding" mark is on
+   (the Neptune shark keeps its own byte for this). A character held by an enemy asks it every frame (the held steps:
+   by a zombie, a dog, the gamma hunter and others) and gets free when the answer is 0.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
 u8 Enemy_HasActionTwoFlag(Enemy *t) {
@@ -179,6 +191,8 @@ u8 Enemy_HasActionTwoFlag(Enemy *t) {
 }
 
 /* Starts the next step of one enemy with the position and angles of another, and writes the position to its enemy set.
+   Runs when one enemy takes over from another (func_00652820 calls it); you see it appear where the other stood. The
+   code has a mistake here (marked @bug below): the set gets the x coordinate three times.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -196,6 +210,8 @@ void Enemy_CopyPoseAndAdvanceStep(ActorD *src, ActorD *dst) {
 }
 
 /* Returns the first of the four players listed for the enemy that is in play and neither dead nor fading out, or 0.
+   Runs when an enemy is set up and needs a first player to aim at (the G mutant, the caterpillar, the queen leech and
+   others).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -213,7 +229,8 @@ u8 Enemy_FindFirstPlayerInPlay(Thing *t) {
     return 0;
 }
 
-/* Sets the enemy's colour to full white at full opacity.
+/* Sets the enemy's colour to full white at full opacity, so it is drawn as normal again. Runs when an enemy comes
+   back into view, for example a zombie coming back through a door or the alpha hunter appearing.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -224,8 +241,14 @@ void Enemy_SetFullColour(ActorF2 *a) {
     a->unkCE7 = 0xFF;
 }
 
-/* Counts a kill for a player when it is asked to and the enemy is not marked as exempt: adds one, up to 100, to the
-   player's count, taking the killer from the second pair of arguments when the first says none.
+/* Counts a kill for a player: adds one, up to 100, to that player's kill count.
+
+   It counts only when asked to (the caller passes 1, as both callers do) and when a script does not move the enemy
+   (its set's "scripted" mark is not 1). The killer is whoever fired the shot (the last two numbers); when no one did
+   (type 0xFF), it is the one who hit it (the two numbers before). Only a player (type 0) is counted.
+
+   Runs when an enemy dies from a hit (Enemy_ApplyHitDamage), and online when another machine sends who killed one
+   (message 4).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -256,8 +279,11 @@ void Enemy_CountKillForPlayer(ActorD *rec, s32 a, s32 b, s32 c, s32 d, s32 e) {
     }
 }
 
-/* Clears the enemy's hidden step and its set's, and tells the other players: event 0x32, or with the flag set the
-   nearest route point as its goal and event 0x1E.
+/* Brings a hidden enemy out: clears its hidden step (the step it waited in) and its set's, and tells the other
+   players. With flag 0 it sends message 50 (0x32: the hidden step only); else it first makes the nearest route point
+   its goal and sends message 30 (0x1E: the set's place and hidden step).
+
+   Runs when a zombie waiting to appear, or waiting behind a door, comes out; you see it start to move.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -272,7 +298,10 @@ void Enemy_ClearHiddenStep(Thing *t, s32 flag) {
     }
 }
 
-/* Moves an actor by an offset turned to face a point, unless it is already within the given range of that point.
+/* Moves an actor by a short distance it is given, turned to point at a place, unless it is already within the given
+   range of that place (in game units). Only the sideways and forward parts move it; its height stays.
+
+   Runs each frame a zombie walks up to a door or to the spot in front of one; you see it shuffle into place.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -289,8 +318,10 @@ void move_actor_by_rotated_offset(Actor *a, f32 range, f32 *target, f32 *offset)
     }
 }
 
-/* Calls the function that takes a flag mask with 2 to the power of the given bit once the actor's motion has crossed
-   the given frame.
+/* Once the actor's animation passes the given frame, starts a camera move with the value 1, 2, 4 or 8 (2 to the power
+   of `bit`). func_00595390 starts it; the animations' screen shakes and the scripts' camera steps use the same
+   function. Enemy type 32's animation events call it; bit 0 falls on its footsteps, so most likely the screen shakes
+   as it steps (a guess).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -300,12 +331,13 @@ void Actor_TriggerOnMotionFrame(s32 frame, ActorD *a, s32 bit, f32 speed) {
     }
 }
 
-/* Action 5 of a player character or NPC: runs the step it is in (D_0071EA20). Each frame it sets status flags 0x400,
-   0x8000 and 0x04000000 and move flag 0x4000 (what each does is not known yet). On the step's first frame it sets flag
-   0x400000, leaves hits and collision out (contactFlags bit 1), and, on the machine that plays it, stops keeping the
-   direction it held since the last camera cut.
+/* Action 5 of a player character or NPC, being held by an enemy (a zombie's or a dog's grab, a bite): runs the step
+   it is in, from the table of held steps (one per kind of grab). Each frame it sets four status marks whose uses are
+   not known yet. On the step's first frame it sets one more mark, stops hits and bumping into things from reaching it,
+   clears two more values (not known yet) and, on the machine that plays the character, stops keeping the direction it
+   held since the last camera cut.
 
-   Runs every frame a character is in action 5.
+   Runs every frame a character is held; you see it struggle in the enemy's grip.
    Name: worked out from what it does.
 
    How the games differ: File 1's Actor_RunActionFive sets other status flags and does not change contactFlags.
@@ -331,7 +363,8 @@ void Actor_RunActionFiveF2(ActorD *a) {
     D_0071EA20[a->act[1]](a);
 }
 
-/* Puts a character back to standing (action 1, motion 0x2050) and tells the other players.
+/* Puts a character back to standing (action 1, the standing animation) and tells the other players.
+   Runs from the table of character steps when a character comes out of a special action; you see it stand up.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -349,8 +382,8 @@ void Char_ReturnToStanding(DrawObjFull *t) {
     Char_SendUpdate(t, 1); /* (online) send its new step to the other players' machines */
 }
 
-/* Message 4, write: puts the player who killed the enemy into the message, taken from the owner of the hit when there
-   is one, else from the hitter.
+/* Message 4, write: puts the player who killed the enemy into the message. The killer is whoever fired the shot that
+   hit it; when no one did, it is the one who hit it directly. Only a player (type 0) is written.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -372,7 +405,7 @@ void Enemy_WriteKillCreditMsg4(ActorF2 *a) {
 }
 
 /* Message 8, apply: gives an enemy set the health the message carries and, if its enemy is here, the enemy too; that
-   also clears the set's timer.
+   also switches off the set's wait timer.
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -390,7 +423,9 @@ ActorF2 *Enemy_ApplyHealthMsg8(EnemySet *set, s16 *msg) {
     return a;
 }
 
-/* Message 9, write: puts the set's timer and one set byte into the message.
+/* Message 9, write: puts the set's wait timer and one of the enemy's values (not known yet) into the message, and
+   keeps that value in the set too. The wait timer counts down once every 5 seconds; when it runs out the set's enemy
+   comes back.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -401,7 +436,8 @@ void Enemy_WriteSetTimerMsg9(ActorD *a, EnemySet *set) {
     D_0071A005[0] = a->unkBB6;
 }
 
-/* Message 9, apply: sets the set's timer to the sender's plus one (at most 254) and takes the set byte.
+/* Message 9, apply: sets the set's wait timer to the sender's plus one (at most 254; 255 is off) and takes the other
+   value in the message (not known yet). The timer counts down once every 5 seconds.
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -416,8 +452,9 @@ s32 Enemy_ApplySetTimerMsg9(EnemySet *set, u8 *msg) {
     return 0;
 }
 
-/* Writes the enemy's whole state: its position, heading and health go to its set, and with its action and timers to
-   the message.
+/* Writes the enemy's whole state: its position, heading, posture and health go to its set; its action and step, two
+   more values (not known yet), heading, health, the set's dead mark, its packed position and its posture go to the
+   message.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -452,7 +489,8 @@ void Enemy_WriteAllFieldsMsg(ActorF2 *a, EnemySet *set) {
     append_low_order_integer_bits(alt->unkBBB, next, end, 4, &end);
 }
 
-/* Message 20, apply: moves a set's enemy to the x position in the message and puts it in action 2, step 3.
+/* Message 20, apply: moves a set's enemy to the x position in the message and starts step 3 of its attack (action 2).
+   It also sets one more value (not known yet) and stops hits and bumping into things from reaching it.
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -471,8 +509,8 @@ void Enemy_ApplyPlaceXMsg20(EnemySet *set, s16 *msg) {
     }
 }
 
-/* Message 28, write: puts the enemy's position and heading in its set, and its step, timer and one byte in the
-   message.
+/* Message 28, write: puts the enemy's position and heading in its set, and its step of moving about (action 1), its
+   timer and one more value (not known yet) in the message.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -487,8 +525,8 @@ void Enemy_WriteMoveStepMsg28(ActorF2 *a, EnemySet *set) {
     D_00760607[0] = a->unkCFF;
 }
 
-/* Message 28, apply: puts a set's enemy in the step of action 1 that the message names, with its timer and byte.
-   Answers the enemy, or NULL.
+/* Message 28, apply: puts a set's enemy in the step of moving about (action 1) that the message names, with its timer
+   and the other value Message 28 carries. Answers the enemy, or none.
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -508,8 +546,8 @@ ActorF2 *Enemy_ApplyMoveStepMsg28(EnemySet *set, StepMsg *msg) {
     return a;
 }
 
-/* Message 29, apply: puts a set's enemy in action 3 with the position, heading, health and hit bytes of the message.
-   Answers the enemy, or NULL.
+/* Message 29, apply: starts a set's enemy being hurt (action 3) with the position, heading, health and hit details of
+   the message. Answers the enemy, or none.
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -539,7 +577,8 @@ ActorF2 *Enemy_ApplyHurtStartMsg29(EnemySet *set, PlaceMsg *msg) {
     return a;
 }
 
-/* Message 30, apply: gives a set the packed position of the message and its hidden step.
+/* Message 30, apply: gives a set the place in the message (a packed position) and its hidden step. This is where the
+   set's enemy will be, for example the route point a zombie leaves its hiding place for.
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -556,8 +595,12 @@ s32 Enemy_ApplyGoalMsg30(EnemySet *set, u8 *src) {
     return 0;
 }
 
-/* Writes the enemy's whole state as Enemy_WriteAllFieldsMsg does, with byte 0xD93 in the set's byte 0x39 in place of
-   its posture, and the set's bytes 0x43, 0x45 (dead) and 0x39 in the message.
+/* Writes the enemy's whole state for the other players' machines, as Enemy_WriteAllFieldsMsg does, with three
+   differences: the set gets one of the enemy's values (not known yet) in place of its posture, and the message also
+   carries two more of the set's values (not known yet) beside its dead mark.
+
+   Which message and which enemy use it is not known yet: no C code calls it (the game reaches it through its table of
+   message writers).
    Games: File 2 only.
    Versions: Japanese. */
 void func_006EB720(ActorF2 *a, EnemySet *set) {
@@ -592,7 +635,9 @@ void func_006EB720(ActorF2 *a, EnemySet *set) {
     append_low_order_integer_bits(alt->unkBBB, next, end, 4, &end);
 }
 
-/* The same as func_006EB720 without the set's byte 0x39 in the message.
+/* Writes the enemy's whole state for the other players' machines, the same as func_006EB720 except that the message
+   leaves out the last of the set's values. Which message and which enemy use it is not known yet: no C code calls it
+   (the game reaches it through its table of message writers).
    Games: File 2 only.
    Versions: Japanese. */
 void func_006EB9E0(ActorF2 *a, EnemySet *set) {
@@ -626,7 +671,9 @@ void func_006EB9E0(ActorF2 *a, EnemySet *set) {
     append_low_order_integer_bits(alt->unkBBB, next, end, 4, &end);
 }
 
-/* Message 40, write: puts the enemy's position, heading and posture in its set, then writes the message.
+/* Message 40, write: puts the enemy's position, heading and posture in its set, then writes the message with
+   func_006EC7E0 (still machine code: it writes a packed position and the enemy's interest). It keeps the other
+   machines' copy of the enemy where this one is.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -640,7 +687,8 @@ void Enemy_WritePlaceByteFullMsg40(Thing *t, EnemySet *set) {
     func_006EC7E0(t, set);
 }
 
-/* Message 41, write: puts the enemy's position, heading and posture in its set, then writes the message.
+/* Message 41, write: the same as message 40, but the message is written by func_006ECA70 (still machine code; it too
+   writes a packed position and the enemy's interest). How messages 40 and 41 differ in the game is not known yet.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -654,7 +702,9 @@ void Enemy_WritePlaceByteFullMsg41(Thing *t, EnemySet *set) {
     func_006ECA70(t, set);
 }
 
-/* Message 42, write: puts the enemy's position and heading in its set, then writes the message.
+/* Message 42, write: puts the enemy's position and heading in its set, then writes the message with func_006ECD30
+   (still machine code: it writes a packed position and clears the set's follow mark). It keeps the other machines'
+   copy of the enemy where this one is.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -667,7 +717,8 @@ void Enemy_WritePlaceFullMsg42(Thing *t, EnemySet *set) {
     func_006ECD30(t, set);
 }
 
-/* Message 46, write: puts the enemy's position and heading in its set, then writes message 47.
+/* Message 46, write: puts the enemy's position and heading in its set, then writes the rest as message 47 does
+   (Enemy_WriteActionTargetMsg47, still machine code; by its name, the enemy's action and target).
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -680,7 +731,8 @@ void Enemy_WritePlaceFullMsg46(Thing *t, EnemySet *set) {
     Enemy_WriteActionTargetMsg47(t, set);
 }
 
-/* Message 50, write: puts the enemy's number and one byte in the message; the set keeps the byte as its hidden step.
+/* Message 50, write: puts the enemy's number and its hidden step (the step it waits in while hiding, plus one) in the
+   message; the set keeps the hidden step too.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -691,7 +743,8 @@ void Enemy_WriteNumberByteMsg50(ActorD *a, EnemySet *set) {
     set->hiddenStep = D_0071A005[0];
 }
 
-/* Message 52, write: puts the enemy's number and one byte of its set in the message; the given set keeps the byte.
+/* Message 52, write: puts the enemy's number and its set's script count (for zombies, how many script commands it has
+   run) in the message, and keeps the count in the set it is given.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -702,7 +755,8 @@ void Enemy_WriteSetByteMsg52(ActorD *a, EnemySet *set) {
     set->unk39 = D_0071A005[0];
 }
 
-/* Message 52, apply: gives the set the byte of the message.
+/* Message 52, apply: gives the set the script count of the message (for zombies, how many script commands it has
+   run).
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -712,7 +766,7 @@ s32 Enemy_ApplySetByteMsg52(EnemySet *set, u8 *msg) {
     return 0;
 }
 
-/* Message 53, apply: gives a set the packed position of the message and clears its byte.
+/* Message 53, apply: gives a set the place in the message (a packed position) and sets its script count back to 0.
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -729,8 +783,9 @@ s32 Enemy_ApplyPlaceMsg53(EnemySet *set, u8 *src) {
     return 0;
 }
 
-/* Message 54, apply: puts a set's enemy in action 2 with no health left (health -1, the set's too). Other death
-   messages use action 4. Answers the enemy, or NULL.
+/* Message 54, apply: puts a set's enemy in action 2 (for most enemies, attacking) with no health left (health -1, the
+   set's too) and gives it the first shared hit shape (the shape shots test against). Other death messages use
+   action 4, down or dead. Answers the enemy, or none.
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -752,7 +807,8 @@ ActorF2 *Enemy_ApplyDeathMsg54(EnemySet *set) {
     return a;
 }
 
-/* Message 56, write: puts the enemy's route node and one more route byte in the message.
+/* Message 56, write: puts the route point the enemy goes to next, and one more value about its route (not known yet),
+   in the message.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -762,7 +818,8 @@ void Enemy_WriteRouteBytesMsg56(ActorF2 *a) {
     D_0071A005[0] = a->unkCB6;
 }
 
-/* Message 56, apply: gives a set's enemy the two route bytes of the message. Answers the enemy, or NULL.
+/* Message 56, apply: gives a set's enemy the next route point and the other route value of the message. Answers the
+   enemy, or none.
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -778,7 +835,8 @@ ActorF2 *Enemy_ApplyRouteBytesMsg56(EnemySet *set, u8 *msg) {
     return a;
 }
 
-/* Message 57, write: puts one byte of the enemy's set in the message.
+/* Message 57, write: puts the route point the enemy's set was last at (0xFF when it is off its route) in the
+   message.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -787,7 +845,8 @@ void Enemy_WriteSetFlagsMsg57(ActorF2 *a) {
     D_0071A004[0] = gEnemySets[a->set].unk3B[5];
 }
 
-/* Message 57, apply: gives the set the byte of the message.
+/* Message 57, apply: gives the set the route point the message carries, the one it was last at (0xFF: off its
+   route).
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -797,8 +856,8 @@ s32 Enemy_ApplySetFlagsMsg57(EnemySet *set, u8 *msg) {
     return 0;
 }
 
-/* Message 63, apply: gives a set and its enemy the health of the message, and the enemy the bytes of the hit. Returns
-   the enemy or NULL.
+/* Message 63, apply: gives a set and its enemy the health of the message, the enemy the hit details, and sets a mark
+   on the enemy (not known yet). Answers the enemy, or none.
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -823,8 +882,8 @@ ActorF2 *Enemy_ApplyHitBytesMsg63(EnemySet *set, StateMsg *msg) {
     return a;
 }
 
-/* Message 66, write: puts the enemy's position, heading and health in its set, which is marked dead, and one byte in
-   the message.
+/* Message 66, write: puts the enemy's position, heading and health in its set, which is marked dead, and one of the
+   enemy's values (not known yet) in the message.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -839,8 +898,8 @@ void Enemy_WriteDeadMsg66(ActorF2 *a, EnemySet *set) {
     D_0071A004[0] = a->unkD00;
 }
 
-/* Message 66, apply: puts a set's enemy in action 4 with no health left, with the byte of the message, and marks the
-   set dead. Answers the enemy, or NULL.
+/* Message 66, apply: puts a set's enemy down dead (action 4) with no health left, gives it the value of the message
+   (not known yet), makes it impossible to hit, and marks the set dead. Answers the enemy, or none.
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -865,7 +924,10 @@ ActorF2 *Enemy_ApplyDeadMsg66(EnemySet *set, u8 *msg) {
     return a;
 }
 
-/* Does what Enemy_ApplyHitBytesMsg63 does, for another enemy type, with one member different.
+/* Does what Enemy_ApplyHitBytesMsg63 does, with two differences: the set takes the health the enemy gets (not the
+   set's own health in the message), and the mark it sets on the enemy is a different one (not known yet). Which
+   enemy type uses it is not known yet: no C code calls it (the game reaches it through its table of message
+   handlers).
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -890,8 +952,9 @@ ActorF2 *Enemy_ApplyHitBytesSameAsMsg63(EnemySet *set, StateMsg *msg) {
     return a;
 }
 
-/* Puts a set's enemy in action 4 with no health left, at the set's position, with the step and hit bytes from the
-   message, and marks the set dead. Answers the enemy, or NULL.
+/* Puts a set's enemy down dead (action 4) with no health left, at the set's position, with the step of dying and the
+   hit details (and how hard it was hit) from the message; makes it impossible to hit and marks the set dead. Answers
+   the enemy, or none. It reads what Message 89 writes.
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -926,8 +989,8 @@ ActorF2 *Enemy_ApplyDeadStartToSet(EnemySet *set, u8 *msg) {
     return a;
 }
 
-/* Message 76, apply: gives a set the packed position of the message and its hidden step; byte for byte the same as
-   Enemy_ApplyGoalMsg30.
+/* Message 76, apply: gives a set the place in the message (a packed position) and its hidden step; it does exactly
+   what Enemy_ApplyGoalMsg30 does.
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -944,7 +1007,8 @@ s32 Enemy_ApplyGoalMsg76(EnemySet *set, u8 *src) {
     return 0;
 }
 
-/* Message 89, write: writes what Enemy_WriteDeadStartBytes writes, the place, step and hit bytes of a dead enemy.
+/* Message 89, write: writes what Enemy_WriteDeadStartBytes writes: the place, the step of dying and the hit details of
+   an enemy that has just died.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -953,8 +1017,8 @@ void Enemy_WriteDeadStartMsg89(ActorF2 *a, EnemySet *set) {
     Enemy_WriteDeadStartBytes(a, set);
 }
 
-/* Message 90, apply: gives a set the packed position of the message and its hidden step; byte for byte the same as
-   Enemy_ApplyGoalMsg30.
+/* Message 90, apply: gives a set the place in the message (a packed position) and its hidden step; it does exactly
+   what Enemy_ApplyGoalMsg30 does.
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -971,8 +1035,10 @@ s32 Enemy_ApplyGoalStepMsg90(EnemySet *set, u8 *src) {
     return 0;
 }
 
-/* Packs rows of the enemy's interest table, a given number of 13-bit values, into the bit stream and returns where the
-   stream ends.
+/* Writes the enemy's interest in a given number of players or NPCs (one row of its interest table) into a message,
+   squeezed to 13 binary digits each (0 to 8191, the full interest scale), and returns where the message has got to.
+
+   Runs online when message 25 is written, so the other machines know who the enemy is after.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -988,8 +1054,10 @@ u8 *Enemy_PackInterest(ActorF2 *a, u8 *p, s8 bit, s8 *end, u16 group, u16 count)
     return p;
 }
 
-/* Reads a given number of 13-bit values from the bit stream into one row of the enemy's interest table and returns
-   where the stream ends.
+/* Reads the enemy's interest in a given number of players or NPCs (one row of its interest table) from a message,
+   13 binary digits each (0 to 8191), and returns where the message has got to. It undoes Enemy_PackInterest.
+
+   Runs online when message 25 arrives; the enemy on your screen goes after the same player.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1007,7 +1075,8 @@ u8 *Enemy_UnpackInterest(ActorF2 *a, u8 *p, s8 bit, s8 *end, u16 group, u16 coun
     return p;
 }
 
-/* Reject a saved pose for types that do not slide.
+/* Answers 0: the entry in the per-type table of pose checks for types that do not slide to a sent place. The game
+   reaches it through Enemy_CanSlideToSavedPose online, when another machine sends where an enemy is.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -1015,7 +1084,8 @@ s32 Enemy_ZeroHandlerC(Thing *t) {
     return 0;
 }
 
-/* Do nothing for types without a slide.
+/* Does nothing: the entry in the per-type table of slide starts for types without a slide. The game reaches it
+   through Enemy_StartSlideToSavedPose online.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

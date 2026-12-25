@@ -16,9 +16,11 @@
 /* The arguments of the item script ops: each value sits in the low half of a four byte slot. */
 extern s8 gCharacterCount;
 
-/* Room script op: gives a new item (id, its setting, count) to the computer-controlled partner in player place
-   args->player. Nothing happens for a player who is not a partner, or when no item place is free.
-   Returns 0 (the script goes on).
+/* Room script op: gives a new item to the computer-controlled partner in player place args->player: you see it in
+   the partner's items. The op's numbers are the player, the item's id, how many it holds (such as the rounds in a
+   gun; ItemSlot_NewOwned takes it), and one more number the partner's take-item code gets (Partner_TakeItem, which
+   makes room and adds the item; what that number does there is not checked yet). Nothing happens for a player who
+   is not a partner, or when no new item can be made. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -48,8 +50,10 @@ s32 script_op_give_slot_partner_item(GiveItemArgs *args) {
     return 0;
 }
 
-/* Room script op: gives a new item (id args[2], its setting args[4], count args[6]) to the computer-controlled partner
-   whose character is args[0]. Nothing happens when no partner plays that character. Returns 0 (the script goes on).
+/* Room script op: as script_op_give_slot_partner_item above, but picks the partner by the character it plays (the
+   op's first number, 0 to 7): the item id, how many it holds, and the number for Partner_TakeItem are the op's
+   second, third and fourth numbers. (This function reads the op in half-size steps, so the code calls them args[2],
+   args[4] and args[6].) Nothing happens when no partner plays that character. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

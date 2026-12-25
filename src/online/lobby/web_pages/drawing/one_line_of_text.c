@@ -14,14 +14,15 @@
 #include "one_line_of_text_decls.h"
 
 /* Draws one line of text at (x, y) on the 640 by 448 screen, every frame its box or bar is up (dialog boxes, the status
-   bar). size is the letters' height in dots. The colour comes as 0xAARRGGBB; its red, green and blue are halved to the
-   GS's scale (the drawing chip's, where 0x80 is full brightness) and its alpha set to 0x80. Nothing is drawn for an
-   empty text, for the empty string D_005F35B8, or for a line off the screen. The first and third values are not used.
+   bar). size is the letters' height in pixels. The colour comes as one number holding four parts: see-through-ness
+   (alpha), red, green and blue, one byte each. Red, green and blue are halved to the graphics chip's scale (where 128
+   is full brightness) and the alpha is set to 128 (solid). Nothing is drawn for an empty text, for the browser's
+   shared empty text (D_005F35B8), or for a line off the screen. The first and third values are not used.
    Name: worked out from what it does.
 
-   @bug: every '%' of the text is turned into a space so the text cannot act as a print format, but in the caller's own
-   string, not a copy: the status bar passes the page's address, so an address with a '%' is changed in the browser's
-   memory.
+   @bug: every '%' of the text is turned into a space, because the text printer reads '%' as the start of a code for
+   a number to fill in. It does this in the caller's own text, not a copy: the status bar passes the page's address,
+   so an address with a '%' is changed in the browser's memory.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -60,9 +61,9 @@ void Page_DrawTextLine(u8 unused, u32 color, u8 bold, u8 size, f32 x, f32 y, cha
 }
 
 /* Draws part of the current picture (from texel u0, v0 to u1, v1; a texel is one pixel of the picture) into the screen
-   rectangle at x, y of size w, h, behind everything else (at zMax, the farthest depth); Prim_DrawSprite calls it for
-   the browser's pictures. x and w are scaled from 640 to the screen's real width. Always returns 1; nothing is drawn
-   while drawing is off.
+   rectangle at x, y of size w, h (in pixels of the 640 by 448 page), behind everything else (at zMax, the farthest
+   depth). Prim_DrawSprite calls it for the browser's pictures; the player sees the page's pictures, marks and boxes.
+   x and w are scaled from 640 to the screen's real width. Always returns 1; nothing is drawn while drawing is off.
    Name: from Monster Hunter 2's decomp.
 
    How the games differ: File 2 stops one texel before u1 here; File 1's caller does that itself, for v1 too.
@@ -86,8 +87,9 @@ s32 Prim_Sprite(Sprite *s) {
 #ifdef VERSION_F2
     s->u1--;
 #endif
-    /* The GS counts positions in sixteenths of a dot from a corner 4,096 dots away: centre the screen in that space,
-       and scale x and w to its width. */
+    /* The graphics chip's drawing area is 4,096 by 4,096 pixels, with the screen in its middle, and it counts places in
+       sixteenths of a pixel. So: find where the screen's corner sits in that area, scale x and w to the screen's real
+       width, and multiply everything by 16. */
     ox = (0x1000 - flPs2State.width) / 2 * 16;
     oy = (0x1000 - flPs2State.dispHeight) / 2 * 16;
     sx = flPs2State.width / 640.0f;
@@ -95,15 +97,16 @@ s32 Prim_Sprite(Sprite *s) {
     y = s->y * 16;
     w = 16.0f * (s->w * sx);
     h = s->h * 16;
-    /* In frame mode each picture holds half the lines, so y and h are halved. */
+    /* When the screen's field setting is 0, the picture in memory has half the page's lines, so y and h are halved. */
     if (flPs2State.field == 0) {
         y >>= 1;
         h >>= 1;
     }
     x += ox;
     y += oy;
-    /* Build the drawing command (a packet) in the scratchpad (fast memory at 0x70000000): the colour at the GS's half
-       brightness, then each corner's texel and position, then queue it. */
+    /* Write the drawing order for the graphics chip in the processor's small fast memory (the scratchpad, at
+       0x70000000): the colour at the chip's half brightness, then each corner's texel and screen place. Then put the
+       order in the queue of things to send to the chip. */
     flPS2_Mem_move16_16A((u128 *)gPrimSpritePacket, (u128 *)PS2_SPR(0x70000000), 3);
     c = convert_color_to_half_intensity(s->color, 0);
     *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) |

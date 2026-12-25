@@ -21,12 +21,13 @@ extern int EIntr(void);
 
 /* Pauses the copy running on one channel. The hardware needs all copying held for a moment while one channel is
    stopped. The body is Sony's sceDmaPause. In: `ch`, the channel. Out: the channel's control value from before the
-   pause.
+   pause. WaitDma and WatchDma call it when a copy has run far too long.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/sceDmaPause.c sceDmaPause
 int sceDmaPause(DmaChan *ch) {
-    /* Step 1. Interruptions off. */
+    /* Step 1. Hold back hardware signals (interruptions off), so none breaks in while the channel is stopped. */
     int oldi = DIntr();
     unsigned int enabler = *((volatile int *)0x1000F520);
     unsigned int chcr;

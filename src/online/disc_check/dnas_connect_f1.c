@@ -21,15 +21,21 @@ int memcmp(const void *a, const void *b, u32 n);
 u32 strlen(const char *s);
 s32 sceDNAS2InitNoHDD(DnasInitArg *arg, s32 arg1, void *arg2, void *arg3, s32 arg4);
 
-/* One step of the DNAS check: answers 1 when it passed, -1 once it has failed and cleaned up, 0 while it goes on.
-   install 1 is the check before an install to the hard disk, 0 the one before going online. *time is the caller's timer
-   (this function only reads it: past 60, the wait gives up); each step sets *progress (percent) for the screen. The
-   online start (NetSetup_Dnas) and the install screen (ms_net_patch_set) run it every frame until it answers.
+/* One step of the DNAS check (Sony's online check that the game disc is a real one, run before the game may go online
+   or install to the hard disk; the player sees a "checking" window with a bar). Answers 1 when it passed, -1 once it
+   has failed and cleaned up, 0 while it goes on. install 1 is the check before an install to the hard disk, 0 the one
+   before going online. *time is the caller's wait count, only read here: once it passes 60 the check is stopped
+   (aborted); the callers set it to 30 when the player holds Start to cancel. Each step sets *progress (0 to 100
+   percent) for the bar. The online start (NetSetup_Dnas) and the install screen (ms_net_patch_set) run it every frame
+   until it answers. Notes kept between calls: D_0023C240 is 1 for a special setup (below); D_0023C244 holds the DNAS
+   library's last answer (the error code shown on a failure); D_0023C238 counts the calls of step 15. The special setup:
+   a modem (device kind 2) while the pad data at gPadInputPorts' 0x08 reads 0x4300; what that value stands for is not
+   known yet. It then turns off the usual name servers and uses a fixed one, 202.213.243.121.
 
-   Step map: 0 start (a special network setup, D_0023C240, uses its own name server); 15 wait 60 calls, moving the bar
-   on; 16 and 17 wait for the disc drive; 1 start the name lookup and the web code; 2 start Sony's DNAS library; 3 set
-   the web proxy when the settings have one; 4 ask the server (online or install); 10 wait for the answer; 90 an abort;
-   99 a failure; 98 and 101 put the name servers back; 100 shut the library down after a pass; 127 done.
+   Step map: 0 start; 15 wait 60 calls (2 seconds, one a frame), moving the bar on; 16 and 17 wait for the disc drive; 1
+   start the name lookup and the web code; 2 start Sony's DNAS library; 3 set the web proxy when the settings have one;
+   4 ask the server (online or install); 10 wait for the answer; 90 an abort; 99 a failure; 98 and 101 put the name
+   servers back; 100 shut the library down after a pass; 127 done.
 
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -40,7 +46,8 @@ s32 func_007437E0(s8 *step, s16 *time, s16 *progress, s8 install) {
 
     switch (*step) {
     case 0:
-        /* Step 0: start; turn off the network problem checks while the check runs. */
+        /* Step 0: start: clear the notes, test for the special setup (see the opening) and turn off the network
+           problem checks while the check runs. */
         D_0023C244 = 0;
         D_0023C240 = 0;
         if (*CurDevice == 2 && gPadInputPorts->unk8 == 0x4300) {
@@ -80,7 +87,7 @@ s32 func_007437E0(s8 *step, s16 *time, s16 *progress, s8 install) {
         /* Step 1: the name lookup (special setup only) and, when going online, the web code; copy the library's 64 KB
            work data. */
         if (D_0023C240 != 0) {
-            CpInetDnsInitialize(MyDomain, 0x79F3D5CA, 0);
+            CpInetDnsInitialize(MyDomain, 0x79F3D5CA, 0); /* the name server 202.213.243.121 */
         }
         if (install == 0) {
             CpInetHttpResolvCacheInitialize();
@@ -111,7 +118,7 @@ s32 func_007437E0(s8 *step, s16 *time, s16 *progress, s8 install) {
     case 3:
         /* Step 3: the proxy from the settings ("host:port"), when one is set (bit 2 picks which); 20 percent. */
         if (D_0023C0B8 != 0) {
-            /* match: the cast repeats the sign extension */
+            /* Code note: the double cast is needed to rebuild the original's code. */
             if ((s8)(s32)D_0023C0B8 & 2) {
                 strncpy(D_0080C730, D_0068B858, 0x100);
             } else {
@@ -152,7 +159,7 @@ s32 func_007437E0(s8 *step, s16 *time, s16 *progress, s8 install) {
         break;
     case 10:
         /* Step 10: wait for the answer: status 5 passed, 6 or 7 failed; each change moves the bar on 10 percent (to 80
-           at most). Past 60 on the caller's timer, give up. */
+           at most). Once the caller's wait count passes 60, stop the check. */
         memset(&status, 0, sizeof(status));
         D_0023C244 = sceDNAS2GetStatus(&status);
         if (D_0023C244 < 0) {

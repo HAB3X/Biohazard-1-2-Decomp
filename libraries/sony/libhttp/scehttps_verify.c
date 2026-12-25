@@ -46,7 +46,8 @@ const char D_0071B160[] = "Could not match cert's commonName to it's hostname.\n
 const char D_0071B198[] = "X509 verification failed.\n";
 
 /* Decides whether to trust the server at the other end of a secure connection. The SSL library calls it with the
-   certificates the server sent; sceHTTPSOpen hands it over when a secure connection opens. This is what stops the game talking to a server that only pretends to be the lobby.
+   certificates the server sent; sceHTTPSOpen hands it over when a secure connection opens. This is what stops the
+   game talking to a server that only pretends to be the lobby.
    In: `certs`, `ncert`, the server's certificates; `conn`, the connection; `out`, where to put a reason number. Out: 1
    to trust, 0 to refuse; on refusal the connection's SSL error says why (the library's internal error when no
    certificate came at all, -2006 no trusted authority signed it, -2007 the name is not the server's, -2001 the

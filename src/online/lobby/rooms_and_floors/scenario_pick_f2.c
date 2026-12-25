@@ -15,10 +15,13 @@
 /* ScenarioPick_Fill: works out which scenarios (levels) the player may choose for an online game, and puts the
    cursor on the first.
 
-   There are 11 scenarios. A scenario is offered when the player's own records say it is unlocked and the lobby
-   allows it, or when the lobby forces it on (two tables of bits, one bit a scenario). In: w, the lobby's notes:
-   pick[1..11] gets the scenario's number or -1, picks the count, picked the cursor. The loop after it looks for the
-   first offered scenario, from scenario 1 up; if none is found in 17 tries the cursor goes to 1.
+   There are 11 scenarios. A scenario is offered when the player's own records say it is unlocked and the plaza
+   allows it, or when the plaza forces it on. Each of the three is a mask: a number with one on/off switch (bit) per
+   scenario, bit 0 for scenario 1. In: w, the front end's work: its list of picks gets, for each scenario 1 to 11, the
+   scenario's number when offered or -1; it also keeps how many are offered and the cursor's place. The loop after it
+   looks for the first offered scenario, from scenario 1 up; if none is found in 17 tries the cursor goes to 1. At the
+   end it keeps the scenario under the cursor as the choice (w->unk6) and puts the list's cursor at the top.
+   Runs when the plaza menu opens (PlazaMenu_StepEnter) and when a room's rules are read (RoomEntry_ReadRules).
    Name: worked out from what it does.
 
    @bug: with no scenario offered, the search runs on past scenario 11 (to place 18), reading whatever the lobby's

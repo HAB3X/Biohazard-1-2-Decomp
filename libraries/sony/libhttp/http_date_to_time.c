@@ -8,9 +8,11 @@ int asctime_date2time(const char *str, int len, long long *out);
 
 long long rfc_date2time(const char *str, int len, long long *out);
 
-/* Turns a date from a web header into a count of seconds. Two ways of writing dates are accepted; they are told apart
-   by whether a space follows the three letters of the weekday. In: `str`, `len`, the text; `out`, where to put the
-   seconds. Out: 0, or -1 when the text is not a date.
+/* Turns a date from a web header into a count of seconds. Two ways of writing dates are accepted, told apart by
+   whether a space follows the three letters of the weekday: the C library's asctime form ("Sun Nov  6 08:49:37 1994")
+   and the web's RFC form ("Sun, 06 Nov 1994 08:49:37 GMT"). No code in the game calls it; it comes with the library.
+   In: `str`, `len`, the text; `out`, where to put the seconds. Out: 0, or -1 when the text is not a date.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpdate.c sceHTTPLibDateToTime

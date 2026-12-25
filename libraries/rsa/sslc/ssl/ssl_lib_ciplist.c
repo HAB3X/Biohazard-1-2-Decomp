@@ -68,6 +68,9 @@
 #include "ssl/ssl/ssl_locl_2.h"
 
 /* Writes a list of cipher choices as the codes that go on the line. Out: the number of bytes written; 0 for no list.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by client_hello,
+   ssl23_client_hello and ssl3_client_hello.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_ciplist.c ssl_cipher_list_to_bytes

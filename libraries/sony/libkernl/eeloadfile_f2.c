@@ -84,8 +84,10 @@ int _lf_version(void) {
     return result;
 }
 
-/* Removes a driver from the second processor. In: `modid`, the driver's number. Out: the driver loader's answer, or an
-   LF_ERR_ number when the loader could not be reached.
+/* Removes a driver from the second processor. In: `modid`, the driver's number. Out: the driver loader's answer, or a
+   loader error (an LF_ERR_ number, listed at the top of this file) when the loader could not be reached.
+   The game calls it to unload a network or settings driver it no longer needs (unload_iop_module,
+   module_unload_00232D00).
    Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
@@ -135,6 +137,7 @@ int sceSifSearchModuleByName(const char *name) {
 
 /* Asks which driver on the second processor owns a memory address (a place in its memory,
    counted in bytes). In: `addr`. Out: the driver's number, or a negative number.
+   No code in the game calls it; it comes with the library.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
@@ -159,7 +162,8 @@ int sceSifSearchModuleByAddress(const void *addr) {
    parts are loaded another way; this is the console's general loader.
    In: `path`, the file; `section`, which part ("all" for everything); `data`, where to report the program's start
    address and data place ($gp); `cmd`, which loader request to use.
-   Out: 0 when loaded, or an LF_ERR_ number.
+   Out: 0 when loaded, or a loader error (an LF_ERR_ number, listed at the top of this file).
+   sceSifLoadElf and sceSifLoadElfPart call it.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
@@ -192,7 +196,8 @@ int _sceSifLoadElfPart(const char *path, const char *section, LfElfData *data, i
 }
 
 /* Loads one named part of a program file into main memory. In: `path`, the file; `section`, the part; `data`, where to
-   report its start address. Out: 0, or an LF_ERR_ number.
+   report its start address. Out: 0, or a loader error (an LF_ERR_ number, listed at the top of this file).
+   No code in the game calls it; it comes with the library.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
@@ -202,7 +207,8 @@ int sceSifLoadElfPart(const char *path, const char *section, LfElfData *data) {
 }
 
 /* Loads a whole program file into main memory. In: `path`, the file; `data`, where to report its start address. Out:
-   0, or an LF_ERR_ number.
+   0, or a loader error (an LF_ERR_ number, listed at the top of this file).
+   No code in the game calls it; it comes with the library.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */

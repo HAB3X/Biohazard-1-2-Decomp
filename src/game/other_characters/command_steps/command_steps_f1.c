@@ -1,6 +1,7 @@
 /* FILE 1 ONLY | game > other characters > command steps > command_steps_f1.c */
-/* The updates of two kinds of computer-run character (NPC models 0x0C and 0x26), their states, and the room 8 and
-   room 11 scenes their scripted steps play.
+/* File 1: the updates of two kinds of computer-run character (NPC models 0x0C and 0x26; which people they are is not
+   known yet), their states, and the scenes their scripted steps play in room 8 and room 11. Words used here (state,
+   way, request, held) are explained in command_steps.c.
    Games: File 1 only.
    Versions: Japanese. */
 #include "common.h"
@@ -41,11 +42,12 @@ void Npc_SendActionToOthers(Npc *n, u8 kind);
 void advance_demo_room_script_phase(Npc *n);
 
 
-/* Runs every frame for a computer-run character of NPC model 0x0C (the NPC pool gives it this update by model when
-   the scenario places it): runs the step for its state, then the common updates. Its states: 0 reset, 1 start, 2 its
-   room's scripted steps while it lives, 3 hurt (wait for its health to settle), 4 dead (nothing), 5 back to its
-   saved pose, 6 walk its route to the next room, 7 a conversation turn. After the state it plays any queued message
-   and sends its actions to the other players online.
+/* Runs every frame for a computer-run character of NPC model 0x0C (12; which person it is is not known yet; the NPC
+   code gives it this update by its model when the scenario places it): runs the step for its state, then the updates
+   every such character gets. Its states: 0 reset, 1 start, 2 its room's scene while it lives, 3 hurt (wait for its
+   health to settle), 4 dead (nothing), 5 back to its saved pose, 6 walk its route to the next room, 7 a turn in a
+   conversation. After the state it moves its body (Player_StepReduced), plays any message waiting for it, sends its
+   actions to the other players online, and runs an empty step the original keeps.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -82,8 +84,9 @@ void Npc0C_Update(Npc *n) {
     actor_command_post_update_original_noop(n);
 }
 
-/* State 0 of Npc0C_Update: clears the character's script steps, action and way (its walk-and-motion program), goes
-   to state 1 and, unless it is held (status bit 0x80000), shows it.
+/* State 0 of Npc0C_Update: clears the character's scene steps, actions and way (back to 0, standing) and moves it on to
+   state 1 (start); unless it is held (status bit 0x80000) it is also shown. The second clearing inside that test does
+   nothing new, since the way is already 0. Runs once, on the frame the character is placed.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -168,9 +171,10 @@ void advance_demo_room_script_phase(Npc *n) {
     n->scriptStep[3] = 0;
 }
 
-/* Phase 1 of the room 8 scene (dispatch_room8_four_demo_phases): starts the character's way 6, shows it and forces
-   room camera 7; then, once its request has ended and sound bank 0xC has loaded, tells the other players and moves
-   on to phase 2.
+/* Phase 1 of the room 8 scene: the character starts way 6 (using a zone of the room), is shown, and the room is seen
+   from camera 7. It marks that a scripted move is under way (byte 0xFCC, scriptKind, set to 1; the way sets it back to
+   0 when it is done). Once the move is done and the scene's sounds (sound list 0xC) have loaded, it tells the other
+   players and moves on to phase 2.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -202,7 +206,8 @@ void start_motion_six_then_wait_fcc(Npc *n) {
     }
 }
 
-/* Starts an NPC motion way unless held (bit 19 of status), resetting action steps on change. */
+/* Sets the character's way w (how it moves) unless it is held (status bit 0x80000); a new way starts its actions
+   again. */
 #define DEMO_SET_WAY(n, w)                  \
     if (!((n)->status & 0x80000)) {         \
         if ((n)->way != (w)) {              \
@@ -216,12 +221,13 @@ void start_motion_six_then_wait_fcc(Npc *n) {
         (n)->visible = 1;                   \
     }
 
-/* Phase 2 of the room 8 scene, every frame: the character plays its scripted requests 0x64A (three times, turned to
-   0x271C, 55 degrees of the 0x10000-a-turn angle) and 0x64B, waiting for each to end, then tells the other players
-   and moves on. Meanwhile a frame count steps through six lines: at each listed frame (gRoom8DemoLineFrames) it
-   shows the line's speech text (gRoom8DemoSpkIds) and forces its room camera (gRoom8DemoCameraIds). The first line
-   (frame 18) also plays sound bank 0xC and shows for 205 frames (about 7 seconds), the one at frame 226 for 179 (6
-   seconds), the others for 89 (3 seconds).
+/* Phase 2 of the room 8 scene, every frame: the character plays scripted motions while six lines of speech show. It
+   plays motion 0x64A once, then motion 0x64C twice, turned to 0x271C (55 degrees; 0x10000 is a full turn) before each,
+   then motion 0x64B, waiting for each to end (what each looks like is not known yet); then it tells the other players
+   and moves on. Meanwhile a frame count steps through the six lines: at each line's frame (gRoom8DemoLineFrames) it
+   shows the line's text (gRoom8DemoSpkIds) and shows the room from the line's camera (gRoom8DemoCameraIds). The first
+   line (frame 18) also plays the scene's sounds (sound list 0xC) and shows for 205 frames (about 7 seconds), the one at
+   frame 226 for 179 (6 seconds), the others for 89 (3 seconds).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -229,7 +235,7 @@ void Npc_StepRoom8DemoTalk(Npc *n) {
     s32 life;
 
     switch (n->scriptStep[2]) {
-    /* Step 0: start request 0x64A and the line count. */
+    /* Step 0: start motion 0x64A and the line count. */
     case 0:
         n->scriptRequest = 0x64A;
         n->demoQueued = 1;
@@ -241,7 +247,7 @@ void Npc_StepRoom8DemoTalk(Npc *n) {
         n->demoCount = 0;
         n->scriptStep[2]++;
         /* fall through */
-    /* Step 1: each time a request ends, play 0x64A again, three times in all. */
+    /* Step 1: each time a motion ends, play the next: motion 0x64C, until it has played three motions in all. */
     case 1:
         if (n->scriptKind == 0) {
             n->demoCount++;
@@ -257,7 +263,7 @@ void Npc_StepRoom8DemoTalk(Npc *n) {
             }
         }
         break;
-    /* Step 2: request 0x64B. */
+    /* Step 2: motion 0x64B. */
     case 2:
         n->scriptStep[2]++;
         n->scriptRequest = 0x64B;
@@ -300,10 +306,11 @@ void Npc_StepRoom8DemoTalk(Npc *n) {
     }
 }
 
-/* Phase 3 of the room 8 scene: the character turns 0x58E4 (125 degrees of the 0x10000-a-turn angle), walks off and
-   sets event flag 3, and the forced camera is let go. Once its walk ends it is hidden (when our player has status
-   bit 0x10000 it goes straight on, not hidden); then it is put at the exit point and its saved record moves it to
-   room 11, phase 0. It waits 60 frames (2 seconds) and stays in the last step.
+/* Phase 3 of the room 8 scene: the character turns 0x58E4 (125 degrees; 0x10000 is a full turn) and turns to face
+   0x8000, half a turn (way 3), event flag 3 is set and the room camera is let go. Once the turn ends it is hidden; when
+   our player is at a door (status bit 0x10000) it goes straight on, not waiting. It is then put at the room's exit
+   place, and its saved record moves it to room 11, phase 0 (the patrol). It waits 60 frames (2 seconds) and stays in
+   the last step.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -312,7 +319,7 @@ void Npc_StepRoom8DemoExit(Npc *n) {
     SavedRec *rec = &gNpcRecords[n->slot];
 
     switch (n->scriptStep[2]) {
-    /* Step 0: turn, walk off, set event flag 3. */
+    /* Step 0: turn, set event flag 3, let the camera go. */
     case 0:
         n->rot[1] += 0x58E4;
         DEMO_SET_WAY(n, 3);
@@ -322,7 +329,8 @@ void Npc_StepRoom8DemoExit(Npc *n) {
         RoomCamera_ReleaseForced();
         EvFlag_Set(3);
         /* fall through */
-    /* Step 1: when the walk ends, hide the character; when our player has status bit 0x10000, go straight on. */
+    /* Step 1: when the turn ends, hide the character; when our player is at a door (status bit 0x10000), go straight
+       on. */
     case 1:
         if (!(gPlayers[gGamePlayerNo[0]].status & 0x10000)) {
             if (n->scriptKind == 0) {
@@ -352,9 +360,10 @@ void Npc_StepRoom8DemoExit(Npc *n) {
     }
 }
 
-/* The room 11 scene, every frame: the character walks back and forth along three points (gRoom11PatrolPoints).
-   Within 30 game units of a point it goes to the next; at a point marked as a stop (gRoom11PatrolStops) it turns to
-   that point's heading, plays way 0xD, waits for it and then 90 frames (3 seconds) before it walks on.
+/* The room 11 scene, every frame: the character walks back and forth along three points (gRoom11PatrolPoints). Within
+   30 game units of a point it aims for the next. At a point marked as a stop (gRoom11PatrolStops) it turns to that
+   point's facing (way 0xD), waits for the turn to end and then 90 frames (3 seconds) before it walks on. At the end of
+   the line it turns back; on a point that is not a stop the count may run one past either end before it turns back.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -428,11 +437,12 @@ void Npc_StepRoom11Patrol(Npc *n) {
     }
 }
 
-/* Runs every frame for a computer-run character of NPC model 0x26, 0x79, 0x7C or 0x84 (the NPC pool gives it this
-   update by model): runs the step for its state, then the common updates. Its states: 0 reset, 1 start, 2 its room's
-   scripted steps while it lives, 3 hurt (wait for its health to settle), 4 dead (nothing), 5 back to its saved pose,
-   6 walk its route to the next room, 7 a conversation turn. After the state it plays any queued message and sends
-   its actions to the other players online.
+/* Runs every frame for a computer-run character of NPC model 0x26, 0x79, 0x7C or 0x84 (38, 121, 124 or 132; which
+   people they are is not known yet; the NPC code gives it this update by its model): the same states and updates as
+   Npc0C_Update (0 reset, 1 start, 2 its scene while it lives, 3 hurt, 4 dead, 5 back to its saved pose, 6 walk its
+   route to the next room, 7 a turn in a conversation), with its own scene in state 2. After the state it moves its body
+   (Player_StepReduced), plays any message waiting for it, sends its actions to the other players online, and runs an
+   empty step the original keeps.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -514,9 +524,10 @@ void Npc26_ConversationTurn(Npc *n) {
 void func_00692F10(Npc *n) {
 }
 
-/* Starts the character's command phase in the scenarios that use it: Outbreak (1), Hellfire (2) and The Hive (28),
-   and in Below Freezing Point (35) only for NPC models 0x84 and 0x26. gate_actor_6c_command_adapter calls it, and
-   File 2's func_006A5660 calls it the same way.
+/* Starts the scene of a model-0x26 kind of character (initialize_actor_6c_command_phase) in the scenarios that have it:
+   Outbreak (1), Hellfire (2) and The Hive (28), and in Below Freezing Point (35) only for NPC models 0x84 and 0x26. It
+   reads the scenario's number straight from its memory place 0x3065AA (gOptionsScenario). Every frame from
+   gate_actor_6c_command_adapter while the character lives.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */

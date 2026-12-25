@@ -2,7 +2,11 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_key.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_key.c).
    The default passphrase prompt: setting and reading it.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/evp_key.c */
@@ -63,7 +67,8 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
+   library's own name. */
 #define prompt_string D_007206A8
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -76,7 +81,11 @@ extern char prompt_string[80];
 #ifdef NO_DES
 #endif
 
-/* Sets the text shown when the library asks for a password; nothing clears it.
+/* Sets the text shown when the library asks for a password (up to 79 characters are kept); with no text given it
+   clears it.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_key.c EVP_set_pw_prompt
@@ -90,6 +99,9 @@ void EVP_set_pw_prompt(prompt) char *prompt;
 }
 
 /* Gives the text shown when the library asks for a password, or nothing when none is set.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/evp_key.c EVP_get_pw_prompt

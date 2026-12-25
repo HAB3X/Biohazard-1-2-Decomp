@@ -75,6 +75,9 @@ int do_ssl_write();
 #endif
 /* SSL 2: writes application data, finishing the opening exchange first when it is still under way, then sending
    record after record. Out: the bytes written, or the failing step's answer.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_do_write and
+   ssl2_write_error; the library reaches it through a table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 #line 234 /* the line number is part of the binary */
@@ -96,7 +99,7 @@ int len;
         if (!s->in_handshake) {
             if (s->handshake_func == NULL) {
 #line 352 /* the line number is part of the binary */
-                SSLerr(127, 1101);
+                SSLerr(127, 1101); /* error note: ssl2_write, "ssl mode not set" */
                 return (-1);
             }
             i = s->handshake_func(s);
@@ -104,7 +107,7 @@ int len;
                 return (i);
             }
             if (i == 0) {
-                SSLerr(127, 229);
+                SSLerr(127, 229); /* error note: ssl2_write, "ssl handshake failure" */
                 return (-1);
             }
         }

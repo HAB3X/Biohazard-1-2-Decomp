@@ -137,10 +137,11 @@ typedef struct {
 void Effect_StepKeyedChannel(LightFx *p, LightDef *d, s32 ch, s32 n, s32 k);
 f32 Key_Interpolate(LightKey *keys, s32 frame, s32 n);
 
-/* Gives a light key's value (Key_Interpolate reads keys through it).
+/* Gives a light key's value. Key_Interpolate reads keys through it each time a room light or effect channel is moved
+   one frame.
+   Code note: a tiny helper the compiler copies into Key_Interpolate. Going through it makes Key_Interpolate read the
+   later key's value before the earlier one's, as the original does, so it rebuilds exactly.
    Name: worked out from what it does.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the inline makes
-   Key_Interpolate read the later key's value before the earlier one's.
    Games: Both games.
    Versions: Japanese. */
 static inline s16 key_value(LightKey *k) {
@@ -168,9 +169,10 @@ typedef struct {
 void Effect_UpdateWithSound(Obj250L *e, void *parent);
 
 
-/* Starts effect 0x22 at point at, only in scenario 24 (0x18) and only inside a sound area whose id's high byte is
-   0x43 or 0x44. A character's motion events call it (an attack or an effect event), so the effect shows only in
-   those parts of that scenario.
+/* Starts effect number 34 (0x22; what it looks like is not known yet) at point at. It does so only in scenario 24
+   (0x18; a number not in the game's list of scenario names) and only inside a room sound area (a part of the room
+   with its own sounds) of kind 0x43 or 0x44: the kind is the top half of the area's two-byte number. A character's
+   motion events call it (an attack or an effect event), so the effect shows only in those parts of that scenario.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -186,6 +188,8 @@ void Effect_SpawnInZone(const f32 *at) {
             Effect_FindDefinition((s32)e, table, (u16)e->unk206);
             def = table[0];
             parts = table[1];
+            /* Its every-frame update, its kind number 12 (0xC) and its draw step; then its place, no turn of its own,
+               and its switches 0x1A393 (what each switch does is not known yet). */
             e->update = Effect_UpdateStandard;
             e->kind = 0xC;
             e->draw = Effect_DrawQueuedPart;
@@ -200,8 +204,9 @@ void Effect_SpawnInZone(const f32 *at) {
     }
 }
 
-/* Runs one frame of a drifting spark thing by its action (start, fly or end) through the table jtbl_006D5BE8.
-   Nothing in the C calls it by name.
+/* Runs one frame of a drifting spark by the step it is on (0 start, 1 fly, 2 end), from the spark's list of steps.
+   No code calls it directly: Eff_SpawnAtItemSlotOffset, which makes sparks at a spot on a room item, stores it as
+   the spark's every-frame update.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -210,10 +215,11 @@ void Effect_RunSparkStep(Thing *t) {
 }
 
 /* Moves channel ch of light effect p one frame along its n keys from key k: Key_Interpolate gives the value at the
-   channel's frame, which becomes a size (channels 0-2, sixteenths), the see-through level (3, out of 255), a turn
-   (4-6, degrees turned into 0x10000 a full turn), a place (7-9, sixteenths of a game unit off its start), other
-   values (10-14) or a colour (15-17, out of 255). The frame loops back to 0 after the last key. The room light
-   updates call it once a frame for each channel.
+   channel's frame, which becomes a size (channels 0-2, sixteenths), the see-through level (3, out of 255), a turn (4-6,
+   degrees turned into 0x10000 a full turn), a place (7-9, sixteenths of a game unit off its start), four more numbers
+   in sixteenths whose use is not known yet (10-13), an angle in degrees turned into radians (14: times 0.017453, pi
+   over 180, held in the word D_00239D44) or a colour (15-17, out of 255). The frame loops back to 0 after the last key.
+   The room light updates call it once a frame for each channel.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -325,8 +331,9 @@ f32 Key_Interpolate(LightKey *keys, s32 frame, s32 n) {
     return lo->a + (f32)(key_value(hi) - key_value(lo)) * ((f32)(frame - lo->b) / (f32)(hi->b - lo->b));
 }
 
-/* Runs one frame of an effect that shows only in some rooms, by its action (start, run or end), through the table
-   jtbl_006D81B8. Effect_StartOwnerEffect sets it as the effect's update.
+/* Runs one frame of an effect that shows only in some rooms of Below Freezing Point, by the step it is on (0 start,
+   1 run, 2 end) from the effect's list of steps. What it looks like is not known yet. Effect_StartOwnerEffect sets
+   it as the effect's every-frame update.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -334,9 +341,11 @@ void Effect_RunOwnerEffectStep(Thing *t) {
     jtbl_006D81B8[t->act[0]](t);
 }
 
-/* Shows effect e only in scenario 35 (0x23, Below Freezing Point), while event flag 0x40000 of bank 7 is clear and
-   the room has a height listed in D_006D8190; else hides it (action 2). Returns that height.
-   Effect_PlaceOnOwnerJoint calls it.
+/* Shows effect e only in scenario 35 (0x23, Below Freezing Point), while one story flag is still off and the room has
+   a height in a table of one height for each room (D_006D8190; 0 is none). The story flag is flag 18 of bank 7 (the
+   bit 0x40000); the game keeps the story's progress as banks of on/off flags, and which event this one marks is not
+   known yet. Otherwise it hides the effect and moves it to step 2, its end. Returns the height (game units); the
+   caller raises the effect by it. Effect_PlaceOnOwnerJoint calls it every frame.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -354,8 +363,10 @@ f32 Effect_ShowIfRoomAllows(Obj250L *e) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
-/* Starts the effect the surface table gives for kind (a splash and the like), on the owner's matrix when there is
-   one and offset by ofs; the owner owns it. Returns the effect, or NULL. The floor effect code calls it
+/* Starts the effect the surface table gives for kind (a splash and the like). The table is two lists in the game's
+   data, read side by side: an effect number and an every-frame update for each kind. The effect is placed offset by
+   ofs from the owner, turned as the owner is when there is one (the owner's matrix: a grid of numbers that holds its
+   turn and place). Returns the effect, or NULL when none was free. The floor effect code calls it
    (Eff_SpawnWaterSplash).
    Name: worked out from what it does.
    How the games differ: File 2 uses its own copy in not_sorted_yet_f2.c.
@@ -373,6 +384,9 @@ Obj250L *Effect_SpawnSurfaceEffect(DrawObjFull *owner, s32 kind, f32 *ofs) {
     if (owner != NULL) {
         m = (Mat44 *)owner->unk50;
     }
+    /* 0x1A193: the switches standard effects are started with (what each does is not known yet). Then: note the kind,
+       clear the place held in its copy of the matrix (only the turn is kept), clear its own switches, note the owner
+       and give it the normal colour. */
     p = Effect_Spawn(m, ofs, gEffectMasks[id], id, 0, 0x1A193, update);
     if (p != NULL) {
         p->unk4 = kind;
@@ -387,8 +401,9 @@ Obj250L *Effect_SpawnSurfaceEffect(DrawObjFull *owner, s32 kind, f32 *ofs) {
     return p;
 }
 
-/* Gives a new effect its model and resets its three sizes, its colour and two more values to 1. Effect_AllocForId
-   calls it as an effect is made.
+/* Gives a new effect its model and resets its three sizes, its colour (red, green, blue and see-through level, kept
+   at 0x208 to 0x214 of the effect's record) and two more values (at 0x220 and 0x224; light channels 12 and 13 set
+   them, and their use is not known yet) to 1. Effect_AllocForId calls it as an effect is made.
    Name: worked out from what it does.
    How the games differ: File 2 uses Effect_ResetModelAndScale (effects_f2.c), which also sets the matrix.
    Games: File 1 only.
@@ -408,8 +423,9 @@ void Effect_ResetScaleAndColour(Obj250L *e, s16 model) {
 
 /* NOT USED BY FILE 2: its own is in game/effects/effect_random_angle_and_follow_f2.c. */
 /* Runs one frame of an effect that waits before it shows: hidden for its delay (timer0, frames), then each frame its
-   parts' poses are read and the changed ones moved toward the camera, until its life (timer1, in 60ths of a second,
-   2 a frame) runs out and it is freed. Glints and ceiling debris use it.
+   parts' poses are read and the changed ones moved toward the camera by a distance the effect keeps (game units),
+   which draws them in front of anything at the same place; until its life (timer1, in 60ths of a second, 2 a frame)
+   runs out and it is freed. Glints and ceiling debris use it.
    Name: worked out from what it does.
    How the games differ: File 2 uses its own copy in effect_random_angle_and_follow_f2.c.
    Games: File 1 only.
@@ -450,9 +466,11 @@ void Effect_UpdateDelayed(Obj250L *e) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/effects/effect_random_angle_and_follow_f2.c. */
-/* Runs one frame of an effect that follows a character: on its first frame it picks its start by whether the target
-   is a player, or frees itself when it has no parent; then it moves to the parent's anchor point and runs the sound
-   update. A motion's effect event starts it.
+/* Runs one frame of an effect that follows a character: on its first frame it picks its sound by whether the target
+   is a player, or frees itself when it has no parent. A player gets sound 4 played at the character (variant 1); any
+   other character gets sound 7 from sound bank 13 (variant 3; a bank is one of the game's numbered sets of sounds).
+   Then each frame it moves to the parent's anchor point (a place the character's record keeps for effects to stick
+   to) and runs the sound update. A motion's effect event starts it.
    Name: worked out from what it does.
    How the games differ: File 2 uses its own copy in effect_random_angle_and_follow_f2.c.
    Games: File 1 only.
@@ -471,6 +489,8 @@ void Effect_FollowParentAndPlaySound(Obj250L *e) {
                 e->unk4 = 3;
                 e->unk23C = 7;
             }
+            /* The sound waits 24 frames (0.8 of a second at 30 a second). The first frame also counts as time run:
+               2 sixtieths off the time left, 2 onto the time so far, on top of the sound update's own step. */
             e->timer3 = 0x18;
             e->timer1 -= 2;
             e->timer2 += 2;
@@ -490,8 +510,8 @@ void Effect_FollowParentAndPlaySound(Obj250L *e) {
    Games: Both games.
    Versions: Japanese. */
 void Effect_WaitThenStart(Obj250L *e) {
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: the s16 temporary gives
-       the original's sign re-extension of the decremented halfword */
+    /* Count the delay down by one. Code note: the count is kept in a short number first, as the original does, so it
+       rebuilds exactly. */
     s16 t = e->timer0 - 1;
 
     e->timer0 = t;

@@ -27,8 +27,9 @@
 
 extern u32 gScriptCounters[];
 
-/* Answers 1 when a equals b. (Written this way so it rebuilds the original exactly; the game plays the same. match:
-   passing both values through parameters keeps the compiler's order of the two values in the test.)
+/* Answers 1 when a equals b. The counter test below (script_op_if_counter_unsigned_compare) uses it.
+   match: (kept this way to rebuild the original exactly) passing both numbers through this small step makes the
+   compiler compare them in the original's order.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -104,11 +105,14 @@ extern s8 D_0023C030;
 void Enemy_RecoverFromHit(Thing *t);
 s32 Thanatos_ScriptedTryRetarget(Thing *t);
 
-/* Room script op 0x69: sends player args[0] (4 is ours) on. args[1] 0xF0 sets their stand point and heading from entry
-   args[2] of the door point tables (D_00489C10 on) and puts them back as saved; 0xF1 only puts them back as saved; any
-   other args[1] is the room they go to next, with entry point args[2]. When that player is us it raises the "we move"
-   mark (D_0048BF50). Returns 0 (the script goes on).
-   Name: worked out from what it does (first given by a fan's label list).
+/* Room script op 0x69 (105): sends player args[0] (4 is ours) on. args[1] picks how, by two special codes: 240
+   (0xF0) sets their stand point and heading from start point args[2] (the room's spots where players appear), then
+   puts them back where they were saved (their saved place and turn); 241 (0xF1) only puts them back where they were
+   saved; any other args[1] is the room they go to next, with start point args[2]. When that player is us it raises
+   the "we move" mark (a game byte the job steps test). Returns 0 (the script goes on). You see the player moved to
+   the spot, or taken to the next room.
+   Name: worked out from what it does (first given by a fan's label list). The name does not fit: it sends a player to a
+   start point.
    Games: File 1 only.
    Versions: Japanese. */
 s32 script_op_queue_actor_control(u8 *args) {
@@ -147,11 +151,9 @@ s32 script_op_queue_actor_control(u8 *args) {
     return 0;
 }
 
-/* Room script op 0x6C: sends player args[0] (4 is ours) on. args[1] 0xF0 sets their stand point and heading from entry
-   args[2] of the door point tables (D_00489C10 on) and puts them back as saved; 0xF1 only puts them back as saved; any
-   other args[1] is the room they go to next, with entry point args[2]. When that player is us it raises the "we move"
-   mark (D_0048BF50). First it gives them reaction args[3] (0xAD4, 0xAD5). Returns 0 (the script goes on).
-   Name: worked out from what it does (first given by a fan's label list).
+/* Room script op 0x6C (108): as op 0x69 above, but first it gives the player reaction args[3] (a reaction is a short
+   action the character plays, by its number). Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list). The "mode" in the name is that reaction.
    Games: File 1 only.
    Versions: Japanese. */
 s32 script_op_queue_actor_control_with_mode(u8 *args) {
@@ -193,8 +195,9 @@ s32 script_op_queue_actor_control_with_mode(u8 *args) {
     return 0;
 }
 
-/* Room script op 0x92: starts a task that turns one of the room's models each frame (SlotTask_TurnSlotMatrix): model
-   args[0] through the room script's 32-entry table, with args[1]. Returns 0 (the script goes on).
+/* Room script op 0x92: starts a task (a small job the game runs each frame) that turns one of the room's models:
+   args[0] picks the model from the room script's list of 32 models, and args[1] is a number the task keeps (what it
+   picks is not known yet). Returns 0 (the script goes on). You see that piece of the room turn.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -210,7 +213,9 @@ s32 script_op_create_actor_callback_task(s32 *args) {
     return 0;
 }
 
-/* Room script op 0xA4: sets bit args[0] of the extended flags (gExtendedFlags). Returns 0 (the script goes on).
+/* Room script op 0xA4: switches on room args[0]'s mark in a list of one mark per room (the "extended flags"). File 1's
+   effect that sits on a character's joint shows only in rooms with this mark (Effect_UpdateOnCharacterJoint); what
+   else reads the list is not known yet. Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -221,9 +226,11 @@ s32 script_op_set_extended_flag_bit(u32 *args) {
     return 0;
 }
 
-/* Room script op 0xB0: shows the room part (a piece of the room's scenery) that the room script's 32-entry table gives
-   for args[0] (clears its hide bit 0x80). Returns 0 (the script goes on).
-   Name: worked out from what it does (first given by a fan's label list).
+/* Room script op 0xB0: shows the room part (a piece of the room's scenery) that the room script's list of 32 models
+   gives for args[0]: it switches off that part's "hidden" mark (0x80). Returns 0 (the script goes on). You see the
+   piece appear.
+   Name: worked out from what it does (first given by a fan's label list). The name does not say "show"
+   (Scr_HideRoomPart, op 0xB1, is its opposite).
    Games: File 1 only.
    Versions: Japanese. */
 s32 script_op_clear_actor_mapping_flag80(u32 *args) {
@@ -233,9 +240,9 @@ s32 script_op_clear_actor_mapping_flag80(u32 *args) {
     return 0;
 }
 
-/* Room script op 0xB2: shows the room part the 16-entry table gives for args[0] (Room_ModelOfTableEntry). Returns 0
-   (the script goes on).
-   Name: worked out from what it does (first given by a fan's label list).
+/* Room script op 0xB2: shows the room part that a second list gives for args[0]: the room data's list of 16 models
+   (Room_ModelOfTableEntry), not the room script's list of 32 that op 0xB0 uses. Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list). The name does not say "show".
    Games: File 1 only.
    Versions: Japanese. */
 s32 script_op_clear_alternate_actor_mapping(u32 *args) {
@@ -245,8 +252,9 @@ s32 script_op_clear_alternate_actor_mapping(u32 *args) {
     return 0;
 }
 
-/* Room script op 0xB3: hides the room part the 16-entry table gives for args[0]. Returns 0 (the script goes on).
-   Name: worked out from what it does (first given by a fan's label list).
+/* Room script op 0xB3: hides the room part that the room data's list of 16 models gives for args[0] (the opposite of
+   op 0xB2). Returns 0 (the script goes on). You see the piece vanish.
+   Name: worked out from what it does (first given by a fan's label list). The name does not say "hide".
    Games: File 1 only.
    Versions: Japanese. */
 s32 script_op_set_alternate_actor_mapping(u32 *args) {
@@ -256,9 +264,12 @@ s32 script_op_set_alternate_actor_mapping(u32 *args) {
     return 0;
 }
 
-/* Room script op 0xB4: turns room model args[0] by entry args[1] of D_006E3530 (three angles) and moves it by the
-   entry's offset (game units), turned the way the model faces. Returns 0 (the script goes on).
-   Name: worked out from what it does (first given by a fan's label list).
+/* Room script op 0xB4 (180): turns room model args[0] (a piece of the room, such as a shelf or a gate) by entry
+   args[1] of a fixed table (three angles per entry, one for each line of turning) and moves it by the entry's
+   distances (game units). The distances are measured along the model's own directions: "forward" is the way the
+   model faces, not the room's. Returns 0 (the script goes on). You see that piece of the room jump to its new place.
+   Name: worked out from what it does (first given by a fan's label list; the "matrix" in the name is the 4x4 grid of
+   numbers that places a model).
    Games: File 1 only.
    Versions: Japanese. */
 s32 script_op_adjust_actor_matrix(u8 *args) {
@@ -282,9 +293,10 @@ s32 script_op_adjust_actor_matrix(u8 *args) {
     return 0;
 }
 
-/* Room script op 0xC4: moves room object args[0] (0 to 31; a thing you can push or stand on) to grid cell args[1],
-   args[2] and updates its place on the room's grid. A cell outside the room's grid is ignored. Returns 0 (the script
-   goes on).
+/* Room script op 0xC4 (196): moves room object args[0] (0 to 31; a thing you can push or stand on) to square
+   args[1], args[2] of the room's floor grid (the room's floor cut into squares; their size is set by each room) and
+   updates its place on the grid. A square outside the room's grid is ignored. Returns 0 (the script goes on). You
+   see the object at its new place.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -319,7 +331,8 @@ s32 script_op_set_grid_object_pos(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x113, an if: compares script counter args[0] (0 to 3) with args[1]. args[2] is the test: 0 equal, 1
+/* Room script op 0x113, an if: compares script counter args[0] (0 to 3; a number the room's script keeps for itself,
+   such as how many times something happened) with args[1]. args[2] is the test: 0 equal, 1
    not equal, 2 at least, 3 at most, 4 more than, 5 less than. A counter past 3 does nothing (returns 0). When the test
    fails it skips to the matching else or endif and returns 2 (the script reads on from there); when it passes it
    returns 0.
@@ -376,9 +389,11 @@ s32 script_op_if_counter_unsigned_compare(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x161: takes away the set-up enemies of type 0x33 that belong to owner args[0]: no health left and not
-   set up, both in the enemy set records and for those out (who also stop). Nothing happens for an owner of 0. Returns 0
-   (the script goes on).
+/* Room script op 0x161: switches off the enemies of type 51 (0x33; which enemy that is is not known yet) that
+   belong to owner args[0] (a number the enemy and its set both carry, naming the group they belong to) and are
+   switched on (their first setting is not 0): they get no health left and the setting goes back to 0, both in the
+   enemy set records and for those in play (who also stop what they do). Nothing happens for an owner of 0. Returns
+   0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -408,9 +423,11 @@ s32 script_op_disarm_type33_records(u8 *args) {
     return 0;
 }
 
-/* Room script op 0x163: gives health args[2] and the values args[3], args[1] to every enemy of type 0x35 that belongs
-   to owner args[0] and is not set up yet: both its enemy set record and, when it is out, the enemy itself. Nothing
-   happens for an owner or health of 0 or less. Returns 0 (the script goes on).
+/* Room script op 0x163: switches on every enemy of type 53 (0x35; which enemy that is is not known yet) that belongs
+   to owner args[0] (the group number the enemy and its set carry) and is not switched on yet: it gets health args[2],
+   its first setting becomes 1 ("on"), and its second and third settings get args[3] and args[1] (what those two
+   change is not known yet). This is done in its enemy set record and, when it is in play, in the enemy itself.
+   Nothing happens for an owner or health of 0 or less. Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -450,8 +467,9 @@ s32 script_op_arm_type35_records(s32 *args) {
     return 0;
 }
 
-/* Room script op: for player args[0] (0 to 2) when in use, sets byte 0x32 and status bit 0x400000. Returns 0 (the
-   script goes on).
+/* Room script op 0x1AD (429, found only in the per-player table used in single play): for player args[0] (0 to 2)
+   when in the game, sets one of the player's marks to 1 and status mark 0x400000 (a status is a set of on/off marks
+   the game keeps for each player). What the two marks do is not known yet. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -471,9 +489,10 @@ s32 Scr_SetPlayerStatusBit(u32 *args) {
     return 0;
 }
 
-/* Enemy step: plays motion 0xA (the turn-around animation); when it ends it waits 2 sixtieths of a second, then turns
-   the enemy half a turn and puts it in action 5. On a fresh start (step 0xFF) it also tells the other players' games
-   (0x3C). Runs every frame while it turns round.
+/* A step of the room script's Thanatos: plays motion 10 (0xA, the turn-round animation); when it ends it waits 2
+   sixtieths of a second (one frame in normal play), then turns him half a turn (0x8000; 0x10000 is a full turn) and
+   puts him in action 5 (waiting). On a fresh start (step 255, 0xFF) it also sends the other players' games
+   message 0x3C, so they show the same. Runs every frame while he turns round: you see him turn about.
    Games: File 1 only.
    Versions: Japanese. */
 void func_006D0C00(Thing *t) {
@@ -508,8 +527,11 @@ void func_006D0C00(Thing *t) {
     }
 }
 
-/* Plays the actor's current motion, then waits out its timer and the end of the animation before handing over. Runs
-   every frame while the enemy is in this action.
+/* A step of the room script's Thanatos: plays the motion his action names (act[1], blended over 20 motion frames),
+   then waits for his second timer (frames, counting down by 1 each frame at 30 a second) to run out. If the motion
+   has ended by then, he recovers (Enemy_RecoverFromHit); if not, he plays it to its end and then looks for a new
+   target (Thanatos_ScriptedTryRetarget), recovering only when he finds none. A fresh start (255) also tells the
+   other players (message 0x3D). Runs every frame while he is in this action.
    Games: File 1 only.
    Versions: Japanese. */
 void func_006D11C0(Thing *t) {
@@ -541,9 +563,11 @@ void func_006D11C0(Thing *t) {
     }
 }
 
-/* The step the enemy's attack motion 0xC8 gives this frame: 0 within 300 of its target; else 1 unless motion 0xC8
-   plays, else 0x2A, 0x18, 0x1A, 0x28 or 0x18 on frames 0x1A, 0x30, 0x3E, 0x6C and 0x8C (0 on other frames). As
-   func_006C21E0, but with the whole low byte of the frame. Distances are in game units.
+/* The number the room script's Thanatos's walk gives this frame: 0 when he is within 300 game units
+   of his target; else 1 when his walk motion (motion 200, 0xC8) is not playing; else, on frames 26, 48, 62, 108 and
+   140 of that motion, the numbers 42, 24, 26, 40 and 24 (0 on other frames). What each number makes happen is not
+   known yet. It reads the frame cut to a whole number from 0 to 255 (func_006C21E0, its twin, reads it another way).
+   His patrol and chase walk steps call it each frame.
    Games: File 1 only.
    Versions: Japanese. */
 s32 func_006D2B30(Thing *t) {
@@ -569,7 +593,8 @@ s32 func_006D2B30(Thing *t) {
     return 1;
 }
 
-/* In an online session, sends the actor's current action record.
+/* In an online session (session sub-mode 1 or 2), sends the other players the room script Thanatos's latest change
+   (his message number, tellOthers), so their games show the same. Thanatos_UpdateScripted calls it each frame.
    Games: File 1 only.
    Versions: Japanese. */
 void func_006D34D0(Thing *t) {
@@ -578,9 +603,14 @@ void func_006D34D0(Thing *t) {
     }
 }
 
-/* Plays the strike motion of a hit actor (turning it around when the blow lands past frame 40), then the follow-up
-   motion, counts down 90 frames and sets event flag 0x99 for the first kind of actor. (0x5A is 90 sixtieths, 1.5
-   seconds.) Runs every frame while the enemy is held in this hit.
+/* A step of the room script's Thanatos when he is struck and held: nothing can hit him and players' aim skips him.
+   He plays motion 22 (0x16, his reaction to the blow; if the motion playing was one particular motion and is at
+   frame 40 or later, he is first turned half round), then motion 28 (0x1C). After that he waits 0x5A (90) sixtieths
+   of a second, 1.5 seconds: 90 divided by gFrameStep, 45 frames at 30 a second in normal play. Then, when one
+   number of his record is 0 (which number that is is not known yet), it sets event flag 0x99 (153; what that sets
+   off in the story is not known yet); after that he keeps playing his motion. Starting at step 0 also counts the hit
+   for the player who held him (Player_CountHit); a fresh start (255) tells the other players (message 0x46). Runs every
+   frame while he is held in this hit.
    Games: File 1 only.
    Versions: Japanese. */
 void func_006D3510(Thing *t) {
@@ -631,9 +661,12 @@ void func_006D3510(Thing *t) {
     }
 }
 
-/* Between frames 240 and 770 of the motion D_0070950A[0], turns the enemy a quarter turn and clears the turn of its
-   model's bone 1 (the body of turn_yaw_quarter_in_frame_window, for this kind). It takes the five arguments its caller
-   passes (Enemy_StartMotionForSet) and reads only t.
+/* Called by Enemy_StartMotionForSet each time the room script's Thanatos starts a new motion. When the motion still
+   playing is one particular motion (the first of a small fixed list) and is between its frames 240 and 770, it adds
+   a quarter turn (0x4000; 0x10000 is a full turn) to his heading and clears the turn of his model's main joint (bone
+   1: one joint of the model's skeleton). Every call in that window adds another quarter turn, not just the first.
+   It is the body of turn_yaw_quarter_in_frame_window, for this kind of enemy. It is handed the same five values as
+   Enemy_StartMotionForSet and reads only the first, the enemy.
    Games: File 1 only.
    Versions: Japanese. */
 void func_006D3800(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {

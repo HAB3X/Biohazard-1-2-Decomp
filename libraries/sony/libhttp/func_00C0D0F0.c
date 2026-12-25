@@ -8,9 +8,11 @@
 
 int SSL_read(void *ssl, void *buf, unsigned int len);
 
-/* Receives data over a secure (SSL, "https") connection; the data is decrypted on the way in. In: `conn`, the
-   connection; `buf`, `len`, where to put it and how much at most. Out: how many bytes came, or a negative number on
-   failure (the connection's SSL error is then set to -2002).
+/* Receives data over a secure (SSL, "https") connection; the data is unscrambled (decrypted) on the way in.
+   recv_stream calls it for every receive on a secure connection. In: `conn`, the connection; `buf`, `len`, where to
+   put it and how much at most. Out: how many bytes came, or a negative number on failure (the connection's SSL error
+   is then set to -2002, the library's number for a failed secure send or receive).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00C0D0F0.c func_00C0D0F0

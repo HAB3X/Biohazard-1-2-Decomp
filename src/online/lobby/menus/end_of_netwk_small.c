@@ -8,15 +8,18 @@
 #include "lobby_accounts_and_records_decls.h"
 #include "end_of_netwk_small_decls.h"
 
-/* do_nothing_a: does nothing. An empty step left in the game: the automatic room choice calls it for its step 2
-   (automatic_room_choice.c), which so does nothing.
+/* do_nothing_a: does nothing. An empty step left in the game: File 1's joined room calls it for its stage 2
+   (AutoRoom_RunFrame), so that stage does nothing.
+   Name: worked out from what it does.
    Games: File 1 JP/US only.
    Versions: Japanese. */
 void do_nothing_a(void) {
 }
 
 /* init_auto_frontend_mode12: sends the lobby to its top menu (front end screen 12 in File 1, run by
-   TopMenu_RunStepTask), starting from its first step, with the background picture put back to its start.
+   TopMenu_RunStepTask), starting from its first step, with the background picture put back to its start. Runs when
+   the server's answer to the start-up request comes in good (FrontEnd_TakeStartAnswer).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 JP/US only.
    Versions: Japanese. */
 void init_auto_frontend_mode12(void) {
@@ -28,8 +31,9 @@ void init_auto_frontend_mode12(void) {
     NetFront_ResetBackground(&gNetFront);
 }
 
-/* do_nothing_b: does nothing. An empty function left in the game; the network screens' dialog still calls it
-   (countdown_and_sprites.c, message 0x6E).
+/* do_nothing_b: does nothing. An empty function left in the game; the web pages' memory card save still calls it
+   (SaveNetFileBr, for message 0x6E).
+   Name: worked out from what it does.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 void do_nothing_b(void) {
@@ -38,8 +42,11 @@ void do_nothing_b(void) {
 s32 presence_list_reset(void *w, s8 *step);
 
 /* dispatch_contact_reconcile: brings the friend list up to date after an online game, one step at a time: 0 clear
-   the screen, 1 look through the players of the game just played, 2 add the ones found to the list, 3 show a notice
-   for a second, 4 save. The step number is kept in gNetFront.unk8D0. Out: the step's own answer.
+   the screen, 1 look through the players of the game just played, 2 add the newly met ones to the list, 3 show a
+   notice for 2 seconds, 4 save. The step and its notes are kept in a 0x20-byte block of the front end's work
+   (gNetFront.unk8D0). Out: the step's own answer (1 when the save is done).
+   Runs every frame of its step of the login's end (LoginFinish_RunStep), when the player comes back to the lobby.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 dispatch_contact_reconcile(void) {
@@ -62,8 +69,9 @@ s32 dispatch_contact_reconcile(void) {
 
 /* presence_list_reset: the first step of bringing the friend list (the list of players a player knows, with whether
    they are online) up to date: removes the old on-screen pieces, switches on the dark layer behind the lobby's
-   windows and fades the screen in. In: w, the lobby's notes; step, the step number, moved on.
-   Out: always 0.
+   windows and fades the screen in over 10 frames. In: w, the lobby's notes; step, the step number, moved on.
+   Out: always 0. Runs once, from dispatch_contact_reconcile.
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 s32 presence_list_reset(void *w, s8 *step) {
@@ -77,8 +85,10 @@ s32 presence_list_reset(void *w, s8 *step) {
 void Room_RequestLeave(void (*)());
 
 /* leave_joined_room_after_fade: takes the player out of a lobby room. The steps (w->step3): 0 fade the screen out; 1
-   when the fade is done, ask the server to let the player leave; 2 wait for the answer; 3 go back to the lobby's
-   list of rooms, with the room's pieces and player pictures cleared, and fade in.
+   when the fade is done, ask the server to let the player leave; 2 wait for the answer; 3 go back to the room
+   search's "pick a room" step with 60 seconds for it, the small jobs on screen and the lobby's figures cleared,
+   and fade in. Runs every frame of the joined room's stage 3 (AutoRoom_RunFrame), when the player leaves the room.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 JP/US only.
    Versions: Japanese. */
 void leave_joined_room_after_fade(NetFrontWork *w) {
@@ -91,7 +101,7 @@ void leave_joined_room_after_fade(NetFrontWork *w) {
         if (is_fade_idle() != 0) {
             w->step3++;
             start_request_timeout();
-            /* Request 0x18 (leaving a room) is the one awaited; func_005D3450 takes the server's answer. */
+            /* Ask to leave (request 0x18); the server's answer moves the step on (func_005D3450). */
             w->awaitedRequest = 0x18;
             Room_RequestLeave(func_005D3450);
         }

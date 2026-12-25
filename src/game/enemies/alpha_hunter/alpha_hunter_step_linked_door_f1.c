@@ -19,12 +19,15 @@
    door until it opens.
    When the game runs it: once a frame while the hunter is in action 7, step 3.
    In: t, the hunter. Out: nothing; once inside it starts idling or roaming.
-   How it differs from AlphaHunter_StepDoor: the door's number is first looked up as a link (read_zone_link_endpoint). A
-   link to a door is used as a door. A link to a place puts the hunter at that place and tests the trigger zones 55
-   units ahead of it. While it stands at a shut door it (online) sends message 0x22 every third time its animation ends.
+   How it differs from AlphaHunter_StepDoor: the door's number first goes to read_zone_link_endpoint, which says what
+   the number stands for in the room: a door, or another kind of entry with a place of its own. A door is used as a
+   door. Another entry puts the hunter at its place and tests the room's trigger zones (parts of the room that start
+   something when a character steps in) 55 game units ahead of it. While it stands at a shut door it tells the other
+   players' machines (online, message 0x22) every third time its animation ends.
 
    The pieces are numbered as in AlphaHunter_StepDoor.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void AlphaHunter_StepLinkedDoor(Thing *t) {

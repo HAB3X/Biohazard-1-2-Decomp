@@ -23,11 +23,11 @@
 #define CAND_VALUE(i) kouho_work[(i) * CAND_ENTRY_SIZE]
 #define CAND_TEXT(i) (kouho_work + (i) * CAND_ENTRY_SIZE + 1)
 
-/* Copies candidate i's text to line i of the window unless it is empty; a text longer than CAND_SHOWN_BYTES is cut
-   there and ends in three dots (the text ends at byte 13 of the line, after them). The page loaders run it for each
-   line.
-   match: the first text byte and the byte after the dots are reached through symbols of their own; with arrays of
-   entries the compiler works out their addresses in another way.
+/* Copies candidate i's text to line i of the candidate window unless it is empty; a text longer than
+   CAND_SHOWN_BYTES is cut there and ends in three dots (the line then ends after the dots, at its 13th byte; a
+   two-byte Japanese letter takes two bytes). The page loaders run it for each line when the window shows a page.
+   Code note: the text's first byte and the byte after the dots are reached through names of their own
+   (gKbdCandText, gKbdCandLinesCut), as in the original, so the rebuilt code matches.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -46,8 +46,9 @@ void kouhogun_table_set(s32 i) {
     }
 }
 
-/* Makes candidate line `line` the symbol number first + line, for choosing a symbol (the entry's value byte is the
-   symbol number, its text the symbol from the symbol table). The page loaders run it on a symbol board.
+/* Makes candidate line `line` the symbol number first + line, for choosing a symbol (the entry's first byte, which
+   holds the engine's value for a kanji, holds the symbol's number; its text is the symbol from the symbol table).
+   The page loaders run it on a symbol board.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -71,7 +72,7 @@ void yn_kigou_inbuf_set(void) {
 }
 
 #pragma push
-/* match: at -O3 the loop and register shapes differ; the whole function is the -O4 one */
+/* Code note, match: the original was built at optimization level 4 here (the #pragma line). */
 #pragma optimization_level 4
 /* Loads the page of candidates that starts at candidate `start` into kouho_work and the window's lines: forwards
    through the engine's candidates (backwards 0) or backwards (backwards 1, filling the page from its last entry),
@@ -216,7 +217,7 @@ void cmd_prev_kouho(void) {
 }
 
 #pragma push
-/* match: at -O3 the index address is kept differently (13 instructions) */
+/* Code note, match: the original was built at optimization level 4 here (the #pragma line). */
 #pragma optimization_level 4
 /* cmd_next_kouho: cmd_ stands for Japanese typing command, kouho for candidate.
    Steps to the next candidate (from the last it goes round to the first), turning the page of CANDS_PER_PAGE
@@ -255,8 +256,9 @@ void cmd_next_kouho(void) {
 }
 #pragma pop
 
-/* Goes back to the previous clause: settles the current one (apiask_25_FirstKakutei writes the settled text to
-   D_006B7E70), then calls the engine's choose-previous-clause step twice (the library says only "choose the previous
+/* Goes back to the previous clause: settles the current one (apiask_25_FirstKakutei writes the settled text into
+   the keyboard's settled-text buffer, D_006B7E70), then calls the engine's choose-previous-clause step twice (the
+   library says only "choose the previous
    clause"; why the first result is dropped is not known), puts the engine's cursor back on the clause's candidate
    (kata_kouho_set), cuts the clause off the end of the text before, recounts the candidates and loads the first page.
    Does nothing unless a conversion is running with a clause before, and not on a symbol board. Runs when the player
@@ -285,7 +287,8 @@ void cmd_prev_bun(void) {
 }
 
 /* cmd_next_bun: cmd_ stands for Japanese typing command, bun for clause.
-   Goes on to the next clause: settles the current one (apiask_25_FirstKakutei writes the settled text to D_006B7E70),
+   Goes on to the next clause: settles the current one (apiask_25_FirstKakutei writes the settled text into the
+   keyboard's settled-text buffer, D_006B7E70),
    calls the engine's choose-previous-clause step once (the library says only that; why it comes before the move
    forward is not known), then moves to the next clause, puts the engine's cursor back on the clause's candidate
    (kata_kouho_set), recounts the candidates, adds the settled text to the text before and loads the first page. Does
@@ -311,10 +314,10 @@ void cmd_next_bun(void) {
 /* sk_zenkaku_ck: sk_ stands for soft keyboard, zenkaku for full-width, ck for check.
    Tells whether the keyboard's current board types full-width characters: the byte for the board in a table (nonzero
    is yes; it is the table's byte, not 0 or 1). The keyboard asks it when an entry opens, to pick the board it starts
-   on.
-   Called when the player types or converts kana.
+   on, and when the player types or converts kana.
    Name: from Monster Hunter 1's symbols.
-   match: the table is a 17-byte compiler literal (MH1's @913), copied whole before it is indexed.
+   Code note: the table is a 17-byte block of fixed values that the original copies whole before reading one byte
+   (Monster Hunter 1's symbols call it @913).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 sk_zenkaku_ck(void) {

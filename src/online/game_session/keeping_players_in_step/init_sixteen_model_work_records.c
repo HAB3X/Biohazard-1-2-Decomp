@@ -14,13 +14,13 @@
 #include "message.h"
 #include "gamedecl.h"
 
-/* init_sixteen_model_work_records: makes room for the 16 extra actors of a cutscene. The short scripted
-   cutscenes ("messages" in this code) have up to 16 actors of their own, besides the players and enemies of the
-   room. Each has a full actor record (0x11A0 bytes: everything the game keeps about one actor).
-   `o` is the memory for 16 such records. When a cutscene is playing, the function tells the cutscene where they are
-   (gMsgWork.things), wipes each one, and sets each one's type byte to 10 (what kind
-   of actor type 10 is has not been read yet). When no cutscene
-   is playing it does nothing. Nothing comes out.
+/* init_sixteen_model_work_records: makes room for the 16 extra actors of a cutscene. The short scripted cutscenes
+   ("messages" in this code) have up to 16 actors of their own, besides the players and enemies of the room. Each has a
+   full actor record (4,512 bytes, 0x11A0: everything the game keeps about one actor). `o` is the memory for 16 such
+   records. When a cutscene is playing, the function tells the cutscene where they are (the cutscene's notes keep the
+   place as gMsgWork.things), wipes each one, and sets each one's type byte to 10 (what kind of actor type 10 is has not
+   been read yet). When no cutscene is playing it does nothing. Nothing comes out. Runs when a cutscene's actors are
+   cleared, before it loads (Msg_ClearActors).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

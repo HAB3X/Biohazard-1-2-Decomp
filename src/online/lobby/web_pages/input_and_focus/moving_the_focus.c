@@ -11,16 +11,18 @@
 
 #define ITEM(i) ((BrowserObj *)gBrowserWork->pageObj[i])
 
-/* match: optimization level 4, as the page input code next to it (Page_Click, Page_PointAt) */
+/* match: built with the compiler's level 4 settings, as the page input code next to it (Page_Click,
+   Page_PointAt), to rebuild the original. */
 #pragma optimization_level 4
 /* Page_ScrollToItem: moves the pointer of the lobby's web page viewer to a link or box on the page, scrolling the
    page if that thing is off screen.
 
    In: index, which thing on the page; scrollToIt, 0 to refuse a thing below or to the right of what the unscrolled
    page shows (the pointer then rests on nothing and the answer is 0). Otherwise the pointer goes 10 dots inside the
-   thing's corner. If that is past the bottom or right edge of the view (0x17C down, 0x248 across), the page scrolls
-   on and the pointer stays at the edge; if it is above or left of the margins, the page scrolls back. Out: 1 when
-   the pointer is on the thing.
+   thing's corner. If that is past the bottom or right edge of the view (380 pixels down, 584 across), the page
+   scrolls on and the pointer stays at the edge; if it is above or left of the margins, the page scrolls back. Out: 1
+   when the pointer is on the thing. Runs when PageObj_Activate gives a thing the focus (its FOLLOW_ITEM step): the
+   player sees the pointer jump to the link or box, and the page scroll to it.
    Name: worked out from what it does.
 
    @bug: the test for "left of the margin" compares the across place with the top margin (marginTop), not the left

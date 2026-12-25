@@ -24,19 +24,20 @@ typedef struct {
 } F2RoomAt;
 typedef struct {
     u8 unk0[0x44C];
-    s8 unk44C;                      /* 0x44C: the room picked */
+    s8 unk44C;                      /* 0x44C: the member picked (0 to 3, the room's four places) */
     u8 unk44D[0x900 - 0x44D];
-    s8 unk900;                      /* 0x900: the room shown */
+    s8 unk900;                      /* 0x900: the member whose details are shown (0 to 3) */
     u8 unk901[0x3D0C - 0x901];
-    char own[8];                    /* 0x3D0C: our room's name */
+    char own[8];                    /* 0x3D0C: the player's own ID */
 } F2ChoiceWork;
 
 s32 Browser_IsDialogIdle(void);
 
-/* Moves the room's member list to the next or the previous member with the page buttons: 0x800 (CTRL_MENU_PREV_PAGE in
-   the menus) looks one way, 0x400 (CTRL_MENU_NEXT_PAGE) the other, with a click sound when another member is found.
-   Answers 1 when another member is now shown, else 0. Each member's record is 0x3A8 bytes, with an 8-letter ID. Runs
-   every frame while the room's member screen is up.
+/* Moves the room's member details to the next or the previous member with the page buttons: the previous-page button
+   goes back to the member before, the next-page button on to the member after (wrapping round the room's four
+   places), with a click sound when another member is found. Members with no ID, and the player's own place, are
+   skipped. Answers 1 when another member is now shown, else 0. Each member's record is 936 bytes, with an 8-letter ID.
+   Runs every frame while the room's member screen is up (RoomMembers_RunScreen).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -45,7 +46,7 @@ s32 MemberList_ShiftShown(F2ChoiceWork *w) {
     s8 old;
     s32 n;
 
-    /* 0x800: look for the next listed member one way (0). */
+    /* The previous-page button: look for the member before (direction 0). */
     if (input_pressed(0x800) != 0) {
         old = w->unk900;
         n = (u8)RoomSlot_FindNextListed(old, 0);
@@ -54,8 +55,7 @@ s32 MemberList_ShiftShown(F2ChoiceWork *w) {
             r = 1;
             request_bank12_sound_by_event(0);
         } else {
-            /* match: the room offset first, then the work */
-            s32 off = w->unk900 * 0x3A8;
+            s32 off = w->unk900 * 0x3A8;   /* Code note: worked out before the work's place, as the original does. */
             /* No other listed member: the shown place still counts as a change when it is empty (look again) or is not
                the player's own. */
             F2RoomAt *room = (F2RoomAt *)(off + (s32)w);
@@ -71,7 +71,7 @@ s32 MemberList_ShiftShown(F2ChoiceWork *w) {
             }
         }
     } else if (input_pressed(0x400) != 0) {
-        /* 0x400: the same, the other way (1). */
+        /* The next-page button: the same, looking for the member after (direction 1). */
         old = w->unk900;
         n = (u8)RoomSlot_FindNextListed(old, 1);
         if ((u8)old != n) {
@@ -79,8 +79,7 @@ s32 MemberList_ShiftShown(F2ChoiceWork *w) {
             r = 1;
             request_bank12_sound_by_event(0);
         } else {
-            /* match: the room offset first, then the work */
-            s32 off = w->unk900 * 0x3A8;
+            s32 off = w->unk900 * 0x3A8;   /* Code note: as above. */
             F2RoomAt *room = (F2RoomAt *)(off + (s32)w);
 
             if (room->id[0] == 0) {
@@ -102,11 +101,14 @@ s32 MemberList_ShiftShown(F2ChoiceWork *w) {
     return r;
 }
 
-/* Loads the lobby's web page (the KDDI CRS top page, D_005FA930) in the web browser again, one step a frame, and starts
-   the front end again once it has loaded. Runs from File 2's lobby frame.
+/* Loads the lobby's web page again in the built-in web browser, one step a frame, and starts the front end again once
+   it has loaded. The page is the top page of KDDI's service (KDDI ran the game's servers in Japan): the address
+   https://www01.kddi-mmbb.jp/00000010/CRS-top.jsp. Runs every frame from File 2's lobby frame while the lobby's
+   screen is 10; the player sees the page load again.
 
-   Step map (D_00696DD0): 0 clear the widgets and the fade; 1 start the browser at the page's address; 2 run the browser
-   until it answers; 3 start the front end again; 4 wait for a disconnect to finish, then go to screen 9.
+   Step map (its own step counter): 0 clear the widgets and the fade; 1 start the browser at the page's address; 2 run
+   the browser until it answers; 3 start the front end again; 4 wait for a disconnect to finish, then go to the lobby's
+   screen 9 (the account page's way out).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -123,7 +125,8 @@ void LobbyPage_Reload(void) {
         D_0062E237[0] = 0;
         break;
     case 1:
-        /* Step 1: start the browser at the page's address, in work memory 0x2FF000 bytes in. */
+        /* Step 1: start the browser at the page's address, its work area 3,068 KB into the work memory. The browser's
+           mode is cleared (0). */
         (*step)++;
         FlushCache(0);
         memset(gBrowserStartUrl, 0, 0x100);
@@ -134,8 +137,8 @@ void LobbyPage_Reload(void) {
         Browser_Start(0);
         break;
     case 2:
-        /* Step 2: run the browser. 1 done (to step 4 when nothing is left to load, else 3); -1 a network error (error
-           -123, disconnect); -100 try again (step 1). */
+        /* Step 2: run the browser. 1 done (to step 4 when nothing is left to load, else 3, with the browser's mode set
+           to 1, "still has work"); -1 a network error (error -123, disconnect); -100 try again (step 1). */
         switch (Browser_RunFrame()) {
         case 0:
             break;
@@ -171,7 +174,7 @@ void LobbyPage_Reload(void) {
         FrontEnd_Restart();
         break;
     case 4:
-        /* Step 4: wait for the disconnect to finish, then go to screen 9. */
+        /* Step 4: wait for the disconnect to finish, then go to the account page's way out (screen 9). */
     default:
         if (InetDisconnect_Poll() != 0) {
             go_to_screen_9();

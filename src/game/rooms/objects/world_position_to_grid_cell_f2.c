@@ -18,6 +18,9 @@ extern f32 gRoomGrid[];
    In: pos, the point; out, where to write the square (column, row), or NULL. Out: 1 when the square is inside the
    grid; 0 when there is no point, the room has no grid, or the square is outside.
    The grid's corner is gRoomGrid[0] (x) and D_00397218 (z); D_0039721C and D_0039721E are its columns and rows.
+   When the game runs it: whenever File 2 turns a point into a grid square: the push side and push start tests
+   (Grid_IsAtPushSide, Grid_CanStartPush, Grid_CanPushFromCell) and the code at 0x0063E290.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 world_position_to_grid_cell(s32 *out, f32 *pos) {

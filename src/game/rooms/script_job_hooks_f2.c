@@ -25,8 +25,13 @@
 #define CHOICE_CURSOR_HEIGHT 1
 #define CHOICE_CURSOR_COLOR 0xC0C00000
 
-/* Draws the cursor rectangle of a two-way choice (yes or no) once, on the left or the right choice; its width comes
-   from a table indexed by the byte gOptionsLanguage[0] (what that byte is is not known).
+/* Draws the cursor box of a two-way choice (yes or no) once, on the left or the right choice. The prompt's job keeps
+   which side is picked (its timer0: 0 the left choice, else the right). The box's width depends on the game's
+   language setting, since the words differ in length.
+
+   Runs each frame a yes/no prompt is on screen: Prompt_StartChoice and Prompt_StepChoice hand it to the prompt's job
+   as its draw hook, and it clears the hook's "draw now" mark after drawing. You see the highlight on Yes or No.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -48,8 +53,11 @@ void draw_choice_cursor(void) {
     }
 }
 
-/* Sets `released` (a waiting enemy may start) of the first enemy set whose scene flag is `id` and whose group number is
-   `variant` to `value`.
+/* Lets a waiting enemy start, or holds it again: sets the "released" mark of the first enemy set whose scene flag is
+   id and whose group number is variant to value (1 released, 0 held).
+
+   Runs when a File 2 room script releases a group of enemies (func_00673B70). You may then see those enemies start
+   to move. Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -65,9 +73,14 @@ void EnemySet_SetReleased(u8 id, u8 variant, s8 value) {
     }
 }
 
-/* Job: while the character has flag 0x40 set in `flags`, the global byte D_0048BF50 is 0 and (for a partner) the
-   character is in the room the game goes to next, it keeps its state as its step and moves to state 3. Otherwise it
-   clears its two player flags and ends. D_0048BF50 is not understood (unknowns.tsv).
+/* A job step (step 3 of File 2's table of job steps, which the job runner runs each frame). While three things hold,
+   it hands the job on to the step it saved and saves itself (3) as the step to come back to, so the job keeps
+   running: the character's flag 0x40 is set (what that flag stands for is not known yet), the "we move" mark is
+   clear (the byte the room script raises when it sends our player to another room or start point, as op 0x69 does),
+   and, for a computer-run partner, the partner is in the room the game goes to next. Once one of these fails, it
+   clears the job's two player flags and ends the job.
+
+   What the player sees is not known yet. Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

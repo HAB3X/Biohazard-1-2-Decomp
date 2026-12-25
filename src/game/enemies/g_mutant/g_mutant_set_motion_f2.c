@@ -20,10 +20,12 @@
 void start_motion_on_unmarked_tracks(Thing *t, s16 motion, s32 blend, f32 start);
 
 /* Start one of the G mutant's animations. Each of its animation layers is first set to the animation set its variation
-   uses (D_007213E0). When it is already playing that animation, it just moves on a frame.
+   uses (a table gives one animation set for each of its three variations, the versions of the G mutant). When it is
+   already playing that animation, it just moves on one frame.
 
    When the game runs it: as most steps begin. In: t, the G mutant; motion; set, its variation (0 to 2); start, the
    first frame; blend, the frames to change over. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */

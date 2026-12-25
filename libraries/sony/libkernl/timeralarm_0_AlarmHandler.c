@@ -24,6 +24,8 @@ extern Alarm *freeAlarms;
    record.
    Out: what the stopwatch service should do next. -1: the alarm is finished and its stopwatch can go back. Any other
    number: ring again after that many ticks.
+   SetTimerAlarm and iSetTimerAlarm give it to the stopwatch service as the alarm's function.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timeralarm.c AlarmHandler

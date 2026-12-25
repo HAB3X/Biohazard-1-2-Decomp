@@ -22,13 +22,16 @@
 
    How the crow picks its next step and changes motion is in crow_motion_and_next_step.c.
 
-   Words used: a "motion" is an animation, known by its number. "Interest" is a score the crow keeps for each person: it
-   grows while they are near or in view, and at 250 the crow is ready to go for them.
+   Words used: a "motion" is an animation, known by its number (written 0x... in hexadecimal, counting in sixteens, as
+   the game stores it). "Interest" is a score from 0 to 8191 the crow keeps for each person: it grows while they are
+   near or in view, and at 250 the crow is ready to go for them. A "bone" is one joint of a skeleton, known by its
+   number. The crow's tables of actions and steps are in step_tables_f1.c and step_tables_f2.c.
 
    How the games differ: Some functions here are File 1's only; File 2 has its own copies in the files ending _f2.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers: play runs at 30 frames a second. A count written N / gFrameStep (the frame step, 2 in play) lasts N 60ths
+   of a second, so 60 / gFrameStep is one second. Distances are game units.
 
    The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
    the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
@@ -58,8 +61,8 @@ s8 Enemy_Notices(Thing *t, void *p, s32 range, s32 b, f32 far);
 
    When the game runs it: once a frame while the crow is in action 1.
    In: t, the crow. Out: nothing.
-   Where it sits: row 1 of D_006D7F90 in File 1.
-   File 1: Steps: the 14 in D_006D7FB0 (step_tables_f1.c, numbered there).
+   Where it sits: action 1 in File 1's crow tables (step_tables_f1.c).
+   Steps: the 14 moving steps listed in step_tables_f1.c (File 1).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -82,7 +85,7 @@ void Crow_RunMoveAction(Thing *t) {
         0  start the motion and a random wait
         1  play the motion and watch for a target
         2  a target was seen: wait a random time, then look again
-   Where it sits: row 1 of D_006D7F90, step 0 in File 1.
+   Where it sits: action 1, step 0 in File 1's crow tables (step_tables_f1.c).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -147,8 +150,10 @@ void Crow_MoveStep0(Thing *t) {
 /* Action 1, step 1: the same as Crow_MoveStep0 above, with motion 1, and without the first wait: it picks its next step
    as soon as the motion has played once.
 
+   When the game runs it: once a frame while a standing crow is in this step; you see it fidget with motion 1 until
+   someone comes near and stays, then it takes off.
    In: t, the crow. Out: nothing; the crow itself is changed.
-   Where it sits: row 1 of D_006D7F90, step 1 in File 1.
+   Where it sits: action 1, step 1 in File 1's crow tables (step_tables_f1.c).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -201,8 +206,10 @@ void Crow_MoveStep1(Thing *t) {
 
 /* Action 1, step 2: the same as Crow_MoveStep1 above, with motion 2.
 
+   When the game runs it: once a frame while a standing crow is in this step; you see it fidget with motion 2 until
+   someone comes near and stays, then it takes off.
    In: t, the crow. Out: nothing; the crow itself is changed.
-   Where it sits: row 1 of D_006D7F90, step 2 in File 1.
+   Where it sits: action 1, step 2 in File 1's crow tables (step_tables_f1.c).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -255,8 +262,10 @@ void Crow_MoveStep2(Thing *t) {
 
 /* Action 1, step 6: the same as Crow_MoveStep0 above, with motion 6.
 
+   When the game runs it: once a frame while a standing crow is in this step; you see it fidget with motion 6 for a
+   random time, or take off if someone comes near and stays.
    In: t, the crow. Out: nothing; the crow itself is changed.
-   Where it sits: row 1 of D_006D7F90, step 6 in File 1.
+   Where it sits: action 1, step 6 in File 1's crow tables (step_tables_f1.c).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -317,7 +326,7 @@ void Crow_MoveStep6(Thing *t) {
    What the player sees: the crow starts to fly; a moment later it is off the ground.
    When the game runs it: once a frame while the crow is in action 1, step 7.
    In: t, the crow. Out: nothing; at frame 20 of the motion it goes on to step 8 (flying).
-   Where it sits: row 1 of D_006D7F90, step 7 in File 1.
+   Where it sits: action 1, step 7 in File 1's crow tables (step_tables_f1.c).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -354,7 +363,7 @@ void Crow_TakeOffStep(Thing *t) {
 
    Each frame, in this order: turn (away from a wall, or toward the target, or toward the last place it had a target);
    lean; climb or sink to its flying height; count its timers.
-   Where it sits: row 1 of D_006D7F90, step 8.
+   Where it sits: action 1, step 8 in File 1's crow tables (step_tables_f1.c).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -384,9 +393,8 @@ void Crow_ChaseFlyStep(Thing *enemy) {
     }
     switch (t->e.act[2]) {
     case 0:
-        /* Piece 0: set up the flight: off the floor, a climb of 3.5 game units a frame, 180 frames to the first caw,
-   and the
-           flying animation (7). Coming from another step, forget the last turn. */
+        /* Piece 0: set up the flight: off the floor, a climb of 3.5 game units a frame, 180 frames (6 seconds) to the
+           first caw, and the flying animation (7). Coming from another step, forget the last turn. */
         t->e.act[2]++;
         t->noFloor = 1; /* it is not put on the floor */
         t->climbVec[0] = 0.0f;
@@ -411,9 +419,8 @@ void Crow_ChaseFlyStep(Thing *enemy) {
                 t->avoidTimer = 0;
             }
             t->turnStep = t->prevTurnStep;
-        /* A wall within 100 game units ahead: swerve for 4 frames, the same way as last frame if it was turning, else
-   toward
-           the side the wall faces. */
+        /* A wall within 100 game units ahead: swerve for 4 / frame step frames (2 frames at the normal 30 a second),
+           the same way as last frame if it was turning, else toward the side the wall faces. */
         } else if (probe_variant_e_forward((DrawObjFull *)t, &nrm.x, &hit.x, 0, 100.0f) != 0) {
             if ((step = t->prevTurnStep) != 0) {
                 if (step >= 0) {
@@ -433,8 +440,7 @@ void Crow_ChaseFlyStep(Thing *enemy) {
             t->avoidTimer = 4 / gFrameStep;
         } else {
             /* No wall: steer at the target (or at the remembered place), but only when over 125 game units away and
-   more
-               than 5 degrees off. */
+               more than 5 degrees off. */
             if (t->lostTarget != 0) {
                 dx = t->savedPos[0] - t->e.pos[0];
                 dz = t->savedPos[2] - t->e.pos[2];
@@ -502,7 +508,7 @@ void Crow_ChaseFlyStep(Thing *enemy) {
                 t->e.rot[0] = 0;
             }
         }
-        /* Every 180 frames, 15 times in 16: the crow's cry (with its effect). */
+        /* Every 180 frames (6 seconds), 15 times in 16: the crow's cry (with its effect). */
         if (--t->e.timer2 <= 0) {
             t->e.timer2 = 180;
             if ((random_number(1) & 0xF) != 0) {
@@ -522,7 +528,7 @@ void Crow_ChaseFlyStep(Thing *enemy) {
    What the player sees: the crow flies upwards, nose up, out of sight.
    When the game runs it: once a frame while the crow is in action 1, step 10.
    In: t, the crow. Out: nothing; 1500 game units above its starting height it goes to action 5, step 3 (hidden).
-   Where it sits: row 1 of D_006D7F90, step 10 in File 1.
+   Where it sits: action 1, step 10 in File 1's crow tables (step_tables_f1.c).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -540,8 +546,8 @@ void Crow_ClimbAwayStep(Thing *t) {
         t->unkD0 = 2.5f;
         break;
     case 1:
-        /* Piece 1: only this function moves it. High enough (1500 above the height noted in pushB.unk6): go to action
-           5, step 3, and stop. */
+        /* Piece 1: only this function moves it. High enough (1500 game units above the height it noted when it set
+           off): go to action 5, step 3 (hidden), and stop. */
         t->skipRootMotion = 1;
         if (!(t->pos[1] < (f32)1500 + t->pushB.unk6)) {
             t->act[0] = 5;
@@ -555,8 +561,8 @@ void Crow_ClimbAwayStep(Thing *t) {
            it only asks "is the limit itself not zero", which is always true. So the crow climbs nose-up all the way and
            the levelling-out part below it never runs. */
         if ((f32)1700 + t->pushB.unk6) {
-            /* Climb, and tip the nose up a little more each frame (0x400 a frame, to at most 0x1000, a sixteenth of a
-               turn). */
+            /* Climb, and tip the nose up a little more each frame (a 64th of a turn a frame, to at most a sixteenth of
+               a turn). */
             t->pos[1] += t->unkD0;
             n = t->rot[0] - 0x400;
             t->rot[0] = n;
@@ -594,12 +600,12 @@ void Crow_ClimbAwayStep(Thing *t) {
 /* Action 1, step 13: the crow glides to the place another player's machine sent for it.
 
    What the player sees: online, a crow that has drifted from where the other machine has it glides across in 20 frames
-   and carries on.
+   (two thirds of a second) and carries on.
    When the game runs it: once a frame while the crow is in action 1, step 13.
    In: t, the crow, holding what was sent: the way to go, the turn to make, and the place, heading, action and timers to
    end with (the "slide" fields).
    Out: nothing; after 20 frames the crow is exactly as the other machine has it.
-   Where it sits: row 1 of D_006D7F90, step 13 in File 1, and row 13 of D_0071A190 in File 2.
+   Where it sits: action 1, step 13 in File 1's crow tables (step_tables_f1.c), and action 1, step 13 in File 2's.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -640,11 +646,12 @@ void Crow_GlideToSentPose(Thing *t) {
     }
 }
 
-/* Action 2, attacking: runs the step it is in (act[1]) from the action's list of steps.
+/* Action 2, attacking: runs the step it is in (a dive and peck, or a dive that clings on) from the action's list of
+   steps.
 
-   When the game runs it: once a frame while the crow is in action 2.
+   When the game runs it: once a frame while the crow is in action 2; you see it dive at someone.
    In: t, the crow. Out: nothing.
-   Where it sits: row 2 of D_006D7F90 in File 1.
+   Where it sits: action 2 in File 1's crow tables (step_tables_f1.c).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -654,8 +661,8 @@ void Crow_Attack(Thing *t) {
 }
 
 #ifdef VERSION_F1
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: built at -O4,s: it schedules
-   direct stack float loads and omits redundant reloads in both dive attack steps. */
+/* Code note (match:): the #pragma lines below build both dive steps with the settings the original used (optimising
+   level 4, for small size); the game plays the same. */
 #pragma optimization_level 4
 #pragma optimize_for_size on
 /* Action 2, step 0: the crow dives and pecks.
@@ -666,12 +673,14 @@ void Crow_Attack(Thing *t) {
    When the game runs it: once a frame while the crow is in action 2, step 0.
    In: t, the crow. Out: nothing. Without a target, nothing happens.
 
-   The pieces, by the number in act[2]:
+   The pieces, in the order the step runs them:
         0  level out, set half a second of climbing, start the rising animation (9)
         1  climb 4 game units a frame, turning toward the target; then the tipping-over animation (10)
-        2  when tipped over: aim at bone 11 of the target's skeleton, speed 20 a frame, dive animation (11), dive cry
-        3  dive; on a touch, or on passing below the target's bone 21, or at a wall: start to pull out
-        4  pull out over 10 frames, levelling the nose; then the recovery animation (12)
+        2  when tipped over: aim at bone 11 of the target's skeleton (a joint of the upper body; which one is not known
+           yet), speed 20 game units a frame, dive animation (11), dive cry
+        3  dive; on a touch, or on passing below the target's bone 21 (a lower joint), or at a wall: start to pull out
+        4  pull out over 10 / frame step frames (5 frames, a sixth of a second, at the normal 30 a second), levelling
+           the nose; then the recovery animation (12)
         5  drift up; when the animation ends, turn half round and go back to flying (action 1, step 8)
    Name: worked out from what it does.
 
@@ -718,8 +727,7 @@ void Crow_DivePeckStep(CrowDiveView *t) {
         if (Actor_AdvanceMotionTracks((Thing *)t, 1.0f) == 1) {
             t->e.act[2]++;
             /* The dive's speed: 20 game units a frame along the line to the target's bone 11. Then point the crow down
-   that
-               line. */
+               that line. */
             PointToPoint(&vec.x, ((FlBone **)((Slot1468 *)target->model)->blockTable)[11]->world[3], t->e.pos);
             d = Math_SafeSqrt(vec.x * vec.x + vec.y * vec.y + vec.z * vec.z);
             Vec3_Scale(t->speed, &vec.x, 20.0f / d);
@@ -752,8 +760,7 @@ void Crow_DivePeckStep(CrowDiveView *t) {
             Vec3_Scale(t->accel, t->speed, 1.0f / (f32)(t->e.timer1 + 1));
             t->pitchStep = (s16)(s32)((f32)(-t->e.rot[0]) / (f32)t->e.timer1);
         /* It went below the target's bone 21, or a wall is 70 game units ahead: pull out, with the "missed" animation
-   (13).
-           */
+           (13). */
         } else if (t->e.pos[1] <= ((FlBone **)((Slot1468 *)target->model)->blockTable)[21]->world[3][1] ||
                    probe_variant_e_forward((DrawObjFull *)t, &nrm.x, &hit.x, 0, 70.0f) != 0) {
             t->e.act[2]++;
@@ -807,10 +814,12 @@ void Crow_DivePeckStep(CrowDiveView *t) {
    (action 2, step 2). If it misses or meets a wall it pulls up and goes back to flying after the character.
    When the game runs it: once a frame while the crow is in action 2, step 1.
    In: t, the crow. Out: nothing. Without a target, nothing happens.
-   How it differs from Crow_DivePeckStep: it aims its flight at bone 21, uses the cry 0x11, and on a touch (grabAnswer
-   1) it starts the clinging step instead of pulling out.
+   How it differs from Crow_DivePeckStep: it aims its flight at bone 21 of the target's skeleton (a lower joint than
+   the peck's), plays a different cry (sound 0x11), and when the touch takes hold (the crow's grab answer is 1) it
+   starts the clinging step instead of pulling out.
 
-   The pieces are numbered as in Crow_DivePeckStep.
+   The pieces are numbered as in Crow_DivePeckStep; the pull-out also lasts 10 / frame step frames (5 frames at the
+   normal 30 a second).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -856,8 +865,7 @@ void Crow_DiveLatchStep(CrowDiveView *t) {
         if (Actor_AdvanceMotionTracks((Thing *)t, 1.0f) == 1) {
             t->e.act[2]++;
             /* The dive's speed: 20 game units a frame along the line to the target's bone 21. Then point the crow at
-   bone
-               11. */
+               bone 11. */
             PointToPoint(&vec.x, ((FlBone **)((Slot1468 *)target->model)->blockTable)[21]->world[3], t->e.pos);
             d = Math_SafeSqrt(vec.x * vec.x + vec.y * vec.y + vec.z * vec.z);
             Vec3_Scale(t->speed, &vec.x, 20.0f / d);
@@ -887,8 +895,7 @@ void Crow_DiveLatchStep(CrowDiveView *t) {
                 Crow_StartAction((Thing *)t, 2, 2);
             }
         /* It went below the target's bone 21, or a wall is 70 game units ahead: pull out, with the "missed" animation
-   (13).
-           */
+           (13). */
         } else if (t->e.pos[1] <= ((FlBone **)((Slot1468 *)target->model)->blockTable)[21]->world[3][1] ||
                    probe_variant_e_forward((DrawObjFull *)t, &nrm.x, &hit.x, 0, 70.0f) != 0) {
             t->e.act[2]++;
@@ -944,12 +951,11 @@ void Crow_DiveLatchStep(CrowDiveView *t) {
 /* Makes the person the crow has just touched its target.
 
    When the game runs it: during the crow's attack, when its contact with someone is noted.
-   In: o, the crow. Its contact record says who: parts[35] is 0 for a player, 1 for a computer-run person, and parts[36]
-   is their number.
-   Out: 1 when that person is now the target; 0 when the record names nobody (the crow's grab answer is cleared).
+   In: o, the crow. It keeps who it touched in two of its numbers: the first is 0 for a player or 1 for a computer-run
+   person, the second is their number.
+   Out: 1 when that person is now the target; 0 when it names nobody (the crow's grab answer is cleared).
 
-   The name is a guess.
-   Called by Crow_DiveLatchStep.
+   Called by Crow_DiveLatchStep when the crow's dive touches someone.
    Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
@@ -978,15 +984,13 @@ s32 Crow_TargetContactActor(Thing *o) {
     return 1;
 }
 
-/* Action 3, hurt: marks the crow's record as "being hurt" (bit 0x10) and runs the step it is in (act[1]) from the
-   action's list of steps. File 1 and File 2 each have their own list (in their step_tables files).
+/* Action 3, hurt: marks the crow's enemy set as hurt for this frame (the game clears that mark every frame before the
+   enemy runs) and runs the step it is in from the action's list of hurt steps. File 1 and File 2 each have their own
+   list (in their step_tables files); only the list differs.
 
-   When the game runs it: once a frame while the crow is in action 3.
+   When the game runs it: once a frame while the crow is hurt; you see it react to the hit and fly off.
    In: t, the crow. Out: nothing.
-
-   Only the list differs.
-   Where it sits: row 3 of D_006D7F90 in File 1, and row 3 of D_0071A160 in File 2.
-   Steps: None, listed at Crow_RunMoveAction above.
+   Where it sits: action 3 in File 1's crow tables (step_tables_f1.c), and action 3 in File 2's.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1005,7 +1009,7 @@ void Crow_RunHurtAction(Thing *t) {
    What the player sees: the crow reacts to the hit (motion 0x10), then is in the air again.
    When the game runs it: once a frame while the crow is in action 3, step 0.
    In: t, the crow. Out: nothing; when the motion ends it is flying (action 1, step 8).
-   Where it sits: row 3 of D_006D7F90, step 0 in File 1.
+   Where it sits: action 3, step 0 in File 1's crow tables (step_tables_f1.c).
    Name: worked out from what it does.
 
    How the games differ: each game calls its own "start an action" function.
@@ -1015,7 +1019,7 @@ void Crow_RunHurtAction(Thing *t) {
 void Crow_TakeOffAfterHitStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
-        /* Piece 0: start the "hit" motion. */
+        /* Piece 0: start the "hit" motion (0x10, its reaction to the hit). */
         t->act[2]++;
         Crow_SetMotion(t, 0x10, 0.0f);
         break;
@@ -1035,12 +1039,13 @@ void Crow_TakeOffAfterHitStep(Thing *t) {
     }
 }
 
-/* Action 3, steps 1 and 2: a harder hit. The crow plays three motions one after another (0x18, 0x14, 0x16), then flaps
-   up and away as in Crow_TakeOffAfterHitStep above.
+/* Action 3, steps 1 and 2: a harder hit. The crow plays three motions one after another (0x18, 0x14, 0x16; three
+   reactions to a hit), then flaps up and away as in Crow_TakeOffAfterHitStep above.
 
    What the player sees: the crow reacts to the hit with three motions in a row, then flies off.
+   When the game runs it: once a frame while a crow on the ground is in this step, after a harder hit.
    In: t, the crow. Out: nothing; at the end it is flying (action 1, step 8).
-   Where it sits: row 3 of D_006D7F90, steps 1 and 2 in File 1.
+   Where it sits: action 3, steps 1 and 2 in File 1's crow tables (step_tables_f1.c).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -1078,9 +1083,8 @@ void Crow_HurtAndTakeOffStep(Thing *t) {
    When the game runs it: once a frame while the crow is in action 4.
    In: t, the crow. Out: nothing.
 
-   Each frame: it cannot be hit, players' aim skips it and partners ignore it (flags 1 and 0x200), and the step's
-   function runs.
-   Where it sits: row 4 of D_006D7F90 in File 1, and row 4 of D_0071A160 in File 2.
+   Each frame: it cannot be hit, players' aim skips it and partners ignore it, and the step's function runs.
+   Where it sits: action 4 in File 1's crow tables (step_tables_f1.c), and action 4 in File 2's.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1092,13 +1096,14 @@ void Crow_Down(Thing *t) {
     (&jtbl_23A930)[t->act[1]](t);
 }
 
-/* Action 4: the dead crow lies still (motion 0x15, which repeats).
+/* Action 4: the dead crow lies still (motion 0x15, its lying animation, which repeats).
 
    What the player sees: the crow's body on the ground.
+   When the game runs it: once a frame while the crow is down (from Crow_Down's list of steps).
    In: t, the crow. Out: nothing.
 
    Piece 0 starts the motion, piece 1 keeps it going. Piece 5 starts it afresh; other code (not found yet) can ask for
-   that by setting act[2] to 5.
+   that by setting the piece to 5.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1121,15 +1126,13 @@ void Crow_LieStep(Thing *t) {
     }
 }
 
-/* Action 5, away: runs the step it is in (act[1]) from the action's list of steps. File 1 and File 2 each have their
-   own list (in their step_tables files).
+/* Action 5, away: runs the step it is in (waiting hidden, circling, waiting to be let out, or gone) from the action's
+   list of waiting steps. File 1 and File 2 each have their own list (in their step_tables files); only the list
+   differs.
 
-   When the game runs it: once a frame while the crow is in action 5.
+   When the game runs it: once a frame while the crow is away; you see nothing until it is let out, then it circles.
    In: t, the crow. Out: nothing.
-
-   Only the list differs.
-   Where it sits: row 5 of D_006D7F90 in File 1, and row 5 of D_0071A160 in File 2.
-   Steps: None, listed at Crow_RunMoveAction above.
+   Where it sits: action 5 in File 1's crow tables (step_tables_f1.c), and action 5 in File 2's.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1147,7 +1150,7 @@ void Crow_Waiting(Thing *t) {
    What the player sees: nothing, until the game lets this crow out; then it appears flying in circles.
    When the game runs it: once a frame while the crow is in action 5, step 0 or 1.
    In: t, the crow. Out: nothing.
-   Where it sits: row 5 of D_006D7F90, steps 0 and 1 in File 1.
+   Where it sits: action 5, steps 0 and 1 in File 1's crow tables (step_tables_f1.c).
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1171,8 +1174,8 @@ void Crow_CircleStep(Thing *t) {
         }
         break;
     case 1:
-        /* Piece 1: fly, turning each frame by the amount in its set-up numbers (params[5], one of the numbers the
-           room gives it, times 256: 256 is about 1.4 degrees). */
+        /* Piece 1: fly, turning each frame by one of the set-up numbers the room gives it (its sixth), times 256
+           (256 is about 1.4 degrees). */
         Actor_AdvanceMotionTracks(t, 1.0f);
         t->rot[1] += (s16)((s8)t->params[5] << 8);
         break;
@@ -1182,20 +1185,21 @@ void Crow_CircleStep(Thing *t) {
 /* Action 5, step 3: the crow is hidden and out of play.
 
    What the player sees: the crow is gone.
+   When the game runs it: once a frame after the crow has climbed away (Crow_ClimbAwayStep ends here).
    In: o, the crow. Out: nothing.
-   Where it sits: row 5 of D_006D7F90, step 3 in File 1.
+   Where it sits: action 5, step 3 in File 1's crow tables (step_tables_f1.c).
    Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
 void Crow_HideStep(Thing *o) {
     o->visible = 0; /* not drawn */
-    /* Walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation does, and flag
-       0x10 (not known yet) */
+    /* Walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation does, and one
+       more move mark whose use is not known yet */
     o->moveFlags = 0x1F;
     o->noHitTimer = NO_HIT_FOREVER;
     o->noFloor = 1; /* it is not put on the floor */
-    o->enemyFlags |= 0x209; /* players' aim skips it (1), partners too (0x200); flag 8 is not known yet */
+    o->enemyFlags |= 0x209; /* players' aim skips it, partners too; one more mark whose use is not known yet */
     /* Note hidden step 3 in the crow and in its group's record. Nothing is sent here; the group's number goes to the
        other players' machines with later updates. */
     o->unkC2B = 3;
@@ -1209,9 +1213,9 @@ void Crow_HideStep(Thing *o) {
    In: t, the crow. Out: nothing; the new action and step are set, with their timers, and the others are told.
 
    How it chooses, in this order:
-      it has been stirred (timer3 is not 0)                    climb away (action 1, step 10)
-      the target is down or badly off (the status flags in
-      0x2000178), or is in action 5                            keep flying (action 1, step 8)
+      it has been stirred (its stir timer is not 0)            climb away (action 1, step 10)
+      the target is down or badly off (any of six status
+      marks), or is held by an enemy (its action 5)            keep flying (action 1, step 8)
       it does not notice the target within 800 game units           keep flying
       otherwise                                                attack (action 2): step 0 ten times in 16, else step 1
    Called by Crow_ChaseFlyStep.
@@ -1262,9 +1266,8 @@ void Crow_ChooseAction(Thing *t) {
 static void Crow_CheckStepDoesNothing(Thing *t) {
     if (t->target != NULL) {
         if (t->act[0] == 1) {
-            /* Written this way so it rebuilds the original exactly; the game plays the same. match: the look is
-               written as a "switch" with one case that only returns. Written any other way, the compiler does not
-               build the original code. */
+            /* Code note: the look is written as a choice with one case that only returns, because the original was
+               built from code like that; the game plays the same. */
             switch (t->act[2]) {
             case 0:
                 return;
@@ -1310,9 +1313,10 @@ void Crow_StartStepTimers(Thing *t) {
 
 /* Puts the crow in the "hurt" action for a hit it survives.
 
+   When the game runs it: when a crow is hit and lives (Crow_TakeHit); you see it react and fly off.
    In: t, the crow; k, how hard the hit was: 0, 1 or 2.
    Out: nothing. The crow is in action 3, at step 0, 1 or 2 if it stands on the ground, or step 3, 4 or 5 if it is in
-   the air (noFloor is set while it flies).
+   the air (it is off the floor while it flies).
    Called by Crow_TakeHit.
    Name: worked out from what it does.
 
@@ -1347,11 +1351,12 @@ void Crow_StartHurt(Thing *t, u8 k) {
     }
 }
 
-/* Puts the crow in the "hurt" action at its last two steps: step 6 on the ground, step 7 in the air. The name is a
-   guess: what sets these two steps apart from the others has not been worked out.
+/* Puts the crow in the "hurt" action at its last two steps: step 6 on the ground, step 7 in the air (step 7 drops it
+   to the floor, Crow_DropToFloorAfterHit; step 6 is tick_variant_e_stand_sequence).
 
+   When the game runs it: no C code calls it, and no table in the C code holds it, so who starts it is not known yet.
    In: t, the crow. Out: nothing.
-   Name: worked out from what it does.
+   Name: worked out from what it does ("strong" is a guess; what sets these two steps apart has not been worked out).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1369,9 +1374,10 @@ void Crow_StartStrongHurt(Thing *t) {
 /* Chooses which of the crow's two body models is drawn.
 
    What the player sees: nothing by itself. The crow has two model parts (0 and 1) of which one is shown at a time; some
-   motions use the second, and three motions change over part-way.
+   motions use the second, and three motions change over part-way. Which animations the motion numbers below are is
+   not known yet.
    When the game runs it: once a frame, for the crow's drawing.
-   In: t, the crow. Out: nothing; parts[0] and parts[1] are set (1 is shown, 0 is hidden).
+   In: t, the crow. Out: nothing; the crow's two part marks are set (1 is shown, 0 is hidden).
 
    By the motion playing on the first layer:
       0x96                  part 1 until frame 10, then part 0
@@ -1426,9 +1432,9 @@ void Crow_ShowModelParts(Thing *t) {
    When the game runs it: from the steps that move the crow themselves (Crow_ClimbAwayStep, for one).
    In: t, the crow. Out: nothing; its position is changed.
 
-   How it works: the motion gives a small move in the crow's own directions (rootMove). That move is turned by the way
-   the crow faces, stretched by the crow's size unless flag 8 ("unscaled") is set, multiplied by moveScale, and added to
-   the position.
+   How it works: the motion gives a small move in the crow's own directions (forward, sideways, up). That move is turned
+   by the way the crow faces, stretched by the crow's size (unless its "unscaled" move mark is set), multiplied by its
+   speed factor, and added to the position.
    Called by Crow_ChaseFlyStep, Crow_ClimbAwayStep and Crow_RoamFlyStep.
    Name: worked out from what it does.
 

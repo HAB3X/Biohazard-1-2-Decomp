@@ -1,6 +1,9 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > func_00BB9120.c */
-/* NETHTTP.BIN: library code: OP_CTX_reset.
+/* NETHTTP.BIN: part of RSA's library under SSL-C (RSA's secure-connection library). The library reads and writes keys
+   with a tiny script language of its own (OP): a script is a list of numbered steps with stores for numbers, jumps and
+   sums, and a script-runner record holds one run: its list of packed values, its stores and the steps it may use.
+   Packing writes each value as a kind number, its length, then its bytes.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB9120.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
@@ -26,7 +29,12 @@ extern void BER_ITEMS_SK_init(void *, s32, s32, s32);
 
 M2C_UNK BER_ITEMS_SK_free(void *);
 
-/* Empties a script-runner record for reuse: frees its items and clears its state.
+/* Empties a script-runner record for its next use: frees its list of packed values and starts an empty one, clears its
+   run count, clears its note of where reading last moved the list (-1: none), and clears its 128 bytes of number
+   stores.
+   Name: RSA's, from open-bn (the published source of Sony's BB Navigator, which has the same library).
+   Used by NETHTTP.BIN, the program the online lobby's web browser fetches pages with, for its secure (https)
+   connections.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB9120.c func_00BB9120

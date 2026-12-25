@@ -50,18 +50,22 @@ void RoomItems_DrawAll(void);
 DrawObjFull *Npc_FindByModel(s32 n);   /* the characters after the four local players */
 #endif
 
-/* Draws every item model in the room, once a frame (the list from gLastItemObj; the types named Effect here are item
-   objects). Nothing is drawn while D_0048C02A[0] is set.
+/* Draws every item model in the room, once a frame (the chain of item things from gLastItemObj; the types named
+   Effect here are item things). Nothing is drawn while the byte D_0048C02A[0] is set (what sets it is not worked out
+   yet).
 
    Pieces: make a white copy of the first scene light; then for each item that is in use and visible:
-   - an item type with flag 0x04000000 is drawn later, in order of its distance from the camera, by RoomItem_DrawLit;
-   - an item a character carries (flag 0x20000) is drawn in its holder's fade colour (renderer state 0x67);
-   - any other item is drawn as it is, lit by the white light pointed along its D_006D5C00 direction when it has flag
-     0x1000.
+   - an item kind whose row has flag 0x04000000 is drawn later, in order of its distance from the camera, by
+     RoomItem_DrawLit;
+   - an item a character carries (flag 0x20000, "in a hand") is drawn in its holder's fade colour (drawing setting
+     0x67, the colour a character fades to);
+   - any other item is drawn as it is; when it is lit (flag 0x1000, set while it glints) the white light points along
+     one of the directions in the table D_006D5C00, picked by the item's own number at byte 0xE.
    Then the scene's normal light is put back.
 
-   How the games differ: File 1 draws a carried item when its holder is the player in D_003AEF74[0] or is not near the
-   camera, and draws an NPC's always; File 2 draws it only while its holder (player or NPC) is in use and drawn.
+   How the games differ: File 1 draws a carried item when its holder is the player whose number is in the byte
+   D_003AEF74[0] (not named yet) or is not near the camera, and always draws one held by a computer-run person; File 2
+   draws it only while its holder (player or computer-run person) is in use and drawn.
    Name: worked out from what it does.
 
    Games: Both games.

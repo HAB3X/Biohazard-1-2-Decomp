@@ -25,7 +25,7 @@ int Deci2Call(int call, int *args);
 extern char userarea[64];
 
 /* Opens a channel on the developer's debugging cable (DECI2). Only development consoles have one; on a player's
-   console nothing answers.
+   console nothing answers. The text-output library opens its channel with it at start-up (sceTtyInit).
    In: `protocol`, the channel's kind; `opt`, a value handed back on events; `handler`, the function to call on events.
    Out: the channel's number, or below 0.
    Name: Sony's, from Monster Hunter's symbol list.

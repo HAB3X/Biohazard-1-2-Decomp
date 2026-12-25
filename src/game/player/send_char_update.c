@@ -18,9 +18,10 @@
 #include "game_player_decls.h"
 #include "send_char_update.h"
 
-/* Marks in the status whether the character is in a standing step (File 1 bit 0x8000000; File 2 bit 0x20000, and
-   bit 0x40000 when it also aims), so the other machines know. Code note (match): a macro, as the original reads the
-   status again after each step. */
+/* MARK_STANDING: marks in the status whether the character is in a standing step (File 1 mark 0x8000000; File 2 mark
+   0x20000, and mark 0x40000 when it also aims), so the other machines know (the receiver then glides the character
+   to its place instead of putting it there). match: (kept this way to rebuild the original exactly) a macro, as the
+   original reads the status again after each test. */
 #ifdef VERSION_F2
 #define MARK_STANDING(o)                    \
     if (func_00638BB0(o)) {                 \
@@ -58,17 +59,20 @@
      9   the room object it pushes          10, 12, 15  what it carries
      11  what it says (and whether its virus gauge is at 90% or more)
      14  its health                         0, 13  nothing is sent
-   Sends only in sessions of sub-mode 1 or 2 (gOptions.unk3B), not while a message plays, not while status bit 4
-   (File 2 0x200) is set, and not a kind 1 or 5 message right after another of the same kind (D_0023BF0C keeps the
-   last; player_room_start.c and others clear it). Offline, kinds 7 and 8 do their part for the other character at
+   Sends only in an online game (gOptions.unk3B, the session's sub-mode, is 1 or 2), not while a message plays, not
+   while mark 4 is set in the character's status (File 2: 0x200; what sets it is not worked out yet), and not a kind 1
+   or 5 message right after another of the same kind (D_0023BF0C, the kind last sent; player_room_start.c and others
+   clear it). Offline, kinds 7 and 8 do their part for the other character at
    once instead.
    Runs whenever a character's step changes or something above happens: steps call it as they start (as "send its
    new step"). In: o, the character; kind, as above. Out: nothing.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    How the games differ: File 2's messages pack the place differently (kind 1: x and z as whole numbers), kind 6
    sends the held item and its shots used instead of where it is moved, kind 9 adds a byte of the object, kind 11
-   one more byte, and File 2 sets a weapon chance (roll_eight_chances) before kind 1 in session mode 1. Message
+   one more byte, and in session mode 1 File 2 first rolls the character's next eight critical hits
+   (roll_eight_chances: eight rolls against the weapon's chance, D_00726F9C, plus the character's critical-hit chance)
+   and sends them in kind 1, so every machine agrees which hits are critical. Message
    lengths are in bytes.
 
    Games: Both games.
@@ -104,7 +108,7 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind) {
             /* Kind 1: the whole state, 0x2C bytes; a computer character adds its model. */
             case 1:
                 pri = 4;
-                MARK_STANDING(o);
+                MARK_STANDING(o); /* standing or not, for the receiver (see the macro) */
 #ifdef VERSION_F2
                 if (get_session_mode_byte() == 1) {
                     o->f2_unkBD3[0] = roll_eight_chances((ActorD *)o, (u16)o->weaponKind,
@@ -128,6 +132,8 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind) {
                 m.u.state.virusBand = Player_GetVirusBandLocal();
                 m.u.state.handItem = o->handItem;
                 m.u.state.useItem = o->useItem;
+                /* bytes not named yet, sent as they are: unkC80 (byte 0xC80), unkCB0 (the pushed object), and
+                   unkCDC below (0xFF when an aim starts or ends) */
                 m.u.state.unkC80 = o->unkC80[0];
                 m.u.state.unkCB0 = o->unkCB0;
                 m.u.state.aimPitch = o->aimPitch;
@@ -145,6 +151,8 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind) {
                 m.u.state.status = o->status;
                 m.u.state.handItem = o->handItem;
                 m.u.state.useItem = o->useItem;
+                /* bytes not named yet, sent as they are: unkC80 (byte 0xC80), unkCB0 (the pushed object), and
+                   unkCDC below (0xFF when an aim starts or ends) */
                 m.u.state.unkC80 = o->unkC80[0];
                 m.u.state.unkCB0 = o->unkCB0;
                 m.u.state.aimPitch = o->aimPitch;
@@ -167,7 +175,7 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind) {
             /* Kind 2: where it is and its status. */
             case 2:
                 pri = 2;
-                MARK_STANDING(o);
+                MARK_STANDING(o); /* standing or not, for the receiver (see the macro) */
                 m.kind = kind;
 #ifdef VERSION_F2
                 m.len = 0x14;

@@ -5,6 +5,8 @@
    A condition holds c->not (an operator, or 1 to turn the answer round), c->arg (which one, e.g. a flag number)
    and c->val (the value to compare with).
    Operators: 0 equal, 1 different, 2 less than, 3 more than, 4 at most, 5 at least; any other number answers 0.
+   Several conditions compare numbers the character keeps whose use in the game is not known yet; they are named by
+   where they sit in the character's record (0xD14 and so on).
    Games: Both games.
    Versions: Japanese. */
 
@@ -39,8 +41,9 @@ s32 Char_HasItemOfSort(DrawObjFull *o, s8 sel);
 extern u8 gCharacterCount;
 extern DrawObjFull *gEnemyList;
 
-/* Talk condition 0x03: compares the character's halfword at 0xD14 (what it holds is not known yet) with c->val, by
-   operator c->not (the file top lists them).
+/* Talk condition 0x03: compares a number the character keeps at 0xD14 (0 to 65535; no code we have sets it for a
+   player yet, so what it holds in the game is not known) with c->val, by operator c->not (the file top lists them).
+   The health codes below also split this number (at 200 to 800).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -63,8 +66,9 @@ s32 condition_compare_actor_unsigned_d14(TalkCond *c, DrawObjFull *p) {
     }
 }
 
-/* Talk condition 0x04: compares the character's halfword at 0xD16 (what it holds is not known yet) with c->val, by
-   operator c->not (the file top lists them).
+/* Talk condition 0x04: compares a number the character keeps at 0xD16, just after condition 0x03's (0 to 65535; no
+   code we have sets it yet, so what it holds is not known), with c->val, by operator c->not (the file top lists
+   them).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -87,12 +91,13 @@ s32 condition_compare_actor_unsigned_d16(TalkCond *c, DrawObjFull *p) {
     }
 }
 
-/* Talk condition 0x05: compares halfword c->arg of the character's list at 0xD18 (what it holds is not known yet)
-   with c->val, by operator c->not (the file top lists them).
+/* Talk condition 0x05: compares number c->arg of a list of numbers the character keeps at 0xD18 (each 0 to 65535;
+   no code we have fills it for a player yet, so what it holds is not known) with c->val, by operator c->not (the
+   file top lists them).
    Name: worked out from what it does (first given by a fan's label list).
    How the games differ: the list sits at 0xD18 in File 1 and 0xD1C in File 2.
    Written this way so it rebuilds the original exactly; the game plays the same. match: the field is read into a
-   named local for == and !=, which gives the original's xor operand order.
+   named local for == and !=, which puts the two numbers of the compare in the original's order.
    Games: Both games.
    Versions: Japanese. */
 s32 condition_compare_indexed_actor_d18(TalkCond *c, DrawObjFull *p) {
@@ -123,8 +128,8 @@ s32 condition_compare_indexed_actor_d18(TalkCond *c, DrawObjFull *p) {
 /* Talk condition 0x06: compares how many other shown players are in our player's room with c->val, by operator
    c->not (the file top lists them).
    Name: worked out from what it does (first given by a fan's label list).
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the local player index is
-   the left operand of the kind test (`me != p->kind`).
+   Written this way so it rebuilds the original exactly; the game plays the same. match: our player's number is
+   written first in the test against each player (`me != p->kind`), as the original has it.
    Games: File 1 only.
    Versions: Japanese. */
 s32 condition_count_others_in_room(TalkCond *c) {
@@ -275,7 +280,9 @@ s32 condition_event_flag_set(TalkCond *c) {
     return (word & (1 << (n % 32))) != 0;
 }
 
-/* Talk condition 0x19: answers 1 when character o's motion kind (motionKind) is c->val.
+/* Talk condition 0x19: answers 1 when character o's motion kind is c->val. The motion kind (motionKind) is a number
+   for what the character is doing, kept so others can see it (such as standing, running or aiming; the full list is
+   not worked out yet).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -321,8 +328,8 @@ s32 TalkCond_FiredIs(TalkCond *c, DrawObjFull *p) {
     return c->not == 1;
 }
 
-/* Talk condition 0x1E: compares the character's halfword at 0xD30 (what it holds is not known yet) with c->val, by
-   operator c->not (the file top lists them).
+/* Talk condition 0x1E: compares a number the character keeps at 0xD30 (0 to 65535; what it holds in the game is not
+   known yet) with c->val, by operator c->not (the file top lists them).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -467,8 +474,9 @@ s32 condition_other_actor_distance_200(
     return found != 0;
 }
 
-/* Talk condition 0x21: counts the shown enemies (gEnemyList) without action flag 1 and compares the count with
-   c->val, by operator c->not (the file top lists them). @bug: operator 1 tests "more", as operator 3 does, not
+/* Talk condition 0x21: counts the shown enemies (gEnemyList) that are not tilting to the ground (the value 1 of
+   their action flags, which Char_TiltToGround uses) and compares the count with c->val, by operator c->not (the
+   file top lists them). @bug: operator 1 tests "more", as operator 3 does, not
    "different".
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
@@ -517,12 +525,14 @@ s32 condition_compare_active_enabled_linked(TalkCond *c) {
     return 0;
 }
 
-/* Talk condition 0x22: compares byte c->arg of the character's bytes at 0xFB0 (what they hold is not known yet) with
-   c->val, by operator c->not (the file top lists them).
+/* Talk condition 0x22: compares how many rooms with enemy type c->arg the character has entered (the character
+   keeps one count per enemy type, from 0xFB0; each new room adds one for each type in it, up to 255:
+   Players_RoomStart) with c->val, by operator c->not (the file top lists them). So a line can wait until you have
+   met, say, zombies several times.
    Name: worked out from what it does (first given by a fan's label list).
    How the games differ: the bytes sit at 0xFB0 in File 1 and 0xFCC in File 2.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the index is added first
-   (integer address arithmetic), and the field is read into a named local for == and !=
+   Written this way so it rebuilds the original exactly; the game plays the same. match: the byte's place is worked
+   out as a plain number first, and the byte is read into a named local for == and !=, as the original does.
    Games: Both games.
    Versions: Japanese. */
 s32 condition_compare_indexed_actor_fb0_byte(TalkCond *c, DrawObjFull *p) {
@@ -550,11 +560,11 @@ s32 condition_compare_indexed_actor_fb0_byte(TalkCond *c, DrawObjFull *p) {
     }
 }
 
-/* Talk condition 0x24: compares word c->arg of the character's list at 0xD34 (what it holds is not known yet) with
-   c->val, by operator c->not (the file top lists them).
+/* Talk condition 0x24: compares number c->arg of a list of numbers the character keeps at 0xD34 (each 4 bytes; what
+   it holds in the game is not known yet) with c->val, by operator c->not (the file top lists them).
    Name: worked out from what it does (first given by a fan's label list).
    Written this way so it rebuilds the original exactly; the game plays the same. match: the field is read into a
-   named local for == and !=, which gives the original's xor operand order.
+   named local for == and !=, which puts the two numbers of the compare in the original's order.
    Games: File 1 only.
    Versions: Japanese. */
 s32 condition_compare_indexed_actor_d34(TalkCond *c, DrawObjFull *p) {
@@ -582,11 +592,11 @@ s32 condition_compare_indexed_actor_d34(TalkCond *c, DrawObjFull *p) {
     }
 }
 
-/* Talk condition 0x26: compares word c->arg of the character's list at 0xD54 (what it holds is not known yet) with
-   c->val, by operator c->not (the file top lists them).
+/* Talk condition 0x26: compares number c->arg of a second list of numbers the character keeps at 0xD54 (each 4
+   bytes; what it holds in the game is not known yet) with c->val, by operator c->not (the file top lists them).
    Name: worked out from what it does (first given by a fan's label list).
    Written this way so it rebuilds the original exactly; the game plays the same. match: the field is read into a
-   named local for == and !=, which gives the original's xor operand order.
+   named local for == and !=, which puts the two numbers of the compare in the original's order.
    Games: File 1 only.
    Versions: Japanese. */
 s32 condition_compare_indexed_actor_d54(TalkCond *c, DrawObjFull *p) {
@@ -614,11 +624,12 @@ s32 condition_compare_indexed_actor_d54(TalkCond *c, DrawObjFull *p) {
     }
 }
 
-/* Talk condition 0x23: answers whether the character carries an item of sort c->arg (Char_HasItemOfSort): c->val 0
-   asks for none, any other value for one; c->not 1 turns the answer round.
+/* Talk condition 0x23: answers whether the character carries an item of sort c->arg (Char_HasItemOfSort: eight sorts
+   picked by the items' flags; which kinds of item each sort is, such as herbs or weapons, has not been checked):
+   c->val 0 asks for none, any other value for one; c->not 1 turns the answer round.
    Name: worked out from what it does (first given by a fan's label list).
-   Written this way so it rebuilds the original exactly; the game plays the same. match: one exit through a result
-   variable (the original has no copy of the epilogue in the branches)
+   Written this way so it rebuilds the original exactly; the game plays the same. match: one way out of the function
+   through a result variable (the original does not repeat its closing code in each branch).
    Games: Both games.
    Versions: Japanese. */
 s32 condition_compare_inventory_selector(TalkCond *c, DrawObjFull *p) {
@@ -640,8 +651,8 @@ s32 condition_compare_inventory_selector(TalkCond *c, DrawObjFull *p) {
     return r;
 }
 
-/* Talk condition 0x25: answers 1 when the character's byte at 0xD33 (what it holds is not known yet) is c->val
-   (c->not 0), or is not (c->not 1).
+/* Talk condition 0x25: answers 1 when a number the character keeps at 0xD33 (one byte; what it holds in the game is
+   not known yet) is c->val (c->not 0), or is not (c->not 1).
    Name: worked out from what it does (first given by a fan's label list).
    How the games differ: the byte sits at 0xD33 in File 1 and 0xD37 in File 2.
    Games: Both games.
@@ -653,11 +664,13 @@ s32 condition_compare_actor_d33_to_word(TalkCond *c, DrawObjFull *p) {
     return c->not == 1;
 }
 
-/* Talk condition 0x27: answers 1 when the character's health code (pack_health_band_by_counter_300_700: a band of
-   its health and status bits in one number), plus 0x40 when it carries an item of sorts 2 to 4, is c->val.
+/* Talk condition 0x27: answers 1 when the character's health code, plus 0x40 when it carries an item of sorts 2 to 4
+   (see condition 0x23), is c->val. The health code (pack_health_band_by_counter_300_700) puts three things in one
+   number, so one condition can ask for all of them: 0, 1 or 2 by the number at 0xD14 (split at 300 and 700), plus
+   3, 6 or 9 by health (from 2%, 20% and 50% of full health), plus 0x10 when bleeding or 0x20 when poisoned.
    Name: worked out from what it does (first given by a fan's label list).
-   Written this way so it rebuilds the original exactly; the game plays the same. match: each predicate result is
-   extended to s8 before it is or-ed into an s32 (the original's dsll32/dsra32 per call).
+   Written this way so it rebuilds the original exactly; the game plays the same. match: each yes-or-no answer is
+   cut to one signed byte before it is added in, as the original does after each call.
    Games: File 1 only.
    Versions: Japanese. */
 s32 condition_compare_actor_packed_status(TalkCond *c, DrawObjFull *p) {
@@ -677,8 +690,9 @@ s32 condition_compare_actor_packed_status(TalkCond *c, DrawObjFull *p) {
     return 0;
 }
 
-/* Talk condition 0x28: condition_compare_actor_packed_status with the second health code
-   (pack_actor_health_d14_and_hundred).
+/* Talk condition 0x28: as condition 0x27 above, with the second health code (pack_actor_health_d14_and_hundred). It
+   differs from the first only in where it splits the number at 0xD14 (400 and 600) and in adding 0x100, so a line
+   can tell which code it asks for.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -699,8 +713,8 @@ s32 condition_compare_actor_packed_bit(TalkCond *c, DrawObjFull *p) {
     return 0;
 }
 
-/* Talk condition 0x29: condition_compare_actor_packed_status with the third health code
-   (pack_actor_health_d14_hundred).
+/* Talk condition 0x29: as condition 0x27 above, with the third health code (pack_actor_health_d14_hundred): the
+   number at 0xD14 split at 200 and 800, and 0x200 added.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -721,8 +735,8 @@ s32 condition_compare_actor_bit(TalkCond *c, DrawObjFull *p) {
     return 0;
 }
 
-/* Talk condition 0x2A: condition_compare_actor_packed_status with the fourth health code
-   (pack_actor_health_hundred).
+/* Talk condition 0x2A: as condition 0x27 above, with the fourth health code (pack_actor_health_hundred): the number
+   at 0xD14 split at 400 and 800, and 0x300 added.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */

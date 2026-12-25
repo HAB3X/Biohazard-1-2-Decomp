@@ -6,8 +6,10 @@
    Versions: Japanese. */
 #include "capcom/aqcmd.h"
 
-/* AQSwap: swaps two entries of the list of network packets waiting to be sent (AQ: online packet queue). The sorting
-   code uses it to put the packets in order. In: a and b, the two places in the list.
+/* AQSwap: AQ stands for online packet queue.
+   AQSwap: swaps two entries in the plain list the queue sorts its received commands with (AQ: the message queue between
+   consoles). The sort (AQQuickSortSub) uses it to put the commands that came in from the other consoles in order of
+   time stamp. In: a and b, the two places in the list.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

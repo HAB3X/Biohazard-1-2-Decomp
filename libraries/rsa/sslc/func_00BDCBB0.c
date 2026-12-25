@@ -1,9 +1,14 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BDCBB0.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    X509_NAME_cmp: orders two names by entry count, then entry values and sets, then object identifiers.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDCBB0.c.
-   The words these comments use are explained in libraries/README.md.
+   Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
+   stack (sk_): SSL-C's growable list of pointers; object number (NID): SSL-C's own number for one standard name, such
+   as an algorithm or a certificate field. Other words: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 typedef unsigned int size_t;
@@ -45,6 +50,9 @@ typedef struct X509_name_st {
 
 /* Compares two certificate names part by part: number of parts, then each part's text, grouping and kind. Out: 0
    when the same.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by X509_subject_name_cmp,
+   X509_find_by_subject and 4 more.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDCBB0.c func_00BDCBB0
@@ -53,9 +61,13 @@ int X509_NAME_cmp(X509_NAME *a, X509_NAME *b) {
     int j;
     X509_NAME_ENTRY *na;
     X509_NAME_ENTRY *nb;
+    /* Names with a different number of parts differ by that. */
     if (a->entries->num != b->entries->num) {
         return a->entries->num - b->entries->num;
     }
+    /* Compare part by part from the last: the text's length, the text itself, which set the part belongs to, then the
+       part's kind. The first difference is the answer; 0 when all are the same. */
+    /* Then compare the parts' kinds (their object names), again from the last part. */
     for (i = a->entries->num - 1; i >= 0; i--) {
         na = (X509_NAME_ENTRY *)a->entries->data[i];
         nb = (X509_NAME_ENTRY *)b->entries->data[i];

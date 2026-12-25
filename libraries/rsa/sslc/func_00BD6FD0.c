@@ -1,8 +1,19 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BD6FD0.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   Each game's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    rsa_verify_cb: SSLeay's RSA_verify: decrypts the signature and compares its algorithm and digest.
-   The words these comments use are explained in libraries/README.md.
+   Words: certificate (X.509): a signed file in the standard X.509 layout that proves a server is who it says it is;
+   DER: the plain binary layout of a certificate or key; d2i_ functions read it, i2d_ functions write it; callback: a
+   function handed over to be run later, when something happens; digest: a fingerprint, a short number worked out from
+   data (MD2, MD5 and SHA-1 are three ways); cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three);
+   RSA, DSA, DH: key-pair methods; RSA and DSA sign and lock data with a public and a secret key, DH lets two sides
+   agree a shared key over an open line; object number (NID): SSL-C's own number for one standard name, such as an
+   algorithm or a certificate field; error report a/b/c: a note kept in a list for a developer (no player sees it); a is
+   the library part, b the function, c the fault, and a fault of 2048 or more is one passed up from another part (2048
+   plus that part's number). Other words: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from OpenSSL 0.9.1c, crypto/rsa/rsa_sign.c (RSA_verify). See THIRD_PARTY.md. */
@@ -95,6 +106,9 @@ extern enum {
 /* Checks an RSA signature in the standard way: undoes it with the public key, unpacks the method name and
    fingerprint, and compares both with what is expected. Out: 1 when it fits, 0 when not.
    @bug: when the allocation fails the cleanup path wipes the null buffer. SSLeay does the same.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used when the game's HTTPS link reads or checks a certificate or a key. Nothing calls it by name; it sits in a table
+   of functions (in func_00BC65C0.c) and runs from there.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BD6FD0.c func_00BD6FD0
@@ -104,6 +118,7 @@ int rsa_verify_cb(int type, unsigned char *digest, unsigned int length, unsigned
     unsigned char *cursor, *buffer;
     X509_SIG *signature = 0;
 
+    /* A signature is always exactly as long as the key. */
     if (encodedLength != (unsigned int)RSA_size(rsa)) {
         ERR_put_error(RSA_LIBRARY, RSA_VERIFY, RSA_WRONG_SIGNATURE_LENGTH, 0, 0);
         return 0;
@@ -113,6 +128,7 @@ int rsa_verify_cb(int type, unsigned char *digest, unsigned int length, unsigned
         ERR_put_error(RSA_LIBRARY, RSA_VERIFY, RSA_ALLOCATION_FAILURE, 0, 0);
         goto cleanup;
     }
+    /* Undo the signature with the public key (padding kind 1), then unpack the signature record inside. */
     decodedLength = RSA_public_decrypt((int)encodedLength, encoded, buffer, rsa, 1);
     if (decodedLength <= 0) {
         goto cleanup;
@@ -122,6 +138,7 @@ int rsa_verify_cb(int type, unsigned char *digest, unsigned int length, unsigned
     if (!signature) {
         goto cleanup;
     }
+    /* The method named inside must be the one expected, and the fingerprint inside must match, byte for byte. */
     algorithm = OBJ_obj2nid(signature->algor->algorithm);
     if (algorithm != type) {
         ERR_put_error(RSA_LIBRARY, RSA_VERIFY, RSA_ALGORITHM_MISMATCH, 0, 0);
@@ -133,6 +150,7 @@ int rsa_verify_cb(int type, unsigned char *digest, unsigned int length, unsigned
         valid = 1;
     }
 
+/* Free the record, then wipe and free the work space (see the bug in the opening). */
 cleanup:
     if (signature) {
         X509_SIG_free(signature);

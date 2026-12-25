@@ -1,6 +1,8 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB2E68.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
    EVP_DecodeUpdate: base64 decoding by lines; returns 1 to continue, 0 at the end of the data and -1 on bad input or
    a line of 80 characters or more.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB2E68.c.
@@ -23,7 +25,10 @@ unsigned char D_00716980[128] = {
 extern int EVP_DecodeBlock(unsigned char *t, unsigned char *f, int n);
 
 /* Feeds base-64 text into the line-by-line reader, skipping spaces and line ends and stopping at the "=" that ends
-   the data. Out: 1 while more may follow, 0 at the end, -1 on bad text.
+   the data. Out: 1 while more may follow; 0 at the end, or when a block will not turn back into bytes; -1 for a
+   character that cannot be in base-64 or a line over 80 characters.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used to scramble or fingerprint the data of the game's HTTPS link. Called only from code not yet turned into C.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB2E68.c func_00BB2E68
@@ -40,21 +45,30 @@ int EVP_DecodeUpdate(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl, unsigne
     int tmp2;
     int exp_nl;
     unsigned char *d;
+    /* Pick up where the last call stopped: the characters waiting in the record (n), how long the current line is (ln),
+       and whether a line end is due. */
     n = ctx->num;
     d = ctx->enc_data;
     ln = ctx->line_num;
     exp_nl = ctx->expect_nl;
+    /* D_00716980 sorts each character: its 6-bit value, or 0xE0 for a space, 0xF0 for a line end, 0xF2 for "-" (the
+       start of the closing "-----END" line), 0xFF for a character that cannot be in base-64. Nothing given, or the
+       closing line straight away: the data has ended. */
     if ((inl == 0) || ((n == 0) && (D_00716980[in[0] & 0x7f] == 0xF2))) {
         rv = 0;
         goto end;
     }
+    /* Take the text one character at a time. */
     for (i = 0; i < inl; i++) {
+        /* A line longer than 80 characters is bad text: answer -1. */
         if (ln >= 80) {
             rv = -1;
             goto end;
         }
         tmp = *(in++);
         v = D_00716980[tmp & 0x7f];
+        /* Keep every real base-64 character; skip spaces and line ends; a character that cannot be in base-64 is bad
+           text (-1). */
         if (!((v | 0x13) == 0xF3)) {
             d[n++] = tmp;
             ln++;
@@ -62,12 +76,14 @@ int EVP_DecodeUpdate(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl, unsigne
             rv = -1;
             goto end;
         }
+        /* An "=" fills out the last group: note where the first one came and how many there are. */
         if (tmp == '=') {
             if (seof == (-1)) {
                 seof = n;
             }
             eof++;
         }
+        /* A line end starts a new line; the one expected after a full line is simply passed over. */
         if (v == 0xF0) {
             ln = 0;
             if (exp_nl) {
@@ -76,9 +92,12 @@ int EVP_DecodeUpdate(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl, unsigne
             }
         }
         exp_nl = 0;
+        /* At the last character, a whole group of four (or an "=") counts as the end of the data. */
         if (((i + 1) == inl) && (((n & 3) == 0) || eof)) {
             v = 0xF2;
         }
+        /* At the end, or with 64 characters waiting (one full line), turn them back into bytes. A block that will not
+           turn back is a fault, but the answer for it is 0, not -1. */
         if ((v == 0xF2) || (n >= 64)) {
             if ((v != 0xF2) && (n >= 64)) {
                 exp_nl = 1;
@@ -96,6 +115,8 @@ int EVP_DecodeUpdate(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl, unsigne
                 eof = 1;
                 v = 0;
             }
+            /* A short block with "=" in it is the last one: the answer is 0 (finished). Otherwise note its length;
+               after an "=" nothing more is read. */
             if ((v < ctx->length) && eof) {
                 rv = 0;
                 goto end;
@@ -110,7 +131,9 @@ int EVP_DecodeUpdate(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl, unsigne
         }
     }
 
+    /* All the text was taken and more may follow: 1. */
     rv = 1;
+/* Hand back how many bytes were written and keep the place for the next call. */
 end:
     *outl = ret;
 

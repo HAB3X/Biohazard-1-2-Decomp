@@ -1,7 +1,7 @@
 /* FILE 2 ONLY | game > other characters > run_npc_commands_while_alive_f2.c */
 /* Story characters run by the computer (NPCs), File 2: the "alive" state of the third kind of NPC. The function still
-   reads the NPC as raw bytes (0xFEB its state, 0x540 its health, 0xFD1 its record's number).
-
+   reads the NPC by its byte places, not by name: byte 0xFEB is its state, 0x540 its health, 0xFD1 the number of its
+   saved record.
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -15,15 +15,12 @@ s32 Npc_SendActionToOthers(u8 *, s32);
 s32 func_00713D80(u8 *);
 void run_npc_commands_while_alive(u8 *arg0);
 
-/* State 2 of the third kind of NPC: alive.
-
-   In: arg0, the NPC. Out: nothing.
-        well: run its own step (func_00713D80) and its turn in the conversation
-        dying: go to state 3
-        dead: go to state 4 with no health, and queue the message that says so
-   A change of state is sent to the other players.
-
-   The third kind's update (func_00713AC0) runs it every frame in that state.
+/* File 2: state 2 of the third kind of NPC (alive), every frame while it is in that state (from func_00713AC0, the
+   third kind's update). While it is well it runs its scene (func_00713D80: it waits for the story, plays its motion and
+   is gone) and its turn in a conversation. When it is hurt it goes to state 3; when it dies, to state 4 with no health
+   left, and the message that says so is queued. A change of state is sent to the other players. The life check
+   (Npc_GetLifeStatus) is called with nothing handed over: the NPC is still in the processor's first argument place, as
+   the original's code has it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

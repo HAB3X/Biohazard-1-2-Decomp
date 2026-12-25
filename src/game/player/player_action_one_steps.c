@@ -4,8 +4,11 @@
    a good guess: movement/action_checks.c says why), drops, the change of look with condition (0x62), and the online
    messages for flag words and timed claims.
 
-   Most steps here end by going back to standing ("idle": action 1, step 0). Frames: 60 a second, or 30 with the half
-   rate on. Distances in game units.
+   Most steps here end by going back to standing ("idle": action 1, step 0). Frames: normal play runs at 30 frames a
+   second (the half rate is on). A count written `gOptionsHalfRate[0] ? A : B` gives A frames at 30 a second and B,
+   the same time, at 60 a second (only File 2's COLLECTION runs at 60); plain counts are frames at 30 a second.
+   Animation frames are the animation's own frames. Distances in game units.
+   "Motion 0x2050" and the like are animation numbers in the character's animation sets (0x2050 is standing).
 
    Games: Both games.
    Versions: Japanese. */
@@ -61,8 +64,12 @@ void Net_RecvFlagMsg(u8 *m);
 #ifdef VERSION_F2
 #endif
 
-/* Plays motion 0x205D, then waits on the lift floor check and moves to step 0x34 when the lift is not moving. It is
-   action 1's step 0xF (File 1's step table D_006DED10).
+/* Action 1's step 0xF (File 1's step table D_006DED10): the character rides a lift going up. It plays the riding
+   animation 0x205D and, each time it ends, asks the lift zone whether the character has reached the top
+   (Zone_CheckLiftFloor with 0, "going up": 0 no lift there or the way blocked, 1 not there yet, 2 or 3 reached). Not
+   there yet: the animation plays again. Otherwise it goes to step 0x34 (holding the arrival pose). Walls do not stop
+   it, nothing can hit it and it casts no shadow. Runs every frame while the character is in the step.
+   Pieces (act[2]): 0 sets up and runs on into 1 (no break); 1 starts the animation; 2 plays it; 3 asks the lift.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -121,8 +128,9 @@ void Player_LiftEnterA(DrawObjFull *o) {
     }
 }
 
-/* Plays motion 0x205E, then waits on the lift floor check and moves to step 0x34 when the lift is not moving (the
-   0x205D twin). It is action 1's step 0x10 (File 1's step table D_006DED10).
+/* Action 1's step 0x10 (File 1's step table D_006DED10): the same as step 0xF (Player_LiftEnterA) for a lift going
+   down: the riding animation is 0x205E and the lift zone is asked about the bottom (Zone_CheckLiftFloor with 1). Runs
+   every frame while the character is in the step.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -181,8 +189,14 @@ void Player_LiftEnterB(DrawObjFull *o) {
     }
 }
 
-/* Walks the actor to its door spot, plays the door's own motion and starts the door model at its frame, then returns
-   to idle. It is action 1's step 0x18 (File 1's step table D_006DED10 and File 2's jtbl_006DED10).
+/* Action 1's step 0x18 (both games' step tables): the character opens a door. It walks to the door's spot, then plays
+   the opening animation this door uses (from the door table D_006E78F0, by the door's action), and at the frame the
+   table gives for this character it starts the door model's own animation (the door swinging open,
+   Actor_StartDoorModelProgram). Then it stands again. Runs every frame while the character is in the step.
+   Pieces (act[2]): 0 sets the door spot as its goal and takes the "walking through" status (status bit 0x10000, File
+   2 0x2000000); others (1) walk to the spot; 2 puts it exactly at the spot (the place kept at 0xC34, File 2 0xC44)
+   and starts the animation; 3 plays it and starts the door model; 0xFF drops the "walking through" status and
+   stands.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -190,7 +204,7 @@ void Player_LiftEnterB(DrawObjFull *o) {
 void Player_UseDoor(DrawObjFull *o) {
     /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
     o->moveFlags |= 0xD;
-    o->flags |= 0x10000;
+    o->flags |= 0x10000; /* flag 0x10000, set every frame of the lift and door steps (not known yet) */
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -208,7 +222,7 @@ void Player_UseDoor(DrawObjFull *o) {
         o->moveStart[1] = o->pos[1];
         o->moveHeading = o->standHeading;
         Char_StepToDoorSpot(o, 1);
-        o->status |= VER(0x10000, 0x2000000);
+        o->status |= VER(0x10000, 0x2000000); /* the "walking through" status */
         break;
     default:
         if (Char_StepToDoorSpot(o, 1)) {
@@ -219,6 +233,7 @@ void Player_UseDoor(DrawObjFull *o) {
     case 2:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0xA; /* what others see it doing: 0xA, "busy at a door" */
+        /* exactly on the door spot (the place kept at 0xC34 of the character; 0xC44 in File 2) */
         *(Vec3 *)o->pos = *(Vec3 *)((u8 *)o + VER(0xC34, 0xC44));
         o->rot[1] = o->moveHeading;
         o->motionSpeed = 1.0f; /* animations play at normal speed */
@@ -242,15 +257,21 @@ void Player_UseDoor(DrawObjFull *o) {
     }
 }
 
-/* Plays motion 0x204B until its root motion has moved 120 units sideways, then plays 0x2024 and returns to idle. It is
-   action 1's step 0x1B (File 1's step table D_006DED10).
-   Name: worked out from what it does.
+/* Action 1's step 0x1B (File 1's step table D_006DED10): the character plays animation 0x204B, which carries it
+   sideways, until it has moved 120 game units across; then it plays animation 0x2024, tells the room job waiting for
+   it (Job_SendOwnKind4ToStep5) and stands. What the move looks like in the game is not known yet. Walls do not stop it
+   and nothing can hit it. Runs every frame while the character is in the step.
+   Pieces (act[2]): 0 sets up and runs on into 1 (no break); 1 starts 0x204B; 2 plays it and adds up its sideways
+   move; 3 plays 0x2024, then the job is told; 0xFF clears one byte of our own character (0xFAA; not known yet) and
+   stands.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    Games: File 1 only.
    Versions: Japanese. */
 void actor_action_one_step1b_root_distance(DrawObjFull *o) {
     /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
     o->moveFlags |= 0xD;
+    /* flag 0x40 and status bit 0x20000000, set every frame (what they do here is not known yet) */
     o->flags |= 0x40;
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     o->status |= 0x20000000;
@@ -265,7 +286,7 @@ void actor_action_one_step1b_root_distance(DrawObjFull *o) {
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        o->status |= 0x20000;
+        o->status |= 0x20000; /* status bit 0x20000, once (not known yet) */
     case 1:
         o->act[2]++; /* on to the next piece */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
@@ -287,11 +308,13 @@ void actor_action_one_step1b_root_distance(DrawObjFull *o) {
         break;
     case 3:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
+            /* the move is over: move our player's room job (of kind 4) on to its step 5 */
             Job_SendOwnKind4ToStep5(o);
             o->act[2] = 0xFF;
         }
         break;
     case 0xFF:
+        /* on our own machine, clear byte 0xFAA of the character (not known yet) */
         if (is_locally_controlled_actor(o) == 1) {
             FIELD(o, u8, 0xFAA) = 0;
         }
@@ -300,9 +323,10 @@ void actor_action_one_step1b_root_distance(DrawObjFull *o) {
     }
 }
 
-/* Plays motion 0x204C, then returns the actor to its idle state when it ends. It is action 1's step 0x1C (File 1's
-   step table D_006DED10).
-   Name: worked out from what it does.
+/* Action 1's step 0x1C (File 1's step table D_006DED10): the character plays animation 0x204C once and then stands.
+   Between its animation frames 5 and 42 nothing can hit it. What the move looks like in the game is not known yet.
+   Runs every frame while the character is in the step.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -331,8 +355,14 @@ void actor_action_one_step1c_motion204c(DrawObjFull *o) {
     }
 }
 
-/* Walks to the door spot, then plays the first two motions of one of three sets (0x203A, 0x203D or 0x2040 by act[3])
-   and turns the actor round. It is action 1's step 0x1D (File 1's step table D_006DED10).
+/* Action 1's step 0x1D (File 1's step table D_006DED10): the character walks to a door's spot and starts pushing the
+   door: it plays the first animation of the push (0x203A), then turns round on the spot (a half turn) and holds the
+   next one (0x203B). The step 0x1E plays the end. The code has three sets of these animations (0x203A to 0x203C,
+   0x203D to 0x203F, 0x2040 to 0x2042) picked by act[3], but this step sets act[3] to 0 at its start, so only the first
+   set plays here. What the push looks like in the game is not known yet. Runs every frame while the character is in
+   the step.
+   Pieces (act[2]): 0 sets the spot as its goal; others walk there; 1 runs on into 0xA (no break), which starts the
+   first animation; 0xB plays it; 0xC turns round and starts the second; 0x14 holds it.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -402,7 +432,7 @@ void Player_DoorPush(DrawObjFull *o) {
             break;
         }
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
-        o->rot[1] += -0x8000;
+        o->rot[1] += -0x8000; /* a half turn (0x8000 of the full turn 0x10000) */
         break;
     case 0x14:
         Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
@@ -410,9 +440,12 @@ void Player_DoorPush(DrawObjFull *o) {
     }
 }
 
-/* Plays the last motion of one of three sets (0x203C, 0x203F or 0x2042 by act[3]), then stops the actor and returns to
-   idle. It is action 1's step 0x1E (File 1's step table D_006DED10 and File 2's jtbl_006DED10).
-   Name: worked out from what it does.
+/* Action 1's step 0x1E (both games' step tables): the end of the door push started by step 0x1D: the character plays
+   the push's last animation (0x203C; the other two sets, 0x203F and 0x2042, never play because this step also sets
+   act[3] to 0 at its start), then stands. Walls do not stop it and nothing can hit it. Runs every frame while the
+   character is in the step.
+   Pieces (act[2]): 0 sets up and runs on into 1 (no break); 1 starts the animation; 2 plays it; 0xFF stands.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    Games: Both games.
    Versions: Japanese. */
@@ -467,9 +500,12 @@ void actor_action_one_step1e_motion_three(DrawObjFull *o) {
     }
 }
 
-/* Puts the actor on its stand point and heading, then holds the middle motion of one of three sets (0x203B, 0x203E or
-   0x2041). It is action 1's step 0x39 (File 1's step table D_006DED10 and File 2's jtbl_006DED10).
-   Name: worked out from what it does.
+/* Action 1's step 0x39 (both games' step tables): the character is put straight onto its door spot (standPos) and
+   facing, and holds the middle animation of the door push (0x203B; as in step 0x1E, act[3] is set to 0 at the start,
+   so 0x203E and 0x2041 never play). This is the push's held pose without the walk to the door; when the game uses it
+   is not shown here. Runs every frame while the character is in the
+   step.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    Games: Both games.
    Versions: Japanese. */
@@ -515,9 +551,11 @@ void actor_action_one_step39_anchor(DrawObjFull *o) {
     }
 }
 
-/* Plays motion 0x204D, then returns the actor to its idle state when it ends. It is action 1's step 0x20 (File 1's
-   step table D_006DED10).
-   Name: worked out from what it does.
+/* Action 1's step 0x20 (File 1's step table D_006DED10): the character plays animation 0x204D once (others see motion
+   kind 0x11, not named yet) and then stands. What the move looks like in the game is not known yet. Walls do not stop
+   it and nothing can hit it. Runs every frame while the character is in the step.
+   Pieces (act[2]): 0 to 2 run on into each other (no break) and start the animation; 3 plays it and then stands.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -552,10 +590,16 @@ void actor_action_one_step20_motion204d(DrawObjFull *o) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/player/player_47_f2.c. */
-/* Plays the list of motions of action 1 step 0x21 or 0x22, turning a remote player by the stored step meanwhile, then
-   returns the character to idle. It is action 1's steps 0x21, 0x22 (File 1's step table D_006DED10 and File 2's
-   jtbl_006DED10).
-   Name: worked out from what it does.
+/* File 1's action 1, steps 0x21 and 0x22: the character plays a short list of animations one after another, then
+   stands (File 2's own copy is in player_47_f2.c). Step 0x21 plays the list kept in D_006DF0A0 and step 0x22 the one
+   in D_006DF0C0; each entry is an animation number with the frame to start at and how many frames to blend over, and
+   the number 0xFFFF (65,535) marks the end of a list. While the first animation plays the character turns by a stored
+   turn (at 0xC4E) while its timer (timer0) lasts; for a character another machine runs, the turn and timer start at
+   0 here, so there it turns only if a message from its own machine sets them. Which moves of the game these are is
+   not known yet. Runs every frame while the character is in the step.
+   Pieces (act[2]): 0 to 2 run on into each other (no break): set up, pick the list, start its first animation; 3
+   plays it (and turns); 4 starts each next animation as the one before ends; 5 stands.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -586,8 +630,8 @@ void actor_action_one_states21_22_motion(DrawObjFull *o) {
     case 2:
         o->act[2]++; /* on to the next piece */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the record pointer
-           is read through an integer address, so no register keeps it across the calls */
+        /* match: (kept this way to rebuild the original exactly) the list's place is read again from the character
+           each time, worked out by hand from its address, as the original does. */
         Char_StartMotion(o, (s16)(*(MotRec **)((s32)o + 0xB8C))->motion, (*(MotRec **)((s32)o + 0xB8C))->start,
                 (*(MotRec **)((s32)o + 0xB8C))->blend);
         FIELD(o, MotRec *, 0xB8C) += 1;
@@ -622,9 +666,14 @@ void actor_action_one_states21_22_motion(DrawObjFull *o) {
     }
 }
 
-/* Plays motion 0x2057, then at the end of its animation plays motion 0x2051 and returns the actor to action 1. It is
-   action 1's step 0x25 (File 1's step table D_006DED10 and File 2's jtbl_006DED10).
-   Name: worked out from what it does.
+/* Action 1's step 0x25 (both games' step tables): the character plays animation 0x2057 (others see motion kind 0x15,
+   not named yet) until the animation reaches the point its maker marked in it (an event mark, bit 0x40 of byte 13 of
+   its animation record unk204), then blends into animation 0x2051 and is back in normal moving (action 1, step 0).
+   The mark may come before the animation's end. 0x2051 is started as if the character were fine (its condition is set
+   to fine just for that call and then put back), so the healthy version of it plays whatever its health. What the
+   move looks like in the game is not known yet. Runs every frame while the character is in the step.
+   Pieces (act[2]): 0 to 2 run on into each other (no break) and start 0x2057; 3 plays it until the mark.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    Games: Both games.
    Versions: Japanese. */
@@ -652,6 +701,7 @@ void actor_action_one_step25_completion(DrawObjFull *o) {
         break;
     case 3:
         Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
+        /* the animation's event mark: start 0x2051 as a character in fine health, then put its condition back */
         if (((s8 *)o->unk204)[13] & 0x40) {
             o->condition = CONDITION_FINE;
             Char_StartMotion(o, 0x2051, 0.0f, 10.0f);
@@ -667,8 +717,13 @@ void actor_action_one_step25_completion(DrawObjFull *o) {
     }
 }
 
-/* Puts the actor back at its saved spot and plays motion 0x2054, then returns to idle with a short guard time. It is
-   action 1's step 0x2D (File 1's step table D_006DED10 and File 2's jtbl_006DED10).
+/* Action 1's step 0x2D (both games' step tables): the character is put back on its saved spot (standPos, kept at
+   0xABC) and plays animation 0x2054, the same animation as climbing down from a room object 200 game units high (see
+   Player_LiftLeaveOnline), then stands with one second in which nothing can hit it. It also fades one of its
+   colour values up over half a second (start_actor_ce8_highbyte_increase: 15 frames at 30 a second, 30 at 60 a
+   second). When the game uses this step is not shown here. Runs every frame while the character is in the step.
+   Pieces (act[2]): 0 works out its condition, takes the saved spot, starts the fade and runs on into 1 (no break); 1
+   starts the animation; 2 plays it; 3 and 0xFF give the second without hits and stand.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -677,7 +732,7 @@ void Player_LiftRecover(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;
-    o->flags |= 0x10000;
+    o->flags |= 0x10000; /* flag 0x10000, set every frame of the lift and door steps (not known yet) */
     o->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     /* If it was just told to change its animation, start this step from its beginning. */
     if (Char_TakeMotionChange(o)) {
@@ -689,8 +744,9 @@ void Player_LiftRecover(DrawObjFull *o) {
         Player_SetHealthClass(o); /* work out fine / caution / danger from its health */
         o->motionKind = 0xB; /* what others see it doing: number 0xB (not named yet) */
         o->startingMotion = 1; /* 1 while a special animation is being started */
-        *(Vec3 *)o->pos = *(Vec3 *)((u8 *)o + 0xABC);
+        *(Vec3 *)o->pos = *(Vec3 *)((u8 *)o + 0xABC); /* back on its saved spot (standPos) */
         Char_SaveStart(o); /* remember where it stands as this begins */
+        /* fade one of its colour values up over half a second (15 frames at 30 a second) */
         start_actor_ce8_highbyte_increase(o, 0, gOptionsHalfRate[0] ? 0xF : 0x1E);
     case 1:
         o->act[2]++; /* on to the next piece */
@@ -725,9 +781,15 @@ void Player_LiftRecover(DrawObjFull *o) {
     }
 }
 
-/* Plays motion 0x205D (step 0x45) or 0x205E, using up the actor's walk distance by its root motion; at 0 it goes to
-   step 0x34. It is action 1's steps 0x45, 0x5C (File 1's step table D_006DED10).
-   Name: worked out from what it does.
+/* Action 1's steps 0x45 and 0x5C (File 1's step table D_006DED10): the character rides a lift a set distance: it
+   plays the lift-riding animation (0x205D, going up, in step 0x45; 0x205E, going down, in 0x5C) and takes the
+   animation's up-or-down move each frame off the distance it must go (walkOn). When that runs out it goes to step
+   0x34 (holding the arrival pose) with one second in which nothing can hit it, and tells the other machines. It also
+   fades one of its colour values up over half a second at the start. Walls do not stop it, nothing can hit it and it
+   casts no shadow. Runs every frame while the character is in the step.
+   Pieces (act[2]): 0 sets up and runs on into 1 (no break); 1 starts the animation and takes the distance; 2 plays
+   it and counts the distance down.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -764,8 +826,8 @@ void actor_action_one_states45_5c_consume(DrawObjFull *o) {
         break;
     case 2:
         Actor_AdvanceMotionTracks(o, o->motionSpeed); /* move the animation on by one frame */
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the first read at
-           0xC48 as an integer address keeps the later store from sharing its base */
+        /* match: (kept this way to rebuild the original exactly) the distance left is read and stored by name here,
+           which builds the same reads and stores as the original. */
         left = o->moveSum[2] - flAbs(o->rootMove[1]);
         o->moveSum[2] = left;
         if (left <= 0.0f) {
@@ -782,9 +844,11 @@ void actor_action_one_states45_5c_consume(DrawObjFull *o) {
     }
 }
 
-/* Plays motion 0x2018, then returns the actor to its idle state when it ends. It is action 1's step 0x46 (File 1's
-   step table D_006DED10).
-   Name: worked out from what it does.
+/* Action 1's step 0x46 (File 1's step table D_006DED10): the character plays animation 0x2018 once (others see motion
+   kind 0x1D, not named yet) and then stands. What the move looks like in the game is not known yet. Runs every frame
+   while the character is in the step.
+   Pieces (act[2]): 0 sets up and runs on into 1 (no break); 1 starts the animation; 2 plays it; 0xFF stands.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -819,9 +883,11 @@ void actor_action_one_step46_motion2018(DrawObjFull *o) {
     }
 }
 
-/* Plays motion 0x2017, then returns the actor to its idle state when it ends or passes frame 18. It is action 1's step
-   0x31 (File 1's step table D_006DED10 and File 2's jtbl_006DED10).
-   Name: worked out from what it does.
+/* Action 1's step 0x31 (both games' step tables): the character plays the start of animation 0x2017 (others see
+   motion kind 0x19, not named yet) and stands again once the animation reaches its 18th animation frame (or ends
+   sooner). What the move looks like in the game is not known yet. An animation change ordered from outside stands it
+   at once. Runs every frame while the character is in the step.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    Games: Both games.
    Versions: Japanese. */
@@ -857,9 +923,11 @@ void actor_action_one_step31_motion2017(DrawObjFull *o) {
     }
 }
 
-/* Starts motion 0x205F and holds it, ticking the animation. It is action 1's step 0x34 (File 1's step table
-   D_006DED10).
-   Name: worked out from what it does.
+/* Action 1's step 0x34 (File 1's step table D_006DED10): the end of a lift ride (steps 0xF, 0x10, 0x45 and 0x5C go
+   here): the character plays animation 0x205F and keeps playing it, frame by frame, until something else changes its
+   step. Walls do not stop it, nothing can hit it and it casts no shadow. Runs every
+   frame while the character is in the step.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -892,9 +960,18 @@ void actor_action_one_step34_motion205f_hold(DrawObjFull *o) {
     }
 }
 
-/* Walks the actor to the grid slot it pushes, counts it onto the slot in session modes 1 and 2, and plays the slot's
-   lift motion (0x202B or 0x2053). It is action 1's step 0x36 (File 1's step table D_006DED10).
-   Name: worked out from what it does.
+/* Action 1's step 0x36 (File 1's step table D_006DED10): the character climbs up onto a room object (a box or the
+   like that the player can push, kept on the room's floor grid; pushObject says which). It walks to the spot beside
+   the object (set_stand_position_beside_grid_slot), then plays the climb for the object's height: animation 0x202B for
+   100 game units, 0x2053 for 200 (Grid_GetLift). It takes status bit 0x4000 (on top of an object). Online, when the
+   character's player is not the one whose machine runs the room, the character is also counted onto the object
+   (Grid_IncrementCount). Then it stands.
+   Offline it goes from the walk straight to the climb (piece 4). Online it first goes to piece 2, which plays
+   animation 0x2001 and holds it with a count of 300 frames (timer0 = 0x12C, 10 seconds at 30 a second) that this
+   step does not use: it waits there until something else (the answer from the other machines, as a good guess) sends
+   it on to piece 4; that is not shown here. Runs every frame while the character is in the step.
+   Name: worked out from what it does. The name says "lift"; the code climbs onto a room object (the object lifts the
+   character), and it is listed for a rename.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -913,8 +990,8 @@ void Player_LiftBoardOnline(DrawObjFull *o) {
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the first stores at
-           0xABC and 0xAC4 as integer addresses, so the reads below do not share a base register */
+        /* match: (kept this way to rebuild the original exactly) the first two stores are written by name here,
+           which builds the same stores as the original. */
         o->standPos[0] = o->pos[0];
         o->standPos[2] = o->pos[2];
         o->actionAskedArg = o->act[3];
@@ -977,9 +1054,12 @@ void Player_LiftBoardOnline(DrawObjFull *o) {
     }
 }
 
-/* Takes the actor off its grid slot (counting it off in session modes 1 and 2), plays the slot's lift-down motion
-   (0x202C or 0x2054) and returns to idle. It is action 1's step 0x37 (File 1's step table D_006DED10).
-   Name: worked out from what it does.
+/* Action 1's step 0x37 (File 1's step table D_006DED10): the character climbs down from the room object it stands on
+   (pushObject). It faces the way act[3] gives (its high byte is the heading), drops the "on top of an object" status
+   (bit 0x4000), online is counted off the object when its player's machine does not run the room (Grid_DecrementCount),
+   plays the climb down for the object's height (animation 0x202C for 100 game units, 0x2054 for 200) and stands.
+   Runs every frame while the character is in the step.
+   Name: worked out from what it does. The name says "lift"; it is listed for a rename.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -998,11 +1078,11 @@ void Player_LiftLeaveOnline(DrawObjFull *o) {
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        o->rot[1] = (s16)o->act[3] << 8;
+        o->rot[1] = (s16)o->act[3] << 8; /* face the way act[3] gives (it holds the heading's high byte) */
         o->act[2] = 2;
     case 2:
         o->act[2]++; /* on to the next piece */
-        o->status &= ~0x4000;
+        o->status &= ~0x4000; /* no longer on top of an object */
         if (is_session_submode_1_or_2() == 1 && !test_first_room_owner_by_session_mode(o->kind)) {
             Grid_DecrementCount(o->pushObject);
         }
@@ -1033,9 +1113,12 @@ void Player_LiftLeaveOnline(DrawObjFull *o) {
     }
 }
 
-/* Plays the actor's motion-set 1 (step 0x48) or set 2 (step 0x49) motion on all tracks, counting each loop. It is
-   action 1's steps 0x48, 0x49 (File 1's step table D_006DED10).
-   Name: worked out from what it does.
+/* Action 1's steps 0x48 and 0x49 (File 1's step table D_006DED10): the character plays, on all its animation layers,
+   the animation whose number is kept at 0x522 of the character (set by whoever sent it here), from its second
+   animation set in step 0x48 or its third in step 0x49, over and over, and counts each time it plays through (the
+   count at 0xFB8; what reads it is not known yet). Which moves these are is not known yet. Runs every frame while the
+   character is in the step.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1055,6 +1138,7 @@ void actor_action_one_states48_49_direct(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         switch (o->act[1]) {
         case 0x48:
+            /* where its animation comes from: source 0, with 1 for any character but the first (motionGroup 0) */
             o->motionSource = 0;
             o->motionSourceArg = (u8)o->motionGroup != 0;
             /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
@@ -1063,6 +1147,7 @@ void actor_action_one_states48_49_direct(DrawObjFull *o) {
                     0.0f, 0.0f);
             break;
         case 0x49:
+            /* where its animation comes from: source 0, set 10 */
             o->motionSource = 0;
             o->motionSourceArg = 10;
             /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
@@ -1082,9 +1167,10 @@ void actor_action_one_states48_49_direct(DrawObjFull *o) {
     }
 }
 
-/* Starts motion 0x1010 and holds it, ticking the animation. It is action 1's step 0x4A (File 1's step table D_006DED10
-   and File 2's jtbl_006DED10).
-   Name: worked out from what it does.
+/* Action 1's step 0x4A (both games' step tables): the character stands in deep water (floor kind 3, as a good guess;
+   see the file's top): it blends into animation 0x1010 over 30 animation frames and keeps playing it. The other
+   deep-water steps come back here. Runs every frame while the character is in the step.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    Games: Both games.
    Versions: Japanese. */
@@ -1111,8 +1197,10 @@ void actor_action_one_step4a_motion1010_hold(DrawObjFull *o) {
     }
 }
 
-/* Turns the actor left (step 0x4B) or right (step 0x4C) at its turn speed while playing motion 0x1013 or 0x1014. It is
-   action 1's steps 0x4B, 0x4C (File 1's step table D_006DED10 and File 2's jtbl_006DED10).
+/* Action 1's steps 0x4B and 0x4C (both games' step tables), in the deep-water set: the character turns on the spot to
+   the left (step 0x4B, animation 0x1013) or right (step 0x4C, animation 0x1014) at its turn speed (Char_GetTurnSpeed,
+   in the game's angle units each frame; 0x10000 is a full turn). An animation change ordered from outside sends it
+   back to step 0x4A. Runs every frame while the character is in one of the steps.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1158,9 +1246,13 @@ void Player_TurnInPlace(DrawObjFull *o) {
     }
 }
 
-/* Turns the actor at its turn speed (right for steps 0x53 and 0x54, left for 0x55) while playing motion 0x1012. It is
-   action 1's steps 0x53, 0x54, 0x55 (File 1's step table D_006DED10 and File 2's jtbl_006DED10).
-   Name: worked out from what it does.
+/* Action 1's steps 0x53, 0x54 and 0x55 (both games' step tables), in the deep-water set: the character holds
+   animation 0x1012 (others see motion kind 0x23, not named yet) and stands still in step 0x53, turns right at its
+   turn speed in step 0x54, or turns left in step 0x55. Step 0x53 does not turn at all. An animation change ordered from
+   outside sends it back to step 0x4A. Runs every frame while the character is in one of the steps.
+   Pieces (act[2]): 0 and 1 start the animation (unless it already plays) and run on into 2 (no break), which plays
+   it.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    Games: Both games.
    Versions: Japanese. */
@@ -1202,9 +1294,11 @@ void actor_action_one_states53_54_55(DrawObjFull *o) {
     }
 }
 
-/* Walks the actor to its door spot and plays motion 0x1016, then goes to step 0x4A. It is action 1's step 0x56 (File
-   1's step table D_006DED10).
-   Name: worked out from what it does.
+/* Action 1's step 0x56 (File 1's step table D_006DED10), in the deep-water set: the character walks to its door spot
+   (the spot a door or zone gives it) and plays animation 0x1016 there, then goes back to standing in the water (step
+   0x4A). What the move looks like is not known yet. Walls do not stop
+   it and nothing can hit it. Runs every frame while the character is in the step.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1255,9 +1349,12 @@ void actor_action_one_step56_door(DrawObjFull *o) {
     }
 }
 
-/* Walks the actor to its door spot (way 3) and plays motion 0x1017, then returns to idle. It is action 1's step 0x57
-   (File 1's step table D_006DED10).
-   Name: worked out from what it does.
+/* Action 1's step 0x57 (File 1's step table D_006DED10), in the deep-water set: the character walks to its door spot
+   the third way Char_StepToDoorSpot knows (its second input, 3; what each way does is in that function) and plays
+   animation 0x1017 there, then stands on dry floor again (action 1, step 0). What the move looks like is not known
+   yet. An animation change ordered from outside sends it back to step 0x4A.
+   Runs every frame while the character is in the step.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1309,9 +1406,12 @@ void actor_action_one_step57_door3(DrawObjFull *o) {
 }
 
 
-/* Walks to the door spot and plays a drop (motion 0x1018) until the actor reaches the floor, then lands with a
-   footstep, a splash and motion 0x1019. It is action 1's step 0x58 (File 1's step table D_006DED10).
-   Name: worked out from what it does.
+/* Action 1's step 0x58 (File 1's step table D_006DED10), in the deep-water set: the character walks to its door spot
+   and drops down into the water: it plays the drop (animation 0x1018) until it reaches the floor, then lands with a
+   footstep sound, a water splash and the landing animation 0x1019, and stands in the water (step 0x4A). Before the
+   drop it notes the height it falls from (Effect_RecordHeight), so the splash is sized by the fall. Runs every frame
+   while the character is in the step.
+   Name: worked out from what it does. The name says only "vertical"; it is listed for a rename.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1354,8 +1454,8 @@ void actor_action_one_step58_vertical(DrawObjFull *o) {
         }
         break;
     case 3:
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the first read at
-           0x170 as an integer address keeps the later read from sharing its base */
+        /* match: (kept this way to rebuild the original exactly) the height is read by name here, which builds the
+           same reads as the original. Has it reached the floor? */
         if (o->pos[1] + o->rootMove[1] <= o->floorY) {
             /* The animation must not move it this frame. */
             o->rootMove[0] = 0;
@@ -1389,9 +1489,14 @@ void actor_action_one_step58_vertical(DrawObjFull *o) {
     }
 }
 
-/* Stops the actor and plays motion 0x101A with a short guard time, then goes to step 0x4A. It is action 1's step 0x59
-   (File 1's step table D_006DED10 and File 2's jtbl_006DED10).
-   Name: worked out from what it does.
+/* Action 1's step 0x59 (both games' step tables), in the deep-water set: the character stops and plays animation
+   0x101A once, then goes back to standing in the water (step 0x4A). What the move looks like is not known yet.
+   Nothing can hit it: the top of the step sets "never hittable" (NO_HIT_FOREVER) every frame; the sixth of a second
+   (5 frames at 30 a second, 10 at 60) that piece 0 sets is overwritten the very next frame, so it changes nothing
+   while the step runs. An animation change ordered from outside sends it back to step 0x4A. Runs every frame while the
+   character is in the step.
+   Pieces (act[2]): 0 sets up and runs on into 1 (no break); 1 starts the animation; 2 plays it; 3 goes to step 0x4A.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    Games: Both games.
    Versions: Japanese. */
@@ -1440,9 +1545,12 @@ void actor_action_one_step59_motion101a(DrawObjFull *o) {
     }
 }
 
-/* Plays motion 0x101B, turns the actor round, plays 0x101C, then goes to step 0x4A. It is action 1's step 0x5A (File
-   1's step table D_006DED10 and File 2's jtbl_006DED10).
-   Name: worked out from what it does.
+/* Action 1's step 0x5A (both games' step tables), in the deep-water set: the character turns round in the water: it
+   plays animation 0x101B, turns half round at once, plays 0x101C, then stands in the water again (step 0x4A). Runs
+   every frame while the character is in the step.
+   Pieces (act[2]): 0 sets up and runs on into 1 (no break); 1 starts 0x101B; 2 plays it; 3 turns and starts 0x101C;
+   4 plays it; 5 goes to step 0x4A.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    Games: Both games.
    Versions: Japanese. */
@@ -1482,8 +1590,8 @@ void actor_action_one_step5a_halfturn(DrawObjFull *o) {
         break;
     case 3:
         o->act[2]++; /* on to the next piece */
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the halfturn adds the
-           signed immediate. */
+        /* a half turn (0x8000 of the full turn 0x10000). match: (kept this way to rebuild the original exactly) it
+           adds -0x8000 rather than 0x8000. */
         o->rot[1] += -0x8000;
         Char_StartMotion(o, 0x101C, 0.0f, 0.0f);
         break;
@@ -1502,8 +1610,12 @@ void actor_action_one_step5a_halfturn(DrawObjFull *o) {
     }
 }
 
-/* Plays the motion that changes the actor's look from its last health condition to its present one (table D_006E77B0),
-   or returns to idle. It is action 1's step 0x62 (File 1's step table D_006DED10).
+/* Action 1's step 0x62 (File 1's step table D_006DED10): when a character's health condition changes (fine, caution,
+   danger), it plays the animation that takes it from its old look to its new one (the table D_006E77B0, by old and new
+   condition), then stands. A character that is dying (status bit 8) counts as condition 3, the dying look. When the
+   table gives the plain standing animation (0x2050) it stands at once. Runs every frame while the character is in the
+   step.
+   Pieces (act[2]): 0 sets up and runs on into 1 (no break); 1 starts the change animation; 2 plays it; 3 stands.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -1512,6 +1624,7 @@ void Player_ConditionChangeMotion(DrawObjFull *o) {
     u8 cond = o->condition;
     u16 m;
 
+    /* dying (status bit 8): the dying look, condition 3 */
     if (o->status & 8) {
         cond = 3;
     }
@@ -1552,8 +1665,10 @@ void Player_ConditionChangeMotion(DrawObjFull *o) {
     }
 }
 
-/* A flag word change of gRoomState (row, bit, on, col) told to the others (online). Called by Door_SetLockedTold,
-   FlagWord_ClearTold, FlagWord_SetTold.
+/* Online: tells the other players' machines that one bit of the room state changed. The room state (gRoomState) keeps
+   yes-or-no marks for each room, such as which doors are locked and which switches are done; `row` is the room, `bit`
+   the mark, `on` its new setting and `col` which of the room's words it is in. Runs when a door is locked or unlocked
+   or a switch changes (Door_SetLockedTold, FlagWord_ClearTold, FlagWord_SetTold).
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1581,11 +1696,27 @@ void Net_SendFlagWord(s32 row, s32 bit, s32 on, s32 col) {
     }
 }
 
-/* A flag message from another player (online): 0 an event flag, 1 a flag word, 2 / 3 a mark taken or given back (the
-   server's word on it when we're it, is_session_up), 4 several flag words' values, 5 invalidate_registry_owner, 6 a
-   room entry's byte, 7 Door_SetLockedAndBindPose, 9 Item_RunRemoteOperation, 10 a player's tables. Called by
-   dispatch_received_gameplay_message, dispatch_single_gameplay_message, func_00821950, sync_host_sub.
+/* Takes a message about the game's shared state from another player's machine (online only) and applies it here. By
+   the message's kind:
+     0  a story flag (an event flag, such as "this door was opened") set or cleared; a set flag also records who set
+        it;
+     1  one bit of the room state (Net_SendFlagWord's message): a door lock or a switch; a bit set in the room's word 2
+        also runs Switch_PlayByFlag here;
+     2  a claim (a lock one player takes on a room-script interaction) asked for or let go. Only the machine that
+        settles claims (is_session_up answers 1) answers: it gives the claim to the asker when it is free, and tells
+        everyone who holds it (route_claim_slot_owner_timer_update);
+     3  that answer: a refused claim loses its time; otherwise the holder is stored, and our own claim that is no
+        longer the latest is let go;
+     4  switch moves (RoomSwitches_BroadcastChanges's message): each switch's counter goes down;
+     5  a player left: the machine that settles owners frees that player's room marks;
+     6  one byte of a network record (gNetMsg; not known yet);
+     7  a door locked or unlocked, with its pose (Door_SetLockedAndBindPose);
+     9  an item used from afar (Item_RunRemoteOperation);
+     10 three numbers of a player's tables (D_0048BE24 to D_0048BE2C; not known yet).
+   Called by dispatch_received_gameplay_message, dispatch_single_gameplay_message, func_00821950 and sync_host_sub.
    Name: worked out from what it does.
+   Code note: a draft. It does what the original does, but 105 of the original's 258 machine instructions differ (the
+   count on the line below).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1678,10 +1809,13 @@ void Net_RecvFlagMsg(u8 *m) {
 }
 #endif
 
-/* Mark i's state for us: 0 ours (online, only when its value is up to date), else 2 when gClaimTimes has it, 1 when
-   not. Called by InteractionJob_WaitForClaim, Job_OfferClaimedChoice, Job_OfferItem135Use, Job_StepRoom18VisitGate,
-   script_op_condition_predicate_equals_one and others.
-   Name: worked out from what it does.
+/* Answers who holds claim i (a lock one player takes on a room-script interaction, gClaimHolders; not a room mark):
+   0 our player holds it (online only when our claim is the latest: its request count, gClaimCounts, equals the count
+   we took it at), 1 nobody holds it (its time, gClaimTimes, is 0), 2 someone else. Runs while room-script jobs wait
+   for or offer a claim (InteractionJob_WaitForClaim, Job_OfferClaimedChoice, Job_OfferItem135Use,
+   Job_StepRoom18VisitGate, script_op_condition_predicate_equals_one and others). Claim_WhoHolds is the same test for
+   any player.
+   Name: worked out from what it does. The name is made of code words; it is listed for a rename.
 
    Games: Both games.
    Versions: Japanese. */

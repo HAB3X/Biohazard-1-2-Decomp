@@ -2506,7 +2506,7 @@ game	00629340	156	Scissortail_SetStepTimers	C	603480 603260 629130
 game	006295B0	217	Scissortail_TakeHit	C	605D80 6352F0 60F0C0 635610 5777B0
 game	00629920	129	accumulate_aligned_root_translation	C	
 game	00629B30	61	Scissortail_BuildMatrixAndMove	C	
-game	00629C30	208	func_00629C30	left	5494C0 62B380 629B30
+game	00629C30	208	Scissortail_StepOntoWall	C	5494C0 62B380 629B30
 game	00629F70	588	Scissortail_FollowSurfaceEdge	C	629B30 62B380 5494C0 6050D0 62B880 6290E0 577E00 62B4F0 577D80
 game	0062A8A0	192	func_0062A8A0	left	5494C0 62C0E0 6034E0
 game	0062ABA0	157	Scissortail_ProbeNearestWall	C	5494C0
@@ -3142,7 +3142,7 @@ game	006632D0	29	Crowd_TakeRecord	C
 game	00663350	130	CrowdProp_DrawSwayGroup	C	681440
 game	00663560	125	func_00663560	left	
 game	00663760	184	LowZombie_UpdateCrowd	C	6632D0 6641D0 663A40
-game	00663A40	224	tick_six_node_curve_phases_and_random_heading_wander	left	6641D0 6034E0
+game	00663A40	224	LowZombie_SwayAndWander	C	6641D0 6034E0
 game	00663DC0	258	LowZombie_DrawCrowd	C	
 game	006641D0	45	Crowd_PickRandomPointAhead	C	
 game	00664290	183	Zombie_Update	C	579A40 60EB00 678750 6782F0 576690 5E5B40 67A960 5516D0 62CA30 6031B0 577870 6798F0 664570
@@ -7697,7 +7697,7 @@ main	001756B0	12	SFSET_GetTrHn	C
 main	001756E0	37	SFD_GetSofdecHeader	C	169B70 169950
 main	00175778	4	SFTIM_Init	C	
 main	00175788	2	SFTIM_Finish	C	
-main	00175790	128	Sofdec_initialize_clock_callbacks_rational_records_and_prediction_state_candidate	C	1766F0 175990
+main	00175790	128	SFTIM_InitHn	C	1766F0 175990
 main	00175990	17	SFTIM_InitTtu	C	1759D8
 main	001759D8	8	SFTIM_InitTcode	C	
 main	001759F8	39	SFTIM_UpdateItime	C	
@@ -7712,7 +7712,7 @@ main	00175CA8	37	sftim_GetVtimeTmr	C	175368
 main	00175D40	15	SFTIM_IsStagnant	C	175D80 169950
 main	00175D80	32	sftim_IsAudioStagnant	C	175368 175CA8
 main	00175E00	19	Sofdec_convert_cached_clock118_by_sample_rate_over22500_candidate	C	15B7C0
-main	00175E50	30	Sofdec_video_position_in_audio_rate	C	15B7C0
+main	00175E50	30	SFTIM_GetVideoStartSample	C	15B7C0
 main	00175EC8	3	Sofdec_store_audio_synchronization_position_pair_candidate	C	
 main	00175ED8	29	SFD_GetTime	C	169B70 169950 175F50
 main	00175F50	43	SFTIM_GetTimeSub	C	176078 15B7C0
@@ -7724,7 +7724,7 @@ main	00176158	37	SFTIM_GetNowTime	C	169C08 175368 169C20
 main	001761F0	18	sftim_GetTimeNone	C	1763B0
 main	00176238	23	sftim_GetTimeVsync	C	1763B0
 main	00176298	8	sftim_GetTimeUfrm	C	1763B0
-main	001762B8	61	query_external_movie_clock_with_optional_delta_accumulation_candidate	C	1763B0 175C00
+main	001762B8	61	sftim_GetTimeExtClock	C	1763B0 175C00
 main	001763B0	20	SFTIM_ChkRegularTime	C	
 main	00176400	23	request_movie_clock_step	C	169B70 169950
 main	00176460	22	SFD_SetUsrIsSkipFn	C	169B70 169950

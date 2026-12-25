@@ -43,13 +43,18 @@ void collect_item_positions(u16 scenario);
    does next is picked from how it arrived.
    When it runs: once for that player each time a room starts (Player_RoomStart in File 1, Char_ResetForRoomChange in
    File 2).
+   Flag 4, set below, asks the character's step to start again from its beginning (the "change of animation" request
+   that Char_TakeMotionChange answers in every step), so it carries on with what it was doing in the new room. Flag 1
+   marks a player just put on a start point (Players_PlaceAtStartPoints).
    Steps (1 always, then the first of 2 to 8 that applies):
      1. Offline, the item slots' reservations are cleared. Playing Jim, the map's item places are gathered again
         (collect_item_positions).
      2. It came through a door (doorPending): the door's zone action runs and the other machines are told.
      3. Dead (action 4) or lying down (motion kind 0x28): flag 4 is set and it stays as it was.
-     4. Status bit 0x40000 (File 2: 0x100000): it dies at once (Player_ForceDead).
-     5. Status bits 0x4A0 (File 2: 0x70): it drops what it holds and goes to action 4, step 8 (dying).
+     4. Status bit 0x40000 (File 2: 0x100000; what gives a player this bit before a room change is not known yet): it
+        dies at once (Player_ForceDead).
+     5. Status bits 0x4A0 (File 2: 0x70; 0x20 is dead, the others are not known yet): it drops what it holds, goes to
+        action 4, step 8 (dying) and takes status bit 0x1000 (File 2: 0x400000; not known yet).
      6. No health left: its end action is picked (Char_PickEndAction).
      7. Flag 1 (it was just put at a start point): it starts fresh, standing (action 1, step 0).
      8. Otherwise flag 4 is set.
@@ -139,14 +144,18 @@ void Player_RoomStartOwn(DrawObjFull *p) {
 
 /* Sets up any other player as a new room starts in File 1: another machine's player online, or a partner offline.
    When it runs: once for each such player each time a room starts (Player_RoomStart).
+   Flags here: flag 1 marks a player just put on a start point; flag 4 asks its step to start again from its beginning
+   (the request Char_TakeMotionChange answers), so it carries on with what it was doing; flag 0x80 is not known yet.
+   Status bit 0x40 is not named yet; this function sets it on a character that is down.
    Steps:
      1. Not online: it is put in the room, shown, standing.
-     2. An offline partner: with status bit 0x40 it keeps what it does (flag 4); without flag 0x80, or with flag 1, it
-        starts fresh, standing.
+     2. An offline partner: with status bit 0x40 it carries on (flag 4); without flag 0x80, or with flag 1, it starts
+        fresh, standing.
      3. Down (status bits 0x120): status bit 0x40 is set.
-     4. In the room shown: in step 0xD7 flag 1 is dropped. With flag 1 (just put at a start point) it stands, unless it
-        is dead or in step 0x60 (flag 4), or in action 6 or 7 (left as it is). Without flag 1: flag 4.
-     5. Otherwise flag 1 (with status bit 0x40) or flags 0x81 are dropped.
+     4. In the room shown: in step 0xD7 flag 1 is dropped. With flag 1 it stands, unless it is dead (action 4) or in
+        step 0x60 (both carry on: flag 4), or in action 6 (a scripted motion) or 7 (the empty action), which are left
+        as they are. Without flag 1 it carries on (flag 4).
+     5. Otherwise flag 1 (with status bit 0x40) or flags 1 and 0x80 are dropped.
    In: p, the player. Out: nothing.
    Name: worked out from what it does.
 
@@ -235,8 +244,8 @@ void Player_RoomStartOther(DrawObjFull *p) {
 
 /* Resets one player for a new room in File 1: clears its animation layers, its fade, its tilt and some status bits,
    then sets it up as this machine's own player (Player_RoomStartOwn) or as another (Player_RoomStartOther). Offline, a
-   partner also enters the room (Partner_EnterOrLeaveRoom). Then the game mode program is told the player is in the
-   room.
+   partner also enters the room (Partner_EnterOrLeaveRoom). Then the program that runs the session (online, or the
+   offline stand-in) is told the player is in the room: its "enter" message (route_session_op_two_zero_args).
    When it runs: once for each player each time a room starts (Players_RoomStart). Players not in the game are skipped.
    In: p, the player. Out: nothing.
    Name: worked out from what it does.
@@ -250,7 +259,11 @@ void Player_RoomStart(DrawObjFull *p) {
     if (p->active == 0) {
         return;
     }
-    /* Clear what belongs to the last room: animation layers, fade, tilt, some status bits. */
+    /* Clear what belongs to the last room: the "walking through a door" status (0x10000), what it fired, its
+       animation links and its 12 animation layers' records (32 bytes each, from 0x1E4), its scripted reaction, its
+       colour fade, the status bits 0x24280000 (the mask 0xDBD7FFFF keeps the rest; which bits those are is not known
+       yet), its tilt, its animation number, one byte at 0x13F and a waiting request (unkC64). Flag 0x08000000 asks for
+       its collision sphere to be placed again. */
     p->status &= ~0x10000;
     p->fired = 0;
     clear_motion_links_over_node_tree(*(void **)((u8 *)p->model + 0x820));
@@ -294,11 +307,12 @@ void Player_RoomStart(DrawObjFull *p) {
     route_session_op_two_zero_args(p->kind);
 }
 
-/* Sets up all the players as a new room starts, then what goes with them: offline the room script's set-up runs around
-   it (func_00825E30, modes 2 and 0). Each player in the room shown gets its following effects (File 1 only), a poisoned
-   one its poison effect, and our player counts one more of each enemy type now in the room (a byte per type, from 0xFB0
-   in File 1, 0xFCC in File 2; it stops at 0xFF).
-   When it runs: once each time a room starts (game_setup.c).
+/* Sets up all the players as a new room starts, then what goes with them: offline, the offline stand-in session's
+   room work runs before and after it (func_00825E30 in single.c, with 2 and then 0; what each does is in that
+   function). Each player in the room shown gets its following effects (File 1 only), a poisoned one its poison
+   effect, and our player counts one more of each enemy type now in the room, (a counter per enemy type kept in the
+   player's record, from byte 0xFB0 in File 1, 0xFCC in File 2; it stops at 255). When it runs: once each time a room
+   starts (game_setup.c).
    Name: worked out from what it does.
    How the games differ: File 2 resets each player with Char_ResetForRoomChange and has no following effects here.
 
@@ -367,10 +381,16 @@ void nudge_actor_by_surface_offset(DrawObjFull *p);
      3. Its face, its controls (online, another machine's player gets none here), its held-still check and its step
         (Player_Step); then its movement (an online slide, Char_StepNetPush's copy func_00638990, or its own move),
         its collision sphere and drawing.
-     4. Standing on a room object (a box, a lift: f2_func_0068B150): its height is added, walls do not stop it; on
-        stepping off (or at once with status bit 0x100), players the object lists send notice 6
-        (clear_answer_and_send_item_message).
+     4. Standing on a room object (a box, a lift: f2_func_0068B150 finds it): its height is added, walls do not stop
+        it; on stepping off (or at once with status bit 0x100, which keeps it hidden as well; not named yet), players
+        the object lists send the server notice kind 6 (clear_answer_and_send_item_message).
      5. Its colour fade; the item events of the frame are sent to the others (update kind 7).
+     6. Last, for the next frame: one byte at 0x10D1 cleared; status bit 0x10000000 (cannot be hurt) set or cleared by
+        what disabled_feature_query_zero answers for feature 8;
+        func_0063E070 (not turned into C yet); and, for our player, the game-wide byte gGame.unkB9 cleared (not known
+        yet).
+   The status and flag masks at the frame's start (0xFBFF77FF and the like) keep what lasts and clear the bits that
+   only last one frame; which bit is which is not known yet for most of them.
    Name: worked out from what it does.
    How the games differ: File 1's copy (below) moves the box grid itself (Grid_FindUnder, Grid_MoveChar) and has no
    notices.
@@ -627,11 +647,16 @@ void Players_Update(void) {
 #ifdef NON_MATCHING
 /* Once a frame after the players' update: for each player in the room shown it checks the floor switches under it, its
    head look (where it turns its head, by what it is doing) and its face; for this machine's player it keeps the play
-   record (distance moved; frames spent bleeding, poisoned, or fine, caution and danger by health share).
+   record (distance moved; frames spent bleeding, poisoned, and frames by health: fine at 75% or more, caution from
+   25% to under 75%, danger below; the code counts both 50-75% and 25-50% as caution).
+   Head look, for a player in action 1 that is not status bit 0x80: standing still (motion kind 0) in step 0, walking
+   or running (kinds 1 and 3) and kind 25 look about (Char_UpdateHeadLook, mode 1); kind 2 looks about too, except in
+   animations 0x2011 and 0x2014; standing in any other step of action 1, and every other move, reads the head turn from
+   the animation itself (Char_ReadHeadTurn).
    When it runs: once a frame while you play (game_phase_playing.c, game_setup.c).
    Name: worked out from what it does.
-   Code note: a draft (NON_MATCHING): File 1 has 99 of its 225 instructions different, File 2 193 of 238. File 1's
-   matching copy is in player_25_f1.c.
+   Code note: a draft. It does what the original does, but many of its machine instructions differ (File 1: 99 of
+   225; File 2: 193 of 238). File 1's matching copy is in player_25_f1.c.
 
    Games: Both games.
    Versions: Japanese. */
@@ -720,10 +745,12 @@ void Players_AfterUpdate(void) {
 }
 #endif
 
-/* Takes the room's start points (f: a count, then the points) and puts each player that is in the game, not placed yet
-   and not in status bits 0x5E0 (dead and down among them) at its own point, facing the point's way. Each one placed
-   gets flag 1, so its room start makes it stand fresh (Player_RoomStartOwn).
-   When it runs: when a room's start points are loaded (no caller in our C yet).
+/* Takes the room's start points (the list `f` points to holds a count, then the points) and puts each player that is
+   in the game, not placed yet (its world-state place, gWorldState.players, says so) and not out of play (status bits
+   0x5E0: dead and down among them) at its own start point (the number its world-state place gives), facing the
+   point's way. The room's points are kept for later in D_00489C10, with their count in D_0023BE10. Each one placed gets
+   flag 1, so its room start makes it stand fresh (Player_RoomStartOwn). When it runs: when a room's start points are
+   loaded (no caller in our C yet).
    Name: worked out from what it does.
 
    Games: File 1 only.

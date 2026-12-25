@@ -16,10 +16,12 @@ typedef struct {
 
 s32 *draw_text_bank_entries(TextBankParams *p, s32 f);
 
-/* Shows entry b of text bank a (text bank mode (0 the message pack gMsgPack, 1 the main load buffer, 2 one
-   interaction prompt)) at x c, y d, lines 22 (0x16) pixels apart and 24 (0x18) in size, with e and layer f passed on
-   to each line; then applies the room script flag row for it (Room_ApplyScriptFlagRow). The timed-text tasks call it
-   when their line comes up.
+/* Shows entry b of text bank a at screen place x c, y d, then applies the room script's flag row for that entry
+   (Room_ApplyScriptFlagRow), so showing a message can set off events. You see the message's lines at the bottom of
+   the screen. The bank mode a is where the text comes from: 0 the message pack (gMsgPack), 1 the main load buffer,
+   2 one interaction prompt. The lines go 22 (0x16) pixels apart at size setting 24 (0x18); e goes in the draw's
+   colour place (the timed-text tasks pass their line's time there), and layer f is passed on to each line. The
+   timed-text tasks call it when their line comes up.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

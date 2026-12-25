@@ -92,11 +92,11 @@ Drafts that do not match the game yet: `Actor_StepFall`.
 | Function | What it does |
 |---|---|
 | `Char_StepDead` | Dead action, step 4: the character is dead and its animation simply plays on |
-| `Char_StepCryAndPlayMotion` | A step in which the character cries out, plays one set animation and goes on to step 0x81 of the normal action |
+| `Char_StepCryAndPlayMotion` | A step of the hurt action in which the character cries out, plays one fixed animation and goes on to step 0x81 of the normal action |
 | `Actor_StepHitTurnAway` | Hurt step: hit by another person, the character turns its back to them and flinches |
 | `Actor_StepHitThenDie` | Hurt step: hit by another person, the character reels and dies |
 | `Actor_StepHitByOwner` | Hurt step: the character reacts to the second person named in its hit record (the hitter's "owner"), then stands up again |
-| `Actor_StepHitThenDieB` | Hurt step: the same as Actor_StepHitThenDie above, with the animations of another table (D_006D6EB0) |
+| `Actor_StepHitThenDieB` | Hurt step: the same as Actor_StepHitThenDie above, with the animations of another table |
 
 ### [shove_copies_f2.c](shove_copies_f2.c)
 
@@ -104,9 +104,9 @@ Drafts that do not match the game yet: `Actor_StepFall`.
 
 | Function | What it does |
 |---|---|
-| `Char_StepShoved2` | A character is shoved by someone, staggers and falls over: hurt step 0x50, with its own stagger animations (D_007190A0, two for each kind of character) |
-| `Char_StepShoved4` | The same shove, stagger and fall as Char_StepShoved2, at hurt step 0x41, with its own stagger animations (D_00718F30) |
-| `Char_StepShoved3` | The same shove, stagger and fall as Char_StepShoved2, at hurt step 0x53, with its own stagger animations (D_00719100) |
+| `Char_StepShoved2` | A character is shoved by someone, staggers and falls over: hurt step 0x50, with its own table of stagger animations (two for each kind of character, one for ... |
+| `Char_StepShoved4` | The same shove, stagger and fall as Char_StepShoved2, at hurt step 0x41, with its own table of stagger animations |
+| `Char_StepShoved3` | The same shove, stagger and fall as Char_StepShoved2, at hurt step 0x53, with its own table of stagger animations |
 
 ### [struck_f2.c](struck_f2.c)
 

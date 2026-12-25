@@ -16,9 +16,11 @@
 #include "menus_inventory_map_and_files_types.h"
 #include "window_text_f2_decls.h"
 
-/* Copies three blocks of saved menu data from record r back into the game: the map data (as long as the record's first
-   word says), D_00767018 (128 bytes) and the position records (512 bytes). File 2's record keeps where each block
-   starts as a byte offset from its start (words 1 to 3). No direct caller was found.
+/* Puts the in-game menu's saved data back, the other half of MapData_SaveSnapshot: copies three blocks from record r
+   into the game: the map's data (as many bytes as the record's first number says), one more 128-byte block of menu
+   notes and the map's place records (512 bytes). The record keeps where each block starts as a count of bytes from
+   its own start (its next three numbers). Nothing in the C or the game's code found calls it by name, so when it
+   runs is not known yet.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006BACD0(Restore *r) {

@@ -18,11 +18,12 @@
 /* Where bone i of a model is (the place part of the bone's matrix, the 4 by 4 grid of numbers that places it). */
 #define BONE_POS(m, i) (*(Vec3 *)(((SkeletonModel *)(m))->bones[i] + 0x30))
 
-/* The point of a monster that sight lines are drawn to: its bone unk551, or where it stands when its model has no
-   bones (File 2 also when it has no model). Rel_UpdateAll uses it.
+/* The point of a monster that sight lines are drawn to: one bone of its skeleton, whose number the monster keeps (in
+   its field unk551), or where it stands when its model has no bones (File 2 also when it has no model). Rel_UpdateAll
+   uses it; the player sees nothing of it, but monsters and partners use the answers to see each other.
    Name: worked out from what it does.
-   Code note (match): the place is copied as a Vec3 of its own; read as the monster's pos, its address would be kept
-   for both uses.
+   Code note: match: (kept this way to rebuild the original exactly) the place is copied as a whole point (Vec3), not
+   read through the monster's own position.
 
    How the games differ: File 2 first checks that the monster has a model.
 
@@ -103,8 +104,9 @@ void Rel_UpdateAll(void) {
                         gPlayerRelations[i][j].hidden =
                             Coll_IsBlockedOnGrid0((f32 *)&from, (f32 *)&to, 0x4FFFF, 0, &grid);
                     }
-                    /* move the end 1 unit towards the start's height, then test the line again (unk7, the second
-                       test's answer; what it is for is not known yet) */
+                    /* move the end 1 unit towards the start's height, then test the line again against walls of
+                       collision kind 0x81; the answer goes in the relation's field unk7, and a computer partner will
+                       not aim at an enemy when that answer is not 0 (Char_FindAimTarget) */
                     if (from.y > to.y) {
                         to.y += 1.0f;
                     } else {
@@ -159,8 +161,8 @@ void Rel_UpdateAll(void) {
         }
     }
 
-    /* 4: players and NPCs; the direction is the difference of their unk92 values. Unlike steps 2 and 3, a row is
-       counted only for a player in play. */
+    /* 4: players and NPCs; the direction kept is the difference of their headings (the field unk92, the turn about the
+       up-down line). Unlike steps 2 and 3, a row is counted only for a player in play. */
     nrows = 0;
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 10; j++) {

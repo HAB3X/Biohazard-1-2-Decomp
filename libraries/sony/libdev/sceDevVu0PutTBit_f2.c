@@ -9,8 +9,11 @@
    Games: File 2 only. Versions: Japanese. */
 #include "sdk/libdev/libdev_internal.h"
 
-/* Lets VU0 (the first vector unit, a maths helper processor) stop its program at its "T" marks, or stops it
-   doing so. A debugging aid. In: 1 for on, anything else for off.
+/* Lets VU0's program stop at its "T" marks, or stops it doing so. VU0 is the first of the console's two small maths
+   processors (vector units), beside the main processor. A vector unit's program can carry stop marks on its steps: a
+   "D" (debug) mark and a "T" (trace) mark. With this switch on, VU0 stops when it reaches a T mark, so a developer can
+   look at it. In: 1 for on, anything else for off. A debugging aid from Sony's library: no code in the game calls it.
+   Name: worked out from what it does: Sony's sceDevVu1PutTBit sets the same switch for VU1; this one sets VU0's.
    Games: File 2 only.
    Versions: Japanese. */
 // src: KFIV src/sce/libdev/sceDevVu0PutDbf.c sceDevVu0PutDbf (the same bytes; named as libdev's twin for VU1, sceDevVu1PutTBit)

@@ -32,9 +32,12 @@ typedef struct {
     u8 value; /* 0xBB1 */
 } EntranceEnemy;
 
-/* Action 5, timed entrance: it stays hidden until its enemy set is ready and takes that set's delay; then it shows
-   itself and walks for a time its parameters name, plays its next motion and gets up (action 4, step 12); when the
-   stage values are all 1 it skips the walk.
+/* Action 5, timed entrance: it stays hidden until its enemy set is ready, tells the other players and waits that
+   set's delay; then it shows itself. Usually it walks for the seconds its entrance byte names and then ends the
+   action (piece 2) to pick its next one. Only in the Outbreak scenario's room 1, variant 1 (gOptionsScenario: scenario,
+   room and variant all 1) it skips the walk: it plays three motions in turn (pieces 3 to 5) and then gets up (action
+   4, step 12, Zombie_GetUpBlend).
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 33; you see a zombie appear and walk in.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -103,7 +106,8 @@ void Zombie_HideThenWalkAndGetUp(Thing *t) {
     }
 }
 
-/* Tells whether event flag id is set in the global event-flag table (a bit array of 32 flags per word).
+/* Tells whether event flag id is on. The event flags are flag bank 6 of gWorldState: one on/off mark per flag, 32 to a
+   word. Zombie_StandThenRaiseFlag below asks it before it raises its flag.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -113,9 +117,12 @@ static inline s32 EvFlagIsSet(s32 id) {
     return (word & (1 << (b & 0x1F))) != 0;
 }
 
-/* Action 5, entrance with an event flag: the zombie stands in view (or skips ahead when its event flag is already
-   set), waits for its enemy set, counts the set's timer down, sets its event flag, plays its next motion and goes
-   back to idling.
+/* Action 5, entrance with an event flag: the zombie stands in view, waits for its enemy set, counts the set's delay
+   down, raises its event flag, plays its next motion and then walks its route (action 1 step 1, Zombie_WalkRoute).
+   It skips to that last motion at once only when it has a flag number (its entrance byte not 0) and that flag is
+   already raised.
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 36; you see a zombie standing still that starts to
+   move.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

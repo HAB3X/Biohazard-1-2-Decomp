@@ -1,8 +1,8 @@
 // cc: mwcps2-3.0.3-020716 -O3 -str readonly
 /* FILE 1 ONLY | game > player > commands > route_related_actor_release_f1.c */
 /* File 1's control check for a character held up on a partner's shoulder: it lets go when the partner stops or when
-   you press a button. Built with the compiler mwcps2-3.0.3-020716 like the other files whose switch tables use the
-   `addi` instruction.
+   you press a button. This file is built with an older copy of the compiler (mwcps2-3.0.3-020716, the first line),
+   which the original used for it.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -25,12 +25,14 @@
      1. No partner (Char_GetLinked): let go (step 0xAD at sub-step 0xFF).
      2. Zones and idle, for a player.
      3. Already letting go (step 0xAD): nothing more.
-     4. The partner is not in action 1, or is in step 0xA2, 0xB5 or 0xDD: let go (step 0xAD).
-     5. In steps 0xA3 to 0xAB, any direction or action button pressed (mask 0xE3F): online, send the partner request
-        kind 4 and let go; offline, put the partner into step 0xA2 at once.
+     4. The partner is no longer in its normal action (action 1), or has reached one of its letting-down steps
+        (0xA2, 0xB5 or 0xDD): let go (step 0xAD).
+     5. In the held-up steps 0xA3 to 0xAB, any direction or action button pressed (the buttons in 0xE3F: the stick's
+        four directions and the action buttons): online, send the partner a "let go" request (request kind 4) and
+        let go; offline, put the partner into its letting-down step 0xA2 at once.
    Name: worked out from what it does.
-   Code note: the partner's action is tested with a one-case switch (the other arm sits after the rest), and `return 1`
-   is shared after the if/else (match).
+   Code note: match: the partner's action is tested with a one-case switch and the shared `return 1` comes after the
+   if/else, as the original has them.
 
    Games: File 1 only.
    Versions: Japanese. */

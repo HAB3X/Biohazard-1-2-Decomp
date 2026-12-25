@@ -49,10 +49,11 @@
      7   what happens to items between characters (each event bit below does its part here)
      8   a joint action       9   the room object it pushes       10, 12, 15  what it carries
      11  what it says         13  an item notice (shown at once)   14  its health
-   A character in our room that is standing glides to the new place over 15 frames (Char_StepNetPush shows it
-   walking); otherwise it is put there at once. A message about this machine's own player is taken only when `own`
-   is set. Nothing is taken outside sessions of sub-mode 1 or 2, or while our own player has status bit 4 (File 2
-   0x200) set.
+   A character in our room that is standing glides to the new place over half a second (15 frames, counted at 30 a
+   second; Char_StepNetPush shows it walking); otherwise it is put there at once. A message about this machine's own
+   player is taken only when `own` is set. Nothing is taken outside online sessions (sub-mode 1 or 2 of the session,
+   is_session_submode_1_or_2), or while our own player has mark 4 set in its status (File 2: 0x200; the same mark
+   that stops Char_SendUpdate sending).
    When the game runs it: when a character message arrives from another machine. In: from; msg, the message; own.
    Out: nothing. After any kind, the character's last place is set to its place (no jump is drawn), and the item in
    its hand is shown there and owned by it.
@@ -85,14 +86,17 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
         return;
     }
     /* `o` is the sending player; `who` the character the message is about (the player, or the computer character
-       of the message's model when status bit 0x10000000, File 2 0x80000, is set). */
+       of the message's model when the message's status has mark 0x10000000, File 2 0x80000: "run by that
+       machine"). */
     switch (kind) {
     case 0:
         return;
     /* Kind 1: the whole state. A player that changed room is told to leave its old room here. In our room and
-       standing: glide to the place over 15 frames; else (unless classify_actor_action_A2 says to keep it) put it
-       there. Then health, items, aim, virus (from its band), and the step unless the character is busy (unkB9D[1]) or
-       classify_actor_action_A2 says to keep its own. */
+       standing: glide to the place over half a second (15 frames at 30 a second); else put it there, unless
+       classify_actor_action_A2 (a raw label; it checks the pair steps 0xA2 and 0xAD) says to keep its own place. Then
+       health, items, aim, virus (from its band), and the step, unless the character is busy (unkB9D[1], a byte at
+       0xB9E, not 0) or classify_actor_action_A2 says to keep its own step. The bytes copied with no name yet
+       (unkC80, unkCB0 the pushed object, unkCDC 0xFF when an aim starts or ends) are taken as they come. */
     case 1:
         if (u->state.status & VER(0x10000000, 0x80000)) {
             u->state.status &= ~VER(0x10000000, 0x80000);
@@ -505,8 +509,9 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
         other->unkC66 = o->kind;
         break;
     /* Kind 9: the room object it pushes. File 1 moves the object to the sent place. File 2 does that only outside our
-       room; in our room it takes the pushers' byte and marks the object, and the sender becomes the push leader
-       (status bit 0x20000000) while the other pushers stop leading. */
+       room; in our room it takes the pushers' byte (unk1B, one bit per player pushing) and marks the object
+       (Grid_MarkFlag80). In File 2, in every room, the sender then becomes the push leader (mark 0x20000000 in its
+       status) and the other players marked in that byte stop leading. */
     case 9: {
 #ifdef VERSION_F2
         s32 i;
@@ -520,7 +525,8 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
         } else {
             gRoomObjects[o->unkCB0].unk1B = u->push.unk3;
             /* A debug line (not shown in the game): the frame, the player, and BOX MASTER when it leads the push.
-               Code note (match): the empty word is five bytes or more, as the place of the data after it shows. */
+               match: (kept this way to rebuild the original exactly) the blank text is written five characters long,
+               as the original keeps it. */
             printf("%08x : Res09 : nboStartMove    PLID %02d %s\n", gGame.playFrames, o->kind,
                    o->status & 0x20000000 ? "BOX MASTER" : " \0\0\0");
             Grid_MarkFlag80(o->unkCB0);

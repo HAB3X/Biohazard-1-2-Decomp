@@ -27,12 +27,15 @@
    What happens, in order:
         no helper any more: stand up at once
         dying (status flag 8): it is saved: condition "danger", and from no health it gets 10 to 19 points. This
-        machine counts a revival and notes event 0xE with the helper. (Step 0xAC waits with this while the helper
+        machine counts one more revival in the play record (the count D_0038968C) and, when the helper is a
+        player, notes play-log event 0xE with the helper's character. (Step 0xAC waits with this while the helper
         is still in the middle of step 0xA1.)
         the helper has reached step 0xA2: go on to step 0xAD
-        the helper is in its pair steps (0x98 to 0xA1: standing, turning and walking with it): stay down, safe from hits
-        for 2 seconds (60 frames at 30 a second; 120 in sixtieths). Step 0xAC goes on to step 0xA3 once the help is
-        far enough along
+        the helper is in its pair steps (0x98 to 0xA1: standing, turning and walking with it): stay down, safe from
+        hits for 2 seconds (60 frames at 30 a second; 120 in sixtieths); on the first frame of step 0xAC, when a
+        player helps, it also notes play-log event 6 with the helper's character. Step 0xAC goes on to step 0xA3
+        once the help is far enough along: its own animation reached its event mark (bit 0x40 of the first
+        animation layer's mark byte, at 0x1F1), or the helper finished step 0xA1 or left it
         the helper is doing anything else: step 0xAC stands up; the other steps go on to step 0xAD
    Name: worked out from what it does.
 
@@ -42,7 +45,10 @@ void Char_StepBeingRevived(DrawObjFull *o) {
     DrawObjFull *link;
 
     link = Char_GetLinked(o);
-    o->moveFlags |= 0x1F; /* for this frame: nothing stops, moves or hits it */
+        /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its
+           animation
+       does, flag 0x10 (not known yet) */
+    o->moveFlags |= 0x1F;
     o->actionFlags &= ~1;
     if (link == NULL) {
         o->status &= ~0x80000;
@@ -153,6 +159,8 @@ skip:
             }
             switch (o->act[1]) {
             case 0xAC:
+                                /* its animation's event mark (bit 0x40 of the first layer's mark byte), or the helper
+                                   is done */
                 if ((((s8 *)o)[0x1F1] & 0x40) || (link->act[1] == 0xA1 && link->act[2] == 0xFF)
                     || link->act[1] != 0xA1) {
                     o->act[0] = 1;

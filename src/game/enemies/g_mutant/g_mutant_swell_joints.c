@@ -14,12 +14,14 @@
    When the game runs it: once a frame for each of its 22 swelling joints. In: t, the G mutant; no, the joint (0 to 21).
    Out: nothing.
 
-   The pieces, by the number in stepIdx:
+   The pieces, by the joint's step number (stepIdx in its record):
      0  set up: its group of tracks and its bone, sizes back to normal, its own start delay
      1  wait out the delay; then take the first entry of each of its three tracks
      2  each frame, for each direction: grow or shrink a step towards the entry's size; when the entry's time is up,
         take the next entry (after the last, start the track again)
-   After a hit (stopFlag set) the joint runs the hit set (set 5) once in the same way, then starts over from piece 0.
+   After a hit (its "hit" mark, stopFlag, is set) the joint runs the hit set once in the same way: the fifth set of
+   three tracks, which starts at track 12 of the track table (the code's "group 12"). Then it starts over from piece 0.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

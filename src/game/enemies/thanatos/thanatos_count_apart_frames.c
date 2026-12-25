@@ -1,8 +1,10 @@
 /* BOTH GAMES | game > enemies > thanatos > thanatos_count_apart_frames.c */
-/* Thanatos Tyrant (type 43).
+/* Thanatos Tyrant (enemy type 43): its chase action, and how long its target has been on another level.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
+   gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
+   units.
 
    Games: Both games.
    Versions: Japanese. */
@@ -20,15 +22,19 @@
 extern Thing *gThanatosTarget;
 void Thanatos_ChooseNext(Thing *t);
 
-/* A thing's zone timer. */
+/* How long Thanatos and its target have stood on different levels of the room (the count at 0xD50 in File 1,
+   0xD68 in File 2). */
 typedef struct {
     u8 pad0[VER(0xD50, 0xD68)];
     s16 timer; /* 0xD50 / 0xD68 */
 } ContactView;
 
 #ifdef VERSION_F1
-/* Copies the target's position into the actor and runs the handler for its substate; calls the exit step when it
-   has no target.
+/* Action 6, chasing: Thanatos goes after its target. Unless unkD68 is set (what sets it is not known yet), it aims
+   at where the target stands now (goalPos). Then it runs its chase step (the table D_0023B288: step 0
+   Thanatos_ChaseWalkStep, step 1 Thanatos_ChaseRunStep, both still in machine code) and sets player flag 0x50 (what
+   that flag marks is not known yet). With no target it chooses again.
+   Runs every frame it is in action 6, from its action table; you see it stride or run after a player.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -45,9 +51,15 @@ void Thanatos_Chase(Thing *t) {
 }
 #endif
 
-/* Counts up how long the two sides have stood in different zones of the room (rooms 0x50 and 0x56 only) and
-   clamps the count to three seconds. File 2 also counts in room 4, laid out as 0x50.
+/* Counts how long Thanatos and its target have stood on different levels of the room, in rooms 80 and 86 (0x50 and
+   0x56) only. The count goes back to 0 outside those rooms, while Thanatos's interest in that player is under 250
+   (0xFA), when both stand on the same level, and in room 80 when one is on level 1 and the other on level 2 (those
+   two count as the same). It stops growing at 0x12C / gFrameStep: 300 sixtieths, 5 seconds.
+   Thanatos_ShouldLeaveForTarget reads the count: at 5 seconds Thanatos goes to jump across.
+   Runs every frame, from Thanatos_Update. In: t, Thanatos; slot, which player it counts for (its target's number).
    Name: worked out from what it does.
+
+   How the games differ: File 2 also counts in room 4, which it treats as room 80.
    Games: Both games.
    Versions: Japanese. */
 void Thanatos_CountTargetApartFrames(Thing *t, u8 slot) {

@@ -1,6 +1,6 @@
 /* FILE 2 ONLY | game > effects > effect_falling_and_delayed_spawn_f2.c */
-/* Effects (File 2): an effect that falls, the start of a character's owner-timer task, and a scenario job that
-   starts effects at a list of places.
+/* Effects (File 2): an effect that falls, the start of a short timer for a character (see func_0068FCB0), and a
+   scenario job that starts effects at a list of places.
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -23,9 +23,8 @@
 #include "game_effects_decls.h"
 
 
-/* The effect's children (Obj250L.partIds and parts) as one block.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the original keeps one
-   pointer to both; read as e->partIds[i] and e->parts[i] the loop is 2 instructions shorter. */
+/* Code note: Effect_UpdateFalling reads the effect's part numbers and parts as one block (PartList), as the original
+   does; read as two separate lists, its loop comes out 2 steps shorter and no longer rebuilds exactly. */
 
 void Effect_ReleaseParts(Obj250L *e);
 typedef struct ChildTrackPart ChildTrackPart;
@@ -53,6 +52,8 @@ void Effect_UpdateFalling(Obj250L *e) {
     PartList *list;
     s32 i;
 
+    /* Move by its speed (three numbers kept in the effect's record at 0xC0, in game units a frame), then add the pull
+       (the number at 0xD0) to the height part of that speed, so it falls faster each frame. */
     Vec3_Add((f32 *)&e->pos, (f32 *)&e->pos, &FIELD(e, f32, 0xC0));
     FIELD(e, f32, 0xC4) += FIELD(e, f32, 0xD0);
     *(Vec3 *)e->ofs = e->pos;
@@ -66,6 +67,7 @@ void Effect_UpdateFalling(Obj250L *e) {
         for (i = 0; i < e->nparts; i++) {
             s32 id = list->id[i];
 
+            /* Place part i from its track; the last value is the effect's track-reading switches. */
             e->unkF4[i] = Eff_SampleChildTrack(e, list->part[i], id,
                 e->unk23E);
         }
@@ -74,10 +76,12 @@ void Effect_UpdateFalling(Obj250L *e) {
     }
 }
 
-/* Starts the owner-timer task (OwnerTimer_Task) for a living character, unless one is already running for that
-   character, and notes the low two bits of flags for it; the task's counter starts at 15. Nothing happens while
-   D_004912C8 is set or D_003B31F5 is not 0. Using a healing item (Item_ApplyHealing, Item_UseOnCharacter) and taking
-   a hit (Char_TakePendingHit) call it.
+/* Starts a short timer for a living character: a task (OwnerTimer_Task, a small job the game runs every frame) that
+   counts 15 frames down (half a second at 30 a second). While it runs, no second timer starts for the same kind of
+   character. The caller's value 0-3 (flags, only its lowest two bits kept) is stored beside the count for other code
+   to read. Nothing happens while either of two game-state bytes is set (D_004912C8 and D_003B31F5; their role is not
+   known yet). Using a healing item (Item_ApplyHealing, Item_UseOnCharacter) and taking a hit (Char_TakePendingHit)
+   call it.
    Games: File 2 only.
    Versions: Japanese. */
 void func_0068FCB0(Actor *a, s32 flags) {
@@ -95,9 +99,11 @@ void func_0068FCB0(Actor *a, s32 flags) {
     }
 }
 
-/* Starts effect 4 at every place of the list the job's first value picks (D_24A3C8, with D_24A3D0 places), each
-   waiting the job's second value in frames (30 a second) before it shows. It is job 1 of End of the Road's scenario
-   job table (D_006D5CD0), which a room script starts (op 0xD0); the job ends as soon as it has run once.
+/* Starts effect number 4 (what it looks like is not known yet) at every place of a list, each waiting the job's
+   second value in frames (30 a second) before it shows. The job's first value picks the list from two tables in the
+   game's data: one of lists of places, one of how many places each list has. It is job 1 of End of the Road's table
+   of scenario jobs, which a room's script starts with its command number 0xD0; the job ends as soon
+   as it has run once.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

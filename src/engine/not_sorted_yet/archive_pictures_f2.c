@@ -1,6 +1,7 @@
 // cc: mwcps2-3.0.3-020716 -O3 -str readonly
 /* FILE 2 ONLY | engine > not sorted yet > archive_pictures_f2.c */
-/* File 2's main executable: loads two archive pictures into memory given by the caller. The function sits among
+/* File 2's main executable: loads the item messages' texts (the shared ones and the scenario's) from two packed
+   files on the disc into memory given by the caller. The function's name says pictures, an old guess. It sits among
    own4_f2.c's, but only compiler build 3.0.3 gives the game's code for it (that file needs 3.0b52: there the second
    loop is folded into one add), so it has its own file.
    Games: File 2 only.
@@ -35,11 +36,12 @@ typedef struct F2BundleEntry {
    shared file it takes the last piece: the item names used by lookup_item_label, kept through gLabelFile. From the
    scenario's file it takes the fourth piece (what it holds is not known yet), placed after the first one, starting
    at a place whose number divides by 64 (the memory system needs that); D_00313868 keeps where. In: where, the
-   memory. Out: the two pieces' sizes added together. A file that cannot be read adds nothing.
+   memory. Out: the two pieces' sizes added together. A file that cannot be read adds nothing. Its caller is
+   Game_LoadMapAfterSpeech (in File 2's asm, not in C yet); the item names it loads are the ones you see on items.
    Name: worked out from what it does.
 
-   match: the place is taken as a number and copied into dst after the total and the work memory are set, as the
-   original's order and registers show.
+   Code note: the place is taken as a number and copied into dst after the total and the work memory are set, as the
+   original does.
 
    Games: File 2 only.
    Versions: Japanese. */

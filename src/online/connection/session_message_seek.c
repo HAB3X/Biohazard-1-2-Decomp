@@ -10,7 +10,9 @@
 
 
 /* CCnNetMsg_CnReadSeek: skips part of a network message that is being read. In: m, the message; n, how many bytes to
-   skip. If fewer than n bytes are left, the message is broken: it reports error 1, which ends the online game.
+   skip. The session code (mcsls_recv and the queues it fills) uses it to step over the parts of a received message it
+   has dealt with. If fewer than n bytes are left, the message is broken: it reports the game's serious network error
+   number 1, which ends the online game.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

@@ -212,8 +212,9 @@ void Char_TidyItems(DrawObjFull *p) {
     }
 }
 
-/* Whether the item in slot can be taken into the hand: 1 when its row lacks flag 1.
-   Used by the "equip" action.
+/* Whether the item in slot cannot be taken into the hand: 1 when its row lacks flag 1 (the weapon mark), so it
+   cannot; 0 when it has it, so it can.
+   Used by the "equip" action (Char_StartItemStep2F), which takes the item in hand only on a 0.
    Name: worked out from what it does.
 
    Games: Both games.

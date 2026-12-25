@@ -352,15 +352,19 @@ typedef struct ObProxy {
 
 char D_005FE140[] = "cdrom0:\\NTGUI2\\YN_FILEJ.BIN;1";       /* "cdrom0:\\NTGUI2\\YN_FILEJ.BIN;1" */
 
-/* match: the name the card's setting n was read under, netcnf.data[n].attachIfc, added up in this order (the member
-   access adds in another order) */
+/* The name the card's setting n was read under (its interface name). Code note: a plain sum, to rebuild the
+   original's order of adds. */
 #define SETTING_NAME(n) ((char *)gNetSettingsWork + (n) * 0x1340 + 0xAF00)
 
-/* match: two of the screens' proxy settings (a YnEntryKey kept at 0xED0 of the work), by their place in the work */
+/* Two of the screens' proxy settings: the secure (HTTPS) proxy's port and address. Code note: reached by their place
+   in the settings work to rebuild the original's instructions. */
 #define PROXY_HTTPS_PORT ((u16 *)((u8 *)gNetSettingsWork + 0xED6))
 #define PROXY_HTTPS_NAME ((u8 *)gNetSettingsWork + 0xFD8)
 
 /* Prints the names of the buttons the screen shows.
+   The network settings screens (run_settings_screens) draw it every frame: the player sees the button names along the
+   bottom (one to three of them, 400 dots down, at 290, 246 and 378, or 178, 290 and 402 dots across, by the screen's
+   button set).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -396,6 +400,8 @@ void yn_button_font(void) {
 }
 
 /* Draws the current screen's title, centred at the top in the title colour.
+   The network settings screens draw it every frame: the player sees the screen's name at the top, in yellow
+   (0x80008080), then the colour goes back to white.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -408,7 +414,12 @@ void yn_title_font(void) {
     yn_set_pal(0x80808080);
 }
 
-/* Draws the current screen's fields, chosen by the screen's number (the work's byte 0x4D), then that screen's own
+/* Draws the current screen's fields, chosen by the screen's text number (gNetSettingsWork->screen), then that
+   screen's own lines.
+   The network settings screens draw it every frame. The text screens by what they draw: 1 the list of saved settings; 3
+   to 6 and 21 the memory card slots; 7 the network devices; 9 the user ID and password; 11 the console's address,
+   netmask and router; 13 the two name servers; 14 and 15 a name typed in (shown with a stand-in text when empty); 16 to
+   18 the saved settings' names; 23 the proxy's addresses and ports; 24 the kinds of connection; the others only their
    lines.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
@@ -486,6 +497,8 @@ void yn_message_font(void) {
 }
 
 /* Prints the current screen's lines.
+   yn_message_font calls it every frame for the screen on show: the player reads the screen's fixed lines, each centred
+   when its x is -1.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -508,7 +521,14 @@ void yn_message_font_sub(void) {
 
 
 /* NOT USED BY FILE 2: its own is in online/lobby/network_settings/settings_drawing_f2.c. */
-/* The rows of the connection settings list, and the entry in use.
+/* Draws two rows of the saved connection settings list, each "number. name", then the line for the entry under the
+   cursor. The player sees the settings list; yn_message_font draws it every frame on text screen 1.
+   Colours: plain white (0x80808080); red (0x80000080) for an empty entry. An entry the list marks as not usable, or
+   whose name is not found on the card, is drawn in red with "cannot be used" in place of its name (dark grey,
+   0x80404040, is set first for it, but the red always replaces it before anything is drawn). Names are shortened to
+   fit and turned from UTF-8 (how Sony's file stores text) into Shift-JIS (how this game's font reads it).
+   Last, once the list is set up (its detail level is 2 from the list's first step), the entry under the cursor:
+   its adapter's name and maker, or a stand-in line when the entry is empty.
    Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -520,6 +540,7 @@ void yn_connect_font_sub(void) {
     s32 i;
 
     yn_set_pal(0x80808080);
+    /* Two rows, 26 dots apart from 204 down: the colour by the entry's state, then its name. */
     for (i = 0; i < 2; i++) {
         if (gNetSettingsWork->unk1E + i >= gNetSettingsWork->entryCount) {
             break;
@@ -529,6 +550,7 @@ void yn_connect_font_sub(void) {
         } else if (gNetSettingsWork->entries[gNetSettingsWork->listTop + i].state == 2) {
             yn_set_pal(0x80404040);
         }
+        /* The name the player gave the setting, or "cannot be used" in red. */
         found = yn_netcnf_search_usr_name((YnNetcnf *)gNetSettingsWork->unk1180,
                                           SETTING_NAME(gNetSettingsWork->listTop + i));
         if (found == 0 || gNetSettingsWork->entries[gNetSettingsWork->listTop + i].state == 2) {
@@ -542,6 +564,7 @@ void yn_connect_font_sub(void) {
         yn_printf(0x2C, i * 0x1A + 0xCC, text);
         yn_set_pal(0x80808080);
     }
+    /* The entry under the cursor, at 265 down. */
     if (gNetSettingsWork->listDetail >= 2) {
         if (gNetSettingsWork->entries[gNetSettingsWork->cursor].state == 0) {
             strcpy(name, D_005FDD50);
@@ -554,6 +577,8 @@ void yn_connect_font_sub(void) {
 }
 
 /* Prints the network devices from the first one shown, the ones that are ready.
+   yn_message_font draws it every frame on the devices screen (text screen 7). It looks through all 35 places of the
+   attached-devices list and prints the ready ones ("maker product"), 28 dots apart from the first one shown.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -585,10 +610,11 @@ void yn_hard_font_sub(void) {
     yn_set_pal(0x80808080);
 }
 
-/* match: built at optimization level 4; without the pragma this function compiles differently. */
+/* match: the next two functions were built with the compiler's optimisation level 4, as the original was. */
 #pragma push
 #pragma optimization_level 4
 /* Prints the three kinds of connection the list shows.
+   yn_message_font draws it every frame on text screen 24: three rows, 28 dots apart.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -601,6 +627,8 @@ void yn_hard_more_font_sub(void) {
 }
 
 /* Prints the two memory card slots, dark when no card is in them.
+   yn_message_font draws it every frame on the memory card screens (text screens 3 to 6 and 21): the slots are 56 dots
+   apart; a slot with no card is dark grey (0x80404040).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -620,7 +648,11 @@ void yn_memcard_font_sub(void) {
 
 #pragma pop
 
-/* Prints the user ID, and the password as asterisks, each cut at 22 characters with two dots.
+/* Prints the user ID and the password, one under the other (196 and 252 down). The user ID is cut to fit 24 letters
+   (Yn_CopyForPrint ends a cut one with dots); the password is shown as stars, and one over 24 letters as 22 stars and
+   two dots. When either is not set, its stand-in line shows instead: "[ ----- USER ID ------ ]" or
+   "[ ----- PASSWORD ----- ]".
+   yn_message_font draws it every frame on the user ID and password screen (text screen 9).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -660,6 +692,7 @@ void Yn_UseridFontSub(void) {
 }
 
 /* The four numbers of an address, each in three columns with leading blanks, separated by dots.
+   yn_message_font draws it every frame for each address on the address screens (text screens 11 and 13).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -699,6 +732,7 @@ void yn_ipadrs_font_sub(u8 *ip, s16 x, s16 y) {
 }
 
 /* Prints a port number: right-aligned, or all five digits while it is being edited.
+   yn_message_font draws it every frame for the two proxy ports (text screen 23).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -748,6 +782,8 @@ void yn_port_font_sub(u16 *port, s16 x, s16 y) {
 }
 
 /* Prints row n of the settings list: its number and name (cut to len bytes), or that it is not set.
+   yn_message_font draws it every frame for each row of the saved settings' names (text screens 16 to 18); an entry with
+   no name is drawn in red as "not set".
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -770,6 +806,7 @@ void yn_prname_font_sub(u8 *src, s32 n, s16 x, s16 y, s32 len) {
 }
 
 /* Prints text at (x, y) cut to w bytes, or label when text is empty.
+   yn_message_font draws it every frame for a typed name or address (text screens 14, 15 and 23).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -788,6 +825,9 @@ void yn_adname_font_sub(u8 *text, char *label, s16 x, s16 y, s32 w) {
 
 
 /* Draws the current dialog's box and, where it has a choice, the cursor on it.
+   draw_screen_pictures draws it every frame: the player sees the message box (picture part 0x1B, the box), and for a
+   message with a choice the cursor on it (part 0x1A, 30 dots a row); message 35 shows part 0x1E instead, 36 dots lower.
+   Messages are numbered; their words sit in the game's message table.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -819,6 +859,8 @@ void yn_dialog_draw(void) {
 }
 
 /* Prints the current dialog's text; yn_dialog_font_memcard gets the line that names the memory card slot.
+   The network settings screens (run_settings_screens) draw it every frame while a message is up: the player reads the
+   message's lines.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -840,7 +882,8 @@ void yn_dialog_font_sub(void) {
     case 11:
         yn_dialog_font_memcard(1);
         break;
-    /* match: each of these dialogs has its own case; one case for all compiles to 20 instructions fewer. */
+    /* These messages each have their own case, as the original does (Code note: one shared case would not rebuild
+       it). */
     case 28: case 51:
         yn_dialog_font_memcard(0);
         break;
@@ -871,6 +914,8 @@ void yn_dialog_font_sub(void) {
         yn_dialog_font_setting();
         break;
     case 36: case 42:
+        /* Messages 36 and 42: two lines, and a third that blinks: shown for 32 frames, hidden for 32 (about a
+           second each), by the screens' frame count. */
         yn_dialog_font_once(0);
         yn_dialog_font_once(1);
         if (gNetSettingsWork->timer & 0x20) {
@@ -884,6 +929,8 @@ void yn_dialog_font_sub(void) {
 }
 
 /* Prints the current message's lines.
+   yn_dialog_font_sub draws it every frame for most messages: the player reads the message's lines, each centred when
+   its x is -1.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -906,6 +953,8 @@ void print_message_lines(void) {
 
 
 /* Prints the dialog's lines without the last three, its buttons.
+   yn_dialog_font_sub draws it every frame for the messages that ask a question, when that question is shown without its
+   answers.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -926,6 +975,7 @@ void yn_dialog_font_without_yesno(void) {
 }
 
 /* Prints one line of the dialog.
+   yn_dialog_font_sub draws it every frame for messages 36 and 42, one line at a time.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -943,6 +993,8 @@ void yn_dialog_font_once(s32 line) {
 }
 
 /* Prints the current message's lines; File 1 puts the memory card slot's number (1 or 2) in line sel.
+   yn_dialog_font_sub draws it every frame for the memory card messages, so the player reads which slot (1 or 2) the
+   message is about.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -975,7 +1027,16 @@ void yn_dialog_font_memcard(s32 sel) {
 
 
 /* NOT USED BY FILE 2: its own is in online/lobby/network_settings/settings_drawing_f2.c. */
-/* The summary of the chosen connection settings: its name, kind, login or addresses.
+/* Draws the summary of the chosen connection setting, one line under another 25 dots apart from 130 down:
+   - the adapter (name and maker), or "cannot be used" in red;
+   - the kind of connection;
+   - for a PPPoE setting (the kind where the provider asks for a login): the login name; for a DHCP setting (the
+     kind where the provider hands the console its address): the console's host name; else the fixed addresses:
+     the console's address, the netmask (which addresses count as the home network) and the router's address;
+   - the two name servers (the computers that turn site names into addresses). An empty first one, or an empty host
+     name, shows a stand-in text; an empty second one shows the same stand-in when the first is empty too, else the
+     "not set" text.
+   yn_dialog_font_sub draws it every frame for message 25, the summary of one setting.
    Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -991,6 +1052,7 @@ void yn_dialog_font_setting(void) {
     y = 0x82;
     e = &gNetSettingsWork->entries[gNetSettingsWork->cursor];
     config = (NetcnfData *)e->config;
+    /* The adapter line, or "cannot be used" in red; then back to white. */
     if (e->state == 1) {
         sprintf(raw, D_005FDFB0, e->name, e->vendor);
         Yn_CopyForPrint(text, (u8 *)raw, 0x2E);
@@ -1002,6 +1064,7 @@ void yn_dialog_font_setting(void) {
     yn_printf(0x44, y, text);
     y += 0x19;
     if (config != 0 && e->state == 1) {
+        /* The kind of connection (the file's numbers 1, 2, 3, 5 and 6 are the list's 0 to 4). */
         switch (config->phyConfig) {
         case 1:
             kind = 0;
@@ -1023,6 +1086,7 @@ void yn_dialog_font_setting(void) {
         Yn_CopyForPrint(text, (u8 *)raw, 0x2C);
         yn_printf(0x44, y, text);
         y += 0x19;
+        /* PPPoE: the login name; DHCP: the host name; else the three fixed addresses. */
         if (config->pppoe == 1) {
             Yn_CopyForPrint(raw, (u8 *)config->authName, 0x1C);
             sceNetcnfifConvAuthname(raw, text, 0x100);
@@ -1052,6 +1116,7 @@ void yn_dialog_font_setting(void) {
             yn_printf(0x44, y, raw);
             y += 0x19;
         }
+        /* The two name servers. */
         if (config->dns1Address[0] == 0) {
             strcpy(raw, D_005FB9F0);
         } else {
@@ -1074,6 +1139,7 @@ void yn_dialog_font_setting(void) {
 }
 
 /* Copies the dotted address src to dst with each of its four numbers right-aligned in three characters.
+   Both games' setting summaries (yn_dialog_font_setting) call it for each address, so the numbers line up in columns.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1102,6 +1168,8 @@ void yn_dialog_font_ip_sub(u8 *dst, u8 *src) {
 }
 
 /* Prints the current help text's lines.
+   The network settings screens draw it every frame: the player reads the help lines at the bottom for the row under the
+   cursor.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1124,7 +1192,8 @@ void yn_help_font(void) {
 
 
 
-/* Sets the width and height of the glyphs printed after it.
+/* Sets the width and height, in dots, of the letters printed after it.
+   The network settings screens call it before they draw their text.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1132,7 +1201,9 @@ void yn_set_size(s16 a, s16 b) {
     set_font_glyph_sizes(a, b);
 }
 
-/* Sets the draw order of the text printed after it.
+/* Sets the depth of the text printed after it, which decides what it is drawn in front of.
+   The settings screens call it with -16 while they draw a message box's text and -32 after it; draw_screen_pictures
+   uses -48 for the screen's pictures and -24 for the box, so the box covers the pictures and its text covers the box.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1140,7 +1211,9 @@ void yn_set_z(s32 z) {
     set_active_font_draw_order_second_entry(z);
 }
 
-/* Takes a half-width type and ignores it: it only runs a font routine that does nothing.
+/* Takes a letter-width setting and ignores it: it only runs a font routine that does nothing. (Half-width letters are
+   the narrow ones, as wide as half a Japanese letter.)
+   The network settings screens call it before they draw their text.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1148,7 +1221,8 @@ void yn_set_halftype(s32 type) {
     Font_SetHalfType();
 }
 
-/* Always 1: the half-width type the text routines ask for.
+/* Always 1: the letter-width setting (half-width, the narrow letters) the text routines ask for.
+   The network settings screens ask it before they draw their text.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1156,8 +1230,9 @@ s32 yn_get_halftype(void) {
     return 1;
 }
 
-/* The x that centres the Shift-JIS string str on the 640-pixel screen: w pixels for each two-byte character and w / 2
-   for each one-byte character.
+/* The x that centres the text str on the 640-dot screen. The text is in Shift-JIS, the way this game stores Japanese:
+   a Japanese letter takes two bytes and counts w dots wide, a plain letter one byte and w / 2 dots.
+   The settings screens' text drawing calls it for every line marked to be centred.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1186,7 +1261,8 @@ s16 yn_center_x(char *str, s32 w) {
 }
 
 
-/* The length of s.
+/* The number of bytes in the text s (a Japanese letter counts as two).
+   Yn_UseridFontSub calls it to count the password's letters before it shows them as stars.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1195,8 +1271,9 @@ s32 Yn_Strlen(char *s) {
 }
 
 /* Copies src to dst for printing: doubles each % sign, keeps two-byte characters whole and, when src is over max
-   bytes, cuts it near max - 3 and ends it with dots: File 1 fills up to max, File 2 (as in MH2) puts two. A NULL
-   src gives an empty dst.
+   bytes, cuts it near max - 3 and ends it with dots: File 1 fills up to max, File 2 (as in MH2) puts two. No src
+   (0) gives an empty dst.
+   The settings screens call it for every name or address they show that may be too long for its place.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1248,7 +1325,8 @@ void Yn_CopyForPrint(char *dst, u8 *src, s32 max) {
     *dst = 0;
 }
 
-/* strcpy that gives an empty dst when src is NULL.
+/* Copies the text src to dst; with no src (0), dst is left empty.
+   The settings list (Yn_NetcnfMenuMove) calls it to copy a setting's name, which may be missing.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1263,7 +1341,9 @@ void yn_strcpy(char *dst, char *src) {
 }
 
 
-/* Starts editing a port number: keeps a pointer to it and a copy of its value, with the cursor on the first digit.
+/* Starts editing a port number: notes where the number is kept and a copy of its value (to put back on cancel),
+   with the cursor on its last digit, the ones (the right-hand one).
+   The proxy page (Yn_NetcnfMenuMove) calls it when the player starts typing a port number.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1274,7 +1354,10 @@ void yn_port_init(u16 *value) {
     gNetSettingsWork->numDigitPos = 0;
 }
 
-/* Keeps this frame's repeating button presses in the settings screens' work (what for is not worked out).
+/* Keeps this frame's repeating button presses (buttons held long enough to repeat, like a key on a keyboard) in the
+   settings screens' work.
+   The network settings screens call it every frame; the number editor (Yn_NetcnfMenuMove's step 12) uses these presses
+   to keep changing a digit while up or down is held.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1282,7 +1365,10 @@ void Yn_KeepRepeat(ObUnk18 *p) {
     gNetSettingsWork->unk30 = p->unk18;
 }
 
-/* Opens the soft keyboard on a copy of text; kind picks its character set.
+/* Opens the on-screen keyboard on a copy of text; kind picks which letters it offers (0, 1 or 2: keyboard layouts 8,
+   9 and 10). Two debug prints (left from development, shown on no screen) give the text's length before and after.
+   The settings list (Yn_NetcnfMenuMove) calls it when the player picks a text to type (a name, a login, a proxy's
+   address); the player sees the on-screen keyboard open 64 dots in from the left and 300 down.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1309,7 +1395,9 @@ void yn_keyboard_init(s32 kind, char *text) {
 }
 
 /* One frame of the on-screen keyboard over the settings screens. Returns 1 once it is closed, writing what was typed
-   back in half-width characters when it was entered, and 0 while it is up.
+   back in narrow (half-width) letters when it was entered, and 0 while it is up. While it is up it marks the
+   keyboard as shown, so it is drawn.
+   The settings list (Yn_NetcnfMenuMove) runs it every frame while the player types.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1337,7 +1425,10 @@ void clear_keyboard_shown(void) {
     gKeyboardShown = 0;
 }
 
-/* Full-width symbols, digits and letters become their half-width forms; the long-vowel dash and others stay.
+/* Copies src to dst, with wide (full-width, as wide as a Japanese letter) symbols, digits and letters turned into
+   their narrow (half-width) forms; the long-vowel dash and others stay.
+   run_soft_keyboard calls it when the player finishes typing, so what they typed is stored in the plain narrow letters
+   the network settings need.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1384,10 +1475,15 @@ void to_half_width(u8 *src, u8 *dst) {
 }
 
 /* Draws the current screen's picture parts: the backdrop (File 1), the parts and buttons, and the dialog over them.
+   The network settings screens (run_settings_screens) draw it every frame: the player sees the screen's windows,
+   buttons and message box.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void draw_screen_pictures(void) {
+    /* How the pictures are drawn: mixed with what is behind them by their see-through value, parts that are almost
+       fully see-through skipped (the alpha test), smoothed when stretched in File 1 only (the filter), and with
+       their depth written so nearer things cover them. */
     flSetRenderState(RS_BLEND_ON, 0x01000000);
     flSetRenderState(RS_BLEND, 0x32);
     flSetRenderState(RS_ALPHA_TEST, 5);
@@ -1410,7 +1506,9 @@ void draw_screen_pictures(void) {
     yn_set_z(-0x10);
 }
 
-/* Sets the work's state.
+/* Sets the depth the next pictures are drawn at (draw_sprites passes it on): the member's name, state, is MH2's.
+   draw_screen_pictures sets it twice a frame: -48 for the screen's pictures, -24 for the message box, so the box is
+   drawn in front.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1424,7 +1522,10 @@ void set_yn_state(s32 state) {
 void func_005CD370(void) {
 }
 
-/* A screen part: its sprites, then the ones that pulse.
+/* Draws one numbered part of the settings screens: its pictures, then its glowing ones, which fade in and out with
+   the screens' frame count (brightness 128 plus 127 times the sine of pi times the frame over 32, so one fade in and
+   out takes 64 frames, about 2 seconds).
+   The settings screens' drawing calls it for every picture part on screen.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1447,7 +1548,9 @@ void yn_sprite_draw_sub(s32 part, s32 x, s32 y) {
     }
 }
 
-/* Draws count sprites moved by x and y in one colour, mirroring each one's picture as its flip asks.
+/* Draws count pictures (sprites: flat pictures drawn on screen) moved by x and y dots, in one colour (-1: as they
+   are), mirroring each one left to right, upside down or both as its flip asks.
+   yn_sprite_draw_sub calls it for each part's pictures every frame.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1504,8 +1607,11 @@ void draw_sprites(YnSprite *sprite, s32 count, s32 x, s32 y, s32 colour) {
     }
 }
 
-/* Clears the start-up's settings, then copies the chosen ones: how the address is got with its login, host name or
-   fixed addresses, the name servers, the kind of connection, and the proxy's addresses when it is used.
+/* Clears the settings the connection code reads when it brings the network up, then copies the chosen setting into
+   them: how the console gets its address (DHCP with a host name, PPPoE with a login, or fixed addresses), the name
+   servers, the kind of connection, and the proxy's addresses when one is used (a mark notes 1 for a web proxy, and
+   adds 2 when a secure one is set too). PppRecognize is set to 3 (a setting of the connection code; what 3 picks is
+   not known yet). offer_stored_settings and the settings list call it once the player's setting is chosen.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1582,7 +1688,9 @@ void yn_setup_allwork(NetcnfData *config) {
     }
 }
 
-/* Copies the chosen settings, with their proxy settings, into the work the start-up code keeps.
+/* Keeps a copy of the chosen settings, with their proxy settings, as "last time's settings"; next time the settings
+   screens open, offer_stored_settings compares the card's settings with this copy to find the one used before.
+   offer_stored_settings and the settings list call it once the player's setting is chosen.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1596,6 +1704,8 @@ void yn_backup_allwork(NetcnfData *data) {
 }
 
 /* Copies the saved proxy settings into the settings screens' work.
+   The settings screens' start and the settings list call it before the proxy pages open, so they show the proxy
+   settings kept from last time.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1604,6 +1714,7 @@ void yn_proxy_wk_load(void) {
 }
 
 /* Copies the screens' proxy settings back into the saved ones.
+   The settings list (Yn_NetcnfMenuMove) calls it when the player saves the proxy pages.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1611,8 +1722,10 @@ void yn_proxy_wk_save(void) {
     D_0035EBE4[0] = *(NetYnProxy2 *)((u8 *)gNetSettingsWork + 0xED0);
 }
 
-/* Shuts the game down (sound, pads, card sockets, interrupts, movies, the IOP link) and starts the disc's guide to the
-   network settings.
+/* Shuts the game down and starts the disc's guide to the network settings (a separate program on the disc). It stops
+   the sound, the controllers, the memory card connections, the hardware signals the game listens to (interrupts),
+   the movies and the link to the second processor (the IOP), then hands the console to the guide. The settings list
+   calls it when the player asks for the setup guide (run_settings_screens, and File 2's quit screen).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

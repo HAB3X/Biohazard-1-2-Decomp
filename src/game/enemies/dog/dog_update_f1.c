@@ -100,8 +100,8 @@ void Dog_Update(Thing *t) {
 }
 
 /* Looks at the floor 60 game units ahead in the direction the dog moves. Answers 2 when that floor or the one it stands
-   on
-   is of kind 1; 1 when the floor ahead is more than 5 game units higher or lower; else 0 (also when it does not move).
+   on is a slope (floor kind 1); 1 when the floor ahead is more than 5 game units higher or lower; else 0 (also when it
+   does not move).
    Called while the dog tumbles off a ledge. Heights are game units.
    Name: worked out from what it does.
 
@@ -133,9 +133,8 @@ s8 Dog_ClassifyFloorAhead(Thing *t) {
 }
 
 /* Answers 1 when the floor 60 game units off toward the target is more than 20 game units below the dog, else 0. After
-   a knock
-   through the air (action 3, step 4) or during a bite (action 2, step 2) it looks a quarter turn round from the target
-   instead.
+   a knock through the air (action 3, step 4) or during a bite (action 2, step 2) it looks a quarter turn round from
+   the target instead.
    Called when the dog starts to tumble. Heights are game units.
    Name: worked out from what it does.
 

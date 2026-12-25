@@ -2,6 +2,13 @@
 /* Carried items: swapping two carried items, the "can it be used" answers, a script using an item, taking one away,
    the online item message, and recording a use in the player's file.
 
+   Words used below: an item's row flags are yes/no marks in its kind's row of facts (gItemInfo): 1 a weapon, 4
+   healing, 8 put down in the room, 0x40 a kind the code does not name yet. Item 0x3201 is the Leech Man's item (a
+   scenario's own item; the item list gives numbers from 10000 up no name); put down, it becomes item 0x3200. Status
+   bits 1 and 2 are two ailments: 1 poison (the antidote and blue herb cure it), 2 bleeding (the hemostat cures it), as
+   the scenario item tables show (api-run/rewrite/reports/item-ids.md). An "operation" is one of the online item
+   messages Item_RunRemoteOperation lists.
+
    Games: Both games.
    Versions: Japanese. */
 
@@ -40,12 +47,13 @@ void Session_SendMessage(s32 kind, void *buf, s32 a, s32 size);
 /* Two characters' carried items change places: each character now carries the other's item (the slots keep their
    numbers and owners; what they hold changes).
 
+   When it runs: when a computer partner takes a carried item in exchange for one of its own
+   (acquire_or_replace_single_inventory_item); each character then shows the other's item in its list.
    In: item and at, the two item slots. Out: 1 when swapped; 2 when either character cannot take the other's item; 0
    when a slot is empty.
 
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the item arguments reach the
-   two callees unmasked (their parameters are s32 here); `r` is preset so the original's exits share one block; the
-   ItemSlot copies are memcpy calls (0x3C bytes).
+   Code note: kept this way to rebuild the original exactly: the slot numbers are passed on as whole numbers, the
+   answer starts at 0 so every exit shares one ending, and each 60-byte slot record is copied whole.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -83,7 +91,8 @@ s32 ItemSlot_SwapContents(s32 item, s32 at) {
     return r;
 }
 
-/* Uses an item with flag 0x40 on a character: does nothing yet and answers 0 (Item_UseOnCharacter's last effect).
+/* Uses an item whose row has flag 0x40 (a kind the code does not name yet) on a character: does nothing and answers
+   0, so nothing is spent (Item_UseOnCharacter's last effect).
    Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
@@ -110,7 +119,8 @@ s32 resource_use_flag1_admission_returns_one(void) {
     return 1;
 }
 
-/* Says an item with flag 0x40 can be used: always 1 (ItemSlot_CanUseByTypeFlag's last test).
+/* Says an item whose row has flag 0x40 (a kind the code does not name yet) can be used: always 1
+   (ItemSlot_CanUseByTypeFlag's last test).
    Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
@@ -120,9 +130,12 @@ s32 admit_use_flag40(void) {
 }
 
 /* A script uses an item the character carries: it is used once (Item_UseOnce) and the other players' machines are
-   told (operation 1).
+   told (operation 1, "use it once").
 
+   When it runs: from File 2 routines not yet turned into C (the symbol list's collision_proxy_consume_query_..._
+   candidate, and two others not named yet), when a room's script takes an item from the character.
    In: o, the character; id, the item number. Out: nothing.
+   Name: worked out from what it does (first given by a fan's label list); one name for both games.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -142,9 +155,11 @@ void send_item_operation_if_held(DrawObjFull *o, u16 id) {
     }
 }
 #else
-/* A script uses an item the character carries (in its four hand slots): it is used once
-   (ItemSlot_UseOnceByKind) and the other players' machines are told (operation 1).
+/* A script uses an item the character carries (in its four item places): it is used once
+   (ItemSlot_UseOnceByKind) and the other players' machines are told (operation 1, "use it once").
 
+   When it runs: from a File 1 routine not yet turned into C (the symbol list's collision_proxy_consume_query_..._
+   candidate), when a room's script takes an item from the character.
    In: o, the character; id, the item number. Out: nothing.
    Name: worked out from what it does (first given by a fan's label list).
 
@@ -160,8 +175,8 @@ void send_item_operation_if_held(DrawObjFull *o, u16 id) {
         for (i = 0; i < 4; i++) {
             s = o->items[i];
             if (s != 0) {
-                /* Written this way so it rebuilds the original exactly; the game plays the same. match: the pointer
-                   local puts the compare's operands in the original's order. */
+                /* Code note: kept this way to rebuild the original exactly: naming the slot first makes the
+                   machine code compare in the original's order. */
                 it = &gRoomItems[s];
                 if (it->itemId == id) {
                     slot = s;
@@ -203,8 +218,7 @@ void ItemSlot_UseUpAndCloseGap(DrawObjFull *o, u16 slot) {
    When it runs: whenever an item is used, removed or set off (Char_UseItemById, Combine_ChangeRemove, the time bomb).
    In: a, the item slot; b, the player; c, the operation. Out: nothing.
 
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the original reserves 0x30
-   bytes of locals (the message is the first 8).
+   Code note: the message area is 48 bytes, of which the message uses the first 8, as in the original.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -222,10 +236,10 @@ void Item_SendOperation(u16 a, u8 b, u8 c) {
     }
 }
 
-/* Counts the placed items 0x3200 in the room whose models are in use and loaded (at most 11 may be placed:
+/* Counts the Leech Man's placed items 0x3200 in the room whose models are in use and loaded (at most 11 may be down:
    Item_CanDeployType3201).
 
-   When it runs: before a placed item 0x3201 is put down (Item_CanDeployType3201, Item_DeployType3201IfRoom).
+   When it runs: before the Leech Man's item 0x3201 is put down (Item_CanDeployType3201, Item_DeployType3201IfRoom).
    Out: how many there are.
    Name: worked out from what it does (first given by a fan's label list).
 
@@ -246,10 +260,11 @@ s8 count_active_type3200_instances(void) {
 /* Records an item use in the player's file (the game's log of events).
 
    When the game runs it: after a healing item worked (Item_ApplyHealthEffects).
-   In: it, the item slot; mode, what happened (1 healed, 2 a mark set, 4 status bit 1 cured, 8 status bit 2 cured); p,
-   the character it was used on. Out: nothing.
-   Only the holder's own machine records. Used on someone else: event 0x1F with that character. Otherwise event 4
-   (status bit 2 cured), 3 (status bit 1 cured), 2 (an anti-virus), or 1 (healing).
+   In: it, the item slot; mode, what happened (1 healed, 2 a mark set, 4 poison cured, 8 bleeding stopped); p, the
+   character it was used on. Out: nothing.
+   Only the holder's own machine records. Used on someone else: file event 31 (0x1F, "used an item on another
+   character") with that character. Otherwise event 4 (bleeding stopped), 3 (poison cured), 2 (an anti-virus taken),
+   or 1 (healed).
    Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.

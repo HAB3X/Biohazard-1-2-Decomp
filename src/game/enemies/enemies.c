@@ -21,8 +21,11 @@
 
 /* Puts an object on bone 17 of the Queen Leech, turned as the bone is.
 
-   When the game runs it: once a frame for an object that rides on the Queen Leech.
-   In: o, the object. Out: nothing. Nothing happens when there is no Queen Leech (an enemy of kind 0x13) in the room.
+   When the game runs it: once a frame while the enemies' skeletons are posed (Enemies_PoseSkeletons), for an object
+   that rides on the Queen Leech. (The code first copies the Queen Leech into the place named for the rusted rods'
+   owner, gRustedRodsOwner, and reads it from there.)
+   In: o, the object. Out: nothing. Nothing happens when there is no Queen Leech (an enemy of type 19) in the room.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

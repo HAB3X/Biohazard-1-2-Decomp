@@ -2,7 +2,17 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bio > bss_sock.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_sock.c).
    The socket BIO's control call; non-blocking mode goes through SSL-C's SIO layer.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - data channel (BIO): the library's way of reading and writing: a file, a memory area or a network connection all
+     look the same through it. Channels can be chained, each passing data on to the next.
+   - control function, command: the one function of a channel or look-up that takes every other request, picked by a
+     command number.
+   - console file: a file opened through the PS2's own file functions (Sony's sceOpen, sceRead, sceWrite, sceClose),
+     known by its file number.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/bio/bss_sock.c */
@@ -86,7 +96,11 @@ int sock_free();
 
 #endif
 
-/* Sets a new channel for this console's files up as not yet open.
+/* Sets a new console-file channel (a data channel over a file opened with the PS2's own file functions) up as not yet
+   open. SSL-C put it where SSLeay's file has sock_new, so the src tag below names that place. Out: 1.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_sock.c sock_new
@@ -103,8 +117,14 @@ BIO *bi;
 
 int sock_free();
 
-/* The network channel's control function: attach or give the connection number, set whether closing the channel
-   closes the connection, and switch waiting on or off. Out: the command's answer.
+/* The network channel's control function: it takes every request to a network channel, picked by its command number:
+   use a given connection (BIO_C_SET_FD, by its connection number) or give it (BIO_C_GET_FD; -1 when there is none),
+   say or set whether freeing the channel closes the connection (BIO_CTRL_GET_CLOSE, BIO_CTRL_SET_CLOSE), and switch
+   between waiting for each read and write to finish and answering at once (BIO_C_SET_NBIO). Requests that make no
+   sense for a connection, such as moving to a place, just answer. Out: the command's answer.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_sock.c sock_ctrl

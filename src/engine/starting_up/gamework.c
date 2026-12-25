@@ -25,14 +25,16 @@ u8 *record_pool_reserve(s32 count, s32 owner);
 #endif
 extern u16 D_0048B9B8[];    /* the player motion set loaded */
 extern s16 D_0048B9BA[];
-extern u16 D_0048B5B0[];    /* per scenario: its player motion set */
+extern u16 D_0048B5B0[];    /* per room of the scenario: its player motion set (read by gOptions.room) */
 /* Bit n of a table of 32-bit words (not zero when set). */
 #define BIT(a, n) ((1 << ((n) & 0x1F)) & (a)[(u32)(n) >> 5])
 void RoomEnemies_CollectKinds(void);
 
-/* Takes the game's model work memory (again): a heap checkpoint, then room for count part records (0x98 bytes each) and
-   0x2B680 bytes more, cleared, and sets up the model caches. The game task's start-up and the Collection run it
-   (GameTask_Init). Name: worked out from what it does (first given by a fan's label list).
+/* Takes the game's model work memory (again): a heap checkpoint (given back first when the memory was taken before:
+   gOptions.unk10[3] is the "memory taken" mark), then room for count part records (152 bytes, 0x98, each) and
+   177,792 bytes (0x2B680, about 174 KB) more for the model caches, cleared, and sets up the model caches. The game
+   task's start-up and the Collection run it (GameTask_Init). Name: worked out from what it does (first given by a
+   fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void initialize_model_part_record_arena(s32 count) {
@@ -60,8 +62,9 @@ void initialize_model_part_record_arena(s32 count) {
     gOptions.unk10[3] = 1;
 }
 
-/* Answers a free part buffer of exactly count records handed out before, now given to owner, or NULL when there is
-   none. record_pool_reserve tries it first. Name: worked out from what it does.
+/* Answers a free part buffer of exactly count records handed out before, now given to owner (stored as owner + 1, so
+   0 stays "free"), or 0 (none) when there is none. record_pool_reserve tries it first. Code note: the parameters are
+   written the old way, outside the brackets, as the original was built. Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u8 *PartPool_ReuseBuffer(count, owner)
@@ -84,8 +87,9 @@ u8 owner;
 }
 
 /* Answers a part buffer of count records for owner: one handed out before and free again when there is one, else the
-   next count records of the work memory. The debug prints (empty in the game) note memory not set up, all 100 buffers
-   used, or not enough records left; the buffer is handed out anyway. The model loaders run it for each model. Name:
+   next count records of the work memory. The debug prints (empty in the game; their texts are D_00231C80 and
+   D_00231CA0) note memory not set up, all 100 buffers used, or not enough records left; the buffer is handed out
+   anyway. The model loaders run it for each model. Name:
    worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese. */
@@ -120,8 +124,9 @@ u8 *record_pool_reserve(s32 count, s32 owner) {
     return p;
 }
 
-/* Clears the record of which player motion set is loaded, so the next room loads the scenario's set. Name: worked out
-   from what it does (first given by a fan's label list).
+/* Clears the record of which player motion set is loaded (D_0048B9B8), so the next room loads its set, and a second
+   value beside it (D_0048B9BA, not named yet). Name: worked out from what it does (first given by a fan's label
+   list).
    Games: File 1 only.
    Versions: Japanese. */
 void clear_two_shared_motion_bank_cursors(void) {
@@ -129,15 +134,16 @@ void clear_two_shared_motion_bank_cursors(void) {
     D_0048B9BA[0] = 0;
 }
 
-/* Does nothing with the model it is given.
+/* Does nothing with the model it is given. Runs when a character or enemy model loads (charload.c, enemyload.c).
    Games: Both games.
    Versions: Japanese. */
 void func_001B1D30(Slot1468 *m) {
 }
 
-/* Loads the scenario's player motion set (D_0048B5B0, by room) when it differs from the one loaded, after letting go of
-   the old one. The last step of a room's loading runs it (Room_FinishLoading). Name: worked out from what it does
-   (first given by a fan's label list).
+/* Loads the room's player motion set (the table D_0048B5B0 gives one for each room of the scenario) when it differs
+   from the one loaded, after letting go of motion families 1 and 2 (the room motion banks) when one was loaded. The
+   last step of a room's loading runs it (Room_FinishLoading). Name: worked out from what it does (first given by a
+   fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void reload_motion_banks_on_room_change(void) {
@@ -155,8 +161,8 @@ void reload_motion_banks_on_room_change(void) {
 }
 
 /* Tidies the model work memory: finds the last of the 100 buffer places still owned and empties every place after it,
-   taking their records off the count in use, so the free space at the end is whole again. Name: worked out from what it
-   does (first given by a fan's label list).
+   taking their records off the count in use, so the free space at the end is whole again. When no place is owned it
+   does nothing. Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void trim_model_part_arena_tail(void) {
@@ -182,12 +188,11 @@ void trim_model_part_arena_tail(void) {
     }
 }
 
-/* Answers 1 when enemy type type shares its models with others (its bit in D_006D6150), else 0. Name: worked out from
-   what it does.
-
-   match: D_006D6150 is an array of plain (signed) int, so the mask is not converted and the compiler works the table's
-   address out before the mask, as the original does (as u32 the mask comes first: 20 words differ). The parameter is a
-   plain int and the result s8, like File 2's Enemy_IsTypeAllowed.
+/* Answers 1 when enemy type type shares its models with others (its bit in the table D_006D6150, one bit a type),
+   else 0. Runs for each enemy set as a room's enemy kinds are listed (RoomEnemies_CollectKinds). Name: worked out
+   from what it does.
+   Code note: the table is written as signed whole numbers, as the original was built (unsigned builds different
+   code).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -196,21 +201,13 @@ inline s8 EnemyType_SharesModels(s32 type) {
 }
 
 /* Lists the enemy kinds (variants) and models the room's enemy sets have now, for the two enemy groups (two kinds of
-   enemy can be loaded at once), keeping the lists before in prev*; D_0023BD84 and D_0023BD85 say the group's area
-   changed. The last step of a room's loading runs it (Room_FinishLoading), so the right enemy models are loaded. The
-   two groups are written out one after the other (File 2 has one function per group, f2_func_001B2B50). Name: worked
-   out from what it does.
-
-   match: read from the original's registers with the compiler's colouring rules (the value coloured first takes the
-   lowest register, and a value that overlaps everything is coloured first): - the room and the enemy count are locals
-   set once, in the first enemy loop's first part, and used by both groups (the original keeps them in $a0 and $v1
-   through the whole function). The room is read under its second name gOptionsRoom, as the original reads the word
-   again after `id`; - each group's type is a plain int local, and each group has its own type and area pointer (type0 /
-   area0, type1 / area1), while cur, nk, nm, e and i are used again for the second group: the original has type, area
-   and cur in the same registers in both halves, which a second use of one local does not give for type and area; - the
-   loop's first part sets e, then i, then the area pointer; nk, nm, e, type, area, cur are declared in that order (the
-   original's $s0, $t9, $t8, $t7, $t6, $t5); - the set's flag is tested as File 2 does (word & mask), the shared-models
-   bit as mask & word.
+   enemy can be loaded at once), keeping the lists before in prev*; D_0023BD84 (group A) and D_0023BD85 (group B) are
+   set to 1 when the group's area changed. The last step of a room's loading runs it (Room_FinishLoading), so the
+   right enemy models are loaded. The two groups are written out one after the other (File 2 has one function per
+   group, f2_func_001B2B50). An enemy set counts only when it is "switched on": its flag number's bit is set in the
+   world state's set flags (bit flag mod 32 of word flag / 32). Name: worked out from what it does.
+   Code note: the working values are written in the order, and with the reuse, that keeps the original's layout; the
+   room is read a second time under its other name (gOptionsRoom), as the original does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -372,7 +369,8 @@ s32 EnemySet_IsInPlayersArea(EnemySet *e) {
     return 0;
 }
 
-/* Gives the model work memory back (to its heap checkpoint), when it is taken. release_cached_models runs it. Name:
+/* Gives the model work memory back (to its heap checkpoint), when it is taken (gOptions.unk10[3], the "memory taken"
+   mark, is not 0). release_cached_models runs it. Name:
    worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

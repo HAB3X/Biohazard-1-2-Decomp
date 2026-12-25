@@ -52,11 +52,12 @@ extern void (*D_006DD850[])(DrawObjFull *o);
    When the game runs it: from an enemy's hit answer.
    In: t, the enemy; chance, out of 32. Out: 1 when it took the attacker as its target, else 0.
 
-   It does nothing when another machine runs the enemy, when it already holds a target this way (enemy flag 0x20), or
-   when a script moves it. The attacker must be a player or NPC in the same room, in the game, not in motion 0x41 and
-   without status bit 8. Then the attacker becomes its target, its set is marked (bit 0x20 of "dead"), its other
-   targets are forgotten, its interest in the attacker is full (0x1FFF), and it holds on for its type's number of
-   seconds (D_006F7B20) and 5 seconds more on a second timer.
+   It does nothing when another machine runs the enemy, when it already holds on to a target (its "holding on" mark),
+   or when a script moves it. The attacker must be a player or NPC in the same room, still in the game, not Jim playing
+   dead, and without status mark 8 (what that mark is is not known yet). Then the attacker becomes its target, its
+   enemy set gets the same "holding on" mark, its other targets are forgotten, its interest in the attacker is set to
+   the highest value (8191), and it holds on for its type's number of seconds (from a table with one number per enemy
+   type) and for 5 seconds on a second timer.
    Name: worked out from what it does.
 
    How the games differ: File 2 has its own, in enemy_switch_target_f2.c.
@@ -153,10 +154,12 @@ void Enemy_CopyPoseAndAdvanceStep(DrawObjFull *src, DrawObjFull *dst) {
     set->pos[2] = dst->pos[0];
 }
 
-/* Stores one byte in a table of control bytes (D_00719F80). Its only caller is a script command.
+/* Stores one value in a shared table of 80 one-byte values; its only caller is room script command 0x102
+   (Script_SetSharedControlByte). What the stored values control in the game is not known yet: the table the code
+   names here is the same memory place the online code keeps a string of letters in.
 
-   Runs when a script sets it; nothing shows on its own.
-   Name: from a community label, not checked against the game.
+   Runs when a room script runs that command; nothing shows on its own.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */
@@ -164,10 +167,12 @@ void set_shared_control_byte(u8 index, u8 value) {
     D_00719F80[index] = value;
 }
 
-/* Sets an enemy set's timer to one of eight values, picked at random from the row for the difficulty and the enemy
-   type (gSetTimerByDifficulty).
+/* Sets an enemy set's wait timer to one of eight values, picked at random from the row for the difficulty and the
+   enemy type (gSetTimerByDifficulty). The timer counts down by one every 5 seconds of play, so a value of 6 is about
+   30 seconds.
 
-   Runs when an enemy set starts waiting; the timer decides when its enemies come back.
+   Runs in File 1 online when another machine says an enemy was killed (message 0x53); the timer decides when the
+   set's enemy comes back.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -178,8 +183,9 @@ void EnemySet_StartRandomTimer(u8 owner, u8 kind) {
     gEnemySetTimer[owner] = gSetTimerByDifficulty[gGameDifficulty[0] & 3][kind][r];
 }
 
-/* Moves an actor by what its animation moves it this frame (root motion), turned the way it faces and scaled by its
-   width and depth (not when move flag 8 is set, which lasts one frame), times its speed factor.
+/* Moves an actor by the distance its animation moves it this frame, turned the way it faces and stretched by its width
+   and depth, times its speed factor. One move mark (mark 8) skips the stretching for a single frame; the code clears
+   it each time.
 
    Runs every frame for enemies that walk by their animation; you see them move as their legs do.
    Name: worked out from what it does.
@@ -207,11 +213,11 @@ void Actor_MoveByMotionStep(DrawObjFull *o) {
     o->pos[2] += v[2];
 }
 
-/* Makes the enemy hold on to its target (enemy flag 0x20) and answers for how many frames: a number of seconds picked
-   at random from a table of four rows of eight (D_006F76E0).
+/* Makes the enemy hold on to its target (sets its "holding on" mark) and answers for how many frames: a number of
+   seconds picked at random from a table of four rows of eight values, times 30, since play runs at 30 frames a second
+   (the code multiplies by 60 divided by the frame step, which is 2 in play).
 
-   Runs when an enemy locks on to someone; you see it keep after them. Frames are game frames (60 a second; the frame
-   step halves the count at 30).
+   Runs when the G mutant is hit (GMutant_TakeHit); you see it keep after the one who hit it.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -264,10 +270,10 @@ s32 Enemy_IsSetInOtherRoom(DrawObjFull *o) {
 extern u16 D_007374B0[][8];
 
 /* Adds a hit to the enemy's knock-down counter; Enemy_DecayKnockDown counts it down again. A thanatos (type 43) in any
-   form but its first gets 200. Any other gets the hit's strength (the word at 0xC52, then cleared) times the table's
-   points for the difficulty and the kind of hit (D_007374B0), over 100. Answers 1.
+   form but its first gets 200. Any other gets the hit's strength (kept with the enemy, then cleared) times the points
+   a table gives for the difficulty and the kind of hit, divided by 100. Answers 1.
 
-   Runs when an enemy is hit; enough hits close together knock it over (at 1000 points).
+   Runs when an enemy is hit; enough hits close together knock it over (the limit is checked elsewhere).
    Name: worked out from what it does.
 
    How the games differ: File 1's copy counts only hits of more than 40 damage, and adds the table's points as they
@@ -293,8 +299,10 @@ s32 Enemy_AddKnockDown(Thing *t) {
 }
 #else
 /* Adds a hit to the enemy's knock-down counter; Enemy_DecayKnockDown counts it down again. Only hits of more than 40
-   damage count. A thanatos (type 43) in any form but its first gets 200; any other gets the table's points for the
-   difficulty and the kind of hit (D_006F6EE0). Answers 1 when the hit counted, else 0.
+   damage count. A thanatos (type 43) in any form but its first gets 200; any other gets the points a table gives for
+   the difficulty and the kind of hit. Answers 1 when the hit counted, else 0.
+
+   Runs when an enemy is hit (Enemy_ApplyHitDamage, and the queen leech's hit answer).
    Name: worked out from what it does.
 
    How the games differ: File 2's copy counts every hit and scales the points by the hit's strength.
@@ -316,7 +324,8 @@ s32 Enemy_AddKnockDown(Thing *t) {
 
 /* Counts the knock-down counter down by one every other frame, to 0, so an enemy gets over the hits it took.
 
-   Runs every frame for each enemy; 30 points a second at 60 frames a second.
+   Runs every frame for each enemy. Play runs at 30 frames a second and the counter drops on every other frame, so it
+   loses 15 points a second.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -330,9 +339,10 @@ void Enemy_DecayKnockDown(Thing *t) {
     }
 }
 
-/* Sets the enemy's interest in each player and NPC from the four packed words another machine sent. In each word the
-   top 3 bits are the row (0 players, 1 NPCs), the middle bits the value and the low 4 bits who it is. Everyone not in
-   a word gets 0.
+/* Sets the enemy's interest in each player and NPC from four numbers another machine sent. Each number holds three
+   things squeezed together: whether it is about a player (0) or an NPC (1), how interested the enemy is (0 to 8176,
+   rounded down to a step of 16; the same scale as everywhere else, where 8191 is the most), and which player or NPC
+   it is (0 to 15). Everyone not in the four numbers gets 0.
 
    Runs online when another machine sends an enemy's interest; it keeps the enemy after the same player on every
    screen.
@@ -363,12 +373,13 @@ void Enemy_UnpackInterestRows(Thing *t, u16 *words) {
     }
 }
 
-/* Answers whether an enemy may act on a message of the given class (1 yes, 0 no). Only zombies (type 1) ever refuse:
-   classes 1 to 3 while coming through a door (action 7) or once their set is marked dead, and class 1 while hidden
-   (action 5) too. Nothing calls it, so the name is a guess.
+/* Answers whether an enemy may act on a message from another player's machine (1 yes, 0 no). The class is the kind of
+   message: 0 brought back to life, 1 hurt by an attack, 2 killed (3 is tested but no message uses it). Only zombies
+   (type 1) ever refuse: a hurt or killed message while the zombie is coming through a door (action 7) or once its set
+   is marked dead, and a hurt message also while it is hidden (action 5).
 
-   Nothing calls it.
-   Name: from a community label, not checked against the game.
+   Runs in File 1 online when an enemy message arrives (Enemy_ApplyMessage); it stops a zombie from being hurt twice.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -440,7 +451,8 @@ void Enemy_StartSlideToSavedPose(Thing *t) {
     gEnemySlideStarts[t->kind](t);
 }
 
-/* Answers 0: the pose check for types that do not slide.
+/* Answers 0: the entry in the per-type table of pose checks (gEnemyPoseChecks) for types that do not slide. The game
+   reaches it through Enemy_CanSlideToSavedPose online, when another machine sends where an enemy is.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -449,7 +461,8 @@ s32 Enemy_ZeroHandlerA(Thing *t) {
     return 0;
 }
 
-/* Does nothing: the slide start for types that do not slide.
+/* Does nothing: the entry in the per-type table of slide starts (gEnemySlideStarts) for types that do not slide. The
+   game reaches it through Enemy_StartSlideToSavedPose online.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -457,7 +470,8 @@ s32 Enemy_ZeroHandlerA(Thing *t) {
 void Enemy_EmptyHandlerA(Thing *t) {
 }
 
-/* Does nothing: the door action for types that have none.
+/* Does nothing: the entry in the per-type table of door actions (gEnemyDoorActions) for types that have none. The
+   game reaches it through Enemy_RunDoorAction when an enemy reaches a door.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -476,7 +490,8 @@ void Enemy_RunDoorAction(Thing *t) {
     gEnemyDoorActions[t->kind](t);
 }
 
-/* Answers 0: the hit reaction for types that have none here.
+/* Answers 0: the entry in the per-type table of hit reactions (gEnemyHitReactions) for types that have none here.
+   The game reaches it through Enemy_DispatchHitReaction when an enemy is hit.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -497,7 +512,8 @@ s32 Enemy_DispatchHitReaction(Thing *t) {
     return gEnemyHitReactions[t->kind](t);
 }
 
-/* Does nothing: the flag action for types other than zombies.
+/* Does nothing: the entry in the per-type table of scripted-death actions (gEnemyFlagActions) for types other than
+   zombies. The game reaches it through Enemy_RunFlagAction.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -505,9 +521,10 @@ s32 Enemy_DispatchHitReaction(Thing *t) {
 void Enemy_EmptyHandlerC(Thing *t, s32 flag) {
 }
 
-/* Passes a flag it was sent to the enemy's type's own function (gEnemyFlagActions). Only the zombie has one.
+/* Passes a number it was sent to the enemy's type's own function (gEnemyFlagActions). Only the zombie has one.
 
-   Runs when an enemy is sent a flag by a script or another machine.
+   Runs in File 1 online when another machine says an enemy was killed by a scripted event (message 0x54); the number
+   comes with that message and picks how the zombie dies.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -517,9 +534,9 @@ void Enemy_RunFlagAction(Thing *t, s32 flag) {
 }
 
 /* Answers 1 when the enemy's target is a player and its interest in them has reached 4000 (a zombie) or 250 (any other
-   type), else 0.
+   type), else 0. Interest runs from 0 to 8191 (the most).
 
-   Called by enemy steps that decide whether to attack.
+   Called by an NPC's fighting plan (run_policy_cat2_bucket1) when it decides whether an enemy is after a player.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -545,11 +562,12 @@ s32 Enemy_IsInterestedInPlayerTarget(s32 unused, Thing *t) {
     return 1;
 }
 
-/* Action 5 of a player character or NPC: runs the step it is in (D_006DD850). It sets status flags 0x20000, 0x2000000
-   and 0x200 and move flag 0x4000 each frame (what each does is not known yet). On the step's first frame it sets flag
-   0x400000 and, on the machine that plays it, stops keeping the direction it held since the last camera cut.
+/* Action 5 of a player character or NPC, being held by an enemy (a zombie's or a dog's grab, a bite): runs the step
+   it is in, from the table of held steps (one per kind of grab, such as held_by_zombie.c). Each frame it sets four
+   status marks whose uses are not known yet. On the step's first frame it sets one more mark and, on the machine that
+   plays the character, stops keeping the direction it held since the last camera cut.
 
-   Runs every frame a character is in action 5.
+   Runs every frame a character is held; you see it struggle in the enemy's grip.
    Name: worked out from what it does.
 
    Games: File 1 only.

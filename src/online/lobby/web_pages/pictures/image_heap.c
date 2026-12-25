@@ -37,7 +37,8 @@ void zcfree(void *opaque, void *p) {
 
    The block is tracked by a list of up to 64 "cells", each saying where a used piece starts and how long it is. An
    empty block needs two marker cells: the first marks 16 bytes just before the block as used, the last marks the
-   block's end, and the first points to the last. Everything between is free.
+   block's end, and the first points to the last. Everything between is free. Runs when the browser's picture memory
+   is set up (ImageHeap_Init) and before and after each PNG picture is unpacked (load_png_texture, _png_free_all).
    Name: from Monster Hunter 2's decomp.
 
    Games: File 1 JP/US + File 2 only.

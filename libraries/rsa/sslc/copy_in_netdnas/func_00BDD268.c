@@ -2,7 +2,19 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BDD268.c */
 /* netdnas: shuts a certificate lookup down through its method. Adapted from SSLeay 0.9.1b, crypto/x509/x509_lu.c
    (X509_LOOKUP_shutdown). licence: ssleay (see THIRD_PARTY.md)
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - secure web program (nethttp): the program on the disc (PROG/NETHTTP.BIN) that fetches the online login pages over a
+     secure connection.
+   - symbol, likely: line: a symbol is a name the game's name lists give a function; a "likely:" line is our best guess
+     of the library's name for a function still named by its address.
+   - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
+     vouches for it.
+   - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
+     for another.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -63,9 +75,11 @@
 
 #include "http/certificate_store.h"
 
-/* likely: X509_LOOKUP_shutdown (high; same instructions as nethttp's X509_LOOKUP_shutdown; name held: already a
-   symbol of the game) */
-/* Shuts a certificate look-up down, through its way's own function. Out: 1, or 0 when it has no way.
+/* Likely library name: X509_LOOKUP_shutdown. The secure web program has the same code under that name; this copy keeps
+   its address as its name, because that name is already taken. */
+/* Shuts a certificate look-up down through its way's own shut-down step. Out: that step's answer; 1 when the way has
+   no shut-down step; 0 when the look-up has no way (function table) at all.
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD268.c func_00BDD268

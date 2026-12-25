@@ -23,6 +23,8 @@ typedef struct {
 
 /* Finds a free request message for a new request to the second processor and gives it a serial number. In: `state`,
    the link's record. Out: the message, or 0 when every one is in use.
+   sceSifBindRpc, sceSifCallRpc and sceSifGetOtherData call it for each new request.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _sceRpcGetPacket

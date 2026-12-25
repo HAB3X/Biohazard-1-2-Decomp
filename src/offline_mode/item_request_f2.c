@@ -25,20 +25,24 @@ extern u8 D_47BF12[][AQPLAYER_SIZE];    /* each player's room byte */
    in charge of the room, and waits for yes or no. This is the answering side. In: d, the request (its kind, the
    item, the room the asker is in); idx, which player asked; x, 0 for no room check (offline), not 0 to allow a yes
    only when the request is for the room this console's player is in and that player is the room's first owner
-   (func_00821C30 says so). Even with x 0, the checks below can still say no.
+   (func_00821C30, the first-owner test, says so). Even with x 0, the checks below can still say no.
    By the request's kind:
      reserve        yes if no one else has reserved the item; the item is then reserved for the asker
      release        the reservation is dropped; no answer is sent
-     claim direction   yes when func_68B700 agrees (a second kind of hold on a room object, not known yet)
+     claim direction   yes when the room object's second hold (a hold that names a direction; what the game uses
+                       it for is not known yet) is free (func_68B700 claims it)
      clear direction   that hold is dropped (func_68B880); the answer is always yes
-     count up       yes when func_68AAE0 agrees; the count then goes up (func_68AA40)
+     count up       yes when the object's counter is below the most it holds (func_68AAE0); the count then goes up
+                    (func_68AA40)
      count down     the count goes down (func_68AA90); no answer is sent
    The answer sent back is ITEM_REQUEST_TAKEN or ITEM_REQUEST_REFUSED. The function's name is its address.
    Called when another player's item request arrives during an online game (sync_host_sub).
 
    Games: File 2 only.
    Versions: Japanese. */
-/* match: the record is read through the cast at each use; a typed local pointer changes the register allocation. */
+/* Code note: the request is read through a cast at each use, as the original does it.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00821D60(u8 *d, s32 idx, s32 x) {
     s32 kind = ((ItemRequestMsg *)d)->kind;
     s32 mayGrant;

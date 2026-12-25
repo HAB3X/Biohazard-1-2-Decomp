@@ -46,13 +46,14 @@ void Layout_NextLine(void);
 void Layout_Flush(u8 *text);
 s32 Html_ParseColor(char *s);
 
-/* match: the game's code for these functions comes out at optimisation level 4 only (tried: without it Layout_DrawRun
-   and Layout_MapArea differ). */
+/* Code note (match:): the original used other compiler settings for these functions (the pragma lines). */
 #pragma push
 #pragma optimization_level 4
-/* Draws the waiting run of text (gHtml->line) at x, y on its line, by what it is: plain, struck through or underlined
-   text, or a link (to a place on the page or to an address) in the link colour. Text in an <A NAME> is drawn plain. It
-   draws nothing when the run is empty (outside a frame). Name: from Monster Hunter 2's decomp.
+/* Draws the words waiting for the line (gHtml->line, the run of text since the last change of style) at x, y on its
+   line, by what they are: plain, struck through or underlined text, or a link (to a place on the page or to an
+   address) in the link colour. Text in an <A NAME> is drawn plain. It draws nothing when the run is empty (outside a
+   frame). Runs on the drawing pass each time a run of words is ready, on the page or in a table cell (Layout_PlaceRun
+   and Layout_CellPlaceRun call it); the player sees the page's words and links. Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00749AA0
@@ -152,7 +153,8 @@ void Layout_Anchor(char *name) {
     }
 }
 
-/* On the drawing pass, draws the current run of text at the pen (centred when the line is). Name: from the game's
+/* On the drawing pass, draws the current run of text at the pen (centred when the line is). Runs each time a run of
+   words outside a table is ready (break_text_line and place_line_text call it). Name: from the game's
    symbols (Monster Hunter 1's symbol table: Disp_Text); Layout_PlaceRun is Monster Hunter 2's decomp's name.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -264,8 +266,10 @@ void Layout_DrawImage(u16 x, u16 y, HtmlLine *line) {
     }
 }
 
-/* On the drawing pass, draws an <AREA> of the image map named by <MAP> (gHtml->mapName) as a link over the picture that
-   uses that map (of the 16 kept), with its access key. Name: from Monster Hunter 2's decomp.
+/* On the drawing pass, draws an <AREA> (a part of a picture you can pick, like a link) of the image map named by the
+   <MAP> tag being read (gHtml->mapName, the map's name) as a link over the picture that uses that map (of the 16 kept),
+   with its field mark (Html_MapKeyCode). Runs when an <AREA> tag ends (Html_TagAreaEnd calls it). Name: from Monster
+   Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0074B470
@@ -331,9 +335,11 @@ void Layout_Image(void) {
 }
 
 /* Lays out text into the current line, letter by letter, breaking to a new line at the page's width. Runs of spaces
-   count as one (except inside <PRE>, where gHtml->flags is set and lines also do not break). A Shift-JIS letter (a
-   Japanese letter, two bytes, charW wide) and the no-break space (halfW wide) each have their own adder. Answers -1
-   when there is nothing but spaces, else 0. Name: from the game's symbols (Monster Hunter 1's symbol table: tagprintf);
+   count as one (except inside <PRE>, where gHtml->flags is set and lines do not break at letters; a no-break space
+   still breaks the line at the page's width there). A Shift-JIS letter (a Japanese letter, two bytes, charW wide) and
+   the no-break space (halfW wide) each have their own adder. Answers -1 when there is nothing but spaces, else 0. Runs
+   for the text of the page outside tables (tagoutprintf3, tagoutprintf4 and tagoutprintf6 call it), on every pass.
+   Name: from the game's symbols (Monster Hunter 1's symbol table: tagprintf);
    Layout_Text is Monster Hunter 2's decomp's name.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -398,6 +404,7 @@ s32 Layout_Text(u8 *text, HtmlLine **linePtr) {
 void Layout_EndLine(HtmlLine **linePtr) {
     s8 pass = gHtml->measure;
 
+    /* -10 is the measuring pass (HTML_PASS_MEASURE), 1 the layout pass (HTML_PASS_LAYOUT). */
     if (pass == -10) {
         Html_MaxU16(&gHtml->pageWidth, gHtml->pen.x);
     } else if (pass == 1) {

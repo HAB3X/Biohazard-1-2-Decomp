@@ -34,12 +34,12 @@ extern void _GetGsDxDyOffset(s32 mode, s32 *horizontal, s32 *vertical, s32 *disp
 extern const char D_0021A248[];
 
 /* Fills in the settings that tell the graphics chip how to put a picture on the TV: its size, where it sits on the
-   screen and how it is stretched. The body is Sony's sceGsSetDefDispEnv; this copy belongs to the network settings
-   screens.
+   screen and how it is stretched. The game's screen set-up calls it through sceGsSetDefDBuff, once at start-up.
    In: `output`, the settings to fill; `pixel_storage_format`, the colour format; `width`, `height`, the picture's
    size; `horizontal_offset`, `vertical_offset`, a shift of the picture on the screen.
-   Step map: (1) read the TV mode and the owner's screen-position setting; (2) set the common values; (3) work out the
-   picture's place for NTSC, PAL or the 480-line progressive mode.
+   Step map: (1) read the TV mode and the screen-position setting the console's owner chose; (2) set the common values;
+   (3) work out the picture's place for NTSC, PAL or the 480-line progressive mode.
+   Name: Sony's, from Pro Evolution Soccer 6's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libcdvd/sceGsSetDefDispEnv.c sceGsSetDefDispEnv
@@ -70,8 +70,10 @@ void sceGsSetDefDispEnv(struct sceGsDispEnv *output, s16 pixel_storage_format, s
         kernel_vertical = 0;
         kernel_horizontal = 0;
     }
-    /* Step 2. Common values: the display setting 0x66 (only the second display circuit on: bit 1 set; bit 0, the
-       first circuit, clear), and the scan type (interlaced by field, interlaced by frame, or not interlaced). */
+    /* Step 2. Common values. The graphics chip has two picture readers (display circuits) whose pictures can be
+       blended; the setting 0x66 switches on only the second (its on-off bit 1 set, bit 0 for the first clear). Then
+       the scan type: interlaced (the TV draws every other line on one pass and the lines between on the next) by
+       field or by frame, or not interlaced. */
     display_mode = video_mode_state->wMode;
     interlace = video_mode_state->nSInterlace;
     output->pmode = 0x66;
@@ -86,8 +88,9 @@ void sceGsSetDefDispEnv(struct sceGsDispEnv *output, s16 pixel_storage_format, s
     /* Where the picture is in the chip's memory: its colour format and its width in 64-dot units. */
     output->dispfb =
         (((u64)(pixel_storage_format & 15)) << 15) | (((u64)(((width + 63) >> 6) & 63)) << 9);
-    /* Step 3, NTSC (mode 2). The TV line is 2,560 units wide, so the picture is stretched by a whole number to come
-       close to that. The picture's place is the standard starting point (0x27c across; 0x32 down when interlaced, 0x19
+    /* Step 3, NTSC (mode 2). Across, the TV line is 2,560 of the chip's display-clock units wide, so the picture is
+       stretched by a whole number to come close to that. Down is counted in TV lines. The picture's place is the
+       standard starting point (636 units across; 50 lines down when interlaced, 25
        when not) plus the caller's shift. In frame mode the height is doubled. */
     if (((s16)display_mode) == 2) {
         if (((s16)interlace) == 1) {
@@ -120,7 +123,7 @@ void sceGsSetDefDispEnv(struct sceGsDispEnv *output, s16 pixel_storage_format, s
                                         (((s64)(height - 1)) << 44))) |
                               (((s64)(((vertical_offset + kernel_vertical) + 0x19) & 0xfff)) << 12);
         }
-    /* Step 3, PAL (mode 3). The same sums with PAL's starting point (0x290 across; 0x48 or 0x24 down). */
+    /* Step 3, PAL (mode 3). The same sums with PAL's starting point (656 units across; 72 or 36 lines down). */
     } else if (((s16)display_mode) == 3) {
         if (((s16)interlace) == 1) {
             s32 scale;

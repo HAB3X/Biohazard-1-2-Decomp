@@ -28,9 +28,11 @@ f32 Angle_Sin16(s16 a);
    When the game runs it: once a frame for each crowd enemy, after its figures have been placed.
    In: t, the crowd enemy. Out: nothing; each of its figures gets its sideways shift for this frame.
 
-   How it works: each place in the crowd has a swing size and a length of one swing in frames (the table D_006E3F30).
-   The shift is the size times the sine of how far through the swing the figure is. A length of 0 is a figure that
-   stands still.
+   How it works: each place in the crowd has a swing size (in game units) and a length of one swing in frames (30 a
+   second), from the crowd table, which has one row for each kind of crowd. The shift is the size times the sine of how
+   far through the swing the figure is (the sine rises and falls smoothly between -1 and 1). A length of 0 is a figure
+   that stands still.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -61,7 +63,8 @@ void Crowd_SwayFigures(u8 *t) {
 
    When the game runs it: when a crowd enemy places its figures (Crowd_Update).
    In: type, which row of the crowd table the figure belongs to.
-   Out: the figure, emptied and with its type set; or NULL (nothing) when all 32 are in use.
+   Out: the figure, emptied and with its type set; or nothing when all 32 are in use.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

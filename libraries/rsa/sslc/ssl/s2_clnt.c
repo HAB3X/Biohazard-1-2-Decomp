@@ -111,6 +111,9 @@ int ssl_rsa_public_encrypt();
 /* Runs the client's side of the SSL 2 opening exchange as a chain of steps: greeting, server's greeting, the master
    key, the closing messages, a certificate when asked. It picks up where it stopped whenever data was not ready.
    Out: 1 when the connection is open; 0 or less while more data is needed or on an error.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); SSLv2_client_method passes it on
+   to be called.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_clnt.c ssl2_connect
@@ -294,7 +297,7 @@ SSL *s;
             goto end;
         default:
 #line 233 /* the line number is part of the binary */
-            SSLerr(123, 255);
+            SSLerr(123, 255); /* error note: ssl2_connect, "unknown state" */
             return (-1);
             /* break; */
         }
@@ -318,6 +321,8 @@ int get_server_hello();
 
 /* SSL 2: builds and sends the client's greeting: version, the cipher choices offered, the identity of a session to
    pick up (when there is one) and a fresh random challenge.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_connect.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_clnt.c client_hello
@@ -397,6 +402,8 @@ SSL *s;
 
 /* SSL 2: makes the master key for the connection from random bytes, scrambles the secret part with the server's
    public key, and sends it.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_connect.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_clnt.c client_master_key
@@ -452,6 +459,7 @@ SSL *s;
 
         if (i < enc) {
             ssl2_return_error(s, SSL2_PE_UNDEFINED_ERROR);
+            /* error note: client_master_key, "cipher table src error" */
 #line 571 /* the line number is part of the binary */
             SSLerr(SSL_F_CLIENT_MASTER_KEY, SSL_R_CIPHER_TABLE_SRC_ERROR);
             return (-1);
@@ -497,6 +505,8 @@ int client_finished();
 /* SSL 2: answers the server's request for a certificate: asks the program's own function for one when none is set,
    and sends it with a signature over the keys and the server's challenge; with none to give it sends the "no
    certificate" error.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_connect.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s2_clnt.c client_certificate
@@ -531,6 +541,7 @@ SSL *s;
         /* type eq x509 */
         if (buf[1] != SSL2_AT_MD5_WITH_RSA_ENCRYPTION) {
             ssl2_return_error(s, SSL2_PE_UNSUPPORTED_CERTIFICATE_TYPE);
+            /* error note: client_certificate, "bad authentication type" */
             SSLerr(SSL_F_CLIENT_CERTIFICATE, SSL_R_BAD_AUTHENTICATION_TYPE);
             return (-1);
         }
@@ -578,6 +589,7 @@ SSL *s;
             if (pkey != NULL) {
                 SSLCERT_PKEY_free(pkey);
             }
+            /* error note: client_certificate, "bad data returned by callback" */
             SSLerr(SSL_F_CLIENT_CERTIFICATE, SSL_R_BAD_DATA_RETURNED_BY_CALLBACK);
             i = 0;
         }
@@ -654,6 +666,8 @@ err:
 
 /* SSL 2: reads the server's verify message and checks that it returns the challenge this side sent. Out: 1 when it
    does; 0 or less while more data is needed or on an error.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_connect.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 #line 799 /* the line number is part of the binary */
@@ -679,9 +693,10 @@ SSL *s;
         if (*p != SSL2_MT_SERVER_VERIFY) {
             if (p[0] != SSL2_MT_ERROR) {
                 ssl2_return_error(s, SSL2_PE_UNDEFINED_ERROR);
+                /* error note: get_server_verify, "read wrong packet type" */
                 SSLerr(SSL_F_GET_SERVER_VERIFY, SSL_R_READ_WRONG_PACKET_TYPE);
             } else {
-                SSLerr(SSL_F_GET_SERVER_VERIFY, SSL_R_PEER_ERROR);
+                SSLerr(SSL_F_GET_SERVER_VERIFY, SSL_R_PEER_ERROR); /* error note: get_server_verify, "peer error" */
             }
             return (-1);
         }
@@ -693,6 +708,7 @@ SSL *s;
     }
     if (memcmp(p, s->s2->challenge, (unsigned int)s->s2->challenge_length) != 0) {
         ssl2_return_error(s, SSL2_PE_UNDEFINED_ERROR);
+        /* error note: get_server_verify, "challenge is different" */
         SSLerr(SSL_F_GET_SERVER_VERIFY, SSL_R_CHALLENGE_IS_DIFFERENT);
         return (-1);
     }

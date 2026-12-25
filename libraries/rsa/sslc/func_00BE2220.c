@@ -52,15 +52,24 @@ extern void X509_PUBKEY_free(X509_PUBKEY *a);
 
 /* Reads a certificate's packed public-key part (the method and the key bits), making the record if none is given,
    and moves the read position past it. Out: the record, or nothing with an error noted.
+   It reads (d2i; see libraries/README.md) packed bytes, as they travel inside a certificate, from the read position
+   `*pp`; fills the caller's record (`*a`) or makes a new one; and moves `*pp` past what it read. `length` is the
+   bytes there are (0: no limit). The c.line numbers are the original source lines of each check, kept for the error
+   note.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by d2i_X509_CINF and
+   sslcert_do_d2i_PublicKey.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE2220.c func_00BE2220
 X509_PUBKEY *d2i_X509_PUBKEY(X509_PUBKEY **a, unsigned char **pp, long length) {
     ASN1_CTX c;
     X509_PUBKEY *ret = (void *)0;
+    /* Note where reading starts, for the error note. */
     c.pp = pp;
     c.q = *pp;
     c.error = 4;
+    /* Use the caller's record, or make a new one. */
     if ((a == ((void *)0)) || ((*a) == ((void *)0))) {
         if ((ret = (X509_PUBKEY *)X509_PUBKEY_new()) == ((void *)0)) {
             c.line = 47;
@@ -73,11 +82,13 @@ X509_PUBKEY *d2i_X509_PUBKEY(X509_PUBKEY **a, unsigned char **pp, long length) {
     c.p = *pp;
     c.max = (length == 0) ? (0) : (c.p + length);
 
+    /* Read the head of the group (a sequence of parts) and note where it ends. */
     if (!asn1_GetSequence(&c, &length)) {
         c.line = 50;
         goto err;
     }
 
+    /* Read the `algor` part. */
     c.q = c.p;
     if (d2i_X509_ALGOR(&ret->algor, &c.p, c.slen) == ((void *)0)) {
         c.line = 51;
@@ -85,6 +96,7 @@ X509_PUBKEY *d2i_X509_PUBKEY(X509_PUBKEY **a, unsigned char **pp, long length) {
     }
     c.slen -= c.p - c.q;
 
+    /* Read the `public_key` part. */
     c.q = c.p;
     if (d2i_ASN1_BIT_STRING(&ret->public_key, &c.p, c.slen) == ((void *)0)) {
         c.line = 52;
@@ -96,6 +108,7 @@ X509_PUBKEY *d2i_X509_PUBKEY(X509_PUBKEY **a, unsigned char **pp, long length) {
         EVP_PKEY_free(ret->pkey);
         ret->pkey = (void *)0;
     }
+    /* Check the group ended where its head said, then hand back the record and the new read position. */
     if (!asn1_Finish(&c)) {
         c.line = 58;
         goto err;
@@ -107,6 +120,7 @@ X509_PUBKEY *d2i_X509_PUBKEY(X509_PUBKEY **a, unsigned char **pp, long length) {
     return ret;
 
 err:
+    /* On a fault: note the error and where it was found, and free a record made here. */
     ERR_put_error(13, 170, c.error, (void *)0, 0);
 
     asn1_add_error(*pp, (int)(c.q - (*pp)));

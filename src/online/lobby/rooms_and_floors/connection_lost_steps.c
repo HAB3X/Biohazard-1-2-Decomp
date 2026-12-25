@@ -1,6 +1,13 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > rooms and floors > connection_lost_steps.c */
 /* NETWK.BIN: the steps shown when the connection ends: the message, the leave sequence and the way back to the front
-   end. */
+   end. Front end screen 6 runs them (enter_screen_mode sends the player there with a reason).
+   The reasons (the front end's third step counter, set by enter_screen_mode): 0 and 2 go back to the account page
+   with no message (2 comes from the pop-up menu's item 11); 1 the player chose to leave (pop-up menu, "leave?");
+   3 the time limit ran out; 4 a request to the server failed; 5 and 7 the server's two orders to leave; 6 the
+   connection was lost or the server went silent.
+   Times are frames at 30 a second.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "capcom/sk_g.h"
@@ -15,9 +22,10 @@
 #include "connection_lost_steps_decls.h"
 
 
-/* Shows the message for why the connection ended: kinds 1, 3, 4 and 6 show their own text, 5 and 7 the server's
-   message, 0 and 2 none.
-   Called by the connection-ended and error steps.
+/* Shows the message for why the connection ended. By reason: 1 (the player chose to leave) message -100, 3 (the time
+   limit ran out) message 42, 4 and 6 (a failed request, a lost connection) message 17; their words are in the game's
+   message table. 5 and 7 (the server's orders) show the server's own message; 0 and 2 show none.
+   The connection-ended steps (ConnEnded_RunSteps, for reason 1) and the error steps (ConnError_RunSteps) call it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -46,8 +54,9 @@ void show_connection_ended_message(s8 kind) {
 void ConnEnded_RunSteps(NetFrontWork *);
 void ConnError_RunSteps(NetFrontWork *);
 
-/* Runs the connection ended steps the front end's fourth step byte names: 0 to 2 ConnEnded_RunSteps, 3 to 7
-   ConnError_RunSteps.
+/* Runs the connection ended steps for the reason the player came to front end screen 6 with (the front end's third step
+   counter): 0 to 2 ConnEnded_RunSteps, 3 to 7 ConnError_RunSteps. FrontEnd_RunFrame runs it every frame while screen
+   6 is up; the player sees the "connection ended" screens.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -71,7 +80,9 @@ void route_connection_ended_steps(u8 *o) {
 void reset_wait_overlay_state(u8 *);
 void show_connection_ended_message(s8);
 s32 ConnectionEnded_RunLeaveSteps(NetFrontWork *, u8);
-/* The fade-out sound; File 2 leaves it out while read_boot_state_byte holds. */
+/* Despite its name, a picture fade: fades the screen out over 10 frames. File 2 leaves it out while
+   read_boot_state_byte
+   holds. (The sound is faded by configure_stream_channel_level_ramp.) */
 #ifdef VERSION_F2
 #define FADE_OUT_SOUND()             \
     if (!read_boot_state_byte()) {          \
@@ -81,16 +92,19 @@ s32 ConnectionEnded_RunLeaveSteps(NetFrontWork *, u8);
 #define FADE_OUT_SOUND() fade_screen_out(0, 0xA)
 #endif
 
-/* The connection ended steps for reasons 0 to 2: fades out, plays the reason's sound, leaves the lobby and closes
-   the socket, then shows the account page (reasons 0 and 2) or goes out of online mode (reason 1).
-   Runs every frame after the connection to the lobby ends.
+/* The connection ended steps for reasons 0 to 2: fades the music out over 16 frames and the screen out over 10,
+   shows the message for reason 1 only (the player chose to leave), leaves the lobby and closes the socket (the
+   game's line to the server), then shows the account page (reasons 0 and 2) or goes out of online mode (reason 1).
+   No step plays a sound for the reason. route_connection_ended_steps runs it every frame while front end screen 6 is
+   up with one of these reasons.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void ConnEnded_RunSteps(NetFrontWork *w) {
     switch (w->step4) {
     case 0:
-        /* Step 0: once a reason is set, fade the sound out. */
+        /* Step 0: fade the music out; with a reason other than 0 also fade the screen out (step 1), else go straight
+           to step 2. */
         if (w->unk94B != 0) {
             w->step4++;
             configure_stream_channel_level_ramp(0, 0, 0x10);
@@ -110,7 +124,8 @@ void ConnEnded_RunSteps(NetFrontWork *w) {
         }
         break;
     case 2:
-        /* Step 2: clear the screen's callbacks (and, in File 1, the lobby's avatars). */
+        /* Step 2: clear the screen's widgets (and, in File 1, the lobby's 3D figures). For reason 1, show its message,
+           fade in and wait 16 frames; else wait 1 frame. */
         w->step4 = 3;
         clear_overlay_callback_pool();
 #ifndef VERSION_F2
@@ -174,8 +189,9 @@ void ConnEnded_RunSteps(NetFrontWork *w) {
 
 /* The connection error steps for reasons 3 to 7: shows the message, leaves the lobby, closes the socket and waits for
    the confirm button (reason 7 waits 90 frames, 3 seconds, instead). Then reason 7 shows the account page, reason 3
-   goes out of online mode and the others reload the lobby page.
-   Runs every frame after a connection error.
+   goes out of online mode and the others reload the lobby page. route_connection_ended_steps runs it every frame
+   while front end screen 6 is up with one of these reasons.
+   Step 0 jumps straight to step 4, so steps 1 to 3 never run from here.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -297,9 +313,10 @@ void ConnError_RunSteps(NetFrontWork *w) {
 }
 #else
 /* The connection error steps for reasons 3 to 7: shows the message, leaves the lobby, closes the socket and waits for
-   the confirm button (reason 7 waits 90 frames, 3 seconds, instead). Then reason 7 shows the account page, reason 3
-   goes out of online mode and the others reload the lobby page.
-   Runs every frame after a connection error.
+   the confirm button (reason 7 waits 90 frames, 3 seconds, instead). Then reason 7 shows the account page; every
+   other reason goes out of online mode (File 2 reloads the lobby page for 4 to 6 instead).
+   route_connection_ended_steps runs it every frame while front end screen 6 is up with one of these reasons.
+   Step 0 jumps straight to step 4, so steps 1 to 3 never run from here.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -405,8 +422,9 @@ void ConnError_RunSteps(NetFrontWork *w) {
 }
 #endif
 
-/* Restarts the leave steps of ConnectionEnded_RunLeaveSteps.
-   Called before the leave steps start.
+/* Restarts the leave steps of ConnectionEnded_RunLeaveSteps: clears their step counter and their caption mark (two
+   bytes of the front end's work). The connection-ended and error steps call it before the leave steps start. (The
+   name comes from a label list; nothing here touches a "wait overlay".)
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -420,10 +438,12 @@ void Lobby_RequestShutDown();
 s32 poll_lobby_network_down(void);
 void ConnEnded_DrawCaption(s32, u8);
 
-/* Leaves the lobby from the screen's "leave" question (in steps): logs out (kind 0, 2 and 7) or leaves the lobby (1 to
-   5), waits up to 900 frames (30 seconds), then shows the caption (ConnEnded_DrawCaption) until it is confirmed.
-   Returns 1 when done.
-   Runs every frame while the game leaves the lobby.
+/* Leaves the lobby, in steps: logs out (reasons 0, 2 and 7) or asks the server to shut the lobby connection (1 to 5;
+   reason 6 skips the request, the connection being gone), waits up to 900 frames (30 seconds) for the line to
+   answer and 30 frames more, then waits until the network connection is down (poll_lobby_network_down) for the
+   reasons that need it. Meanwhile it shows the "getting ready to disconnect" caption, then "disconnecting"
+   (ConnEnded_DrawCaption). Returns 1 when done. The connection-ended and error steps run it every frame while the
+   game leaves the lobby. The request number awaited is the logout's (31 in File 1, 32 in File 2).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -432,7 +452,7 @@ s32 ConnectionEnded_RunLeaveSteps(NetFrontWork *w, u8 kind) {
 
     switch (w->unk429) {
     case 0:
-        /* Step 0: start (runs on into step 1). */
+        /* Step 0: start; step 1 follows on the next frame. */
         w->unk429 = 1;
         break;
     case 1:
@@ -482,6 +502,7 @@ s32 ConnectionEnded_RunLeaveSteps(NetFrontWork *w, u8 kind) {
         ConnEnded_DrawCaption(0, kind);
         break;
     case 5:
+        /* Step 5: done for a logout; else wait for the network connection to be down, with the second caption. */
         switch (kind) {
         case 0:
         case 2:
@@ -507,7 +528,8 @@ s32 ConnectionEnded_RunLeaveSteps(NetFrontWork *w, u8 kind) {
 
 s32 InetDisconnectAll(void *, void *);
 
-/* Returns 1 once the network connection has been taken down (InetDisconnectAll), 0 while it is still closing.
+/* Returns 1 once the network connection has been taken down (InetDisconnectAll, with the two values the lobby keeps
+   for it), 0 while it is still closing. ConnectionEnded_RunLeaveSteps' step 5 asks it every frame.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -519,7 +541,7 @@ s32 poll_lobby_network_down(void) {
     return 0;
 }
 
-/* Closes the socket and returns 2.
+/* Closes the socket (the game's line to the server) and returns 2, the answer the callers pass on as "closed".
    Called when a connection attempt starts over (BootTask_Connect, init_net_frontend_reentry).
    Name: worked out from what it does.
    Games: Both games.
@@ -530,7 +552,8 @@ s32 close_lobby_socket(void) {
     return 2;
 }
 
-/* Clears the two values that InetDisconnect_Poll uses.
+/* Clears the two values InetDisconnect_Poll gives the disconnect routine (its step and its count), so a disconnect
+   starts from the beginning. InetDisconnect_Start and disconnect_from_network call it before they disconnect.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -540,7 +563,8 @@ void InetDisconnect_ClearState(void) {
 }
 
 /* Returns 1 once the lobby's network connection has been taken down (InetDisconnectAll), 0 while it is still
-   closing.
+   closing. The disconnect screen (InetDisconnect_Run), the page reload, the account screens and the network front
+   end ask it every frame while they disconnect.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -554,8 +578,8 @@ s32 InetDisconnect_Poll(void) {
 
 void InetDisconnect_ClearState(void);
 
-/* Starts the lobby's disconnect task: clears the front end's steps, sets its screen state to 8 and clears the
-   disconnect values.
+/* Starts the lobby's disconnect task: clears the front end's steps, puts the lobby on its screen 8 (the disconnect
+   screen, InetDisconnect_Run) and clears the disconnect values.
    Runs when the player leaves the network from the account page, or a page reloads.
    Name: worked out from what it does.
    Games: Both games.
@@ -571,9 +595,11 @@ void InetDisconnect_Start(void) {
 
 s32 InetDisconnect_Poll(void);
 
-/* The lobby's disconnect task (a step of the front end): drops the connection, waits until it is down
-   (InetDisconnect_Poll), shows the message and resets when the confirm button is pressed.
-   Runs every frame while the connection is dropped (Lobby_RunFrame).
+/* The lobby's disconnect screen (lobby screen 8): drops the connection, waits until it is down (InetDisconnect_Poll),
+   and goes on to the account page's way out (lobby screen 9). File 2 shows its "disconnected" message (-99) from the
+   start; File 1 shows nothing then. After two errors of the line (-333 at once, or -17 once the line is down) it
+   first shows message 80 and waits for the confirm button. Runs every frame while the connection is dropped
+   (Lobby_RunFrame).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -582,7 +608,7 @@ void InetDisconnect_Run(void) {
 
     switch (gNetFrontStep[0]) {
     case 0:
-        /* Steps 0 to 2: clear the screen and show the "disconnected" message. */
+        /* Steps 0 to 2: clear the screen; File 2 shows the "disconnected" message. */
         w->step++;
         clear_overlay_callback_pool();
 #ifdef VERSION_F2
@@ -602,7 +628,8 @@ void InetDisconnect_Run(void) {
 #endif
         break;
     case 3:
-        /* Step 3: close the socket; when the account is kept, go to screen 9 at once. */
+        /* Step 3: when the account is kept, close the socket and go to lobby screen 9 at once. Else wait for the line
+           to be down; error -333 (at once) or -17 (once down) shows message 80 first (step 4). */
         if (*(u8 *)&gBrowserKeepAccount != 0) {
             CpInetTcpAbort(gConnSocket[0]);
             CpInetTcpDelete(gConnSocket);
@@ -621,14 +648,14 @@ void InetDisconnect_Run(void) {
 #endif
         break;
     case 4:
-        /* Step 4: show message 0x50. */
+        /* Step 4: show message 80. */
         clear_overlay_callback_pool();
         FrontEnd_ClearFade();
         create_predefined_modal_text_callback(0x50);
         w->step++;
         break;
     case 5:
-        /* Step 5: wait for the confirm button, then screen 9. */
+        /* Step 5: wait for the confirm button, then lobby screen 9. */
         if (input_pressed(0x20) != 0) {
             go_to_screen_9();
         }
@@ -637,9 +664,11 @@ void InetDisconnect_Run(void) {
     }
 }
 
-/* Switches the front end to screen 6 with the given mode: clears its steps, the keyboard and the busy flag, then sets
-   up the server id for mode 7 or clears it for the other modes.
-   Called when the front end switches screens: at login, after a patch, entering levels.
+/* Sends the player to front end screen 6, the "connection ended" screens, with the given reason (mode; the reasons are
+   listed at the top of the file): clears the front end's steps and the on-screen keyboard and its busy mark, notes
+   the reason in two places (the third step counter and the reason byte), clears the pop-up's cursor (-1), and for
+   reason 7 sets up the server's "not allowed" ID (and marks it), else clears it.
+   Called wherever the connection ends: the timers, the pop-up menu's "leave", a failed request.
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -662,9 +691,10 @@ void enter_screen_mode(int mode) {
     }
 }
 
-/* Draws one of the two captions of the "connection ended" screens beside their buttons: D_005FA1B0 at x 190 when other
-   is 0, else D_005FA1D0 at x 220; at y 283 for kinds 1 and 3, 352 for kind 5 (pixels). Other kinds draw nothing. Runs
-   every frame while such a screen shows its caption. Name: worked out from what it does.
+/* Draws one of the two captions of the "connection ended" screens: "getting ready to disconnect the line" at x 190
+   when other is 0, else "disconnecting the line" at x 220; at y 283 for reasons 1 (the player chose to leave) and 3
+   (the time limit), 352 for reason 5 (the server's order) (dots). Other reasons draw nothing.
+   ConnectionEnded_RunLeaveSteps runs it every frame while the leave steps go on. Name: worked out from what it does.
 
    How the games differ: File 2 sets the letter size (20) first; File 1 keeps the size already set.
 

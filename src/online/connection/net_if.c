@@ -16,12 +16,15 @@
 #include "capcom/net_sockets.h"
 #include "net_if_decls.h"
 
-/* match: declared s32 here (ave.h says s16): the call is then a tail call with no sign extension, as in the original */
+/* Code note: declared here with a 4-byte answer (ave.h says 2 bytes), so the answer passes through unchanged, as in the
+   original. */
 s32 Ave_PppSetOption(s16 a, s16 len, void *src);
 
-/* CpInetTcpOpen: CpInet stands for network layer.
-   Opens a TCP connection to dest's address and port. Answers the connection's number, or a negative AVE error. Runs
-   when the game connects to the lobby server (connect_ps2).
+/* CpInetTcpOpen (CpInet: the game's set of internet calls, each passed on to AVE, Capcom's network program on the
+   PlayStation 2's input/output chip). Opens a line to another computer (a TCP connection: the internet's way of sending
+   data in order) at dest's address and port (the number that picks which program on that computer answers). Answers the
+   connection's number, or a negative number from AVE when it fails. Runs when the game connects to the lobby server
+   (connect_ps2).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
@@ -32,8 +35,9 @@ s32 CpInetTcpOpen(NetAddr *dest) {
 }
 
 /* CpInetPppSetOption: CpInet stands for network layer, Ppp for dial-up connection (PPP).
-   Sets the dial-up connection's option 1 (4 bytes) from *src; the dial-up passes 10. Answers AVE's result. Runs while a
-   modem connection starts.
+   CpInetPppSetOption (CpInet: the game's internet calls; Ppp: dial-up, PPP). Sets one setting of the dial-up
+   connection, AVE's setting number 1, to the 4-byte number at src. The dial-up job (prot_00) passes 10 just after it
+   starts PPP; what setting 1 controls is not known yet. Answers AVE's result.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -44,8 +48,9 @@ s16 CpInetPppSetOption(void *src) {
 }
 
 /* CpInetPppGetUsbDeviceID: CpInet stands for network layer, Ppp for dial-up connection (PPP).
-   Answers the USB modem's device number from AVE, or -1 when AVE cannot give one. The dial-up keeps it in its device
-   table and stops when it is negative.
+   CpInetPppGetUsbDeviceID (CpInet: the game's internet calls; Ppp: dial-up, PPP). Answers the number AVE gave the modem
+   plugged into a USB socket, or -1 when AVE cannot give one. The dial-up job (prot_00) keeps it in the device's record
+   just before it dials, and stops with "no device" when it is -1.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -60,10 +65,11 @@ s32 CpInetPppGetUsbDeviceID(void) {
     return -1;
 }
 
-/* Sets the console's network address and netmask (which addresses count as the same network) from the pair in addrMask,
-   with a broadcast address (the address that reaches every machine on the network) worked out from them (always all
-   ones: see the @bug below). Answers 0, or -1 when AVE fails. Runs while a cable connection starts (prot_01). Name:
-   from Monster Hunter 1's decomp (mh1-xbox).
+/* Sets the console's network address and netmask (which addresses count as the same home network) from addrMask (the
+   address first, then the mask), with a broadcast address (the address that reaches every machine on the network)
+   worked out from them (always all ones: see the @bug below). Answers 0, or -1 when AVE fails. Runs while a cable
+   connection starts (prot_01).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
 // src: MH2 0x003086F0
@@ -72,14 +78,16 @@ s32 CpInetNdgSetConfig(s32 *addrMask) {
     s32 netmask = addrMask[1];
     s32 addr = addrMask[0];
 
-    /* @bug: the broadcast address comes out as all ones (255.255.255.255) for every address and netmask; the subnet's
-       own broadcast address would be addr | ~netmask. Monster Hunter has the same line. */
+    /* @bug: the broadcast address comes out as all ones (255.255.255.255) for every address and netmask; the home
+       network's own broadcast address would keep the address's network part and set every other bit to 1. Monster
+       Hunter has the same line. */
     return -(Ave_Ifconfig(addr, netmask, addr | ~(addr & netmask)) < 0);
 }
 
-/* CpInetNdgGetStatus: CpInet stands for network layer, Ndg for Ethernet (NDG).
-   Reads the cable connection's status (AVE's interface option 8, 4 bytes) into buf. Answers 0 when exactly 4 bytes came
-   back, else -1. Runs while a cable connection starts.
+/* CpInetNdgGetStatus (CpInet: the game's internet calls; Ndg: the network cable, Ethernet). Reads the cable link's
+   status, AVE's setting number 8 (a 4-byte number), into buf. The Ethernet job (prot_01) reads it once the link is up:
+   0 there stops the connection with an error, so a number other than 0 says the link works. Answers 0 when exactly 4
+   bytes came back, else -1.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -89,8 +97,9 @@ s32 CpInetNdgGetStatus(void *buf) {
     return -(Ave_DgGetOption(8, sizeof(s32), buf) != 4);
 }
 
-/* Reads the address and netmask DHCP gave the console into the pair in addrMask; the third value AVE gives (a broadcast
-   address) is dropped. Answers AVE's result. Runs while a cable connection starts.
+/* Reads the address and netmask that DHCP (the router handing out an address) gave the console: the address into
+   addrMask[0], the netmask (which addresses count as the same home network) into addrMask[1]. The third value AVE gives
+   (a broadcast address) is dropped. Answers AVE's result. Runs while a cable connection starts (prot_01).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -103,8 +112,8 @@ s32 CpInetDhcpGetIfInfo(s32 *addrMask) {
 }
 
 /* Reads the name servers DHCP gave (the computers that turn a name, such as a web site's, into the number needed to
-   reach it): the network's own name into domain and the two name servers' addresses into dnsServers[0] and
-   dnsServers[1]. Answers AVE's result. Runs when the game sets up its name servers (InetDnsSetAll).
+   reach it): the home network's own name (its domain) into domain, and the first and second name servers' addresses
+   into dnsServers. Answers AVE's result. Runs when the game sets up its name servers (InetDnsSetAll).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -115,8 +124,8 @@ s32 CpInetDhcpGetDns(char *domain, s32 *dnsServers) {
 }
 
 /* Hands back the address the network lent the console. addrMask holds the address first, then its mask; only the
-   address is used. The game passes 5 as dhcpParam; what it does is not known yet. Answers AVE's result. Runs when the
-   game goes offline (InetDisconnectAll).
+   address is used. The game passes 5 as the second number; what it does is not known yet. Answers AVE's result. Runs
+   when the game goes offline (InetDisconnectAll).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -126,8 +135,9 @@ s32 CpInetDhcpReleaseNb(s32 *addrMask, s32 dhcpParam) {
     return Ave_DhcpReleaseNb(*addrMask, dhcpParam);
 }
 
-/* Tells AVE to use the network device with this number. Answers AVE's result, 0 when it accepted. Runs when the game
-   checks which network device is attached.
+/* Tells AVE to use the network adapter with this number. Answers AVE's result, 0 when it accepted. Runs when the
+   connection finds the Ethernet adapter was swapped (_device_check); the player sees nothing unless it fails ("no
+   device").
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
@@ -138,11 +148,12 @@ s32 CpInetDevSelect(s32 deviceId) {
 }
 
 /* CpInetPppIfUp: CpInet stands for network layer, Ppp for dial-up connection (PPP).
-   Notes the dial-up connection as up, with no problem. Always answers 0. Runs once a modem connection is made.
+   CpInetPppIfUp (CpInet: the game's internet calls; Ppp: dial-up, PPP). Notes the dial-up connection as up, with no
+   problem, and sets the "started" mark (D_003094AB, the fourth of the Initialized_flags marks). Always answers 0. Runs
+   once a dial-up connection is made (prot_00, step 6).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-
-   match: the started flag (Initialized_flags[3]) has a symbol of its own here; written as a member of the array the
-   compiler saves an instruction. Games: Both games. Versions: Japanese.
+   Code note: the "started" mark is written by its own name here, as the original does; written as part of the
+   Initialized_flags list the code comes out one instruction shorter.
 
    Games: Both games.
    Versions: Japanese. */

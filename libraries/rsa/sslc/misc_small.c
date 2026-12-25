@@ -33,7 +33,11 @@ struct BerItem {
     /* 0x20 */ struct BerItem *child;
 };
 
-/* Gives a cipher choice's code as sent on the line (the low 24 bits of its identity); -1 for no choice.
+/* Gives a cipher choice's code as sent on the line: its identity number with the top byte dropped (the last 24
+   bits); -1 for no choice.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c SSL_CIPHER_get_id
@@ -44,7 +48,11 @@ long SSL_CIPHER_get_id(struct SslCipher *c) {
     return c->id & 0xffffff;
 }
 
-/* Unscrambles with a private key, through the working record's set of methods.
+/* Unscrambles data with a private key (the half of a key pair only its owner has), by calling the decrypt entry of
+   the working record's set of methods with 2 as the first setting (what 2 picks is not shown here) and the six other
+   values `a` to `f` passed on unchanged. Out: the method's answer.
+   Name: worked out from what it does. Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
+   online disc check); called by crypto_sslc_rsa_private_decrypt.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_ciph.c PK_priv_dec
@@ -52,15 +60,21 @@ int PK_priv_dec(struct PkCtx *ctx, void *a, void *b, void *c, void *d, void *e, 
     return ctx->meth->decrypt(ctx, 2, a, b, c, d, e, f);
 }
 
-/* Fetches the public key from a working record, through its set of methods.
+/* Fetches the public key from a working record, by calling the "get" entry of its set of methods with 8 as the first
+   setting (what 8 picks is not shown here) and `a` to `d` passed on unchanged. Out: the method's answer.
+   Name: worked out from what it does. Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
+   online disc check); called by crypto_sslc_dh_key_exch_phase_1.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int PK_get_pubkey(struct PkCtx *ctx, void *a, void *b, void *c, void *d) {
     return ctx->meth->get(ctx, 8, a, b, c, d);
 }
 
-/* Hangs one packed item under another as its first inner item. Out: 0; 4 when the outer item is not of a kind that
-   holds items.
+/* Hangs one packed item under another as its first inner item. Only outer items with bit 34 or bit 37 of their flags
+   set (0x2400000000, the kinds that hold items) can take one. Afterwards bit 51 of the outer item's flags is set
+   (byte 6, value 8). Out: 0; 4 when the outer item is not of a kind that holds items.
+   Name: from RSA's RCOM 1.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by op_asn1_encode.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/rcom-1.1.0/ber_under.c BER_ITEMS_under

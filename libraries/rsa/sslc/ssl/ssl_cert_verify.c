@@ -71,6 +71,9 @@
 
 /* Checks the chain of certificates the other side sent against the trusted store, through the certificate function
    table. Out: 1 when it holds; 0 or less when not (the reason is kept on the connection).
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_set_certificate
+   and ssl3_get_server_certificate.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_cert_verify.c ssl_verify_cert_chain
@@ -94,7 +97,7 @@ STACK *sk;
     }
 
     if (s->verify_result == 50) {
-        SSLerr(208, 194);
+        SSLerr(208, 194); /* error note: ssl_verify_cert_chain, "no verify callback" */
     }
     if (i) {
         ERR_clear_error();

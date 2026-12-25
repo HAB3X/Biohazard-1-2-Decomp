@@ -20,8 +20,9 @@
 #include "netwk_cnfwork.h"
 #include "cnf_work_f1_externs.h"
 
-/* The first notice when you choose Network Play, over the title picture: it fades in over 10 frames, waits 10 more,
-   then asks you to accept (confirm button) or go back (cancel button). Runs once a frame as the front end's mode 1.
+/* The first notice when you choose Network Play, over the title picture: it fades in over 10 frames (a third of a
+   second), waits 10 more and puts up the save game picture, then asks you to accept (confirm button) or go back
+   (cancel button). Runs once a frame as the front end's mode 1.
    Answers 0 while it runs, 1 once accepted and -1 once cancelled. Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -40,7 +41,8 @@ s32 TitleNotice_Run(void) {
         Net_McWorkInit();
         break;
     case 1:
-        /* Step 1: after the wait, show the question (messages 0x35 and 1, menu 3) and wait for a button. */
+        /* Step 1: after the wait, show the heading text (message 0x35, which every step of these screens shows) and the
+           question (message 1) with the yes/no menu (menu 3), and wait for a button. */
         if (net_common_w.wait > 0) {
             net_common_w.wait--;
             if (net_common_w.wait == 0) {
@@ -130,8 +132,8 @@ s32 NetFile_RunScreen(void) {
         }
         break;
     case 1:
-        /* Step 1: message 2 while the card is checked (sub 0 starts the card job, sub 1 waits for its answer, sub 3
-           picks the next step). */
+        /* Step 1: message 2 ("checking the memory card") while the card is checked (sub 0 starts the memory card
+           code's job, sub 1 waits for its answer, sub 3 picks the next step). */
         Ncm_mssage_disp_req(0x35);
         Ncm_mssage_disp_req(2);
         if (--net_common_w.wait <= 0) {
@@ -242,8 +244,8 @@ s32 NetFile_RunScreen(void) {
         /* match: step 6 waits as step 5 does, through a jump (its own copy of the wait does not match) */
         goto count_down;
     case 7:
-        /* Step 7: load the file. Done: keep its byte 0xC76 and its 5 bytes from 0xC77 in the work. Failed: answer -1.
-           */
+        /* Step 7: load the file. Done: keep six of its settings bytes in the front end's work (byte 0xC76 and the 5
+           from 0xC77; what they set is not known yet). Failed: answer -1. */
         Ncm_mssage_disp_req(0x35);
         switch (NetFile_Load()) {
         case 0:
@@ -464,9 +466,11 @@ s32 NetFile_RunScreen(void) {
 }
 
 /* The connection error message, one frame at a time: after 20 frames it puts up the dialogue box and shows the message
-   for the network library's error code (gConnErrorKind: -2, -3, -5 and -81 to -86 each have their own). It closes after
-   600 frames, or when you press confirm once the first 120 frames have passed. Runs while the connect step
-   has failed. Answers 1 when it has closed. Name: worked out from what it does.
+   for the network library's error code (-2, -3, -5 and -81 to -86 each have their own message; which fault each code
+   is, such as no cable, is in the message tables, not here). It closes after 600 frames (20 seconds), or when you
+   press confirm once the first 120 frames (4 seconds) have passed. The first wait of 20 frames is two thirds of a
+   second. Runs every frame while the connect step has failed (connect_to_network). Answers 1 when it has closed. Name:
+   worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s32 ConnError_Show(void) {

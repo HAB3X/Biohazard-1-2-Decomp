@@ -68,6 +68,9 @@
 #include "nethttp/sslc-2.1.0/ssl/ssl_locl.h"
 
 /* Frees a connection's scrambling records for both directions.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSL_free and
+   ssl_clear_internal.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_version.c ssl_clear_cipher_ctx

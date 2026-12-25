@@ -13,7 +13,6 @@
 #include "capcom/flps2vram.h"
 #include "capcom/foundaps2.h"
 
-// src: SF3 src/anniversary/sf33rd/AcrSDK/ps2/flps2render.c flPS2InitRenderState
 /* Gs_InitRenderState: graphics chip, set up render state.
    Puts the drawing settings (the "render state": how the graphics chip draws, such as how see-through things mix
    and what hides what) back to their starting values.
@@ -27,6 +26,7 @@
 
    Games: File 1 only.
    Versions: Japanese. */
+// src: SF3 src/anniversary/sf33rd/AcrSDK/ps2/flps2render.c flPS2InitRenderState
 s32 Gs_InitRenderState() {
     s32 wk0;
 

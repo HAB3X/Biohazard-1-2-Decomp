@@ -89,8 +89,16 @@ extern char D_0071E150[];
    turn up are dealt with on the way: alerts (a closing alert ends the read with 0; a fatal one ends the connection),
    the "new keys" message, and a request to agree keys afresh. Out: the bytes read; 0 or less when nothing came or on
    an error.
-   @bug: on renegotiation the new state is chosen by new_session OR SSL_ST_BEFORE, which is never zero, so it is
-   always SSL_ST_ACCEPT, even on a client. SSLeay has the same precedence slip.
+   Steps: 1 set up the read area and finish the opening exchange if it is still under way; 2 read the next record;
+   3 deal with records of another kind (a server's "please agree keys again" request, alerts, the "new keys"
+   message, opening-exchange messages) and go back to step 2; 4 hand out up to `len` bytes of the record.
+   Alert numbers: level 1 is a warning, level 2 is fatal; description 0 is "closing".
+   @bug: on renegotiation (agreeing keys afresh) the new step is picked by new_session OR SSL_ST_BEFORE, which is
+   never zero, so it is always the server's starting step (SSL_ST_ACCEPT), even on a client. SSLeay, the older
+   library SSL-C grew from, has the same slip.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_get_message,
+   ssl3_read and ssl3_shutdown.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_pkt.c ssl3_read_bytes
@@ -107,6 +115,7 @@ int len;
     BIO *bio;
     int state;
 
+    /* Step 1: make the read area if needed, and finish the opening exchange first when it is still under way. */
     if (s->s3->rbuf.buf == NULL) { /* Not initalised yet */
         if (!ssl3_setup_buffers(s)) {
             return (-1);
@@ -117,7 +126,7 @@ int len;
         if (SSL_state(s) & SSL_ST_INIT) {
             if (s->handshake_func == NULL) {
 #line 757 /* the line number is part of the binary */
-                SSLerr(149, 1101);
+                SSLerr(149, 1101); /* error note: ssl3_read_bytes, "ssl mode not set" */
                 return (-1);
             }
             i = s->handshake_func(s);
@@ -125,7 +134,7 @@ int len;
                 return (i);
             }
             if (i == 0) {
-                SSLerr(149, 229);
+                SSLerr(149, 229); /* error note: ssl3_read_bytes, "ssl handshake failure" */
                 return (-1);
             }
         }
@@ -139,7 +148,7 @@ start:
      * s->s3->rrec.length,  - number of bytes. */
     rr = &(s->s3->rrec);
 
-    /* get new packet */
+    /* Step 2: read a new record when the last one is used up (or half read). */
     if ((rr->length == 0) || (s->rstate == SSL_ST_READ_BODY)) {
         ret = ssl3_get_record(s);
         if (ret <= 0) {
@@ -147,12 +156,13 @@ start:
         }
     }
 
-    /* we now have a packet which can be read and processed */
+    /* Step 3: check what came. Between "new keys" and "finished" only opening-exchange records may come; with the
+       SSL-C flag 0x800000 only the "new keys" message may come. */
 
     if ((s->s3->change_cipher_spec && (rr->type != SSL3_RT_HANDSHAKE)) ||
         ((s->s3->flags & 0x800000L) && (rr->type != SSL3_RT_CHANGE_CIPHER_SPEC))) {
         al = SSL_AD_UNEXPECTED_MESSAGE;
-        SSLerr(149, 145);
+        SSLerr(149, 145); /* error note: ssl3_read_bytes, "data between ccs and finished" */
         goto err;
     }
 
@@ -163,12 +173,13 @@ start:
         return (0);
     }
 
-    /* Check for an incoming 'Client Request' message */
+    /* A server's 4-byte request to agree keys again: tell the watcher (step number 4353 is 0x1101, SSL-C's own),
+       start the new exchange when allowed, and read on. */
     if ((rr->type == SSL3_RT_HANDSHAKE) && (rr->length == 4) && (rr->data[0] == SSL3_MT_CLIENT_REQUEST) &&
         (s->session != NULL) && (s->session->cipher != NULL)) {
         if ((rr->data[1] != 0) || (rr->data[2] != 0) || (rr->data[3] != 0)) {
             al = SSL_AD_DECODE_ERROR;
-            SSLerr(149, 105);
+            SSLerr(149, 105); /* error note: ssl3_read_bytes, "bad client request" */
             goto err;
         }
 
@@ -193,7 +204,7 @@ start:
                     return (n);
                 }
                 if (n == 0) {
-                    SSLerr(149, 229);
+                    SSLerr(149, 229); /* error note: ssl3_read_bytes, "ssl handshake failure" */
                     return (-1);
                 }
             }
@@ -202,13 +213,13 @@ start:
         /* ZZZ */ goto start;
     }
 
-    /* if it is not the type we want, or we have shutdown and want
-     * the peer shutdown */
+    /* Not the kind wanted (or we already sent our closing alert): deal with it here. */
     if ((rr->type != type) || (s->shutdown & SSL_SENT_SHUTDOWN)) {
+        /* An alert: 2 bytes, the level and the description. Tell both watcher functions (level in the high byte). */
         if (rr->type == SSL3_RT_ALERT) {
             if ((rr->length != 2) || (rr->off != 0)) {
                 al = SSL_AD_DECODE_ERROR;
-                SSLerr(149, 101);
+                SSLerr(149, 101); /* error note: ssl3_read_bytes, "bad alert record" */
                 goto f_err;
             }
 
@@ -241,6 +252,8 @@ start:
                 acb(s, SSL_CB_READ_ALERT, j, acbarg);
             }
 
+            /* A warning: note it; "closing" ends the read with 0. A fatal alert: note it, drop the session, end with
+               0. Any other level is an error. */
             if (i == 1) {
                 s->s3->warn_alert = n;
                 if (n == SSL_AD_CLOSE_NOTIFY) {
@@ -253,6 +266,7 @@ start:
                 s->rwstate = SSL_NOTHING;
                 s->s3->fatal_alert = n;
 
+                /* error note: ssl3_read_bytes, 1000 plus the number of the alert the other side sent */
                 SSLerr(149, 1000 + n);
                 sprintf(tmp, D_0071E148 /* "%d" */, n);
                 ERR_add_error_data(2, D_0071E150 /* "SSL alert number " */, tmp);
@@ -261,7 +275,7 @@ start:
                 return (0);
             } else {
                 al = SSL_AD_ILLEGAL_PARAMETER;
-                SSLerr(149, 246);
+                SSLerr(149, 246); /* error note: ssl3_read_bytes, "unknown alert type" */
                 goto f_err;
             }
 
@@ -275,10 +289,11 @@ start:
             return (0);
         }
 
+        /* "From here on I use the new keys": 1 byte, value 1; switch reading to the new keys. */
         if (rr->type == SSL3_RT_CHANGE_CIPHER_SPEC) {
             if ((rr->length != 1) || (rr->off != 0) || (rr->data[0] != SSL3_MT_CCS)) {
                 i = SSL_AD_ILLEGAL_PARAMETER;
-                SSLerr(149, 103);
+                SSLerr(149, 103); /* error note: ssl3_read_bytes, "bad change cipher spec" */
                 goto err;
             }
 
@@ -293,6 +308,8 @@ start:
 
         /* else we have a handshake */
         if ((rr->type == SSL3_RT_HANDSHAKE) && !s->in_handshake) {
+            /* Flag 0x1 is "no new key exchanges" (SSL3_FLAGS_NO_RENEGOTIATE_CIPHERS); flag 0x10 (SSL-C's own) picks
+               step 4560 (0x11D0, SSL-C's own) to go on from. */
             if (((s->state & SSL_ST_MASK) == SSL_ST_OK) && !(s->s3->flags & 0x1)) {
                 if (s->s3->flags & 0x10) {
                     s->state = 4560;
@@ -307,7 +324,7 @@ start:
                 return (n);
             }
             if (n == 0) {
-                SSLerr(149, 229);
+                SSLerr(149, 229); /* error note: ssl3_read_bytes, "ssl handshake failure" */
                 return (-1);
             }
 
@@ -324,6 +341,8 @@ start:
             return (-1);
         }
 
+        /* Any other kind is unexpected (TLS skips unknown kinds); application data is allowed through only while
+           ssl3_read is waiting for it during a new key exchange. */
         switch (rr->type) {
         default:
 #ifndef NO_TLS
@@ -336,7 +355,7 @@ start:
         case SSL3_RT_ALERT:
         case SSL3_RT_HANDSHAKE:
             al = SSL_AD_UNEXPECTED_MESSAGE;
-            SSLerr(149, 245);
+            SSLerr(149, 245); /* error note: ssl3_read_bytes, "unexpected record" */
             goto f_err;
         case SSL3_RT_APPLICATION_DATA:
             /* At this point, we were expecting something else,
@@ -358,7 +377,7 @@ start:
             } else {
                 al = SSL_AD_UNEXPECTED_MESSAGE;
 
-                SSLerr(149, 245);
+                SSLerr(149, 245); /* error note: ssl3_read_bytes, "unexpected record" */
                 goto f_err;
             }
         }
@@ -368,10 +387,11 @@ start:
      * are doing a handshake for the first time */
     if (SSL_in_init(s) && (type == SSL3_RT_APPLICATION_DATA) && (s->enc_read_ctx == NULL)) {
         al = SSL_AD_UNEXPECTED_MESSAGE;
-        SSLerr(149, 100);
+        SSLerr(149, 100); /* error note: ssl3_read_bytes, "app data in handshake" */
         goto f_err;
     }
 
+    /* Step 4: tell the program's data watcher (event 4: data read), then copy up to `len` bytes out of the record. */
     if (!s->in_handshake) {
         if (s->app_data_cb != NULL) {
             cb = s->app_data_cb;
@@ -403,6 +423,7 @@ start:
         rr->off = 0;
     }
 
+    /* Opening-exchange bytes also go into the running fingerprint the "finished" messages check. */
     if (type == SSL3_RT_HANDSHAKE) {
         ssl3_finish_mac(s, (unsigned char *)buf, n);
     }

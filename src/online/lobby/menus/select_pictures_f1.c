@@ -14,11 +14,14 @@
 #include "title_decls.h"
 #include "online_lobby_menus_decls.h"
 
-/* Draws n of the online character select screen's pictures (e, one after another): each shown one with its kind's
-   blending (how it mixes with what is behind), mirrored left to right when e->c is 1 or upside down when e->d is set,
-   or as a plain coloured box when it has no texture. Runs every frame on the online character select (CharSelect_Draw).
+/* Draws n of the online character select screen's pictures (e, one after another). Runs every frame on the online
+   character select (CharSelect_Draw); the player sees the characters' portraits, frames and buttons.
+   Each shown picture is drawn with its kind's mix (how its colours combine with what is behind it), mirrored left to
+   right or upside down when its flip marks say so, or as a plain coloured box when it has no image. A "texture" is
+   a picture held in the graphics chip's memory, ready to draw. Kinds 2 to 4 are drawn at a depth (so nearer things
+   cover them) and smoothed: the image is softened when stretched instead of showing blocky dots.
    The same code as the select screen's draw_select_pictures (title.c), for the lobby's own work and its own copy of the
-   depth draw (Sprite_DrawScaledAlt). Places are pixels of the 640 by 480 screen.
+   depth draw (Sprite_DrawScaledAlt). Places are dots of the 640 by 480 screen.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -37,7 +40,8 @@ void NetSelect_DrawPictures(NetSelectWork *s, UiElem *e, s32 n) {
             continue;
         }
         tex = s->tex[e->page];
-        /* The kind (e->b): 0 and 1 flat, with two blendings; 2 to 4 drawn at a depth, smoothed (filtered). */
+        /* The kind: 0 and 1 flat and unsmoothed, with two ways of mixing; 2 a glowing mix (its colour added on top);
+           2 to 4 drawn at a depth and smoothed. */
         switch (e->b) {
         case 0:
             flSetRenderState(RS_TEX_FILTER, 0);
@@ -61,7 +65,7 @@ void NetSelect_DrawPictures(NetSelectWork *s, UiElem *e, s32 n) {
             set_blend_mode(4, 5);
             break;
         }
-        /* A picture: load its texture and draw it, unless it is wholly off the screen. */
+        /* A picture: put its image in the graphics chip's memory and draw it, unless it is wholly off the screen. */
         if (tex != 0) {
             flReloadTexture(1, &tex);
             flSetRenderState(RS_TEXTURE, tex);
@@ -71,7 +75,7 @@ void NetSelect_DrawPictures(NetSelectWork *s, UiElem *e, s32 n) {
             sp.w = e->bw;
             sp.h = e->bh;
             if (sp.x < 0x280 && sp.x + sp.w > 0 && sp.y < 0x1E0 && sp.y + sp.h > 0) {
-                /* Mirrored: the texture's left and right edges swap. */
+                /* Mirrored (its left-right flip mark is 1): the image's left and right edges swap. */
                 if (e->c == 1) {
                     sp.u1 = e->u0;
                     sp.u0 = sp.u1 + e->u1 - 1;
@@ -83,7 +87,7 @@ void NetSelect_DrawPictures(NetSelectWork *s, UiElem *e, s32 n) {
                     sp.u1 = sp.u0 + e->u1 - 1;
                     sp.v1 = sp.v0 + e->v1 - 1;
                 }
-                /* Upright: kinds 2 to 4 at their depths (-0x18, -0x20, -0x10), the rest flat. */
+                /* Upright (no upside-down mark): kinds 2 to 4 at their depths (-24, -32, -16), the rest flat. */
                 if (e->d == 0) {
                     switch (e->b) {
                     case 2:
@@ -100,7 +104,8 @@ void NetSelect_DrawPictures(NetSelectWork *s, UiElem *e, s32 n) {
                         break;
                     }
                 } else {
-                    /* Upside down: two triangles with the texture's top and bottom swapped. */
+                    /* Upside down: the picture is drawn as two triangles (the graphics chip draws shapes as
+                       triangles) with the image's top and bottom swapped. */
                     tri.color = sp.color;
                     tri.x0 = sp.x;
                     tri.y0 = sp.y;
@@ -123,7 +128,7 @@ void NetSelect_DrawPictures(NetSelectWork *s, UiElem *e, s32 n) {
                 }
             }
         } else {
-            /* No texture: a box of the picture's colour. */
+            /* No image: a box of the picture's colour. */
             r.x0 = e->bx;
             r.y0 = e->by;
             r.x1 = r.x0 + e->bw;

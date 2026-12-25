@@ -65,8 +65,8 @@ void EvFlag_PutAsOurs(s32 id, s32 on) {
     EventFlagOwner_Set(id, on, (u8)(gGame.playerNo + 1));
 }
 
-/* Sets (on 1) or clears event flag id and tells the other players it came from the scenario, not from a player. Room
-   script flag ops (Scr_FlagOp) and the enemy set ops call it.
+/* Sets (on 1) or clears event flag id and tells the other players it came from the scenario, not from a player. The
+   room scripts' flag command (Scr_FlagOp) and the enemy sets' commands call it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -79,8 +79,9 @@ void EvFlag_PutAsScenario(s32 id, s32 on) {
     EventFlagOwner_Set(id, on, 0);
 }
 
-/* Sets flag n of a player: offline in that player's own block of 512 flags, online always in block 0 (each machine
-   keeps its own player's flags there).
+/* Sets flag n of a player. Player flags mark what one player has done or seen, for example a step of a room's puzzle
+   (the room puzzle jobs set and clear them). Offline the flag goes in that player's own block of 512 flags, online
+   always in block 0 (each machine keeps its own player's flags there).
    Name: worked out from what it does.
    How the games differ: File 2 ignores a flag number of 512 or more; File 1 does not check.
    Games: Both games.
@@ -98,7 +99,7 @@ void PlayerFlag_Set(u32 n, u8 player) {
     }
 }
 
-/* Clears flag n of a player, in the same block PlayerFlag_Set uses.
+/* Clears flag n of a player (a mark of what that player has done or seen), in the same block PlayerFlag_Set uses.
    Name: worked out from what it does.
    How the games differ: File 2 ignores a flag number of 512 or more; File 1 does not check.
    Games: Both games.
@@ -116,7 +117,8 @@ void PlayerFlag_Clear(u32 n, u8 player) {
     }
 }
 
-/* Sets (on 1) or clears flag n of a player. Jobs, zones and enemies call it.
+/* Sets (on 1) or clears flag n of a player (a mark of what that player has done or seen). Jobs such as the room
+   puzzles, zones and enemies call it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -128,8 +130,8 @@ void PlayerFlag_Put(u32 n, s32 on, u8 player) {
     }
 }
 
-/* Answers 1 when flag n of the bank of 128 flags at D_0048AE10 is set (the zones' and story items' once-only flags).
-   The caller must keep n below 128.
+/* Answers 1 when flag n of the small bank of 128 once-only flags (D_0048AE10: the zones' and story items' flags) is
+   set. The caller must keep n below 128. The scoring events' conditions (records.c) ask it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -137,7 +139,8 @@ s32 FlagBank_Test(u32 n) {
     return (D_0048AE10[n >> 3] & (1 << (n & 7))) != 0;
 }
 
-/* Sets flag n of the 128-flag bank D_0048AE10; a number of 128 or more is ignored.
+/* Sets flag n of the small bank of 128 once-only flags (D_0048AE10); a number of 128 or more is ignored. The zones and
+   story items set them, so what they start happens only once.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -147,8 +150,8 @@ void FlagBank_Set(u32 n) {
     }
 }
 
-/* Answers 1 when the map already shows floor n (its low 4 bits pick one of 16). The message zones and the map screen
-   call it.
+/* Answers 1 when the map already shows floor n (only n's remainder after dividing by 16 counts, so it is one of 16
+   floors). The message zones and the map screen call it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

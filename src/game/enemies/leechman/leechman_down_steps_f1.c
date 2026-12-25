@@ -20,13 +20,14 @@ void Leechman_StartAction(Thing *t, s32 act, s32 step);
 void Leechman_PlayMotion(Thing *t, s32 motion, f32 start);
 s8 Actor_AdvanceMotionTracks(void *o, f32 speed);   /* a DrawObjFull or a Thing */
 
-/* Down, step 5: after lying turned one way, the Leech Man plays animation 0x21 to its end and goes back to the first
-   "down" step.
+/* Down, step 5: after lying turned one way, the Leech Man plays its turned-over animation (0x21) to its end and goes
+   back to the first "down" step.
 
    What the player sees: the Leech Man lying on the ground finishes its quarter-turn roll (step 4 started it).
    When the game runs it: once a frame while it is in action 4, step 5.
    In: o, the Leech Man. Out: nothing; it is changed.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_PlayTurnedMotionStep(Thing *o) {
@@ -52,6 +53,9 @@ void Leechman_PlayTurnedMotionStep(Thing *o) {
    What the player sees: the Leech Man lying on the ground finishes its roll the other way (step 6 started it).
    In: o, the Leech Man. Out: nothing; it is changed.
 
+   When the game runs it: once a frame while the Leech Man is in action 4, step 7, after
+   Leechman_HoldTurnedOtherWayStep.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_PlayTurnedOtherWayMotionStep(Thing *o) {
@@ -78,6 +82,7 @@ void Leechman_PlayTurnedOtherWayMotionStep(Thing *o) {
    When the game runs it: once a frame while it is in action 4, step 1.
    In: o, the Leech Man. Out: nothing; it is changed. At the end it is standing about (action 1, step 0).
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_GetUpStep(Thing *o) {
@@ -112,6 +117,8 @@ void Leechman_GetUpStep(Thing *o) {
    What the player sees: a Leech Man that lay still stands up again, at full health if it had none.
    In: o, the Leech Man. Out: nothing; it is changed.
 
+   When the game runs it: once a frame while the Leech Man is in action 4, step 3, after Leechman_LieStillStep.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_GetUpAfterLieStillStep(Thing *o) {
@@ -146,6 +153,8 @@ void Leechman_GetUpAfterLieStillStep(Thing *o) {
    When the game runs it: once a frame while it is in action 4, step 4.
    In: o, the Leech Man. Out: nothing; it is changed.
 
+   How long it lies: its enemy set's reaction time (Enemy_StartReactionTimer).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_HoldTurnedStep(Thing *o) {
@@ -188,6 +197,9 @@ void Leechman_HoldTurnedStep(Thing *o) {
 
    In: o, the Leech Man. Out: nothing; it is changed.
 
+   When the game runs it: once a frame while the Leech Man is in action 4, step 6. How long it lies: its enemy set's
+   reaction time (Enemy_StartReactionTimer).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_HoldTurnedOtherWayStep(Thing *o) {
@@ -227,6 +239,7 @@ void Leechman_HoldTurnedOtherWayStep(Thing *o) {
    When the game runs it: once a frame while it is in action 5, step 2.
    In: o, the Leech Man. Out: nothing; it is changed.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Leechman_WaitToEmergeStep(Thing *o) {

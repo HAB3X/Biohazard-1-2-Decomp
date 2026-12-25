@@ -48,8 +48,8 @@ s32 end_form_tag(u8 **cur, u8 *text) {
     return 0;
 }
 
-/* The ">" that ends <FORM ...>: on the drawing pass, outside a frame, starts the form with its address and its way of
-   sending (stockActionURL). Runs when the page reader reaches it.
+/* The ">" that ends <FORM ...>: on the drawing pass, outside a web-page frame, starts the form with its address and its
+   way of sending (stockActionURL). Runs when the page reader reaches it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -67,7 +67,11 @@ s32 finish_form_tag(u8 **cur, u8 *text) {
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-// src: MH1 0x005FE1D0 (the same code as start_image_with_attributes_tag, other symbols)
+// src: MH1 0x005FE1D0 (an address MH1's symbols also give start_image_with_attributes_tag; that one clears a picture
+// tagAct_034: tagAct_ stands for web page, handle HTML tag.
+// record, this one an input record)
+// Games: Both games.
+// Versions: Japanese; not in File 1's PAL release.
 s32 tagAct_034(u8 **cur, u8 *text) {
     tagoutprintf3(text);
     reset_input_record();
@@ -96,7 +100,7 @@ s32 tagAct_144(u8 **cur, u8 *text) {
    Runs when the lobby's web browser reads that tag in a page.
    Name: worked out from what it does.
 
-   match: n is cut to 16 bits again before the comparison.
+   Code note: n is cut back to a number from 0 to 65,535 once more before the comparison, as the original does.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

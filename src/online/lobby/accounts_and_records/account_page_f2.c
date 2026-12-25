@@ -10,7 +10,7 @@
 #include "netwk_ranking.h"
 #include "account_page_f2_decls.h"
 
-/* match: the choosing state (NetF2Choice) as a struct of its own; as bytes or NetF2Choice mwcc gives other code */
+/* Code note: the choosing state (NetF2Choice) is kept as a type of its own here, which rebuilds the original's code. */
 void draw_tagged_text_default_font(f32, f32, f32, u8 *);
 u32 strlen(const char *);
 
@@ -45,8 +45,10 @@ void AccountPage_Draw(void) {
     name = gAccountList + n * 0x104 + 0xD;
     draw_lobby_text(0x140 - (s32)(strlen(name) >> 1) * 0x14 / 2, 0x48, 0, name);
     ui_draw_set_color(0);
-    /* The two amounts, 16-dot letters: each a label, then the amount (a 33-byte text in the account's record)
-       followed by the word after it (D_005DCD7C). What the amounts count is not read yet. */
+    /* The two amounts, 16-dot letters: each a label (D_005DCE80, D_005DCE84), then the amount (a 33-byte text in the
+       account's record, put in place by the pattern f2_D_005F9290) followed by the word after it (D_005DCD7C). They are
+       the account's amount used (the text at 0x2522) and its total (0x266C), the two numbers AccountList_Build reads
+       from the same texts; what they count is not known yet. */
     ui_draw_set_size(0x10);
     draw_lobby_text(0x158, 0xE8, 0, D_005DCE80[0][0]);
     rec = gAccountTexts + n * 0x21;

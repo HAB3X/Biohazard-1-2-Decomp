@@ -117,8 +117,9 @@ void func_005437C0(void) {
     }
 }
 
-/* Runs the update of each of the four large actors that is in use. The play loop calls it every frame
-   (Game_UpdateFrame), and so does a message (cutscene) while it plays.
+/* Runs the update of each of the job system's four large records that is in use (D_003939E0: four records of 496
+   bytes each, cleared when a room is left; which things in the game use them is not worked out yet). The play loop
+   calls it every frame (Game_UpdateFrame), and so does a message (cutscene) while it plays.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -133,8 +134,10 @@ void run_four_active_large_callbacks(void) {
     }
 }
 
-/* Plays motion D_006D54B0 of action 0x25 and stays in it. It is row 215 of the character step table jtbl_006DED10,
-   run every frame while a character is in that step.
+/* Step 215 (0xD7) of action 1, the normal actions: plays one scripted motion (the first of two named in the
+   program's data, D_006D54B0) and stays in it, with its motion kind set to 37 (0x25, not named yet; the partners'
+   code checks it). File 2 uses this step the same way (Char_StepScriptedMotionD7). It runs every frame while a
+   character is in that step; the player sees the character hold the scripted pose.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -169,8 +172,8 @@ void actor_phase_sequence_motion02fc(DrawObjFull *o) {
     }
 }
 
-/* Plays motion D_006D54B8 of action 0x25 and stays in it. It is row 216 of the character step table jtbl_006DED10,
-   run every frame while a character is in that step.
+/* Step 216 (0xD8) of action 1: the same with the second scripted motion (D_006D54B8). File 2's copy is
+   Char_StepScriptedMotionD8. It runs every frame while a character is in that step.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -217,9 +220,12 @@ void func_00551FF0(void) {
     }
 }
 
-/* Breaks off the actor's action: for a zone, for a pressed 0x20 or 0x10, and (to action 2, substate 9) once control
-   8 or both controls of 0x440 are let go; returns 1 when it did. The item-action step (Char_RunItemActionStep) asks
-   it every frame.
+/* Breaks off the character's item action while it holds an item ready: when a room zone takes over (for a player,
+   Char_CheckZonesAndIdle); when the confirm button is pressed (CTRL_CONFIRM: it raises its weapon instead,
+   Char_StepReadyWeapon); when the run button is pressed and its own special step starts (CTRL_RUN); and, by going to
+   step 9 of action 2 (not turned into C yet, so what the player sees there is not named), once both aim buttons
+   (CTRL_AIM_ANY) are let go or button bit 8 is let go (CTRL_RIGHT in the button list, which marks that name as
+   unsure). Returns 1 when it broke off. The item-action step (Char_RunItemActionStep) asks it every frame.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -259,8 +265,10 @@ s32 Char_StepAimCheck(DrawObjFull *o) {
     return 0;
 }
 
-/* The same as Char_StepAimCheck, but it watches control 4. The item-action step (Char_RunItemActionStep) asks it
-   every frame.
+/* The same as Char_StepAimCheck, but the button that must stay held is button bit 4 (CTRL_LEFT in the button list,
+   marked unsure) in place of bit 8. Players and computer-run people both use it (it tests for a player only for the
+   zone check), so the "Npc" and "Action4" in its name do not fit (a rename is proposed: Char_StepAimCheckButton4).
+   The item-action step (Char_RunItemActionStep) asks it every frame.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -300,8 +308,9 @@ s32 Npc_BreakOffAction4(DrawObjFull *o) {
     return 0;
 }
 
-/* The heading (0x10000 a turn) that matrix m turns the y axis to, seen from above. Effect_StartLocalFlight uses it
-   to aim an effect the way its matrix faces.
+/* The heading (0x10000 a turn) a turned thing points along, seen from above: m (a matrix, the 16 numbers that hold a
+   thing's position and turn) is applied to "straight up", and the direction that comes out is read as a compass
+   heading. Effect_StartLocalFlight uses it to aim an effect the way its matrix faces.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -316,8 +325,9 @@ u16 Mat_GetHeading(f32 *m) {
     return flConvertRtoS(flArcTan2(out[2], out[0]));
 }
 
-/* Moves an action on to step 1 with its speeds and its timer cleared. It is the first of the six phase handlers in
-   D_006D5FF0.
+/* The first step of a sliding model (a room model that slides back and forth, SlidingModel_Update): it moves on to
+   step 1 with its speeds and its timer cleared. It is the first of the six step functions in the sliding model's
+   step list (D_006D5FF0).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -341,9 +351,12 @@ s32 Actor_HasItem(void *o, s32 id) {
 
 #ifndef VERSION_F2 /* File 2 has its own copy of this function */
 
-/* Plays the footsteps, sounds and effects of seven motions of a character's second layer as their listed frames
-   pass; motion 0x125 also makes a class two callback on its first frame. The motion-event runners call it every
-   frame for a character's second animation layer (Char_RunMotionEvents, MotionEvents_Dispatch).
+/* Plays the footsteps, sounds and effects of some of a character's motions on its second animation layer as their
+   listed frames pass (motions 0x65 to 0x68, 0x125, 0x12C and 0x12D; which moves they are is not named yet). For Jim,
+   motion 0x125 also starts, on its first frame, the task that moves an item along a set path
+   (create_class_two_actor_callback, Task_MoveItemAlongKeyCurves). The motion-event runners call it every frame for a
+   character's second animation layer (Char_RunMotionEvents, MotionEvents_Dispatch); the player hears the steps and
+   sees the small effects.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -398,9 +411,11 @@ void MotionEvents_Set4(DrawObjFull *o, f32 speed) {
 #endif
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/motion_set9_and_room_records_f2.c. */
-/* Task of a character handing over an item (action 1 step 0x24): makes the item, says the character's line when it
-   is not our player, and removes the item when the action ends. Runs every frame while the hand-over lasts.
-   Name: worked out from what it does (first given by a fan's label list).
+/* Task of a character using or handing over an item in the "use item" pose (step 36, 0x24, of action 1): puts the
+   item above its holder (ItemSlot_PlaceAboveHolder), says the character's line (and shows the short text) when it is
+   not our player, and removes the item's model when the pose ends. Runs every frame while the pose lasts.
+   Name: worked out from what it does (first given by a fan's label list; the "nine" in it is not explained by the
+   code).
    Games: File 1 only.
    Versions: Japanese. */
 void tick_item_action_nine_task(
@@ -437,8 +452,9 @@ void tick_item_action_nine_task(
     }
 }
 
-/* Clears bit n + 28 of D_003938E8. Jobs that slide two door models use it (Job_SlideTwoDoorSlots,
-   Job_SlideModelSlotPair), and so do script ops.
+/* Clears bit 28 + n of the room grid's mask word (D_003938E8; one bit for each moving room part n). Jobs that slide
+   two door models use it (Job_SlideTwoDoorSlots, Job_SlideModelSlotPair), and so do room script
+   commands; what the grid does with the bit is not traced yet.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -446,8 +462,9 @@ void Render_ClearUpperMaskBit(s32 n) {
     D_003938E8[0] &= ~(0x1000 << (n + 0x10));
 }
 
-/* Sets bit n + 28 of D_003938E8. Jobs that slide two door models use it (Job_SlideTwoDoorSlots,
-   Job_SlideModelSlotPair), and so do script ops.
+/* Sets bit 28 + n of the room grid's mask word (D_003938E8; one bit for each moving room part n). Jobs that slide
+   two door models use it (Job_SlideTwoDoorSlots, Job_SlideModelSlotPair), and so do room script
+   commands; what the grid does with the bit is not traced yet.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

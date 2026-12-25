@@ -21,20 +21,23 @@
 
 /* Runs the room flash for one frame.
 
-   What the player sees: the room brightens with a yellowish light and the fog falls away for 10 frames (a sixth of a
-   second at 60 frames a second); over the next 90 frames (a second and a half) the light and the fog ease back to how
-   the room was.
-   When the game runs it: once a frame while the flash effect exists.
+   What the player sees: the room brightens with a yellowish light and the fog falls away over 10 frames (a third of a
+   second at 30 frames a second); over the next 90 frames (3 seconds) the light and the fog ease back to how the room
+   was.
+   When the game runs it: once a frame while the flash effect exists. One of the contact effect starters (not
+   decompiled yet) makes the flash with this as its every-frame update.
    In: e, the effect. Out: nothing; it changes the room's light settings (gSceneLights), and frees itself at the end.
 
    The steps, by the number in e->act[0]:
-        0   set up: no extra light yet; wait 5 frames
+        0   set up: no extra light yet; wait 5 frames (a sixth of a second)
         1   the wait
         10  start again from the brightening (no "break": step 2 follows at once)
-        2   brighten for 10 frames: the extra light climbs to 60, 60, 40 (red, green, blue) and the fog's near and far
-            planes move out to -10000 and 10000
+        2   brighten for 10 frames: the extra light climbs to 60, 60, 40 (red, green, blue, out of 255) and the two fog
+            distances (where the fog starts, and where it is full) move out to -10000 and 10000 game units, so no fog
+            shows
         3   ease back for 90 frames; then put the room's own light setting back and free the effect
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Effect_UpdateFogFlash(Obj250L *e) {
@@ -119,6 +122,8 @@ void Effect_UpdateFogFlash(Obj250L *e) {
         break;
     case 3:
         if (--e->timer0 < 0) {
+            /* Put the room's own light set back. The number of the light set in use is cleared first, because
+               RoomLight_SetCurrent does nothing when asked for the set already in use. */
             u8 old = gSceneLights.unk31D;
             gSceneLights.unk31D = -1;
             RoomLight_SetCurrent(old);

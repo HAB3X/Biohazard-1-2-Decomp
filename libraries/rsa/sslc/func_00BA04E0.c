@@ -2,7 +2,15 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BA04E0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: i2d_ASN1_TYPE.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BA04E0.c.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - any-kind holder: a record that holds one packed value of any kind, with its kind number.
+   - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
+     length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
+   - bit: one binary digit, 0 or 1; 8 bits make a byte.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/ssleay_091b_types.h"
@@ -23,8 +31,13 @@ extern int i2d_ASN1_bytes(ASN1_STRING *a, unsigned char **pp, int tag, int xclas
 
 extern void ASN1_put_object(unsigned char **pp, int constructed, int length, int tag, int xclass);
 
-/* Packs an any-kind holder's value with the writer for the kind it holds. With no output given it only works out the
-   length. Out: the length.
+/* Writes an any-kind holder's value as a packed item, with the writer for the kind it holds: 5 nothing (a "null"
+   item of 2 bytes), 2 and 0x102 a whole number (positive, negative), 3 a string of bits, 4 a string of bytes, 6 an
+   identifier, the text kinds by their numbers, 16 and 17 a sequence or set kept as bytes. With no output given it
+   only works out the length. Out: the length in bytes.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BA04E0.c func_00BA04E0

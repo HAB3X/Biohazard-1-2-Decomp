@@ -25,7 +25,7 @@ Drafts that do not match the game yet: `ReserveListedCharacter`, `ReserveFirstFr
 | Function | What it does |
 |---|---|
 | `Msg_ApplyActorCommand` | Does one command of a message (cutscene) to one of its characters, at the command's time (Msg_RunSetMoves): 0 places and turns it (angles in degrees, turned ... |
-| `Msg_LoadAckFlags` | Online only: makes the name "AA_BB" from the bytes at 0x361810 and 0x361811, finds it in the group the byte at 0x36180F names, and keeps that entry's ... |
+| `Msg_LoadAckFlags` | Online only: picks up which players have answered ("acknowledged") the message now playing |
 
 Drafts that do not match the game yet: `ReserveListedCharacter`, `ReserveFirstFreeCharacter`, `Msg_ReserveCharacters`.
 
@@ -39,11 +39,11 @@ Drafts that do not match the game yet: `Msg_AngleToRadians`, `Msg_AttachActor`.
 
 | Function | What it does |
 |---|---|
-| `Players_FindFreeSlot` | Finds a free character slot for a message's (cutscene's) character: the first of the 8 pool players that is not in use, with its kind set to its slot number |
-| `Msg_AddReservedCharacter` | Adds character id v to the list of characters a message has taken (D_0070E4F0, 32 bytes); it does not check for room |
-| `Msg_IsCharacterReserved` | Says whether character id v is taken: 1 for 0xFF (no character) or an id in either list (the ones the message names, then the ones it added), else 0 |
-| `Msg_SetCharacterLists` | Starts a message's character lists afresh: fills both with 0x88 (empty) and copies the n ids the message names into the first |
-| `Msg_TestLocalAck` | Says whether the lowest bit of gGame.unk3D[1] is set (1 yes, 0 no): the flag Msg_LoadAckFlags keeps for this message |
+| `Players_FindFreeSlot` | Finds a free place for a message's (cutscene's) character: the first of the message's 8 character places that is not in use, with its kind set to its place ... |
+| `Msg_AddReservedCharacter` | Adds character id v to the list of characters a message has taken (D_0070E4F0, 32 places); it does not check for room, so a 33rd would be written past the ... |
+| `Msg_IsCharacterReserved` | Says whether character id v is taken: 1 for 0xFF (no character) or an id in either list (the ones the message names, D_0070E510, then the ones it added, ... |
+| `Msg_SetCharacterLists` | Starts a message's character lists afresh: fills both with 0x88 (the empty mark) and copies the n character ids (n numbers) the message names into the first |
+| `Msg_TestLocalAck` | Says whether we have answered ("acknowledged") the message now playing (1 yes, 0 no): the first mark of our "answered" byte in the game record ... |
 
 ### [message_data.c](message_data.c)
 
@@ -60,11 +60,11 @@ Drafts that do not match the game yet: `Msg_AngleToRadians`, `Msg_AttachActor`.
 | Function | What it does |
 |---|---|
 | `Msg_RunSectionMoves` | Moves a message (cutscene) on to its next section and runs that section's camera moves |
-| `Msg_RunEffects` | Starts each effect of a message whose time has come, once: an id with bit 0x8000 starts one of the room's effect sets; any other id starts that effect at its ... |
-| `Msg_RunLightChanges` | Runs the light changes of a message: each light's two change lists bind the change whose time has come to that light (LightKey_Bind) |
-| `Msg_RunCameraCuts` | Cuts the camera of a message: for each cut whose time has come, once, it finds the cut's camera data and puts it in place |
+| `Msg_RunEffects` | Starts each effect of a message whose time has come, once: an id with its top mark (0x8000) on starts one of the room's effect sets; any other id starts that ... |
+| `Msg_RunLightChanges` | Runs the light changes of a message: each light's two change lists hand the change whose time has come to that light (LightKey_Bind), so you see the room's ... |
+| `Msg_RunCameraCuts` | Cuts the camera of a message: for each cut whose time has come, once, it finds the cut's camera path in the message data (Msg_FindCameraChunk) and starts the ... |
 | `Msg_RunRoomLights` | Switches the room's lighting at the times a message sets: each entry whose time has come, once, sets the room light it names |
-| `Msg_RunEmptySlot` | Does nothing; it fills slots 10 to 14 of File 1's per-frame message step table D_006D8A70 |
+| `Msg_RunEmptySlot` | Does nothing; it fills empty slots of File 1's list of jobs Msg_Play runs each frame of a cutscene |
 
 Drafts that do not match the game yet: `Msg_RunSetMoves`, `Msg_RunActorMoves`.
 

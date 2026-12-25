@@ -29,11 +29,10 @@ void sceNetcnfifEditEntry(s32 fname, s32 type, s32 name, s32 newName) {
     s32 *newNamePtr;
     s8 *typeField;
     char *request;
-    /* Fill in the request area (NetcnfifRequest in include/sdk/libnetcnfif.h): the kind 8 bytes in (type), the file
-       0x10 in (fname), the entry's name 0x110 in (name), the new name 0x210 in (name2), and the no-unscramble switch 4
-       bytes in (noDecode: a copy of _f_no_decode, 1 when saved settings are not scrambled). Then send it as request 4.
-       match: the raw byte counts, `- -0x210` (the same as + 0x210) and reading `newName` through its address are the
-       only spelling found that gives the game's exact code; the member names do not. */
+    /* Fill in the request area (NetcnfifRequest in include/sdk/libnetcnfif.h): the kind 8 bytes in, the file 16
+       bytes in, the entry's name 272 bytes in, the new name 528 bytes in, and the no-unscramble switch 4 bytes in (1
+       when saved settings are read as they are; Sony's driver otherwise unscrambles them). Then send it as request 4. Code note: this odd spelling, with raw byte places instead of the request's field
+       names, is the only one found that rebuilds the original. */
     sceNetcnfifInit();
     request = buf;
     func_001C7F58__as_strcpy(((void *)request) + 0x10, fname);

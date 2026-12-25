@@ -32,7 +32,8 @@ int my_open(const char *name, int a1, int a2, int a3, int *out) {
     int r;
     /* Step 1. Get a card connection: port 3 for "mc1", port 2 otherwise. */
     if (create_mc2_socket(Libc_Strncmp__as_strncmp(name, D_005FE160 /* "mc1" */, 3) == 0 ? 3 : 2) < 0) return -1;
-    /* Step 2. Ask the card about itself. Any error except "the card was changed" (error 0x9003) ends the open. */
+    /* Step 2. Ask the card about itself. Any error except "the card was changed" (Sony's error number 0x9003) ends
+       the open. */
     r = sceMc2GetInfo(netcnfif_card_link.socket, 0);
     if (r < 0 && (r & 0xFFFF) != 0x9003) {
         delete_mc2_socket();
@@ -43,8 +44,8 @@ int my_open(const char *name, int a1, int a2, int a3, int *out) {
         delete_mc2_socket();
         return -1;
     }
-    /* Step 4. Report its size, or 0 when it is not there. n is how many files matched; the file's size is the fifth
-       word (buf[4]) of the details the card sends back. */
+    /* Step 4. Report its size, or 0 when it is not there. Only one matching file counts; the file's size is the fifth
+       number of the details the card sends back. */
     *out = 0;
     if (n == 1) *out = buf[4];
     return netcnfif_card_link.users;

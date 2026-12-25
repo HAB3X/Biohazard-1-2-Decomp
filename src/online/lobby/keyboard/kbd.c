@@ -16,7 +16,7 @@
 #include "sce.h"
 #include "access_ask_kana_kanji_decls.h"
 
-/* match: these functions are built at -O4; the game's -O3 gives other code. */
+/* Code note, match: the original was built at optimization level 4 for these functions (the #pragma line). */
 #pragma optimization_level 4
 
 
@@ -29,8 +29,8 @@
 s8 sk_get_key_code() {
     KbdLayout *layout;
 
-    /* match: the grid is indexed through a byte pointer, column first; indexing it as it is loads the column and the
-       row into other registers. */
+    /* Code note: the grid is read as plain bytes, column first (4 rows a column), as the original does; reading it
+       as a table rebuilds different code. */
     lpSKey->keyIdx = *(s8 *)((u8 *)lpSKey->layout->grid + ((lpSKey->col << 2) + lpSKey->row));
     lpSKey->keyPos = lpSKey->layout->cursors + lpSKey->keyIdx;
     lpSKey->key = lpSKey->layout->keys + lpSKey->keyIdx;
@@ -48,7 +48,8 @@ s8 sk_get_key_code() {
 }
 
 /* Opens the kana-to-kanji converter's dictionary (the list that turns typed sounds into kanji) for a new entry. Runs
-   when the keyboard opens and when conversion starts.
+   when the keyboard opens (SoftKeyboard_set) and when its conversion state is cleared (sk_conv_init: the keyboard
+   opens, a chat line is sent); starting a conversion (cmd_henkan) does not call it.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -58,6 +59,7 @@ void comkan_init(void) {
 
 /* Answers the size in bytes (1 or 2) of the character that ends at byte pos of str, so the cursor and the backspace key
    step back over a whole character. 0 when pos is 0.
+   Called when the cursor moves left or Backspace deletes (hk_key_l_cursor, sk_backspace).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -79,6 +81,7 @@ s32 sk_letlenB(u8 *str, s32 pos) {
 
 /* Answers the size in bytes (1 or 2) of the character that starts at byte pos of str, so the cursor and the delete key
    step over a whole character. 0 for empty text, -1 when pos falls inside a two-byte character.
+   Called when the cursor moves right, Delete deletes, a USB key is typed, or the typed line is drawn.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -107,7 +110,8 @@ s32 sk_letlenU(char *str, s32 pos) {
 }
 
 /* Copies the two-byte characters of src to dst, turning each one whose first byte is an English letter into the
-   full-width letter (A becomes 0x82 0x60, a becomes 0x82 0x81). Runs when typed text is converted and when the progress
+   full-width letter: the wide letter Japanese text uses, two bytes long (A becomes the bytes 0x82 0x60, a becomes 0x82
+   0x81, the game's codes for the wide Ａ and ａ). Runs when typed text is converted and when the progress
    bar's text is drawn.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
@@ -172,6 +176,7 @@ void cmd_dakuten(void) {
    The ゜ key of the on-screen keyboard. The same as cmd_dakuten, above, with the small-circle mark
    that turns h into p (は ha becomes ぱ pa).
 
+   Runs when the player presses the ゜ key on the USB keyboard (hk_key_handakuten).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

@@ -11,10 +11,11 @@
 #include "netppp_decls.h"
 
 
-/* Starts a dial-up connection: copies the player's dial-up settings in arg (whether it is PPPoE, the line, the modem's
-   dialling scripts, the login name and password) into AVE's start request, turning the game's numbers for the modem's
-   options and the line into AVE's own, then asks AVE (the network library) to start, and marks the connection as
-   connecting. Answers AVE's result. Runs when a dial-up connection starts (prot_00).
+/* Starts a dial-up connection: copies the player's dial-up settings in arg (whether it is PPPoE, a broadband line that
+   logs in the same way as a modem; the line; the modem's dialling scripts; the login name and password) into AVE's
+   start request, turning the game's numbers for the modem's settings and the line into AVE's own, then asks AVE
+   (Capcom's network program) to start, and marks the connection as connecting. Answers AVE's result. Runs when a
+   dial-up connection dials (prot_00, step 3).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
@@ -27,7 +28,7 @@ int CpInetPppStart(NetDialArg *arg) {
 
     /* The settings that copy straight across; an empty text stands in for a missing login text. */
     dummy[0] = 0;
-    st.unk0 = 1;
+    st.unk0 = 1; /* always 1; what AVE uses it for is not known yet */
     st.isPppoe = arg->isPppoe;
     st.phyMode = arg->phyMode;
     st.chat0 = arg->cfg->chat0;
@@ -40,7 +41,9 @@ int CpInetPppStart(NetDialArg *arg) {
     if (*pp == 0) {
         *pp = dummy;
     }
-    /* The modem's five options, each turned into AVE's numbers (an unknown value takes the first case's). */
+    /* The modem's five settings (prot_00 sets them to 4, 0, 0, 1, 1), each turned into AVE's own number for the same
+       choice: the game counts some of them differently from AVE, so 4 becomes 5, 3 becomes 4 and so on. An unknown
+       value takes the first case's. What each setting controls is not known yet. */
     switch (arg->cfg->modem->opt[0]) {
     case 6:
     default:

@@ -13,14 +13,19 @@ s32 func_00568030(void *t);
 s32 actor_action_three_step_two_flag(void *t);
 s32 Char_TransformHeldItem();
 
-/* The control checks of a hurt character: beside each step of action 3 it runs that step's check. Most steps share
-   func_00567830, which does nothing; while getting up (steps 0x10 and 0x11) the character may act again once the
-   animation allows it (actor_action_three_step_two_flag); step 0x14 has its own, also empty (func_00568030); step
-   0x46 (thrown forwards) turns a special item in hand into what it becomes (Char_TransformHeldItem).
+/* The control checks of a hurt character (action 3: being hit, knocked down, getting up): beside each step of action 3
+   it runs that step's check. Most steps share func_00567830, which does nothing; while getting up (steps 0x10 and 0x11)
+   the character may act again once the animation allows it (actor_action_three_step_two_flag); step 0x14 has its own,
+   also empty (func_00568030); step 0x46 (thrown forwards) turns a special item in hand into what it becomes
+   (Char_TransformHeldItem).
+   What the player sees: while hurt the controls do nothing, until the get-up lets the character move again.
    Runs every frame while the character is in action 3 (entry 3 of File 2's control-check table D_006DEC90), beside
-   the step itself. First, a pending animation change from outside is put back (flag 4) for the step to take, and the
-   check ends; then func_00631CE0 runs (what it does is not known yet), and a zone that takes the character ends the
-   check. In: t, the character. Out: nothing.
+   the step itself. First, a pending animation change from outside is put back (mark 4 in its flags, unkBBC) for the
+   step to take, and the check ends; then the code at 0x00631CE0 (not in C yet) runs: for this machine's own player,
+   when its weapon has flag 8 in gWeapons and shots were counted, it sends the count of shots used to the other
+   players' machines (update kind 6) and clears it. A zone action or lean (Char_CheckZonesAndIdle) then ends the
+   check. The step is read as unk9 (act[1], byte 9).
+   In: t, the character. Out: nothing.
 
    How the games differ: File 1's is Char_RunAction3Step, without func_00631CE0.
 
@@ -28,10 +33,10 @@ s32 Char_TransformHeldItem();
    Versions: Japanese. */
 void func_00567840(MotionActor *t) {
     if (Char_TakeMotionChange(t)) {
-        t->unkBBC |= 4;
+        t->unkBBC |= 4; /* mark 4 in its flags: the animation change waits for the step to take it */
         return;
     }
-    func_00631CE0(t);
+    func_00631CE0(t); /* send our player's count of shots used, when there is one */
     if (Char_CheckZonesAndIdle(t)) {
         return;
     }

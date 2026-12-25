@@ -1,8 +1,6 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BB1E68.c */
-/* netdnas: starts a digest: takes the method (or keeps the last), gives it a state block of its size and runs its
-   optional preparation and its init.
-   The words these comments use are explained in libraries/README.md.
+/* netdnas: starts a fingerprint sum. The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -76,10 +74,14 @@ typedef struct {
     const void *parameter;
 } RcomDigestMethod;
 
-/* likely: EVP_DigestInit (high; same instructions as nethttp's EVP_DigestInit; name held: already a symbol of the
-   game) */
-/* Starts a fingerprint sum (a "digest") in a working record, with the method given or the one the record already
-   has. Out: 1, or 0 on failure.
+/* Starts a fingerprint sum (a digest: data boiled down to a short summary that changes when any bit of the data does)
+   in a working record, with the method given (SHA-1, say) or the one the record already has. Gives the record memory of
+   the size the method needs when it has too little, cleared to zeros; runs the method's extra preparation step when it
+   has one, then its start step. Out: 1, or 0 on failure (no method, or no memory). Probably SSL-C's EVP_DigestInit
+   (SSL-C is RSA's secure-connection library): its instructions are the same as the routine of that name in NETHTTP.BIN,
+   the game's secure web program. It keeps its address name because the game's symbol list already gives that name to
+   the NETHTTP.BIN copy.
+   Runs during the DNAS check (Sony's online disc check, run before the game goes online).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB1E68.c func_00BB1E68

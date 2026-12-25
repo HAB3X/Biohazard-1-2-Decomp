@@ -15,6 +15,8 @@
 
 /* Runs from an alarm when a reply carrying data could not be sent because the link was full. Tries again, with the
    data. Out: 0 when it went (do not ring again), otherwise the time until the next try.
+   _request_rdata sets it as an alarm when the link is full.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _alarm_rdata

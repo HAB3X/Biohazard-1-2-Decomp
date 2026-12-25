@@ -1,5 +1,5 @@
 /* FILE 1 ONLY | game > enemies > common update > enemy_saves_action_in_set_f1.c */
-/* Enemies, File 1: is an enemy in the middle of an attack that the room's record should remember?
+/* Enemies, File 1: is an enemy still in the part of an attack where it holds someone?
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -11,12 +11,14 @@
 #include "enemy_update.h"
 
 
-/* Tells whether an enemy's present attack should be written into the room's record of it.
+/* Tells whether an enemy is still in the part of its attack where it holds someone in its grip.
 
-   In: t, the enemy. Out: 1 when it is in action 2 (attack) at one of the steps and pieces listed for its type; 0 when
-   not. The Neptune shark (type 0x1A) answers with its own flag instead. The list is by enemy type: for example the
+   When the game runs it: every frame a character is held by an enemy (the held and bitten steps ask it); the character
+   gets free when the answer is 0.
+   In: t, the enemy. Out: 1 when it is attacking (action 2) at one of the steps and pieces listed for its type; 0 when
+   not. The Neptune shark (type 26) answers with its own mark instead. The list is by enemy type: for example the
    zombie (type 1) in attack steps 0, 1, 2 and 8.
-   Name: from a community label, not checked against the game.
+   Name: worked out from what it does (first given by a fan's label list); action 2 is the attack.
 
    Games: File 1 only.
    Versions: Japanese. */

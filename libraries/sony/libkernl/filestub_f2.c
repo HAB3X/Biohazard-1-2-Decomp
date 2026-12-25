@@ -80,11 +80,14 @@ int _sceCallCode(const char *name, int cmd);
 /* Checks that the file service on the second processor is the version this library was built for. Out: 0 when they
    match or either side accepts any version; non-zero when they differ.
    Name: Sony's, from Monster Hunter's symbol list.
+   sceOpen runs it before the first file is opened, so the game finds out at once if the disc's file service is the
+   wrong one.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c _fs_version
 int _fs_version(void) {
-    /* The library's version letters sit 12 bytes into the kernel library's information text (__ps2_klibinfo__). */
+    /* The library's version letters sit 12 bytes into a short text the kernel library keeps about itself (its name and
+       version). */
     char *expected = &__ps2_klibinfo__[12];
     char *version = _fsversion;
     int result = 0;
@@ -96,9 +99,12 @@ int _fs_version(void) {
 
 /* Opens a file or device by name, for example a file on the disc ("cdrom0:...") or on the developer's PC
    ("host0:...").
-   In: `name`; `flag`, how to open it (read, write, create, no-wait); after it, an optional mode for a new file.
+   In: `name`; `flag`, how to open it (read, write, create, or no-wait: return at once and let the answer come later);
+   after it, an optional mode for a new file.
    Out: a file number from 0 to 31 for the other file functions, or a negative error number.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
+   The game opens every disc and hard-disk file with it: loading data files, the hard-disk install, and the developer's
+   debug files.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceOpen
@@ -138,7 +144,8 @@ int sceOpen(const char *name, int flag, ...) {
     if (i == FS_PATH_MAX) {
         req->name[FS_PATH_MAX - 1] = 0;
     }
-    /* The top bit of `flag` is cleared before it goes to the second processor. */
+    /* The highest switch of `flag` (the number 0x80000000) is taken off before the request goes to the second
+       processor. */
     req->flag = flag & 0x7fffffff;
     req->mode = mode;
     index = io - _iob;
@@ -186,6 +193,7 @@ int sceOpen(const char *name, int flag, ...) {
 
 /* Removes an empty folder. In: `name`. Out: 0, or a negative error number.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
+   No code in File 2 calls it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceRmdir
@@ -193,8 +201,10 @@ int sceRmdir(const char *name) {
     return _sceCallCode(name, FS_RMDIR);
 }
 
-/* Removes a device driver from the file system. In: `name`. Out: 0, or a negative error number.
+/* Removes a device driver (the small program on the second processor that looks after one device) from the file
+   system. In: `name`. Out: 0, or a negative error number.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
+   No code in File 2 calls it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceDelDrv
@@ -204,6 +214,7 @@ int sceDelDrv(const char *name) {
 
 /* Changes the folder that names without a full path are looked up in. In: `name`. Out: 0, or a negative error number.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
+   No code in File 2 calls it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceChdir
@@ -213,6 +224,7 @@ int sceChdir(const char *name) {
 
 /* Detaches a storage device attached with sceMount. In: `device`, its name. Out: 0, or a negative error number.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
+   The hard-disk code calls it (unmount_pfs0) when it has finished with the game's hard-disk area.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceUmount

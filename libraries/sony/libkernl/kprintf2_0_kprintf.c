@@ -14,8 +14,11 @@ typedef char *va_list;
 
 void kvprintf(const char *fmt, va_list ap);
 
-/* Prints a line of debug text, built from a pattern and values (see kvprintf), to the console's serial port. Only
-   developers can see it.
+/* Prints a line of debug text, built from a pattern and values (see kvprintf), to the console's serial port (a socket
+   for a developer's cable). Only developers can see it.
+   Sony's code calls it to report problems: printfloat, the helper job (topThread), InitTLB32MB and the debug text
+   handler.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/kprintf2.c kprintf

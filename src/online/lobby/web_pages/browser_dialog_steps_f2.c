@@ -127,10 +127,12 @@ void Browser_OpenAccount(void) {
     gBrowserState->step = PAGE_STEP_LOAD;
 }
 
-/* Leaves the page: frees its pictures and the browser's work, notes the page is being left, and picks the end step by
-   the page (0 the first page, 5 the portal). The answer to the code that opened the browser is 1, or -0x64 (-100) when
-   the try-again mark (D_0024B324) is set or a login was sent. Runs as end step 3. File 1's release_page_for_quit does
-   the same without the try-again answer.
+/* File 2's end step 3 of the web browser: frees the page's pictures and the browser's work. When the browser is being
+   left (its leaving mark is set), the mark becomes 3. When the reason for leaving is 0 (the first page) or 5 (the
+   portal), the end steps start again from their first step (both go the same way; for 0 a mark of the browser's work,
+   unk6901C, also becomes 3, which says it was left on its first step). The answer to the code that opened the browser
+   is 1, or -0x64 (-100, "try again") when the try-again mark (D_0024B324) is set or a login was posted. Runs once, as
+   end step 3. File 1's release_page_for_quit does the same without the try-again answer.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -162,8 +164,10 @@ void Browser_LeaveRetry(void) {
     }
 }
 
-/* Waits until the page's address request is ready, then forgets the next address, closes every part of the browser's
-   window and goes back to loading. Runs every frame as end step 4 (File 1 has no fifth end step).
+/* File 2's end step 4 of the web browser. Each frame it runs the objects of drawing layer 6 and queues the dialog's
+   drawing (BsDialogTrans), and waits until the page's address request is ready; then it forgets the next address,
+   closes every part of the browser's window and goes back to loading a page. The name comes from the dialog drawing it
+   keeps running; what the step does is close the window. Runs every frame as end step 4 (File 1 has no fifth end step).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

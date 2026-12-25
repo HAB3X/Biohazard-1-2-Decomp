@@ -19,6 +19,7 @@ extern int func_00186DC8(int, char *, int, int); /* reads blocks from the card *
    those waiting to be written, otherwise from the card. A block's place on the card is its number plus the header's
    `base`, where the file area starts. In: `i`, the card slot; `dst`, where to put it; `blk`, the block. Out: 1, or the
    card read's result. Its own name is still its place in memory.
+   Called by func_00187390, for each block the card library reads.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_00187250.c func_00187250

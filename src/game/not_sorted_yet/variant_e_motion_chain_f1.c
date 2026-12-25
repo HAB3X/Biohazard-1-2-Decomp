@@ -1,6 +1,6 @@
 /* FILE 1 ONLY | game > not sorted yet > variant_e_motion_chain_f1.c */
-/* File 1's crow helpers: a chain of three motions, the move and matrix after a frame's pushes, and a look ahead for
-   walls while it flies.
+/* File 1's crow helpers: a chain of three motions before it lies down, its move and turn after a frame's pushes, and a
+   look ahead for walls while it flies.
    Games: File 1 only.
    Versions: Japanese. */
 
@@ -20,8 +20,9 @@
 #include "game_not_sorted_yet_f1_decls.h"
 void Crow_SetMotion(DrawObjFull *o, s32 motion, f32 start);
 
-/* A crow step: it plays three motions one after another (0x11, 0x14, 0x17), each starting when the last one ends,
-   then starts action 4. It is row 6 of the crow's step table jtbl_006D8000, run every frame.
+/* A crow plays three motions one after another (motions 0x11, 0x14 and 0x17 of its model; what each looks like is not
+   known yet), each starting when the last one ends, then lies down (action 4, Crow_Down). It is row 6 of the crow's
+   list of steps jtbl_006D8000, run every frame while the crow is in that step.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -51,10 +52,11 @@ void tick_variant_e_stand_sequence(DrawObjFull *o) {
     }
 }
 
-/* Applies the pending deltas of a variant E actor: builds its matrix from its three angles (the turn-angle builder
-   unless its first state byte is 2), moves the position by the local delta turned by the matrix plus the world
-   delta, clears both deltas and writes the new position into the matrix. Crow_Update calls it every frame (and File
-   2's Enemy_RunFrameSavingPlace for its enemy).
+/* Every frame for a crow (Crow_Update calls it), after the frame's pushes: works out its turn grid (its matrix: the
+   grid of numbers that holds its place and turn) from its three angles, the plain way while it attacks (action 2), else
+   with Actor_BuildRotationFromTurns. It then moves the crow by its push along its own facing (turned by that grid) plus
+   its push in the room, clears both pushes, and writes the new place into the grid. This is File 1's copy; File 2 has
+   its own in enter_steps_and_enemy_frames_f2.c, which Enemy_RunFrameSavingPlace calls.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -79,10 +81,11 @@ void apply_variant_e_deltas(DrawObjFull *o) {
     m->m[3][2] = o->pos[2];
 }
 
-/* Traces a segment of `length` forward from a variant E actor's position, turned by its pitch and its heading plus
-   yawOffset, against the room; when it hits, returns 1 with the surface normal in `normal` and the hit point in
-   `hit`. Length is in game units and the turns are 0x10000 a full turn. The crow's flying steps call it to look
-   ahead (Crow_RoamFlyStep, Crow_ChaseFlyStep, Crow_DivePeckStep, Crow_DiveLatchStep).
+/* A crow's look ahead while it flies: checks a straight line of length game units from the crow, along its upward tilt
+   and its heading plus yawOffset (0x10000 is a full turn), against the room's walls and floors (the 0x20FFFF mark picks
+   which kinds of surface count). When the line hits something, it answers 1 and writes the way the surface faces into
+   normal and the place it was hit into hit; else 0. The crow's flying steps call it so it turns before it hits a wall
+   (Crow_RoamFlyStep, Crow_ChaseFlyStep, Crow_DivePeckStep, Crow_DiveLatchStep).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

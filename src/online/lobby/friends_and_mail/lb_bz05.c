@@ -13,6 +13,7 @@
    (CNFile, 2,400 bytes). This makes two copies of it: Friend_data, the list the lobby shows, and tmp_friend_data, a
    second copy for the lobby to change.
    The name is Capcom's own, from Monster Hunter's symbols; what "cpn" and "CN" stand for is not known.
+   Runs when File 2's front end is set up and when the front end resets (FrontEnd_Setup, FrontEnd_Reset).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. File 1's European disc has no online play. */

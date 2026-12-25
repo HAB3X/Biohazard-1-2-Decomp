@@ -29,6 +29,7 @@
    How it works: the flags are kept 32 to a word. n / 32 picks the word, and "1 << (n % 32)" is the one bit inside it;
    "|=" switches that bit on and leaves the rest.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void TimerRunningBit_Set(s32 n) {
@@ -39,6 +40,7 @@ void TimerRunningBit_Set(s32 n) {
 
    In: n, the flag's number. Out: nothing.
 
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void TimerRunningBit_Clear(s32 n) {
@@ -58,6 +60,7 @@ void TimerRunningBit_Clear(s32 n) {
 
    The name is an older guess; it stays because the main program calls the function by it.
 
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 s32 Room_GetSpeechVariant(void) {

@@ -8,9 +8,12 @@
 typedef struct { int buf[0x100]; int buf2[0x100]; int f800; int f804; char cwd[0x8C]; int f894; } MC2Cache;
 extern MC2Cache D_00268048[];
 extern int lookup_libmc2_allocation_word(int, int, int *);
-/* match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. the compiler must see a body for this function to give the game's code; a plain prototype does not.
-   The section is discarded at link, and the game's own _sceMcFatFlushFatCache is the one called. */
+/* A stand-in that does nothing and never reaches the game. The real _sceMcFatFlushFatCache (func_002B6B28_f1.c)
+   writes back the changed piece of the card's block table; this empty copy is only here because the C below must see
+   a body for it to rebuild the game's code. The build throws this copy away, and the game calls the real one.
+   Name: Sony's, from Viewtiful Joe's symbol list (the real function's name).
+   Games: File 1 only.
+   Versions: Japanese. */
 int __attribute__((weak, section(".discard.stub"))) _sceMcFatFlushFatCache(int idx) { return 0; }
 extern int scale_libmc2_cluster_write_to_pages(int, void *, int, int);
 extern int scale_libmc2_cluster_read_to_pages(int, void *, int, int);
@@ -18,6 +21,8 @@ extern int scale_libmc2_cluster_read_to_pages(int, void *, int, int);
 /* Reads one entry of the card's "which block follows which" table. The table is read from the card a piece at a time,
    and the last piece is kept in memory.
    In: `idx`, the card; `n`, the entry; `err`, where to put an error code (0 for none). Out: the entry's value.
+   The card code calls it whenever it follows a file's chain of blocks or looks for free blocks.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6BB0.c _sceMcFatReadFatData

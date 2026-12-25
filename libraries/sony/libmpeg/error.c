@@ -16,6 +16,8 @@
 extern char D_0021FDB8[];
 
 /* Prints a movie decoding error for developers, with "[MPEG ERROR]" in front. A player never sees it.
+   _sceMpegError calls it when the game set no error function.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/error.c _ErrMessage
@@ -27,6 +29,9 @@ void _ErrMessage(char *message) {
 /* Reports a movie decoding error whose message has one number in it: writes the number into the message (up to 256
    letters), then reports it as _sceMpegError does. In: `dec`, the decoder (the library's record of one playing
    movie); `format`, the message with a place for the number; `value`, the number. Out: nothing.
+   The decoder calls it when a film's data is damaged (_getpic, _sliceA0, _getMacroblockAddressIncrement); a player sees
+   at most a skipped picture.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games; File 2 also has its own copy in _sceMpegError1_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/error.c _sceMpegError1
@@ -41,6 +46,8 @@ void _sceMpegError1(_sceMpegDecoder *dec, char *format, int value) {
 /* Reports a movie decoding error. If the game gave the library a function to call on errors (sceMpegAddCallback),
    the message goes there; otherwise it is printed for developers. That needs all three: the decoder has its movie
    record, the decoder itself is there, and an error function is set. In: `dec`, the decoder; `message`.
+   The decoder calls it whenever a film's data is damaged (_pictureData, _slice0, _doCSC2 and _sceMpegError1).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libmpeg/error.c _sceMpegError

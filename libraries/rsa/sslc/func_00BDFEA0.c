@@ -22,6 +22,9 @@ extern X509_NAME *X509_NAME_dup(X509_NAME *xn);
 extern void X509_NAME_free(X509_NAME *a);
 
 /* Copies a list of certificate names, name by name. Out: the new list, or nothing when memory runs out.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDFEA0.c func_00BDFEA0

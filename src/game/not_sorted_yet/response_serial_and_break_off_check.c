@@ -14,8 +14,12 @@
 #include "actor_steps_f2.h"
 s32 Char_StepReadyWeapon(void *o);
 
-/* Copies the response serial of a packet into the actor (and its linked partner) and clears four related bytes.
-   Attacks_UpdateInProgress calls it every frame for an attack in progress.
+/* Copies an attack's reply number into the character or enemy making the attack (what the number is used for is not
+   known yet), and sets four bytes after it to 0xFF (none). The attack record keeps the number at byte 0x1B; the
+   attacker keeps it at byte 0x116, the four bytes are 0x117 to 0x11A. When the attacker belongs to another (byte 0x28,
+   as a shot belongs to whoever fired it), that owner gets the number first and the attacker then gets the same.
+   Attacks_UpdateInProgress calls it every frame for each attack still going on. What the player sees is not shown by
+   this code.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -38,8 +42,11 @@ void restore_packet_response_serial(u8 *p) {
 
 #include "talkcond.h"
 
-/* Tells whether the actor may break off its action: when idle in a zone, or when a control in mask 0x440 is pressed
-   and its policy allows it. Char_RunItemActionStep asks it every frame while an item action runs.
+/* Answers 1 when a character may stop the item action it is doing, else 0. Yes when its byte 2 is 0 (not known yet) and
+   it is standing idle in a zone (Char_CheckZonesAndIdle), or when its motion has passed the point where it may be cut
+   (bit 0x80 of byte 0xCE2), the player presses either aim control (CTRL_AIM_ANY, 0x440) and the weapon-ready step
+   (Char_StepReadyWeapon) agrees. Char_RunItemActionStep asks it every frame while an item action runs, so the player
+   can cut an item use short to aim.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */

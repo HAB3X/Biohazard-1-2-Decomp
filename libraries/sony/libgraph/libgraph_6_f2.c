@@ -46,8 +46,10 @@ extern void _copyAddRefImage(int dst, int src, int res);
 extern char D_00226630[];
 
 /* Finishes one 16-by-16 block of a movie picture. A movie stores most blocks as "like this part of an earlier picture,
-   plus these changes"; this builds the block from those parts.
-   In: `mp`, the movie decoder; `idx`, which of its two work slots.
+   plus these changes"; this builds the block from those parts. Sony's movie unpacker (libmpeg) runs it for each block
+   while a movie plays (_pictureData, _slice0). In: `mp`, the movie unpacker's record; `idx`, which of its two places
+   for blocks being built.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_6.c _doMC

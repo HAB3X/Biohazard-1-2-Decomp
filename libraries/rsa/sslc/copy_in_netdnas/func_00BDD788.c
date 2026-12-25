@@ -3,7 +3,18 @@
 /* netdnas: adds a certificate to a certificate store. Returns 0, with an error reported, when memory runs out or the
    store already holds it. The source path is ./crypto/x509/x509_st.c. SSL-C 2.1.0, the overlay's SSL library.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BDD788.c.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - symbol, likely: line: a symbol is a name the game's name lists give a function; a "likely:" line is our best guess
+     of the library's name for a function still named by its address.
+   - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
+     vouches for it.
+   - lock: a mark that stops two jobs changing the same record at once.
+   - error noted: the library writes a fault number to its error list; no player ever sees it.
+   - open-bn: the published source of Sony's BB Navigator, which includes this library's source.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #ifdef VERSION_F2
 /* File 2's lists name these after File 2's addresses. */
@@ -23,10 +34,15 @@
 extern void func_0070CD30(X509_OBJECT *object); /* likely X509_OBJECT_up_ref_count */
 extern char D_00779728[];                       /* "./crypto/x509/../../crypto/x509/x509_st.c" */
 
-/* The errors are X.509 library 0xB, function 0xE8: reason 0x21 (no memory) and 0x9B (already in the store). */
-/* Adds a certificate to a certificate store. Out: 1; 0 when memory runs out or the certificate is already there
-   (both noted as errors).
-   likely: X509_STORE_add_cert (high; lock lines 0x48 and 0x57 and both error codes as in ref/sslc-2.1.0)
+/* The error numbers are the library's: part 11 (certificates), function 232, and reason 0x21 (no memory) or 155
+   (already in the store). */
+/* Adds a certificate to a store of trusted certificates (the certificates the game checks servers against). It wraps
+   the certificate in a store entry, counts a user of it and puts it in the store's table, holding the stores' lock.
+   When the same certificate was already there, the new entry is taken out and freed and the old one put back. Out: 1;
+   0 when no certificate is given, when memory runs out or when it was already there (the last two noted as errors).
+   Likely library name: X509_STORE_add_cert (the library's published source in open-bn has the same steps and error
+   numbers).
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDD788.c func_00BDD788

@@ -44,11 +44,13 @@ typedef struct NpcCycle NpcCycle;
         } \
     } while (0)
 
-/* A computer-run person waits for a signal, then moves in way 8 until that is done.
+/* A computer-run person waits for a signal, then plays one scripted animation (request 0x640) until it is done. Way 8
+   is the way of moving that plays a requested animation; way 0 is its ordinary way.
 
-   What the player sees: the person behaves normally until something in the game raises its signal; then it makes its
-   special move once and goes back to normal.
-   When the game runs it: once a frame while this is the person's scripted job.
+   What the player sees: the person behaves normally until something in the game raises its signal; then it plays its
+   special animation once and goes back to normal.
+   When the game runs it: once a frame for File 1's NPC model 0x64 while it is outside room 0x64
+   (dispatch_class64_script_phases, player_27_f1.c).
    In: t, the person. Out: nothing; the person itself is changed.
 
    The pieces, by the number in n->scriptStep[2]:
@@ -63,8 +65,8 @@ void Npc_StepMotionEightIdle(Thing *t) {
 
     switch (n->scriptStep[2]) {
     case 0:
-        /* Piece 0. The signal is the byte 0x114C bytes into the NPC (the last byte of unk_113D counted on; which part
-           of the game raises it is not known yet). */
+        /* Piece 0: wait for the signal, a yes/no value kept in the person (the last of the 16 numbers in its field
+           unk_113D; which part of the game sets it is not known yet). */
         if (n->unk_113D[0xF] != 0) {
             n->scriptStep[2] = 1; /* piece 1 next frame */
             n->scriptRequest = 0x640; /* the move asked for, number 0x640 (1600); the numbers are not listed yet */

@@ -2,6 +2,9 @@
 /* FILE 2 ONLY | game > items > inventory > item_combine_f2.c */
 /* File 2's combining of two carried items (the item screen's "combine"), and three ways an item's count is spent.
 
+   Words used below: gGame.unkC6 bit 0 is one of the online option screen's choices (apply_option_flags copies it in;
+   which choice is not known yet); while it is on, counts do not run down.
+
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -42,9 +45,11 @@ void func_0058B360(s16 kind, s16 arg, s16 x, DrawObjFull *o);
 
 void ItemSlot_LetGoOfModel(s32 slot, void *vecA, void *vecB);
 
-/* Takes step - 1 off the item's count, never below 1. No C function calls it yet (its callers are still assembly).
-   Out: 1 when taken; 0 when the count was already used up; 2, taking nothing, while the option bit gGame.unkC6 bit 0
-   is set (counts do not run down then).
+/* Takes one less than step off the item's count (step is the number its caller passes), never leaving less than 1.
+   When it runs: when a character fires a weapon that spends several at a time (ItemSlot_UseUpShots, not turned into
+   C yet); the player sees the count drop.
+   Out: 1 when taken; 0 when the count was already used up; 2, taking nothing, while the online option bit
+   (gGame.unkC6 bit 0) keeps counts from running down.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -71,12 +76,15 @@ s32 ItemSlot_SpendCount(ItemSlot *e, s16 step) {
    In: ia and ib, the two item slots (both carried). Out: 0 nothing happened; 2 ia was used up; 3 ib was used up; 1
    both are left.
 
-   Pieces: Item_FindCombine gives the combination kind and its number (arg); each kind has its own function, and each
-   "other way round" kind (2, 6, 8, 14, 23, 25) runs the same function with the two swapped, its "used up" answer
-   swapped back. Kinds: 1, 2, 22, 23 top one up from the other; 3 merge two stacks; 4-6 change one and use the other
-   up; 7, 8 change a grenade launcher's rounds; 9, 10 turn one into another item; 11, 12 func_00587A50; 13, 14 fill the
-   first; 15, 16 the medical set; 17 David's vinyl tape; 18, 19 the junk parts; 20 change with a follow-up; 24, 25 add
-   eight. When anything happened, func_0058B360 runs the combination's follow-up for the owner.
+   Pieces: Item_FindCombine gives the combination kind and its number (arg); each kind has its own function. Each
+   "other way round" kind (2, 6, 8, 10, 12, 14, 16, 19, 23, 25) runs the same function as the kind before it with the
+   two items swapped; for 2, 6, 8, 14, 23 and 25 an answer of 3 ("the second item was used up") becomes 2, and for 19
+   an answer of 2 becomes 3. Kinds: 1, 2, 22, 23 top one up from the other; 3 merge two stacks; 4-6 change one and
+   use the other up; 7, 8 change a grenade launcher's rounds; 9, 10 turn one into another item; 11, 12 swap the two
+   counts (func_00587A50); 13, 14 fill the first; 15, 16 the medical set; 17 David's vinyl tape; 18, 19 the junk
+   parts; 20 change with a follow-up; 24, 25 add eight. When anything happened, func_0058B360 (not turned into C yet)
+   runs for the owner; it takes the same four values as File 1's Item_RecordCombineInFile, which records the
+   combination in the player's file.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -205,16 +213,20 @@ s8 Item_Combine(u8 ia, u8 ib) {
     return r;
 }
 
-/* Combination kinds 7 and 8: loads other rounds into a grenade launcher or a capsule shooter.
+/* Combination kinds 7 and 8: loads other rounds into a grenade launcher or a capsule shooter (kind 8 is kind 7 with
+   the two items the other way round).
 
+   When it runs: when the player combines a launcher or shooter with other rounds on the item screen (Item_Combine).
    What the player sees: the launcher now fires the new rounds (b's), as many as it holds; the rounds it had come out
-   as a loose box of their own kind (items 0x101-0x105 for the launchers, 0x136, 0x137, 0x13A, 0x13C for the shooters),
-   or b keeps what did not fit, or b is used up.
+   as a loose box of their own kind (burst, flame, acid, extinguisher or gas rounds for the launchers; for the blue,
+   red, green and white shooters, the recovery medicine, hemostat, antidote and antivirus they fire), or b keeps what
+   did not fit, or b is used up. Whatever b ends up holding is also capped at b's own full stack.
    In: a, the launcher; b, the rounds loaded; item, the launcher's item number for the new rounds. Out: 0 when a is no
    launcher (or b's count is below 0); 1 when loaded; 3 when b was used up.
 
-   How the games differ: File 1's Combine_ChangeLauncherRounds knows only the grenade launchers, and does not call
-   func_1DABC0 for the holder.
+   How the games differ: File 1's Combine_ChangeLauncherRounds knows only the grenade launchers, does not cap b's
+   count, and does not run func_1DABC0 (a main-program routine not worked out yet) for the player holding a grenade
+   launcher.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -297,8 +309,12 @@ s32 Combine_ChangeLauncherRoundsF2(ItemSlot *a, ItemSlot *b, s32 item) {
     return r;
 }
 
-/* Combination kinds 15 and 16: George's medical set used on a herb or a medicine turns it into a stronger one with a
-   new count (the large recovery medicine becomes the recovery medicine x3, and so on). Runs from Item_Combine.
+/* Combination kinds 15 and 16: George's medical set used on a herb or a medicine turns it into another with a new
+   count. Runs from Item_Combine, when the player combines the medical set with a herb or medicine on the item screen.
+   The changes, after the item table's own result (id): a large recovery medicine result becomes the recovery
+   medicine with count 3; a large antivirus result becomes the antivirus with count 3; the mixed herb G+G+B keeps the
+   table's result with count 2; the mixed herbs G+G (count 2), G+G+G (count 3) and G+R (count 3) become item 0x13A
+   (the antidote, by the item list).
    In: item, the medical set (anything else does nothing); target, the item it is used on; id, what it becomes. Out: 1
    when it changed, 0 when not.
 
@@ -339,8 +355,9 @@ s32 ItemCombine_ReplaceTarget(ItemSlot *item, ItemSlot *target, s32 id) {
 }
 
 /* Combination kind 17: David makes a new item with his vinyl tape: one length of the tape (item 0x199) he carries is
-   spent (the last one goes), a becomes the new item and b is used up. The pesticide spray recipe (0x1D) keeps the
-   spray's count. Runs from Item_Combine.
+   spent (the last one goes), a becomes the new item and b is used up. When the new item is the flame spray (item
+   0x1D, made from the pesticide spray), it keeps the pesticide spray's count. Runs from Item_Combine, when the player
+   combines the two items on the item screen.
    In: a and b, the two items; id, what a becomes (below 0: nothing). Out: 3 when made, 0 when not (a computer-played
    holder, or an empty item).
    Name: worked out from what it does.
@@ -397,8 +414,10 @@ s32 ItemCombine_UseVinylTapeF2(ItemSlot *a, ItemSlot *b, s32 id) {
 }
 
 /* Moves count between two carried items during a loading action, by how they combine: kind 13 fill the first, 11 and
-   12 func_00587A50, 1 move up to n (ItemSlot_TransferCount). Only items with a loading flag (0xC01) and flag 0x100000
-   take part. Runs from Char_UseItem, during the loading steps.
+   12 swap the two counts (func_00587A50), 1 move up to n, the amount asked for (ItemSlot_TransferCount). Only items
+   whose row has flag 1 (a weapon), 0x400 or 0x800 (two kinds not named yet), and also flag 0x100000 (counts can
+   move), take part. Runs from Char_UseItem during the loading steps; the player sees one count go up and the other
+   down.
    Out: what the move answered; 0 when nothing moved.
 
    How the games differ: File 1 has its own copy of the same name.
@@ -442,10 +461,12 @@ s32 ItemSlot_MovePairQuantity(u8 item, u8 other, s16 n) {
     return result;
 }
 
-/* Spends one charge of the item in slot i, and lets go of its model (ItemSlot_LetGoOfModel, given the two vectors). No
-   C function calls it yet (its callers are still assembly).
-   Out: 0 the slot is empty; 2 charges are left (or the option bit gGame.unkC6 bit 0 keeps them); 1 the last one is
-   gone.
+/* Spends one of the item in slot i as it is thrown, and lets go of its model (ItemSlot_LetGoOfModel, given the two
+   groups of numbers that steer the flying model: three in vecA, two in vecB).
+   When it runs: when a character throws the item it holds (File 2's Char_ThrowHeldItem, and a routine beside it; both
+   not turned into C yet); the player sees the item fly from the hand.
+   Out: 0 the slot is empty; 2 some are left (or the online option bit gGame.unkC6 bit 0 keeps them); 1 the last one
+   is gone.
    Name: worked out from what it does.
 
    Games: File 2 only.

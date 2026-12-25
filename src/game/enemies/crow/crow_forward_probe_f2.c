@@ -9,8 +9,12 @@
 #include "gamedecl.h"
 #include "alpha_hunter_actions.h"
 
-/* Casts a segment of the given length forward from the crow, turned by its pitch and by its heading plus an offset,
-   against the room. On a hit it returns 1 with the hit point and the surface's normal.
+/* Looks for a wall in front of the flying crow: it tests a straight line of the given length (in game units) from the
+   crow, pointing the way it faces (tilted by its nose-up or nose-down angle, and turned by an extra angle it is given),
+   against the room's walls and floors. When the line hits one it returns 1, with the point it hit and the direction
+   that surface faces (so the crow can swerve away); else 0.
+   File 2's copy of probe_variant_e_forward, which File 1's flying steps use to swerve from walls. No C code calls this
+   copy; File 2's flying steps that do are still machine code.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

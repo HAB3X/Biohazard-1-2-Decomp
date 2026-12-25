@@ -52,6 +52,7 @@ enum {
 
 /* Ends the picking of an item on the item screen.
    Name: worked out from what it does.
+   Runs when the player leaves a box or a bag on the item screen (ItemMenu_Run, ItemMenu_RunBox).
    Games: Both games.
    Versions: Japanese. */
 static void end_item_selection(void) {
@@ -62,9 +63,9 @@ static void end_item_selection(void) {
    (from 1, 10 and 19); group 3 is the single slot 28. Out: the slot, or -1 when the group is full.
    Name: worked out from what it does.
 
-   match: the group number arrives in the second parameter, which then walks the slots, as in the original; the
-   original's default path would read the number as an address.
+   match: the group number arrives in the second input, which then walks the slots, as in the original.
 
+   Runs when the player puts an item into the item box (ItemMenu_RunBox).
    Games: Both games.
    Versions: Japanese. */
 static s32 find_free_extra_item_slot(DrawObjFull *o, u8 *group) {
@@ -107,7 +108,7 @@ static s32 find_free_extra_item_slot(DrawObjFull *o, u8 *group) {
      asks a question; AGAIN goes back to the list.
    Name: worked out from what it does.
 
-   match: the gotos join the ends of the steps where the game joins them.
+   match: the jumps (goto) join the ends of the steps where the game joins them.
 
    Games: Both games.
    Versions: Japanese. */
@@ -235,7 +236,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
                 }
                 break;
             case 5:
-                /* Action 5: show the item's model for 120 frames. */
+                /* Action 5: show the item's model for 120 frames (4 seconds). */
                 gUiScreen->unk3046 = 120;
                 gItemModelShown[0] = 1;
                 break;
@@ -449,7 +450,8 @@ s32 ItemMenu_RunBox(InvCell *cell) {
         }
         break;
     case BOXSTEP_STORE:
-        /* STORE: the cursor picks the item to put into Alyssa's bag (items 300 to 302 are handled apart). */
+        /* STORE: the cursor picks the item to put into Alyssa's bag (the green, blue and red herbs, items 300 to 302,
+           are handled apart). */
         end_item_selection();
         move_item_cursor(menu, gUiScreen->itemCursor[gUiScreen->sel], &menu->boxItem);
         place_inventory_cursor(menu->boxItem, &menu->boxItem, gUiScreen->sel, 0, 0);
@@ -624,8 +626,11 @@ enum {
     gItemCellA[0] = &gUiScreen->storage[gItemRequestRow[0] + 1];            \
     start_item_selection()
 
-/* Keeps the item screen on the player picked, unless the character shown is still one of its four listed players.
+/* Puts the item screen back on your own player, unless the player chosen now is still one of the four listed (the
+   others in the room). The same as the twin in item_icon_packets.c.
    Name: worked out from what it does.
+   Runs on the item screen each frame it runs (ItemMenu_Run), so the screen never stays on a player who has left the
+   room.
    Games: Both games.
    Versions: Japanese. */
 static void reset_selected_player_if_unlisted(void) {
@@ -650,6 +655,7 @@ static void reset_selected_player_if_unlisted(void) {
 /* Says whether an item is a wide one, drawn across two cells side by side: the top bit (0x80) of a cell's first byte
    (present). Out: not 0 for a wide item, 0 for an ordinary one.
    Name: worked out from what it does.
+   The item screen asks when it moves the cursor over the items (ItemMenu_Run).
    Games: Both games.
    Versions: Japanese. */
 static inline s32 takes_two_cells(u8 present) {
@@ -663,7 +669,8 @@ static inline s32 takes_two_cells(u8 present) {
      open, ROWS moves over the bag's cells, ROW_ITEM has a cell's box open.
    Name: worked out from what it does.
 
-   match: the count goes up before the cell is found, and most ends of a step leave the function at once.
+   match: the count goes up before the cell is found, and most ends of a step leave the function at once, as the
+   original.
 
    Games: Both games.
    Versions: Japanese. */

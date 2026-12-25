@@ -14,6 +14,7 @@ extern char D_0021A280[];
    this at every screen swap.
    In: `tag`, the settings, whose first number says how long they are. Out: 0 when sent on its way, -1 when the chip's
    data channel never came free.
+   Name: Sony's, from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgraph/libgraph_103228.c sceGsPutDrawEnv
@@ -26,7 +27,8 @@ int sceGsPutDrawEnv(unsigned long *tag)  {
             return -1;
         }
     }
-    /* Step 2. Send the settings. An address in the processor's fast scratch memory is marked as such. */
+    /* Step 2. Send the settings. The processor has a small fast memory of its own (scratch memory, at addresses
+       starting 0x7); an address there gets the mark that tells the copier to look there. */
     *(volatile int *)0x1000A020 = (int)(tag[0] & 0x7FFF) + 1;
     if (((unsigned int)tag & 0x70000000) == 0x70000000)
         *(volatile unsigned int *)0x1000A010 = ((unsigned int)tag & 0x0FFFFFFF) | 0x80000000;

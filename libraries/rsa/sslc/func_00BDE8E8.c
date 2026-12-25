@@ -9,6 +9,8 @@
 #include "http/ssleay_091b_types.h"
 
 /* Gives the certificate extra at a given place. Out: the extra, or nothing for a bad place.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link, but nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDE8E8.c func_00BDE8E8

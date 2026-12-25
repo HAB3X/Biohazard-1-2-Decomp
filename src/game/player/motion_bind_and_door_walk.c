@@ -41,9 +41,11 @@
    The pieces, by the number in act[2]: 0 and "others" walk to the spot; 1 and 2 play the first animation; 3 turns the
    character a quarter turn and starts the second; 4 and 5 play it out; 0xFF goes to step 0xCD.
 
-   The animations are rows 1 to 4 of the characters' shared animation list D_006D57D0 (1 and 3 for step 0xCE, 2 and 4
-   for 0xCF). The first blends in by condition (a blend of -16 in danger, else -8); status mark 0x2000 is set
-   meanwhile.
+   The animations are rows 1 to 4 of the characters' shared list of animations (1 and 3 for step 0xCE, 2 and 4 for
+   0xCF). The first blends in from the pose before it over 16 sixtieths of a second (about a quarter of a second)
+   when the character is in danger, else over 8 (about a seventh of a second); the minus sign the code gives these
+   numbers picks the other of the game's two blend styles (what differs on screen is not known yet). Status mark
+   0x2000 is set meanwhile.
    Name: worked out from what it does (it was Char_AlignToSavedGoalF2).
 
    Games: File 2 only.
@@ -61,7 +63,7 @@ void Char_PlayQuarterTurnAtSpotF2(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         /* Piece 0: note the spot and heading, and take the first step towards it. */
-        o->motionKind = 0x27; /* what others see it doing: 0x27, the code of this move */
+        o->motionKind = 0x27; /* what other players' machines are told it is doing: 0x27, this lining-up move */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->moveStart[0] = o->standPos[0];
@@ -83,7 +85,7 @@ void Char_PlayQuarterTurnAtSpotF2(DrawObjFull *o) {
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
-        /* a blend of -16 in danger, else -8 */
+        /* blend in over 16 sixtieths of a second in danger, else 8 (the minus sign: the other blend style) */
         Char_StartMotionRef(o, 0.0f, o->condition == CONDITION_DANGER ? -16.0f : -8.0f, (MotRef *)(D_006D57D0
             + (o->act[1] == 0xCE ? 1 : 2) * 8));
         break;
@@ -129,11 +131,13 @@ void Char_PlayQuarterTurnAtSpotF2(DrawObjFull *o) {
 
 #ifdef VERSION_F2
 /* Places an object on a set path: six recorded lines of numbers over time (curves) give where it is (left-right,
-   up-down, front-back) and how it is turned, frame by frame. What the game moves this way is not known yet.
+   up-down, front-back) and how it is turned, frame by frame.
 
-   When the game runs it: once a frame for each such object.
+   When the game runs it: File 2's item-handling steps (aiming_and_firing.c) call it for the item in a character's
+   hand when the character holds it in hold style 0xC; you see the item move along its recorded path in the hand.
    In: owner, the object; curves, the six curves; time, the frame to read them at. Out: 1 once any curve has passed
    its last point, or when there is no object; 0 otherwise.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -182,13 +186,14 @@ u8 Curve_SetOwnerMatrixF2(CurveMatrixOwner *owner, CurveRef *curves, f32 time) {
         7     a partner (NPC) stands; a player, once the fade is done, changes rooms and takes its partners along
 
    How the games differ: File 2 blends the door animation in by condition (a blend of -16 in danger, else -8; File 1
-   blends over 3 frames), and keeps the "walking through" status mark in another place.
+   blends over 3 sixtieths of a second), and keeps the "walking through" status mark in another place.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
 void Char_WalkOutThroughDoor(DrawObjFull *o) {
-    /* for this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does, and flag 0x10
-       (not known yet) */
+    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does, and movement
+       flag 0x10 (what that one does is not known yet). */
     o->moveFlags |= 0x1D;
     o->flags |= 0x10000; /* mark 0x10000 of flags (what it does is not known yet) */
     o->noHitTimer = NO_HIT_FOREVER; /* the hit timer never counts down */
@@ -282,8 +287,9 @@ void Char_WalkOutThroughDoor(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 5:
-        /* Piece 5: a player at a door counts frames; at the door kind's own number of frames (the first of the four
-           numbers each door action has in D_006E78FC) it is marked "stopped" and goes to piece 6. */
+        /* Piece 5: a player at a door counts frames (30 a second); at the door kind's own number of frames (the first
+           of the four numbers each kind of door action has in a table of door timings) it is marked "stopped" and
+           goes to piece 6. */
         if (o->type == ACTOR_TYPE_PLAYER && o->atDoor && !((f32)o->timer0++ < D_006E78FC[o->doorAction * 4])) {
             o->act[2]++; /* on to the next piece */
             Char_SetStopStatus(o);
@@ -335,11 +341,14 @@ void Char_WalkOutThroughDoor(DrawObjFull *o) {
    When the game runs it: whenever our character changes action, and when it does something with an item.
    In: o, the character; kind, which message. Out: nothing. Only online, and only for the player this machine plays.
         kind 1: the character's action and step, room, place, heading, health, status, the item in its hand and in
-                use, its aim, its virus level and a few more numbers whose use is not known yet (44 bytes in
-                all; a byte holds one small number, 0 to 255)
+                use, its aim, the room object it stands on, the enemy it aims at, its virus level, and four small
+                numbers the code copies without showing what they are (44 bytes in all; a byte holds one small
+                number, 0 to 255)
         kind 7: what it did with items this frame (12 bytes)
         kind 0, or any other character: nothing is sent
-        any other kind: a message is still sent, with nothing filled in but two zero header bytes
+        any other kind: a message is still sent, with nothing filled in but its two spare opening bytes (both 0)
+   The player sees nothing here; the other players see our character move and act on their screens.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -365,7 +374,7 @@ void Char_SendOwnUpdate(DrawObjFull *o, u8 kind) {
     default:
         return;
     }
-    /* Two header bytes the message carries, always 0 here. */
+    /* Two spare bytes at the message's start, before its contents, always 0 here. */
     m.unk3 = 0;
     m.unk2 = 0;
     switch (kind) {

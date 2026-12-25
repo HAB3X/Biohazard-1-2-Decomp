@@ -42,9 +42,8 @@ int iSignalSema(int);
 /* Runs when the second processor answers a file request (open, read, list a folder and so on). Copies the answer to
    where the asker wanted it and wakes the asker. Every file the game reads through the file library finishes here.
    In: `pkt`, the arriving message; `data` is not used.
-   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. the reply words are copied with memcpy (the original reads each with an lwl/lwr pair), the two
-   sizes are tested before their loops as well, and _sceFs_q is volatile (the waiting threads change it).
+   Code note (for programmers): the answer's numbers are copied with memcpy, the two sizes are tested before their
+   loops too, and _sceFs_q is volatile; only that spelling rebuilds the game's code.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
@@ -110,7 +109,7 @@ void _sceFs_Rcv_Intr(void *pkt, void *data) {
         __builtin_memcpy(dst, rcv + 0x18, 0x40);
         break;
     /* Three requests whose answer starts with its length: copy that many bytes, at most 1,024. */
-    case 23:    /* the three requests whose reply starts with its own length (numbers 23, 25, 26 of the file service) */
+    case 23:    /* the file service's request numbers 23, 25 and 26 (which three is not named in the library) */
     case 25:
     case 26:
         __builtin_memcpy(&dst, rcv + 0x14, sizeof(dst));

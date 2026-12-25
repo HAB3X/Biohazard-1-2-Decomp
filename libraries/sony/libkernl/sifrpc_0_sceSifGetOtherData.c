@@ -34,6 +34,8 @@ void _sceRpcFreePacket(sceSifRpcPktHeader *packet);
    set to return without waiting.
    Out: 0, sent (and, when waiting, done). -1, no free request message. -2, the link was full. -3, no lock could be
    made.
+   No code in either game calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifGetOtherData

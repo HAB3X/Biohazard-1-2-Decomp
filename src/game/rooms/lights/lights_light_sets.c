@@ -1,7 +1,11 @@
 // cc: mwcps2-3.0b38-030307 -O4,s -str readonly
 /* BOTH GAMES | game > rooms > lights > lights_light_sets.c */
-/* GAME.BIN: the room's four light sets (made lights by script ops), and the room objects' places
-   on their grid: their things, areas, collision and pushing. */
+/* GAME.BIN: the room's four light sets: groups of up to 32 lights the room's script switches on and off together
+   (script ops such as Scr_LightOn). See lights.c for the lights themselves.
+
+   Games: Both games (the functions here are File 1's; File 2's copies are in lights_f2.c and
+   lights_light_sets_f2.c).
+   Versions: Japanese. */
 
 #include "common.h"
 #include "options.h"
@@ -57,8 +61,18 @@ void RoomLightSet_LightOff(u8 i);
 void *allocate_lighting_primary_record(void *def, u8 group, u8 kind);
 s32 Light_FreeSlot();
 
-/* Resets the tables that go with them.
-   File 1 only. */
+/* Puts out every light of the room and empties the lighting tables, ready for a new room's lights: no light set
+   picked or in use (D_003062BE and D_003062BD, -1: none), both lists of 64 lights emptied with their counts
+   (D_007131A0 and D_0023BF64, the room's own lights; D_007123A0 and gLightSlotsUsed, the second set), the lights made
+   from the light sets forgotten (gRoomLights), the 32 lights kept for cutscenes forgotten (D_007122A0), the
+   cutscene light work cleared (D_0023BF58), and D_0023BF5C, D_00306290, D_0030629C, D_003062A4 and D_003062B0
+   cleared (lighting values whose use is not worked out yet).
+   What the player sees: the room goes dark until its own lights are put in.
+   When the game runs it: as a room's light sets are loaded (RoomLightSet_Load), before the new sets are used.
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void RoomLightSet_Reset(void) {
     s32 i;
 
@@ -80,8 +94,17 @@ void RoomLightSet_Reset(void) {
     D_0023BF58 = 0;
 }
 
-/* Copies the records in f (version 4 only).
-   File 1 only. */
+/* Loads the room's light sets from the room's light set file f, then resets the room's lights (RoomLightSet_Reset). A
+   light set is a group of up to 32 lights the room's script can switch on and off together (and the room has up to
+   four sets). For each set in the file: its mark (unk0, not 0 when the set is there), its count of lights (n), two
+   blocks of settings whose use is not worked out yet (unk4, 0x34 bytes, and unk38, 0x38 bytes), and its lights (0x34
+   bytes each: colours, place, falloff and reach). Only a file of version 4 is taken.
+   What the player sees: nothing at once; the room's lights come from these sets.
+   When the game runs it: as each room loads, when its lighting is read (load_room_lighting, before RoomLight_Load).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void RoomLightSet_Load(RoomSetFile *f) {
     s32 i;
     s32 j;
@@ -97,6 +120,7 @@ void RoomLightSet_Load(RoomSetFile *f) {
     if (f->version == 4) {
         for (i = 0; i < n; i++, s++, off++) {
             d = (RoomSetDef *)((u8 *)f + *off);
+            /* the set's mark (not 0: there), its count of lights, two blocks of settings, then its lights */
             s->unk0 = d->unk0;
             s->n = d->n;
             memcpy(s->unk4, d->unk8, 0x34);
@@ -110,17 +134,32 @@ void RoomLightSet_Load(RoomSetFile *f) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/rooms/lights/lights_light_sets_f2.c. */
-/* Picks record n (when it's there).
-   File 1 only. */
+/* Picks the room's light set n (0 to 3) as the one RoomLightSet_LightOn and RoomLightSet_LightOff work on, when the
+   set is there (D_003062BE: the picked set).
+   When the game runs it: as the room's default lights are switched on (instantiate_default_lighting_handles), and when
+   a room script picks a light set (Scr_SelectLightSet).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void RoomLightSet_Select(u8 n) {
-    if (n < 4 && gRoomLightSets[n].unk0 != 0) {
+    if (n < 4 && gRoomLightSets[n].unk0 != 0) { /* unk0: not 0 when the set is there */
         D_003062BE[0] = n;
     }
 }
 
 /* NOT USED BY FILE 2: its own is in game/rooms/lights/lights_light_sets_f2.c. */
-/* Makes entry i of the picked record a light (the second set, kind 1).
-   File 1 only. */
+/* Switches on light i of the picked light set: it becomes a light of the second set (the lights that light characters
+   and items; kind 1, a light from a light set, in group 0, all of the room), kept in gRoomLights[i], and its mark goes
+   on in the set's lit (one bit for each of its lights). A light that was already on is put out first; a light with no
+   falloff (range 0 or less) is skipped, and nothing happens when no set is picked.
+   What the player sees: a lamp of the room comes on and lights the characters.
+   When the game runs it: as the room's default lights are switched on (instantiate_default_lighting_handles), and when
+   a room script switches lights on (Scr_LightOn, Scr_AllLightsOn).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void RoomLightSet_LightOn(u8 i) {
     RoomSet *s = &gRoomLightSets[D_003062BE[0]];
     LightDef l;
@@ -137,13 +176,20 @@ void RoomLightSet_LightOn(u8 i) {
     memcpy(l.pos, s->entries[i].pos, 0xC);
     l.range = s->entries[i].range;
     l.reach = s->entries[i].reach;
-    gRoomLights[i] = allocate_lighting_primary_record(&l, 0, 1);
-    s->lit |= 1 << i;
+    gRoomLights[i] = allocate_lighting_primary_record(&l, 0, 1); /* group 0 (the whole room), kind 1 */
+    s->lit |= 1 << i; /* light i of the set is on */
 }
 
 /* NOT USED BY FILE 2: its own is in game/rooms/lights/lights_light_sets_f2.c. */
-/* Takes entry i's light away again.
-   File 1 only. */
+/* Switches off light i of the picked light set: its light of the second set is freed (Light_FreeSlot) and its mark in
+   the set's lit is cleared.
+   What the player sees: that lamp of the room goes out.
+   When the game runs it: when a room script switches a light off (Scr_LightOff), and before a light is switched on
+   again (RoomLightSet_LightOn).
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void RoomLightSet_LightOff(u8 i) {
     RoomSet *s = &gRoomLightSets[D_003062BE[0]];
 

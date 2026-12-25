@@ -39,12 +39,15 @@ extern char D_0021A8B8[];
 extern char D_0021A888[];
 
 #ifdef NON_MATCHING /* InitTLB32MB: hand-written assembly in the original (counted as assembly: HAND_WRITTEN in
-   tools/functions.py): the entry counter stays in t9, a caller-saved register, across three calls to _SetTLBEntry,
-   which no compiler does for an unpinned variable. It matched only with the counter pinned to register 25; unpinned
-   it is 126 instructions for 125. This C is kept as a description. The mtc0 lines are real (C cannot write mtc0) */
+   tools/functions.py). Code note: the original keeps its entry count in one of the processor's working places
+   across three calls, which the compiler never does from C, so this C only describes it (built, it is one processor
+   step longer). The two lines that unlock and lock the map's entries are real processor instructions: C has no way
+   to say them. */
 /* Writes the processor's whole memory map for an ordinary console with 32 MB of memory. The map has 48 entries and
    says which addresses lead to real memory. Runs at start-up and again before the game hands over to another program.
    Out: how many entries are in use.
+   InitTLB calls it once at start-up.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: GGX libs/sony-sdk/src/libkernl/tlbfunc.c InitTLB32MB

@@ -62,7 +62,8 @@ extern u8 gItemModelShown[];
 /* Shows the two-line notice of a character asking for an item, centred near the bottom of the screen (y 380 and 402,
    letter size 20, for 90 frames), after taking away the last one: with isGuest 0, "<name>'s request" and "wants <item>"
    (help texts 25 and 23), and the character's voice; else "<name>'s instruction" and "please use <item>" (texts 26 and
-   24). Only in session mode 1, and not while func_006BCF00 answers 5 or 6. Runs when such a request comes in.
+   24). Only online (session mode 1), and not while the game's screen mode (func_006BCF00, not named yet) is 5 or 6.
+   Runs when such a request comes in.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -301,7 +302,7 @@ void close_status_menu(void) {
     s32 k = gGamePlayerNo[0];
 
     gPlayers[k].flags &= 0xBFFFFFFF;
-    /* Clear the player's menu bit (0x40000000), then close by page; page 0 is none. */
+    /* Clear the player's menu mark (0x40000000: the menu is open), then close by page; page 0 is none. */
     switch (gOpenMenuPage[0]) {
     case 0:
         return;
@@ -321,7 +322,8 @@ void close_status_menu(void) {
         }
         break;
     }
-    /* Both pages: the menu is closed, its drawing and the virus meter go. */
+    /* Both pages: the menu is closed; its drawing, one menu setting (D_0048BF7E, not named yet) and the virus meter
+       go. */
     m->open = 0;
     unregister_menu_draw();
     D_0048BF7E[0] = 0;

@@ -73,8 +73,9 @@ int sceScfGetLanguage(void)  {
     if (IsT10K()) {
         r = gConfigLanguage;
     } else {
-        /* Read it again. Its settings version is bits 13-15 (>> 13, & 7). Version 0 consoles only keep a Japanese or
-           English switch (bit 4); newer ones keep a language number from 0 to 31 in bits 16-20 (>> 16, & 0x1F). */
+        /* Read it again and look at the settings version (a small number in the settings word that says which
+           settings the console keeps). Version 0 consoles only keep a Japanese-or-English switch; newer ones keep a
+           language number from 0 to 31. */
         GetOsdConfigParam(&c);
         if (((c >> 13) & 7) == 0) r = (c >> 4) & 1;
         else r = (c >> 16) & 0x1F;

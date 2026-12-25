@@ -2,7 +2,20 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > e_cbc_3d.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (e_cbc_3d.c).
    The two-key and three-key triple DES CBC ciphers: the method, key set-up and block processing.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - scrambling method (cipher: DES, triple DES, RC2, RC4): a way of scrambling data with a key so only a key holder can
+     read it.
+   - block: the fixed-size piece of data a method works on at a time (8 bytes for DES and RC2, 64 for MD5 and SHA-1).
+   - starting value (IV): extra bytes mixed into the first block, so the same message scrambles differently each time.
+   - block chaining (CBC): each block is mixed with the scrambled block before it.
+   - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
+     for another.
+   - working record (CTX): the record that holds one job in progress, such as a fingerprint sum or a scrambling, between
+     calls.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/evp/e_cbc_3d.c */
@@ -63,7 +76,8 @@
  * [including the GNU Public Licence.]
  */
 
-/* the donor headers' and sources' names for these */
+/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
+   library's own name. */
 #define d_cbc_ede_cipher2 D_00716788
 #include <stdio.h>
 #include "ssl/crypto/cryptlib.h"
@@ -95,7 +109,12 @@ typedef struct {
 
 extern EVP_CIPHER d_cbc_ede_cipher2;
 
-/* Gives the method record for two-key triple DES with chaining.
+/* Gives the method record (the function table and sizes of one scrambling method) for two-key triple DES with block
+   chaining. Triple DES runs DES three times with different keys; the two-key kind uses the first key again as the
+   third. Out: the record.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_3d.c EVP_des_ede_cbc
@@ -103,7 +122,11 @@ EVP_CIPHER *EVP_des_ede_cbc() {
     return (&d_cbc_ede_cipher2);
 }
 
-/* Sets two-key triple DES up with a key and a starting value.
+/* Sets two-key triple DES up: keeps the 8-byte starting value when one is given and makes the working copy of it,
+   then prepares the first two 8-byte keys from the 16-byte key and copies the first as the third.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_3d.c des_cbc_ede_init_key
@@ -126,7 +149,11 @@ int enc;
     }
 }
 
-/* Sets three-key triple DES up with a key and a starting value.
+/* Sets three-key triple DES up: keeps the 8-byte starting value when one is given and makes the working copy of it,
+   then prepares the three 8-byte keys from the 24-byte key.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_3d.c des_cbc_ede3_init_key
@@ -149,7 +176,11 @@ int enc;
     }
 }
 
-/* Scrambles or unscrambles data with triple DES, each block chained to the one before.
+/* Scrambles or unscrambles `inl` bytes with triple DES (DES three times, with the three keys), each 8-byte block
+   chained to the one before. The working record says which way.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/evp/e_cbc_3d.c des_cbc_ede_cipher

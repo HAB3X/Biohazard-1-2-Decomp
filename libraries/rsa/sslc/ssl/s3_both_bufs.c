@@ -71,6 +71,9 @@
 #line 500 /* the line number is part of the binary */
 
 /* SSL 3: gets a connection its read area and write area when it has none. Out: 1, or 0 with an error noted.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl23_connect,
+   ssl3_connect and ssl3_read_bytes.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s3_both_bufs.c ssl3_setup_buffers
@@ -103,6 +106,6 @@ SSL *s;
     s->packet = &(s->s3->rbuf.buf[0]);
     return (1);
 err:
-    SSLerr(157, ERR_R_MALLOC_FAILURE);
+    SSLerr(157, ERR_R_MALLOC_FAILURE); /* error note: ssl3_setup_buffers, "out of memory" */
     return (0);
 }

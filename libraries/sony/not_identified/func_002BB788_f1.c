@@ -9,6 +9,8 @@ typedef struct { int used; char pad[0x18]; } SBB788;
 extern SBB788 D_0026DDC8[];
 
 /* Finds a free one of the memory card library's two connection records. Out: 0 or 1, or -1 when both are in use.
+   Called by _sceMcCoreCreateSocket, when the card library opens a connection to a memory card.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/find_free_libmc2_device_record.c find_free_libmc2_device_record

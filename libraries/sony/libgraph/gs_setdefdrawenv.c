@@ -12,6 +12,7 @@
    screen.
    In: `dp`, the settings to fill; `psm`, the colour format; `w`, `h`, the size; `ztest`, the depth test (0 for none);
    `zpsm`, the depth format. Out: 8, the settings' size in 16-byte units.
+   Name: Sony's, from SOCOM II's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/gs_setdefdrawenv.c sceGsSetDefDrawEnv
@@ -31,12 +32,14 @@ int sceGsSetDefDrawEnv(sceGsDrawEnv1 *dp, short psm, short w, short h, short zte
 	dp->xyoffset1 = SCE_GS_SET_XYOFFSET((2048 - (u_long)(w >> 1)) << 4, (2048 - (u_long)(h >> 1)) << 4);
 	dp->scissor1addr = SCE_GS_SCISSOR_1;
 	dp->scissor1 = SCE_GS_SET_SCISSOR(0, w - 1, 0, h - 1);
-	/* Standard switches: drawing options come with each shape; colours are clamped. */
+	/* Standard switches: drawing options come with each shape; a colour sum past the brightest is held at the
+	   brightest (clamped) instead of wrapping round to dark. */
 	dp->prmodecontaddr = SCE_GS_PRMODECONT;
 	dp->prmodecont.AC = 1;
 	dp->colclampaddr = SCE_GS_COLCLAMP;
 	dp->colclamp.CLAMP = 1;
-	/* Colour dithering is on for 16-bit colour only. */
+	/* Dithering (mixing near colours in a fine pattern, so 16-bit colour shows no steps) is on for 16-bit colour
+	   only. */
 	dp->dtheaddr = SCE_GS_DTHE;
 	if (psm & 2)
 		dp->dthe.DTHE = 1;

@@ -11,7 +11,11 @@
 
 typedef unsigned int u_int;
 
-/* Adds an entry to the processor's memory map. Form for signal handlers. One built-in request, written in assembly.
+/* Adds an entry to the processor's memory map (the table of which addresses lead to real memory). The form for use
+   inside an interruption handler (code that runs the moment hardware breaks in). One built-in request (Sony's number
+   -85), written in the processor's own instructions. In: the entry's four parts.
+   No code in either game calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tlbfunc.c iPutTLBEntry

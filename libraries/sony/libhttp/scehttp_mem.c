@@ -106,7 +106,8 @@ int SignalSema(int id);
 
 int lfree(void *p);
 
-/* Sets up the web library's own memory pool in a block of memory the game hands over. The block is cut into pages of
+/* Sets up the web library's own memory pool in a block of memory the game hands over. sceHTTPInitMemory calls it.
+   The block is cut into pages of
    4,096 bytes. The first pages hold a table with one 16-byte entry for each page; the rest are handed out.
    In: `mem`, `size`, the block. Out: 0, or -1 when the block is too small.
    Name: Sony's, from Monster Hunter's symbol list.
@@ -159,8 +160,10 @@ void *lrealloc(void *p, size_t size);
 
 int lfree(void *p);
 
-/* Makes the web library take its memory from a block the game hands over, managed by the library's own pool. In:
-   `pool`, `size`, the block (0 leaves things as they are). Out: 0, or -1 when the block is too small.
+/* Makes the web library take its memory from a block the game hands over, managed by the library's own pool. No code
+   in the game calls it, so the pool is never used: the library's memory comes from the game's own function (see
+   cooked_malloc). In: `pool`, `size`, the block (0 leaves things as they are). Out: 0, or -1 when the block is too
+   small.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
@@ -178,8 +181,10 @@ int sceHTTPInitMemory(unsigned int pool, unsigned int size) {
     return 0;
 }
 
-/* Hands out memory from the web library's pool. A request over 2,048 bytes gets a run of whole pages. A smaller one
-   gets a piece of a page that has been cut into equal pieces of that size (16, 32, 64 ... 2,048 bytes).
+/* Hands out memory from the web library's pool. lrealloc calls it; nothing else in the game does, as the game never
+   sets the pool up (see sceHTTPInitMemory). A request over 2,048 bytes gets a run of whole 4,096-byte pages. A smaller
+   one gets a piece of a page that has been cut into equal pieces of that size (16, 32, 64 ... 2,048 bytes). The page
+   kinds ("type" 0, 1, 2, 4 to 11) are listed at struct PoolEntry above.
    In: `size`. Out: the memory, or 0 when nothing fits.
    Step map: 1 lock; 2 a large request; 3 a small request; 4 count and unlock.
    Name: Sony's, from Monster Hunter's symbol list.
@@ -358,7 +363,9 @@ void *lrealloc(void *p, size_t size) {
 }
 
 
-/* Gives a block back to the web library's pool. A small piece goes back on its page's chain of free pieces; when every
+/* Gives a block back to the web library's pool. lrealloc calls it. The page kinds ("type" 0 inside a run, 1 a run in
+   use, 2 a free run, 4 to 11 a cut page) are listed at struct PoolEntry above. A small piece goes back on its page's
+   chain of free pieces; when every
    piece of a page is free, the page itself becomes free. A free page or run of pages is joined to free neighbours on
    either side, so large runs form again.
    In: `p`, the block. Out: 0, or -1 when `p` is not a block in use.
@@ -529,8 +536,11 @@ extern void *raw_free_gp;
 
 extern void *last_mfunc_ra; /* where the last memory call came from, kept for finding faults */
 
-/* Asks the game's own function for memory on behalf of the web library. The data place ($gp) is switched to the
-   game's for the call and back afterwards, so the game's function can find its data. In: `size`. Out: the memory.
+/* Asks the game's own function for memory on behalf of the web library. It first writes down the address of the code
+   that called it (last_mfunc_ra, for sceHTTPLibGetMemoryFunctionRA). Then it switches the value code uses to find its
+   own data ($gp, the data base register) to the game's for the call, and back afterwards, so the game's function can
+   find its data. The lobby's web browser sets the game's function at start-up (HttpTaskInitialize, through
+   sceHTTPSetMallocFunction), so the web library's memory requests come through here. In: `size`. Out: the memory.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

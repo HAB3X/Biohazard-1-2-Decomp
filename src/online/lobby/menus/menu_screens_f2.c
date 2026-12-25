@@ -33,9 +33,11 @@ typedef struct {
 extern F2MenuDef2 D_005E8610[12], D_005E8760[12];
 
 
-/* Builds a lobby menu screen from the table D_005E8520 (10 widgets), with its caption and its menu cursor: with unk976
-   set, picture 0x55, caption 9 and menu table 0xE; else picture 0x56, caption 10 and table 0xD. The cursor starts on
-   the last choice (unk901). Runs when the screen opens.
+/* Builds the room's summary page, the first view of File 2's room member screen: its 10 on-screen pieces from their
+   table, then its heading picture, caption and menu. When the player made the room (the work's room-made mark), the
+   heading is picture 0x55, caption 9 and the four-entry menu 0xE; else picture 0x56, caption 10 and the three-entry
+   menu 0xD (pictures, captions and menus are numbered in the lobby's own lists). The menu's cursor starts on the
+   entry last chosen. Runs once as the page opens (step 0 of RoomMembers_RunScreen).
    Games: File 2 only.
    Versions: Japanese. */
 void func_005AF620(NetF2Work *w) {
@@ -84,9 +86,11 @@ void func_005AF620(NetF2Work *w) {
     }
 }
 
-/* Builds a lobby menu screen from the table D_005E8610 (12 widgets, each with its channel), with its caption and menu
-   cursor: with unk976 set, picture 0x55, caption 7 and menu table 0x1E; else picture 0x56, caption 8 and table 0x1D.
-   Runs when the screen opens.
+/* Builds the member detail page, the second view of File 2's room member screen: its 12 on-screen pieces from their
+   table (each with the view it belongs to), then its heading picture, caption and menu. When the player made the
+   room, the heading is picture 0x55, caption 7 and the four-entry menu 0x1E; else picture 0x56, caption 8 and the
+   three-entry menu 0x1D. The menu's cursor starts on the entry last chosen. Runs once as the page opens (step 0 of
+   RoomMembers_RunScreen).
    Games: File 2 only.
    Versions: Japanese. */
 void func_005AF780(NetF2Work *w) {
@@ -134,11 +138,12 @@ void func_005AF780(NetF2Work *w) {
     }
 }
 
-/* Widget task for a menu entry: greys its picture when the screen is busy (gNetFrontStep4) or the widget is on another
-   channel, and otherwise greys every entry but 0x107, 0x109 and 0x10A. The mail entry (0x109) shows picture 0x10A while
-   a kept mail is unread. Runs every frame while the menu is up.
+/* The drawing job of one entry of a room screen's menu (pictures 0x105 to 0x10A): it greys the entry out when the
+   screen is busy with an inner step or the entry belongs to the other view; otherwise every entry but 0x107 (always
+   open) and the mail entry is greyed. The mail entry shows picture 0x109, or 0x10A while a kept mail is unread. A
+   room screen's table lists it for each entry (lobby_ptr_tables_f2.c), so it runs every frame while the menu is up.
 
-   match: the two ways into the line count; separate copies or early returns give other bytes
+   Code note: the two ways into the unread count are written as one shared part, as the original has it.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -173,8 +178,10 @@ void func_005AF8F0(NetWidget *w) {
     }
 }
 
-/* Builds a lobby menu screen from the table D_005E8760 (12 widgets; picture 0x67 gets index 1), with caption 13 and
-   menu table 0x1C, the cursor on the first row. Runs when the screen opens.
+/* Builds the match details page of File 2's hand-over screen (the screen between the room and the game): its 12
+   on-screen pieces from their table (the piece with picture 0x67 is numbered 1, its second copy), caption 13 and the
+   three-entry menu 0x1C, with the cursor on the first entry. Runs once as that view opens
+   (Handoff_RunMemberScreen).
    Games: File 2 only.
    Versions: Japanese. */
 void func_005B00C0(NetF2Work *w) {
@@ -211,9 +218,10 @@ void func_005B00C0(NetF2Work *w) {
     enable_special_black_overlay_pass();
 }
 
-/* Widget task that draws the room detail page's text: the page title with the number of players, the heading, the two
-   name lines with the names beside them, the entry line with the scenario and level (or the character's other name),
-   and up to five lines of the shown member's results, then the chat rows. Runs every frame while the page is up; step 2
+/* The drawing job (a task the lobby runs every frame for an on-screen piece) that writes the room detail page's text:
+   the page title with the number of players, the heading, the two name lines with the names beside them, the entry line
+   with the scenario and level (or, for a character entry, the character's second name from the character list), and up
+   to five lines of the shown member's results, then the chat rows. Runs every frame while the page is up; step 2
    removes it.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -288,8 +296,9 @@ void RoomDetail_DrawText(NetWidget *w) {
     }
 }
 
-/* Starts a list screen: sets its list widget up and makes the widgets of its first list. Runs as screen 10's first
-   step; answers 1.
+/* Starts File 2's screen 10, a screen of two or three scrolling lists: sets its list (the scrolling box and its
+   cursor) up and makes the on-screen pieces of its first list, which the player then sees. Runs as screen 10's first
+   step (func_005BF800); answers 1.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

@@ -37,10 +37,10 @@
     (o)->act[3] = 0
 
 /* NOT USED BY FILE 2: its own is in online/game_session/keeping_players_in_step/online_f2.c. */
-/* Answers 1 when a licker can slide to the pose another console sent: it has one saved (in action 1, one of the listed
-   steps) and the place is more than 10 and less than 500 game units away; else 0. It also keeps the way there, how far
-   it must turn and whether the place is more than 200 units away. Runs from the enemies' pose check table
-   (gEnemyPoseChecks, slot 0 for the licker).
+/* Answers 1 when a licker can slide to the pose another console sent: it has one saved, of one of the listed kinds (0
+   to 13 and 18 to 20), and the place is more than 10 and less than 500 game units away; else 0. It also keeps the way
+   there, how far it must turn and whether the place is more than 200 units away. Runs from the enemies' pose check
+   table (gEnemyPoseChecks, slot 0 for the licker).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -48,7 +48,8 @@ s32 Licker_CheckSavedPose(SavedTargetThing *t) {
     f32 d;
     s32 r = 0;
 
-    /* Only when two of its bytes are clear (not named yet) and it has a saved pose. */
+    /* Only when two of its bytes are clear (not named yet: at 0xBA3 and 0xCCB in File 1, 0xBBB and 0xCE3 in File 2's
+       layout) and it has a saved pose. */
     if (FIELD(t, u8, VER(0xBA3, 0xBBB)) == 0) {
         if (FIELD(t, u8, VER(0xCCB, 0xCE3)) == 0) {
             if (t->hasSaved == 1) {
@@ -92,8 +93,9 @@ s32 Licker_CheckSavedPose(SavedTargetThing *t) {
     return r;
 }
 
-/* Puts the licker in step 0x15 of action 1 (its slide to the saved pose), without saving where it starts. Runs from the
-   enemies' slide table (gEnemySlideStarts, slot 0 for the licker).
+/* Puts the licker in step 21 (0x15) of action 1 (its slide to the saved pose). Unlike Char_StartJointAction it does not
+   note where the action starts (Char_SaveStart); why is not known. Runs from the enemies' slide table
+   (gEnemySlideStarts, slot 0 for the licker) when Licker_CheckSavedPose has said yes.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -102,15 +104,18 @@ void Licker_EnterStep15(DrawObjFull *o) {
 }
 
 /* Starts an action between two characters, from the action button (Char_CheckActionButton): character o goes into step
-   0xA1 of action 1 (sub-step 2 when p is a partner, an NPC), the request is marked on both, and the other consoles are
-   told. Does nothing when p is neither a player nor a partner.
+   161 (0xA1) of action 1 (sub-step 2 when p is a partner, an NPC), and the other consoles are told. What the action is
+   in play is not known yet. The request marks (unkC64 2, unkC65 1, unkC66 the other's network number; not named yet)
+   are set on o only so the update sent to the others (Char_SendUpdate, kind 8) carries them, then o's first two are
+   cleared again; at the end only the other character keeps them (2, 1 and o's number, with unkC68 cleared). Does
+   nothing when p is neither a player nor a partner.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void Char_StartJointAction(DrawObjFull *o, DrawObjFull *p) {
     switch (p->type) {
     case ACTOR_TYPE_PLAYER:
-        /* Another player: step 0xA1, mark the request on both and tell the others. */
+        /* Another player: step 161, mark the request on o, tell the others, mark it on p and clear o's marks. */
         o->act[0] = 1;
         o->act[1] = 0xA1;
         o->act[2] = 0;
@@ -156,9 +161,10 @@ void Char_StartJointAction(DrawObjFull *o, DrawObjFull *p) {
 #include "online_externs.h"
 /* Picks a player within 100 game units that this character can help: one standing, walking or in motion kind 3 who is
    in danger or dying. This character must be a player character, not hurt or busy, and not in motion kind 0x16. In a
-   game played alone, a partner does not pick player 0 unless player 0 is dying. When this character is played on this
-   console and the other is dying, it adds one to the file's note of that and, for a player character, logs event 9 with
-   its character. Answers the player, or 0. The action button code runs it.
+   game played alone, a partner does not pick player 0 unless player 0 is dying. Nothing is picked while D_0048BF88 (a
+   mark not known yet) is set, or when the other's unkBD0 is set. When this character is played on this console and the
+   other is dying, it adds one to a count kept in the save (D_0038968A) and, when the one helped is a player character,
+   logs event 9 with the helped player's character. Answers the player, or 0. The action button code runs it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

@@ -1,5 +1,16 @@
 /* FILE 2 ONLY | game > rooms > lights > lights_f2.c */
-/* Room lighting and fog. */
+/* File 2's room lighting: resetting and loading the room's light sets, and its short-lived lights (flashes).
+
+   Words used here (see lights.c): a light of the "second set" (D_007123A0) lights characters and items; a light of
+   the room's own list (D_007131A0) lights the scenery. A preset (LightDef) is a light's colours, falloff and reach
+   kept in the game's data. A task is a small job the game runs once a frame; the light tasks here (the code at
+   0x005A8F20, 0x005A90B0 and 0x005A92B0, not in C yet) keep their lights for a moment and then free them. A group of
+   the room is the floor sub-kind under a point: it says which part of the room a light lights. Feature 0xAE is one
+   of File 2's game features that can be switched off (disabled_feature_query_zero): with it off, no flash lights are
+   made.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -53,9 +64,19 @@ extern LightDef D_0072DA40;
 
 extern s8 D_0023BF64;
 
-/* Resets the queued slot tables and counters: zeroes the work tables, sets the four slot bytes at 0x3134E4 to -1 and
-   their four flag bytes to 0.
-   File 2 only. */
+/* Puts out every light of the room and empties the lighting tables, ready for a new room's lights (File 2's copy of
+   File 1's RoomLightSet_Reset): no light set picked or in use (D_003134CE and D_003134CD, -1: none), both lists of 64
+   lights emptied with their counts (D_007131A0 and D_24B1BC, the room's own lights; D_007123A0 and D_24B1B8, the
+   second set), the lights made from the light sets forgotten (gRoomLights), the 32 lights kept for cutscenes
+   forgotten (D_007122A0), the cutscene light work cleared (D_24B1B0), and D_24B1B4, D_3134A0, D_3134AC, D_003062A4 and
+   D_003062B0 cleared (lighting values whose use is not worked out yet). It also sets the four players' countdowns
+   D_3134E4 (used by the owner timer task, OwnerTimer_Task) to -1, none running, and their four marks D_3134E8 to 0.
+   What the player sees: the room goes dark until its own lights are put in.
+   When the game runs it: as a room's light sets are loaded (RoomLightSets_Load), before the new sets are used.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomLights_Reset(void) {
     s32 i;
 
@@ -85,9 +106,17 @@ void RoomLights_Reset(void) {
     D_3134E8[0] = 0;
 }
 
-/* Loads a block of item lists into gRoomLightSets: clears the table, copies each list's id, count and 0x34 byte entries
-   when the block's type is 4, then resets the slot tables.
-   File 2 only. */
+/* Loads the room's light sets from the room's light set file (File 2's copy of RoomLightSet_Load): a light set is a
+   group of lights the room's script can switch on and off together. It empties gRoomLightSets (0x1A20 bytes: four
+   sets of 0x684 bytes each), and, for a file of version 4, copies each set's mark (id), its count of lights and its
+   lights (0x34 bytes each: colours, place, falloff and reach; they start 0x74 bytes into the set's record in the
+   file); then it resets the room's lights (RoomLights_Reset).
+   What the player sees: nothing at once; the room's lights come from these sets.
+   When the game runs it: as each room loads, when its lighting is read.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomLightSets_Load(s32 *data) {
     s32 i;
     s32 j;
@@ -114,9 +143,16 @@ void RoomLightSets_Load(s32 *data) {
     }
 }
 
-/* Starts a light task at the given position: unless feature 0xAE is off, with the preset D_0072D980 and a primary and
-   an auxiliary light for the actor's group.
-   File 2 only. */
+/* Lights a short flash at pos for actor a: the preset D_0072D980 placed there becomes both a light of the second set
+   and one of the room's lights, in the group of the floor the actor stands on, and a light task (the code at
+   0x005A8F20) keeps the two for a moment and then frees them. Nothing happens while feature 0xAE is off.
+   What the player sees: the flash of the shot lights the character and the room around it.
+   When the game runs it: when a character fires (the shooting code at 0x00631EE0, not in C yet, which then calls
+   Shot_Fire): the shot's muzzle flash.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Light_SpawnFlash(ActorF2 *a, Vec3 *pos) {
     LightDef def;
     LightTask *task;
@@ -131,9 +167,15 @@ void Light_SpawnFlash(ActorF2 *a, Vec3 *pos) {
     }
 }
 
-/* Starts a light task at the given position: unless feature 0xAE is off, with the preset D_0072DA40 and a primary light
-   for the actor's group, and links it to the actor.
-   File 2 only. */
+/* Lights a flash at pos that goes with actor a: the preset D_0072DA40 placed there becomes a light of the second set,
+   in the group of the floor the actor stands on, and a light task (the code at 0x005A90B0) keeps it with the actor
+   (at byte 0x24 of the task) for a moment and then frees it. Nothing happens while feature 0xAE is off.
+   What the player sees: a light that stays with the character for a moment.
+   When the game runs it: from the code at 0x00553460 and 0x006D6AF0 (not in C yet; what for is not worked out yet).
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Light_SpawnFollowFlash(ActorF2 *a, Vec3 *pos) {
     LightDef def;
     LightTask *task;
@@ -148,9 +190,15 @@ void Light_SpawnFollowFlash(ActorF2 *a, Vec3 *pos) {
     }
 }
 
-/* Starts a light at a position, unless feature 0xAE is switched off: a callback task with a primary and an auxiliary
-   light record for the floor group there.
-   File 2 only. */
+/* Lights a short flash at pos: the preset D_0072DA80 placed there becomes both a light of the second set and one of
+   the room's lights, in the group of the floor under pos, and a light task (the code at 0x005A8F20) keeps the two for
+   a moment and then frees them. Nothing happens while feature 0xAE is off.
+   What the player sees: a flash lights the characters and the room around that point.
+   When the game runs it: from the code at 0x005B22E0 (not in C yet; what for is not worked out yet).
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Light_SpawnFlashAtPos(Vec3 *pos) {
     LightDef def;
     LightTask *task;
@@ -167,9 +215,16 @@ void Light_SpawnFlashAtPos(Vec3 *pos) {
     }
 }
 
-/* Starts a light at a position for an actor in action 2 step 0x12, or for none: a callback task that keeps the actor
-   and has a primary light record for the actor's floor group.
-   File 2 only. */
+/* Lights a flash at pos for actor a while it uses an item (action 2, step 0x12; which item is not worked out yet),
+   or for no actor: the preset D_0072DAC0 placed there becomes a light of the second set, in the group of the floor
+   the actor stands on, and a light task (the code at 0x005A92B0) keeps it with the actor. An actor in any other step
+   gets no light, and nothing happens while feature 0xAE is off.
+   What the player sees: a flash at the character as the item is used.
+   When the game runs it: from the code at 0x00628FB0 (not in C yet; what for is not worked out yet).
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Light_SpawnActionFlash(ActorF2 *a, Vec3 *pos) {
     LightDef def;
     LightTask *task;
@@ -193,8 +248,13 @@ void Light_SpawnActionFlash(ActorF2 *a, Vec3 *pos) {
     }
 }
 
-/* Clears one 0x38-byte record and counts it off, when it exists and is in use.
-   File 2 only. */
+/* Frees light p of the room's own list (one 0x38-byte light of D_007131A0): clears it and counts it off
+   (D_0023BF64), when it is there and in use. Out: 1 when it was freed, else 0. File 2's copy of func_006808F0.
+   What the player sees: that light of the room goes out.
+   When the game runs it: when a light task ends and frees its lights (the code at 0x005A8F20, not in C yet).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_0068E550(u8 *p) {
     if (D_0023BF64 <= 0) {
         return 0;

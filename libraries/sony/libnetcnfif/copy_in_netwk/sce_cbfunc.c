@@ -8,7 +8,8 @@
 extern void iSignalSema(void);
 
 /* Runs when the network settings driver has answered a request. Frees the lock (a "semaphore": a gate the asking job
-   waits at) so the asker can go on. It runs inside an interruption, with other interruptions held off.
+   waits at) so the asker can go on. It runs inside an interruption (a hardware signal that breaks into
+   whatever the processor was doing; here, the driver's answer arriving), with other interruptions held off.
    Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

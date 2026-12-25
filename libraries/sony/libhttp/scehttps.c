@@ -56,9 +56,10 @@ extern char D_0071AC98[];
 
 extern char D_0071ACA0[];
 
-/* A developers' trace of a secure (SSL) connection being set up. The SSL library calls it at each stage of the opening
-   exchange with the server, and it records one character for each stage. A player never sees any of it.
-   In: `ssl`, the connection; `where`, `ret`, the SSL library's details of the event.
+/* A developers' trace (a running record of what happened, for finding faults) of a secure (SSL) connection being set
+   up. sceHTTPSOpen hands it to the SSL library, which calls it at each stage of the opening exchange with the server.
+   It passes one character for each stage to flowpoint_output, which does nothing in the released game, so a player
+   never sees any of it. In: `ssl`, the connection; `where`, `ret`, the SSL library's details of the event.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
@@ -66,7 +67,7 @@ extern char D_0071ACA0[];
 void ssl_info_cb(SSL *ssl, int where, int ret) {
     int state;
 
-    /* Step 1. Note which version of the protocol is in use: SSL 2, SSL 3 or TLS 1. */
+    /* Step 1. Note which version of the protocol (the rules both sides follow) is in use: SSL 2, SSL 3 or TLS 1. */
     if (strcmp(SSL_get_version(ssl), D_0071AC90 /* "SSLv2" */) == 0) {
         ssl_version = 2;
     } else if (strcmp(SSL_get_version(ssl), D_0071AC98 /* "SSLv3" */) == 0) {
@@ -77,7 +78,8 @@ void ssl_info_cb(SSL *ssl, int where, int ret) {
         ssl_version = -1;
     }
 
-    /* Step 2. Clear the last message, after a pause at the most detailed trace setting. */
+    /* Step 2. Only at the most detailed trace setting (debug 3), and only when a message is waiting: pause for it
+       (signal_output), then clear it. At any other setting nothing here runs. */
     if (alert_buf_len > 0 && debug == 3) {
         signal_output();
         memset(alert_buf, 0, 50);
@@ -95,9 +97,10 @@ void ssl_info_cb(SSL *ssl, int where, int ret) {
     }
     htsslstate = state;
 
-    /* Step 4. Record one character for the new stage. The numbers are the SSL library's stage numbers; the comments
-       give its names for them: the client's greeting, the server's greeting, its certificate, the key exchange, the
-       "finished" messages and so on. */
+    /* Step 4. Pass one character for the new stage. The numbers (0x1110 and so on) are the SSL library's own stage
+       numbers, two for each stage; the comment beside each gives the library's name. In order the stages are: the
+       game's greeting, the server's greeting, the server's certificate (its signed proof of who it is), the exchange
+       of keys, and the "finished" messages that close the exchange. */
     switch (state) {
     case 0x1110:
     case 0x1111: /* SSL3_ST_CW_CLNT_HELLO_A/B */
@@ -216,21 +219,23 @@ void ssl_info_cb(SSL *ssl, int where, int ret) {
 
 void ssl_alert_cb(SSL *ssl, int where, int ret);
 
-/* A developers' trace of the warnings and errors ("alerts") on a secure (SSL) connection. The SSL library calls it for
-   every event; only alerts are traced, each as one character.
+/* A developers' trace of the warnings and errors ("alerts") on a secure (SSL) connection. sceHTTPSOpen hands it to
+   the SSL library, which calls it for every event; only alerts are traced, each as one character passed to
+   flowpoint_output (which does nothing in the released game).
    In: `ssl`, the connection; `where`, what kind of event; `ret`, the alert's number.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttps.c ssl_alert_cb
 void ssl_alert_cb(SSL *ssl, int where, int ret) {
-    /* Not an alert (the SSL library's 0x4000 switch in `where`, SSL_CB_ALERT): nothing to trace. */
+    /* Not an alert (the SSL library sets the value 0x4000 in `where` for an alert): nothing to trace. */
     if (!(where & 0x4000)) {
         return;
     }
-    /* An alert being sent. Each alert number has its own trace character. Two of them (41, "no certificate", and the
-       old protocol's 2) also raise a mark the library checks later. The trace characters are given as numbers: 64 is
-       "@", 65 "A", and so on. (8 in `where`: being sent, SSL_CB_WRITE.) */
+    /* Only alerts this side is sending are traced here (the SSL library sets the value 8 in `where` for those). Each
+       alert number has its own trace character, given as a number: 64 is "@", 65 "A", and so on. Two of them (41, "no
+       certificate", and the old protocol's 2) also raise a mark the library checks later; a received alert never
+       raises it. */
     if (where & 8) {
         switch (ret & 0xff) {
         case 0:
@@ -500,7 +505,9 @@ extern EVP_PKEY *user_pkey;
 extern void (*free_func)(void *);
 
 /* Shuts down the secure ("https") side of the web library and frees the certificates it loaded. (A certificate is a
-   signed statement of who a server is; the library holds those of the authorities it trusts.) Out: 0.
+   signed statement of who a server is; the library holds those of the authorities it trusts.) The lobby's web browser
+   calls it when the game leaves the online lobby (HttpTaskCleanup, lb_z07.c); the start-up functions call it to undo
+   a failed start. Out: 0.
    Name: from Monster Hunter's decomp.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */

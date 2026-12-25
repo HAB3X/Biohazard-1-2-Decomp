@@ -31,7 +31,8 @@
 #include "engine_not_sorted_yet_decls.h"
 #include "game_game_flow_room_change_f2_decls.h"
 
-/* Loads the map file (func_1D6FE0) at the next multiple of 64 bytes after the speech data's block.
+/* Loads the map file just after the speech data in memory, at the next place whose number divides by 64 (the loader
+   needs that). func_1D6FE0 (not named yet) does the load; func_1D6FA0 gives the speech data's size.
    GamePhase_LeaveGame calls it before the network screens.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -67,9 +68,10 @@ void GamePhase_LeaveGame(void) {
     flPS2VramFullClear();
 }
 
-/* Starts the opening music of End of the Road, Wild Things, Underbelly, Desperate Times and Flashback on stream
-   channel 0, from a file named by the scenario's number; nothing for the others. File 2's scenario opening phase
-   (the code at 0x005D3D80) calls it.
+/* Starts the opening music of End of the Road, Wild Things, Underbelly, Desperate Times and Flashback, streamed from
+   the disc on the first sound channel (channel 0), from a file named by the scenario's number; nothing for the others.
+   File 2's scenario opening phase calls it (that phase is still kept as the original machine code); you hear the
+   scenario's opening music.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -88,8 +90,7 @@ void ScenarioIntro_StartMusic(void) {
         sprintf(name, D_00752700, room);
         break;
     default:
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: a plain return here
-           adds a second branch after the last case. */
+        /* Any other scenario: no music. Code note: match: the jump to the end, not a return, as in the original. */
         goto end;
     }
     prepare_stream_channel_afs_start(0, 0, (s32)name, 0);

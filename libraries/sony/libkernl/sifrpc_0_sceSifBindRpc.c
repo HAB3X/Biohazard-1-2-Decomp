@@ -34,6 +34,8 @@ void _sceRpcFreePacket(sceSifRpcPktHeader *packet);
    In: `client`, the connection record to fill; `sid`, the service's number; `mode`, set to return without waiting.
    Out: 0, the request was sent (and, when waiting, answered). -1, no free request message. -2, the link was full. -3,
    no lock could be made. Afterwards `client->serve` is 0 when the driver is not loaded yet; callers then try again.
+   The disc, sound, film, controller and network libraries call it (sceCdDiskReady, Ave_SifBindRpc and others).
+   Name: Sony's, from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifBindRpc

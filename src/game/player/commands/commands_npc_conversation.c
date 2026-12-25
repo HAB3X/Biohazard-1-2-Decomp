@@ -2,6 +2,7 @@
 /* The room's other people (NPCs: survivors and such), 0x1170-byte records from the pool gNpcPool, placed from the 64
    records of gNpcRecords: taking turns in the room's talk, whether they are alive, finding who they look for, and the
    messages that keep the other players' machines in step with them.
+   An NPC's states: 2 alive, 3 hurt, 4 dead, 5 being put back at its saved place. Frames: 30 a second.
 
    Games: Both games.
    Versions: Japanese. */
@@ -27,8 +28,9 @@
 void Room_QueueActorMessage(s32 type, u8 id, u8 *b, u8 player);   /* (game/player/player_4.c: s32s) */
 f32 Char_GetDistance(Npc *n, f32 *pos);
 
-/* Queues room message 1 for the NPC's record slot, with four zero bytes, from our player (Room_QueueActorMessage). The
-   NPC code sends it when an NPC dies. Name: worked out from what it does.
+/* Queues room message 1 (the message for a person of the room) for the NPC's place in the record list, with an empty
+   message body (four bytes of 0), from our player (Room_QueueActorMessage); the room's message list then tells the
+   other players' machines about this NPC. The NPC code sends it when an NPC dies. Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -45,8 +47,10 @@ void queue_actor_message_with_zero_payload(u8 slot) {
 /* An NPC's turn in the room's talk, one frame at a time: you hear it speak its line when its turn comes.
    When the game runs it: once a frame while the NPC lives (Npc_DispatchCommandStep and the NPC kinds' own updates).
    In: n, the NPC; b, its turn's state (state, timer, wait). Out: nothing. States:
-     0  look for a speaker of its model (Talk_FindTalker); found: wait half its line's length plus 16 frames (File 2:
-        30). Not found: ask to talk (when shown), then try again after 8 frames
+     0  look for a speaker of its model (Talk_FindTalker); found: wait half that speaker's line (its talkTime, the
+        frames left of its speech, at byte 0xDBC) plus 16 frames, about half a second (File 2: 30, one second). Not
+        found: ask to talk (when shown: its "wants to speak" byte, talk at 0xDA8, goes to 1), then try again after 8
+        frames (about a quarter of a second)
      1  wait; then look again and wait its line's whole length plus 16 frames (File 2: 30)
      2  ask to talk
      3  hold while Talk_IsSpeaker says it speaks
@@ -108,8 +112,8 @@ void Npc_StepConversationTurn(Npc *n, NpcCycle *b) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/player/commands/commands_f2.c. */
-/* Says whether an NPC lives: 2 dead (status bit 0x20), 1 hurt (status bit 0x200, in action 3 or later), else 0. Name:
-   worked out from what it does.
+/* Says whether an NPC lives: 2 dead (status bit 0x20, the dead mark), 1 hurt (status bit 0x200, the "being hurt"
+   mark, while in the hurt action, action 3, or later), else 0 (alive and well). Name: worked out from what it does.
 
    When it runs: once a frame from the NPC commands and jobs (Npc_DispatchCommandStep, Job_AdvanceNpcStep and others).
    How the games differ: File 2's copy is in commands_f2.c (bits 0x40 and 0x400).
@@ -128,7 +132,8 @@ s32 Npc_GetLifeStatus(Npc *n) {
     return 0;
 }
 
-/* Puts an NPC in state s and its scripted action back at its first step. Name: worked out from what it does.
+/* Puts an NPC in state s (2 alive, 3 hurt, 4 dead, 5 being put back) and its scripted action back at its first step.
+   Name: worked out from what it does.
    When it runs: when an NPC's scripted job or route moves it on (Npc_StepScriptedJob, Npc_WalkRouteToNextRoom).
 
    Games: Both games.
@@ -142,9 +147,9 @@ void Npc_SetAction(Npc *n, s8 s) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/player/commands/commands_f2.c. */
-/* Whether player p can be what the NPC looks for: 2 no (not there, not shown, or status bits 0x1E0 set), 1 the NPC is
-   held in a pair (status bit 0x80000; it then takes its partner), 0 yes. Used by Npc_FindWantedTarget. Name: worked
-   out from what it does.
+/* Whether player p can be what the NPC looks for: answers 2 for "no" (not there, not shown, or hurt, dying or dead:
+   any of status bits 0x20 to 0x100), 1 for "its partner" (the NPC is held in a pair, status bit 0x80000, the pair
+   mark; it then takes its partner), 0 for "yes". Used by Npc_FindWantedTarget. Name: worked out from what it does.
 
    How the games differ: File 2's copy is in commands_f2.c.
 
@@ -161,12 +166,14 @@ static s32 Npc_ClassifyTarget(Npc *n, DrawObjFull *p) {
 }
 
 /* NOT USED BY FILE 2: its own is not finished yet. */
-/* Finds who or what an NPC looks for and keeps it in found. By findKind, with findWho:
+/* Finds who or what an NPC looks for and keeps it in found. By the kind of search (findKind) and who it is for
+   (findWho, a number the NPC's record sets):
      0  the player numbered findWho, in its room
      1  the player playing character findWho, in its room
      2  the NPC of model findWho
      3  the monster of kind findWho
-     4  the nearest player in its room within followDistance (game units); one it is paired with wins
+     4  the nearest player in its room within followDistance (game units); a player it is paired with is taken, but
+        the search goes on, so a nearer player later in the list still wins
      5  the farthest player in its room beyond followDistance
      6  the nearest NPC (within 10000 game units)
      7  none: it starts from distance 0 and keeps only nearer ones (a farthest search, as a good guess, that never
@@ -345,8 +352,9 @@ void Npc_PlayQueuedTransitionMessage(Npc *n) {
     }
 }
 
-/* Queues room message 1 for record id, with the bytes 1, 1, b, c, from our player. An NPC walking on to another room
-   sends it (b the room, c 4). Name: worked out from what it does.
+/* Queues room message 1 (the message for a person of the room) for record id, with a four-byte body: 1, 1, then the
+   new room (b) and 4 (c), from our player; the other players' machines then move that person too. Name: worked out
+   from what it does.
    When it runs: when an NPC walks on into another room.
 
    Games: Both games.
@@ -380,11 +388,13 @@ void queue_pair_actor_message(u8 id, s32 b, s32 c) {
 /* State 5 of an NPC: put it back at its saved place and walk it onto the floor there.
    When the game runs it: once a frame in state 5 (Npc_DispatchCommandStep and the NPC kinds' own updates).
    In: a, the NPC. Out: nothing. Pieces, by scriptStep[0]:
-     0   hide it, set it at its saved place (standPos) and heading, and tell the others
+     0   hide it, set it at its saved place (standPos) and heading, and tell the others; func_00347240 is called with
+         160 game units and that place and heading (assembly, not yet in C)
      1-2 wait 5 frames, then show it walking
      3   walk until it is within 20 game units of the place (or held in a pair); tell the others
-     4   done: back to state 2
+     4   done: back to state 2 (alive)
      10  done at once: state 2, shown
+   You see the person reappear at its place and step onto it.
    Name: worked out from what it does.
    Code note: pieces 1, 2 and 3 run on into the next, as in the original.
 

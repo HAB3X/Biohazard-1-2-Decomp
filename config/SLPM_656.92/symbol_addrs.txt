@@ -1261,3 +1261,5 @@ sceDevVu0PutTBit = 0x00101F30; // type:func
 MWSTM_Stop = 0x001643C0; // type:func
 // src: TWIN File 1's PS2RNA_ClearBuf (obj_0015E830.gcc_g8.c): the same code, and it prints "PS2RNA_ClearBuf: not implemented"
 PS2RNA_ClearBuf = 0x0013E920; // type:func
+// src: TWIN File 1's SFX_GetForceSplit (0x0017CF78): the same code, 0x80 bytes earlier like the rest of this library in File 2
+SFX_GetForceSplit = 0x0017CEF8; // type:func

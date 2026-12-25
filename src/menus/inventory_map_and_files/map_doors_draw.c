@@ -30,7 +30,7 @@
    How the games differ: File 1 skips parts with no room and draws kind 5 slanted; File 2 draws kind 5 as a tall thin
    box (3 by 22).
 
-   match: the gotos (draw, flat, next) join the paths of a door where the game joins them.
+   match: the jumps (draw, flat, next) join the paths of a door where the game joins them.
 
    Games: Both games.
    Versions: Japanese. */
@@ -87,7 +87,7 @@ void Map_DrawDoors(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
             if (!test_room_seen(part->roomKey, room->id)) {
                 continue;
             }
-            /* match: gRoomState, through the block it is in, whose address the original takes */
+            /* match: gRoomState is reached through the block it sits in, as the original. */
             /* The room's door words: bit n is door n (first: locked, second: tried). */
             open = gWorldState.rooms[room->id][0];
             known = gWorldState.rooms[room->id][1];

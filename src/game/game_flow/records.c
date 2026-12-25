@@ -33,9 +33,10 @@ s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 /* Tests bit n of a row of bits kept 32 to a word. */
 #define BIT(a, n) ((a)[(n) >> 5] & (1 << ((n) & 0x1F)))
 
-/* The same test as BIT, through a pointer to the word. The event conditions use one form for the items' flags and the
-   other for the scene flags.
-
+/* Answers not 0 when flag i is on in a list of on/off flags kept 32 to a word: the same test as BIT, done another way
+   (it first finds the word that holds flag i). The event conditions use one form for the items' flags and the other
+   for the event flags (test_event_condition).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 static inline u32 TestBit(const u32 *bits, u16 i) {
@@ -51,11 +52,11 @@ static inline u32 TestBit(const u32 *bits, u16 i) {
         0       always
         2       this player is the owner of flag arg[0] (gWorldState.flagOwner)
         7, 12   this player owns both flags arg[0] and arg[1] (7), or either (12)
-        3, 14   bit arg[0] of flag bank 6 is set (14: and bit arg[1])
-        4, 13   scene flag arg[0] is set (13: and arg[1])
-        5       flag-bank bit arg[0] is set
+        3, 14   event flag arg[0] is on (flag bank 6 holds the event flags; 14: and event flag arg[1])
+        4, 13   scene flag arg[0] is on (13: and arg[1])
+        5       once-only flag arg[0] is on (FlagBank_Test, the small bank of 128)
         6       the map levels shown so far match arg[0]
-        11      the difficulty is 3
+        11      the difficulty is 3 (very hard)
         15      this player's character is still in the game
         16      (File 2) the four players' points together reach arg[0]
 
@@ -156,7 +157,7 @@ s32 release_record_node(RecordNode *n);
 
 /* Takes a free log entry, cleared, and adds it at the end of the log.
 
-   Out: the entry; NULL when none is free.
+   Out: the entry; nothing (NULL) when none is free.
 
    log_event_record and Log_EventRecordWithValues call it for each entry they log.
    Name: worked out from what it does.
@@ -187,8 +188,9 @@ RecordNode *alloc_record_node(void) {
 
 /* Makes room in a full log by throwing out its least important entries.
 
-   Out: 1 when a level was thrown out; 0 when nothing more can go. Each call raises the "thrown out" level by one (up to
-   9) and frees every entry at or below it. From then on, entries of that level are no longer logged.
+   Each entry has a level of importance from 0 (least) to 9 (most). Out: 1 when a level was thrown out; 0 when nothing
+   more can go. Each call frees every entry at or below the current "thrown out" level, then raises that level by one
+   (up to 9). From then on, entries of the levels thrown out (below the new level) are no longer logged.
 
    log_event_record and Log_EventRecordWithValues call it when the log is full.
    Name: worked out from what it does.
@@ -257,10 +259,10 @@ void log_event_record(u16 id) {
 
 /* Logs something that happened in play (a pick-up, a death, a revival) with two values and the room it happened in.
 
-   In: id, what happened; a and b, two values that go with it. Out: nothing. Each id has a level of importance (table
-   D_00359350); when the log has already thrown that level out, nothing is logged.
+   In: id, what happened; a and b, two values that go with it. Out: nothing. Each id has a level of importance (0 to 9,
+   from a table of levels by id, D_00359350); when the log has already thrown that level out, nothing is logged.
 
-   How the games differ: File 2 logs only ids below 0x28.
+   How the games differ: File 2 logs only ids below 40 (0x28).
 
    The player steps call it when such a thing happens (Char_ShoulderPartner, Char_PickPlayerToHelp,
    Char_AlignAndHoldForPickUpConfirm, Actor_RunDeadAction and others).

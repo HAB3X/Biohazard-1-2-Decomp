@@ -15,14 +15,15 @@ void Grid_UpdatePos(RoomExtraSlot *s);
 /* Ends any push on room object id: it forgets the push and its direction, moves its model to where it now stands
    when it is in the player's room, and rebuilds the room's walls so characters bump into it there. Runs when the
    player pushing it is taken out of play (Player_BecomeZombie).
-   Name: from a community label (not checked against the game).
+   What the player sees: the box stays where it now stands, solid again.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Grid_ResetRequest(u8 id) {
     RoomExtraSlot *g = &gRoomObjects[id];
 
     if (g->used != 0) {
-        /* forget the push: flag 2 (being moved), its length in frames and both directions */
+        /* forget the push: flag 2 (being moved), its count of push strokes and both directions */
         g->flags &= ~2;
         g->push = 0;
         g->move = 0;

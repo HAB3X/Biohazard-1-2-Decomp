@@ -1,8 +1,12 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BC6730.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library: RSA_free.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BC6730.c.
-   The words these comments use are explained in libraries/README.md.
+   Words: RSA, DSA, DH: key-pair methods; RSA and DSA sign and lock data with a public and a secret key, DH lets two
+   sides agree a shared key over an open line; reference count: how many parts of the program still use a record; it is
+   freed when that reaches 0. Other words: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "http/m2c.h"
@@ -30,6 +34,9 @@ extern char D_0071D7A8[];
 
 /* Lets go of an RSA key record: counts one user out and, when nobody is left, frees its working record, its list of
    values and itself.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used when the game's HTTPS link reads or checks a certificate or a key. Called by EVP_PKEY_free_it, d2i_RSAPublicKey
+   and 4 more.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BC6730.c func_00BC6730

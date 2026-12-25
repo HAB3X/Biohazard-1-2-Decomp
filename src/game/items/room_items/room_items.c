@@ -7,8 +7,11 @@
 
    Words: an item slot is one entry of gRoomItems (256, 60 bytes each), the item in play; its object (ItemObj) is the
    3D model drawn in the room; its pick-up area is the zone (a box on the floor) that lets a character pick it up. A
-   place is the item's number in the placement file (1 up), which the story scripts use. Slot flag 1: placed in the
-   room; 0x800: it glints; 0x400: the glint is stopped; 0x200000: hidden until it is shown; 0x20000000: gone.
+   place is the item's number in the placement file (numbered from 1), which the story scripts use. Slot flag 1:
+   placed in the room (in play); 0x800: it glints; 0x400: the glint is stopped; 0x200000: no pick-up area yet (its
+   model can be shown, but it cannot be taken until a script clears the flag); 0x20000: shown in a hand; 0x20000000:
+   gone. "NULL" is the empty answer: no slot, no object. Item numbers from 10000 up are the scenarios' own items; the
+   game's item list gives them no name.
 
    Games: Both games.
    Versions: Japanese. */
@@ -142,8 +145,8 @@ void ItemActor_UpdateGlint(ItemObj *o);
 s32 Char_FindItemSlot(DrawObjFull *o, u16 id);
 
 /* Empties every item table as a scenario starts (Scenario_ReloadItemSlots): the item slots, the item rows and
-   combinations, the item-by-id index (0xFF: none), the 129 item screen display rows (model size 50 and no turns) and
-   the picked-up bits.
+   combinations, the table that turns an item number into its kind (gItemTypeById; 0xFF: none), the 129 item screen
+   display rows (model size 50, half size, and no turns) and the 32 bytes of picked-up marks (D_0048BDE2).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -168,9 +171,10 @@ void ItemSlot_ClearAll(void) {
     memset(D_0048BDE2, 0, sizeof(D_0048BDE2));
 }
 
-/* Takes a free item slot (slot 0 is never used) and sets it up for item id at place, in room a.
+/* Takes a free item slot (slot 0 is never used) and sets it up for item id at place, in room a (the room it lies in;
+   0 for an item someone carries).
    Used by every function that brings a new item into play.
-   Out: the slot, NULL when all 255 are in use.
+   Out: the slot, or nothing (NULL) when all 255 are in use.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -209,9 +213,10 @@ ItemSlot *ItemSlot_New(s8 a, u16 place, u16 id) {
    In: room, the scenario's number. Out: 1 when placed, 0 when the file is missing or not a placement file.
 
    Pieces: pick one of four lists for this difficulty (difficulty x 4 + a random 0-3) and roll one number 0-99 for the
-   whole scenario; read the list file; each spot holds three choices {item, count, chance in percent}: the roll picks
-   the choice whose share of the 100 it falls in (item 0xFFFF: the spot stays empty). Item 0x3717 gets a count of 600
-   frames at the game's 30 a second (20 seconds; 1200 in the 60-a-second branch).
+   whole scenario; read the list file; each spot holds three choices, each an item number, a count and a chance in
+   percent: the roll picks the choice whose share of the 100 it falls in (item number 0xFFFF: the spot stays empty).
+   The timed item 0x3717 (a Decisions, Decisions item of its own) gets a count of 600 frames at the game's 30 a
+   second (20 seconds; 1200 in the 60-a-second branch).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -279,8 +284,9 @@ s32 Item_LoadPlacesOnline(u16 room) {
 }
 
 /* Puts the scenario's items in their places for an offline game, from the fixed list for this difficulty (file number
-   difficulty + 0x10). Each spot names an item and its count (item 0xFFFF: empty); item 0x3717 gets a count of 20
-   seconds (600 frames at 30 a second; 1200 in the 60-a-second branch). It stops when the item slots run out.
+   difficulty + 16, 0x10). Each spot names an item and its count (item number 0xFFFF: empty); the timed item 0x3717 (a
+   Decisions, Decisions item of its own) gets a count of 20 seconds (600 frames at 30 a second; 1200 in the
+   60-a-second branch). It stops when the item slots run out.
    Runs as the scenario loads (Scenario_ReloadItemSlots), offline.
    Out: 1 when placed, 0 when the file is missing or not a placement file.
    Name: worked out from what it does.
@@ -335,9 +341,10 @@ s32 Item_LoadPlacesOffline(u16 room) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/items/room_items/room_items_reload_room_f2.c. */
-/* Reads the scenario's item file into the work area (from the AFS archives, or as a loose file in development) and
-   hands its three tables to their loaders: the item rows, the item spots and the item screen display rows. Each table
-   is {offset, size}; one with no offset or no size is skipped.
+/* Reads the scenario's item file into the work area (from the game's packed archive files on the disc, the AFS files,
+   or as a loose file in development) and hands its three tables to their loaders: the item rows, the item spots and
+   the item screen display rows. The file's start gives, for each table, where it begins in the file and how long it
+   is; a table with either number 0 is skipped.
    Runs as the scenario loads, from Scenario_ReloadItemSlots.
    Name: worked out from what it does.
 
@@ -375,9 +382,12 @@ void Item_LoadRoomFile(u16 room) {
     }
 }
 
-/* Loads the item file's item rows: header {3, n rows, m combinations, k}, then four offsets: the n rows of 0x18 bytes
-   (gItemInfo), n heights of 4 bytes, k floats of 4 bytes and the m 2-byte combination words. Then fills the item-by-id
-   index (an id of 10000 or more counts as 500 + its last two digits; ids 0-599 only).
+/* Loads the item file's item rows. The table starts with four numbers: 3 (this kind of table), n (how many item rows),
+   m (how many combination numbers) and k (how many glint distances). Then come four places in the file where each
+   part starts: the n item rows (24 bytes each, into gItemInfo), one height per row (how far above its spot an item
+   sits, D_00716770), the k glint distances (D_007175A0) and the m combination numbers (two bytes each, into
+   gItemCombos). Last it fills the table that turns an item number into its kind (an item number of 10000 or more
+   counts as 500 plus its last two digits; numbers 0-599 only).
    Runs as the scenario loads (Item_LoadRoomFile).
    Out: 1 when loaded, 0 when it is not an item-row table.
    Name: worked out from what it does.
@@ -424,8 +434,9 @@ s32 Item_LoadTypes(s32 *p) {
     return 1;
 }
 
-/* Loads the item file's spots: header {3, n}, then n spots of 0x24 bytes. Each spot gives the item at its place its
-   room, position, turn, pick-up shape and pose, and marks it placed (flag 1).
+/* Loads the item file's spots. The table starts with 3 (this kind of table) and n, how many spots; then n spots of 36
+   bytes each. Each spot gives the item at its place its room, position, turn, pick-up shape (its look number) and how
+   it lies on the floor, and marks it placed (slot flag 1).
    Runs as the scenario loads (Item_LoadRoomFile).
    Out: 1 when loaded, 0 when it is not a spot table.
    Name: worked out from what it does.
@@ -462,9 +473,11 @@ s32 Item_LoadSpots(s32 *p) {
     return 1;
 }
 
-/* Loads the item file's item screen display rows ({count, then count rows of 8 bytes}: model size and turns) into
-   gItemTypeProps. Runs as the scenario loads (Item_LoadRoomFile).
+/* Loads the item file's item screen display rows into the item screen's display table (gItemTypeProps): the table
+   starts with how many rows there are, then that many rows of 8 bytes (model size, two turns and a height). Runs as
+   the scenario loads (Item_LoadRoomFile).
    Out: 1 when loaded, 0 when the count is 0.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */
@@ -478,8 +491,10 @@ s32 copy_counted_resource_property_rows(s32 *p) {
     return 1;
 }
 
-/* Gives each computer-played character (NPC models 1 to 0x98) the one item it starts with (D_006EF550: {item, count};
-   0xFFFF: none), when it has room. Runs as the scenario loads (Scenario_ReloadItemSlots).
+/* Gives each computer-played person (person numbers 1 to 152, 0x98) the one item it starts with, from the program's
+   table of starting items (D_006EF550: one entry per person number, an item and a count; item 0xFFFF: none), when it
+   has room. The whole hand-out stops when the item slots run out. Runs as the scenario loads
+   (Scenario_ReloadItemSlots).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -519,13 +534,16 @@ void Item_GiveNpcItems(void) {
     }
 }
 
-/* Makes the 3D object for item id: its model, its update by the item row's kind (D_006D5C30), at the room's centre
-   until placed. a is passed on (File 1: Item_SpawnPickUpEffect; File 2: func_005B1910).
+/* Makes the 3D object for item id: its model, and the function that moves it each frame (picked by the item row's
+   kind from the table D_006D5C30), at the room's centre until placed. a is passed on to the starter of the effect some
+   items carry where they lie (File 1: Item_SpawnPickUpEffect, where 0 starts item 0x3200's effect at once; File 2:
+   func_005B1910).
    Used whenever an item must be seen: lying in the room, in a hand, moving along a path.
-   Out: the object, NULL when none is free.
+   Out: the object, or nothing (NULL) when none is free.
 
    How the games differ: File 2 reads the item's kind from its own table (D_0075D114) and loads the model's parts
-   (RoomModel_LoadBlockSet); File 1 finds the model in the room's model list and copies its bones.
+   (RoomModel_LoadBlockSet); File 1 finds the model in the room's model list and copies the places of its movable
+   parts.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -593,8 +611,9 @@ ItemObj *ItemActor_New(s32 id, s32 a) {
     return o;
 }
 
-/* Makes the item objects again after a room loads (Room_FinishLoading): a carried item (flag 0x20000) gets a new
-   object for its holder's hand; a placed item lying in this room with no holder gets its object and pick-up area.
+/* Makes the item objects again after a room loads (Room_FinishLoading). First the store of item objects is emptied
+   (ItemActor_ResetPool); then a carried item (slot flag 0x20000, "in a hand") gets a new object for its holder's hand,
+   and a placed item lying in this room with no holder gets its object and pick-up area.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -633,17 +652,19 @@ extern PoseEntry D_00730390[][4];
 #endif
 /* Makes the 3D object of the item lying in slot e (again), and its pick-up area.
 
-   What the player sees: the item appears on the floor or on a shelf; a glinting item (flag 0x800) first glints after
-   60 to 91 frames (2 to 3 seconds at 30 a second).
+   What the player sees: the item appears on the floor or on a shelf; a glinting item (slot flag 0x800) first glints
+   after 60 to 91 frames (2 to 3 seconds at 30 a second).
    When the game runs it: when a room loads, when a script shows an item, when an item is swapped onto the floor, and
    when a waiting item appears.
-   Out: the object, NULL when none is free.
+   Out: the object, or nothing (NULL) when none is free.
 
-   Pieces: its place and turn from the slot. Some special items are only set on the floor (File 1: 0x3200; File 2:
-   0x2CF7, 0x2B01, 0xA1). Any other unheld item: a dropped one (not from the placement file) takes its pose from its
-   row's pose table when there is one (lying at an angle, its glint point D_007175A0 away); else it is raised by its
-   row's height (D_00716770). A dropped item is never hidden. Then the pick-up area, the first glint wait and the floor
-   under it.
+   Pieces: its place and turn from the slot. The items players put down are only set on the floor (File 1: the
+   Leech Man's item 0x3200; File 2: the Desperate Times item 0x2CF7, the item 0x2B01 that enemies eat, and the placed
+   time bomb 0xA1). Any other unheld item: a dropped one (not from the placement file) takes how it lies from the
+   pose table (by where it lies and its kind) when there is an entry (lying at an angle, its glint point some way off,
+   from the glint distances D_007175A0); else it is raised by its row's height (D_00716770). A dropped item always
+   gets its pick-up area (flag 0x200000 is cleared). Then the pick-up area, the first glint wait and the floor under
+   it.
 
    How the games differ: File 2's pose table is D_00730390, File 1's D_006EF3A0.
    Name: worked out from what it does.
@@ -681,7 +702,7 @@ void *ItemSlot_MakeActor(ItemSlot *e) {
     ) {
         Coll_GetFloorSubKind(o->pos, o->unk241, 0xFF);
     } else if ((u16)e->owner == 0) {
-        /* An unheld item: its matrix follows its turn (0x80000); a dropped one may lie posed. */
+        /* An unheld item: each frame its turn and size set its shape (flag 0x80000); a dropped one may lie posed. */
         o->flags |= 0x80000;
         col = ItemSlot_GetInfo(e->index)->unkC;
         k = ItemSlot_GetInfo(e->index)->unkD;
@@ -718,8 +739,8 @@ void *ItemSlot_MakeActor(ItemSlot *e) {
     return o;
 }
 
-/* The four floor corners of item e's pick-up box in the room (x, z, in game units): its shape's corners (D_006EF080)
-   turned by the item's heading and moved to its place.
+/* The four floor corners of item e's pick-up box in the room (x, z, in game units): its shape's corners (from the
+   program's table of pick-up shapes, D_006EF080) turned by the item's heading and moved to its place.
    Used by ItemSlot_MakeArea.
    Name: worked out from what it does.
 
@@ -767,7 +788,7 @@ void ItemSlot_MakeArea(ItemSlot *e) {
     e->proxy = create_active_type80_proxy(e->index, c, top, bottom);
 }
 
-/* The slot of the item at place (1 up), in use or not; NULL when none.
+/* The slot of the item at place (places are numbered from 1), in use or not; nothing (NULL) when none.
    Used by the story script's item commands below.
    Name: worked out from what it does.
 
@@ -865,8 +886,10 @@ ItemSlot *ItemSlot_NewOwned(u16 who, u16 id, s16 count) {
     return e;
 }
 
-/* Story script command: the item at place appears (placed, flag 0x200000 set) and gets its object when it lies in this
-   room unheld. Runs from the scripts' "show item" command (Scr_ShowItem).
+/* Story script command: the item at place appears: it is placed (slot flag 1) and gets its model when it lies in this
+   room unheld, but it also gets flag 0x200000, so it has no pick-up area yet: the player sees it but cannot take it
+   until a later "restore" or "place again" command clears the flag. Runs from the scripts' "show item" command
+   (Scr_ShowItem).
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1007,6 +1030,8 @@ ItemSlot *ItemPlace_SetGlint(s16 place, s32 on) {
 
 /* Story script command: stops (on 1) or allows (on 0) the glint of the item at place, on the slot and on its object
    (flag 0x400). Out: the slot, NULL when no item has that place.
+   Runs from the scripts' "stop item glint" command (File 1's script_op_resource_signed_byte_adapter, File 2's
+   Script_SetItemNoGlint).
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1035,9 +1060,9 @@ ItemSlot *ItemPlace_SetNoGlint(s16 place, s32 on) {
     return e;
 }
 
-/* Story script command: the item at place is put back in the room and appears after a wait of a frames (an object
-   started by Item_StartDelayedUpdate), when it lies in this room unheld and has no object. Runs from
-   Script_PutBackItem.
+/* Story script command: the item at place is put back in the room and appears after a wait of a sixtieths of a second
+   (an object started by Item_StartDelayedUpdate, which halves the number into frames in normal play), when it lies in
+   this room unheld and has no object. Runs from Script_PutBackItem.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1071,7 +1096,10 @@ ItemSlot *ItemPlace_PutBack(s16 place, s32 a) {
     }
 }
 
-/* Which of the bits in mask item object o's row has (gItemInfo flags); 0 when o or its row is missing.
+/* Which of the flags asked about (mask) item object o's kind has in its row of facts (gItemInfo); 0 when o or its row
+   is missing.
+   When it runs: once a frame for each item drawn (RoomItems_DrawAll asks it for flag 0x04000000, the kinds drawn in
+   order of distance).
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1093,13 +1121,15 @@ u32 ItemActor_GetTypeFlags(ItemObj *o, u32 mask) {
 
    What the player sees: a small sparkle on the item for 4 frames, then a wait, then another.
    When the game runs it: once a frame from the item's update, while it glints (flag 0x800) and the glint is not
-   stopped (0x400). Herbs never glint (ids 0x12C-0x12E), nor File 1's 0x27A6 or File 2's 0x299A-0x299C, 0x2B2A-0x2B2C,
-   0x2CF5 and 0x76.
+   stopped (0x400). The three herbs never glint (green, blue and red, 0x12C-0x12E), nor File 2's concrete piece (0x76),
+   nor some scenarios' own items (File 1's 0x27A6; File 2's 0x299A-0x299C, 0x2B2A-0x2B2C and 0x2CF5).
 
    Steps (o->glint):
-     0  count the wait down (o->unkE, frames); at the end, spark at the item (or at its glint point, unk218 along its
-        turn, for an item lying at an angle) and go to 1
-     1  shine for 4 frames, then wait again (the wait Effect_SpawnGlint left in unk12, up to 0xFFF frames)
+     0  count the wait down by one a frame (30 a second; the object's counter at byte 0xE); at the end, mark the item
+        lit (flag 0x1000, so the drawing lights it), spark at the item (or, for an item lying at an angle, at its glint
+        point, that far along its turn) and go to 1
+     1  shine for 4 frames, then clear the lit mark and wait again: the wait Effect_SpawnGlint chose (its low 12 bits,
+        at most 4095 frames)
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1159,10 +1189,11 @@ void ItemActor_UpdateGlint(ItemObj *o) {
 
    What the player sees: an item in a character's hand shows only while that character is in this room and drawn (and
    not while the camera switch hides it); a lying item glints and stays posed.
-   Pieces: a hidden-model bit (0x80000000). A carried item (0x20000): put away when its holder is gone or downed
-   (status 0x5E0); hidden when the holder is in another room, not drawn, or seen through the camera switch; else it
-   takes the holder's floor kind. A lying item: its glint, its removal when marked (0x100000), and its matrix from its
-   turn and size (0x80000).
+   Pieces: the model's "hidden" flag (0x80000000) keeps it from being drawn. A carried item (flag 0x20000, "in a
+   hand"): put away when its holder is gone or down (any of the status marks 0x5E0, the downed and similar states);
+   hidden when the holder is in another room, not drawn, or seen through the camera switch; else it takes the kind of
+   floor its holder stands on (for its lighting). A lying item: its glint, its removal when marked (flag 0x100000),
+   and its shape from its turn and size (flag 0x80000).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -1212,7 +1243,7 @@ void ItemActor_Update(ItemObj *o) {
         o->unk241[0] = h->floorSubKind;
         return;
     }
-    /* A lying item: glint, go when marked, and keep its matrix in step with its turn and size. */
+    /* A lying item: glint, go when marked, and keep its shape in step with its turn and size. */
     if ((o->flags & 0x800) && !(o->flags & 0x400)) {
         ItemActor_UpdateGlint(o);
     }
@@ -1226,8 +1257,9 @@ void ItemActor_Update(ItemObj *o) {
     }
 }
 
-/* Whether character o passes an item spot's who-may-take test: test 0 anyone; 1 the player whose number is val; 2 the
-   character val. want 1: o must match; 0: o must not.
+/* Whether character o passes an item spot's who-may-take test. The spot keeps three numbers: the test (0 anyone; 1
+   one player, by player number; 2 one character), the number it names (val), and whether o must be
+   that one (want 1) or must not be (want 0).
    Used before a pick-up at a spot (request_take_item_from_zone) and by computer partners looking for items.
    Out: 1 passes, 0 not.
    Name: worked out from what it does.
@@ -1270,9 +1302,9 @@ s32 test_zone_who_matches(ZoneWho *z, DrawObjFull *o) {
 /* Whether character who (0-3 a player, 4 and up a character the computer plays) may pick up the item in slot item.
    Runs before any pick-up or swap, for players and computer partners.
 
-   What the player sees: the pick-up is refused when the character already carries the same item and the item allows
-   only one (flag 0x8000000), or, in Below freezing point, when it carries an item of the set that rules it out (0x34BE
-   rules out 0x34BC and 0x34BD).
+   What the player sees: the pick-up is refused when the character already carries the same item and the item's row
+   has flag 0x8000000 ("one only"), or, in Below freezing point, when it carries an item of the set that rules it out
+   (that scenario's own items: 0x34BE rules out 0x34BC and 0x34BD, and each of those rules out 0x34BE).
    Out: 1 yes, 0 no (also when the slot is not in use or the character is missing).
    Name: worked out from what it does.
 

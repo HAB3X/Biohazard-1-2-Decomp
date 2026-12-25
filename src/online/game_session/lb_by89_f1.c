@@ -11,10 +11,12 @@
 
 /* Lb_shop_init: wipes the record of the four players of an online game before a new game is set up (Lb: lobby code from
    Monster Hunter). The name is Monster Hunter's, where this memory (lbShop) belongs to the lobby's shop; Outbreak keeps
-   the game's four players there (aq_shop.h).
+   the game's four players there (aq_shop.h). Runs when the lobby hands a room's players over to the game about to start
+   (Match_TakeRoomMembers calls it by its address, func_823FD0).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
-   Games: File 1 JP/US only.
-   Versions: Japanese. */
+   Games: File 1 only.
+   Versions: Japanese; File 1's USA release has it too.
+   Not in the PAL release. */
 // src: MH1 0x00536710
 void Lb_shop_init(void) {
     memset(&lbShop, 0, LBSHOP_SIZE);

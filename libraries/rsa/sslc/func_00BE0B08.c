@@ -63,6 +63,9 @@ extern X509_NAME *X509_NAME_new(void);
 /* Makes an empty record for the main body of a certificate, with its parts. Out: the record, or nothing with an
    error noted.
    @bug: a failed member allocation returns null without freeing what was already allocated. SSLeay does the same.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by X509_new and
+   d2i_X509_CINF.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE0B08.c func_00BE0B08

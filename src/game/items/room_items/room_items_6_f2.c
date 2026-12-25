@@ -38,8 +38,9 @@ void RoomItem_SendRemove(u8 index);
    In: room, the scenario's number. Out: 1 when placed, 0 when the file is missing or not a placement file.
 
    Pieces: pick one of four lists for this difficulty (difficulty x 4 + a random 0-3) and roll one number 0-99 for the
-   whole scenario; read the list file; each spot holds three choices {item, count, chance in percent}: the roll picks
-   the choice whose share of the 100 it falls in (item 0xFFFF: the spot stays empty). A time bomb gets a fuse of 300
+   whole scenario; read the list file; each spot holds three choices, each an item number, a count and a chance in
+   percent: the roll picks the choice whose share of the 100 it falls in (item number 0xFFFF: the spot stays empty).
+   A time bomb gets a fuse of 300
    frames at 30 frames a second or 600 at 60 (10 seconds either way).
    Name: worked out from what it does.
 
@@ -107,7 +108,8 @@ s32 RoomItems_PlaceRandom(u16 room) {
 }
 
 /* Puts the scenario's items in their places for an offline game, from the fixed list for this difficulty (file number
-   difficulty + 0x10). Each spot names an item and its count (item 0xFFFF: empty); a time bomb gets a 10-second fuse
+   difficulty + 16, 0x10). Each spot names an item and its count (item number 0xFFFF: empty); a time bomb gets a
+   10-second fuse
    (300 frames at 30 frames a second, 600 at 60). It stops when the item slots run out.
    Runs as the scenario loads (Item_ReloadRoom), offline.
    Out: 1 when placed, 0 when the file is missing or not a placement file.
@@ -157,8 +159,11 @@ s32 RoomItems_PlaceFixed(u16 room) {
     return 1;
 }
 
-/* In Desperate times, counts down item 0x2CF7 wherever it lies in use, by one a call, and has it taken out of the game
-   (RoomItem_SendRemove) when its count reaches 0 while the game is online.
+/* In Desperate times, counts down the placed item 0x2CF7 (that scenario's own item, put down from 0x2CF4; the item
+   list gives it no name) wherever it lies in use, by one a frame (30 a second; Item_PutDownPlaced starts it at about
+   one minute, 1800 plus a small table number), and has it taken out of the game (RoomItem_SendRemove) when its count
+   reaches 0 while the game is online; the players see it vanish.
+   When it runs: once a frame, from the items' update (Items_UpdateAll).
 
    Games: File 2 only.
    Versions: Japanese. */

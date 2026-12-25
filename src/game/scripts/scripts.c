@@ -175,14 +175,9 @@ extern DiffVals D_006E36D0[];
 extern void (*D_006D67A0[])(Job *j);      /* the jobs' functions by kind (us) */
 extern void (*D_006D67D0[])(Job *j);      /* (the other players, offline) */
 
-/* Script op: start job args[1] of kind args[0] for us (offline: for player 1 or 2 when they
-   are "us") with args[2..6], unless it runs already. */
-extern void (*D_006D66F0[])(Job *j); /* the room's job, by room */
+extern void (*D_006D66F0[])(Job *j); /* the scenario's job runner, by scenario (Scr_StartEvent) */
 extern s16 gScriptOptions[8];
 extern RoomPair D_0048A010[][4];
-
-/* NPCs by model id: ids from 200 are the room's (gRoomNpcIds[id] + 200). */
-
 extern Scene294 D_0048AEA4;
 extern PlacedView gRoomObjects[32];
 
@@ -256,7 +251,8 @@ s32 Scr_Sleep(u32 *args) {
 }
 
 /* Room script op 0x05: starts our player's script timer args[0] to count args[1] frames (30 a second), with args[2]
-   saying what it is for; a timer already running is left alone. Returns 0 (the script goes on).
+   kept beside it (what the game does with that number is not known yet); a timer already running is left alone.
+   It is a hidden timer: the script tests it later; nothing shows on screen. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -332,9 +328,10 @@ s32 Scr_LoopBackAndYield(u32 *args) {
     return 1;
 }
 
-/* Room script op 0x0B: sets (args[2] 1) or clears (0) flag args[1]. args[0] picks the flag kind: 0 our event flag
-   (EvFlag_PutAsOurs), 1 a flag of the scene (gWorldState.flags), 2 a scenario flag (EvFlag_PutAsScenario). Returns 0
-   (the script goes on).
+/* Room script op 0x0B: sets (args[2] 1) or clears (0) flag args[1]. args[0] picks the kind of flag: 0 an event flag
+   set by us (the story's flags; the other players are told our player set it); 1 a scene flag (flags kept in the
+   world state for this play-through); 2 an event flag set by the scenario itself (the other players are told it came
+   from no player). The story then reacts to the flag (a door opens, a scene plays). Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -360,8 +357,9 @@ s32 Scr_FlagOp(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x0C: sets (args[2] not 0) or clears (0) bit args[1] of the game-wide flags (args[0] 0) or of the
-   scene's fourth flag bank (any other args[0]). Returns 0 (the script goes on).
+/* Room script op 0x0C: sets (args[2] not 0) or clears (0) flag number args[1] of the game-wide flags (args[0] 0), or
+   of the world state's fourth group of flags (any other args[0]). Unlike op 0x0B it reaches these two other groups
+   of flags, and notes no player. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -394,8 +392,8 @@ s32 Scr_NextRoutineAndYield(u32 *args) {
     return 1;
 }
 
-/* Room script op 0x10: lets room camera args[0] be used (its on byte, at 0x34, set to 1). Returns 0 (the script goes
-   on).
+/* Room script op 0x10: lets room camera args[0] be used (its "on" mark set to 1): the view can now cut to it when you
+   walk into its area. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -427,8 +425,8 @@ s32 Scr_AllCamerasOn(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x13: switches the view to room camera args[0] (Camera_ForceRoomCamera, with args[1]). Returns 0 (the
-   script goes on).
+/* Room script op 0x13: cuts the view to room camera args[0] and holds it for args[1] frames (30 a second; 0xFFFF
+   holds it until the script lets go). Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -437,8 +435,8 @@ s32 Scr_ForceCamera(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x15: when room camera args[0] is the one in use, lets go of it (the hold at byte 6 cleared) and
-   switches it off, so the normal camera choice takes over again. Returns 0 (the script goes on).
+/* Room script op 0x15: when room camera args[0] is the one in use, lets go of it (its hold cleared) and switches it
+   off, so the normal camera choice takes over again. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -452,9 +450,10 @@ s32 Scr_ReleaseCamera(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x14, an if: passes when the camera's kind (byte 0x25) is not 4 and args[0] is 1, or is 4 and args[0]
-   is 0. When the test fails it skips to the matching else or endif and returns 2 (the script reads on from there); when
-   it passes it returns 0.
+/* Room script op 0x14, an if: asks whether a camera is being held by force (its override kind is 4, set when a script
+   or job cuts to a camera, as op 0x13 does). It passes when no camera is held and args[0] is 1, or one is and args[0]
+   is 0. When the test fails it skips to the matching else or endif and returns 2 (the script reads on from there);
+   when it passes it returns 0.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -476,8 +475,10 @@ s32 Scr_IfCameraKind4(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x16: asks for a set camera view (Camera_AskForKind5View) from args[0] to args[2], with args[3] a
-   percentage turned into a scale (100 is 1.0). Returns 0 (the script goes on).
+/* Room script op 0x16: shakes the camera: it asks for the room camera's kind 5 view, a short up-and-down move of the
+   camera's height along one of the game's stored shake curves. args[0] picks the curve; args[1] and args[2] are two
+   more numbers the shake takes (what they hold is not known yet); args[3] is its
+   strength as a percentage (100 is full strength). Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -606,10 +607,12 @@ s32 Scr_ItemTakeFromHolder(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x36, an if: compares the count of the carried item with id args[0] (byte 0x24 of its record, such as
-   the bullets in a gun) with args[1]. args[2] is the test: 0 equal, 1 not equal, 2 at least, 3 at most, 4 more than, 5
+/* Room script op 0x36, an if: compares the count of the carried item with id args[0] (how many it holds, such as the
+   bullets in a gun) with args[1]. args[2] is the test: 0 equal, 1 not equal, 2 at least, 3 at most, 4 more than, 5
    less than. Fails when nobody carries the item. When the test fails it skips to the matching else or endif and returns
    2 (the script reads on from there); when it passes it returns 0.
+   Unlike the other ifs, it does not count one more level of ifs. The skip only compares levels from where it starts,
+   so this does no harm.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -675,9 +678,13 @@ s32 Scr_ItemPlaceGlint(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x38: makes item args[1] (args[2] goes with it) for player args[0] and puts it in their first empty
-   place: ids 400 to 420 go in the 32-place extra item list, other ids in the four item places. Nothing happens for a
-   negative player or id, an inactive player, or when no item could be made. Returns 0 (the script goes on).
+/* Room script op 0x38: makes item args[1] (args[2] items of it, such as rounds in a gun) for player args[0] and puts
+   it in their first empty place: ids 400 to 420 go in the list of 32 more items, other ids in the four item places.
+   Nothing happens for a negative player or id, or when no item could be made. Returns 0 (the script goes on).
+   Runs from a room's script: you see the item in that player's items.
+   @bug: the item is made before the player is checked. For a player who is not in the game, a player number past the
+   last player, or a player with no empty place, the item is still made (owned by that number) but goes in none of
+   their places. Op 0x39 checks the player first.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -721,8 +728,9 @@ s32 Scr_GiveCharExtraItem(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x39: as op 0x38, for the first active player whose character is args[0]; when that player has no
-   empty place it tries the next one of that character. Returns 0 (the script goes on).
+/* Room script op 0x39: as op 0x38, for the first active player whose character is args[0] (args[2]: how many);
+   it makes the item only once it has found such a player. Returns 0 (the script goes on).
+   The name says "kind", but it picks a player by character.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -766,8 +774,12 @@ s32 Scr_GiveKindExtraItem(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x3A: makes item args[1] (args[2] goes with it) for the NPC with number args[0] and puts it in the
-   NPC's first empty item place (four, at byte 0x4C of its record). Returns 0 (the script goes on).
+/* Room script op 0x3A: makes item args[1] (args[2] items of it) for the first NPC (a person the game runs) of model
+   args[0] and puts it in that NPC's first empty item place (an NPC has four). The item's owner is model args[0] plus
+   4 (owners 0 to 3 are the players). Returns 0 (the script goes on). You may later see the person use or hand over
+   the item.
+   The name says "Enemy", but it gives the item to an NPC: File 2's copy is Scr_GiveItemToNpc, and that name would fit
+   here too.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -801,10 +813,12 @@ s32 Scr_GiveEnemyExtraItem(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x62: shows a message (args[0] to args[4]: which text and how). When our character is in no state to
-   see it (status bit 0x80), a stock message (D_006E3510) shows once instead and our character is marked out; status
-   bits 0x100 or 0x20 mark them out with no message. A character marked out is then made dead (Player_ForceDead).
-   Returns 0 (the script goes on).
+/* Room script op 0x62: shows a story message on screen (args[0] to args[4]: which text, and four numbers for how it
+   shows). When our character has status mark 0x80 (a status is a set of on/off marks the game keeps for each player;
+   what this mark stands for is not known yet), a fixed message shows once instead and our character is marked out;
+   when our character is dead or down (status marks 0x20 and 0x100), they are marked out with no message. A character
+   marked out is then made dead (Player_ForceDead). Last it clears the "we move" mark (the byte the room script
+   raises when it sends our player on, op 0x69). Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -844,8 +858,9 @@ s32 Scr_Message(u32 *args) {
 }
 
 /* Room script op 0xE7: sets our event flag args[0] when the area (zone) of kind 3 with that id holds every player
-   (args[1] 0; players out of the game count as inside) or holds no player still in the game (args[1] 1). Used for
-   "everyone reached the exit" and "everyone left the room" checks. Returns 0 (the script goes on).
+   (args[1] 0; players out of the game count as inside) or holds no player still in the game (args[1] 1). Kind 3 is a
+   plain area of the room; it only counts when its own second kind number is 0 or 2. Used for "everyone reached the
+   exit" and "everyone left the room" checks. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -926,9 +941,10 @@ s32 Scr_SetFlagByZone(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x157: switches on the kind 12 zone args[0] and, when one player stands in it, sets flag args[2] (our
-   event flag when args[1] is 0, else a scene flag). args[3] 0 picks the player by number args[4] (4 is ours), any other
-   args[3] by character args[4]. Players out of the game never count. Returns 0 (the script goes on).
+/* Room script op 0x157: switches on zone args[0] of kind 12 (an area of the room this op watches) and, when one
+   player stands in it, sets flag args[2] (our event flag when args[1] is 0, else a scene flag). args[3] 0 picks the
+   player by number args[4] (4 is ours), any other args[3] by character args[4]. Players out of the game never count.
+   Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1055,12 +1071,13 @@ s32 Scr_IfOurKind(u32 *args) {
 
 /* Room script op 0x156, an if that asks one question about one player. args[0] picks the player: 0 by number args[1] (4
    is ours), 1 by character args[1]. args[2] is the question, args[3] the value it uses, and the if passes when the
-   answer is args[4] (1 yes, 0 no): 0 the player's number is args[3] (or, with the top bit set, is in the bit mask
-   args[3]), 1 the character is args[3] (or is in the mask), 2 the motion group is args[3], 3 out of the game (with
-   args[3] 1, status bit 8 counts too), 4 in the game and in room args[3], 5 the player set event flag args[3], 6 a
-   status bit (0x20 offline, 0x100 online), 7 offline and a computer-controlled partner. A player who is not found gives
-   the answer that fails. When the test fails it skips to the matching else or endif and returns 2 (the script reads on
-   from there); when it passes it returns 0.
+   answer is args[4] (1 yes, 0 no): 0 the player's number is args[3] (or, when args[3]'s top bit is set, args[3] is a
+   list of player numbers, one on/off mark each, and the player is among them); 1 the character is args[3] (or is in
+   such a list); 2 the player's motion group (the set of moves it is using) is args[3]; 3 out of the game (with args[3]
+   1, a dying player counts too: status mark 8); 4 in the game and in room args[3]; 5 the player set event flag
+   args[3]; 6 dead (status mark 0x20 in single play; 0x100, down, online); 7 single play and a computer-controlled
+   partner. A player who is not found gives the answer that fails. When the test fails it skips to the matching else
+   or endif and returns 2 (the script reads on from there); when it passes it returns 0.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1200,9 +1217,10 @@ s32 Scr_EndIf(u32 *args) {
     return 0;
 }
 
-/* Room script op 0xE6, an if: passes when bit args[0] of the game-wide flags (gGlobalFlags) is set and args[1] is 1, or
-   is clear and args[1] is 0. When the test fails it skips to the matching else or endif and returns 2 (the script reads
-   on from there); when it passes it returns 0.
+/* Room script op 0xE6, an if: passes when flag args[0] of the game-wide flags is set and args[1] is 1, or is clear and
+   args[1] is 0. Game-wide flags are a second group of flags beside the event flags (op 0x0C sets them). When the test
+   fails it skips to the matching else or endif and returns 2 (the script reads on from there); when it passes it
+   returns 0.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1228,8 +1246,8 @@ s32 Scr_IfFlagB(u32 *args) {
     return 0;
 }
 
-/* Tests bit n of a flag list; not 0 when it is set. (It reads the word into a local first: that keeps the original's
-   order of work.)
+/* Tests flag n of a list of flags; not 0 when it is set. Used by op 0xEC below. match: (kept this way to rebuild the
+   original exactly) it reads the flag's word first and tests it after, as the original does.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1239,8 +1257,8 @@ static inline u32 FlagTest(u32 *flags, u32 n) {
 }
 
 /* Room script op 0xEC, an if: passes when event flag args[0] is set while the game-wide flag of the same number is
-   clear, and args[1] is 1; with args[1] 0 it passes in every other case. When the test fails it skips to the matching
-   else or endif and returns 2 (the script reads on from there); when it passes it returns 0.
+   clear, and args[1] is 1; with args[1] 0 it passes in every other case. When the test fails it skips to the
+   matching else or endif and returns 2 (the script reads on from there); when it passes it returns 0.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1315,9 +1333,10 @@ s32 Scr_IfDifficulty(u32 *args) {
     return 2;
 }
 
-/* Room script op 0xF2: sets room counter [args[0]][args[1]] (gRoomCounters, such as a time limit) to a value picked by
-   the difficulty: args[2] under 100 picks one of 16 values from the game's table (D_006E36D0), 100 and up one of 16
-   from the scenario's own table (a list at byte 0x34 of the loaded scenario script). Returns 0 (the script goes on).
+/* Room script op 0xF2: sets countdown args[1] of room args[0] (a room countdown holds frames left, 30 a second; such
+   as a time limit) to a value picked by the difficulty: args[2] under 100 picks one of 16 values from the game's own
+   table of numbers by difficulty, 100 and up one of 16 from the scenario's own table (a list the loaded scenario
+   script carries). Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1336,9 +1355,9 @@ s32 Scr_SetCounterByDifficulty(s32 *args) {
 }
 
 /* Room script op 0xD0: starts job args[1] (a small task that runs every frame beside the script) of kind args[0],
-   running this scenario's event function (D_006D66F0, by scenario) with args[2] to args[6]. A job already running is
-   left alone. Offline, players 1 and 2 have their own job lists; player 3 starts nothing. Returns 0 (the script goes
-   on).
+   running this scenario's job runner (the game keeps one per scenario) with args[2] to args[6]. A job already running
+   is left alone. In single play, players 1 and 2 have their own job lists; player 3 starts nothing. Returns 0 (the
+   script goes on). You see what the job does: a model turning, a question, a timer.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1376,8 +1395,9 @@ s32 Scr_StartEvent(u32 *args) {
     return 0;
 }
 
-/* Room script op 0xD1: as op 0xD0, but the job's function comes from the kind args[0]: from D_006D67A0 for the first
-   player's list, D_006D67D0 for the other players' lists (offline). Returns 0 (the script goes on).
+/* Room script op 0xD1: as op 0xD0, but the job's function comes from the kind args[0]: from the game's list of job
+   functions for the first player's list, or from a second list for the other players' lists (single play). Returns 0
+   (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1420,9 +1440,11 @@ s32 Scr_SetupEvent(u32 *args) {
     return 0;
 }
 
-/* Room script op 0xF4: sets bit args[1] of word 5 of room state row args[0] (gRoomState). Returns 0 (the script goes
-   on).
-   Name: worked out from what it does (first given by a fan's label list).
+/* Room script op 0xF4: in room args[0]'s saved door state, sets door or switch args[1]'s mark in the sixth column of
+   marks (one mark per door or switch, 0 to 15). While that mark is set, that switch's countdown does not run and a
+   lock-pick does not wear its lock down (door_flags.c). Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list). The name does not fit: it holds a room
+   switch.
    Games: Both games.
    Versions: Japanese. */
 s32 script_op_set_strided_halfword_bank(s32 *args) {
@@ -1432,8 +1454,8 @@ s32 script_op_set_strided_halfword_bank(s32 *args) {
     return 0;
 }
 
-/* Room script op 0x40: sets bit args[1] of flag word args[0] (column 0 of gRoomState, per room). Returns 0 (the script
-   goes on).
+/* Room script op 0x40: in room args[0]'s saved door state, sets door args[1]'s mark in the first column of marks (one
+   mark per door or switch, 0 to 15; this column probably marks a door open). Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1442,7 +1464,8 @@ s32 Scr_FlagWordSet(s32 *args) {
     return 0;
 }
 
-/* Room script op 0x41: clears bit args[1] of flag word args[0]. Returns 0 (the script goes on).
+/* Room script op 0x41: clears what op 0x40 sets: door args[1]'s mark in the first column of room args[0]'s saved door
+   state. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1451,8 +1474,8 @@ s32 Scr_FlagWordClear(s32 *args) {
     return 0;
 }
 
-/* Room script op 0x42: sets bit args[1] of flag word args[0] and tells the other players' games. Returns 0 (the script
-   goes on).
+/* Room script op 0x42: as op 0x40 (sets door args[1]'s mark in room args[0]'s first column), and tells the other
+   players' games, so the door opens for them too. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1461,8 +1484,8 @@ s32 Scr_FlagWordSetTold(s32 *args) {
     return 0;
 }
 
-/* Room script op 0x43: clears bit args[1] of flag word args[0] and tells the other players' games. Returns 0 (the
-   script goes on).
+/* Room script op 0x43: as op 0x41 (clears door args[1]'s mark in room args[0]'s first column), and tells the other
+   players' games. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1474,11 +1497,11 @@ s32 Scr_FlagWordClearTold(s32 *args) {
 #ifdef VERSION_F2
 extern u16 D_0048AFB4[][6];
 #endif
-/* Room script op 0xB8, an if: passes when bit args[1] of flag word args[0] is set and args[2] is not 0, or is clear and
-   args[2] is 0. When the test fails it skips to the matching else or endif and returns 2 (the script reads on from
-   there); when it passes it returns 0.
-   Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: File 2 reads the words from D_0048AFB4, its copy of the table.
+/* Room script op 0xB8, an if: passes when door args[1]'s mark in the first column of room args[0]'s saved door state
+   (what ops 0x40 to 0x43 change) is set and args[2] is not 0, or is clear and args[2] is 0. When the test fails it
+   skips to the matching else or endif and returns 2 (the script reads on from there); when it passes it returns 0.
+   Name: worked out from what it does (first given by a fan's label list). The name does not fit: it tests a door mark.
+   How the games differ: File 2 reads the same table under its own name (D_0048AFB4).
    Games: Both games.
    Versions: Japanese. */
 s32 script_op_condition_strided_halfword(u32 *args) {
@@ -1512,9 +1535,10 @@ s32 script_op_condition_strided_halfword(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x45: fills place args[2] of the script's eight option places: D_0048BF28 gets args[1] (with bit
-   0x8000 added when args[0] is not 0) and gScriptOptions gets args[3]. A place of 8 or more is ignored. Returns 0 (the
-   script goes on).
+/* Room script op 0x45: fills place args[2] of the script's eight value places: its setting becomes args[1] (with the
+   mark 0x8000 added when args[0] is not 0) and its count becomes args[3]. The on-screen countdown (op 0x133) shows a
+   place's count, at 30 a second, and the places are kept in the game's saves. A place of 8 or more is ignored.
+   Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1537,10 +1561,12 @@ s32 Scr_SetOption(s32 *args) {
     return 0;
 }
 
-/* Room script op 0x68: for each player playing character args[0], sets where they go next in the scene record: room
-   args[1], entry point args[2], not placed yet. When that player is us, it also raises the script's "we move" mark
-   (gScript.unkE0). Returns 0 (the script goes on).
-   Name: worked out from what it does (first given by a fan's label list).
+/* Room script op 0x68: for each player playing character args[0], sets where they go next in the world state: room
+   args[1], start point args[2] (one of that room's start points, the spots where players appear), and "not placed
+   yet", so the room start puts them on that point. When that player is us, it also raises the script's "we move"
+   mark. Returns 0 (the script goes on). You see that character appear at the start point.
+   Name: worked out from what it does (first given by a fan's label list). The name does not fit: it sends a character
+   to a start point.
    Games: File 1 only.
    Versions: Japanese. */
 s32 script_op_queue_actor_type_control(u32 *args) {
@@ -1570,9 +1596,9 @@ s32 script_op_queue_actor_type_control(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x173: gives Cindy's player args[1] herbs of kind args[0] (green, blue or red: ids 0x12C to 0x12E) for
-   her herb case. Only when she carries the herb case (0x19D) and holds fewer than 3 of that herb; she never ends with
-   more than 3. Returns 0 (the script goes on).
+/* Room script op 0x173: gives Cindy's player args[1] herbs of kind args[0] (green, blue or red: item ids 300 to 302)
+   for her herb case. Only when she carries the herb case (item 413) and holds fewer than 3 of that herb; she never
+   ends with more than 3. Returns 0 (the script goes on). You see the herbs in Cindy's herb case.
    Name: worked out from what it does.
    How the games differ: File 2 has its own copy (func_00673FC0).
    Games: File 1 only.
@@ -1616,8 +1642,8 @@ s32 Scr_GiveCindyExtraItems(u32 *args) {
     if (who < 0 || has == 0 || n >= 3) {
         return 0;
     }
-    /* Give only as many as bring her to 3. Written this way so it rebuilds the original exactly; the game plays the
-       same. match: the conditional expression keeps the loop start out of the branch delay slot. */
+    /* Give only as many as bring her to 3. match: (kept this way to rebuild the original exactly) written as one
+       "a ? b : c" choice, so the compiler orders the steps as the original does. */
     count = count + n > 3 ? 3 - n : count;
     /* Make each herb and add it to her extra items. */
     for (k = 0; k < count; k++) {
@@ -1630,9 +1656,9 @@ s32 Scr_GiveCindyExtraItems(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x85: puts the pair of numbers args[1], args[2] in the first empty one of room args[0]'s four pair
-   places (D_0048A010; an empty place holds 0xFFFF twice). Nothing happens when all four are used. Returns 0 (the script
-   goes on).
+/* Room script op 0x85: adds a person to room args[0]: it puts the pair of numbers args[1], args[2] (the first is a
+   person's model number) in the first empty one of the room's four NPC places (an empty place holds 0xFFFF twice).
+   Nothing happens when all four are used. Returns 0 (the script goes on). You may later meet that person there.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1652,7 +1678,8 @@ s32 Scr_AddRoomPair(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x6B: sets gGame.unk60 to 1 (what reads it is not known yet). Returns 0 (the script goes on).
+/* Room script op 0x6B: sets one byte of the game's state to 1. Nothing in the C read so far reads that byte, so what
+   the player sees is not known yet. Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1661,8 +1688,9 @@ s32 script_op_raise_global_request_4bae30(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x82: runs func_00652820 on the NPC with id args[0]. Ids of 200 and up name one of the room's own NPCs
-   (gRoomNpcIds), turned into its model id. Returns 0 (the script goes on).
+/* Room script op 0x82: hands the person with id args[0] to a function that is not turned into C yet (func_00652820),
+   so what the person does is not known yet. Ids of 200 and up name one of the room's own people, turned into its
+   model id. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1676,8 +1704,9 @@ s32 Scr_NpcAction(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x89: puts NPC args[0] (200 and up: one of the room's own) at the point args[2], args[3], args[4]
-   (game units) through Npc_SetUnplacedPosition, with args[1] and args[5]. Returns 0 (the script goes on).
+/* Room script op 0x89: sets where person args[0] (200 and up: one of the room's own) will appear: the point args[2],
+   args[3], args[4] (game units), for a record of theirs not yet placed. args[1] and args[5] are two more numbers the
+   placing takes (what they hold is not known yet). Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1697,8 +1726,9 @@ s32 Scr_SetNpcPosition(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x8A: calls Npc_FindRecord on NPC args[0] (200 and up: one of the room's own) with args[1] and flags
-   0x40000000. Returns 0 (the script goes on).
+/* Room script op 0x8A: finds the first record of person args[0] (200 and up: one of the room's own) that is not
+   placed yet and hands it args[1] and the setting 0x40000000. caprado's notes (a fan's notes on the scripts) say op
+   0x8B brings a person into play; what each setting changes is not known yet. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1712,7 +1742,8 @@ s32 Scr_NpcFindA(u16 *args) {
     return 0;
 }
 
-/* Room script op 0x8B: as op 0x8A, with -1 and flags 0x40000008. Returns 0 (the script goes on).
+/* Room script op 0x8B: as op 0x8A, with -1 in place of args[1] (fans' notes: no set place) and the setting
+   0x40000008. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1726,8 +1757,8 @@ s32 Scr_NpcFindB(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x8C: as op 0x8A, with -1 and flags 0x10 plus 0x80000000 (args[1] not 0) or 0x40000000 (0). Returns 0
-   (the script goes on).
+/* Room script op 0x8C: as op 0x8B, with the setting 0x10 plus 0x80000000 when args[1] is not 0, or plus 0x40000000
+   when it is 0. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1741,7 +1772,8 @@ s32 Scr_NpcFindC(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x83: stores args[1] in byte args[0] of D_0048AF30. Returns 0 (the script goes on).
+/* Room script op 0x83: stores args[1] in place args[0] of a table of bytes in the world state (File 2's notes: the
+   table that follows the room variants). What reads it is not known yet. Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -1750,8 +1782,8 @@ s32 script_op_store_indexed_byte_4b9da0(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x110: sets script variable args[0] (at gScript byte 0xC8) to args[1]; a number past the last variable
-   is ignored. Returns 0 (the script goes on).
+/* Room script op 0x110: sets script variable args[0] (a number the script keeps for itself) to args[1]; a number past
+   the last variable is ignored. Returns 0 (the script goes on).
    Name: worked out from what it does.
    How the games differ: File 1 has 4 variables (0 to 3), File 2 has 8 (0 to 7).
    Games: Both games.
@@ -1780,8 +1812,8 @@ s32 Scr_ClearVars(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x120: sets bit args[0] of the running timers (set_or_clear_auxiliary_spk_bit). Returns 0 (the script
-   goes on).
+/* Room script op 0x120: starts timer args[0]: it switches on that timer's "running" flag
+   (set_or_clear_auxiliary_spk_bit, a name from a fan's list that does not fit). Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1790,7 +1822,8 @@ s32 Scr_TimerOn(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x121: clears bit args[0] of the running timers. Returns 0 (the script goes on).
+/* Room script op 0x121: stops timer args[0]: it switches that timer's "running" flag off. Returns 0 (the script goes
+   on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1799,8 +1832,9 @@ s32 Scr_TimerOff(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x122: sets the scene's byte 0x295 to args[0]; when that changes it, byte 0x294 becomes 0xFF (so
-   whatever reads it starts again). Returns 0 (the script goes on).
+/* Room script op 0x122: picks which row of the room script's speech table is in use (args[0]). When that changes the
+   row, the world state's "speech played" mark becomes 0xFF, so the speech of the new row plays from the start.
+   Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -1812,11 +1846,12 @@ s32 script_op_change_global_byte(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x4A: for every zone (an invisible area of the room) of kind 0 or 2 with id args[0], sets its mark
-   (byte 0x73 for kind 0, 0x72 for kind 2) and stores args[1] times 4096 plus args[2] in it. Returns 0 (the script goes
-   on).
+/* Room script op 0x4A: for every door zone (an invisible area of the room, kind 0 or 2) with id args[0], switches on
+   one of its marks and stores in it one number made of two: args[1] in the top 4 bits and args[2] in the low 12 bits
+   (args[1] times 4096 plus args[2]). What the door does with that number is not known yet. Returns 0 (the script
+   goes on).
    Name: worked out from what it does.
-   How the games differ: File 2 stores the number at byte 0x6A, File 1 at 0x74.
+   How the games differ: the two games keep the number at different places in the zone's record.
    Games: Both games.
    Versions: Japanese. */
 s32 Scr_SetZoneFlags(u32 *args) {
@@ -1852,8 +1887,8 @@ s32 Scr_SetZoneFlags(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x5F: sets the lock word (the eighth of the words at 0x5A) of every zone of kind 0 or 2 with id
-   args[0] to args[1]. Returns 0 (the script goes on).
+/* Room script op 0x5F: sets the lock value of every door zone (kind 0 or 2) with id args[0] to args[1]. Which values
+   lock and which unlock is not known yet. Returns 0 (the script goes on). You find the door locked or open.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1884,9 +1919,10 @@ s32 Scr_SetDoorLock(u32 *args) {
     return 0;
 }
 
-/* Room script op 0xB5: sets byte 0x71 of every zone of kind 0 with id args[0] to args[1] and starts its switch
-   (Switch_StartFromZone); zones of kind 2 get the byte too, and start their switch only when they have one (word 0x50
-   not 0). Returns 0 (the script goes on).
+/* Room script op 0xB5: sets the direction value of every door zone of kind 0 with id args[0] to args[1] and puts its
+   switch (the moving door) in place (Switch_StartFromZone); door zones of kind 2 get the value too, and put their
+   switch in place only when they have one. You see the door already standing in the position the value picks, with
+   no movement. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1924,10 +1960,11 @@ s32 Scr_SetZoneSwitchValue(u32 *args) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/scripts/scripts_14_f2.c. */
-/* Room script op 0x135: switches on the kind 5 zone with id args[0], giving it one of args[1] to args[4] picked at
-   random through the difficulty's table (D_006E3860). Nothing happens when this player does not control their own
-   character, when the scene already holds 8, or when the pick is -1, is already in the scene's list, or is meant for
-   another character (the top half of the number: 8 is anyone). Returns 0 (the script goes on).
+/* Room script op 0x135: puts a file (one of the documents you can find and read) in a spot you can check: it
+   switches on the kind 5 zone with id args[0] and gives it one of args[1] to args[4], picked at random through a
+   fixed table by difficulty. Nothing happens when this player does not control their own character, when 8 files are
+   already found, or when the pick is -1, is a file already found, or is meant for another character (the number's
+   top 16 bits name the character; 8 is anyone). Returns 0 (the script goes on). You may find that file there.
    Name: worked out from what it does.
    How the games differ: File 2 has its own copy in scripts_14_f2.c.
    Games: File 1 only.
@@ -1988,8 +2025,9 @@ s32 Scr_ArmZoneRandom(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x131: resets and switches on every kind 5 zone with id args[0], gives it args[1] to args[3] (words
-   0x50 to 0x54), and starts its repeating effect (create_periodic_effect_task). Returns 0 (the script goes on).
+/* Room script op 0x131: resets and switches on every spot you can check (kind 5 zone) with id args[0], gives it three
+   numbers (args[1] to args[3]), and starts an effect there that repeats (a task the game runs each frame). Which
+   effect the numbers pick is not known yet. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -2027,8 +2065,9 @@ s32 Scr_ArmZoneEffect(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x136: resets and switches on every kind 5 zone with id args[0], gives it args[1] (word 0x50), and
-   sets byte 0x6E. Returns 0 (the script goes on).
+/* Room script op 0x136: resets and switches on every spot you can check (kind 5 zone) with id args[0], gives it the
+   number args[1] (what checking it then gives; not known yet), and switches on one more of its marks (what that mark
+   does is not known yet). Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -2060,9 +2099,10 @@ s32 Scr_ArmZoneA(u32 *args) {
 }
 
 /* Room script op 0x55: resets and switches on every kind 5 zone (a spot the player can check) with id args[0], with
-   args[1] (word 0x50) and args[2]; word 0x74 becomes -1. Returns 0 (the script goes on).
+   two numbers for what checking it does (args[1] and args[2]), and clears what it held before. Returns 0 (the script
+   goes on). You can now check that spot.
    Name: worked out from what it does.
-   How the games differ: File 2 keeps args[2] at byte 0x68 and clears 0x6A; File 1 keeps it at 0x6A and clears 0x6C.
+   How the games differ: the two games keep args[2] at different places in the zone's record.
    Games: Both games.
    Versions: Japanese. */
 s32 Scr_SetExamine(u32 *args) {
@@ -2101,11 +2141,11 @@ s32 Scr_SetExamine(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x130: resets and switches on every kind 5 zone with id args[0], gives it args[1] (word 0x50), and
-   puts args[1] in its place args[2] (one of 8), marking that place used. Returns 0 (the script goes on).
+/* Room script op 0x130: resets and switches on every spot you can check (kind 5 zone) with id args[0], gives it the
+   number args[1], and also puts args[1] in one of the zone's 8 places (place args[2]), marking that place used. What
+   the 8 places hold for the player is not known yet. Returns 0 (the script goes on).
    Name: worked out from what it does.
-   How the games differ: File 2 keeps the used-place bits at byte 0x6D and the places from 0x58; File 1 at 0x59 and
-   0x5A.
+   How the games differ: the two games keep the places at different places in the zone's record.
    Games: Both games.
    Versions: Japanese. */
 s32 Scr_ArmZoneSlot(u32 *args) {
@@ -2144,8 +2184,8 @@ s32 Scr_ArmZoneSlot(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x88: places the NPC of model args[0] (200 and up: one of the room's own) at args[1], args[2],
-   args[3]. Returns 0 (the script goes on).
+/* Room script op 0x88: places the person of model args[0] (200 and up: one of the room's own) at the point args[1],
+   args[2], args[3] (game units). Returns 0 (the script goes on). You see the person standing there.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -2161,9 +2201,13 @@ s32 Scr_PlaceNpc(u32 *args) {
 
 #ifdef VERSION_F2
 #endif
-/* Room script op 0x164: marks enemy group args[0] gone, so it does not come back. Returns 0 (the script goes on).
-   Name: worked out from what it does.
-   How the games differ: File 2 keeps the bits in gExtendedFlags, File 1 in gEnemyGroupsGone.
+/* Room script op 0x164: in File 1, switches enemy group args[0] on: it sets the group's mark in the world state's
+   list of switched-on enemy groups (gWorldState.setFlags, which this code also calls gEnemyGroupsGone: the same
+   place). When the room's enemies are made, a set whose group mark is clear is left out (gamework.c), so after this
+   op the group's enemies can appear. In File 2 it sets mark args[0] of a different list (gExtendedFlags); File 2's
+   switch-on is Script_SetBit (scripts_f2.c). Returns 0 (the script goes on).
+   Name: worked out from what it does. The name says "gone", but in File 1 the code switches the group on.
+   How the games differ: File 2 sets the mark in gExtendedFlags, File 1 in gEnemyGroupsGone (the switched-on list).
    Games: Both games.
    Versions: Japanese. */
 s32 Scr_SetEnemyGroupGone(u32 *args) {
@@ -2177,8 +2221,9 @@ s32 Scr_SetEnemyGroupGone(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x166: passes args[0] to args[2] to set_first_matching_record2e_and_emit. Returns 0 (the script goes
-   on).
+/* Room script op 0x166: hands its three numbers to set_first_matching_record2e_and_emit, a function not turned into C
+   yet: from its fan-given name, it changes the first matching record and sends a message about it. What
+   the player sees is not known yet. Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -2232,8 +2277,9 @@ s32 Scr_IfAllPlayersInRoom(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x158, an if: passes when we are the room's first owner (the player whose game runs this room;
-   get_first_room_owner) and args[0] is not 0, or we are not and args[0] is 0. When the test fails it skips to the
+/* Room script op 0x158, an if: passes when we are the room's first owner (the player whose game runs this room, so
+   only one game runs its events) and args[0] is not 0, or we are not and args[0] is 0. When the test fails it skips
+   to the
    matching else or endif and returns 2 (the script reads on from there); when it passes it returns 0.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -2284,7 +2330,8 @@ s32 Scr_IfOffline(u32 *args) {
     return r;
 }
 
-/* Room script op 0x190: calls func_001B2C70, which does nothing in this release. Returns 0 (the script goes on).
+/* Room script op 0x190: calls an empty function of the main program (func_001B2C70), which does nothing in this
+   release. Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -2293,7 +2340,8 @@ s32 script_op_file1_return_only(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x191: calls func_001B2C80, which does nothing in this release either. Returns 0 (the script goes on).
+/* Room script op 0x191: calls a second empty function of the main program (func_001B2C80), which does nothing in this
+   release either. Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -2302,8 +2350,9 @@ s32 script_op_call_1b3c40(u32 *args) {
     return 0;
 }
 
-/* Room script op 0xA2: sets gScriptGlobalMask back to -1 (every bit on), as lights.c does on some frames. Returns 0
-   (the script goes on).
+/* Room script op 0xA2: switches every mark of the script's global mask back on (the mask is a row of on/off marks
+   that ops 0xA0 and 0xA1 change one at a time; the scene's drawing tests it each frame, and lights.c resets it the
+   same way on some frames). What each mark shows or hides is not known yet. Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -2321,8 +2370,8 @@ s32 Scr_PlayMusic(u32 *args) {
     return 0;
 }
 
-/* Room script op 0xB1: hides the room part (a piece of the room's scenery) of model args[0], by setting its hide bit
-   0x80. Returns 0 (the script goes on).
+/* Room script op 0xB1: hides the room part (a piece of the room's scenery) of model args[0]: it switches on that
+   part's "hidden" mark (0x80). Returns 0 (the script goes on). You see that piece of the room vanish.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -2331,8 +2380,9 @@ s32 Scr_HideRoomPart(u32 *args) {
     return 0;
 }
 
-/* Draws one digit picture of the on-screen timer: picture pic (of the set D_006E3610) at column col (x from
-   D_006E35F0), 24 pixels from the top, full white.
+/* Draws one digit of the on-screen countdown: picture pic (a digit or sign, from a fixed table of picture places) at
+   column col (its x from a fixed table of columns), 24 pixels from the top, full white. The countdown's drawing
+   (ScriptOp_DrawTickTimer) calls it for each digit, every frame the countdown shows.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -2353,9 +2403,10 @@ void Hud_DrawTimerDigit(s8 col, s8 pic) {
     Sprite2D_DrawTexRectScreen(&q);
 }
 
-/* Room script op 0xC2, an if: passes when room object args[0] (looked up in D_003967B0) exists, is in state args[1] and
-   is not moving. When the test fails it skips to the matching else or endif and returns 2 (the script reads on from
-   there); when it passes it returns 0.
+/* Room script op 0xC2, an if: passes when room object args[0] (a moving piece of the room, such as a door or a lift;
+   a fixed table turns the script's number into the object) exists, is in state args[1] and is not moving. Which
+   states an object has (shut, open, ...) is not known yet. When the test fails it skips to the matching else or endif
+   and returns 2 (the script reads on from there); when it passes it returns 0.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -2377,8 +2428,8 @@ s32 script_op_condition_mapped_resource_type(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x56: resets every kind 5 zone with id args[0] (Zone_ResetKind5), switching it off. Returns 0 (the
-   script goes on).
+/* Room script op 0x56: resets every spot you can check (kind 5 zone) with id args[0], switching it off: checking it
+   gives nothing any more. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -2403,7 +2454,11 @@ s32 Scr_ResetExamine(u32 *args) {
     return 0;
 }
 
-/* Room script op 0x6A: marks the four players' places in the scene empty (0xFF). Returns 0 (the script goes on).
+/* Room script op 0x6A: sets each of the four players' "placed" mark to 0xFF. That mark is 0 while a player waits to
+   be put on a start point (the spot where a player appears in a room) and 1 once put there; the room start moves only
+   players at 0, so after this op nobody is moved to a start point. Returns 0 (the script goes on).
+   How the games differ: File 2's copy (func_0066E940) changes only players whose mark is not 0, so a player still
+   waiting for a start point keeps waiting.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

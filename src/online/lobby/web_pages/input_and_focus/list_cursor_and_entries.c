@@ -16,9 +16,17 @@
 
 
 
-/* Moves a page dialog's chosen line (BrowserSub.dlgCursor) up or down from the pad, the stick or the arrow keys, keeps
-   it between 1 and arg0 (the line count) and plays the cursor sound when it moved. Runs every frame while the dialog is
-   up.
+/* Moves a page dialog's chosen line (BrowserSub.dlgCursor) back or on from the pad, the stick or the arrow keys,
+   keeps it between 1 and the line count (arg0) and plays the cursor sound when it moved. Runs every frame while a
+   two-line box is up (BsCsMove05_CapRegist, and File 2's leave dialog on the portal's top page).
+
+   The stick here is the left stick, the one that moves the pointer (its direction stickDir: 0 up, 4 right, 8 down,
+   12 left, in 16 steps). Directions 1 to 7 (the right half) move on; 8 to 15 (from straight down round the left side)
+   move back; straight up (0) does nothing.
+
+   @bug File 1 takes the tilt of the right stick (stick2Tilt) with the left stick's direction, so the stick moves the
+   cursor only while the right stick is pushed, and then by the way the left stick points. File 2 takes the left
+   stick's own tilt (stickTilt).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -35,8 +43,10 @@ void List_MoveCursor(u8 arg0) {
     cur = &gBrowserSub->dlgCursor;
     old = *cur;
 
-    /* Up: left or up on the pad, the stick pushed up (directions 8 to 15), or the left or up arrow key. */
+    /* Back: left or up on the pad, the stick pushed down or to the left (directions 8 to 15), or the left or up arrow
+       key. */
     if ((pad & BROWSER_PAD_LEFT) || (pad & BROWSER_PAD_UP)
+        /* File 2 tests the left stick's own tilt (stickTilt); File 1 the right stick's (see the @bug). */
 #ifdef VERSION_F2 /* File 2 tests the byte before the direction (0x4F8A8) */
         || ((flag = base->stickTilt) && base->stickDir >= 8 && base->stickDir <= 15)
 #else
@@ -44,7 +54,8 @@ void List_MoveCursor(u8 arg0) {
 #endif
         || (key = lpSKey->usbKey) == USB_KEY_LEFT || key == USB_KEY_UP) {
         (*cur)--;
-    /* Down: the same the other way (directions 1 to 7). */
+    /* On: right or down on the pad, the stick pushed to the right (directions 1 to 7), or the right or down arrow
+       key. */
     } else if ((pad & BROWSER_PAD_RIGHT) || (pad & BROWSER_PAD_DOWN)
                || (flag && base->stickDir > 0 && base->stickDir <= 7) || key == USB_KEY_RIGHT
                || key == USB_KEY_DOWN) {
@@ -62,8 +73,9 @@ void List_MoveCursor(u8 arg0) {
     }
 }
 
-/* Reads list entry n's name (12 letters at most) and text (244 bytes at most) from a comma-separated record, then sets
-   its state from the digit after them: '0' 3, '1' 1, '2' 2, else 0. Html_Csv runs it for each entry of the list.
+/* Reads lobby server entry n's name (12 letters at most) and text (244 bytes at most) from a comma-separated record
+   ("id,name,value"), then sets the entry's value from the digit after them: '0' gives 3, '1' 1, '2' 2, anything else
+   0. What each value shows the player is not known yet. Html_Csv runs it for each server of the server list page.
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -75,6 +87,8 @@ void parse_list_entry_fields(u8 n, u8 *src) {
     int j;
     u8 c;
 
+    /* The entry's value: D_0068BB70 is the word just after the first entry's name and text, and each entry takes 260
+       bytes (0x104), so this is entry n's value (LbsRow.value in capcom/browser.h). */
     st = (ListState *)((u8 *)D_0068BB70 + n * 0x104);
     st->state = 0;
     i = 0;
@@ -105,7 +119,8 @@ void parse_list_entry_fields(u8 n, u8 *src) {
     }
     i++;
     j = 0;
-    out = e; /* match: the two halves of a pair are stored through different copies of the pointer */
+    out = e; /* Code note: the two bytes of a two-byte letter are stored through two copies of the place, as the
+                original does */
     /* The text, up to the next comma, two-byte letters kept whole. */
     while (i < 0x100 && j < 0xF4) {
         c = src[i];
@@ -139,10 +154,12 @@ void parse_list_entry_fields(u8 n, u8 *src) {
 }
 
 /* Reads the quoted texts of a page's <CSV> block (the reader is on "<CSV>") into the account form's store, by the
-   block's kind: the session's or the account's result and addresses; the result and up to 10 entries of the list (each
-   also split into its fields); a result with its error text; the menu's two texts (once, when keyword 0x63 set it up)
-   or its list of up to 10 rows; the portal's result. The numbers are AccountForm_SetText's kinds; by MH2's Html_Csv, 6
-   is the result and 11 the error's text. Runs when the page reader meets <CSV> in a page from the server.
+   block's kind: the session's or the account's result and addresses; the result and up to 10 lobby servers (each also
+   split into its fields); a result with its error text; the menu's two texts (once, when the page's keyword 0x63,
+   PAGE_KW_CSV_ARM, set it up) or its list of up to 10 rows; the portal's result. The numbers passed are
+   AccountForm_SetText's kinds, which its comment lists (6 the result, 11 the error's text, 1 the user id, 2 the
+   connection id ...). The menu rows' third text goes to kind 19, which keeps nothing. Runs when the page reader meets
+   <CSV> in a page from the server.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

@@ -21,7 +21,10 @@ void SetGsCrt(short interlace, short omode, short ffmode);
 /* Resets the graphics chip and sets the kind of TV picture. The game calls it at start-up and when it changes screen
    mode.
    In: `mode`, 0 for a full reset, 1 to throw away drawing in progress, 5 to set the TV mode without a reset; `inter`,
-   interlaced or not; `omode`, NTSC or PAL; `ffmode`, field or frame mode.
+   interlaced or not; `omode`, NTSC or PAL; `ffmode`, field or frame mode. Interlaced: the TV draws every other line
+   on one pass and the lines between on the next; field mode makes a new half-picture for each pass, frame mode one
+   whole picture over two passes.
+   Name: Sony's, from Digimon World 4's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libgraph/sceGsResetGraph.c sceGsResetGraph
@@ -64,7 +67,8 @@ void sceGsResetGraph(short mode, short inter, short omode, short ffmode) {
 }
 
 /* Gives the library's record of the current screen mode: interlaced or not, NTSC or PAL, field or frame mode, and the
-   chip's version.
+   chip's version. Every screen function in the library reads it (sceGsSyncV, sceGsPutDispEnv and the others).
+   Name: Sony's, from Digimon World 4's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DW4 src/sony/libgraph/sceGsResetGraph.c sceGsGetGParam

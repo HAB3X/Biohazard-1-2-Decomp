@@ -18,9 +18,10 @@
 #include "online_lobby_rooms_and_floors_decls.h"
 #include "room_entry_f2_decls.h"
 
-/* Closes the user search and goes back to the page it was opened from: from that page's start (how 0) or at its step 6
-   (how 1). how 2 (no call passes it) goes to step 3 with the cursor at the top. Runs when the player leaves the user
-   search (RoomScreen_Run, FrontEnd_RunSecondScreen).
+/* Closes the user search and goes back to the page it was opened from: to that page's start (how 0), or to its step
+   0, part 6 (how 1; the room page, RoomScreen_Run, passes 1). how 2 (no call passes it) goes to step 3 with the
+   cursor at the top, restoring the kept cursor from the front end's work. Runs when the player leaves the user search
+   (RoomScreen_Run, FrontEnd_RunSecondScreen, run_lobby_subscreen).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -49,9 +50,11 @@ void UserSearch_Close(NetF2Work *work, s32 how) {
     work->unk901 = 0;
 }
 
-/* Takes the player back into the room entry at step 3: part 3 when how is 0, else part 2 with two marks set (unk443,
-   unk4AF). It also redraws the background, sets unk45D to 2 and stops the room's one-minute timer (unk13F7). Runs on
-   the lobby list (screen 0xE) when a request was cut short (FrontEnd_HandleRequests).
+/* Takes the player back into the automatic room choice's room stage (step 3): when how is 0, at part 3 (Room_StepLeave,
+   leaving the room); else at part 2 (going back to the plaza, Room_StepReturnToPlaza), with two work marks set whose
+   use is not known yet. It also restarts the background exchange with the server, sets one of its notes to 2 (what 2
+   is is not known yet) and stops the room's one-minute timer. Runs on the automatic room choice (screen 14) when a
+   request from the server cut in (FrontEnd_HandleRequests).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -78,8 +81,9 @@ void RoomEntry_Restart(NetF2Work *work, s32 how) {
 
 
 /* Runs the part of waiting in a room that w->step2 says: 0 read the room's members from the server, 1 the start choice
-   (only when busy is 0), 2 go back to the plaza, 3 leave the room. Runs every frame while the player waits in a room
-   (the automatic room choice's dispatch_auto_room_flow).
+   (only while the chat line is not in use: busy is the chat line's answer, 0 when it is closed), 2 go back to the
+   plaza, 3 leave the room. Runs every frame while the player waits in a room the automatic room choice entered
+   (dispatch_auto_room_flow).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -114,9 +118,10 @@ void func_005D2B80(void) {
 void func_005D2B90(void) {
 }
 
-/* Takes the server's answer to the request to go back to the plaza (request 0x23, sent by Room_StepReturnToPlaza): the
-   step moves on and unk98F notes 1 when it went through, 2 when it did not. Ignored once the connection has ended
-   (screen 6) or when that request is not the one waiting.
+/* Takes the server's answer to going back to the plaza (awaited request 0x23, sent by Room_StepReturnToPlaza, which
+   asks to enter only the plaza level; hence the name): the step moves on and the result is noted for it (1 it went
+   through, 2 it did not). Ignored once the connection has ended (screen 6) or when that request is not the one
+   waited for. Runs when the server answers.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -134,9 +139,11 @@ void Room_TakeEnterLevelsAnswer(NetResult res) {
     }
 }
 
-/* Makes the room screen's widgets (small tasks that draw a part of the screen each frame) for owner: the chosen
-   member's heading and name (picture 0x121, RoomSlots_DrawMember), then two blinking marks (pictures 0xD9 and 0xDA,
-   RoomSlots_DrawBlinkMark). Runs when the room screen opens from the lobby list (LobbyList_StepChoose).
+/* Makes the automatic room choice's widgets (small tasks that draw a part of the screen each frame): the heading and
+   the name of the player's pick (picture 0x121, RoomSlots_DrawMember), then two blinking marks (pictures 0xD9 and
+   0xDA, RoomSlots_DrawBlinkMark). owner is the place of a switch the widgets read each frame: while it is not 0 they
+   show; at 0 they end. All three get a widget setting of -31 (-0x1F) whose use is not known yet. Runs when the
+   automatic room choice opens its character pick (LobbyList_StepChoose).
 
    Only the first widget is checked for a free slot; the two marks are not.
    Name: worked out from what it does (first given by the PAL server project's labels).

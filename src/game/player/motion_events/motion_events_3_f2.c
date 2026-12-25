@@ -66,11 +66,17 @@ void motion_event_callback_5a0b70_no_op(MotionActor *t, f32 speed);
 void motion_event_callback_5a0b80_no_op(MotionActor *t, f32 speed);
 void motion_event_callback_5a0b90_no_op(MotionActor *t, f32 speed);
 
-/* File 2's motion events of a character that uses another kind of character's animations (motionSource 0xFF): the kind
-   (motionSourceArg, byte 0xCE9) picks the list, 0 to 0x40. Kinds with no events are left out.
+/* File 2's motion events of a character that plays another one's animations (motionSource 0xFF): a character paired
+   with an enemy (held by it, for example) or hit by one plays animations from that enemy's set. The other one's kind
+   number (kept in the character's motionSourceArg) picks the list, 0 to 0x40. For an enemy that number is its enemy
+   type (include/enums/enemy_type.h): 0 a Licker, 1 a zombie, 2 a dog (Cerberus), 5 a crow, 0x14 a Regis Licker, 0x16
+   an Alpha Hunter, 0x1A a Neptune (the shark), 0x1B a Leech Man, 0x1D a G mutant, 0x24 a Scissor Tail, 0x2B a
+   Thanatos; the other numbers are enemy types not identified yet. Kinds with no events are left out. The lists named
+   by an address (func_..., MotionEvents_ followed by a number) are in motion_events_9_f2.c,
+   motion_events_paired_long_f2.c and motion_events_f2.c.
    When the game runs it: once a frame, from MotionEvents_Dispatch (motion_events.c).
    In: t, the character; speed, animation frames this frame. Out: nothing. File 1's copy is in motion_events.c.
-   Name: worked out from what it does.
+   Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -145,8 +151,11 @@ void Char_RunMotionEvents(MotionActor *t, f32 speed) {
     }
 }
 
-/* A motion event: when the layer-1 animation passes frame, plays sound base of bank 13, or one of the n sounds from
-   base at random. In: frame, the animation frame; o, the character; n; base; speed. Out: nothing.
+/* A motion event: when the layer-1 animation passes frame, plays sound number base from sound set 13 (the game's
+   sounds are kept in numbered sets; set 13 holds the computer-run people's sounds, and it plays only for such a
+   person), or one of the n sounds from base at random. In: frame, the animation frame; o, the character; n; base;
+   speed, how many animation frames the animation moves this frame. Out: nothing.
+   What the player hears: that sound, at the moment the animation reaches the frame.
    When it runs: from File 2's motion events of animation sets 0 and 1 (motion_set_events_f2.c).
    Name: worked out from what it does.
 
@@ -162,7 +171,7 @@ void Actor_RandomSoundAtFrame(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 sp
     }
 }
 
-/* Does nothing: the motion events of other-character kind 5 (Char_RunMotionEvents; that kind has no events).
+/* Does nothing: the motion events of kind 5 (a crow; Char_RunMotionEvents; that kind has no events).
    When it runs: once a frame for such a character (Char_RunMotionEvents).
 
    Games: File 2 only.
@@ -172,6 +181,10 @@ void func_00576B10(void) {
 
 /* File 2's scenario motion events (motion set 10): the scenario now played (gOptions.scenario) picks its own list.
    Most are empty; scenario 1 (Outbreak), 15 (Desperate Times), 26 (Flashback) and 28 (The Hive) have events.
+   The called lists are named by their File 1 address: a name ending in _no_op is empty in File 1 (File 2's copies for
+   15 and 26 have events, in motion_events_f2.c); scenario_one_motion640_position_audio34 is Outbreak's (a sound during
+   animation 0x640) and Char_PlayMotion64A64BFootsteps The Hive's (footsteps). Scenario numbers 4, 16, 18, 19, 24, 32,
+   34, 37 and 39 are in neither game's list of scenario names; their lists are empty.
    When the game runs it: once a frame for a character on motion set 10 (MotionEvents_Dispatch).
    In: t, the character; speed. Out: nothing. File 1's copy is in motion_events_one_enemy_f1.c.
    Name: worked out from what it does (the address keeps it apart; the job is the scenario's events).

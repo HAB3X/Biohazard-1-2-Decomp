@@ -1,9 +1,18 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > rooms and floors > room_join_and_create_steps.c */
-/* The online lobby's steps for going into a plaza, searching for a room, making one and joining one: the plaza menu,
-   the room search screen, the character choice, typing the room's password, and the checks that the chosen room is
-   still open and fits this disc. Each is a step function run once a frame by the front end (NetFrontWork,
-   netwk_front.h: the screen in byte 1, then the step counters step, step2, step3 and step4). When something goes wrong,
-   the leave steps at the end show the error and leave.
+/* The online lobby's steps for going into a plaza (the lobby server's top level), choosing a room, making one and
+   joining one: the plaza menu, the room making screen, the character choice, typing the room's password, and the
+   checks that the chosen room is still open and fits this console. Each is a step function the front end runs every
+   frame (30 a second). The front end's work (NetFrontWork, netwk_front.h) keeps the screen's number, its page (which
+   part of the screen is up) and four step numbers (step, step2, step3, step4). When something goes wrong, the leave
+   steps at the end show the error and leave.
+   Words used below:
+   - the room list (screen 3) runs, by its step: 0 fetch the list, 1 choose a room (select_room_status_route), 2 join
+     it (dispatch_room_join_frontend_seven_phases), 3 make a room (Room_Make and the screens before it), 4 leave
+     with a message (dispatch_room_leave_modal);
+   - a room's rules (gNetAreaList, which the code calls "areas") are the settings rows of the room making screen, each
+     with its named choices;
+   - button 0x200 is the button that opens a details page (which pad button it is is not named yet); 0x210 is that
+     button or cancel.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
@@ -22,7 +31,11 @@
 static void RoomSearch_UpdateRanges(void);
 
 #ifdef VERSION_F2
-/* Goes to the front end's second screen and clears its steps, the chosen floor and the lobby selection.
+/* Goes back to the plaza menu (front end screen 2, the screen with the plaza's lobbies) at its first step: restarts
+   the background exchange with the server and empties the chosen room, the cursor's choices and the lobby rows'
+   scenarios (0xFF: no lobby in the row). Runs when the player cancels the automatic room choice's character pick
+   (LobbyList_StepChoose) or the server answers a request to leave a lobby (handle_leave_lobby_answer).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void FrontEnd_ResetToSecondScreen(void) {
@@ -37,7 +50,11 @@ void FrontEnd_ResetToSecondScreen(void) {
     memset(gLobbyRowScenarios, 0xFF, 8);
 }
 #else
-/* Goes to the front end's second screen and clears its steps, the chosen floor and the lobby selection.
+/* Goes back to the plaza menu (front end screen 2) at its step 7, which asks the server for the lobby list again
+   (PlazaMenu_RunSteps), so the player sees the list of lobbies refreshed. It restarts the background exchange with the
+   server and empties the chosen lobby and room, the lobby list and the cursor's choices. Runs when the server answers
+   a request to leave a lobby (handle_leave_lobby_answer).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void FrontEnd_ResetToSecondScreen(void) {
@@ -55,7 +72,10 @@ void FrontEnd_ResetToSecondScreen(void) {
 #endif
 
 #ifdef VERSION_F2
-/* Goes to the front end's second screen (File 1 uses another screen when a flag is clear) and clears its steps.
+/* Goes to the plaza menu (front end screen 2) at its first step, and copies a saved row (a byte next to the user
+   search's results) into another work byte for the menu. Runs when the player leaves the front end's menu screen
+   (FrontMenu_RunStep).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void FrontEnd_GoToScreen2(void) {
@@ -68,7 +88,10 @@ void FrontEnd_GoToScreen2(void) {
     D_0062EB06[0] = D_0062EE36[0];
 }
 #else
-/* Goes to the front end's second screen (File 1 uses another screen when a flag is clear) and clears its steps.
+/* Goes to the plaza menu (front end screen 2) at its first step, or to the top menu (screen 12) when the lobby
+   record's fourth byte is 0 (what that byte marks is not known yet). Runs when the player leaves the front end's menu
+   screen (FrontMenu_RunStep).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void FrontEnd_GoToScreen2(void) {
@@ -86,9 +109,15 @@ void FrontEnd_GoToScreen2(void) {
 #endif
 
 #ifndef VERSION_F2
-/* The menu inside a plaza: with the chat line open, the cursor picks one of three entries: the lobby list (asks the
-   server for it, then enters the lobby chosen), the second entry's screen, or the third (FrontEnd_GoToScreen10); cancel
-   on the lobby list asks for the plaza list again.
+/* The menu inside a plaza, run every frame while it is up (FrontEnd_RunSecondScreen). While the chat line is closed
+   (run_chat_line answers 0), the cursor picks one of three entries: the lobby list (asks the server for it, then
+   enters the lobby chosen), personal data (screen 7) or the front end's main menu (screen 10). Cancel on the lobby
+   list asks for the plaza list again (steps 9 and 10).
+   Step map (w->step): 0 open the menu and wait 10 frames (a third of a second); 1 choose; 2 act on the choice; 3 and
+   6 wait for the server; 4 show the lobby list; 5 move over the lobbies; 7 ask for the lobby list again; 8 wait; 9
+   ask for the plaza list (its players and status, 3); 10 wait. Step 9 sends its request every frame and never moves
+   on by itself: the server's answer moves the screen on.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void PlazaMenu_RunSteps(NetFrontWork *w) {
@@ -110,7 +139,7 @@ void PlazaMenu_RunSteps(NetFrontWork *w) {
             w->lobbyListOpen = 0;
             break;
         case 1:
-            /* Step 1: with the chat line open, confirm takes the menu choice. */
+            /* Part 1: the 10-frame wait, then step 1. */
             if (--w->countdown < 0) {
                 w->step++;
                 w->step2 = 0;
@@ -119,6 +148,8 @@ void PlazaMenu_RunSteps(NetFrontWork *w) {
         }
         break;
     case 1:
+        /* Step 1: while the chat line is closed, the pop-up menu may open (w->unk962 = 1); the cursor moves over the
+           three entries and confirm takes one. */
         if (run_chat_line() == 0) {
             w->unk962 = 1;
             if (open_chat_line_on_key() == 0 && cursor_nav_byte(&((NetListedView *)w)->choice, 2, 3) == 0
@@ -131,7 +162,8 @@ void PlazaMenu_RunSteps(NetFrontWork *w) {
         }
         break;
     case 2:
-        /* Step 2: the choice: the lobby list (asked for from the server), the second screen, or screen 10. */
+        /* Step 2: the choice: the lobby list (asked for from the server), personal data (screen 7), or the main
+           menu (screen 10). */
         switch (((NetListedView *)w)->choice) {
         case 0:
             w->step++;
@@ -193,11 +225,13 @@ void PlazaMenu_RunSteps(NetFrontWork *w) {
         wait_request_or_leave();
         break;
     case 9:
+        /* Step 9: ask for the plaza list (awaited request 3), every frame until the answer moves the screen on. */
         start_request_timeout();
         w->awaitedRequest = 3;
         Lbs_StartPlazaBurst(0, 3, handle_plaza_list_answer);
         break;
     case 10:
+        /* Step 10: wait for the answer. */
         wait_request_or_leave();
         break;
     }
@@ -205,8 +239,11 @@ void PlazaMenu_RunSteps(NetFrontWork *w) {
 #endif
 
 #ifdef VERSION_F2
-/* Runs the screen the front end's second byte names: 0 the plaza menu, 1 the member page, 2 the user search and 3 the
-   mailbox; File 2 adds the friend page (9) and the player list (10).
+/* Runs the plaza menu screen (front end screen 2) for one frame, unless a request from the server needs the screen
+   first (FrontEnd_HandleRequests): the page the screen is on (w[1]) picks what runs: 0 the plaza menu, 1 the member
+   page, 2 the user search, 3 the mailbox, 9 the friend page, 10 the player list. When a page ends it goes back to the
+   menu. Runs every frame while screen 2 is up (FrontEnd_RunFrame).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void FrontEnd_RunSecondScreen(u8 *o) {
@@ -243,8 +280,10 @@ void FrontEnd_RunSecondScreen(u8 *o) {
     }
 }
 #else
-/* Runs the screen the front end's second byte names: 0 the plaza menu, 1 the member page, 2 the user search and 3 the
-   mailbox; File 2 adds the friend page (9) and the player list (10).
+/* Runs the plaza menu screen (front end screen 2) for one frame: the page the screen is on (w[1]) picks what runs: 0
+   the plaza menu, 1 the member page, 2 the member lookup, 3 another page (func_005A9930). Runs every frame while
+   screen 2 is up (FrontEnd_RunFrame).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void FrontEnd_RunSecondScreen(u8 *o) {
@@ -267,8 +306,12 @@ void FrontEnd_RunSecondScreen(u8 *o) {
 
 void show_lobby_message(s32);
 
-/* Lets the player pick a plaza from the list: confirm opens it by its state (state 3 goes to the joining steps, state 1
-   to the other list, any other shows a message), cancel goes back.
+/* The room list's choosing step: the player moves the cursor over the lobby's rooms (five rows shown) and confirm
+   picks one, noting it as the chosen room. What happens next depends on the room's status: 3 (players waiting) goes
+   to the joining steps, starting with the checks; 1 (empty) goes to making a room in it; any other shows a message
+   from a table of messages, one per status (for example a room already playing). Cancel goes back to the plaza menu.
+   Runs every frame while the room list is up (run_room_list_phase).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void select_room_status_route(NetFrontWork *w) {
@@ -276,7 +319,7 @@ void select_room_status_route(NetFrontWork *w) {
 
     switch (w->step2) {
     case 0:
-        /* Step 0: pick a plaza; confirm takes it, cancel goes back. */
+        /* Step 0: pick a room; confirm takes it, cancel goes back. The pop-up menu may open meanwhile. */
         w->unk962 = 1;
         if (Menu_MoveListCursor(&w->unk444, &w->unk445, D_0062DCC2[0], 5, BY_GAME(0, 2)) != 0) {
             break;
@@ -293,7 +336,8 @@ void select_room_status_route(NetFrontWork *w) {
         }
         break;
     case 1:
-        /* Step 1: by the plaza's state: 3 to the joining steps, 1 to the room search, any other a message. */
+        /* Step 1: by the room's status: 3 to the joining steps (their checks first: File 1's step 5, File 2's step
+           6), 1 to making a room, any other a message. */
         row = (s8)(w->unk444 + w->unk445);
         switch (PlazaInfo[row].status) {
         case 3:
@@ -327,9 +371,13 @@ void select_room_status_route(NetFrontWork *w) {
 
 void cycle_scenario_choices(NetFrontWork *);
 
-/* The room entry screen, used to search for a room or make one: first fills the room name in from the plaza's when
-   none is typed; then moves the cursor over its fields (name, password, the area ranges, the page controls and the
-   search button). Confirm on the name, the password or the search button goes on, cancel goes back.
+/* The room making screen: the player sets the new room's name, password and rules before making it. First, when the
+   name box is off (the first byte of the rules data the server sent is 0, so the player cannot type a name), the
+   name is the room's name from the room list. Then the cursor moves over the fields (0 the name, 1 the password, 2 to 7
+   the rules, 8 the scenario, 9 the pick list, 10 the "make" button). Confirm on the name, the password or the button
+   goes on to typing or making; cancel goes back. Button 0x200 opens the details page; 0x210 closes it. Runs every frame
+   while the screen is up (run_room_entry_steps).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void RoomEntryScreen_Run(NetFrontWork *w) {
@@ -338,7 +386,8 @@ void RoomEntryScreen_Run(NetFrontWork *w) {
 
     switch (w->step3) {
     case 0:
-        /* Step 0: the room name starts as the plaza's when none is typed; put the cursor on a field it can stand on. */
+        /* Step 0: with the name box off, the name is the room's; put the cursor on a field it can stand on
+           (the password when the room has a password box, else the first rule; then RoomSearch_SettleCursor). */
         w->step3++;
         if (*(u8 *)gNetAreaList == 0) {
             strcpy((char *)D_005FFF52, (char *)PlazaInfo[gLobbyFloor[0] - 1].name);
@@ -351,8 +400,8 @@ void RoomEntryScreen_Run(NetFrontWork *w) {
         w->unk8D0[BY_GAME(7, 8)] = RoomSearch_SettleCursor(w->unk8D0[BY_GAME(7, 8)], 0);
         break;
     case 1:
-        /* Step 1: confirm on the name, the password or the search button goes on; cancel goes back; the directions move
-           over the fields and the area lists. */
+        /* Step 1: confirm on the name, the password or the "make" button goes on; cancel goes back; the directions move
+           over the fields and the rule rows. */
         if (input_pressed(CTRL_CONFIRM) != 0) {
             switch ((s8)w->unk8D0[BY_GAME(7, 8)]) {
             case 0:
@@ -391,7 +440,7 @@ void RoomEntryScreen_Run(NetFrontWork *w) {
         }
         break;
     case 2:
-        /* Step 2: wait for the button to go back to the fields. */
+        /* Step 2: the details page, until button 0x200 or cancel (0x210) goes back to the fields. */
         if (input_pressed(0x210) != 0) {
             w->step3 = 1;
             w->step4 = 0;
@@ -402,14 +451,17 @@ void RoomEntryScreen_Run(NetFrontWork *w) {
     }
 }
 
-/* Opens the soft keyboard on the room name or the password, whichever the cursor is on, runs it and goes back to the
-   search screen when it closes; the search button goes on to the next step.
+/* Opens the on-screen keyboard on the room name (up to 20 letters) or the password (up to 8), whichever the cursor is
+   on, runs it and goes back to the room making screen when it closes; on the "make" button it goes on to making the
+   room. After the name is typed, Chat_CanSend masks its banned words (its answer is not used). Runs every frame of
+   that step (run_room_entry_steps).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void RoomSearch_EditText(NetFrontWork *w) {
     switch (w->step3) {
     case 0:
-        /* Step 0: wait, then open the keyboard. */
+        /* Step 0: wait out the countdown left by the step before (frames), then open the keyboard. */
         w->countdown--;
         if (w->countdown < 0) {
             w->step3++;
@@ -466,8 +518,12 @@ void RoomSearch_EditText(NetFrontWork *w) {
 #ifdef VERSION_F2
 /* File 2 sends the attributes before it makes the room. */
 void PersonalData_RequestSendF2(void *, s32, void (*)());
-/* Makes a room: sends our short record, makes the room from the name, password and choices of the entry screen, sets
-   its attributes (the disc and the mode), waits for the answers and enters the room screen.
+/* Makes a room: sends our short record, sets the room's settings (where the game files are played from and the
+   scenario, plus, in the lowest byte, a number kept in the front end's work, w->unk6, which the room list shows as the
+   name of one of the player's saved records), makes the room from the making screen's name, password and rule choices,
+   waits for each answer and enters the room screen. File 2 sets the settings before it makes the room. Runs every frame
+   of that step (run_room_entry_steps), after the player presses "make".
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Room_Make(NetFrontWork *w) {
@@ -486,7 +542,7 @@ void Room_Make(NetFrontWork *w) {
         d = (NetMiniData *)((u8 *)w + 0x1C40);
         memset(d, 0, sizeof(NetMiniData));
         build_play_statistics(d);
-        /* match: as File 1, the entry read through the byte view */
+        /* Code note: the chosen entry's number is read through the front end's bytes, as in File 1. */
         d->id = v->e[*(s16 *)&gNetFront[4]].id;
         d->kind = (s8)v->e[*(s16 *)&gNetFront[4]].kind;
         d->sub = (s8)v->e[*(s16 *)&gNetFront[4]].sub;
@@ -528,8 +584,11 @@ void Room_Make(NetFrontWork *w) {
     }
 }
 #else
-/* Makes a room: sends our short record, makes the room from the name, password and choices of the entry screen, sets
-   its attributes (the disc and the mode), waits for the answers and enters the room screen.
+/* Makes a room: sends our short record, makes the room from the making screen's name, password and rule choices,
+   then sets its settings (where the game files are played from and the scenario, plus that saved record's number,
+   w->unk6, in the lowest byte), waits for each answer and enters the room screen. Runs every frame of that step
+   (run_room_entry_steps), after the player presses "make".
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void Room_Make(NetFrontWork *w) {
@@ -548,7 +607,8 @@ void Room_Make(NetFrontWork *w) {
         d = (NetMiniData *)((u8 *)w + 0x19F8);
         memset(d, 0, sizeof(NetMiniData));
         build_play_statistics(d);
-        /* match: the entry (the front work's unk4) read through the byte view, so each store through d reloads it */
+        /* Code note: the chosen entry's number is read through the front end's bytes, so it is read again for each
+           line, as the original does. */
         d->id = v->e[*(s16 *)&gNetFront[4]].id;
         d->kind = (s8)v->e[*(s16 *)&gNetFront[4]].kind;
         d->sub = (s8)v->e[*(s16 *)&gNetFront[4]].sub;
@@ -597,12 +657,13 @@ void Room_Enter();
 void check_room_scenario_matches();
 void check_room_mode_compat();
 
-/* Sets each list's range from its length, then lets the chosen place of each list narrow the range and place of the
-   lists it links to.
-   File 1 JP/US + File 2 only.
-   match: static, and above RoomSearch_StepChoice: the compiler then knows this function when it builds that one
-   and keeps v0 free there before the calls (every temporary one register up); as an ordinary function, 17
-   instructions of RoomSearch_StepChoice differ. RoomEntryScreen_Run, higher in this file, calls it too.
+/* Sets which choices each of the room's rule rows (on the room making screen) may take: first every choice of the
+   row, then the choice picked in one row may narrow the choices of the rows it is linked to (for example one rule's
+   choice can limit another's), moving their cursors inside the new range. Runs whenever a rule's choice changes
+   (RoomSearch_StepChoice) and when the cursor moves onto a rule row (RoomEntryScreen_Run).
+   Name: worked out from what it does.
+   Code note: it is static (private to this file) and sits above RoomSearch_StepChoice, so the compiler builds that
+   function the same way the original's was built.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 static void RoomSearch_UpdateRanges(void) {
@@ -633,8 +694,7 @@ static void RoomSearch_UpdateRanges(void) {
                 lo = a->link[cur][k].lo;
                 hi = a->link[cur][k].hi;
                 row = a->link[cur][k].row;
-                /* match: the linked list is reached through the table each time; through a pointer to it the
-                   count, the link row and the cursor's address take each other's registers */
+                /* Code note: the linked row is reached through the table each time, as the original does. */
                 gNetAreaList[row].lo = lo;
                 gNetAreaList[row].hi = hi;
                 if (gNetAreaList[row].cur < lo) {
@@ -647,7 +707,11 @@ static void RoomSearch_UpdateRanges(void) {
     }
 }
 
-/* Moves the cursor of list n one place left or right, keeping it between its range's ends.
+/* Moves the choice of rule row n one place left or right, with the move sound; past either end of the row's allowed
+   choices it wraps round to the other end. Only a row whose cursor may move (its "enabled" byte) moves. Then it
+   updates the linked rows (RoomSearch_UpdateRanges). Each row is 5,288 bytes (0x14A8) in the rules table. Runs when
+   the player presses left or right on a rule row (RoomEntryScreen_Run).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void RoomSearch_StepChoice(u8 n) {
@@ -682,9 +746,13 @@ void RoomSearch_StepChoice(u8 n) {
     RoomSearch_UpdateRanges();
 }
 
-/* Runs the joining step the front end's third byte names: 0 the chosen room's page, 1 the scenario list, 2 the
-   next page, 3 entering the room, 4 a message, 5 the scenario file check, 6 the mode check; File 2 adds two more
-   messages.
+/* Runs the joining steps for the room the player picked, by step2 (byte 0xF of the work): 0 the chosen room's page,
+   1 the character choice, 2 the password entry, 3 entering the room, 4 a refusal (message 0x89), 5 the scenario check,
+   6 the check of where the game files come from; File 2 adds 7 and 8, two more refusals (messages 0xB8 and 0xB9).
+   The checks run first (select_room_status_route starts at 5 or 6); they go on to step 0. The refusals set where to
+   go back to (4, the room list) and go to the leave steps with the message. The name, from a fan's list, says seven
+   phases; there are nine. Runs every frame of the room list's join step (run_room_list_phase).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void dispatch_room_join_frontend_seven_phases(s8 *w) {
@@ -728,8 +796,12 @@ void dispatch_room_join_frontend_seven_phases(s8 *w) {
 
 void cnLBS_Get_RoomMemberList(u16, char *, char *, void *);
 
-/* The chosen room's page: builds the character choices, keeps the plaza's name and rule, asks the server for the room
-   rules and the rooms found, then for the four members, and goes on to the next step.
+/* The chosen room's page: builds the character choices, keeps the chosen room's name, its password mark and its record
+   number (the lowest byte of its settings) (from the room's entry in the room list), asks the server for the room's
+   rules, copies them into the rules table, then asks for the four members and reads their names and records, and goes
+   on to the character choice.
+   Runs every frame of that step (dispatch_room_join_frontend_seven_phases).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void ChosenRoom_Open(NetFrontWork *w) {
@@ -743,7 +815,8 @@ void ChosenRoom_Open(NetFrontWork *w) {
 
     switch (w->step3) {
     case 0:
-        /* Step 0: build the character choices; keep the plaza's name and rule. */
+        /* Step 0: build the character choices; keep the chosen room's name, its password mark (whether it needs a
+           password) and its record number; put up ready-made message box 0x76 while the room is read. */
         CharChoice_Build((u8 *)w);
         w->step3++;
         w->unk94E = 0;
@@ -755,7 +828,8 @@ void ChosenRoom_Open(NetFrontWork *w) {
         create_predefined_modal_text_callback(0x76);
         break;
     case 1:
-        /* Step 1: ask the server for the room's rules. */
+        /* Step 1: wait out the countdown left by the step before (this function does not set it), then ask the
+           server for the room's rules. */
         w->countdown--;
         if (w->countdown < 0) {
             w->step3++;
@@ -768,7 +842,8 @@ void ChosenRoom_Open(NetFrontWork *w) {
         wait_request_or_leave();
         break;
     case 3:
-        /* Step 3: ask for the room's members. */
+        /* Step 3: copy the rules the server sent into the rules table (whether the room has a password box, how many
+           rules, and each rule's name and choices), then ask for the room's members. */
         w->step3++;
         snapshot_area_data_block(cnLbc_CheckInFloorOrder(2), &list);
         *(u8 *)gNetAreaList = list.data[0];
@@ -813,9 +888,13 @@ void CharChoice_MoveCursor(NetFrontWork *, s16);
 #ifdef VERSION_F2
 /* File 2 opens the chosen room's page at once (CharChoice_AllTaken) and reads both shoulder buttons apart. */
 s32 guard_selected_room_status(void);
-/* The character choice when entering a room: moves the character cursor and the tabs (the shoulder buttons switch
-   the tab, a side button opens the details page); cancel goes back to the room list. File 2 skips the screen when
-   every character is taken.
+/* The character choice when entering a room. The screen has two rows: the character list and the confirm row below
+   it (w->unk8D0[9]). On the character row, left and right move the character cursor; on the confirm row, confirm
+   takes the character. On either, the page buttons switch the tab, button 0x200 opens the details page, and cancel
+   goes back to the room list. When the chosen room closes meanwhile, it goes to the leave steps. File 2 skips the
+   screen (to step 8, a refusal) when every character is taken. Runs every frame of that step
+   (dispatch_room_join_frontend_seven_phases).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void CharChoice_Run(NetFrontWork *w) {
@@ -835,8 +914,8 @@ void CharChoice_Run(NetFrontWork *w) {
         }
         break;
     case 1:
-        /* Step 1: cancel goes back to the room list; the page buttons switch the tab; the side button opens the
-           details; confirm takes the character. */
+        /* Step 1: up and down move between the two rows; cancel goes back to the room list; the page buttons switch
+           the tab; button 0x200 opens the details; confirm on the confirm row takes the character. */
         if (guard_selected_room_status() != 0) {
             w->step2 = 4;
             w->step3 = 0;
@@ -876,7 +955,7 @@ void CharChoice_Run(NetFrontWork *w) {
         }
         break;
     case 2:
-        /* Step 2: the details page, until cancel or the side button. */
+        /* Step 2: the details page, until button 0x200 or cancel (0x210). */
         if (guard_selected_room_status() != 0) {
             w->step2 = 4;
             w->step3 = 0;
@@ -888,9 +967,12 @@ void CharChoice_Run(NetFrontWork *w) {
     }
 }
 #else
-/* The character choice when entering a room: moves the character cursor and the tabs (the shoulder buttons switch
-   the tab, a side button opens the details page); cancel goes back to the room list. File 2 skips the screen when
-   every character is taken.
+/* The character choice when entering a room. The screen has two rows: the character list and the confirm row below
+   it. On the character row, left and right move the character cursor; on the confirm row, confirm takes the
+   character. On either, the page buttons switch the tab, button 0x200 opens the details page, and cancel goes back to
+   the room list. When the chosen room closes meanwhile, it goes to the leave steps. Runs every frame of that step
+   (dispatch_room_join_frontend_seven_phases).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void CharChoice_Run(NetFrontWork *w) {
@@ -907,8 +989,8 @@ void CharChoice_Run(NetFrontWork *w) {
         CharChoice_MoveCursor(w, w->unk4);
         break;
     case 1:
-        /* Step 1: cancel goes back to the room list; the page buttons switch the tab; the side button opens the
-           details; confirm takes the character. */
+        /* Step 1: up and down move between the two rows; cancel goes back to the room list; the page buttons switch
+           the tab; button 0x200 opens the details; confirm on the confirm row takes the character. */
         if (guard_selected_room_status() != 0) {
             w->step2 = 4;
             w->step3 = 0;
@@ -949,7 +1031,7 @@ void CharChoice_Run(NetFrontWork *w) {
         }
         break;
     case 2:
-        /* Step 2: the details page, until cancel or the side button. */
+        /* Step 2: the details page, until button 0x200 or cancel (0x210). */
         if (guard_selected_room_status() != 0) {
             w->step2 = 4;
             w->step3 = 0;
@@ -962,8 +1044,11 @@ void CharChoice_Run(NetFrontWork *w) {
 }
 #endif
 
-/* Finds an NPC's id in gNpcIdRecords (the table ends with id 999) and answers its entry's byte (the ids there are kept
-   one less).
+/* Finds a character's id in the game's table of character ids (the table ends with id 999; its ids are kept one less)
+   and answers the number stored beside it, which the callers use to pick the character's picture or record. Answers
+   999 when the id is not in the table. Runs when the character choice moves its cursor and when a joining player's
+   record is read (CharChoice_MoveCursor, get_selected_room_field, Room_TakeJoiner).
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 lookup_id_to_byte(s32 id) {
@@ -980,7 +1065,10 @@ s32 lookup_id_to_byte(s32 id) {
     }
 }
 
-/* Wraps an index into the object's count: a negative index goes to the last entry.
+/* Keeps a list position inside a list: o is the list (its length is at byte 0xA), i a position. A position below 0
+   goes to the last entry; any other is divided by the length and the remainder kept, so one past the end comes back
+   to the first. Runs when the character choice moves its cursor round (CharChoice_MoveCursor).
+   Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 wrap_index_mod(u8 *o, s32 i) {
@@ -992,10 +1080,13 @@ s32 wrap_index_mod(u8 *o, s32 i) {
     return i;
 }
 
-/* Joining step 2: when the chosen room's flag byte is set, the player types up to 8 letters on the soft keyboard (into
-   D_005FFF42) and answers a two-choice question; the first choice, or a room without the flag, goes on to entering the
-   room, the second back to the scenario list. Cancelling the keyboard only closes it in File 1; File 2 goes on as if
-   the letters were confirmed.
+/* Joining step 2, the password: when the chosen room needs a password (its password mark), the player types it, up
+   to 8 letters, on the on-screen keyboard (into the game's password text) and answers a two-choice question; the
+   first choice, or a room without a password, goes on to entering the room, the second back to the character choice.
+   Cancelling the keyboard only closes it in File 1; File 2 goes on as if the letters were confirmed. When the chosen
+   room closes meanwhile, it goes to the leave steps. Runs every frame of that step
+   (dispatch_room_join_frontend_seven_phases). Waits are in frames, 30 a second.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void RoomJoin_EnterText(NetFrontWork *w) {
@@ -1049,6 +1140,7 @@ void RoomJoin_EnterText(NetFrontWork *w) {
         }
         break;
     case 3:
+        /* Step 3: wait 6 frames, then put up the question's page (layout 8). */
         w->countdown--;
         if (w->countdown < 0) {
             w->step3++;
@@ -1057,7 +1149,7 @@ void RoomJoin_EnterText(NetFrontWork *w) {
         }
         break;
     case 4:
-        /* Steps 3-5: build the two-choice question and wait. */
+        /* Steps 4 and 5: after 16 frames (about half a second) build the two-choice question, then wait again. */
         w->countdown--;
         if (w->countdown < 0) {
             w->step3++;
@@ -1085,7 +1177,8 @@ void RoomJoin_EnterText(NetFrontWork *w) {
         }
         break;
     case 7:
-        /* Step 7: the first choice enters the room (step 9), the second goes back to the scenario list (step 8). */
+        /* Step 7: after 8 frames, the first choice enters the room (step 9), the second goes back to the character
+           choice (step 8). */
         w->countdown--;
         if (w->countdown < 0) {
             w->unk443 = 1;
@@ -1117,8 +1210,14 @@ void cnLBS_RoomEntry();
 /* File 2 sends the record with its own call and has more steps. */
 s32 guard_selected_room_status(void);
 void PersonalData_RequestSendF2(void *, s32, void (*)());
-/* Enters the chosen room: sends our short record, asks to enter and waits up to 1,800 frames for the answer; a refusal
-   asks to leave. File 2 sends the record with its own call and has more steps.
+/* Enters the chosen room: sends our short record, asks to enter and waits up to 1,800 frames (1 minute) for the
+   answer; a refusal asks to leave the room, then shows the refusal. File 2 sends the record with its own call, and
+   when the room closes meanwhile it asks to leave and goes to the leave steps. Runs every frame of that step
+   (dispatch_room_join_frontend_seven_phases).
+   Step map (w->step3): 0 send our record; 1, 3, 6, 9 wait for the server; 2 ask to enter; 4 the answer (0 in, 1
+   refused, 2 refused for good); 5 and 8 ask to leave the room; 7 back to the room's page; 10 to the refusal message
+   (0x89 or, after answer 2, 0xB8).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Room_Enter(u8 *b) {
@@ -1135,7 +1234,7 @@ void Room_Enter(u8 *b) {
         d = (NetMiniData *)(b + 0x1C40);
         memset(d, 0, sizeof(NetMiniData));
         build_play_statistics(d);
-        /* match: as File 1, the entry read through the byte view */
+        /* Code note: the chosen entry's number is read through the front end's bytes, as in File 1. */
         d->id = v->e[*(s16 *)&gNetFront[4]].id;
         d->kind = (s8)v->e[*(s16 *)&gNetFront[4]].kind;
         d->sub = (s8)v->e[*(s16 *)&gNetFront[4]].sub;
@@ -1188,12 +1287,14 @@ void Room_Enter(u8 *b) {
         Room_RequestLeave(Match_TakeEntryAnswer);
         break;
     case 7:
+        /* Step 7: back to the chosen room's page. */
         w->step2 = 0;
         w->step3 = 0;
         w->step4 = 0;
         w->unk979 = -1;
         break;
     case 10:
+        /* Step 10: the refusal: message 0x89 (step2 4), or 0xB8 (step2 7) after a refusal for good. */
         if (w->step4 == 0) {
             w->step2 = 4;
         } else {
@@ -1206,8 +1307,9 @@ void Room_Enter(u8 *b) {
     }
 }
 #else
-/* Enters the chosen room: sends our short record, asks to enter and waits up to 1,800 frames for the answer; a refusal
-   asks to leave. File 2 sends the record with its own call and has more steps.
+/* Enters the chosen room: sends our short record, asks to enter and waits up to 1,800 frames (1 minute) for the
+   answer; a refusal asks to leave the room. Runs every frame of that step (dispatch_room_join_frontend_seven_phases).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void Room_Enter(u8 *b) {
@@ -1224,7 +1326,8 @@ void Room_Enter(u8 *b) {
         d = (NetMiniData *)(b + 0x19F8);
         memset(d, 0, sizeof(NetMiniData));
         build_play_statistics(d);
-        /* match: the entry (the front work's unk4) read through the byte view, so each store through d reloads it */
+        /* Code note: the chosen entry's number is read through the front end's bytes, so it is read again for each
+           line, as the original does. */
         d->id = v->e[*(s16 *)&gNetFront[4]].id;
         d->kind = (s8)v->e[*(s16 *)&gNetFront[4]].kind;
         d->sub = (s8)v->e[*(s16 *)&gNetFront[4]].sub;
@@ -1269,7 +1372,9 @@ void Room_Enter(u8 *b) {
 
 #ifdef VERSION_F2
 /* File 2's check of the chosen room before it is entered: when the room is no longer open, the leave steps (step2 4);
-   else the next step. File 2's rooms are not tied to a scenario file.
+   else the next step. File 2's rooms are not tied to a scenario file. Runs as joining step 5
+   (dispatch_room_join_frontend_seven_phases).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void check_room_scenario_matches(NetFrontWork *w) {
@@ -1282,8 +1387,11 @@ void check_room_scenario_matches(NetFrontWork *w) {
     }
 }
 #else
-/* Checks that the chosen room is still open and, in File 1, that its scenario file is the one this disc uses;
-   otherwise it shows a message and goes back to the list. File 2 only checks that the room is open.
+/* Checks that the chosen room is still open and that its scenario (kept in the room's settings, bits 20 to 23) is
+   the one this disc plays; otherwise it shows ready-made message -0x60 and, when the player presses confirm or
+   cancel after 16 frames (about half a second), goes back to the room list. File 2 only checks that the room is open.
+   Runs as joining step 5 (dispatch_room_join_frontend_seven_phases).
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void check_room_scenario_matches(NetFrontWork *w) {
@@ -1308,6 +1416,7 @@ void check_room_scenario_matches(NetFrontWork *w) {
         }
         break;
     case 1:
+        /* Step 1: the "wrong scenario" message; step 2 waits 16 frames; step 3 waits for confirm or cancel. */
         create_predefined_modal_text_callback(-0x60);
         w->countdown = 0x10;
         w->step3++;
@@ -1332,8 +1441,12 @@ void check_room_scenario_matches(NetFrontWork *w) {
 
 void confirm_resident_mode_switch(NetFrontWork *, s32);
 
-/* Checks the chosen room's mode (its attribute flags) against ours: carries on, asks to switch
-   (confirm_resident_mode_switch) or refuses with a message.
+/* Checks where the chosen room's players play the game files from (its settings: 0x10000 the disc, 0x20000 the hard
+   disk) against this console (2: from the hard disk). When they match, it goes on to the chosen room's page (step2
+   0); else it asks whether to switch (confirm_resident_mode_switch) or, with no hard disk, refuses with message
+   -0x5F. Before asking it sets the "movie and music running" mark (w->unk966 = 1). Runs as joining step 6
+   (dispatch_room_join_frontend_seven_phases).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void check_room_mode_compat(NetFrontWork *w) {
@@ -1417,8 +1530,18 @@ void check_room_mode_compat(NetFrontWork *w) {
     }
 }
 
-/* Asks yes or no before entering a room of the other mode, then switches (begin_resource_root_switch) and shows the
-   result; kind picks the messages.
+/* Asks yes or no before entering a room whose players play from the other place (disc or hard disk), then switches
+   where this console reads the game files from (begin_resource_root_switch) and shows the result. kind 1 switches to
+   the hard disk, 0 to the disc; it picks the messages. While the "movie and music running" mark (w->unk966) is 0, as
+   it is while the switch runs, every frame also starts the small looping movie and the lobby's song again (the song
+   only when none plays). The name's "resident mode" (a fan's
+   word) is this choice of where the files come from. Runs every frame of that check (check_room_mode_compat).
+   Step map (w->step4): 0 the question (message -0x55 for the hard disk, -0x54 for the disc); 1 the answer: left
+   (or the USB keyboard's left arrow, or Shift and Tab) is yes, right (or the right arrow, or Tab) is no, confirm
+   takes it, cancel goes back to the room list; 2 after 8 frames, start the switch; 3 wait for it: done shows -0x5C or
+   -0x5D, failed shows -0x53; 4 after 90 frames (3 seconds) go on to the chosen room's page; 5 and 6 after a failure,
+   wait 30 frames (1 second), then up to 90 frames or a button, then back to the room list.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void confirm_resident_mode_switch(NetFrontWork *w, s32 kind) {
@@ -1542,7 +1665,10 @@ void confirm_resident_mode_switch(NetFrontWork *w, s32 kind) {
     }
 }
 
-/* Returns 1 and closes the dialogs when the chosen room is no longer open (its state is not 3 or 4), else 0.
+/* Checks the chosen room is still open (its status is 3 or 4). When it is not, it closes every message box and the
+   on-screen keyboard, clears a work number, and answers 1; File 1 also moves straight to the leave steps. Answers 0
+   while the room is open. The joining steps run it every frame.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 guard_selected_room_status(void) {
@@ -1573,8 +1699,10 @@ void schedule_leave_after_error();
 void acknowledge_room_error();
 void Room_LeaveAfterError();
 
-/* Runs the leave step the front end's third byte names: 0 shows the error and asks to leave, 1 shows a message,
-   2 asks to leave by another request; File 2 adds a step for entering other levels.
+/* Runs the room list's leave steps, by step2 (byte 0xF of the work): 0 shows the server's message and asks to leave
+   the lobby; 1 shows a message and goes back; 2 shows the server's message and asks to leave the room; File 2 adds 3,
+   entering the lobby's levels again. Runs every frame of the room list's step 4 (run_room_list_phase).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void dispatch_room_leave_modal(u8 *o) {
@@ -1596,8 +1724,10 @@ void dispatch_room_leave_modal(u8 *o) {
     }
 }
 
-/* Shows the error message for 46 frames, then asks the server to leave the lobby (cnLBS_LobbyExit) and waits for the
-   answer.
+/* Shows the server's message in a message box for 47 frames (about a second and a half), then asks the server to
+   leave the lobby and waits for the answer. Runs every frame of that leave step (dispatch_room_leave_modal).
+   Step map (w[0x10]): 0 show the message; 1 wait; 2 ask to leave the lobby; 3 wait for the answer.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void schedule_leave_after_error(s8 *w) {
@@ -1624,8 +1754,12 @@ void schedule_leave_after_error(s8 *w) {
     }
 }
 
-/* Shows the error message until the player presses confirm or cancel, then goes back to the screen the chosen entry
-   came from.
+/* Shows a message until the player presses confirm or cancel: the server's own message when the message number is
+   0x14, else that ready-made message. Then it goes back to where the refusal came from (w->unk94C): 0 to 2 the room
+   list's choosing step, 3 the joining steps' character choice, 4 the room list (File 1 its choosing step, File 2
+   fetching it again), with its rows rebuilt. Runs every
+   frame of that leave step (dispatch_room_leave_modal).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void acknowledge_room_error(NetFrontWork *w) {
@@ -1686,7 +1820,11 @@ void acknowledge_room_error(NetFrontWork *w) {
     }
 }
 
-/* Like schedule_leave_after_error, but asks to leave with Room_RequestLeave.
+/* Shows the server's message for 47 frames (about a second and a half), then asks the server to leave the room (not
+   the lobby, as schedule_leave_after_error does) and waits for the answer. Runs every frame of that leave step
+   (dispatch_room_leave_modal).
+   Step map (w[0x10]): 0 show the message; 1 wait; 2 ask to leave the room; 3 wait for the answer.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Room_LeaveAfterError(s8 *w) {

@@ -12,12 +12,12 @@ Built into NETHTTP.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 o
 
 | Function | What it does |
 |---|---|
-| `HttpTaskInitialize` | Starts the browser's fetching when the browser opens: clears the header lists and the transfer slot, starts libhttp with the browser's own memory functions and ... |
+| `HttpTaskInitialize` | Starts the browser's fetching when the browser opens (Browser_Start calls it): clears the header lists and the transfer slot, starts libhttp (Sony's web ... |
 | `HttpTaskPull` | Hands out the free transfer slot, cleared and set to run the states from state 0 |
 | `HttpTaskPullCheck` | Says whether the transfer slot is free (1) or in use (0) |
-| `http_test_proc` | Runs a transfer for one frame: calls the handler of its state |
-| `Http_StoreOptionResult` | One of the two functions libhttp calls with an answer (set as option 0x17 in state 3): stores the answer (0 done, 1 waiting, -1 failed) in the given byte, the ... |
-| `func_00712A90` | The other function libhttp calls with an answer (option 0xA in state 3): stores the answer (0 done, 1 waiting, -1 failed) in the given byte, the transfer's ... |
+| `http_test_proc` | Runs a transfer for one frame: calls the handler of its state, from the table of state handlers (jtbl_00719EF0, in state order, 0 to 20) |
+| `Http_StoreOptionResult` | One of the two functions libhttp calls with an answer: the one it calls when opening a connection finishes (state 3 hands it over as libhttp's option 0x17, 23) |
+| `func_00712A90` | The other function libhttp calls with an answer: the one it calls when sending a request finishes (state 3 hands it over as libhttp's option 0xA, 10) |
 | `is_sjis` | Checks whether a page is already in Shift-JIS (the Japanese text form the game draws) rather than EUC (another form servers send): looks for a byte that starts ... |
 | `http_test_09` | State 9, after a page arrives: frees the password lists, the headers, the libhttp client and the parsed addresses, then goes to state 10 |
 | `http_test_18` | State 18: reads a room file named by its number (the address from its 10th character) into the page buffer, then goes on |
@@ -41,7 +41,7 @@ Built into NETHTTP.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 o
 | Function | What it does |
 |---|---|
 | `http_test_06` | State 6 of a web transfer: copies the reply's body into the transfer's buffer (cut to fit, with an end marker), and turns Japanese text sent as EUC into ... |
-| `http_test_01` | State 1 of a web transfer: reads (parses) the web address, and the proxy addresses (a go-between server) the flags ask for (bit 1 the normal proxy, bit 2 the ... |
+| `http_test_01` | State 1 of a web transfer: reads (parses) the web address, and the proxy addresses (a go-between server) the flags ask for (flag value 1 the normal proxy, ... |
 
 ### [lb_t.c](lb_t.c)
 

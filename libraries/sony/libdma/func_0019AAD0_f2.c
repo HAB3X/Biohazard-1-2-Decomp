@@ -21,6 +21,8 @@ unsigned int CheckAddress(void *addr);
 
 /* Starts a fast memory copy of one plain block from a chip into memory, after waiting for the channel's last copy to
    end. In: `d`, the channel; `addr`, where to put the data; `qwc`, its size in 16-byte units.
+   CRI's movie player (MWSPR_SaveSprMem) and the screen-picture saver (IntGsStoreImageHandler) use it.
+   Name: Sony's, from Pro Evolution Soccer 6's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_0019AAD0.c func_0019AAD0

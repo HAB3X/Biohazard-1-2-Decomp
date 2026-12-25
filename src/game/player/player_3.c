@@ -1,13 +1,13 @@
 /* BOTH GAMES | game > player > player_3.c */
-/* Shared pieces of characters and monsters: playing and blending animations on their layers (the motion engine most
+/* Shared pieces of characters and monsters: playing and blending animations on their layers (the animation engine most
    steps call), colour fades, the map's open check, the animation events of four monsters (the Regis Licker, the G
    mutant, the Queen Leech, Thanatos), a few door and scripted steps of action 1, face animations for cut-scene
-   messages, the room's registry of people and monsters, and NPC attachment slots.
+   messages, the room's list of people and monsters, and NPC attachment slots.
 
    A layer is one animation playing on a model; a character can play several at once (legs and upper body, say), each
-   with its own frame and blend. Frames: the game runs at 30 a second, with gOptions.halfRate set
-   (gOptionsHalfRate here), so animations step twice as far each frame; only File 2's COLLECTION clears it and runs
-   at 60.
+   with its own frame and blend. A step's pieces are act[2]. Frames: the game runs at 30 a second with gOptions.halfRate
+   set (gOptionsHalfRate here), so animations step twice as far each frame; only File 2's COLLECTION clears it and runs
+   at 60. Animation frames and blends are counted at 60 a second.
 
    Games: Both games.
    Versions: Japanese. */
@@ -96,10 +96,11 @@ s32 Actor_StartMotionTrack(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer,
         f32 blend);
 s32 lookup_first_nonzero_motion_entry(DrawObjFull *o, s32 m, s32 x);
 
-/* x itself. Reading a value through it makes MW load that operand first (the original's order). Called by
-   Actor_AdvanceMainMotion, Sprites_DrawShifted, advance_avatar_anim_track, advance_track_and_extract_motion,
-   step_motion_track.
+/* Gives back the number it is given, unchanged. It exists only so the rebuilt code matches the original: reading a
+   number through it keeps the original's order of loads.
    Name: worked out from what it does.
+   Code note: match: (kept this way to rebuild the original exactly) an inline that returns its input, for the load
+   order.
 
    Games: Both games.
    Versions: Japanese. */
@@ -194,10 +195,20 @@ typedef struct {
 
 void MotionActor_PlayFrameSounds(Thing *t, f32 speed);
 
-/* Walks to a spot, plays a motion, turns a quarter turn with the next one and goes on to step 0xCD (steps 0xCE and
-   0xCF turn opposite ways). File 2's twin is in motion_bind_and_door_walk.c. Runs from table D_006DED10[0xce],
-   D_006DED10[0xcf].
-   Name: worked out from what it does.
+/* File 1, action 1, steps 0xCE and 0xCF: the character walks to a spot it was given, plays an animation, turns a
+   quarter turn (left for 0xCE, right for 0xCF) with a second animation, and goes on to step 0xCD. Nothing can hit it
+   meanwhile; others see motion kind 0x27 (not named yet). What scene uses these steps is not worked out yet. File 2's
+   twin is in motion_bind_and_door_walk.c.
+   Pieces (act[2]):
+     0     keep the spot and heading to walk to and start walking (Char_StepToDoorSpot)
+     0xF0+ keep walking until it is there, then piece 1
+     1     start the first animation (from the table D_006D57D0, by the step), blended over 10 frames
+     2     play it to its end
+     3     turn a quarter turn and start the second animation at once
+     4, 5  play it to its end twice
+     0xFF  go on to step 0xCD
+   In: o, the character. Out: nothing.
+   Name: worked out from what it does (the name is an early guess: it walks to a spot and turns).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -270,8 +281,17 @@ void align_actor_to_saved_goal(DrawObjFull *o) {
     }
 }
 
-/* Plays two motions one after the other (a pair each for steps 0xD4 and 0xD5), then holds still until told to stand
-   up. Runs from table D_006DED10[0xd4], D_006DED10[0xd5], jtbl_006DED10[0xd4], jtbl_006DED10[0xd5].
+/* Action 1, steps 0xD4 and 0xD5 (both games' step tables): the character plays two animations one after the other, then
+   stands. Nothing can hit it meanwhile (noHitTimer 0xFF); others see motion kind 0x27 (not named yet). What scene uses
+   these steps is not worked out yet.
+   Pieces (act[2]):
+     0     stop the animation's move; runs on into piece 1
+     1     start the first animation (from D_006D57D0, by the step), blended over 10 frames
+     2, 3  play it to its end twice
+     4     start the second animation over 10 frames
+     5     play it to its end
+     0xFF  back to standing (action 1, step 0), blended over 20 frames
+   In: o, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -341,8 +361,11 @@ void play_d4_d5_two_motions(DrawObjFull *o) {
     }
 }
 
-/* Plays one half of a paired motion while the character it is linked to plays the other, then runs the zone's action.
-   Runs from table D_006DED10[0xcb], jtbl_006DED10[0xcb].
+/* Action 1, step 0xCB (both games): the character plays one half of a two-person animation (D_006DC2D8) while the
+   character it is linked to plays the other half (D_006DC328); nothing can hit it meanwhile, and others see motion kind
+   0x16 (not named yet). When its half ends it runs the trigger area's action that started it (Char_DoZoneAction). What
+   the two do in the game (a carry, a lift) is not worked out yet.
+   In: o, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -379,13 +402,15 @@ void play_paired_related_actor_motion(DrawObjFull *o) {
     }
 }
 
-/* Starts motion (in ms) on layer of o from frame start, blending over blend frames. 1 when there's no such motion
-   (layer 2's is then cleared).
-   Code note (match): the layer's address and the index-table read (the 0x7D0 entries
-   behind ids) are written as byte-address sums so the operands join in the original's order; the type test is a
-   switch. Both games. Called by Actor_StartMotionOnAllTracks, Actor_StartTrackMotionSet1, Actor_StartTrackMotionSet2,
-   Char_ApplyMotionRef, Char_StepScriptedMotion and others.
+/* Starts animation motion of animation set ms on one layer of a character or monster, from frame start, blending in
+   over blend animation frames (halved at 30 a second, as the animation steps twice as far; a blend below 0 blends the
+   other way). On layer 0 it also sets up the animation's move for this frame. It notes the animation's length and loop
+   point in the layer.
+   In: o, the character; ms, its animation set; motion, the animation; layer; start, the first frame; blend. Out: 1 when
+   there is no such animation (with set kind 1, an empty layer 2 is also cleared), else 0.
    Name: worked out from what it does.
+   Code note: match: (kept this way to rebuild the original exactly) the layer's address and the table read are written
+   as sums of byte addresses, and the set's kind is tested with a switch, to keep the original's order.
 
    Games: Both games.
    Versions: Japanese. */
@@ -492,9 +517,10 @@ s32 Actor_StartMotionTrack(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer,
     return 0;
 }
 
-/* Starts motion on every layer the set has (from start, blending over blend frames) and notes it in each layer. Called
-   by Char_PlayScriptedMotion, Enemy_StartMotionOnAllTracks, actor_action_one_states48_49_direct,
-   start_motion_on_all_tracks_set_two.
+/* Starts animation motion on every layer of a character's animation set, from frame start, blended over blend animation
+   frames, and notes it in each layer. Used when a whole-body animation starts (a scripted animation, a monster's set
+   motion).
+   In: o, the character; ms, its animation set; motion; start; blend. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -509,9 +535,10 @@ void Actor_StartMotionOnAllTracks(DrawObjFull *o, MotionSet *ms, s32 motion,
     }
 }
 
-/* Advances layer l by speed (backwards when negative). 0 within the motion; 1 when it reached an end (0x40), 2 when it
-   wrapped round (looping layers; 0x20 too), 3 for an empty motion. Called by Actor_AdvanceMainMotion,
-   Actor_AdvanceTrackAndEvaluate, Char_StepWalkTrack, advance_track_and_extract_motion, tick_track_frame.
+/* Moves one animation layer on by speed animation frames (backwards when below 0). A layer held still (flag 0x10)
+   answers 0 at once. It marks the layer when it reaches an end (flag 0x40) and when it went round (flag 0x20).
+   In: l, the layer; speed. Out: 0 inside the animation; 1 at its end; 2 when a looping animation went round to its loop
+   point; 3 for an empty animation.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -577,9 +604,11 @@ s8 Actor_AdvanceTrackFrame(ActorMotionTrack *l, f32 speed) {
     return 0;
 }
 
-/* Advances o's motion layer by speed (twice as fast at 30 fps) and poses the model; layer 0 also moves the root
-   (0x4E4) by the motion's root travel. Returns Actor_AdvanceTrackFrame's result. Called by Actor_AdvanceMotionTracks,
-   Char_StepToDoorSpot, Licker_TickBlendedMotion, RegisLicker_TickBlendedMotion, advance_motion_with_temp_track_ids.
+/* Moves one of a character's animation layers on by speed (doubled at 30 a second) and sets the model's pose for it. On
+   layer 0 it also takes the animation's move for this frame (how far the animation walks the character) into rootMove,
+   also when a looping animation goes round. The step code uses it through Actor_AdvanceMotionTracks; the player sees
+   the character animate.
+   In: o, the character; layer; speed. Out: Actor_AdvanceTrackFrame's answer.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -630,10 +659,13 @@ s32 advance_track_and_extract_motion(DrawObjFull *o, u16 layer, f32 speed) {
     return r;
 }
 
-/* Advances o's motion layers by speed (layer 0 last); the result is layer 0's (-1 when it is held). For players, 0xCE2
-   tells whether the motion is past its frame 0xCE3 (0x80) and, for ours, whether 0xF80 has any of 0xF3F (0x40). Called
-   by Actor_ChangeMotion, Actor_ChangeMotionSlow, Actor_KeepMotion, Actor_PlayMotionOnAllTracks,
-   Actor_PlayOrContinueMotion and others.
+/* Moves all of a character's or monster's animations on one frame; almost every step calls it ("move the animation on
+   by one frame"). First it runs the animation's timed events (sounds, hits: Actor_RunMotionEvents), then moves every
+   layer not held still, layer 0 last. For a player it also notes whether the main animation has passed its marked frame
+   (motionPassed 0x80) and, for this machine's player, whether any of the move, action, aim or use-item buttons is held
+   (0x40).
+   In: o, the character; speed, animation frames a 60th of a second (1 normal). Out: layer 0's answer (0 playing, 1 at
+   its end, 2 gone round), or -1 when layer 0 is held still.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -666,12 +698,12 @@ s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed) {
     return r;
 }
 
-/* Advances layer's blend: mixes the motion in (and, on layer 0, the root position). Returns the blend frames left (0
-   when not blending).
-   Code note (match): the layer's address is formed before the frame-count test, and the plain
-   blend goes through pointers to the current and saved positions. Called by Actor_StartMotionTrack,
-   Avatar_StartMotionTrack, advance_avatar_anim_track, advance_track_and_extract_motion.
+/* Moves one layer's blend on a frame: mixes the new animation in over the old by a smooth curve, and on layer 0 also
+   mixes the place the animation puts the character. When the blend is done its marks are cleared.
+   In: o, the character; layer. Out: the blend frames left (0 when it is not blending).
    Name: worked out from what it does.
+   Code note: match: (kept this way to rebuild the original exactly) the layer's address is worked out before the
+   frame-count test, and the plain blend reads the two places through pointers (addresses).
 
    Games: Both games.
    Versions: Japanese. */
@@ -718,9 +750,10 @@ u8 blend_actor_motion_track(DrawObjFull *o, u16 layer) {
     return l->blendFrames;
 }
 
-/* Takes the root's motion since the last frame (from where it was, 0x508) into o's 0x4E4, and clears it. Called by
-   Actor_AdvanceMainMotion, Actor_StartMotionTrack, Avatar_StartMotionTrack, Char_StepDirectionalPose,
-   Licker_TickBlendedMotion and others.
+/* Takes how far the animation moved the character since last frame (the model's root move, less what was already taken,
+   kept at 0x508) into the character's move for this frame (rootMove, 0x4E4), and clears the model's count. The walk
+   code then moves the character by it.
+   In: o, the character; a, its model's animation. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -735,8 +768,10 @@ void consume_model_root_translation_delta(DrawObjFull *o, ModelMotion *a) {
     a->root->delta.z = 0.0f;
 }
 
-/* Builds the rotation r (x, y, z) into o's model part k's matrix (+0x40). Called by AlphaHunter_ApplyAimTurns,
-   Enemy45_ApplyPushes, Enemy_RunKnockbacks, Zombie_ApplyPushes.
+/* Turns one part of a character's or monster's model (part k: a head, a body) by three angles r (x, y, z; 0x10000 a
+   full turn), into that part's own place-and-turn table. Knock-backs, pushes and an alpha hunter's aim use it; the
+   player sees that part of the body turn.
+   In: o, the character; k, the part; r, the three angles. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -747,9 +782,9 @@ void Model_SetPartRotation(DrawObjFull *o, u8 k, s16 *r) {
     Mtx_RotAngles(r[0], r[1], r[2], (f32 *)(((u8 **)(m + 0x820))[k] + 0x40));
 }
 
-/* Clears the start-over mark of every motion layer of o (both copies, 0x1F0 and 0x370). Called by
-   Caterpillar_AttackDouble, Caterpillar_AttackSingle, Caterpillar_ChaseTarget, Caterpillar_ClimbAway,
-   Caterpillar_KnockedDown and others.
+/* Takes off every animation layer's "start over" mark (on both copies of the layers, at 0x1F0 and 0x370), so the next
+   animation change blends from where the animation is. Many monsters' steps call it.
+   In: o, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -763,8 +798,10 @@ void Actor_ClearTrackRestartMarks(Actor *o) {
     }
 }
 
-/* Marks every motion layer of o (both copies, 0x1F0 and 0x370) to start over. Called by Actor_RestartMotion,
-   Actor_RunCollapse, Actor_RunDash, Actor_RunDeadAction, Actor_StepFall and others.
+/* Puts a "start over" mark on every animation layer (on both copies, at 0x1F0 and 0x370), so each layer begins its next
+   animation from the start. Most steps call it right after starting an animation ("mark every animation layer to start
+   over").
+   In: o, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -778,8 +815,9 @@ void Actor_SetTrackRestartMarks(DrawObjFull *o) {
     }
 }
 
-/* Sets bits 1 and 7 of the first motion layer's flags (0x1F1). Called by Actor_ChangeMotion, Actor_RunCollapse,
-   Actor_StepFall, Actor_StepHitTurnAway, Caterpillar_ChaseTarget and others.
+/* Puts two marks (2 and 0x80) on the main animation layer's flags (0x1F1); what they do is not known yet. Many steps
+   call it just before they start an animation.
+   In: o, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -788,9 +826,10 @@ void or_primary_motion_track_flags_82(DrawObjFull *o) {
     ((s8 *)o)[0x1F1] |= 0x82;
 }
 
-/* Starts motion set ms on anim's layer 0 at frame start and fills layer l: the start, the motion's length, its loop
-   frame (not below 0) and loop flag. Called by Actor_StartRequestedMotion.
-   Name: worked out from what it does.
+/* Starts animation ms on layer 0 of an animation at frame start and fills the layer: its frame, the animation's length,
+   its loop point (not below 0) and whether it loops. Actor_StartRequestedMotion uses it.
+   In: anim, the model's animation; l, the layer; ms, the animation; start, the first frame. Out: nothing.
+   Name: worked out from what it does (the name is an early guess).
 
    Games: Both games.
    Versions: Japanese. */
@@ -805,8 +844,10 @@ void initialize_scalar_frame_record_bind(void *anim, ActorMotionTrack *l, s32 ms
     }
 }
 
-/* Advances o's layer 0 motion by speed, adds the root travel across a wrap and poses it; the frame advance's result.
-   Called by advance_motion_with_temp_track_ids.
+/* Moves a character's main animation (layer 0) on by speed (doubled at 30 a second), poses the whole model, and takes
+   the animation's move for this frame, also when a looping animation goes round. File 1's
+   advance_motion_with_temp_track_ids uses it.
+   In: o, the character; speed. Out: Actor_AdvanceTrackFrame's answer.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -846,8 +887,10 @@ s8 Actor_AdvanceMainMotion(DrawObjFull *o, f32 speed) {
     return r;
 }
 
-/* Mixes layer's motion into o's other motion by w (and inv), when it has one. Called by Char_BlendTwoMotions,
-   Char_StepDirectionalPose, Char_StepToDoorSpot, Licker_TickBlendedMotion, RegisLicker_AimTongueSlash and others.
+/* Mixes one layer of a character's main animation with its second animation (some characters play two at once, as when
+   turning while walking): w of the first and inv of the second (inv is 1 - w). With no second animation it does
+   nothing.
+   In: o, the character; layer; w, inv: how much of each. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -860,9 +903,10 @@ void Actor_BlendTracks(DrawObjFull *o, u16 layer, f32 w, f32 inv) {
     }
 }
 
-/* Advances layer of o's first (which 0) or second motion by speed (twice at 30 fps) and poses it;
-   Actor_AdvanceTrackFrame's result, -1 when there is no such motion. Called by Char_StepDirectionalPose,
-   Char_StepToDoorSpot, Licker_TickBlendedMotion, RegisLicker_TickBlendedMotion, advance_four_tracks_then_blend.
+/* Moves one layer of a character's first (which 0) or second animation on by speed (doubled at 30 a second) and poses
+   the model for it. Characters that blend two animations (a walk and a turn, the lickers) use it.
+   In: o, the character; layer; speed; which, 0 the first animation or 1 the second. Out: Actor_AdvanceTrackFrame's
+   answer, or -1 when there is no such animation.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -895,8 +939,9 @@ s8 Actor_AdvanceTrackAndEvaluate(DrawObjFull *o, u16 layer, f32 speed, s32 which
     return r;
 }
 
-/* lookup_first_nonzero_motion_entry with o's motion set (0x518). Called by Char_EdgeSideways, Char_StepBlownAway,
-   Char_StepCddEdgeAction, Char_StepStruck, Char_StepStruckF2 and others.
+/* Looks up the first animation entry that is not 0 for x in the character's own animation table (at 0x518), for the
+   hurt and edge steps: File 1 through lookup_first_nonzero_motion_entry, File 2 through func_0055F9D0 (not named yet).
+   In: o, the character; x, the entry asked for. Out: the animation found.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -909,8 +954,10 @@ s32 Char_LookUpMotionVariantEntry(DrawObjFull *o, s32 x) {
 #endif
 }
 
-/* Sets the owner's matrix from six curves at a time (translation x y z, then rotation x y z); returns 1 once a curve
-   has run out of keys. Called by Char_StepShotEnd.
+/* Places a thing by six animation curves at a time (where it is along x, y and z, then its three turns), at the given
+   time, into its place-and-turn table (matrix). Char_StepShotEnd uses it as a shot ends (what it moves is not worked
+   out yet).
+   In: owner, the thing; curves, the six curves; time, the frame. Out: 1 once a curve has run out of keys, else 0.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -937,9 +984,11 @@ u8 evaluate_curve_matrix(CurveMatrixOwner *owner, CurveRef *curves, f32 time) {
     return end;
 }
 
-/* Update of a follow effect: for its first 600 frames a scalar rises from 0 to 75/256, then it eases to 128/256 over
-   200 frames and stays at 0.5; two other scalars follow looping key tables. Stage 2 ends the effect. Called by
-   Effect_StepFollowing.
+/* One of the "Outbreak" scenario's following effects in room 0x14 (Effect_StepFollowing runs it once a frame): its
+   strength (unk214) rises from 0 to 75/256 over its first 600 frames (20 seconds at 30 a second), then to 128/256 over
+   200 more (about 7 seconds), and stays at half; two other values follow looping curves. Stage 2 hides it and stage 3
+   frees it. What it looks like is not worked out yet.
+   In: p, the effect; clocks, its curve frames. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -989,8 +1038,10 @@ void update_ramp_follow_effect(Obj250L *p, FollowClocks *clocks) {
     }
 }
 
-/* Ramps a follow effect's opacity and y-scale over 300 frames while stepping two looped key curves. Called by
-   Effect_StepFollowing.
+/* Another of those following effects: its see-through level rises from 32/256 to 64/256 over its first 300 frames (10
+   seconds), then to full over 300 more; its height grows to full over the first 100 frames (a little over 3 seconds);
+   two other values follow looping curves. Stage 2 hides it, stage 3 frees it.
+   In: p, the effect; clocksIn, its curve frames. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1048,8 +1099,10 @@ void Eff_StepFollowCurveSix(Obj250L *p, void *clocksIn) {
     }
 }
 
-/* Ramps a follow effect's opacity and y-scale up to 1.5 over 400 frames while stepping two looped key curves. Called
-   by Effect_StepFollowing.
+/* Another of those following effects: its see-through level rises from 0 to 64/256 over its first 400 frames (13
+   seconds), then to full over 400 more; its height grows to one and a half times over the first 400 frames; two other
+   values follow looping curves. Stage 2 hides it, stage 3 frees it.
+   In: p, the effect; clocksIn, its curve frames. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1107,9 +1160,10 @@ void Eff_StepFollowCurveSeven(Obj250L *p, void *clocksIn) {
     }
 }
 
-/* Steps a texture sheet by one frame: after an initial delay it moves one cell every interval frames, a column along u
-   and a row along v, and starts again from the first cell. Called by Effect_RampAndStepSheet,
-   lookup_first_nonzero_motion_entry.
+/* Flips an animated picture on one picture: the picture is a sheet of small pictures in rows and columns, and the
+   effect shows one at a time. After a first wait it moves to the next picture every interval frames, along the row and
+   then to the next row, and starts again after the last. Following effects use it (Effect_RampAndStepSheet).
+   In: owner, the effect (its picture place, u across and v down); grid, the sheet. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1151,8 +1205,12 @@ void advance_uv_grid(UvOwner *owner, UvGrid *grid) {
 #define PLAYERS_HELD_FROM_MAP 0
 #endif
 
-/* Whether player p may open the map now (in one of its plain standing or moving actions): 0 no, 1 yes, 2 yes but hurt
-   (status 0x480; File 2: 0x30, or control bit 0x200 in step 0xA3). Called by gameplay_ui_update_dispatch.
+/* Whether a player may open the map now, from the in-game screen code. Not while it is held from the map (unkBD0; File
+   2 also gGame.unkBD), the map is shut (gGame.unkB9 bit 1), it is down or dying (status 0x160; File 2 0x1C0), or out of
+   action 1. In action 1 only some steps allow it: standing, the door and lift steps and a few others (0, 0x1A, 0x34,
+   0x4A, 0x6D, 0x74, 0x81, 0x98, 0xA3, 0xC5, 0xCD; File 2 also 0xBA).
+   In: p, the player. Out: 0 no; 1 yes; 2 yes, hurt (status 0x480; File 2 0x30), and in File 2 step 0xA3 also while
+   control bit 0x200 is pressed.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1204,8 +1262,10 @@ s32 Player_CanOpenMap(DrawObjFull *p) {
 #ifndef VERSION_F2 /* File 2 has its own copy of this function */
 
 /* The Regis Licker's animation events: the sounds tied to frames of its main animations. Enemy_RunMotionEvents runs it
-   once a frame. In: t, the Regis Licker; speed, how fast its animation plays. Out: nothing. How the games differ: File
-   2 has its own copy (player_26_f2.c). Called by Enemy_RunMotionEvents.
+   once a frame; the player hears it move and strike.
+   In: t, the Regis Licker; speed, how fast its animation plays. Out: nothing.
+
+   How the games differ: File 2 has its own copy (player_26_f2.c).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -1259,8 +1319,10 @@ void RegisLicker_PlayMotionEvents(Thing *t, f32 speed) {
 }
 #endif
 
-/* Every 10th frame (every 5th with gOptionsHalfRate set) returns 10 with the character's chance in percent
-   (D_006E6C30), else 0. Called by Player_MashReductionThisFrame.
+/* How much an offline computer partner takes off its button-mash count this frame while a monster holds it
+   (Player_MashReductionThisFrame): every 10th frame (every 5th at 30 a second, so every sixth of a second) it has its
+   character's chance in per cent (D_006E6C30) to take off 10.
+   In: o, the partner. Out: 10 or 0.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1278,8 +1340,10 @@ u8 roll_periodic_reduction(DrawObjFull *o) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/player/player_30_f2.c. */
-/* Sets or clears flag 0x800000 of a computer-controlled partner at random, with the chance (in percent) the character
-   table gives; every other actor always gets the flag. Called by Player_StepStruggle, Struggle_RunStepF2.
+/* At the start of a struggle (Player_StepStruggle, Struggle_RunStepF2): decides whether the player may use the item in
+   hand while held (status bit 0x800000). An offline computer partner gets it by chance (its character's per cent in
+   D_006E6C50); everyone else always gets it.
+   In: o, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -1296,10 +1360,11 @@ void choose_actor_gauge_flag(DrawObjFull *o) {
     o->flags |= 0x800000;
 }
 
-/* Starts a push of the actor to p over n frames (one at least), without a step or a turn yet.
-   Code note (match): the
-   target is copied as a Vec3 (three loads, then three stores) Called by Char_ReceiveUpdate.
-   Name: worked out from what it does.
+/* Online: starts moving a character smoothly to the place p another machine sent (Char_ReceiveUpdate), over n frames (1
+   at least); its step and turn for the move are worked out later.
+   In: o, the character; p, the place; n, the frames. Out: nothing.
+   Name: worked out from what it does (the d90 is where the move is kept).
+   Code note: match: (kept this way to rebuild the original exactly) the place is copied as one block of three numbers.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1312,8 +1377,9 @@ void set_actor_d90_target_xyz(DrawObjFull *o, f32 *p, u16 n) {
     o->pushTurn = 0;
 }
 
-/* Counts down the actor's colour fade and raises its colour value by a step each call; at the end, clears the fade
-   flag. Called by Char_UpdateColourFade.
+/* One frame of a character fading in (Char_UpdateColourFade, flag 0x4000): its colour (fadeColor) rises by a step; when
+   the fade's frames are spent the fade ends and the colour is full. The player sees the character appear.
+   In: o, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1329,8 +1395,9 @@ void Char_FadeColourUp(DrawObjFull *o) {
     }
 }
 
-/* Counts down the actor's colour fade and lowers its colour value by a step each call; at the end, clears the fade
-   flag. Called by Char_UpdateColourFade.
+/* One frame of a character fading out (flag 0x8000): its colour falls by a step; when the fade's frames are spent the
+   fade ends. The player sees the character fade away, as through a door.
+   In: o, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1345,9 +1412,10 @@ void Char_FadeColourDown(DrawObjFull *o) {
     }
 }
 
-/* Starts a fade-up of the actor's top colour byte from a value over a number of steps. Called by
-   Char_PlayShortMotionThenStandF2, Player_LiftArrive, Player_LiftRecover, actor_action_one_states45_5c_consume.
-   Name: worked out from what it does.
+/* Starts a character fading in: its see-through level (the top byte of fadeColor) starts at a and rises to full over b
+   frames (Char_FadeColourUp runs it). Used as a character comes out of a lift or a door.
+   In: o, the character; a, the start level (0 to 255); b, the frames. Out: nothing.
+   Name: worked out from what it does (ce8 is where the colour is kept).
 
    Games: Both games.
    Versions: Japanese. */
@@ -1360,7 +1428,9 @@ void start_actor_ce8_highbyte_increase(DrawObjFull *o, s32 a, s32 b) {
     o->fadeStep = ((0xFF - k) / (u32)o->fadeTime) << 24;
 }
 
-/* Offers each player of another kind to the target test and returns the last result that is not 0.
+/* Asks admit_related_actor_and_update_shared_distance_bound_candidate (not named yet; bound is the reach) about each
+   other player in turn, and gives the last answer that was not 0. Nothing names this function in the C yet.
+   In: o, the character; mode, passed on; bound, the reach. Out: the last answer that was not 0.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -1381,7 +1451,9 @@ s32 pick_related_actor_in_slots(DrawObjFull *o, s32 mode, f32 bound) {
     return found;
 }
 
-/* Like pick_related_actor_in_slots, then goes on through the list of NPCs in use. Called by Char_PickPlayerToHelp.
+/* The same as pick_related_actor_in_slots over every other player and then every NPC. Char_PickPlayerToHelp uses it to
+   pick a player in danger this character can help.
+   In: o, the character; mode, passed on; bound, the reach. Out: the last answer that was not 0.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -1409,8 +1481,10 @@ s32 pick_related_actor(DrawObjFull *o, s32 mode, f32 bound) {
     return found;
 }
 
-/* Whether the actor's heading is within limit of the opposite of the direction it pushes against; a zero limit always
-   passes. Called by test_near_selected_waypoint_collision.
+/* Whether a character faces the wall it touched: its heading is within limit (0x10000 a full turn) of straight into the
+   wall (opposite the wall's outward side); a limit of 0 always passes. A partner's walk uses it to see whether it may
+   open or push what is in front of it (test_near_selected_waypoint_collision).
+   In: o, the character; limit. Out: 1 or 0.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1431,9 +1505,13 @@ s32 check_yaw_opposite_heading(DrawObjFull *o, s32 limit) {
     return 1;
 }
 
-/* Puts our player in its terminal state (health 0, status flags set, held items dropped, action 4, step 7) and sends
-   it to the others; with restore 1 the health, status, action and byte 0x54F are put back afterwards. Called by
-   Scr_Message, Script_ForcePlayerDead, Script_Update.
+/* Kills this machine's player (the first one offline) for a room script (Script_ForcePlayerDead, Scr_Message,
+   Script_Update) or as a room starts (Player_RoomStartOwn). The player sees their character die. It marks our character
+   out (gGameOwnCharOut), closes the status screen, notes event 0x26 in the play record, takes the health to 0, marks it
+   dead (status bits 0x40000000, 0x120, 0x1000), drops what it holds, starts dying (action 4, step 7; others see
+   "dying", 0xA0) and sends that to the other machines. With restore 1 it then puts back the health, status, action and
+   what others see, so only the other machines see the death.
+   In: restore, 1 to put it all back. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -1494,8 +1572,9 @@ void Player_ForceDead(s32 restore) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/player/player_30_f2.c. */
-/* The integer count of virus points a percentage of the character's full gauge is worth, plus 5. Called by
-   Char_ChangeVirusGauge, Virus_PointsForLevel, adjust_virus_gauge_with_gates.
+/* The virus count that is percent of what the character can take, plus 5 (so the gauge passes the level, not just
+   reaches it). The virus gauge code uses it to set levels.
+   In: o, the character; percent, 0 to 100. Out: the count.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -1504,8 +1583,16 @@ s32 actor_gauge_threshold(DrawObjFull *o, f32 percent) {
     return (u32)(percent / 100.0f * (f32)gVirusMax[o->character]) + 5;
 }
 
-/* Starts the step of action 1 that fits a requested state code (on floor kind 4 always the one for 0x2D). Called by
-   Partner_EnterOrLeaveRoom.
+/* Starts a computer partner on the step of action 1 that fits how it comes into a room (Partner_EnterOrLeaveRoom): the
+   way it was moving (request, a motion kind) picks it. On floor kind 4 it always takes step 0x74.
+     0x2D-0x2F  step 0x74
+     0x1A       step 0x34 (riding a lift)
+     0x21-0x24  step 0x4A (after a door spot)
+     0x27       step 0xCD
+     0x31       step 0x81
+     any other  step 0 (standing)
+   What steps 0x74, 0x4A, 0xCD and 0x81 show is not worked out yet.
+   In: o, the partner; request, the way it was moving. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1572,8 +1659,9 @@ void start_action_one_for_request(DrawObjFull *o, s32 request) {
     }
 }
 
-/* Tells whether the actor's action code is 0x21 to 0x24. Called by Neptune_FindPlayerInTriggerBox,
-   Neptune_TargetPlayerInAction21.
+/* Whether others see the character doing motion kind 0x21 to 0x24 (the door-spot steps and the ones beside them). The
+   Neptune shark's target checks use it.
+   In: o, the character. Out: 1 or 0.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -1589,8 +1677,12 @@ s32 Char_IsMotionKind21To24(DrawObjFull *o) {
     return 0;
 }
 
-/* Starts o using item slot on p: turns towards p over a few frames and applies the effect; an item used up is taken
-   from o. Returns 1 when o cannot do it now. Called by run_single_reference_request_6694c0.
+/* A character uses an item on another (as handing a herb to a friend), when the help code asks
+   (run_single_reference_request_6694c0). It starts action 1, step 0x21 (others see motion kind 0x12), turns toward the
+   other over 10 frames at 60 a second (5 at 30, a sixth of a second), and the item works on them (Item_UseOnCharacter);
+   an item used up is taken out of its hands.
+   In: o, the character; p, the other; slot, the item's place in the room's items. Out: 1 when it cannot now (no item,
+   or item use blocked), else 0.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1631,8 +1723,10 @@ s32 Char_UseItemOnCharacter(DrawObjFull *o, DrawObjFull *p,
     return 0;
 }
 
-/* Starts a request with a nearby eligible actor and clears the interaction bytes; returns 0 when it started and 1 when
-   no actor was found. Called by maintain_reference_interaction.
+/* A computer partner starts helping a player near it: it picks a player in danger it can help (Char_PickPlayerToHelp)
+   and starts the joint action with them (Char_StartJointAction), then clears its door, pick-up and action requests.
+   maintain_reference_interaction calls it.
+   In: o, the partner. Out: 0 when it started, 1 when no one was found.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1650,8 +1744,10 @@ s32 Char_StartRequestWithNearbyActor(DrawObjFull *o) {
     return 0;
 }
 
-/* Puts the actor at pos, now and for the last frame, and clears its speed; an AI partner (byte 0xFF0) also gets its
-   goal and action reset. Called by Job_PlaySoundWhenFlagSet, Job_ReturnPlayerFromZone, Job_WalkPlayerOutOfRoom.
+/* Puts a character at pos, now and as last frame's place, and stops the animation's move; a computer partner (byte
+   0xFF0) also gets its goal and action reset. The room jobs use it to put a player back at a spot (walking out of a
+   room, coming back from a trigger area).
+   In: o, the character; pos, the place. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -1669,8 +1765,18 @@ void set_actor_xyz_and_clear_delta(DrawObjFull *o, Vec3 *pos) {
     }
 }
 
-/* Goes through a door: walks to its spot, plays motion 0x2053, marks the player as leaving at frame 500, then fades
-   out and changes room. Runs from table D_006DED10[0x2b].
+/* File 1, action 1, step 0x2B: the character goes out through a door. Nothing can hit it meanwhile. The player sees it
+   walk to the door, play the go-through animation (motion 0x2053) and fade out.
+   Pieces (act[2]):
+     0     others see motion kind 0xB; a player at a door tells the other machines it has left its room; it keeps the
+           door spot and heading and starts walking there
+     0xF0+ keep walking until it is there, then piece 2
+     2     start motion 0x2053
+     3     at animation frame 500 a player stops (Char_SetStopStatus); when it ends the character fades out over half a
+           second (15 frames at 30 a second)
+     4     an NPC goes back to standing; a player, once its fade is done, takes its partner through the door
+           (Npc_TakePartnerThroughDoor)
+   In: o, the character. Out: nothing.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -1739,9 +1845,15 @@ void func_0063F5D0(DrawObjFull *o) {
     }
 }
 
-/* Goes through a door from where it stands: plays motion 0x205D (step 0x44) or 0x205E for the frames the door type's
-   row gives, then fades out and changes room. Runs from table D_006DED10[0x44], D_006DED10[0x5b], jtbl_006DED10[0x44],
-   jtbl_006DED10[0x5b].
+/* Action 1, steps 0x44 and 0x5B (both games): the character goes through a door from where it stands. Nothing can hit
+   it meanwhile. The player sees it play animation 0x205D (step 0x44) or 0x205E, blended over 6 frames, then fade out.
+   Pieces (act[2]):
+     0  others see motion kind 0x1A (door or lift); a player at a door tells the other machines it has left its room;
+        runs on into piece 1
+     1  its time from the door type's row (D_006E78FC, halved at 30 a second), and start the animation
+     2  when the time runs out a player stops (Char_SetStopStatus) and it fades out over half a second
+     3  an NPC goes to step 0x34 (riding the lift); a player, once its fade is done, takes its partner through
+   In: o, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1810,8 +1922,11 @@ void Char_GoThroughDoor(DrawObjFull *o) {
     }
 }
 
-/* Runs action 6, a scripted motion: clears the movement and the motion layers at step 0, shows the actor at step 1,
-   then plays the script's motion and its callback. Runs from table jtbl_006DECD0[0x6], jtbl_006DECD0[0x6].
+/* Action 6, a scripted animation played on a character (both games' action tables). Its own piece counter is unkB36[2],
+   not the step: 0 clears its movement and its twelve animation layers, 1 shows it and runs on into 2, which plays the
+   script's place and animation (Char_StepScriptedOffset, Char_StepScriptedMotionAtStep23). While its flag 2 is set its
+   animation moves it (moveFlags 0x40).
+   In: o, the character. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -1849,8 +1964,9 @@ void Char_StepAction6(DrawObjFull *o) {
     }
 }
 
-/* Empties the tables at 0x70F670, 0x70F770 and 0x70F7B0 and sets the first word of 0x70F670 to the options' word at
-   0x74 plus 0x6000. Called by Msg_LoadResources.
+/* Gets the face animations ready as a cut-scene message loads (Msg_LoadResources): it empties the three face tables
+   (the eight playing slots D_0070F7B0, the faces D_0070F770 and the animations D_0070F670), sets their two counts to 0,
+   and points the first animation at the message's face data (the options' word at 0x74, plus 0x6000).
 
    Games: Both games.
    Versions: Japanese. */
@@ -1866,10 +1982,12 @@ void func_0064A670(void) {
 /* match: optimization_level 4 keeps the scaled slot offset live across the inner target and bank loops. */
 #pragma push
 #pragma optimization_level 4
-/* Claims a free face-animation slot (one of 8 in D_0070F7B0) for owner and binds it: the target it plays on (the entry
-   of D_0070F770 with this owner and kind) and the five animation tracks of the bank entry with this group and id
-   (D_0070F670). The slot starts at frame 0. Msg_ApplyActorCommand calls it when a cut-scene message moves a face.
+/* Claims a free face-animation slot (one of 8 in D_0070F7B0) and sets it up: the face it plays on (the entry of
+   D_0070F770 with this owner and kind) and the five animation tracks of the face animation with this group and id
+   (D_0070F670), from frame 0. Msg_ApplyActorCommand calls it when a cut-scene message moves a character's face.
+   In: owner, the character; kind, the face; group, id: the animation. Out: nothing.
    Name: worked out from what it does.
+   Code note: match: (kept this way to rebuild the original exactly) built at optimisation level 4, as the original was.
 
    Games: Both games.
    Versions: Japanese. */
@@ -1904,9 +2022,9 @@ void Char_BindFaceMotionSlot(void *owner, u16 kind, u16 group, u16 id) {
 }
 #pragma pop
 
-/* The G mutant's animation events: the sounds (some by variant) and attack switches tied to frames of each animation.
-   Enemy_RunMotionEvents runs it once a frame. In: t, the G mutant; speed, how fast its animation plays. Out: nothing.
-   Called by Enemy_RunMotionEvents.
+/* The G mutant's animation events: the sounds (some by variant) tied to frames of each animation, and the frames at
+   which its blows can hurt. Enemy_RunMotionEvents runs it once a frame; the player hears it and is hit at those frames.
+   In: t, the G mutant; speed, how fast its animation plays. Out: nothing.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -2001,9 +2119,11 @@ void GMutant_PlayMotionEvents(Thing *t, f32 speed) {
     }
 }
 
-/* A player told us it got an item (byte 2 who, byte 4 on which): marks it, online only. Called by
-   dispatch_received_gameplay_message.
-   Name: worked out from what it does.
+/* Online: another player's machine says that player asked to skip the message (cut-scene) on screen (the message
+   Item_SendAck sends): it marks that player's skip (Msg_MarkPlayerAcknowledged; byte 2 the player, the bytes from 4 the
+   five numbers of the message), in session sub-modes 1 and 2. The received-message code runs it.
+   In: p, the received message. Out: nothing.
+   Name: worked out from what it does (a name chosen early; it is about skipping a message, not an item).
 
    Games: Both games.
    Versions: Japanese. */
@@ -2013,8 +2133,9 @@ void Item_ApplyReceivedAck(u8 *p) {
     }
 }
 
-/* Removes the first room entity with the given kind and id from the registry. Called by Scr_ReleaseEnemyGroup,
-   Script_RemoveNpc, script_op_object_release_and_notify.
+/* Takes a person or monster group out of the room's list (64 entries; kind and number name it): the first match is
+   emptied. Room scripts that send an NPC away or release an enemy group call it, so the room no longer keeps it.
+   In: kind, what it is; id, its number. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -2046,8 +2167,9 @@ void unregister_first_room_actor_matching(s32 kind, s64 id) {
     }
 }
 
-/* Copies the room entity registry (0x848 bytes) to the caller's buffer, or back from it when the flag is set. Called
-   by SuspendedGame_Restore, capture_game_state.
+/* Saves the room's list of people and monsters (0x848 bytes) into buf, or puts it back from buf when fromCaller is set.
+   The suspend save uses it (capture_game_state) and putting a suspended game back (SuspendedGame_Restore).
+   In: buf; fromCaller, 0 save or 1 put back. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -2060,7 +2182,9 @@ void copy_entire_room_entity_registry_state(void *buf, s8 fromCaller) {
     }
 }
 
-/* Binds an effect resource id to the actor and finds its model index in the catalogue.
+/* Gives a thing its effect's number (id), finds that effect's place in the list of loaded effects (IdList_IndexOf), and
+   sets its model from the effect's first model plus variant. Nothing names this function in the C yet.
+   In: t, the thing; id, the effect; variant. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -2073,8 +2197,9 @@ void bind_effect_resource_id_model_index(Thing *t, s16 id, s16 variant) {
     FIELD(t, s16, 0x206) = variant + catalogue[(u16)id];
 }
 
-/* Claims the first free of four attachment slots and returns its index, or 0xFF when all are taken. Called by
-   Npc_NewWithOptionalAttachment.
+/* Takes the first free one of four slots for a helper character's extra model, when a helper character is made
+   (Npc_NewWithOptionalAttachment).
+   Out: the slot (0 to 3), or 0xFF when all four are taken.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -2091,7 +2216,9 @@ u8 Npc_ClaimAttachmentSlot(void) {
     return 0xFF;
 }
 
-/* Frees one of the four actor attachment slots when the index is valid. Called by Npcs_ReleaseModels.
+/* Frees one of the four extra-model slots (Npc_ClaimAttachmentSlot) when the room's models are let go
+   (Npcs_ReleaseModels).
+   In: i, the slot (0xFF or more than 3: nothing). Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -2102,7 +2229,9 @@ void release_auxiliary_actor_attachment_slot(u8 i) {
     }
 }
 
-/* Copies a list of 32-byte records into the room table and stores their count.
+/* Copies a room's list of 32-byte entries into the table D_00489810 and keeps how many (the first word). What the
+   entries are is not worked out yet; nothing names this function in the C yet.
+   In: p, the list. Out: nothing.
 
    Games: Both games.
    Versions: Japanese. */
@@ -2111,7 +2240,9 @@ void func_00652B30(s32 *p) {
     flMemcpy(D_00489810, p + 1, D_0023BE0C << 5);
 }
 
-/* Sends the position and heading of an auxiliary descriptor to the other players. Called by NpcMark_UpdateRoute.
+/* Online: sends the other machines (message 7) where an NPC's route mark is and which way it faces
+   (NpcMark_UpdateRoute), so every machine moves the NPC alike.
+   In: d, the mark. Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -2132,9 +2263,11 @@ void route_auxiliary_descriptor_position(u8 *d) {
 #ifndef VERSION_F2 /* File 2 has its own copy of this function */
 
 
-/* The Queen Leech's animation events: the sounds, floor marks and attack switches tied to frames of each animation.
-   Enemy_RunMotionEvents runs it once a frame. In: t, the Queen Leech; speed, how fast its animation plays. Out:
-   nothing. How the games differ: File 2 has its own copy (player_26_f2.c). Called by Enemy_RunMotionEvents.
+/* The Queen Leech's animation events: the sounds, the marks it leaves on the floor and the frames its blows can hurt,
+   tied to frames of each animation. Enemy_RunMotionEvents runs it once a frame.
+   In: t, the Queen Leech; speed, how fast its animation plays. Out: nothing.
+
+   How the games differ: File 2 has its own copy (player_26_f2.c).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -2224,8 +2357,10 @@ void Rat_RunMoveAction(Thing *t) {
     D_0023B020[t->act[1]](t);
 }
 
-/* Rolls a percentage against the weighted wait table to set the record's wait time, then sets its resource refresh
-   time. Called by dispatch_relocation_query.
+/* Sets the waits of a record that moves (dispatch_relocation_query asks; what moves is not worked out yet): a random
+   roll against four weighted rows (D_0023B0D0) picks a wait of that row's number of seconds (30 frames each at 30 a
+   second); when no row is picked the wait is left as it was. Its refresh time is set to 40 seconds (1200 frames).
+   In: unused; r, the NPC's timers. Out: 0.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -2246,10 +2381,12 @@ s32 roll_relocation_timers(s32 unused, TimerView *r) {
 }
 #ifndef VERSION_F2 /* File 2 has its own copy of this function */
 
-/* Thanatos's animation events (type 43): the sounds and attack switches tied to frames of each animation. A Thanatos
-   of another variant is handed to another list. Enemy_RunMotionEvents runs it once a frame. In: t, Thanatos; speed,
-   how fast its animation plays. Out: nothing. How the games differ: File 2 has its own copy (scripts_11_f2.c). Called
-   by Enemy_RunMotionEvents.
+/* Thanatos's animation events (enemy type 43): the sounds and the frames its blows can hurt, tied to frames of each
+   animation. Enemy_RunMotionEvents runs it once a frame. A Thanatos of another kind (def not 0) uses the general list
+   (MotionActor_PlayFrameSounds).
+   In: t, Thanatos; speed, how fast its animation plays. Out: nothing.
+
+   How the games differ: File 2 has its own copy (scripts_11_f2.c).
    Name: worked out from what it does.
 
    Games: File 1 only.

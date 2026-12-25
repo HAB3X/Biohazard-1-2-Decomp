@@ -3,9 +3,6 @@
 /* Effects (File 2): the effect a falling rusted rod sets off where it lands.
    Games: File 2 only.
    Versions: Japanese. */
-/* GAME.BIN (File 2): per-frame updates of effects: the landing effect, the effects that sample child records, the
-   splash that starts where an effect meets the floor, a spinning particle and the pose arc that ends in four landing
-   children. */
 
 #include "common.h"
 #include "object.h"
@@ -26,7 +23,8 @@ typedef struct {
 
 
 /* Starts the effect a falling rusted rod sets off where it lands: in step 1 it counts its timer down (frames, 30 a
-   second), then starts surface effect 6 on the floor 120 game units ahead of the rod and moves on to step 2 (done).
+   second), then starts surface effect number 6 (an effect drawn on the floor; what it looks like is not known yet)
+   at normal size on the floor 120 game units ahead of the rod, and moves on to step 2 (done).
    The rusted rods' fall step (RustedRods_FallAndStrike) runs it every frame.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -52,6 +50,7 @@ void RustedRods_SpawnLandingEffect(LandingFx *t) {
             Actor_RotateVector((Thing *)t, off, out);
             at[0] += out[0];
             at[2] += out[2];
+            /* The floor search starts from a height of -800 game units. */
             at[1] = -800.0f;
             size[0] = 1.0f;
             size[1] = 1.0f;

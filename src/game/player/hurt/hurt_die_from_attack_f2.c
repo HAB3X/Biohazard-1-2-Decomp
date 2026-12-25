@@ -1,7 +1,8 @@
 /* FILE 2 ONLY | game > player > hurt > hurt_die_from_attack_f2.c */
 /* Characters killed by an attack, File 2: the dying character turns to face its attacker, or turns its back, and plays
    its death. Five copies of one function, A to E in address order; they differ only in the table of death animations
-   each reads.
+   each reads. File 2's hurt-action dispatcher (func_0059CC00, assembly) runs them as hurt steps 0x1C (A), 0x23 (B),
+   0x22 (C), 0x1F (D) and 0x2B (E), going by the order of its cases; which attacks lead to each is not traced yet.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -33,13 +34,13 @@ void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
 
    What the player sees: the character turns to face the attacker (or, hit from behind, turns its back to them), cries
    out, falls in the death animation for that side, drops what it carries and lies dead.
-   When the game runs it: once a frame while the character is in this step.
+   When the game runs it: once a frame while the character is in hurt step 0x1C (see the file top).
    In: o, the character. Out: nothing; at the end it is in action 4 (dead), step 4. If the attacker cannot be found, it
    goes back to standing instead.
 
    The pieces, by the number in act[2]: 0 turn and start the animation; 1 play it; 2 mark the character dead.
 
-   This copy reads the table D_00718EE0.
+   This copy reads the death-animation table D_00718EE0 (two animations, front and behind, per body type).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -98,8 +99,8 @@ void Char_DieFromAttackA(DrawObjFull *o) {
         }
         break;
     case 2:
-        /* Piece 2: dead. Status flags 0x140 ("down"), no health, items dropped; on to action 4, step 4, with no
-           movement left over from the animation. */
+        /* Piece 2: dead. The "down" status marks (0x140; File 1 uses 0x120), no health, items dropped; on to action 4,
+           step 4, with no movement left over from the animation (unk4E4, the animation's own movement, cleared). */
         o->status |= 0x140;
         o->hp = 0; /* no health left */
         Char_DropHeldItems(o, 0); /* drop what it holds */
@@ -178,8 +179,8 @@ void Char_DieFromAttackB(DrawObjFull *o) {
         }
         break;
     case 2:
-        /* Piece 2: dead. Status flags 0x140 ("down"), no health, items dropped; on to action 4, step 4, with no
-           movement left over from the animation. */
+        /* Piece 2: dead. The "down" status marks (0x140; File 1 uses 0x120), no health, items dropped; on to action 4,
+           step 4, with no movement left over from the animation (unk4E4, the animation's own movement, cleared). */
         o->status |= 0x140;
         o->hp = 0; /* no health left */
         Char_DropHeldItems(o, 0); /* drop what it holds */
@@ -258,8 +259,8 @@ void Char_DieFromAttackC(DrawObjFull *o) {
         }
         break;
     case 2:
-        /* Piece 2: dead. Status flags 0x140 ("down"), no health, items dropped; on to action 4, step 4, with no
-           movement left over from the animation. */
+        /* Piece 2: dead. The "down" status marks (0x140; File 1 uses 0x120), no health, items dropped; on to action 4,
+           step 4, with no movement left over from the animation (unk4E4, the animation's own movement, cleared). */
         o->status |= 0x140;
         o->hp = 0; /* no health left */
         Char_DropHeldItems(o, 0); /* drop what it holds */
@@ -338,8 +339,8 @@ void Char_DieFromAttackD(DrawObjFull *o) {
         }
         break;
     case 2:
-        /* Piece 2: dead. Status flags 0x140 ("down"), no health, items dropped; on to action 4, step 4, with no
-           movement left over from the animation. */
+        /* Piece 2: dead. The "down" status marks (0x140; File 1 uses 0x120), no health, items dropped; on to action 4,
+           step 4, with no movement left over from the animation (unk4E4, the animation's own movement, cleared). */
         o->status |= 0x140;
         o->hp = 0; /* no health left */
         Char_DropHeldItems(o, 0); /* drop what it holds */
@@ -418,8 +419,8 @@ void Char_DieFromAttackE(DrawObjFull *o) {
         }
         break;
     case 2:
-        /* Piece 2: dead. Status flags 0x140 ("down"), no health, items dropped; on to action 4, step 4, with no
-           movement left over from the animation. */
+        /* Piece 2: dead. The "down" status marks (0x140; File 1 uses 0x120), no health, items dropped; on to action 4,
+           step 4, with no movement left over from the animation (unk4E4, the animation's own movement, cleared). */
         o->status |= 0x140;
         o->hp = 0; /* no health left */
         Char_DropHeldItems(o, 0); /* drop what it holds */

@@ -26,15 +26,17 @@
    enemy's grip; which struggle depends on the enemy that holds it.
    When the game runs it: once a frame while the character is in action 5.
    In: o, the character. Out: what the step's function returns; or, when an animation change was ordered from outside,
-   that order's number (flag 4 is set so the step starts afresh).
+   that order's number (mark 4 in its flags is set so the step starts afresh).
 
-   The steps (o->act[1]): 1 and 2 are Struggle_StepGrab1And2 below; the others have their own functions, most still
-   under address names (struggle_f2.c, struggle_mash_steps.c). Steps 3, 9, 10, 12 and any number not listed share
-   the empty func_00567830.
+   The steps (o->act[1]): 1 and 2 are Struggle_StepGrab1And2 below; the others have their own checks, most still named
+   by their code's address (struggle_f2.c, struggle_mash_steps.c): each loads, lowers and tests the button-press count
+   of its own hold. Steps 3, 9, 10, 12 and any number not listed share the empty func_00567830.
+   What the player sees: the character struggles in the enemy's hold while the player mashes buttons to break free.
    Name: worked out from what it does.
 
-   How the games differ: File 1's is Player_StepStruggle (struggle.c). File 2's also runs func_00631CE0 every frame,
-   and has a step 22 check but none for steps 16 and 21 (those take func_00567830).
+   How the games differ: File 1's is Player_StepStruggle (struggle.c). File 2's also runs the code at 0x00631CE0 every
+   frame (for this machine's own player it sends the count of shots used, update kind 6, when there is one), and has a
+   step 22 check but none for steps 16 and 21 (those take func_00567830).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -42,15 +44,16 @@ s32 Struggle_RunStepF2(DrawObjFull *o) {
     s32 r;
 
     if ((r = Char_TakeMotionChange(o)) != 0) {
-        o->flags |= 4;
+        o->flags |= 4; /* mark 4 in its flags: the animation change waits for the step to take it */
         return r;
     }
     if (is_locally_controlled_actor(o) == 1) {
         Camera_ToggleOverride(); /* the camera's override is switched for the character played on this machine */
     }
-    func_00631CE0(o); /* File 2's extra part of every struggle frame */
+    func_00631CE0(o); /* File 2's extra part of every struggle frame: send our player's count of shots used */
     if (o->act[2] == 0) {
-        choose_actor_gauge_flag(o); /* on the first frame: pick which bar the struggle shows */
+        /* on the first frame: set mark 0x800000 in its flags (always, or for an offline computer partner by chance) */
+        choose_actor_gauge_flag(o);
     }
     /* The steps. */
     switch (o->act[1]) {
@@ -109,22 +112,26 @@ s32 Struggle_RunStepF2(DrawObjFull *o) {
    animation moves the pieces (o->act[2]) on, and this check only makes the jumps. Each jump is sent to the other
    players' machines.
    In: o, the character. Out: 1 when the hold ended and normal moving started this frame, else 0.
+   What the player sees: the character struggles in the enemy's hold while the player mashes buttons to break free.
    Name: worked out from what it does.
 
    Pieces:
-   - 0: loads the button-mash count for this grab and character (D_006E7840, row 1 or 2) and notes (flag 0x200) whether
-     the character has only 1 health left.
+   - 0: loads the button-mash count for this grab and character (D_006E7840, the table of counts, eight bytes a row:
+     row 1 for grab 1, row 2 for grab 2) and notes (mark 0x200 of its flags) whether the character has only 1 health
+     left.
    - 2: lowers the count as the player mashes (Player_ReduceMashCount).
-   - 3: when hit flag 1 is on, jumps to piece 0xA; else runs on into the count below.
-   - 3 to 6: lower the count. When it is used up: in grab 1, to piece 0x14 when the count's top bit (0x80) is on, else
+   - 3: when mark 1 of its hit marks is on (hitFlags, byte 0x143; what sets that mark is not worked out yet), jumps to
+     piece 0xA; else runs on into the count below.
+   - 3 to 6: lower the count. When it is used up: in grab 1, to piece 0x14 when the count's mark 0x80 is on, else
      from piece 5 or 6 to piece 0xA with more than 1 health; in grab 2, from piece 5 to piece 0xA.
    - 0x1E: loads the count again (a second round of the hold).
    - 0x1F and 0x20: lower the count.
-   - 0x21 and 0x22: unless flag 0x200 is on, once the count is used up: to piece 0x25 when its top bit is on, else to
+   - 0x21 and 0x22: unless mark 0x200 is on, once the count is used up: to piece 0x25 when its mark 0x80 is on, else to
      piece 0x23 while it has any health.
    - 0x34: the character dies (health 0).
-   - 0xB, 0x15, 0x24, 0x26: the recovery pieces. Once the animation passes its two end marks (unkCE2 0x80 and 0x40),
-     the character cannot be hit for 1 second (30 frames at 30 a second) and moves normally again (action 1, step 0).
+   - 0xB, 0x15, 0x24, 0x26: the recovery pieces. Once the animation passes its two end marks (unkCE2, the animation's
+     passed marks at byte 0xCE2: 0x80 and 0x40), the character cannot be hit for 1 second (30 frames at 30 a second)
+     and moves normally again (action 1, step 0).
 
    Games: Both games.
    Versions: Japanese. */
@@ -134,6 +141,7 @@ s32 Struggle_StepGrab1And2(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         row = (o->act[1] == 1) ? 1 : 2;
+        /* the presses needed to break free: this hold's count for this character */
         o->struggle = ((s8 (*)[8])D_006E7840)[row][o->character];
         if (o->hp == 1) {
             o->flags |= 0x200;
@@ -183,6 +191,7 @@ s32 Struggle_StepGrab1And2(DrawObjFull *o) {
         break;
     case 0x1E:
         row = (o->act[1] == 1) ? 1 : 2;
+        /* the presses needed to break free: this hold's count for this character */
         o->struggle = ((s8 (*)[8])D_006E7840)[row][o->character];
         break;
     case 0x1F:
@@ -210,8 +219,9 @@ s32 Struggle_StepGrab1And2(DrawObjFull *o) {
     case 0x24:
     case 0x26:
         if ((o->unkCE2 & 0x80) && (o->unkCE2 & 0x40)) {
+            /* its no-hit timer (byte 0x32): one second, 30 frames at 30 a second (60 at 60) */
             o->unk31[1] = gOptions.halfRate ? 0x1E : 0x3C;
-            o->unkCE2 |= 0x20;
+            o->unkCE2 |= 0x20; /* mark 0x20: the animation was cut short */
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 0;

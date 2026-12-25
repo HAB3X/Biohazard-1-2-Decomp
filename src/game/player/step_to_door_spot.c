@@ -15,7 +15,10 @@
 #include "step_to_door_spot.h"
 #include "enums/condition.h"
 
-/* How far a character still has to turn to reach moveHeading (0x10000 is a full turn).
+/* How much turn the character has still to do to face moveHeading (0x10000 is a full turn; above 0 is one way, below
+   0 the other). Char_StepToDoorSpot asks it to share the turn out over the frames of its walk.
+   Name: worked out from what it does (the turn still left, not a turn to the left).
+
    Games: Both games.
    Versions: Japanese. */
 static inline s16 turn_left(DrawObjFull *o) {
@@ -24,9 +27,11 @@ static inline s16 turn_left(DrawObjFull *o) {
 
 /* Brings a character to the spot (moveStart) and heading (moveHeading) from which it works a door, a little each call.
    Within 20 game units (or for `how` 2 and 3) it turns on the spot while it is moved over evenly (at least 6
-   frames): with the walking animation (how 0), 0x2021 (how 2) or 0x1011 (how 3). Further away it first starts to walk
-   (animation 0x2001), then side-steps the rest (0x201B or 0x201C, by which side the spot is on) along a smooth curve
-   while it turns. `how` 1, or status bit 0x80 (File 2 0x20), slides there instead (Char_SlideToDoorSpot).
+   frames): with the walking animation (how 0), or animation 0x2021 (how 2) or 0x1011 (how 3), two turning animations
+   not named yet. Further away it first starts to walk (animation 0x2001, the start of a walk), then side-steps the
+   rest (animations 0x201B and 0x201C, the side-steps one way and the other, by which side the spot is on) along a
+   smooth curve while it turns. `how` 1, or mark 0x80 in its status (File 2: 0x20; the same mark that stops backing
+   away in push_walk_steps.c), slides there instead (Char_SlideToDoorSpot).
    Runs every frame from the door steps (Char_StepDoor, Char_StepDoorMotion and others) until it answers 1. You see the
    character step up to the door. In: o, the character; how. Out: 1 once it is there, else 0.
    Name: worked out from what it does.
@@ -37,8 +42,8 @@ static inline s16 turn_left(DrawObjFull *o) {
    The `how` 1 cases inside the pieces are never reached: how 1 slides from the start.
 
    How the games differ: File 2 plays the side-step with a blend of -8 (-16 in danger) over its whole length, and
-   works out the turn speed as if the stick were not used (status bit 0x800000 off); File 1 blends the side-step with
-   a second animation (start_motion_with_second_motion) and keeps 12 frames of it back.
+   works out the turn speed as if the stick were not used (mark 0x800000 of its status off); File 1 blends the side-step
+   with a second animation (start_motion_with_second_motion) and keeps 12 frames of it back.
 
    Games: Both games.
    Versions: Japanese. */
@@ -64,7 +69,7 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
     Vec3 way;
 
     speed = gOptions.halfRate ? 2.0f : 1.0f;
-    o->moveFlags |= 0x4000; /* movement bit 0x4000: what it does is not known yet */
+    o->moveFlags |= 0x4000; /* movement mark 0x4000 (what it changes is not known yet) */
     o->moveFlags &= ~2;     /* it may leave its floor */
     if (how == 1 || (o->status & VER(0x80, 0x20))) {
         return Char_SlideToDoorSpot(o);
@@ -86,7 +91,7 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
 #ifdef VERSION_F2
             status = o->status;
             o->status &= ~0x800000;
-            o->unk_C4E = Char_GetTurnSpeed(o);
+            o->unk_C4E = Char_GetTurnSpeed(o); /* unk_C4E (two bytes at 0xC4E): the turn for each frame */
             o->status = status;
 #else
             o->unk_C4E = Char_GetTurnSpeed(o);
@@ -162,8 +167,8 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
         to.x = o->moveStart[0] - o->pos[0];
         to.y = o->moveStart[1] - o->pos[1];
         to.z = o->moveStart[2] - o->pos[2];
-        /* Flat: the height left out. Code note (match): this and [2] below through the array, which keeps the vector
-           in place. */
+        /* Flat: the height left out. match: (kept this way to rebuild the original exactly) this and the [2] below are
+           written as list places, so the game keeps the three numbers in memory as the original does. */
         ((f32 *)&to)[1] = 0.0f;
         flvecNormalize(&to.x);
         heading = flConvertRtoS(flArcTan2(to.x, ((f32 *)&to)[2]));
@@ -189,8 +194,8 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
         o->unk_C4E = turn_left(o) / o->timer3;
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
         break;
-    /* Piece 0xF1: turn a little and move along a smooth (Hermite) curve from where it started to the spot; when the
-       animation ends, it is there. */
+    /* Piece 0xF1: turn a little and move along a smooth curve (one that starts and ends going the given ways, a kind
+       called a Hermite curve) from where it started to the spot; when the animation ends, it is there. */
     case 0xF1:
         if (o->timer3 != 0) {
             o->timer3--;

@@ -41,10 +41,12 @@ s32 Char_ChangeHealth(DrawObjFull *o, s32 delta, s32 mode);
 
 void Char_SendOwnUpdate(DrawObjFull *o, u8 kind);
 
-/* Action 1, step 0xBA's control check (File 1's table D_006DDB30), once a frame while the character holds motion kind
-   0x2A (steps 0xB9 to 0xBD, a sequence where the player mashes buttons). Pressing run ends the hold: step 0xBC. Any
-   button press that lowers the mash count (Player_ReduceMashCount) moves it to step 0xBB. Out: 1 when run ended it,
-   else 0.
+/* The control check of action 1, step 0xBA (File 1's list of control checks, D_006DDB30, one per step): runs every
+   frame beside the step. Steps 0xB9 to 0xBD are one mash hold (others see motion kind 0x2A): the character is held
+   in a scripted pose and the player breaks out by pressing buttons fast (Player_StartAction1StepB9Mash60 starts it
+   with a count of 60). What holds the character is not shown here. Pressing run ends the hold at once (step 0xBC,
+   the closing animation). A press that lowers the mash count (Player_ReduceMashCount) moves it on to step 0xBB. Out: 1
+   when run ended it, else 0.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -64,8 +66,10 @@ s32 Mash_InterruptToStepBC(DrawObjFull *o) {
     return 0;
 }
 
-/* Action 1, step 0xBB's control check (D_006DDB30): once the mash count is used up and the animation reaches its event
-   mark 0x40, the character goes on to step 0xBC. Out: 0.
+/* The control check of action 1, step 0xBB of the mash hold (D_006DDB30): runs every frame beside the step. Once the
+   mash count is used up and the animation reaches the point its maker marked in it (an event mark, 0x40 on the main
+   animation layer, a frame set inside the animation file), the character goes on to step 0xBC, the closing
+   animation. Out: 0.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -80,10 +84,12 @@ s32 Mash_EnterStepBC(DrawObjFull *o) {
     return 0;
 }
 
-/* Action 1, step 0xBA (File 1's step table D_006DED10): the character plays the held animation D_006D5928 (motion kind
-   0x2A) and stays in it, cannot be hit, and is not stopped by walls. Its control check (Mash_InterruptToStepBC) moves
-   it on. An animation change ordered from outside starts the step again.
+/* Action 1, step 0xBA of the mash hold (File 1's step table D_006DED10): the character plays the held pose's looping
+   animation (kept in D_006D5928; others see motion kind 0x2A) and stays in it while the player mashes; nothing can
+   hit it and walls do not stop it. Its control check (Mash_InterruptToStepBC) moves it on. An animation change ordered
+   from outside starts the step again. Runs every frame while the character is in the step.
    Name: worked out from what it does.
+   Pieces (act[2]): 0 sets up and runs on into 1 (no break); 1 starts the animation; 2 plays it.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -119,8 +125,9 @@ void Char_PlayHoldMotion1(DrawObjFull *o) {
     }
 }
 
-/* Action 1, step 0xBB (D_006DED10): the same as step 0xBA with the animation D_006D5930. Its control check
-   (Mash_EnterStepBC) moves it on.
+/* Action 1, step 0xBB of the mash hold (D_006DED10): the same as step 0xBA with the second held animation (kept in
+   D_006D5930), the one the character plays after the player's first press. Its control check (Mash_EnterStepBC) moves
+   it on when the count is used up. Runs every frame while the character is in the step.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -157,10 +164,12 @@ void Char_PlayHoldMotion2(DrawObjFull *o) {
     }
 }
 
-/* Action 1, step 0xBC (D_006DED10): the character plays the closing animation D_006D5938 (motion kind 0x2A) to its end,
-   then goes back to normal standing (action 1, step 0, the standing animation 0x2050 blended in over 10 animation
-   frames).
+/* Action 1, step 0xBC of the mash hold (D_006DED10): the character breaks out, playing the closing animation (kept in
+   D_006D5938; others see motion kind 0x2A) to its end, then goes back to normal standing (action 1, step 0, the
+   standing animation 0x2050 blended in over 10 animation frames). Runs every frame while the character is in the
+   step.
    Name: worked out from what it does.
+   Pieces (act[2]): 0 sets up and runs on into 1 (no break); 1 starts the animation; 2 plays it to its end; 3 stands.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -197,7 +206,7 @@ void Char_PlayMotionThenIdle1(DrawObjFull *o) {
         break;
     case 3:
         o->motionKind = 0; /* what others see it doing: nothing special */
-        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
+        o->actionFlags &= ~1; /* action flag 1 off: its body no longer tilts toward lying flat */
         /* Back to action 1 (moving about normally), standing. */
         o->act[0] = 1;
         o->act[1] = 0;
@@ -210,7 +219,9 @@ void Char_PlayMotionThenIdle1(DrawObjFull *o) {
     }
 }
 
-/* Action 1, step 0xBD (D_006DED10): the same as step 0xBC with the animation D_006D5940.
+/* Action 1, step 0xBD of the mash hold (D_006DED10): the same as step 0xBC with a second closing animation (kept in
+   D_006D5940); what makes the game pick this ending instead of 0xBC's is not shown here. Runs every frame while the
+   character is in the step.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -261,8 +272,9 @@ void Char_PlayMotionThenIdle2(DrawObjFull *o) {
     }
 }
 
-/* Starts animation motion from the player's own animation set (motions[1]) on one animation layer, from frame start
-   with a blend of blend animation frames, and writes the motion's number on that layer. The player's door and step code
+/* Starts animation number `motion` of the player's own animation set (its second set) on one animation layer (a
+   layer moves one group of the body's parts), at animation frame `start`, blending into it from the old pose over
+   `blend` animation frames, and notes the animation's number in that layer's record. The player's door and step code
    uses it (player.c, step_to_door_spot.c).
    Name: worked out from what it does.
 
@@ -272,17 +284,23 @@ void Player_StartOwnMotion(DrawObjFull *o, s32 motion,
                                                                                     u16 layer, f32 start,
                                                                                     f32 blend) {
     Actor_StartMotionTrack(o, o->motions[1], motion, layer, start, blend);
+    /* note the animation's number in the layer's record (each layer's record is 32 bytes; the number sits at 0x1F2
+       of the character for layer 0). match: (kept this way to rebuild the original exactly) written by its place. */
     FIELD((u8 *)(layer << 5) + (s32)o, s16, 0x1F2) = motion;
 }
 
-/* Sets up an effect that follows something: drawn at full size (scale 1) and shown, its counters at the start; moves it
-   on to its next action and clears 22 bytes of its work area (scratch). The effects' first steps call it.
+/* Sets up an effect (a short-lived picture, such as smoke or a spark) that follows a character or thing: its draw
+   settings, a size of 1 in every direction, its timer at 0, shown; moves it on to its next stage and clears the first
+   22 bytes of its own working numbers (scratch). Runs in the first stage of such effects (the following effects of
+   player_following_effects.c). What it looks like on screen depends on the effect.
    Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
 void Effect_InitFollowerRender(DrawObjFull *o, void *scratch) {
+    /* its draw settings (a set of yes-or-no choices for how it is drawn; which is which is not known yet) */
     FIELD(o, u32, 0x200) = 0x2C083;
+    /* full size, and four more of its numbers at 1 or 0 (what each does is not known yet) */
     o->scale[2] = 1.0f;
     o->scale[1] = 1.0f;
     o->scale[0] = 1.0f;
@@ -295,12 +313,14 @@ void Effect_InitFollowerRender(DrawObjFull *o, void *scratch) {
     o->motionTracks[2].frame = 1.0f;
     FIELD(o, f32, 0x220) = 1.0f;
     o->act[0]++;
+    /* its picture's record: entry unk30 of a table of 64-byte records (D_003065F8) */
     FIELD(o, u8 *, 0x1F0) = D_003065F8[0] + (o->unk30 << 6);
     memset(scratch, 0, 0x16);
 }
 
-/* Counts the items of kind code a character carries: its 4 item slots and the 32 slots of extraItems. A room job uses
-   it to count our player's daylight items (item 0x138).
+/* Counts how many items of one kind (`code`, the item number) a character carries: in its 4 hand slots and in the 32
+   slots of its extra item store (extraItems). A room-script job (one running task of a room script) uses it to count
+   our player's daylight items (item 0x138).
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -325,8 +345,10 @@ s32 Char_CountItem(DrawObjFull *o, u16 code) {
     return n;
 }
 
-/* Whether our player (player 0 offline, this machine's player online) is in the game and has flag 0x1000. Out: 1 yes, 0
-   no. The same room job asks it.
+/* Answers 1 when our player (player 0 offline, this machine's player online) is in the game and has flag 0x1000, else
+   0. What flag 0x1000 stands for is not known yet: the virus gauge does not grow while it is set
+   (Char_ChangeVirusGauge). The same room job asks it. The name is a number; it is listed for a rename once the flag
+   is named.
    Name: worked out from what it does.
 
    Games: File 1 only.
@@ -348,8 +370,10 @@ s32 Player_ActiveWithFlag1000(void) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/player/player_38_f2.c. */
-/* Changes a character's health. Mode 0 takes delta off (not while status bit 0x400000 is on: then it cannot be hurt);
-   mode 1 adds it. Health never goes above the most it can have (maxHp). Out: 1 when mode 0 left no health, else 0.
+/* File 1's health change. Mode 0 takes delta off (not while status bit 0x400000 is on: then it cannot be hurt; what
+   sets that bit is not known yet); mode 1 adds it. Health never goes above the most it can have (maxHp). Out: 1 when
+   mode 0 left no health, else 0. Runs when a character is hurt or healed on the machine that runs it
+   (Char_ChangeHealthIfOurs); the player sees the health change on the status screen.
    Name: worked out from what it does.
    How the games differ: File 2's is in player_38_f2.c.
 
@@ -381,9 +405,10 @@ s32 Char_ChangeHealth(DrawObjFull *o, s32 delta, s32 mode) {
 }
 
 /* Changes a character's health (Char_ChangeHealth) only on the machine that runs it: a player on its own machine, a
-   partner (NPC) on the room's owner online. When the character is in another room, it also marks it dying when no
-   health is left (status 0x18 in File 1, 0x8 in File 2) and works out its condition (fine, caution or danger) again.
-   Out: 1 when no health is left. Hurt steps and other health changes call it (hurt.c, player.c and others).
+   computer character online on the machine of the first player in its room (the room's owner). When the character is
+   in another room, it also marks it dying when no health is left (the dying status bits: 0x18 in File 1, 0x8 in File
+   2) and works out its condition (fine, caution or danger) again. Out: 1 when no health is left. Hurt steps and other
+   health changes call it (hurt.c, player.c and others).
    Name: worked out from what it does.
 
    Games: Both games.
@@ -414,8 +439,9 @@ s8 Char_ChangeHealthIfOurs(DrawObjFull *o, s32 delta, s32 mode) {
 }
 
 /* How much this frame's presses take off a held character's button-mash count: a direction pressed counts 1 in File 1
-   (2 in File 2), an action button (0x230) 2 (1 in File 2). A computer-run partner offline rolls its own amount
-   (roll_periodic_reduction). Player_ReduceMashCount and the enemies' grab steps use it.
+   (2 in File 2), run, confirm or control 0x200 (the mask 0x230) 2 (1 in File 2). A computer-run
+   partner offline rolls its own amount (roll_periodic_reduction). Runs each frame
+   a character is grabbed or held (Player_ReduceMashCount and the enemies' grab steps).
    Name: worked out from what it does.
 
    Games: Both games.
@@ -437,9 +463,9 @@ u8 Player_MashReductionThisFrame(DrawObjFull *o) {
     return n;
 }
 
-/* For a player in another room, so you hear what it does: mode 0 plays the sound of the item in hand, mode 1 plays its
-   sound 1 while it is in action 2, step 2. Runs when an online update about that player arrives
-   (receive_char_update.c).
+/* For a player in another room, so you hear what it does: mode 0 plays the sound of the item in its hand (its first
+   item sound); mode 1 plays its second item sound while it is in action 2, step 2 (what that step is
+   in the game is not known yet). Runs when an online update about that player arrives (receive_char_update.c).
    Name: worked out from what it does.
 
    Games: Both games.
@@ -461,8 +487,9 @@ void Player_PlayOffRoomSound(DrawObjFull *o, u8 mode) {
 
 /* NOT USED BY FILE 2: its own is in game/player/player_30_f2.c. */
 /* Tells the other players' machines that our character has left (a room script makes the player leave for a while):
-   marks it out (status 4, flag 0x20000000), sends its state as room 0 and action 1, step 0x30, drops what it holds and
-   sends that too, then puts back its real status, action and room here.
+   marks it out (status bit 4, File 2 0x200, and flag 0x20000000; both stay on afterwards), sends its state as room 0
+   and action 1, step 0x30 (hiding, Char_HideAtAction1Step30), drops what it holds and sends that too, then puts back
+   its action and room here, so on this machine it carries on where it was.
    Name: worked out from what it does.
    How the games differ: File 2's is in player_30_f2.c.
 
@@ -508,9 +535,10 @@ void Player_LeaveRoomTemporarily(DrawObjFull *o) {
     }
 }
 
-/* Once a frame for an effect that sets off another effect again and again: when its delay (timer0, frames at 30 a
-   second) runs out, it starts effect unk23E at its own place and turn, and starts the delay again from timer1. Its
-   callers are not in C yet.
+/* Once a frame for an effect that sets off another effect again and again: when
+   its delay (timer0, in frames at 30 a second) runs out, it starts the effect whose number it keeps (unk23E) at its
+   own place and turn, and starts the delay again from timer1. Its callers are not in C yet, so which effects use it is
+   not shown here.
    Name: worked out from what it does.
 
    Games: Both games.

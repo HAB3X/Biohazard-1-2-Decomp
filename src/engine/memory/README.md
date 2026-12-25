@@ -67,20 +67,20 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `flAllocMemory` | Takes size bytes from the bottom of the linear heap and answers their address |
+| `flAllocMemory` | Takes size bytes from the bottom of the linear heap (the pool that is used up in order and given back all at once) and answers their address |
 | `flGetFrame` | Notes how far the linear heap's bottom has filled (into mark), so flReleaseFrame can give back everything taken after |
 | `flReleaseFrame` | Gives back everything taken from the linear heap since mark was noted (flGetFrame) |
 | `flAllocMemoryS` | Takes size bytes from the top of the linear heap and answers their address |
 | `flPS2GetSystemMemoryHandle` | Takes a block of size bytes from the system heap and answers its handle (0 when there is no room) |
-| `flPS2ReleaseSystemMemory` | Gives back the system heap block with this handle |
+| `flPS2ReleaseSystemMemory` | Gives back the system heap block with this handle (the number flPS2GetSystemMemoryHandle gave for it) |
 | `flPS2GetSystemBuffAdrs` | Answers the address of the system heap block with this handle |
-| `flCompact` | Tidies the system heap: waits for the graphics chip's copying (DMA) to end, closes the gaps between blocks, then tells the drawing data where its blocks moved ... |
-| `mflInit` | Sets up the system heap over size bytes from base, with room for 4,096 block records, blocks lined up on align bytes |
+| `flCompact` | Tidies the system heap |
+| `mflInit` | mflInit: mfl stands for Capcom's engine memory manager |
 | `mflRegisterS` | Takes a block of size bytes from the system heap, in the first gap between blocks that holds it (plmemRegisterS), and answers its handle (0 when no gap is big ... |
-| `mflRegister` | Takes a block of size bytes from the system heap at the end of the used part (plmemRegister) and answers its handle |
-| `mflTemporaryUse` | Takes size bytes of the system heap for short-term use and answers their address (plmemTemporaryUse) |
-| `mflRetrieve` | Answers the address of the system heap block with this handle |
-| `mflRelease` | Gives back the system heap block with this handle |
-| `mflCompact` | Tidies the system heap (closes the gaps between blocks) and answers where the next block will go |
+| `mflRegister` | mflRegister: mfl stands for Capcom's engine memory manager |
+| `mflTemporaryUse` | mflTemporaryUse: mfl stands for Capcom's engine memory manager |
+| `mflRetrieve` | mflRetrieve: mfl stands for Capcom's engine memory manager |
+| `mflRelease` | mflRelease: mfl stands for Capcom's engine memory manager |
+| `mflCompact` | mflCompact: mfl stands for Capcom's engine memory manager |
 
 Made by `tools/signs.py`.

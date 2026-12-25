@@ -17,7 +17,10 @@ void *D_00716A08[18] = {
     0, (void *)0x40, (void *)0xC4, 0, 0, 0,
 };
 
-/* Gives the method record for the SHA-1 fingerprint, signed with DSA.
+/* Gives the method record for the SHA-1 fingerprint (a 20-byte check number), signed with DSA (a
+   signing-only key-pair method; see libraries/README.md).
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by SSL_library_evp_setup.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: DMC3 src/lib/cri/cvfs/obj_001530E0.gcc.c func_001530E0

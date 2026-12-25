@@ -77,6 +77,9 @@ void Effect_UpdateStandard(Obj250L *p);
 Obj250L *Effect_Alloc(Obj250L *at, u8 list, s8 where) {
     Obj250L *p = NULL;
 
+    /* D_0023BDC0 counts the free effects; D_0023BDC8 is the first of them. Each list also has a running number
+       (D_0023BDCC) that the new effect takes, and the effect notes 6 or 7 by its list (what reads that is not known
+       yet). */
     if (D_0023BDC0 != 0) {
         p = D_0023BDC8;
         D_0023BDC8 = p->prev;
@@ -110,9 +113,9 @@ Obj250L *Effect_Alloc(Obj250L *at, u8 list, s8 where) {
 #pragma optimization_level 4
 
 /* Puts effect p first in list (Effect_Alloc, where 0).
+   Code note: built with the compiler's optimisation set to level 4 (the #pragma lines), as the original was; at the
+   file's usual setting this and the next function come out 2 steps longer. match: optimization level 4.
    Name: worked out from what it does.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: optimization level 4; at the
-   file's -O3 this and the next function are 2 instructions longer.
    Games: Both games.
    Versions: Japanese. */
 void Effect_LinkAtHead(Obj250L *p, u8 list) {
@@ -133,8 +136,8 @@ void Effect_LinkAtHead(Obj250L *p, u8 list) {
 #pragma optimization_level 4
 
 /* Puts effect p last in list (Effect_Alloc, where 1).
+   Code note: built at optimisation level 4, as Effect_LinkAtHead is. match: optimization level 4.
    Name: worked out from what it does.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: level 4, as above.
    Games: Both games.
    Versions: Japanese. */
 void Effect_LinkAtTail(Obj250L *p, u8 list) {
@@ -207,8 +210,8 @@ Obj250L *Effect_AllocForId(s16 id) {
 }
 
 /* Starts effect p from its definition as it appears: sets its timers and makes a part for each part the definition
-   lists, while free parts last. A part whose bit in mask is clear is hidden (flag 0x800). The effect starters call
-   it.
+   lists, while free parts last. mask has one on/off bit for each part: a part whose bit is off is hidden (the part's
+   switch 0x800 is set). The effect starters call it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -223,6 +226,8 @@ void Effect_InitParts(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask
     p->timer2 = 0;
     p->timer3 = 0;
     p->nparts = 0;
+    /* End mode 1: the effect frees itself when its time runs out (a starter may change it). Then note the effect data
+       block all effects are read from (D_00363950) and where its animation data starts. */
     p->unk1FF = 1;
     p->unk1F4 = D_00363950;
     p->unk1F8 = *(s32 *)((u8 *)p->unk1F4 + 0x18);
@@ -261,12 +266,12 @@ void Effect_ReleaseParts(Obj250L *p) {
 #pragma opt_common_subs off
 
 /* NOT USED BY FILE 2: its own is in game/effects/pool/pool_f2.c. */
-/* Moves part e of effect o by s game units along the line from the camera, and keeps that as where the effect is
-   drawn, so it shows in front of what it sits on. The delayed-effect updates call it once a frame.
+/* Moves part e of effect o by s game units toward the camera, and keeps that as where the effect is drawn, so it
+   shows in front of what it sits on. The delayed-effect updates call it once a frame.
+   Code note: built with one of the compiler's shortcuts switched off (the #pragma lines), as the original was, so it
+   rebuilds exactly. match: common-subexpression removal off.
    Name: worked out from what it does.
    How the games differ: File 2 uses its own copy in pool_f2.c.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: common-subexpression removal
-   off, so field addresses are not kept in saved registers.
    Games: File 1 only.
    Versions: Japanese. */
 void Effect_PushPartTowardCamera(Obj250L *o, EffectPart *e, f32 s) {
@@ -282,9 +287,11 @@ void Effect_PushPartTowardCamera(Obj250L *o, EffectPart *e, f32 s) {
 #pragma pop
 
 /* NOT USED BY FILE 2: its own is in game/effects/pool/pool_create_child_f2.c. */
-/* Starts a new effect id (variant variant) with flags and its own update: at ofs, or relative to matrix m when one
-   is given (the effect keeps a copy). mask says which of its parts show. Returns the effect, or NULL when it cannot
-   be made. The effect starters for items, characters and rooms call it.
+/* Starts a new effect id (variant variant) with flags and its own update: at ofs, or at ofs measured from a turned
+   and placed starting point m when one is given (m is a matrix, a grid of numbers that holds a turn and a place; the
+   effect keeps a copy). mask says which of its parts show. It always adds the switches 0x8000 (drawn in the 3D world,
+   not as a flat picture) and 0x2000 (its parts are drawn, and freed at the end, one by one). Returns the effect, or
+   NULL when it cannot be made. The effect starters for items, characters and rooms call it.
    Name: worked out from what it does.
    How the games differ: File 2 uses its own copy in pool_create_child_f2.c.
    Games: File 1 only.
@@ -367,8 +374,9 @@ EffectPart *Effect_TakePart(void) {
     return NULL;
 }
 
-/* Starts an effect last in list, drawn as a thing, with update, value b and owner. The room's colour and texture
-   effects start this way (Room_StartColourEffects, Room_StartTextureEffects).
+/* Starts an effect last in list, with update, its kind number b and owner. It is drawn as a whole by
+   Actor_DrawByKind (the code that draws one actor by its kind; D_00341EB0 here) instead of part by part. The room's
+   colour and texture effects start this way (Room_StartColourEffects, Room_StartTextureEffects).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -380,6 +388,7 @@ void Effect_SpawnWithOwner(void *owner, void *update, s32 b, u8 list) {
         e->update = update;
         e->unk4 = b;
         e->draw = D_00341EB0;
+        /* The owner goes in the effect's owner slot (0x28 of its record). */
         FIELD(e, void *, 0x28) = owner;
     }
 }

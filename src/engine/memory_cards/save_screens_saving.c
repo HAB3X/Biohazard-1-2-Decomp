@@ -18,9 +18,12 @@
 #ifdef VERSION_F2
 
 /* File 2's saving screen (screen 5; its runner is SaveScreen_RunF2): checks the memory card, asks before making a new
-   save or formatting the card, then writes the save. Runs once a frame while the screen is up. In: w, the save screens'
-   notes (which message is up, where the cursor is, the buttons pressed this frame...). Returns 1 while the screen is
-   still up, 0 once it has closed.
+   save or formatting the card, then writes the save's update patch part (writeBack 2). Runs once a frame while the
+   screen is up, when the network screens save to the card (mode 4, kind 1). In: w, the save screens' notes (which
+   message is up, where the cursor is, the buttons pressed this frame...). Returns 1 while the screen is still up, 0
+   once it has closed. Answering No (or pulling the card out) marks the card job as failed (MC_BROKEN), so the
+   network screen knows nothing was saved.
+   Name: worked out from what it does.
 
    Steps (w->step), as File 1's SaveScreen_Saving: 0 starts the check; 1 waits for it, then asks (2), writes at once (5)
    or shows an error; 2 the Yes / No question; 4 formats; 5 writes; 6 and SAVE_STEP_ERROR show the last message until a
@@ -62,7 +65,7 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
             w->cardRemoved = 0;
             break;
         case MC_BROKEN:
-            /* The card could not be read: message 9, wait for a button. */
+            /* The card could not be read: "checking the card failed", wait for a button. */
             w->msg = CARD_MSG_CHECK_FAILED;
             w->step = 6;
             w->error = 1;
@@ -93,7 +96,7 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
             break;
         default:
             /* Any other answer is a card problem: show its message (no card, not formatted, no save, no room). */
-        /* match: one copy, reached by goto as in the original; written out twice it grows (tried) */
+        /* Code note: one copy, which other steps jump to (goto), as in the original (tried). */
         fail:
             w->step = SAVE_STEP_ERROR;
             w->error = r & 0xFF;
@@ -134,7 +137,7 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
                 w->yesNo = 0;
                 break;
             }
-            /* Confirm pressed: Yes formats (4) or writes (5); No closes the screen. */
+            /* Confirm pressed: Yes formats (4) or writes (5); No marks the job failed and closes the screen. */
             if (decide_button_pressed(w)) {
                 unregister_render_callback(draw_save_summary_panel);
                 request_card_confirm_sound();
@@ -177,7 +180,7 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
     case 3:
         break;
     case 4:
-        /* Step 4: the format. Done: write the save (5); failed: message 0x10. */
+        /* Step 4: the format. Done: write the save (5); failed: "the card could not be formatted". */
         switch (r = McActResult()) {
         case 0:
             w->step = 5;
@@ -198,7 +201,8 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
         w->lastPoll = ps2_v_counter;
         break;
     case 5:
-        /* Step 5: the write. Done: "saved" (0x15); failed: message 0x16; card unformatted: ask "format it?". */
+        /* Step 5: the write. Done: "the save is finished"; failed: "could not save"; card unformatted: ask "format
+           it?". */
         switch (r = McActResult()) {
         case 0:
             w->msg = CARD_MSG_SAVED;
@@ -279,6 +283,7 @@ enum SavingStep {
    In: w, the save screens' notes (which message is up, where the cursor is, the buttons pressed this frame...).
    Out: 1 while the screen is still up; 0 when it has closed.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. File 2's saving screen is SaveScreen_CheckedSave, above. */
 s32 SaveScreen_Saving(SaveScreenWork *w) {
@@ -486,7 +491,7 @@ s32 SaveScreen_Saving(SaveScreenWork *w) {
         default:
         /* A card problem, from step 1, 3 or 5. Go to the error step, keep which problem it is (the low byte of the
            job's answer) and pick the message that names it. Other problems keep the message already up.
-           match: one copy, reached by goto as in the original; written out twice it grows (tried) */
+           Code note: one copy, which other steps jump to (goto), as in the original (tried). */
         fail:
             w->step = SAVE_STEP_ERROR;
             w->error = r & 0xFF;
@@ -571,8 +576,8 @@ s32 SaveScreen_Saving(SaveScreenWork *w) {
         w->lastPoll = ps2_v_counter;
         break;
     case SAVING_STEP_RESULT:
-        /* Step 6: the last message is up. Any button that is not a direction (the bits 0xFFF0 of the buttons newly
-           pressed) plays the "chosen" sound and closes the screen. */
+        /* Step 6: the last message is up. Any button newly pressed that is not one of the four directions (the
+           test 0xFFF0 leaves the direction buttons out) plays the "chosen" sound and closes the screen. */
         if (w->pressed & 0xFFF0) {
             request_card_confirm_sound();
             return 0;
@@ -595,8 +600,11 @@ s32 SaveScreen_Saving(SaveScreenWork *w) {
 
 /* File 1's screen 5: the save the game makes when the player turns the automatic save on. It checks the memory card,
    asks one of three questions (create, format or overwrite), then formats and writes. When it fails or the player says
-   No, the automatic save setting is flipped back. In: w, the save screens' notes. Returns 1 while the screen is still
-   up, 0 once it has closed.
+   No, the automatic save setting is flipped back. Runs every frame after you turn the automatic save on in the
+   options (kind 3). Buttons: the decide button (0x20, O) answers, 8 (right) and 4 (left) move between Yes and No,
+   any button but the directions (0xFFF0) ends the last message. In: w, the save screens' notes. Returns 1 while the
+   screen is still up, 0 once it has closed.
+   Name: worked out from what it does.
 
    Steps (w->step): 0 starts the check (-> 2); 1 the Yes / No question; 2 waits for the check and asks; 3 formats; 4
    writes; 5 and SAVE_STEP_ERROR show the last message until a button is pressed.
@@ -728,7 +736,7 @@ s32 SaveScreen_ConfirmedSave(SaveScreenWork *w) {
             break;
         default:
             /* A card problem: flip the setting back and show its message. */
-        /* match: one copy, reached by goto as in the original; written out twice it grows (tried) */
+        /* Code note: one copy, which other steps jump to (goto), as in the original (tried). */
         fail:
             gAutosaveOn[0] ^= 1;
             w->step = SAVE_STEP_ERROR;
@@ -827,10 +835,13 @@ s32 SaveScreen_ConfirmedSave(SaveScreenWork *w) {
 
 /* File 1's screen 4: the automatic save, made without asking when it is on. It checks the save on the memory card, then
    writes the new save over it. When the card was changed or anything fails, it turns the automatic save off and says
-   so. In: w, the save screens' notes. Returns 1 while the screen is still up, 0 once it has closed.
+   so. Runs every frame while the automatic save works, when you pick Save with the automatic save on. In: w, the
+   save screens' notes. Returns 1 while the screen is still up, 0 once it has closed.
 
-   Steps (w->step): 0 starts the check; 1 waits for it; 2 writes; SAVE_STEP_FAILED shows "saved" for 60 frames (despite
-   its name, the step after a good save); SAVE_STEP_ERROR shows the failure until a button is pressed.
+   Steps (w->step): 0 starts the check; 1 waits for it; 2 writes; SAVE_STEP_FAILED shows "saved" for 60 frames, 2
+   seconds (despite its name, the step after a good save); SAVE_STEP_ERROR shows the failure until a button is
+   pressed.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -889,7 +900,7 @@ s32 SaveScreen_AutomaticSave(SaveScreenWork *w) {
             /* falls through */
         default:
             /* Any card problem: turn the automatic save off and show its message. */
-        /* match: one copy, reached by goto as in the original; written out twice it grows (tried) */
+        /* Code note: one copy, which other steps jump to (goto), as in the original (tried). */
         fail:
             gAutosaveOn[0] = 0;
             w->step = SAVE_STEP_ERROR;

@@ -30,8 +30,8 @@
 
 extern void (*gDialogRunSteps[])(void);
 
-/* Runs the dialogs' current step (gBrowserSub->dlgStep, from the table above). Runs every frame while the browser shows
-   a page (BsNormalMode).
+/* Runs the dialogs' current step (the dialog run step, from the list at the top of this file). Runs every frame while
+   the browser shows a page (its normal mode, BsNormalMode).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -58,22 +58,24 @@ void Dialog_Close(s32 yes) {
     gBrowserWork->dlgBoxKind = BDLG_KIND_NONE;
 }
 
-/* Keeps the login ID a sign-up page gives in its comment (MH2's Form_SetLoginId, without the second copy). Runs when
-   the page reader meets that comment (Html_Comment).
-   Name: worked out from what it does.
+/* Keeps the login ID a sign-up page gives in a comment (a note in the page's HTML that the page does not show). Runs
+   when the page reader meets that comment (Html_Comment). Monster Hunter 2's version also keeps a second copy of the
+   ID; this game's keeps only the one.
+   Name: from Monster Hunter 2's decomp.
+   Code note: the empty-ID test below does nothing, but the original has it, so it stays to match.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Form_SetLoginId(u8 *id) {
     strcpy(gBrowserState->formLoginId, (char *)id);
-    /* match: the byte read stays only with a return after the test. */
     if (id != 0 && id[0] == 0) {
         return;
     }
 }
 
-/* Opens the dialog box of a kind (BDLG_KIND_*) with the choice cursor on choice cursor, and hides the pointer (MH2's
-   Browser_OpenDialog).
-   Name: worked out from what it does.
+/* Opens a dialog box of the given kind (BDLG_KIND_*) with the choice cursor on the given line, hides the pointer and
+   switches the dialogs to the choice step (Dialog_ChoiceStep). Runs when a page asks for a box (Page_SetKind); the
+   player sees the box appear over the page.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Browser_OpenDialog(s8 kind, s8 cursor) {
@@ -86,10 +88,12 @@ void Browser_OpenDialog(s8 kind, s8 cursor) {
 /* Keeps what the page is to the game (a page of the online service's account pages says it in its text) and opens the
    dialog it asks for. Runs when the page reader meets that mark (Html_Parse).
      top page, password form: notes that the player came from there.
-     menu: when the player came from the top page with a login ID other than the one kept, the message box.
-     sign-up top: with a login ID kept and the player come from the top, the yes/no box (cursor on choice 2).
-     sign-up done, password changed: the message box.
-     the MMBB_KEICAN page: the box that clears the kept login.
+     menu: notes that the menu was reached; when the player came from the top page with a login ID other than the one
+       kept, the message box.
+     sign-up top: with a login ID kept and the player coming from the top, the yes/no box (cursor on choice 2).
+     sign-up done: notes that the menu was reached, and the message box.
+     password changed: the message box.
+     the account service's "keep or clear the login" page (MMBB_KEICAN): the box that clears the kept login.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

@@ -61,9 +61,11 @@ void Caterpillar_ChooseNearAction(Thing *t);
 s32 Enemy_IsRunByThisMachine(Thing *t);
 
 
-/* Hands back the number it is given. Written this way so it rebuilds the original exactly; the game plays the same.
-   match: Caterpillar_ApplyLocalDisplacement uses it for the order it loads its numbers in.
+/* Hands back the number it is given. Caterpillar_ApplyLocalDisplacement uses it each time it pushes the caterpillar.
+   Code note: going through this tiny helper makes the compiler read the push's numbers before the caterpillar's
+   place, as the original does, so the code rebuilds exactly.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) {
@@ -74,8 +76,10 @@ static inline f32 Identity_F32(f32 v) {
    crawl (Caterpillar_ChooseAction). Otherwise it carries on with its current step (the table in step_tables_f1.c).
 
    When the game runs it: every frame while the caterpillar is in action 1. In: t, the caterpillar. Out: nothing.
-   unkCE6 is 1 while it carries out a move it picked from the action table; then it does not look for a target.
+   A "busy" mark of the caterpillar (unkCE6) is 1 while it carries out a move it picked after finding a target; then
+   it does not look for a target. Its steps come from action 1's table of steps (D_006D7490).
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Caterpillar_RunMoveAction(Thing *t) {
@@ -90,6 +94,7 @@ void Caterpillar_RunMoveAction(Thing *t) {
 
    When the game runs it: every frame of the step. In: t, the caterpillar. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Caterpillar_IdleStep(Thing *t) {
@@ -101,7 +106,8 @@ void Caterpillar_IdleStep(Thing *t) {
         t->tellOthers = 0x3D;
         /* runs straight on into piece 0 */
     case 0:
-        /* Start the idle motion (motion 0), unless it is playing already. */
+        /* Start the idle motion (motion 0), unless it is playing already (the game's table of the caterpillar's
+           motion numbers, D_006D6434, gives the number motion 0 plays). */
         t->act[2] = 1;
         if (D_006D6434[0] != (u16)t->layers[0].motion) {
             Caterpillar_SetMotion(t, 0, 0, 0.0f, 10.0f);
@@ -120,11 +126,13 @@ void Caterpillar_IdleStep(Thing *t) {
 }
 
 /* Action 1, step 1: the caterpillar plays a short chain of motions, one after the other, then picks what to do next.
-   The chain is a row of D_006D74A0 (unkCE7 says which row; 0xFF ends it). Motion 3 in a chain lasts one and a half
-   seconds (Caterpillar_StepMotionAndWait); the others last until they end.
+   The chains are a table in the game's data (D_006D74A0): three rows of four motions, 0xFF ends a row; a value the
+   caterpillar keeps (unkCE7) says which row. Motion 3 in a chain lasts one and a half seconds
+   (Caterpillar_StepMotionAndWait); the others last until they end. What each motion looks like is not known yet.
 
    When the game runs it: every frame of the step. In: t, the caterpillar. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Caterpillar_PlayMotionChain(Thing *t) {
@@ -157,11 +165,12 @@ void Caterpillar_PlayMotionChain(Thing *t) {
     }
 }
 
-/* Sets the caterpillar's timer to 2, 3 or 5 seconds at random (D_0023A8D8) and starts the idle motion (motion 0)
-   unless it is playing already.
+/* Sets the caterpillar's timer to 2, 3 or 5 seconds at random (from a small table of times in the game's data,
+   D_0023A8D8) and starts the idle motion (motion 0) unless it is playing already.
 
    When the game runs it: when a crawl ends and the caterpillar rests. In: t, the caterpillar. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Caterpillar_StartIdle(Thing *t) {
@@ -178,9 +187,11 @@ void Caterpillar_StartIdle(Thing *t) {
    70 and picks what to do next when the motion ends.
 
    When the game runs it: every frame of the action. In: t, the caterpillar. Out: nothing.
-   The shot (Shot_Create, shot kind 10) leaves from a point of its model (the 0x30 bytes past the start of the
-   model's point list, probably its mouth), facing the way the caterpillar faces.
+   The shot (Shot_Create, shot kind 10) leaves from one point of its model: the fifth point of the model's list of
+   points (48 bytes, four 12-byte points, past the list's start; which body part that is is not known yet), facing the
+   way the caterpillar faces.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Caterpillar_SpitShot(Thing *t) {
@@ -215,10 +226,12 @@ void Caterpillar_SpitShot(Thing *t) {
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
 }
 
-/* Action 5 (crawl at its target): runs the current step. The action has one step, Caterpillar_CrawlToTarget.
+/* Action 5 (crawl at its target): runs the current step from action 5's list of steps (jtbl_23A8C8); the action has
+   one step, Caterpillar_CrawlToTarget, so the player sees it crawl after them.
 
    When the game runs it: every frame of the action. In: t, the caterpillar. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Caterpillar_RunCrawlAction(Thing *t) {
@@ -232,6 +245,7 @@ void Caterpillar_RunCrawlAction(Thing *t) {
    When the game runs it: every frame of the step. In: t, the caterpillar. Out: nothing.
    Angles here count a whole turn as 0x10000: 0x2AA8 is 60 degrees, 0xE38 20 degrees, 0x6AA4 150 degrees.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Caterpillar_CrawlToTarget(Thing *t) {
@@ -267,7 +281,8 @@ void Caterpillar_CrawlToTarget(Thing *t) {
         break;
     }
     /* Turn toward the goal. When the goal was outside its view last time, it turns at its route speed and looks
-       every frame within 20 degrees; otherwise at its normal speed, within 150 degrees, every unkC84 frames. */
+       every frame within 20 degrees; otherwise at its normal speed, within 150 degrees, every so many frames (a
+       number the caterpillar keeps, unkC84). */
     if (t->targetHidden != 0) {
         r = Enemy_TurnTowardPos(
             t, (SeePos *)t->goalPos, t->turnSpeed2, 0xE38, 0);
@@ -279,12 +294,14 @@ void Caterpillar_CrawlToTarget(Thing *t) {
     }
 }
 
-/* Picks the caterpillar's next step of action 1 (moving about) at random: idle (4 in 16), a chain of motions (6 in
-   16) or wait-crawl-rest (6 in 16), from D_006D74B0. It also gets a timer of 2, 3 or 5 seconds, and a chain gets
-   one of the first two chains at random. On a machine that does not run this caterpillar it idles instead.
+/* Picks the caterpillar's next step of action 1 (moving about) at random from a 16-entry table in the game's data
+   (D_006D74B0, which holds six 1s, four 0s and six 3s): idle 4 times in 16, a chain of motions 6 and wait-crawl-rest 6.
+   It also gets a timer of 2, 3 or 5 seconds, and a chain gets one of the first two chains at random. On a machine that
+   does not run this caterpillar it idles instead.
 
    When the game runs it: through Caterpillar_ChooseNext, when a move ends. In: t, the caterpillar. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Caterpillar_ChooseMoveStep(Thing *t) {
@@ -302,14 +319,16 @@ void Caterpillar_ChooseMoveStep(Thing *t) {
     }
 }
 
-/* Picks what the caterpillar does once it has found a target, at random from D_006D74C0 (four bytes a choice:
-   action, step, not used, and the "busy" mark unkCE6): crawl at the target (action 5) half the time, else a chain
-   of motions or an idle (action 1) during which it does not look for a target. It also gets a timer of 2, 3 or 5
-   seconds. On a machine that does not run this caterpillar it idles instead.
+/* Picks what the caterpillar does once it has found a target, at random from a 16-choice table in the game's data
+   (four bytes a choice: action, step, not used, and the "busy" mark): crawl at the target (action 5) half the time,
+   else a chain of motions or an idle (action 1) during which it does not look for a target. It also gets a timer of
+   2, 3 or 5 seconds. On a machine that does not run this caterpillar it idles instead.
 
    When the game runs it: from Caterpillar_RunMoveAction when a target is found. In: t, the caterpillar. Out:
-   nothing. D_006D74C1 and D_006D74C3 are the step and the mark of the same choices, read by their own names.
+   nothing. Code note: the code reads the table's action, step and mark bytes through three names (D_006D74C0,
+   D_006D74C1, D_006D74C3), one for each, as the original does.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Caterpillar_ChooseAction(Thing *t) {
@@ -325,12 +344,15 @@ void Caterpillar_ChooseAction(Thing *t) {
     }
 }
 
-/* Picks what the caterpillar does when its target is close, at random from D_006D7500: the spit (action 2) ten times
-   in 16, else a chain of motions or an idle (action 1). Otherwise the same as Caterpillar_ChooseAction.
+/* Picks what the caterpillar does when its target is close, at random from a second 16-choice table in the game's
+   data (D_006D7500, laid out as the one Caterpillar_ChooseAction reads): the spit (action 2) ten times in 16, else a
+   chain of motions or an idle (action 1). It also gets a timer of 2, 3 or 5 seconds and the "busy" mark; on a
+   machine that does not run this caterpillar it idles instead.
 
    When the game runs it: from Caterpillar_CrawlToTarget when the target comes within reach. In: t, the caterpillar.
    Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Caterpillar_ChooseNearAction(Thing *t) {
@@ -346,10 +368,12 @@ void Caterpillar_ChooseNearAction(Thing *t) {
     }
 }
 
-/* Online, one machine runs each enemy and the others copy it. On a machine that does not run this caterpillar, this
-   puts it in action 1, step 0 (idle) and answers 1; the real choice comes from the machine that runs it. Answers 0
-   on the machine that runs it.
+/* Online, one machine runs each enemy and the others copy it ("room owner" in this function's name is that machine:
+   the one that runs the caterpillar). On a machine that does not run this caterpillar, this puts it in action 1,
+   step 0 (idle) and answers 1; the real choice comes from the machine that runs it. Answers 0 on the machine that
+   runs it. The three choosers call it before they choose.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 s32 Caterpillar_IdleIfNotRoomOwner(Thing *t) {
@@ -360,12 +384,14 @@ s32 Caterpillar_IdleIfNotRoomOwner(Thing *t) {
     return 0;
 }
 
-/* Moves the caterpillar by its slide (the CatView slip at 0xCD8), turned the way it was hit: the slip is measured
-   from the caterpillar, and its tilt angles with the hit's direction (0xCE4) turn it into a move in the room. The
-   flinch and the death use it to push it back from the blow.
+/* Moves the caterpillar by its push from a blow, turned the way it was hit. The push (three numbers kept at 0xCD8 of
+   its record) is measured from the caterpillar; its own tilt angles together with the hit's direction (kept at 0xCE4)
+   turn it into a move in the room. The flinch and the death (Caterpillar_FlinchBack, Caterpillar_DieAndShrink) call
+   it every frame of the push, so the player sees it knocked back.
 
    In: o, the caterpillar. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Caterpillar_ApplyLocalDisplacement(DrawObjFull *o) {
@@ -376,16 +402,18 @@ void Caterpillar_ApplyLocalDisplacement(DrawObjFull *o) {
     Mtx_SetAngles(o->unk90, FIELD(o, s16, 0xCE4), o->unk94, &m); /* a turn made of the hit's direction */
     flvecApplyMat33(v, (f32 *)((u8 *)o + 0xCD8), (f32 *)&m);   /* the slip turned that way */
     o->pos[0] += v[0];
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: Identity_F32 loads the y
-       and z moves before the position; a plain += loads the position first. */
+    /* Code note: going through Identity_F32 makes the compiler read the height and depth moves before the place, as
+       the original does; a plain += reads the place first and no longer rebuilds exactly. */
     o->pos[1] += Identity_F32(v[1]);
     o->pos[2] += Identity_F32(v[2]);
 }
 
-/* In an online game, sends the other players the message the caterpillar set this frame (tellOthers; 0 is none).
+/* In an online game (is_session_submode_1_or_2 answers 1 when the session is an online one), sends the other
+   players the message the caterpillar set this frame (tellOthers; 0 is none).
 
    When the game runs it: at the end of the caterpillar's update, every frame. In: t, the caterpillar. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Caterpillar_TellOthersOfAction(Thing *t) {
@@ -395,8 +423,11 @@ void Caterpillar_TellOthersOfAction(Thing *t) {
 }
 
 /* Answers 1 when the pose another player's machine sent for this enemy goes back to action 1 (moving about) or 5
-   (crawl at the target); else 0. The byte at 0xCC2 / 0xCDA is the sent action (Enemy.slideAct[0]).
+   (crawl at the target); else 0. It reads the sent action (the enemy's slideAct[0], kept at 0xCC2 in File 1 and
+   0xCDA in File 2). Caterpillar_IsNearSavedTarget and Caterpillar_MeasureSavedPoseDistance ask it. The name, from a
+   fan's label list, says only what the test is.
 
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 test_byte_is_one_or_five(void *o) {
@@ -406,8 +437,11 @@ s32 test_byte_is_one_or_five(void *o) {
     return FIELD(o, u8, VER(0xCC2, 0xCDA)) == 5;
 }
 
-/* Puts the caterpillar in action 7, the glide to the pose another player's machine sent, from its first piece.
+/* Puts the caterpillar in action 7, the glide to the pose another player's machine sent, from its first piece. The
+   game's enemy message handler (online) calls it when such a pose arrives, so the player sees the caterpillar move
+   smoothly to where the other machine has it.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Caterpillar_BeginGlide(DrawObjFull *o) {

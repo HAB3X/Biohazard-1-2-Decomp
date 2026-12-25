@@ -143,8 +143,9 @@ int Grid_ClaimSecondaryDirection(u8, u16);
 
 /* Acts on a message another console passed on, by its type (data[3]): 0 an item request (answered), 1 a time request
    (answered with the time), 2 a request for our place (sent back), 3 a scenario flag message, 4 a room list change.
-   Types 0 and 1 are answered only on the host (D_00825CF5), the console that keeps the session. In: d, the message;
-   idx, the player who sent it. SINGLE.BIN's sync_host_sub is the offline twin.
+   Types 0 and 1 are answered only on the host (the console that keeps the session; D_00825CF5 is 1 there). In: d, the
+   message; idx, the player who sent it. Runs for each control message that comes in from another console during an
+   online game (set_other_data). SINGLE.BIN's sync_host_sub is the offline twin.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -158,8 +159,9 @@ void sync_host_sub(ForwardMsg *d, int idx) {
             }
             break;
         case 1:
-            /* Type 1: answer with the time: the asker's time plus 6, sent while the clock (D_00825CF8) holds their
-               time, then put back. */
+            /* Type 1: answer with the time: the host's own time count (D_00825CF8, the time the host's answers set on
+               every console) plus 6 (the unit is not known yet). While the answer is queued the count holds the
+               asker's time (d->first), so the answer is stamped with it; then the host's own is put back. */
             if (D_00825CF5[0] != 0) {
                 AQMSG_ANS m;
                 s32 time = D_00825CF8[0];
@@ -202,9 +204,13 @@ void sync_host_sub(ForwardMsg *d, int idx) {
 }
 
 /* Sends a message from this console to the others. When the game runs it: whenever the game's online code sends a
-   message. In: chan, the receiver (1 to 9; 0xA is sent as 8); msg, the message; mode, 0 to one player; seq, the channel
-   kind. Nothing is sent while the session is not running or, before its first frame, to anyone but channels 6 and 7.
-   SINGLE.BIN's func_00821170 is the offline twin.
+   message (options.c's Session_SendMessage calls it by its address, func_00820860, in online play). In: chan, the
+   receiver (1 to 9; 10 is sent as 8); msg, the message; mode, 0 to one player; seq, a number that goes with the message
+   to say what kind of traffic it is (its use on the other side is not known yet). Nothing is sent while the session is
+   not running (D_00825CF4) or, before its first frame (the session's frame count, gAqState's 0x08, still 0), to anyone
+   but channels 6 and 7. It also refuses when the library's send room is low (gAqState's 0x03 below 2) or this frame has
+   512 bytes (0x200) or more to send (gAqState's 0x28, plus our waiting bundle, D_00825CC0). SINGLE.BIN's func_00821170
+   is the offline twin.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -238,7 +244,8 @@ void route_outgoing_gameplay_message(int chan, u8 *msg, int mode, u8 seq) {
             }
             return;
         }
-        /* Our buffer and the bytes sent this frame: 0x200 or more is too much ("Send data full"). */
+        /* Our waiting bundle (plus its 16-byte heading) and the bytes sent this frame: 512 (0x200) or more is too much
+           ("Send data full"). */
         t = &D_00825CC0[gGamePlayerNo[0]];
         n = s->unk_0x28;
         if (t->size != 0) {
@@ -260,8 +267,10 @@ void route_outgoing_gameplay_message(int chan, u8 *msg, int mode, u8 seq) {
 
 /* Adds a message to player chan's small outgoing buffer (D_00825CC0), so several small messages go as one at the end of
    the frame (flush_peer_message_accumulators). When the buffer is already for another player, the message is sent at
-   once instead. In mode 1 sessions only our own player's buffer is used. In: chan, the receiver (1 to 4); msg, the
-   message; mode, 0.
+   once instead. In online play (session mode 1; 0 is offline) only messages for our own player's buffer are kept: one
+   for any other player is dropped, not sent. Each buffer holds under 172 bytes (0xAC), and the frame's total must stay
+   under 512. Runs each time the online game sends a message to one player (route_outgoing_gameplay_message). In: chan,
+   the receiver (1 to 4); msg, the message; mode, 0 (reused inside to hold byte counts).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -273,7 +282,7 @@ void coalesce_outgoing_peer_message(int chan, u8 *msg, int mode) {
     if (chan == 0) {
         return;
     }
-    /* Online, only our own player's messages are buffered. */
+    /* Online (session mode 1), only our own player's messages are kept; others are dropped. */
     if (get_session_mode_byte() == 1 && chan - 1 != gGamePlayerNo[0]) {
         return;
     }
@@ -292,7 +301,7 @@ void coalesce_outgoing_peer_message(int chan, u8 *msg, int mode) {
         }
         return;
     }
-    /* Too many bytes this frame (0x200): "Send data full". */
+    /* Too many bytes this frame (512, 0x200): "Send data full". mode now holds the frame's byte count (D_00825D18). */
     mode = D_00825D18[0];
     if (t->size != 0) {
         mode += (s16)(s32)t->size + 0x10;
@@ -303,7 +312,7 @@ void coalesce_outgoing_peer_message(int chan, u8 *msg, int mode) {
         }
         return;
     }
-    /* The buffer is for this player now; 0xAC bytes or more do not fit ("PL DATA full"). */
+    /* The buffer is for this player now; 172 bytes (0xAC) or more do not fit ("PL DATA full"). */
     t->channel = chan;
     mode = t->size + size;
     if (mode >= 0xAC) {
@@ -318,9 +327,10 @@ void coalesce_outgoing_peer_message(int chan, u8 *msg, int mode) {
     t->cur += size;
 }
 
-/* Sends what the four small outgoing buffers collected this frame, each as one message, then empties them. In mode 1
-   sessions only our own player's buffer is sent. When the game runs it: once a frame, at the end of the session's step.
-   Stops with "AQ buff full" when the library's buffer check (D_00825CF3) is below 2.
+/* Sends what the four small outgoing buffers collected this frame, each as one message with a 4-byte heading (its kind,
+   length, sender and channel), then empties them. In online play (session mode 1) only our own player's buffer is sent.
+   When the game runs it: once a frame, just before the frame's packet goes out (func_00822760). Stops with "AQ buff
+   full" when the library's send room (D_00825CF3, as CngNetAQBuffCheck gave it) is below 2.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -371,9 +381,9 @@ void flush_peer_message_accumulators(void) {
 }
 
 /* The host tells the other consoles which rooms' player lists changed. Each room has four player bytes (0xFF for an
-   empty place); this compares the current lists (D_00825410) with the copies last sent (D_00825610). When the game runs
-   it: once a frame on the host. More than eight changed rooms hang the game (an endless loop, as in the original).
-   SINGLE.BIN's emit_single_room_owner_deltas is the offline twin.
+   empty place); this compares the current lists (D_00825410, the copy joins and leaves change) with the copies last
+   sent (D_00825610). When the game runs it: once a frame on the host. More than eight changed rooms hang the game (an
+   endless loop, as in the original). SINGLE.BIN's emit_single_room_owner_deltas is the offline twin.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -382,7 +392,7 @@ void send_room_table_changes(void) {
     u8 *p;
     s32 i;
     s32 count;
-    u8 *len;                /* match: m[1] through a pointer */
+    u8 *len;                /* the message's length byte, m[1]; Code note: written through this, as the original does */
 
     /* Only the host: start a room list message (type 4, sub-kind 2) from us. */
     if (D_00825CF5[0] != 0) {
@@ -400,7 +410,7 @@ void send_room_table_changes(void) {
         for (i = 0; i < 128; i++) {
             u8 *a = D_00825610[i];
             u8 *b = D_00825410[i];
-            u8 *y = b;              /* match: this order */
+            u8 *y = b;              /* Code note: kept in this order to rebuild the original */
             u8 *x = a;
             s32 k;
 
@@ -430,10 +440,13 @@ void send_room_table_changes(void) {
     }
 }
 
-/* Player enters room row. In: player (0 to 3); row, the room; mode, 0 to tell the others, else to change the room lists
-   here. With mode 0 it sends the room owner message (type 4, sub-kind 0: enters) for our own player. Else, on the host,
-   it adds the player to the room's four places and takes them out of every other room's list. File 2 has its own copy
-   in aq_items_f2.c; SINGLE.BIN's func_00821950 is the offline twin.
+/* A player enters a room. In: player (0 to 3); row, the room; mode, 0 to tell the others, else to change the room lists
+   here. With mode 0 it sends the "entered a room" message (type 4, sub-kind 0) for our own player, naming the room our
+   player is in (the character's room number, gPlayers' 0x1E2). Else, on the host, it adds the player to the room's four
+   places and takes them out of every other room's list. Runs when a player walks into a room (options.c's
+   route_session_op_two_zero_args) and when that message comes in from another console
+   (dispatch_received_gameplay_message). File 2 has its own copy in aq_items_f2.c; SINGLE.BIN's func_00821950 is the
+   offline twin.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void func_00821130(int player, int row, int mode) {
@@ -501,9 +514,10 @@ void func_00821130(int player, int row, int mode) {
     }
 }
 
-/* Player leaves room a1. In: player (0 to 3); a2, 0 to tell the others, else to change the room list here. With a2 0 it
-   sends the room owner message (type 4, sub-kind 1: leaves) for our own player. Else, on the host, it takes the player
-   out of room a1's four places.
+/* A player leaves a room. In: player (0 to 3); the room (second number); the third, 0 to tell the others, else to
+   change the room list here. With 0 it sends the "left a room" message (type 4, sub-kind 1) for our own player. Else,
+   on the host, it takes the player out of the room's four places. Runs when our player walks out of a room (options.c's
+   announce_own_player_left_room) and when that message comes in (dispatch_received_gameplay_message).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void func_008212F0(int player, int a1, int a2) {
@@ -548,9 +562,10 @@ void func_008212F0(int player, int a1, int a2) {
     }
 }
 
-/* Tells the other consoles that any player (0 to 3) leaves their room, when a2 is 0: the room owner message (type 4,
-   sub-kind 1, 8 bytes: type, size, sender, type again, sub-kind, player, room, 0). func_008212F0 sends the same message
-   for our own player only.
+/* Tells the other consoles that any player (0 to 3) leaves their room, when the third number is 0: the "left a room"
+   message (type 4, sub-kind 1, 8 bytes: type, size, sender, type again, sub-kind, player, room, 0). func_008212F0 sends
+   the same message for our own player only. Runs when options.c announces a player leaving a room
+   (announce_player_left_room).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void func_00821400(int player, int a1, int a2) {
@@ -601,11 +616,13 @@ void remove_player_from_room(s32 player) {
     }
 }
 
-/* Answers an item request from another console, as the host. When the game runs it: when a player asks to pick up, use
-   or put back an item (sync_host_sub, type 0). In: d, the message; idx, the player asking; x, nonzero to check that the
-   item's holder is our player and we are first in the room. The answer is message 0 (1 yes, 2 no). Kinds: 1 reserve the
-   item (answered), 2 let it go, 3 claim a direction on the grid (answered), 4 clear that claim (answered yes), 5 take
-   one from a pile with room (answered), 6 put one back.
+/* Answers a request from another console for a shared thing, as the host. When the game runs it: when a player asks to
+   reserve an item or to take or put back a place in the game's shared tables (sync_host_sub, type 0). In: d, the
+   message; idx, the player asking; x, nonzero to check that the request is for the room our player is in (the request's
+   byte 0x0D against our player's room, D_00476FB2) and that our player is listed first in that room (func_008214A0).
+   The answer is message 0 (1 yes, 2 no). Kinds: 1 reserve the item (answered), 2 let it go, 3 claim a direction in the
+   item's grid entry (answered), 4 clear that claim (answered yes), 5 take one from an entry that has room (answered), 6
+   put one back. The Grid_ functions keep these shared tables; what kinds 3 to 6 stand for in play is not known yet.
    Name: worked out from what it does.
 
    How the games differ: File 2's grid functions also take the player.
@@ -613,14 +630,14 @@ void remove_player_from_room(s32 player) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void handle_shared_object_request(u8 *d, int idx, int x) {
-    /* The request: kind (byte 8), item (0xC), holder (0xD), request number (0xE). */
+    /* The request's bytes: 8 the kind, 0x0C the item, 0x0D the room it is for, 0x0E the request's own number. */
     s32 kind = d[8];
     s32 host;
     s32 item = d[0xC];
     s32 state = d[0xD];
     s32 arg = d[0xE];
 
-    /* With the check: the holder must be ours and we first in the room; else always allowed. */
+    /* With the check: the request must be for our player's room and our player first in it; else always allowed. */
     if (x != 0) {
         if ((u8)state == D_00476FB2[gGamePlayerNo[0]][0]) {
             host = func_008214A0(gGamePlayerNo[0]);
@@ -694,11 +711,11 @@ void handle_shared_object_request(u8 *d, int idx, int x) {
     }
 }
 
-/* Sends our player's place and heading to player v (message 2, 0x18 bytes). When the game runs it: when another console
-   asks for our place.
+/* Sends our player's place and heading to player v (message 2, 24 bytes). When the game runs it: when another console
+   asks for our place (sync_host_sub, type 2).
    Name: worked out from what it does.
-
-   match: K&R definition, so that sync_host_sub passes its int unextended.
+   Code note: written in the old style of C (the type after the brackets) so the number is passed unchanged, as the
+   original does.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -721,7 +738,10 @@ s16 v;
     enqueue_outgoing_net_message(7, (u8 *)&m, 0, 1);
 }
 
-/* Takes a place message meant for us: puts its sender's character there, facing the way it gives.
+/* Takes a place message meant for us (the one send_my_position sends): puts its sender's character there, facing the
+   way it gives (gPlayers' 0x92, the heading), clears that player's waiting mark (D_00825D24) and sets the character's
+   mark 0x80 (in its byte at 0x01; what it does is not known yet). Runs when such a message comes in during an online
+   game (dispatch_received_gameplay_message).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -737,8 +757,11 @@ void apply_addressed_peer_actor_transform(AQMSG_POS *m) {
 }
 
 /* Starts the online game session. When the game runs it: as the online game starts. It starts the AQ library (Capcom's
-   library that passes game messages between consoles), its buffers and the network once, gives the host console's
-   address (entry host of D_0023B9B0, port 8653), and clears the nine players' message work.
+   library that passes game messages between consoles), its buffers (24 KB in, 512 bytes out) and the network once
+   (D_0023C270 marks it done), gives the host console's address (entry host of the address list D_0023B9B0, written
+   "a.b.c.d:8653" with the pattern D_00824800), and clears the nine senders' message work. D_0048C029 (cleared first) is
+   the session's "up" mark that poll_session_up sets. The last step, empty_adjacent_archive_startup_hook, does nothing.
+   Runs when the players leave the lobby for the game (game_start.c's leave_lobby_for_game).
 
    @bug: with host 0 the address string is passed without having been written.
 
@@ -756,7 +779,7 @@ void func_00821B50(int host) {
         D_0023C270 = 1;
     }
     reset_aq_session_state();
-    /* The receive buffer (0x6000 bytes) and the send buffer (0x200). */
+    /* The receive buffer (24,576 bytes, 0x6000) and the send buffer (512 bytes, 0x200). */
     CngNetAQBuffInit(gAqHandle, D_00825F50, 0x6000, 0xC0);
     CngNetAQSendBuffInit(gAqHandle, D_00825D50, 0x200);
     /* The host's address, written as "a.b.c.d:8653". */
@@ -772,7 +795,8 @@ void func_00821B50(int host) {
     } else {
         CngNetAQHostIPSet(gAqHandle, ip);
     }
-    /* Never drop a console for being slow; empty the send buffer. */
+    /* Drop a console only after 65,535 session checks without a send (0xFFFF: about 36 minutes at one check a frame,
+       30 a second); empty the send buffer. */
     CngNetAQDropOutSet(gAqHandle, 0xFFFF);
     CngNetAQSendBuffReset(gAqHandle);
     /* Clear each player's message work; the session is up. */
@@ -784,9 +808,10 @@ void func_00821B50(int host) {
 }
 
 /* Runs the online session once a frame, before the game's own work. When the game runs it: each frame of an online
-   game. With the debug display on (always off) it shows the traffic counters, the current room's lists and the first
-   set bit of unk_0x10. Then by the session's mode: 1 joining, poll the library; 2 running, take the time, poll,
-   receive, then act on what arrived and send the room list changes; 3 end.
+   game. With the debug display on (always off in the released game) it shows the traffic counters, the current room's
+   lists and which of 8 marks (gAqState's 0x10) is the first set. Then by the session's mode: 1 joining, poll the
+   library; 2 running, take the time, poll, receive, then act on what arrived and send the room list changes; 3 end. It
+   runs only while the session is up and D_003065A2 (a mark not known yet) is 0.
 
    How the games differ: File 2 also repeats the room announcement after the room list changes.
 
@@ -842,7 +867,8 @@ void func_00821D60(void) {
             CngNetAQPoll(gAqHandle);
             break;
         case 2:
-            /* Mode 2, running: add this frame's traffic to the counters (kept per minute, 0xE10 frames). */
+            /* Mode 2, running: add this frame's traffic to the counters (gAqState's 0x50 and 0x54; each minute, 3,600
+               v-blanks at the TV's 60 a second, they are copied to 0x58 and 0x5C and start again). */
             if (D_00825CF4[0] != 0) {
                 s->unk_0x4C = read_vblank_counter();
                 s->unk_0x50 += s->unk_0x40;
@@ -869,8 +895,8 @@ void func_00821D60(void) {
                     break;
                 }
             }
-            /* Keep a copy of the room lists, act on the control messages then the gameplay messages, and send the room
-               list changes. */
+            /* Start this frame's working room lists from the ones last sent, act on the control messages then the
+               gameplay messages (which change the working lists), and send what changed. */
             if (D_003065A2[0] == 0) {
                 memcpy(D_00825410, D_00825610, 0x200);
                 process_received_messages(1);
@@ -880,14 +906,15 @@ void func_00821D60(void) {
                 repeat_room_announcement();
 #endif
             }
-            /* In the game: the game overlay's two network steps. */
+            /* In the game (gGame's first byte not 0 or 7): the game program's two network steps (func_64EE00 and
+               func_64E9F0, not named yet). */
             if (gGame[0] != 0 && gGame[0] != 7) {
                 func_64EE00();
                 func_64E9F0();
             }
             break;
         case 3:
-            /* Mode 3, end: reset the session. */
+            /* Mode 3, end: reset the session and set D_0048BF89 (a mark the game reads; not named yet). */
             reset_aq_session_state();
             D_0048BF89[0] = 1;
             break;
@@ -895,9 +922,10 @@ void func_00821D60(void) {
     }
 }
 
-/* Runs the online session's receiving part once for each new frame count (read_vblank_counter), when the main step has
-   not. Mode 1 polls; mode 2 adds up the traffic, takes the time, polls, checks the buffers and receives. Then it sends
-   what the frame collected (func_00822760).
+/* Keeps the online session going while the game loads a file (archive_files.c's service_online_file_load calls it by
+   its address, func_822180): once for each new v-blank count (read_vblank_counter, the TV's 60 a second) that the last
+   call (D_00825D2C) has not seen, it does the session's receiving part. Mode 1 polls; mode 2 adds up the traffic, takes
+   the time, polls, checks the buffers and receives. Then it sends what was collected (func_00822760).
 
    How the games differ: File 2 also acts on the control messages that arrived.
 
@@ -955,7 +983,8 @@ void func_00822180(void) {
 
 /* Receives what came in over the network. When the game runs it: once a frame in the session's step. The host marks
    itself and copies the room lists the first time. Then by the library's answer: 1 messages came (each goes to its
-   sender's work; stop when one does not fit), 4 a console dropped out, 0x40 the connection was lost.
+   sender's work; stop when one does not fit), 4 a console dropped out, 0x40 (64) the connection was lost: the player
+   leaves the session and sees the "connection lost" screens (gGameOwnCharOut and the other marks set there).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -968,6 +997,7 @@ void receive_session_packets(void) {
         D_00825CF5[0] = 1;
         copy_room_table_to_snapshots();
     }
+    /* D_00825D34 keeps the last message's kind (byte 3) and D_00825D00 the library's answer, for the debug display. */
     D_00825D34[0] = 0;
     D_00825D00[0] = CngNetAQPacketReceive(gAqHandle);
     switch (D_00825D00[0]) {
@@ -1015,10 +1045,11 @@ void receive_session_packets(void) {
     }
 }
 
-/* Hands on one waiting message from each of the nine senders. In: mode 1 the control messages (whole, to
-   dispatch_received_control_channel), 0 the gameplay messages (their data, from byte 8, to
-   dispatch_received_gameplay_message). A message whose sender (halfword at 4) is not 1 to 9 is skipped. With the debug
-   display on it shows whether one was handed on.
+/* Hands on one waiting message from each of the nine senders (the channels 1 to 9 messages travel on: the four players
+   and the session's own). In: mode 1 the control messages (whole, to dispatch_received_control_channel), 0 the gameplay
+   messages (their data, from byte 8, to dispatch_received_gameplay_message). A message whose sender (the 2-byte number
+   at byte 4) is not 1 to 9 is skipped. Runs each frame of an online game (func_00821D60). With the debug display on it
+   shows whether one was handed on.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1068,9 +1099,9 @@ void process_received_messages(int mode) {
 }
 
 /* Puts a message in the library's send buffer. In: chan, the receiver (1 to 9); msg, the message; mode 0 to that
-   player, 1 to everyone (channel 7, from us, marked 0x80); seq, the channel kind. A message too big for the channel
-   (aq_max_size) is not sent (the debug display shows a warning). SINGLE.BIN's wrap_and_append_single_outgoing_message
-   is the offline twin.
+   player, 1 to everyone (channel 7, from us, marked 0x80); seq, a number sent with it to say what kind of traffic it
+   is. A message too big for the channel (its size, aq_max_size, less the 16-byte heading put in front) is not sent (the
+   debug display shows a warning). SINGLE.BIN's wrap_and_append_single_outgoing_message is the offline twin.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1084,7 +1115,8 @@ void enqueue_outgoing_net_message(int chan, u8 *msg, int mode, u8 seq) {
     if (msg[1] > (u32)(aq_max_size[chan] - 0x10)) {
         draw_debug_text_colored(0xD, 5, 0xFFFF0000, D_008248C0);
     } else {
-        /* Build the record: its kind, length, the frame it was sent and its type. */
+        /* Build the heading: its kind, length, the time it was sent (the session's time count, D_00825CF8) and its
+           type. */
         p = &pkt;
         p->seq = seq;
         p->size = msg[1];
@@ -1187,9 +1219,14 @@ extern AQTALLY gSystemSave;
 #ifdef VERSION_F2
 #pragma push
 #pragma optimization_level 4
-/* File 2's copy of build_play_statistics: fills the player's play summary from File 2's save (gSystemSave), for the
-   lobby. Games played and cleared over the 16 scenario records, character percents, best (lowest) clear time per record
-   and the records' flags.
+/* File 2's copy of build_play_statistics: fills the player's play summary from File 2's save (gSystemSave), which the
+   lobby sends to the lobby server for other players to see. Each of the 16 scenario records holds four numbers of each
+   kind, one per difficulty. It fills: games played and cleared (over every record and difficulty), the clear rate and
+   nine other percents of games played, four percents of the four counts at the save's 0xA0C, the average per game, the
+   best (lowest nonzero) clear time of each record (in 30ths of a second) and each record's flags. The summary's places
+   still have only their position as names (unk_0x...). No caller was found in the C; File 2's lobby calls it by its
+   address.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void func_007D4B30(AQSUMMARY *out) {
@@ -1277,9 +1314,9 @@ void func_007D4B30(AQSUMMARY *out) {
         out->unk_0x9C[i] = flags;
     }
     for (i = 0; i < 16; i++) {
-        /* match: the two sums' addresses go through a number, so each is worked out once per record and the sum is
-           read and written through it (as capture_game_state's bit word); indexed directly the offsets are folded
-           into each access, and through pointer locals the record's address and the 0x3C one swap registers */
+        /* Each record's two sums over the four difficulties: games played and games cleared.
+           match: the sums are reached through their addresses turned into numbers, the one form that rebuilds the
+           original's code. */
         *(u16 *)(u32)&out->unk_0x3C[i] = 0;
         *(u16 *)(u32)&out->unk_0x1C[i] = 0;
         for (j = 0; j < 4; j++) {
@@ -1290,11 +1327,15 @@ void func_007D4B30(AQSUMMARY *out) {
 }
 #pragma pop
 #else
-/* match: only -O4 puts the last loop's record offset and output offset in the original's registers. */
+/* match: built one optimisation level higher (4), as the original was. */
 #pragma push
 #pragma optimization_level 4
-/* Fills the player's play summary from the save (gSystemSave), for the lobby. Games played and cleared over the 48
-   records, percents, the best (lowest nonzero) time of each of the first 16 records and their flags.
+/* Fills the player's play summary from the save (gSystemSave), which the lobby sends to the lobby server for other
+   players to see (at log-in, LoginFinish_RunStep; when the player picks an account, AccountChoice_RunStep; and when a
+   room is made or entered, QuickEntry_MakeRoom, QuickEntry_Enter). It fills: games played and cleared over the 48
+   records, the clear rate and other percents, the average per game, the best (lowest nonzero) clear time of each of the
+   first 16 records (in 30ths of a second) and their flags. The summary's places still have only their position as names
+   (unk_0x...).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -1383,8 +1424,9 @@ void build_play_statistics(AQSUMMARY *out) {
 #endif
 
 /* Writes line n of the results text into out. It walks the result records, counting each one's lines (a kind 1 record
-   has one line, a kind 2 record the number D_00824640 gives for it), until line n is reached. An unknown record kind
-   gives an empty line.
+   has one line, a kind 2 record the number of lines aq_leaf.c's table D_00824640 gives for its event), until line n is
+   reached. An unknown record kind gives an empty line. Runs as the room's detail page draws a past game's results
+   (RoomDetail_DrawText), once for each line shown.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

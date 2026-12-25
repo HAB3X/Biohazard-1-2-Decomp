@@ -80,6 +80,8 @@ int ssl_return_zero();
 #undef ERR_file_name
 
 /* An entry for function tables where the answer is always 0 (here: nothing is waiting to be read).
+   Name: worked out from what it does. Used by the game's secure (HTTPS) online link and the DNAS check (Sony's
+   online disc check); the library reaches it through a table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_lib.c ssl23_pending
@@ -88,6 +90,9 @@ int ssl_return_zero() {
 }
 
 /* Gives how long an any-version session stays usable: 300 seconds.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
+   table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_lib.c ssl23_default_timeout

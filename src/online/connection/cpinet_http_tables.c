@@ -20,6 +20,7 @@
    connections and the table of fetches to cancel (0xFF in every byte is "none") and clears the two error numbers.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
+   It runs when the game starts its web-page task (HttpTaskInitialize) and during DNAS, Sony's online disc check.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x002377F0

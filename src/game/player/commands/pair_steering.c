@@ -99,13 +99,14 @@
         PAIR_DOOR                          going through a door as a pair
 
    @bug (in the original game): in the steps that go on without a carried one (PAIR_USE, PAIR_DOOR), the carried one's
-   action is read all the same, from a "nowhere" pointer, so it reads memory address 8. On the PS2 that does no harm.
+   action is read all the same with no carried one to read it from, so it reads the console's memory near the
+   start (byte 8). On the PS2 that does no harm.
 
-   It is the control check of action 1, steps 0x98 to 0xA2, 0xB5 and 0xDD, in both games' tables (D_006DDB30,
-   D_0071ED30).
+   It is the control check of action 1, steps 0x98 to 0xA2, 0xB5 and 0xDD, in both games' control-check tables
+   (D_006DDB30 in File 1, D_0071ED30 in File 2).
    Name: worked out from what it does.
-   Code note (match): the "switch" blocks with one case stand for plain "if" tests. Written as ifs the compiler does
-   not build the original code; the first of them also changes how the compiler lays out what follows.
+   Code note (match): the "switch" blocks with one case stand for plain "if" tests; written as plain tests the code
+   does not rebuild the original.
 
    How the games differ: where the games differ is marked below.
 
@@ -212,8 +213,8 @@ s32 Char_SteerPair(DrawObjFull *o) {
         if (o->condition == CONDITION_DANGER) {
             GO_TO(o, PAIR_LET_GO);
         }
-/* A computer-run partner offline lets the friend down too (File 2: unless its f2_unk10D6 is set; what that is, is not
-   known yet). */
+/* A computer-run partner offline lets the friend down too (File 2: unless its helping wait, the number at 0x10D6
+   that maintain_reference_interaction sets, still runs). */
 #ifdef VERSION_F2
         if (o->type == ACTOR_TYPE_PLAYER && is_session_offline() == 1 && o->isNpc && o->f2_unk10D6 == 0) {
             GO_TO(o, PAIR_LET_GO);

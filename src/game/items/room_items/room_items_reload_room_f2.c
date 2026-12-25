@@ -32,9 +32,12 @@ extern char D_007514D0[];
 void func_00567520(void);
 
 /* Sets up every item of the scenario as it loads (Scenario_LoadAllResources): clears the item slots, places the items
-   (the fixed list offline, a random roll online), reads the scenario's item file, then lets the room objects start.
-   When option bit gGame.unkC6 bit 0 is set, every item that can be held (flag 1) with flag 0x6000 and no count left
-   gets a count of 1 (not the ampoule shooter).
+   (the fixed list offline, a random roll online), reads the scenario's item file, then runs func_00566280 (not
+   turned into C yet; what it does is not worked out).
+   While the online option bit gGame.unkC6 bit 0 is on (one of the online option screen's choices, copied in by
+   apply_option_flags; which choice is not known yet; it also keeps counts from running down), every weapon (row
+   flag 1) whose row also has flag 0x2000 or 0x4000 (two kinds not named yet) and that holds nothing gets a count of
+   1 (but not the ampoule shooter).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -63,9 +66,10 @@ void Item_ReloadRoom(void) {
     func_00566280();
 }
 
-/* Reads the scenario's item file into the work area (from the AFS archives, or as a loose file in development) and
-   hands its three tables to their loaders: the item types, the item spots and the property rows. A table with no
-   offset or no size is skipped.
+/* Reads the scenario's item file into the work area (from the game's packed archive files on the disc, the AFS files,
+   or as a loose file in development) and hands its three tables to their loaders: the item rows, the item spots and
+   the item screen display rows. The file's start gives, for each table, where it begins in the file and how long it
+   is; a table with either number 0 is skipped.
    Runs as the scenario loads, from Item_ReloadRoom.
    In: room, the scenario's number.
    Name: worked out from what it does.
@@ -100,8 +104,9 @@ void Item_LoadRoomFile(u16 room) {
     }
 }
 
-/* A new item object's first update: hides it for timer2 frames, then shows it and hands it to its normal update
-   (func_00567520). Set by ItemActor_Create.
+/* A new item object's first update, once a frame: hides it while its wait counts down by one a frame (frames at 30 a
+   second; ItemActor_Create set the wait, in the object's counter named timer2), then shows it and hands it to its
+   normal update (func_00567520, File 2's item-object update; not turned into C yet). Set by ItemActor_Create.
    Name: worked out from what it does.
 
    Games: File 2 only.

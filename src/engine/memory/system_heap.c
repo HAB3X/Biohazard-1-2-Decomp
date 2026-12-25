@@ -22,7 +22,9 @@ void flCompact(void);
 s32 flPS2GetSystemMemoryHandle(u32 size, s32 unused);
 extern Heap sysmemmgr;              /* the game's block memory */
 
-/* Takes size bytes from the bottom of the linear heap and answers their address.
+/* Takes size bytes from the bottom of the linear heap (the pool that is used up in order and given back all at once)
+   and answers their address.
+   The game uses it for the front menus' memory (alloc_front_arena_bytes).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -34,6 +36,8 @@ u32 flAllocMemory(u32 size) {
 /* flGetFrame: fl stands for Capcom's low-level library.
    Notes how far the linear heap's bottom has filled (into mark), so flReleaseFrame can give back everything taken
    after.
+   Runs before the game loads a model's parts (load_model_parts) and when a front menu takes its memory
+   (push_front_arena_checkpoint).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -44,6 +48,8 @@ s32 flGetFrame(u32 *mark) {
 
 /* flReleaseFrame: fl stands for Capcom's low-level library.
    Gives back everything taken from the linear heap since mark was noted (flGetFrame).
+   Runs when a model's parts are done with (load_model_parts) and when a front menu gives its memory back
+   (pop_front_arena_checkpoint).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
@@ -54,6 +60,7 @@ void flReleaseFrame(u32 *mark) {
 
 /* NOT USED BY FILE 2: its own is in engine/not_sorted_yet/own1_f2.c. */
 /* Takes size bytes from the top of the linear heap and answers their address.
+   Runs once at start-up, when the engine sets up its working memory (system_work_init).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: File 1 only.
    Versions: Japanese. */
@@ -63,9 +70,11 @@ u32 flAllocMemoryS(u32 size) {
 }
 
 /* flPS2GetSystemMemoryHandle: flPS2 stands for Capcom's PS2 hardware code.
-   Takes a block of size bytes from the system heap and answers its handle (0 when there is no room). It first looks for
-   a gap between blocks; when none is big enough, it tidies the heap (flCompact, which waits for the graphics chip to
-   finish) and takes the block at the end. Runs whenever the engine needs a movable block.
+   Takes a block of size bytes from the system heap and answers its handle (0 when there is no room). A handle is a
+   number that stands for the block; the block itself can be moved when the heap is tidied, and the handle still finds
+   it. It first looks for a gap between blocks; when none is big enough, it tidies the heap (flCompact) and takes the
+   block at the end. Runs whenever the engine needs such a block: a texture, a font, a model's drawing data, the
+   COLLECTION screens.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese. */
@@ -79,7 +88,8 @@ s32 flPS2GetSystemMemoryHandle(u32 size, s32 unused) {
 }
 
 /* flPS2ReleaseSystemMemory: flPS2 stands for Capcom's PS2 hardware code.
-   Gives back the system heap block with this handle.
+   Gives back the system heap block with this handle (the number flPS2GetSystemMemoryHandle gave for it).
+   Runs when a texture, palette or model's drawing data is let go, and when the COLLECTION closes.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
@@ -90,6 +100,7 @@ s32 flPS2ReleaseSystemMemory(s32 handle) {
 
 /* Answers the address of the system heap block with this handle. A block can move when the heap is tidied, so its
    address is asked for again after that.
+   The game asks it each time it reads a block it holds by handle, such as a character's motions (anim.c).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
@@ -99,8 +110,12 @@ u32 flPS2GetSystemBuffAdrs(s32 handle) {
 }
 
 /* flCompact: fl stands for Capcom's low-level library.
-   Tidies the system heap: waits for the graphics chip's copying (DMA) to end, closes the gaps between blocks, then
-   tells the drawing data where its blocks moved (flPS2ClayRetouchMaterialTag).
+   Tidies the system heap. It first waits until the PlayStation 2 has finished sending drawing data from memory to the
+   graphics chip (DMA, a copy the hardware makes on its own), so nothing is moved while it is being read. Then it closes
+   the gaps between blocks, and last it updates the models' drawing lists, which hold the blocks' old addresses
+   (flPS2ClayRetouchMaterialTag).
+   Runs when memory runs short (flPS2GetSystemMemoryHandle) and after the game lets go of many things at once, such as
+   at the end of a message scene or when a room's enemies change.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese. */
@@ -111,9 +126,10 @@ void flCompact(void) {
     flPS2ClayRetouchMaterialTag();
 }
 
-/* mflInit: mfl stands for engine memory allocator.
-   Sets up the system heap over size bytes from base, with room for 4,096 block records, blocks lined up on align bytes.
-   Runs when the engine sets up its memory (system_work_init).
+/* mflInit: mfl stands for Capcom's engine memory manager.
+   Sets up the system heap over size bytes from base, with room for 4,096 block records (kept
+   in D_00282290), every block starting on a multiple of align bytes.
+   Runs once at start-up, when the engine sets up its memory (system_work_init).
    Name: from Street Fighter III 3rd Strike's decomp (memfound.c).
    Games: Both games.
    Versions: Japanese. */
@@ -123,6 +139,7 @@ void mflInit(u32 base, u32 size, s32 align) {
 
 /* Takes a block of size bytes from the system heap, in the first gap between blocks that holds it (plmemRegisterS), and
    answers its handle (0 when no gap is big enough).
+   Called by flPS2GetSystemMemoryHandle, the first place it looks.
    Name: from Street Fighter III 3rd Strike's decomp (memfound.c).
    Games: Both games.
    Versions: Japanese. */
@@ -130,8 +147,9 @@ s32 mflRegisterS(u32 size) {
     return plmemRegisterS(&sysmemmgr, size);
 }
 
-/* mflRegister: mfl stands for engine memory allocator.
+/* mflRegister: mfl stands for Capcom's engine memory manager.
    Takes a block of size bytes from the system heap at the end of the used part (plmemRegister) and answers its handle.
+   Called by flPS2GetSystemMemoryHandle after it has tidied the heap.
    Name: from Street Fighter III 3rd Strike's decomp (memfound.c).
    Games: Both games.
    Versions: Japanese. */
@@ -139,8 +157,10 @@ s32 mflRegister(u32 size) {
     return plmemRegister(&sysmemmgr, size);
 }
 
-/* mflTemporaryUse: mfl stands for engine memory allocator.
+/* mflTemporaryUse: mfl stands for Capcom's engine memory manager.
    Takes size bytes of the system heap for short-term use and answers their address (plmemTemporaryUse).
+   The game uses it while it turns a picture file into a texture (flCreateTextureFromBMP_mem and
+   flPS2ConvertTextureFromContext).
    Name: from Street Fighter III 3rd Strike's decomp (memfound.c).
    Games: Both games.
    Versions: Japanese. */
@@ -148,8 +168,9 @@ u32 mflTemporaryUse(u32 size) {
     return plmemTemporaryUse(&sysmemmgr, size);
 }
 
-/* mflRetrieve: mfl stands for engine memory allocator.
+/* mflRetrieve: mfl stands for Capcom's engine memory manager.
    Answers the address of the system heap block with this handle.
+   Called by flPS2GetSystemBuffAdrs, and by the motion code when it clears a model's bone parts.
    Name: from Street Fighter III 3rd Strike's decomp (memfound.c).
    Games: Both games.
    Versions: Japanese. */
@@ -157,8 +178,9 @@ u32 mflRetrieve(s32 handle) {
     return plmemRetrieve(&sysmemmgr, handle);
 }
 
-/* mflRelease: mfl stands for engine memory allocator.
+/* mflRelease: mfl stands for Capcom's engine memory manager.
    Gives back the system heap block with this handle.
+   Called by flPS2ReleaseSystemMemory.
    Name: from Street Fighter III 3rd Strike's decomp (memfound.c).
    Games: Both games.
    Versions: Japanese. */
@@ -166,8 +188,9 @@ s32 mflRelease(s32 handle) {
     return plmemRelease(&sysmemmgr, handle);
 }
 
-/* mflCompact: mfl stands for engine memory allocator.
+/* mflCompact: mfl stands for Capcom's engine memory manager.
    Tidies the system heap (closes the gaps between blocks) and answers where the next block will go.
+   Called by flCompact.
    Name: from Street Fighter III 3rd Strike's decomp (memfound.c).
    Games: Both games.
    Versions: Japanese. */

@@ -22,10 +22,9 @@ void _sceSDC(u_int start, u_int end)  {
 	u_int tag;
 
 	/* The cache has 64 rows of two lines each (4,096 bytes in steps of 64). For each row and each of its two lines:
-	   "cache 0x10" reads which memory the line holds into the processor's TagLo word ($28, read with mfc0); its top
-	   20 bits (& 0xfffff000) plus the row give the memory's place. When that place is in the range, "cache 0x14"
-	   writes the line out and empties it. "sync" makes each step finish before the next. The C language has no words
-	   for these processor instructions, so they are written out as they are. */
+	   ask the processor which memory the line holds, and work out that memory's place from the answer and the row.
+	   When the place is in the range, write the line out and empty it. Each step is made to finish before the next.
+	   The C language has no words for these processor instructions, so they are written out as they are. */
 	for (i = 0; i < 4096; i += 64) {
 		asm volatile ("sync\n\tcache 0x10, 0(%0)\n\tsync" : : "r" (i));
 		asm volatile ("mfc0 %0, $28" : "=r" (tag));
@@ -53,8 +52,8 @@ void _sceIDC(u_int start, u_int end)  {
 	int i;
 	u_int tag;
 
-	/* As _sceSDC: read which memory each line holds ("cache 0x10", then $28, its top 20 bits plus the row); when
-	   it is in the range, "cache 0x16" marks the line empty without writing it out. */
+	/* As _sceSDC: find which memory each line holds; when it is in the range, mark the line empty without writing
+	   it out. */
 	for (i = 0; i < 4096; i += 64) {
 		asm volatile ("sync\n\tcache 0x10, 0(%0)\n\tsync" : : "r" (i));
 		asm volatile ("mfc0 %0, $28" : "=r" (tag));

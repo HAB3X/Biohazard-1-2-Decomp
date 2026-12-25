@@ -19,7 +19,7 @@
 #include "enums/character.h"
 #include "enums/actor_type.h"
 
-extern u8 D_0048C014[];     /* (online) players in the game */
+extern u8 D_0048C014[];     /* set by the pick-up menu (item_menu_control.c); what it counts is not settled */
 
 s32 Char_GetItemRoom(DrawObjFull *o);
 s32 Char_ExtraRoomForItem(DrawObjFull *o, s32 item);
@@ -49,15 +49,17 @@ s8 get_resource_template_signed_byte(u8 item);
 /* Character o takes the room item it chose to pick up (o->pickUpItem), after the player confirmed.
 
    What the player sees: with held 0, the item goes into a free slot (a large item needs two); with held set, the item
-   is combined with the carried item held (a stack merge, kind 3) or swapped for it, and the old item is left on the
-   floor. Each way has its own sound.
+   is combined with the carried item held (combination kind 3, two stacks of one item join) or swapped for it, and the
+   old item is left on the floor. Each way has its own sound.
    When the game runs it: when the pick-up step ends with the player's yes.
    In: held, the carried item chosen for the swap (0: none). Out: 0 when there is no room (or o is an NPC), 1 otherwise
    (also when the pick-up failed).
 
    Pieces: no held item: check room (the four slots, or for Yoko and Cindy the extra places when the cursor is past the
-   four), pick up, then give. A held item: try to combine first (always online with D_0048C015[0] 1); else check room
-   and swap with a lying item, or with one another player has. Then give the item and set its story flag.
+   four), pick up, then give. A held item: try to combine first (for a stack merge, or when the pick-up menu's two
+   bytes say so: D_0048C014[0] 2 or more and D_0048C015[0] 1, the second being the player's left-or-right answer on
+   that menu); else check room and swap with a lying item, or with one another player has. Then give the item and set
+   its story flag.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -93,8 +95,8 @@ s32 Item_TakeConfirmed(DrawObjFull *o, u8 held) {
         remove_resource_position_marker(o, slot->index);
         goto give;
     }
-    /* A carried item chosen: combine first when the pair merges stacks (kind 3), or always when two or more play and
-       D_0048C015[0] is 1. Each case runs on into the next: 2 also takes the map marker off, 1 and 2 play the sound. */
+    /* A carried item chosen: combine first when the pair merges stacks (kind 3), or when the pick-up menu's bytes
+       say so (see above). Each case runs on into the next: 2 also takes the map marker off, 1 and 2 play the sound. */
     if ((D_0048C014[0] >= 2 && D_0048C015[0] == 1) || Item_GetCombineKind(held, slot->index) == 3) {
         switch (Item_CombineRoomAndHeld(o, 0, (u8)slot->owner, held,
                                                                                             slot->index)) {
@@ -149,9 +151,9 @@ swapped:
     return 1;
 }
 
-/* Not finished: this C plays the same but does not rebuild the original byte for byte yet. match: 8 words off (both
-   switch operand registers): the original sign-extends the recipe's answer once for the switch and again in each
-   case, which this compiler only does with the odd (s8)(u8). */
+/* Not finished: this C plays the same but does not rebuild the original byte for byte yet, so the build uses the
+   original's machine code. 8 of its machine words differ: the original turns the combine answer into a signed number
+   once for the choice and again in each case, and this compiler copies that only with an odd double conversion. */
 #ifdef NON_MATCHING
 
 void Char_TidyItems(DrawObjFull *o);
@@ -173,7 +175,7 @@ static inline void take_from_owner(DrawObjFull *o, s32 owner, u8 item) {
         Item_RemoveFromBankList((u8)owner - 1, item);
         Item_RegroupBankList((u8)owner - 1);
     } else {
-        o->motionKind = 0x3E; /* what others see it doing: number 0x3E (not named yet) */
+        o->motionKind = 0x3E; /* what others see it doing: motion 62 (0x3E), not named yet */
         other = &gPlayers[(u8)owner - 1];
         Char_LetGoOfItem(other, item);
         Char_TidyItems(other);
@@ -183,7 +185,8 @@ static inline void take_from_owner(DrawObjFull *o, s32 owner, u8 item) {
 /* Combines the room item item with the carried item held (owner: the player who had the room item, number + 1).
    In: mode 0: run on o's own machine only; mode 1: on the others only. Out: 0 when they do not combine; 1 the stacks
    merged and the room item is left: o picks it up when it has room; 2 the room item was used up into held; -1 when o
-   is not a player or this machine skips it. Except in mode 1, o notes the combine (event 0x100) for the others.
+   is not a player or this machine skips it. Except in mode 1, o sets the note 0x100 ("combined a picked-up item with
+   a carried one") in its item news (o->itemEvents), which its next update message carries to the others.
    Runs when a pick-up merges with a carried item (Item_TakeConfirmed), and on the others' machines.
    Name: worked out from what it does.
 
@@ -215,7 +218,7 @@ s8 Item_CombineRoomAndHeld(DrawObjFull *o, u8 mode, s32 owner,
         return 0;
     case 1:
         result = (s8)kind;
-        o->motionKind = 0x3E; /* what others see it doing: number 0x3E (not named yet) */
+        o->motionKind = 0x3E; /* what others see it doing: motion 62 (0x3E), not named yet */
         if (Char_GetItemRoom(o) == 0) {
             if (owner != 0) {
                 ItemSlot_RemoveActor(item);

@@ -78,9 +78,9 @@ s32 TalkCond_Random(TalkCond *c, DrawObjFull *p) {
 }
 
 /* Talk condition 0x16: tests the state of the one character p talks to (a player, or a non-player character found by
-   Npc_FindByModel) by the status bits (person_fields.h: 1 bleeding, 2 poisoned, 0x10 dying, 0x20 dead): c->val 0 is
-   none of 0x33, 1 is bit 1, 2 bit 2, 4 bit 0x10, 5 bit 0x20 (3 never). c->not 1 turns the answer round. 0 when p
-   talks to no one.
+   Npc_FindByModel) by its status (person_fields.h: the value 1 bleeding, 2 poisoned, 0x10 dying, 0x20 dead): c->val
+   0 asks for none of 1, 2, 0x10 and 0x20 (0x33: well), 1 bleeding, 2 poisoned, 4 dying, 5 dead (3 never passes).
+   c->not 1 turns the answer round. 0 when p talks to no one.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -218,9 +218,10 @@ s32 TalkCond_TimerValue(TalkCond *c, DrawObjFull *p) {
     return 0;
 }
 
-/* Talk condition 0x17: compares the character's counter at 0xD28 (unkD28), divided by 60, with c->val, by operator
-   c->not (0 equal, 1 different, 2 less, 3 more, 4 at most, 5 at least). How fast the counter runs is not checked
-   yet.
+/* Talk condition 0x17: compares how long ago the character was last hit with c->val, by operator c->not (0 equal, 1
+   different, 2 less, 3 more, 4 at most, 5 at least). The time is a count of frames since a hit last landed on the
+   character (kept at 0xD28: Char_TakePendingHit sets it to 0, Player_CountFrameD28 adds 1 each frame, 30 a second),
+   divided by 60, so each 1 of c->val is 2 seconds.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -245,9 +246,10 @@ s32 condition_compare_actor_unsigned_d28(TalkCond *c, DrawObjFull *p) {
     }
 }
 
-/* Talk condition 0x18: compares the character's counter at 0xD2C (unkD2C), divided by 60, with c->val, by operator
-   c->not (0 equal, 1 different, 2 less, 3 more, 4 at most, 5 at least). How fast the counter runs is not checked
-   yet.
+/* Talk condition 0x18: compares how long ago the character last hit an enemy with c->val, by operator c->not (0
+   equal, 1 different, 2 less, 3 more, 4 at most, 5 at least). The time is a count of frames since an enemy last took
+   a hit from the character (kept at 0xD2C: Player_ClearFrameCounterD2C sets it to 0, Player_CountFrameD2C adds 1
+   each frame, 30 a second), divided by 60, so each 1 of c->val is 2 seconds.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
@@ -332,8 +334,10 @@ s32 TalkCond_TalksToPlayer(TalkCond *c, DrawObjFull *p) {
     return 0;
 }
 
-/* Talk condition 0x1A: answers 1 when the motion kind (motionKind) of the one p talks to (a player, or a non-player
-   character found by Npc_FindByModel) is c->val; 0 when p talks to no one.
+/* Talk condition 0x1A: answers 1 when the motion kind of the one p talks to (a player, or a non-player character
+   found by Npc_FindByModel) is c->val; 0 when p talks to no one. The motion kind (motionKind) is a number for what
+   that one is doing, kept so others can see it (such as standing, running or aiming; the full list is not worked
+   out yet).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -420,11 +424,13 @@ s32 TalkCond_InRoom(TalkCond *c, DrawObjFull *p) {
     return 0;
 }
 
-/* Talk condition 0x15: tests character p's own state by its status bits: c->val 0 is none of the listed bits, 1 is
-   bleeding (1), 2 poisoned (2), 4, 5 and 6 one more bit each (3 never). c->not 1 turns the answer round.
+/* Talk condition 0x15: tests character p's own state by its status (person_fields.h lists the values: 1 bleeding, 2
+   poisoned, 8 and 0x10 dying, 0x20 dead): c->val 0 asks for none of the listed states (well), 1 bleeding, 2
+   poisoned, and 4, 5 and 6 one more status value each (3 never passes). c->not 1 turns the answer round.
    Name: worked out from what it does.
-   How the games differ: File 1 tests bits 0xB3 (none), 0x10, 0x20 and 0x80 for 0, 4, 5 and 6; File 2 tests 0x6B, 8,
-   0x40 and 0x20.
+   How the games differ: for 0, 4, 5 and 6, File 1 tests the values 0xB3 (none of 1, 2, 0x10, 0x20, 0x80), 0x10
+   (dying), 0x20 (dead) and 0x80 (in no state to act); File 2 tests 0x6B (none of 1, 2, 8, 0x20, 0x40), 8 (dying),
+   0x40 and 0x20 (dead). What 0x40 is in File 2 has not been checked.
    Games: Both games.
    Versions: Japanese. */
 s32 TalkCond_Action(TalkCond *c, DrawObjFull *p) {
@@ -471,9 +477,9 @@ s32 TalkCond_Action(TalkCond *c, DrawObjFull *p) {
 }
 
 #ifdef VERSION_F2
-/* File 2's talk condition 0x16: TalkCond_PartnerAction with File 2's status bits (0x6B for none, 8 for 4, 0x40 for
-   5) and a seventh state, 6 (bit 0x20). The VER() and #ifdef tests inside are left from the shared form; in this
-   File 2 copy they always pick File 2's numbers.
+/* File 2's talk condition 0x16: TalkCond_PartnerAction (the state of the one p talks to) with File 2's status
+   values: 0x6B for none (well), 8 (dying) for 4, 0x40 for 5, and a seventh state, 6 (0x20, dead). This copy was
+   made from code shared by both games, so it still picks the numbers by game; in File 2 it always picks File 2's.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -540,8 +546,10 @@ s32 TalkCond_PartnerActionF2(TalkCond *c, DrawObjFull *p) {
 }
 #endif
 
-/* Talk condition 0x30: for a talk command aimed at another player (command bit 0x80), answers 1 when that player's
-   character is c->val (c->not 0) or is not (any other c->not); 0 for no command or another kind.
+/* Talk condition 0x30: the talk commands are the short calls the player makes to the others with the ad-lib buttons
+   (Talk_CheckInput reads them). For a command aimed at another player (the value 0x80 in the
+   command), answers 1 when that player's character is c->val (c->not 0) or is not (any other c->not); 0 for no
+   command or one not aimed at a player.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -622,17 +630,20 @@ s32 TalkCond_CharacterNear(TalkCond *c, DrawObjFull *p) {
 }
 
 #ifdef VERSION_F2
-/* File 2 tests bit 0 of the thing's enemy flags (0xCB0) where File 1 tests bit 0 of actionFlags. */
+/* Which enemies do not count: File 2 skips those whose enemy flags hold the value 1 (the players' aim skips them);
+   File 1 those whose action flags hold the value 1 (tilting to the ground). */
 #define ACTOR_SKIPPED(q) (((Enemy *)(q))->enemyFlags & 1)
 #else
 #define ACTOR_SKIPPED(q) ((q)->actionFlags & 1)
 #endif
 
-/* Talk condition 0x11: answers 1 when whether a shown enemy (gEnemyList; skipped ones and those that fail
-   test_actor_c94_bit8_clear do not count) is within 800 game units of p across the floor (operators 0, 2 and 4) or
-   farther (1, 3 and 5) equals c->val (1 yes, 0 no).
+/* Talk condition 0x11: answers 1 when whether a shown enemy (gEnemyList) is within 800 game units of p across the
+   floor (operators 0, 2 and 4) or farther (1, 3 and 5) equals c->val (1 yes, 0 no). Two sorts of enemy do not
+   count: those marked skipped (see below), and those whose enemy flags hold the value 8 (test_actor_c94_bit8_clear;
+   what that value marks is not known yet; the typewriter has it).
    Name: worked out from what it does.
-   How the games differ: the "skipped" bit is actionFlags bit 1 in File 1 and enemy flag bit 1 (0xCB0) in File 2.
+   How the games differ: skipped is the value 1 of the action flags in File 1 (tilting to the ground) and the value
+   1 of the enemy flags in File 2 (the players' aim skips it).
    Games: Both games.
    Versions: Japanese. */
 s32 TalkCond_ActorWithin800(TalkCond *c, DrawObjFull *p) {
@@ -684,9 +695,11 @@ s32 TalkCond_ActorWithin800(TalkCond *c, DrawObjFull *p) {
     return c->val == f;
 }
 
-/* Talk condition 0x12: TalkCond_ActorWithin800 with the distance c->arg (game units) in place of 800.
+/* Talk condition 0x12: TalkCond_ActorWithin800 with the distance c->arg (game units) in place of 800; the same
+   enemies do not count (skipped ones, and those with the value 8 in their enemy flags).
    Name: worked out from what it does.
-   How the games differ: the "skipped" bit is actionFlags bit 1 in File 1 and enemy flag bit 1 (0xCB0) in File 2.
+   How the games differ: skipped is the value 1 of the action flags in File 1 and the value 1 of the enemy flags in
+   File 2, as above.
    Games: Both games.
    Versions: Japanese. */
 s32 TalkCond_ActorWithin(TalkCond *c, DrawObjFull *p) {
@@ -739,8 +752,9 @@ s32 TalkCond_ActorWithin(TalkCond *c, DrawObjFull *p) {
     return c->val == f;
 }
 
-/* Talk condition 0x2E: answers 1 when the talk command the player gave (talkCmd) is c->val (c->not 0) or is not (any
-   other c->not); 0 for no command or one aimed at another player (bit 0x80).
+/* Talk condition 0x2E: answers 1 when the talk command the player gave (talkCmd: the ad-lib call picked with the
+   buttons, see condition 0x30) is c->val (c->not 0) or is not (any other c->not); 0 for no command or one aimed at
+   another player (the value 0x80 in the command).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

@@ -7,13 +7,13 @@
 #include "netwk_browser.h"
 #include "online_lobby_network_settings_decls.h"
 
-/* The members of a page item this file reads. */
+/* The members of a page item this file reads: the page object (BrowserObj in capcom/browser.h) seen another way. */
 typedef struct {
-    u8 kind;                        /* 0x00 */
-    u8 unk1;
-    u8 type;                        /* 0x02 */
-    u8 unk3[0x60 - 3];
-    u8 *target;                     /* 0x60 */
+    u8 kind;                        /* 0x00: the object's sub-kind (BrowserObj.active: PAGE_IMG_*, PAGE_SELECT_*) */
+    u8 unk1;                        /* not read here (BrowserObj.visible) */
+    u8 type;                        /* 0x02: the object's kind (BrowserObj.kind: PAGE_OBJ_*) */
+    u8 unk3[0x60 - 3];              /* not read here */
+    u8 *target;                     /* 0x60: where a link leads (BrowserObj.s1) */
 } NetBsLink;
 
 s32 Page_ScrollToItem(u16 item, s32 scrollToIt);
@@ -33,12 +33,15 @@ int strcmp(const u8 *, const u8 *);
 
    Only some things can be pointed at: links, buttons, boxes to type in. In: item, the thing's number; scrollToIt,
    not 0 to play the "cursor moved" sound and scroll the page so the thing shows (0 refuses a thing that is off the
-   unscrolled view). The thing's type (the PAGE_OBJ_ list in capcom/browser.h) decides: submit and reset buttons, page
-   buttons, boxes to type in, password boxes, radio buttons and check boxes (types 3 to 7, 11 and 12) always; a
-   drop-down list (8) only for its part of kind 11; a picture (13) only when it is an image map or a form's image
-   button (kinds 3 and 5); struck-out or underlined text (17, 18) only when it leads somewhere; a link (2) unless it
-   is the second half of the link just before it (same target). FOLLOW_ITEM also marks the pointer as on a link,
-   even when the page does not move. Out: 1 when the pointer is now on the thing; 0 when not.
+   unscrolled view). The thing's type (the PAGE_OBJ_ list in capcom/browser.h, numbers below) decides: submit and
+   reset buttons, page buttons, boxes to type in, password boxes, radio buttons and check boxes (types 3 to 7, 11 and
+   12) always; a drop-down list (8) only for the list itself, once closed (its sub-kind 11, PAGE_SELECT_CLOSED), not
+   its options; a picture (13) only when it is a picture with links on it (sub-kind 3, PAGE_IMG_MAP) or a form's
+   picture button (5, PAGE_IMG_INPUT); struck-out or underlined text (17, 18) only when it leads somewhere; a link (2)
+   unless it is the second half of the link just before it (same target). FOLLOW_ITEM also marks the pointer as on a
+   link, even when the page does not move. Out: 1 when the pointer is now on the thing; 0 when not.
+   Runs when the focus moves (Page_Navigate, with the sound and scroll) and when a page object is added (Draw_Cmd,
+   without), to find which object the pointer can reach.
    Name: worked out from what it does.
 
    Games: Both games.

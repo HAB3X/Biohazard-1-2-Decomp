@@ -17,6 +17,9 @@ extern sceSifRpcState _data_table;
 
 /* Sets up an empty waiting line for requests from the second processor and adds it to the link's list of lines.
    In: `queue`, the line; `key`, the job to wake when a request arrives.
+   The film library's server (dtx_svr_proc) and the network settings' callback job (sce_callback_function) call it
+   before offering their services.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifSetRpcQueue

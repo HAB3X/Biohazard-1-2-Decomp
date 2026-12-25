@@ -11,7 +11,9 @@
 /* Fills in a ready-made "wipe the screen" drawing command: one filled rectangle in a given colour and depth. The game
    sends one at the start of every frame.
    In: `cp`, the command to fill; `ztest`, the depth test to go back to afterwards; `x`, `y`, `w`, `h`, the area; `r`,
-   `g`, `b`, `a`, the colour; `z`, the depth. Out: 6, the command's size in 16-byte units.
+   `g`, `b`, `a`, the colour; `z`, the depth. Out: 6, the command's size in 16-byte units. The depth test is the
+   chip's check of each dot's distance, so nearer shapes hide farther ones.
+   Name: Sony's, from SOCOM II's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/gs_setdefclear.c sceGsSetDefClear

@@ -78,6 +78,9 @@ typedef struct X509_pubkey_st {
 
 /* Gives the key record for a certificate's public-key part, unpacking the key bits (and a DSA key's shared numbers)
    on first use and keeping the result. Out: the key, or nothing with an error noted.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by X509_get_pubkey and
+   sslcert_do_d2i_PublicKey.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE2708.c func_00BE2708

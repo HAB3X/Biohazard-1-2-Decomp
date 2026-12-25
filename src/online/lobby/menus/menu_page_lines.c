@@ -12,12 +12,14 @@
    In: page, which page. Each page has a count of lines (gNetPageLineCounts), a table of where each line goes with
    its letter size and its colour (gNetPageLines), and the lines' texts (gNetPageTexts). A line whose across-place
    is -1 is centred. The colours (0 to 4; anything higher is drawn as 4) come from gNetTextColours. On page 1 two
-   lines are greyed out (colour 4) when their option cannot be chosen: line 1 when D_0035EEEE is 0 (a value of the
-   network settings screens, not named yet), and line 2 when no log-in name is saved.
+   lines are greyed out (colour 4) when their option cannot be chosen: line 1 when a mark of the network settings
+   screens is 0 (not named yet; the same mark puts the network menu's cursor on its second line), and line 2 when no
+   log-in name is saved.
+   Runs every frame while one of the network settings menu's pages is on screen (draw_net_screens); the player sees
+   the page's fixed lines.
 
-   The text is found by counting 4 bytes a line into the page's list of texts (off), as the original does.
-   match: written as `off = i * 4` with a byte count, the original's order of work comes out (i * 4 ready before
-   page 1's tests); with `gNetPageTexts[page][i]` two of the processor's working places swap.
+   Code note: the text is found by counting 4 bytes a line into the page's list of texts (off), as the original
+   does; written the plain way the steps come out in another order.
    Name: worked out from what it does.
 
    Games: Both games.

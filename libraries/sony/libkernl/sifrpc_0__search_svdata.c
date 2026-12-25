@@ -13,6 +13,8 @@
 
 /* Finds a service the main processor offers, by its number. In: `sid`, the number; `state`, the link's record. Out:
    the service, or 0 when there is none.
+   _request_bind calls it when the second processor asks to connect.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _search_svdata

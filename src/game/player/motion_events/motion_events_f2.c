@@ -26,6 +26,8 @@ void update_held_item(DrawObjFull *o);
 
 /* File 2's list of layer-1 animations that motion sets 0 and 1 share (0xA9 to 0x39E): their footsteps, sounds, attack
    events and effects. File 1's copy is MotEvent_RunSecondTrackMotions.
+   What the animations show is not in the game's data; judged by their events they are nearly all moves on foot
+   (111 footsteps), with a few sounds, two effects and three attack events among them. The player hears the steps.
    When the game runs it: once a frame, at the end of File 2's Char_PlayMotionSet0Events and Char_PlayMotionSet1Events.
    In: o, the character; speed, animation frames this frame. Out: nothing.
    Name: worked out from what it does.
@@ -351,7 +353,7 @@ void MotionEvents_005755B0(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* File 2's motion events of other-character kind 1 (Char_RunMotionEvents): footsteps, sounds, attack events and
+/* File 2's motion events of kind 1 (a zombie; see Char_RunMotionEvents): footsteps, sounds, attack events and
    effects of animations 4 to 0x20 (and twins).
    When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
    Out: nothing. File 1's copy is MotEvent_RunEighteenPairedMotions (motion_events_f1.c).
@@ -464,8 +466,8 @@ void MotionEvents_005764C0(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* File 2's motion events of other-character kind 0x10 (Char_RunMotionEvents): footsteps, sounds and effects of
-   animations 1 to 6 (and twins).
+/* File 2's motion events of kind 0x10 (an enemy type not identified yet; see Char_RunMotionEvents): footsteps, sounds
+   and effects of animations 1 to 6 (and twins).
    When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
    Out: nothing. File 1's kind 0x10 is motion1_4_node_effect_profile1_schedules.
    Name: worked out from what it does.
@@ -517,8 +519,8 @@ void MotionEvents_00576BA0(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* File 2's motion events of other-character kind 0x16 (Char_RunMotionEvents): footsteps and effects of animations 1
-   and 2 (and twins); kinds 0x21 and 0x2D have the same list.
+/* File 2's motion events of kind 0x16 (an Alpha Hunter; see Char_RunMotionEvents): footsteps and effects of animations
+   1 and 2 (and twins); kinds 0x21 and 0x2D have the same list.
    When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
    Out: nothing. File 1's copy is MotEvent_RunLongPairedMotions.
    Name: worked out from what it does.
@@ -565,8 +567,8 @@ void MotionEvents_00576FC0(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* File 2's motion events of other-character kind 0x20 (Char_RunMotionEvents): footsteps, sounds and effects of
-   animations 1 to 6 (and twins); animation 3 also makes an effect at the character's position.
+/* File 2's motion events of kind 0x20 (an enemy type not identified yet; see Char_RunMotionEvents): footsteps, sounds
+   and effects of animations 1 to 6 (and twins); animation 3 also makes an effect at the character's position.
    When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
    Out: nothing.
    Name: worked out from what it does.
@@ -613,8 +615,8 @@ void MotionEvents_005775B0(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* File 2's motion events of other-character kind 0x21 (Char_RunMotionEvents): the same footsteps and effects as kind
-   0x16 (MotionEvents_00576FC0).
+/* File 2's motion events of kind 0x21 (an enemy type not identified yet; see Char_RunMotionEvents): the same footsteps
+   and effects as kind 0x16 (MotionEvents_00576FC0).
    When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
    Out: nothing.
    Name: worked out from what it does.
@@ -661,8 +663,8 @@ void MotionEvents_005777D0(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* File 2's motion events of other-character kind 0x29 (Char_RunMotionEvents): footsteps and effects of animations 1 to
-   3 (and twins).
+/* File 2's motion events of kind 0x29 (an enemy type not identified yet; see Char_RunMotionEvents): footsteps and
+   effects of animations 1 to 3 (and twins).
    When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
    Out: nothing.
    Name: worked out from what it does.
@@ -750,7 +752,7 @@ void MotionEvents_00577C20(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* File 2's motion events of other-character kind 0x2B (Char_RunMotionEvents): footsteps of animations 1 to 4 (and
+/* File 2's motion events of kind 0x2B (a Thanatos; see Char_RunMotionEvents): footsteps of animations 1 to 4 (and
    twins).
    When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
    Out: nothing. File 1's copy is dispatch_four_paired_motion_kind2_audio.
@@ -786,8 +788,8 @@ void MotionEvents_00578280(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* File 2's motion events of other-character kind 0x2C (Char_RunMotionEvents): footsteps, sounds and effects of
-   animations 1, 5, 6, 7, 9 and 0xA (and twins).
+/* File 2's motion events of kind 0x2C (an enemy type not identified yet; see Char_RunMotionEvents): footsteps, sounds
+   and effects of animations 1, 5, 6, 7, 9 and 0xA (and twins).
    When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
    Out: nothing.
    Name: worked out from what it does.
@@ -829,8 +831,8 @@ void MotionEvents_005783B0(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* File 2's motion events of other-character kind 0x2D (Char_RunMotionEvents): the same footsteps and effects as kind
-   0x16 (MotionEvents_00576FC0).
+/* File 2's motion events of kind 0x2D (an enemy type not identified yet; see Char_RunMotionEvents): the same footsteps
+   and effects as kind 0x16 (MotionEvents_00576FC0).
    When the game runs it: once a frame for such a character. In: the character; speed, animation frames this frame.
    Out: nothing.
    Name: worked out from what it does.
@@ -878,8 +880,8 @@ void MotionEvents_00578530(DrawObjFull *o, f32 speed) {
 }
 
 /* File 2's scenario motion events of scenario 15 (Desperate Times): during animation 0x65B, at its frame 174, the
-   character's held item does its work (update_held_item). The name is old: in File 2 this is not empty (File 1's copy
-   in motion_events.c is).
+   character uses the item it asked to use (update_held_item), so the item's use happens at that moment of the
+   animation. The name is old, from File 1's address, where the copy is empty (motion_events.c); in File 2 it is not.
    When the game runs it: once a frame for a character on motion set 10 in that scenario (MotionEvents_00570310).
    In: o, the character; speed. Out: nothing.
    Name: worked out from what it does (first given by a fan's label list).
@@ -900,8 +902,8 @@ void motion_event_callback_5a09d0_no_op(DrawObjFull *o, f32 speed) {
 }
 
 /* File 2's scenario motion events of scenario 26 (Flashback): during animation 0x660, at its frame 0x1A, a player
-   character plays sound 0xA or 0xB at random and any other character sound 3 of bank 13. The name is old: in File 2
-   this is not empty (File 1's copy is).
+   character plays its own sound 0xA or 0xB at random and any other character sound 3 of the computer-run people's
+   sound set. The name is old, from File 1's address, where the copy is empty; in File 2 it is not.
    When the game runs it: once a frame for a character on motion set 10 in that scenario (MotionEvents_00570310).
    In: o, the character; speed. Out: nothing.
    Name: worked out from what it does (first given by a fan's label list).
@@ -913,7 +915,7 @@ void motion_event_callback_5a0a20_no_op(DrawObjFull *o, f32 speed) {
     switch (o->motionTracks[1].motion) {
     case 0:
         break;
-    /* 2 sounds, some only when a test passes. */
+    /* 1 sound, picked by who plays it. */
     case 0x660:
         if (o->type == ACTOR_TYPE_PLAYER) {
             MotEvent_Sound(0x1A, o, 2, 0xA, speed);

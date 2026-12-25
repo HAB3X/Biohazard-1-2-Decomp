@@ -9,15 +9,17 @@
 #include "enums/act_g_mutant.h"
 
 /* Action 4: the G mutant dies. It plays its two death animations, the pair chosen by the side the last hit came from.
-   The player who killed it gets the kill counted, and in scenario 0x23 event flag 28 is set.
+   The player who killed it gets the kill counted, and in the scenario "Below freezing point" (scenario 0x23, 35) event
+   mark 28 is set (a numbered mark the scenario's scripts can test).
 
    When the game runs it: once a frame while it is dying. In: t, the G mutant. Out: nothing.
 
    The pieces, by the number in act[2]:
-     0xFF  a fresh start: tell the other players' machines (message 0x46), then as 0
+     0xFF  a fresh start: tell the other players' machines (message 70, 0x46), then as 0
      0     the hit's effect, the kill counted, health gone (here and in its enemy set), the first death animation
      1     when it ends, the second
      2     play it on
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

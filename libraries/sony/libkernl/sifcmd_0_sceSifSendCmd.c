@@ -16,6 +16,9 @@ unsigned int _sceSifSendCmd(unsigned int cid, int mode, void *packet, int size, 
 
 /* Sends a short message to the second processor, with an optional block of data. Ordinary form; _sceSifSendCmd does
    the work. Out: a ticket for the transfer, or 0 when it could not be sent.
+   The request link calls it for every request: sceSifInitCmd, sceSifBindRpc, sceSifCallRpc, sceSifGetOtherData,
+   sceSifExecRequest.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c sceSifSendCmd

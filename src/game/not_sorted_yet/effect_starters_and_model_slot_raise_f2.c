@@ -4,6 +4,11 @@
    delayed effect, a requested effect group, an effect toward the camera, three effects on the floor), and a task
    that lifts a room model along a curve. The tentacle tip's steps that were here are in
    enemies/tentacle_tip/tentacle_tip_glide_and_die_f2.c.
+   Words: action 1 is the normal actions (docs/VALUES.md, "Player actions"), and each of its steps runs every frame
+   while a character is in it. Effect numbers are rows of the game's effect table, each a picture or particle set;
+   most have no name yet, and which picture each is has not been checked in the game. A "matrix" is the 16 numbers
+   that hold a thing's position and turn. Callers named func_ plus an address are File 2 routines not yet turned into
+   C. A "model slot" is one of the room's movable models, kept in numbered places of the room's work area.
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -83,9 +88,9 @@ void bind_model_slot_to_pose(s32 slot, void *pose);
 void Model_ClearSlotFlag(u8 n);
 void request_bank2_sound_remapped(f32 *pos, s32 a);
 
-/* Adds rise to height. It is there only for the build: see the note.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the sum as a call keeps the
-   matrix height as the first operand.
+/* Adds rise to height. It exists only so the compiler adds the two numbers in the original's order, to rebuild the
+   original exactly (ModelSlot_RaiseAlongCurve uses it).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 static inline f32 Raised(f32 height, f32 rise) {
@@ -94,9 +99,10 @@ static inline f32 Raised(f32 height, f32 rise) {
 
 extern u8 D_00470090[];
 
-/* Plays one scripted motion of a character once (the motion D_007173A0 names, blended in over 10 frames). When the
-   motion ends the character stands again (action 1, the standing motion 0x2050). It is action 1 step 0xD9 (row 217
-   of the character step table jtbl_006DED10), run every frame while the character is in that step.
+/* Plays one scripted motion of a character once (the motion named in the program's data at D_007173A0, blended in
+   over 10 frames), with its motion kind set to 37 (0x25, not named yet). When the motion ends the character stands
+   again (action 1, the standing motion 0x2050). It is step 217 (0xD9) of action 1, run every frame while the
+   character is in that step; which scenes put a character in it is not worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -145,9 +151,10 @@ void Char_StepScriptedMotionD9(DrawObjFull *o) {
     }
 }
 
-/* Plays a short motion of a character (D_0023A7D0) with no blend and starts a counter of 15 frames (half a second at
-   30 a second; 30 in 60ths of a second) on byte 0xCE8. When the motion ends the character stands again (action 1,
-   the standing motion 0x2050). It is action 1 step 0xDB (row 219 of the character step table jtbl_006DED10), run
+/* Plays a short motion of a character (the one named in the program's data at D_0023A7D0) with no blend, and starts
+   a count of half a second on the character (15 frames at 30 a second, 30 at 60; start_actor_ce8_highbyte_increase,
+   which raises one of its numbers over that time; what that number drives is not worked out yet). When the motion
+   ends the character stands again (action 1, the standing motion 0x2050). It is step 219 (0xDB) of action 1, run
    every frame while the character is in that step.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -205,9 +212,10 @@ void Char_PlayShortMotionThenStandF2(DrawObjFull *o) {
 }
 
 /* Walks a character to its standing spot in front of a door (Char_StepToDoorSpot), then plays a short motion there
-   (D_0023A7D8), blended in from 16 frames back for a character with byte 0xBB2 = 2 and 8 for the others. When the
-   motion ends the character stands again (action 1, the standing motion 0x2050). It is action 1 step 0xDC (row 220
-   of the character step table jtbl_006DED10), run every frame while the character is in that step.
+   (the one named in the program's data at D_0023A7D8), blended in from 16 frames back for a character whose type
+   byte (at 0xBB2 in File 2's character record) is 2, and from 8 for the others (which characters have type 2 is not
+   worked out yet). When the motion ends the character stands again (action 1, the standing motion 0x2050). It is
+   step 220 (0xDC) of action 1, run every frame while the character is in that step.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -270,8 +278,9 @@ void Char_WalkToDoorSpotThenPlayMotionF2(DrawObjFull *o) {
     }
 }
 
-/* Starts effect 0x62 at a point, turned a random amount about the vertical axis, after life frames (30 a second),
-   and scales it unless scale is 1. func_005B2C80 and the code at 0x006E4390 call it.
+/* Starts effect 0x62 at a point, turned a random way about the up-down line, after life frames (30 a second), and
+   scales it unless scale is 1 (full size). Two File 2 routines not yet turned into C call it: func_005B2C80 (which
+   starts a group of effects) and func_006E4390; what the player sees is not worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -294,9 +303,10 @@ void Effect_StartTurnedDelayed(f32 *ofs, s16 life, f32 scale) {
     }
 }
 
-/* Starts the effects a request names at its point: kind 0 the effect group func_005B2C80 starts (for life frames),
-   kind 1 effects 0x81 and 0xC2 (the second 3 frames later, 0.1 seconds), kind 2 effect 0x41 after 26 frames (about
-   0.9 seconds). The code at 0x0066FC30 calls it.
+/* Starts the effects a request names at its point: kind 0 the group of effects that func_005B2C80 (not turned into C
+   yet) starts, for life frames; kind 1 effects 0x81 and 0xC2 (the second 3 frames later, 0.1 seconds at 30 a
+   second); kind 2 effect 0x41 after 26 frames (about 0.9 seconds). A File 2 routine not yet turned into C calls it
+   (func_0066FC30), so what the player sees is not worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -333,8 +343,9 @@ void Effect_SpawnFromRequest(EffectRequest *req) {
     }
 }
 
-/* Starts effect 0x62 at a random point near a matrix (42 to 57 game units across, 109 to 140 up, turned with it),
-   moved 30 game units toward the camera. The code at 0x00543A60 calls it.
+/* Starts effect 0x62 at a random point near a matrix's place (42 to 57 game units across, 109 to 140 up, turned
+   with it), moved 30 game units toward the camera so it shows in front. A File 2 routine not yet turned into C calls
+   it (func_00543A60), so what the player sees is not worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -357,7 +368,8 @@ void Effect_StartNearMatrixTowardCamera(Mat44 *m) {
 }
 
 /* Starts three effects 1 game unit above the floor below a point near a character (0x28 with a random spin, 0x29 and
-   0x2A), all lying flat (turned a quarter turn, 0x4000 of 0x10000). The code at 0x006B3030 calls it.
+   0x2A), all lying flat on the floor (turned a quarter turn, 0x4000 of 0x10000). A File 2 routine not yet turned into
+   C calls it (func_006B3030), so which marks the player sees is not worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -382,14 +394,18 @@ void Effect_StartThreeGroundEffects(DrawObjFull *o, f32 *ofs) {
     Effect_SpawnStandard(&m, at, 0, 0x2A, 0, 0x1A193);
 }
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: built with loop-invariant
-   code motion off (99 of 139 words differ without it, checked with tools/try.py). */
+/* Code note: match: (kept this way to rebuild the original exactly) the #pragma lines turn one compiler setting off
+   for this function (moving unchanging sums out of the loop); without it 99 of its 139 machine words differ, checked
+   with tools/try.py. */
 #pragma push
 #pragma opt_loop_invariants off
-/* A task that lifts one of the room's models (a model slot) along a curve of keys (D_0024A5F0, heights in game units
-   against times in 60ths of a second, so two keys' worth each frame at 30 a second): on its first frame it copies
-   the slot's place, binds the model to that copy and plays bank-2 sound 0x9B; when the curve ends it puts the moved
-   place back into the slot, clears its flag and ends. The code at 0x0055B000 starts it.
+/* A task that lifts one of the room's models (a model slot) along a curve (D_0024A5F0 in the program's data: a list
+   of keys, each a height in game units at a time in 60ths of a second). Each frame it moves the time on by two steps
+   at 30 frames a second (one at 60), so the curve plays at the same speed either way. On its first frame it copies
+   the slot's place, ties the model to that copy (bind_model_slot_to_pose) and plays sound 155 (0x9B) of sound bank 2;
+   when the curve ends it puts the moved place back into the slot, clears its flag and ends. The player sees the room
+   model rise. A File 2 routine not yet turned into C (func_0055B000) starts it, so which room model it lifts is not
+   worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

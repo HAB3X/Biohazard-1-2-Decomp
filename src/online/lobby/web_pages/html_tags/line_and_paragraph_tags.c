@@ -28,7 +28,11 @@
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-// src: MH1 0x005FE580 (the same code as lay_out_text_for_tag, other symbols)
+// src: MH1 0x005FE580 (an address MH1's symbols also give tagAct_040 and tagAct_210; this one calls tagoutprintf4,
+// tagAct_047: tagAct_ stands for web page, handle HTML tag.
+// which ends the line; lay_out_text_for_tag's tagoutprintf3 does not)
+// Games: Both games.
+// Versions: Japanese; not in File 1's PAL release.
 s32 tagAct_047(u8 **cur, u8 *text) {
     tagoutprintf4(text);
     return 0;
@@ -278,7 +282,9 @@ s32 tagAct_182(u8 **cur, u8 *text) {
     return 0;
 }
 
-/* <PRE>
+/* <PRE>: starts pre-formatted text, shown exactly as written in the page (its spaces and line ends kept, not folded
+   into one space). It lays out the text before the tag and ends the line, marks the table cell (or the page) as
+   pre-formatted, then ends the line a second time, now in pre-formatted mode.
    Runs when the lobby's web browser reads that tag in a page.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
@@ -296,7 +302,8 @@ s32 Html_TagPre(u8 **cur, u8 *text) {
     return 0;
 }
 
-/* </PRE>
+/* </PRE>: ends pre-formatted text. It lays out the text so far and ends the line; from here spaces and line ends are
+   folded again, as in normal text.
    Runs when the lobby's web browser reads that tag in a page.
    Name: from Monster Hunter 2's decomp.
    Games: Both games.
@@ -327,7 +334,7 @@ s32 tagAct_604(u8 **cur, u8 *text) {
     return 0;
 }
 
-/* The ALIGN setting of <DIV>: keeps the division's alignment (up to HTML_DIV_DEPTH_MAX divisions inside each other),
+/* The ALIGN setting of <DIV>: keeps the division's alignment (up to 16 divisions inside each other),
    and for CENTER adds one to the centring count of the table cell or the page. Name: from Monster Hunter 2's decomp.
    Runs when the lobby's web browser reads that tag in a page.
    Games: Both games.

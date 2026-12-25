@@ -23,15 +23,20 @@
 #endif
 #include "thanatos_scripted_steps_decls.h"
 
-/* Decides whether a script-run Thanatos turns on a player now.
+/* Decides whether Thanatos, while the room's script runs it, attacks a player now; you see it turn and go for them.
+   Thanatos's scripted steps ask it (func_006D11C0).
 
-   In: t, Thanatos. Out: 1 when it does (it starts action 2, step 3); 0 when not. Only the machine that runs Thanatos
-   decides, and not while its unk_D50 is set. Two chances, each one in two:
-        its present target, when that player is more than 100 units above or below it. @bug (in the original game): the
-        "may it be targeted" test is passed a yes-or-no (is the target's kind 1?) in place of a player, and both its
-        answers, 1 and -1, count as yes, so the test always passes the first player in its own order (unkBB6) that may
-        be targeted, who becomes its target. This chance drops to 1 in 16 once it has any interest in a player.
+   In: t, Thanatos. Out: 1 when it does (it starts action 2, attack, step 3); 0 when not. Only the machine that runs
+   Thanatos decides, and not while its number at 0xD50 is not 0 (what that number is is not known yet). Two chances:
+   - First chance, one in two: it attacks its present target when that player is more than 100 game units above or
+     below it. @bug (in the original game): the "may it be targeted" test (Enemy_CanTargetPlayer) is passed a
+     yes-or-no (is the target's kind 1?) in place of a player number, so it tests player 0 or 1. Its two answers, 1
+     (may) and -1 (may not), both count as yes here, so this test always passes.
+   - Second chance, one in two (one in 16 once it has any interest in a player): it goes through the players in its
+     own order (the list at 0xBB6) and takes the first one the test answers 1 for (-1 is skipped), who becomes its
+     target. This loop reads the answer correctly.
 
+   Name: worked out from what it does.
    How the games differ: File 2 uses its own copies of the two tests (func_006DE5A0 and Enemy_CanTargetPlayerF2).
 
    Games: Both games.

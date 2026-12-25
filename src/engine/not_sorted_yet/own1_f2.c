@@ -55,7 +55,9 @@ void flAllocMemoryS(s32 arg0) {
     fmsAllocMemory(flFMS, arg0, 1);
 }
 
-/* Stores the setting that fixes the analog mode (calls tarPADFixedAnalogSelectSwitch).
+/* Turns on or off the lock on the controller's ANALOG button (Sony's pad library, tarPADFixedAnalogSelectSwitch):
+   while it is on, pressing ANALOG cannot switch the stick off. Runs when the first controller is checked ready
+   (check_first_pad_ready).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -63,9 +65,9 @@ void forward_analog_select_switch(s32 on) {
     tarPADFixedAnalogSelectSwitch(on);
 }
 
-/* Signals a semaphore from an interrupt callback.
-   The sound code's requests to the sound chip's processor call it (SdrSendReq, cb_sifRpc); a semaphore is a counter
-   that lets a waiting job go on.
+/* Signals a semaphore (a counter that lets a waiting job go on) from an interrupt callback (a short job the console
+   runs the moment a piece of hardware calls for it, in between the game's other work).
+   The sound code's requests to the sound chip's processor call it (SdrSendReq, cb_sifRpc).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -73,7 +75,10 @@ void signal_semaphore_from_interrupt(s32 sema) {
     iSignalSema(sema);
 }
 
-/* Asks for the display swap (D_00281E10), or, while the delay D_0024AC1C runs, counts that down instead.
+/* Asks for the next finished picture to be shown on the TV (sets the switch D_00281E10), or, while the delay
+   D_0024AC1C runs, counts that down by one instead. The delay counts calls: the drawing code sets it to 2, so two
+   swaps are skipped. Runs at each picture swap (flmwFlip) and from the sound code's v-blank job (service_adx_vblank,
+   once every TV picture, 60 a second).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -85,7 +90,9 @@ void tick_sync_counter(void) {
     D_0024AC1C -= 1;
 }
 
-/* Opens an archive member by name in one of two archives and returns its handle, or 0 when it is not found.
+/* Opens a file inside one of two archives (the disc's big files of game data) by name and returns its handle (the
+   number that names the open file), or 0 when it is not found. arg1 picks the archive: 0 ROMDATA.AFS, else the
+   scenario's room archive. The archive's own file handle is kept 32 bytes (0x20) into its record.
    The COLLECTION calls it to load a picture or model (Collection_PumpFileRequest).
    Name: worked out from what it does.
    Games: File 2 only.
@@ -107,7 +114,8 @@ s32 open_archive_member_by_name(s32 arg0, s32 arg1) {
     return ADXF_OpenAfs(*(s32 *)((u8 *)part + 0x20), fid);
 }
 
-/* Clears the options and session state (0x100 bytes from gOptions) and the heap checkpoints.
+/* Clears the options and session state (256 bytes, 0x100, from gOptions) and the memory marks (the saved places the
+   game frees memory back to).
    Runs when the game's memory is set up and when a new game starts.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -117,7 +125,12 @@ void reset_session_state(void) {
     clear_heap_checkpoints();
 }
 
-/* Releases the room's models, motions and cached resources, including overlay 2's groups when it is loaded.
+/* Releases the room's models, motions and cached resources, including overlay 2's groups when it is loaded (an
+   overlay is a part of the game's program loaded only when needed; overlay 2 is a GAME.BIN part not identified yet).
+   Steps: overlay 2's groups and the enemies' motions (func_5BF7B0, a GAME.BIN function not identified yet), the
+   textures, models and motions, overlay 2's last clean-up (func_5BE900, not identified yet), then every sound and
+   the three music streams, a SUBMAIN function not identified yet (func_344AD0), the fades, the shared picture memory
+   and the text on screen.
    Runs when the player leaves a game (GamePhase_LeaveGame).
    Name: worked out from what it does.
    Games: File 2 only.
@@ -134,12 +147,12 @@ void release_room_resources(void) {
     release_all_motion_resources();
     release_all_motion_cache_tokens();
     if (is_overlay_loaded(2, 0) != 0) {
-        func_5BE900();
+        func_5BE900();      /* overlay 2's clean-up (not identified yet) */
     }
     /* Stop every sound and the three music streams, then clear the fades, the film and the text on screen. */
     flSndAllStop();
     stop_three_stream_channels();
-    func_344AD0();
+    func_344AD0();          /* not identified yet */
     TexCache_FreeAll();
     LevelFade_Stop();
     Movie_FreeGsMemory();
@@ -158,7 +171,9 @@ void Options_SetFrameWait(s32 frames) {
     gOptions.halfRate = frames;
 }
 
-/* Sets the flag bits listed in three byte lists.
+/* Turns on the save switches a new game starts with: three lists of switch numbers (D_0021C000, D_0024AD34,
+   D_0021C0B0) into three switch rows (D_003130EC, D_00313100, D_003130D8), 31 (0x1F), 1 and 45 (0x2D) switches
+   long. What each switch unlocks is not known yet.
    Runs when a new game starts (start_new_game_state).
    Name: worked out from what it does.
    Games: File 2 only.
@@ -169,8 +184,8 @@ void set_starting_flag_bits(void) {
     set_bits_from_byte_list(D_0021C0B0, D_003130D8, 0x2D);
 }
 
-/* pad0_is_dualshock2: controller 0 is dualshock 2.
-   Whether pad 0 is a DualShock 2 (analog with pressure: flags 0x73).
+/* Answers 1 when the first controller is a DualShock 2: the port is in use as a controller (type 1) and reports the
+   analog kind 0x73 (sticks on, buttons that sense how hard they are pressed); else 0.
    Called at start-up and before the map opens, and when a new game sets its flags.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -182,8 +197,8 @@ s32 pad0_is_dualshock2(void) {
     return 0;
 }
 
-/* Forgets the area each enemy group's kinds were collected for and the first two models, and fills gRoomEnemyKinds
-   with 0xFF.
+/* Forgets the area each enemy group's kinds were collected for and the first two models (the 4 bytes at D_490C24),
+   and fills gRoomEnemyKinds with 0xFF (none) so the next room collects them again.
    Nothing in the C or the asm calls it by name.
    Games: File 2 only.
    Versions: Japanese. */
@@ -195,23 +210,17 @@ void func_001B2A80(void) {
     memset(&gRoomEnemyKinds, 0xFF, 0x600);
 }
 
-/* The enemy kinds (and their models) group `group` (1 to 3) of the room's enemy sets has now: File 2's
-   RoomEnemies_CollectKinds runs this for each group. The lists before are kept in prevKinds and prevModels, and
-   D_0024AF3C says the group's area changed.
-   match: (1) the room's area goes through the local `cur` before the test (File 1's RoomEnemies_CollectKinds has the
-   same local): the compiler then makes the previous-area address before the area row's, and masks group in $a0;
-   written inside the test, the row comes first and group is copied to $a1. (2) The enemy loop's first part sets e,
-   then i, then the pointer to the group's type: the pointer is the last value made before the loop and is the one
-   kept on the stack. (3) The area table is reached two ways, as the original does: by its own name D_00490810 for
-   this room's area at the top and the end, and through gWorldState for the sets' rooms in the loop. (4) The area
-   of this room through a pointer in the model search. (5) Enemy_IsTypeAllowed returns s8.
-   File 2 only. */
 #pragma push
-/* match: level 4 (level 3 keeps group's row address out of a saved register: 46 words differ) */
+/* match: built at optimisation level 4; the normal level gives a different program. */
 #pragma optimization_level 4
-/* Collects the enemy kinds and models one enemy group of the room's enemy sets has now.
-   Called three times, once per enemy group, by func_001B2B20.
+/* Collects the enemy kinds and models one enemy group (1 to 3) of the room's enemy sets has now, so the room loads
+   what its enemies need. The lists before are kept in prevKinds and prevModels, and D_0024AF3C (one switch a group)
+   notes that the group's area changed. Called three times, once per enemy group, by func_001B2B20 (File 2's
+   RoomEnemies_CollectKinds).
    Name: worked out from what it does.
+
+   Code note: the local cur, the order of the loop's first values, the area table read both by its own name
+   (D_00490810) and through gWorldState, and Enemy_IsTypeAllowed answering s8 are all as the original needs them.
    Games: File 2 only.
    Versions: Japanese. */
 void f2_func_001B2B50(u8 group) {
@@ -301,7 +310,8 @@ void func_001B2B20(void) {
     f2_func_001B2B50(3);
 }
 
-/* Frees the image buffer, if there is one.
+/* Frees the second font's memory (D_0024AD48, its memory handle), if there is one, and marks the font not loaded
+   (gOptions.fontLoaded = 0), so the next screen loads its own. The name's "image buffer" is that font memory.
    Called when the game start screens open and when a font is loaded into its own block.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -323,7 +333,8 @@ void set_text_no_shadow(s32 noShadow) {
     gTextDrawList->noShadow = noShadow;
 }
 
-/* Whether the full-screen fade with a float level (LevelFade in fade.c) has reached its end (0x63).
+/* Answers 1 when the full-screen fade that steps by a level number (LevelFade in fade.c) has reached its last step,
+   99 (0x63), else 0.
    Nothing in the C or the asm calls it by name.
    Games: File 2 only.
    Versions: Japanese. */
@@ -331,7 +342,10 @@ s32 func_001BB080(void) {
     return D_002F8894[0] == 0x63;
 }
 
-/* Once, builds the snapshot buffers and records their addresses.
+/* Checks the update patch with DNAS once (step_dnas_data_check; the update patch is game code the server can send to
+   fix the game). The answer is kept in D_0024ADC0, so later calls do nothing. Once the check has answered, it points
+   the current update patch, its work copy and its record back at the game's own areas (reset_update_patch_pointers).
+   The name's "build ... buffers" does not fit what the code does. Runs during start-up (Boot_SequenceStep).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -345,7 +359,9 @@ void build_update_patch_buffers_once(void) {
     }
 }
 
-/* Draws the transition panel texture for cache slot 10.
+/* Draws the transition panel picture (the start-up cache's picture 10), when it is loaded, at its place on screen
+   (the rectangle D_0021CC40). The drawing switches it sets first: blend family 0, see-through test 5 against 0,
+   smooth (bilinear) texture filtering, no depth writes, and blend mode 4, 5.
    Called every frame of the start-up warning, the shop as it closes, and other screen pieces.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -369,7 +385,8 @@ void draw_transition_panel_10(void) {
     }
 }
 
-/* Releases the list screen's assets (calls release_list_channels_and_flush).
+/* Releases the list screen's pictures and sounds (it only calls release_list_channels_and_flush). No code we have
+   calls it by name yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -403,15 +420,17 @@ char *get_message_string_second(s32 arg0) {
     return gMessageText;
 }
 
-/* Sets the first word of the menu list entry to 1.
-   Called every frame while a movie's subtitles run (MovieSubtitles_RunFrame).
+/* Sets the first 4-byte number of the timed text work (D_003160B0, the lines of speech under a movie, which
+   start_timed_text fills) to 1. Called every frame while a movie's subtitles run (MovieSubtitles_RunFrame). What that
+   first number does is not known yet.
    Games: File 2 only.
    Versions: Japanese. */
 void func_001C2920(void) {
     D_003160B0[0] = 1;
 }
 
-/* Returns the address of the save screen work's first 0x40000-byte buffer (SaveScreenWork.buf1 in save_screens.c).
+/* Returns the address of the save screen work's first buffer (256 KB, 0x40000 bytes; SaveScreenWork.buf1 in
+   save_screens.c).
    Called when the player saves over a memory card save (SaveScreen_Overwrite).
    Name: worked out from what it does.
    Games: File 2 only.
@@ -430,8 +449,9 @@ void restore_saved_options_from_block(s32 arg0) {
     apply_saved_options();
 }
 
-/* Copies the 0x1474-byte game state from a block.
-   Called when a save is loaded (verify_and_restore_save_sections).
+/* Copies the system save (gSystemSave: the records and unlocks, 5,236 bytes, 0x1474) from a block of a save just
+   read. The name's "game state" is that system save. Called when part 0 of a memory card save is loaded
+   (verify_and_restore_save_sections).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -439,7 +459,8 @@ void copy_game_state_from_block(s32 arg0) {
     memcpy(gSystemSave, arg0, 0x1474);
 }
 
-/* Verifies the 0x84D0-byte save in the save screen work's second buffer (SaveScreenWork.buf2 and its mode);
+/* Verifies part 1 of the save (34,000 bytes, 0x84D0: the suspended game and the summary) in the save screen work's
+   second buffer (SaveScreenWork.buf2 and its mode);
    returns -1 when the check fails and 0 when it passes.
    Called when the player loads or saves a game on the memory card.
    Name: worked out from what it does.
@@ -449,8 +470,8 @@ s32 verify_save_block_84d0(void *work) {
     return -(Profile_DecodeInPlace(*(s32 *)((u8 *)work + 0xEC), 0x84D0, *(s32 *)((u8 *)work + 0x20)) < 0);
 }
 
-/* Verifies a 0x10050-byte save block and, when valid, restores the snapshot buffers from it; returns -1 on
-   failure.
+/* Verifies part 2 of the save (65,616 bytes, 0x10050: the update patch) and, when valid, restores the update patch
+   from it; returns -1 on failure.
    Called when the memory card is checked or a save loads.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -466,7 +487,8 @@ s32 verify_and_restore_update_patch_block(void *work) {
     return 0;
 }
 
-/* Verifies a 0x3FCC8-byte save block and, when valid, restores the flag sets from it; returns -1 on failure.
+/* Verifies a save block of 261,320 bytes (0x3FCC8) and, when valid, restores the save switches (the flag sets) from
+   it, which start 264 bytes (0x108) into the block; returns -1 on failure.
    Called when the save's flags are loaded (SaveScreen_LoadFlags).
    Name: worked out from what it does.
    Games: File 2 only.
@@ -482,8 +504,8 @@ s32 verify_and_restore_flag_block(void *work) {
     return 0;
 }
 
-/* Returns the session's error or status code, offset by 0x64 when the second code is set, or 0 when neither is
-   set.
+/* Returns the online session's code: D_00318334 plus 100 (0x64) when that is set, else D_00325930, else 0 when
+   neither is set. Which of the two is the error and which the status is not known yet.
    Called when the result of an online game is reported (BattleResult_RecordF2).
    Name: worked out from what it does.
    Games: File 2 only.
@@ -498,8 +520,8 @@ s32 get_session_status_code(void) {
     return 0;
 }
 
-/* CngExitSession_online: in-game network library, exit session online.
-   Shuts the online network library down.
+/* Shuts the online network library down (CngExitSession_online: Cng is the in-game network library; it only calls
+   CnInetNetworkCleanup_online).
    Runs when an online game session ends (CngExitSession, CngNetAQSessionExit_online).
    Name: from Monster Hunter 1's symbols.
    Games: File 2 only.
@@ -508,7 +530,8 @@ void CngExitSession_online(void) {
     CnInetNetworkCleanup_online();
 }
 
-/* Runs a movie step when the movie mode is 1.
+/* Runs the movie player's frame step (update_movie) when the switch gOptions.unk15 is 1 (the switch that says the
+   movie player is in use). Reached from File 2's asm (no C caller yet), once a frame while a movie may play.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

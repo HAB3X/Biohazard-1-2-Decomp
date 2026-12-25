@@ -2,6 +2,15 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > asn1 > f_int.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (f_int.c).
    a2i_ASN1_INTEGER: reads an integer written as hex lines, continued with a trailing backslash.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - data channel (BIO): the library's way of reading and writing: a file, a memory area or a network connection all
+     look the same through it. Channels can be chained, each passing data on to the next.
+   - error noted: the library writes a fault number to its error list; no player ever sees it.
+   - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
+     must stay.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/asn1/f_int.c */
@@ -65,8 +74,12 @@
 #include "ssl/crypto/cryptlib.h"
 #include "ssl/crypto/buffer/buffer.h"
 #include "nethttp/sslc-2.1.0/crypto/x509/x509.h"
-/* Reads a whole number written as hexadecimal text, possibly over several lines ending in a backslash, from a data
-   channel into a number record. Out: 1, or 0 on bad text.
+/* Reads a whole number written as hexadecimal text (counting in sixteens: digits 0-9, then A-F for 10 to 15) from a
+   data channel into a number record. The text may run over several lines; a line ending in a backslash (\) goes on
+   to the next. Each line is read into `buf` (room for `size` characters), cut at its first character that is not a
+   hex digit, and each pair of digits becomes one byte. Out: 1, or 0 on bad text (an error noted).
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 #line 53 /* the line number is part of the binary */
@@ -116,8 +129,7 @@ int size;
             }
         }
         buf[i] = '\0';
-        /* We have now cleared all the crap off the end of the
-         * line */
+        /* The line is now cut at its first character that is not a hex digit. */
         if (i < 2) {
             goto err_sl;
         }

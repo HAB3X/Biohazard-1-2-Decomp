@@ -16,8 +16,9 @@
 
 /* One motion of a list (motion 0xFFFF ends it). */
 
-/* The next entry of the animation list, kept at 0xBA4.
-   Code note (match): read through a whole-number address; a plain member read builds 3 instructions fewer. */
+/* The next entry of the character's animation list, kept at byte 0xBA4 of the character.
+   Code note: match: (kept this way to rebuild the original exactly) the place is worked out by hand from the
+   character's address; reading it by name builds shorter code than the original. */
 #define REC(o) (*(MotRec **)((s32)(o) + 0xBA4))
 
 /* Puts the character back in action 1 with the idle motion 0x2050. */
@@ -34,11 +35,17 @@
 
 void Npc_SaveRecordPlace(void);
 
-/* Action 1's steps 0x21 and 0x22 (File 2's step table jtbl_006DED10): the character plays a list of animations one
-   after another (step 0x21 the list D_006DF0A0, 0x22 D_006DF0C0; a motion of 0xFFFF ends a list), then stands. Runs
-   once a frame while it is in the step; on other players' machines the character also turns by its stored turn each
-   frame until timer0 runs out. Walls do not stop it and nothing can hit it meanwhile. Pieces 0 to 2 run straight on
-   into each other on the first frame.
+/* Action 1's steps 0x21 and 0x22 in File 2 (entries of the step table jtbl_006DED10): the character plays a short
+   list of animations one after another, then stands. Step 0x21 plays the list kept in D_006DF0A0 and step 0x22 the one
+   in D_006DF0C0 (others see motion kinds 0x12 and 0x13, not named yet); each entry is an animation number with the
+   frame to start at and how many animation frames to blend over, and the number 0xFFFF (65,535) marks the end of a
+   list. Which moves of the game these are is not known yet. Walls do not stop it and nothing can hit it meanwhile.
+   Runs every frame while the character is in the step.
+   Pieces (act[2]): 0 to 2 run straight on into each other on the first frame (no break): set up, pick the list,
+   start its first animation; 3 plays it, turning the character by a stored turn (unkC4E) while its timer (timer0)
+   lasts; 4 starts each next animation as the one before ends; 5 stands again (action 1, step 0, the standing
+   animation 0x2050). For a character another machine runs, the stored turn and its timer start at 0 here, so there
+   it turns only if a message from its own machine sets them (not shown here).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -102,8 +109,9 @@ void actor_action_one_states21_22_motion(DrawObjFull *o) {
     }
 }
 
-/* Moves an NPC's talk on to its next phase (unk1168 counts the phases) and clears three of its talk bytes (0xFEC,
-   0xFEE, 0xFEF; what they hold is not known yet). Called by the two phases below.
+/* Moves an NPC's conversation on to its next phase (the NPC keeps its phase number in unk1168) and clears three of
+   the NPC's numbers that the phases use (at 0xFEC, 0xFEE and 0xFEF; what each holds is not known yet). Called by the
+   two phases below.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -114,9 +122,11 @@ static void func_00703840(ActorF2 *a) {
     a->unkFEF = 0;
 }
 
-/* Phase 0 of an NPC's talk: sets the NPC's flag 0x4000 and puts it in state 0; once the world flag 0x400 (word 1) is
-   set, it goes on to phase 1 and saves where the NPC stands (Npc_SaveRecordPlace). Runs once a frame from
-   func_007037C0.
+/* Phase 0 of an NPC's conversation: the NPC waits for the story to reach the talk. Each frame it sets the NPC's status
+   bit 0x4000 (what it does is not known yet) and puts it in state 0 (ActorF2_EnterState); once story flag 0x400 of the
+   second word of the world's flags (gWorldState.flags[1]) is set, it goes on to phase 1 and saves where the NPC stands
+   in its record (Npc_SaveRecordPlace). What the player sees then is phase 1's work. Runs once a frame from the NPC's
+   phase list (func_007037C0 in player_36_f2.c).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -130,17 +140,20 @@ void Npc_StartConversation(ActorF2 *a) {
     }
 }
 
-/* Phase 1 of an NPC's talk: makes the NPC safe from every hit, sets its value 0xFF0 to 0x65B (not known yet) and its
-   health to 2, puts it in state 8, then goes on to phase 2 and saves where it stands. Runs once,
-   from func_007037C0.
+/* Phase 1 of an NPC's conversation: sets the NPC up for it and goes on. It makes the NPC safe from every hit (status
+   bit 0x10000000, which also stops its health changing, and a no-hit timer that never runs out), lets walls stop it
+   again, sets six of its numbers (listed below; what each does is not known yet), puts it in state 8 and sets its
+   health to 2 (why 2 is not known yet), then goes on to phase 2 and saves where it stands in its record. Runs once,
+   from the NPC's phase list (func_007037C0 in player_36_f2.c).
 
    Games: File 2 only.
    Versions: Japanese. */
 void func_007038F0(ActorF2 *a) {
     a->unkBB8 |= 0x4000;
-    a->moveFlags &= ~1;
-    a->unkBB8 |= 0x10000000;
+    a->moveFlags &= ~1; /* walls stop it again */
+    a->unkBB8 |= 0x10000000; /* safe from hits and health changes */
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    /* six numbers of the conversation (what each does is not known yet) */
     a->unkFF0 = 0x65B;
     a->unkFF2 = 0;
     a->unk1167 = 1;

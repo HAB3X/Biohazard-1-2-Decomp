@@ -56,8 +56,10 @@ int sceDbcSetWorkAddr(int addr);
 
 void DPRINT(const char *fmt, ...);
 
-/* Asks the driver for its version; sceDbcInit checks it once at start-up. Out: the version as main number times 256
+/* Asks the driver (the controller program on the second processor, dbcman.irx) for its version; sceDbcInit checks it
+   once at start-up. Out: the version as main number times 256
    plus the minor number. A failed request is not checked.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetModVersion
@@ -66,7 +68,9 @@ int sceDbcGetModVersion(void)  {
     return sif_buffer[0];
 }
 
-/* Shuts the layer down. Out: 1 when shut down, 0 when it was not started.
+/* Shuts libdbc down: the layer of code under the controller, rumble and memory card libraries. The game's controller
+   code calls it when it closes the controllers (PADDeviceDestroy). Out: 1 when shut down, 0 when it was not started.
+   Name: Sony's, from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcEnd
@@ -82,11 +86,12 @@ const char D_00223580[] = "sceDbcSetWorkAddr: rpc error\n";
 
 /* Tells the driver where the shared "what is plugged in" state is; the driver keeps it up to date there. sceDbcInit
    calls it once. In: `addr`, the memory. Out: the driver's answer, or 0 when the request failed.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSetWorkAddr
 int sceDbcSetWorkAddr(int addr)  {
-    /* Word 1 of the request is the memory's address. */
+    /* The request is a row of numbers; its second number is where the memory is. */
     sif_buffer[1] = addr;
     if (sceSifCallRpc(&cd_base, DBC_RPC_SET_WORK_ADDR, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223580 /* "sceDbcSetWorkAddr: rpc error\n" */);
@@ -97,10 +102,12 @@ int sceDbcSetWorkAddr(int addr)  {
 
 const char D_002235A0[] = "sceDbcCreateSocket: rpc error\n";
 
-/* Opens a connection to the device in one port: a controller (libpad2) or a memory card (libmc2).
+/* Opens a connection to the device in one port: a controller (libpad2) or a memory card (libmc2). Those libraries call
+   it when the game starts using a controller or a card.
    In: `param`, which port, slot and kind of device, and a name; `buf0`, `buf1`, the two halves of memory where the
    driver puts the device's readings. Out: the connection's number, or 0 when the layer is not started or the request
    failed.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcCreateSocket
@@ -129,14 +136,16 @@ int sceDbcCreateSocket(const DbcSocketParam *param, void *buf0, void *buf1)  {
 
 const char D_002235C0[] = "sceDbcDeleteSocket: rpc error\n";
 
-/* Closes a connection. In: `socket`, the connection's number. Out: the driver's answer, or 0 when the layer is not
-   started or the request failed.
+/* Closes a connection. The controller and memory card libraries call it when the game stops using a controller or a
+   card. In: `socket`, the connection's number. Out: the driver's answer, or 0 when the layer is not started or the
+   request failed.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcDeleteSocket
 int sceDbcDeleteSocket(int socket)  {
     if (dbc_started == 0) return 0;
-    /* Word 0 of the request is the connection; the answer comes back in word 1. */
+    /* The request is a row of numbers: the first is the connection; the answer comes back in the second. */
     sif_buffer[0] = socket;
     if (sceSifCallRpc(&cd_base, DBC_RPC_DELETE_SOCKET, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_002235C0 /* "sceDbcDeleteSocket: rpc error\n" */);
@@ -147,15 +156,17 @@ int sceDbcDeleteSocket(int socket)  {
 
 const char D_002235E0[] = "sceDbcGetDepNumber: rpc error\n";
 
-/* Asks which kind of device is on a connection (the driver's own number for it). In: `sock`, the connection. Out: the
-   number; -12 when nothing is plugged in there; 0 when the request failed.
+/* Asks which kind of device is on a connection (the driver's own number for it). The controller library calls it when
+   it sets up a controller (scePad2LinkDriver). In: `sock`, the connection. Out: the number; -12 (the library's own
+   number for "nothing plugged in") when the port is empty; 0 when the request failed.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetDepNumber
 int sceDbcGetDepNumber(int sock)  {
-    /* Step 1. Take a fresh copy of the shared "what is plugged in" state. SyncDCache makes the main processor see the
-       driver's newest writes to those 128 bytes; interruptions are off while the copy is taken, so nothing changes it
-       half way. */
+    /* Step 1. Take a fresh copy of the shared "what is plugged in" state. First the processor's private fast copy of
+       those 128 bytes (its cache) is written out, so it sees the driver's newest writes. Then hardware signals are
+       held back (interruptions off) while the copy is taken, so nothing changes it half way. */
     SyncDCache(&sif_dma_buf, (char *)&sif_dma_buf + 0x80);
     DIntr();
     link_state_table = sif_dma_buf;
@@ -171,8 +182,10 @@ int sceDbcGetDepNumber(int sock)  {
     return sif_buffer[1];
 }
 
-/* Says whether something is plugged in on a connection, from the shared state alone (no request). In: `sock`, the
-   connection. Out: 1 when plugged in, 3 when not.
+/* Says whether something is plugged in on a connection, from the shared state alone (no request). The memory card
+   library calls it before each card job. In: `sock`, the connection. Out: 1 when plugged in, 3 when not (the
+   library's own two numbers for these).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetConnection
@@ -187,13 +200,14 @@ int sceDbcGetConnection(int sock)  {
 
 const char D_00223600[] = "sceDbcInitSocket: rpc error\n";
 
-/* Asks the driver to start a connection's device afresh. In: `socket`, the connection. Out: the driver's answer, or 0
-   when the request failed.
+/* Asks the driver to start a connection's device afresh. No code in the game calls it; it comes with the library. In:
+   `socket`, the connection. Out: the driver's answer, or 0 when the request failed.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games; File 2 also has its own copy in libdbc_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcInitSocket
 int sceDbcInitSocket(int socket)  {
-    /* Word 0 of the request is the connection; the answer comes back in word 1. */
+    /* The request is a row of numbers: the first is the connection; the answer comes back in the second. */
     sif_buffer[0] = socket;
     if (sceSifCallRpc(&cd_base, DBC_RPC_INIT_SOCKET, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223600 /* "sceDbcInitSocket: rpc error\n" */);
@@ -204,13 +218,14 @@ int sceDbcInitSocket(int socket)  {
 
 const char D_00223620[] = "sceDbcResetSocket: rpc error\n";
 
-/* Asks the driver to reset a connection, as after a device is pulled out and put back. In: `socket`, the connection.
-   Out: the driver's answer, or 0 when the request failed.
+/* Asks the driver to reset a connection, as after a device is pulled out and put back. No code in the game calls it;
+   it comes with the library. In: `socket`, the connection. Out: the driver's answer, or 0 when the request failed.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games; File 2 also has its own copy in libdbc_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcResetSocket
 int sceDbcResetSocket(int socket)  {
-    /* Word 0 of the request is the connection; the answer comes back in word 1. */
+    /* The request is a row of numbers: the first is the connection; the answer comes back in the second. */
     sif_buffer[0] = socket;
     if (sceSifCallRpc(&cd_base, DBC_RPC_RESET_SOCKET, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223620 /* "sceDbcResetSocket: rpc error\n" */);
@@ -221,13 +236,14 @@ int sceDbcResetSocket(int socket)  {
 
 const char D_00223640[] = "sceDbcGetDeviceStatus: rpc error\n";
 
-/* Asks the driver for the state of the device on a connection (the driver's own number for it). In: `socket`, the
-   connection. Out: the state, or 0 when the request failed.
+/* Asks the driver for the state of the device on a connection (the driver's own number for it). No code in the game
+   calls it; it comes with the library. In: `socket`, the connection. Out: the state, or 0 when the request failed.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games; File 2 also has its own copy in libdbc_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcGetDeviceStatus
 int sceDbcGetDeviceStatus(int socket)  {
-    /* Word 0 of the request is the connection; the answer comes back in word 1. */
+    /* The request is a row of numbers: the first is the connection; the answer comes back in the second. */
     sif_buffer[0] = socket;
     if (sceSifCallRpc(&cd_base, DBC_RPC_GET_DEV_STATUS, 0, sif_buffer, DBC_RPC_SIZE, sif_buffer, DBC_RPC_SIZE, 0, 0) < 0) {
         DPRINT(D_00223640 /* "sceDbcGetDeviceStatus: rpc error\n" */);
@@ -236,15 +252,18 @@ int sceDbcGetDeviceStatus(int socket)  {
     return sif_buffer[1];
 }
 
-/* Asks the driver for the connection already open on a given port and slot. The memory card library uses it to share
-   a port the controller library opened. In: `p`, only its port and slot are read. Out: the connection's number, or -1
+/* Asks the driver for the connection already open on a given port and slot. The memory card library uses it
+   (sceMc2SearchSocket) to share a port the controller library opened. In: `p`, only its port and slot are read. Out:
+   the connection's number, or -1
    when the request failed (the failure message is sceDbcGetDeviceStatus's, shared).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSearchPortSpecific
 int sceDbcSearchPortSpecific(const DbcSocketParam *p)  {
-    /* Word 2 of the request is 2, likely the memory card kind (DBC_TYPE_MEMCARD; the driver's side is not
-       decompiled); words 4 and 5 are the port and slot. */
+    /* The request is a row of numbers. The third is 2, the same number as the memory card kind (DBC_TYPE_MEMCARD);
+       what the driver does with it is not known yet, as its code is not decompiled. The fifth and sixth are the port
+       and slot. */
     sif_buffer[2] = 2;
     sif_buffer[4] = p->port;
     sif_buffer[5] = p->slot;
@@ -257,10 +276,12 @@ int sceDbcSearchPortSpecific(const DbcSocketParam *p)  {
 
 const char D_00223668[] = "sceDbcSRData: rpc error\n";
 
-/* Sends bytes to a device and gets its reply in one go, such as a command to a controller and its answer.
+/* Sends bytes to a device and gets its reply in one go, such as a command to a controller and its answer. No code in
+   the game calls it; it comes with the library.
    In: `socket`, `cmd`, the connection and the command; `slen`, `sdata`, how many bytes to send and the bytes; `rlen`,
    `rdata`, how many to expect and where to put them. Out: the driver's result (negative is an error, and then nothing
    is copied back), or 0 when the request failed.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSRData
@@ -289,16 +310,18 @@ int sceDbcSRData(int socket, int cmd, int *slen, unsigned char *sdata, int *rlen
 
 const char D_00223688[] = "sceDbcSendData: rpc error\n";
 
-/* Sends bytes to a device and waits until the driver has them. In: `socket`, `cmd`, the connection and the command;
+/* Sends bytes to a device and waits until the driver has them. No code in the game calls it; it comes with the
+   library. In: `socket`, `cmd`, the connection and the command;
    `len`, how many bytes (changed to how many went); `in`, the bytes. Out: the driver's result, or 0 when the request
    failed.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSendData
 int sceDbcSendData(int socket, int cmd, int *len, unsigned char *in)  {
     DbcDataRequest *p;
     int i;
-    /* Step 1. Take the layer's lock, so sends go one at a time. */
+    /* Step 1. Take the layer's lock (a marker only one job can hold at a time), so sends go one at a time. */
     WaitSema(sema_id);
     /* Step 2. Build the request and copy in the bytes. */
     p = (DbcDataRequest *)sif_buffer;
@@ -324,9 +347,11 @@ const char D_002236D8[] = "dbcman : SendData2 BUSY\n";
 
 const char D_002236F8[] = "sceDbcSendData2: rpc error\n";
 
-/* Sends a larger block of bytes (up to 4,224, DBC_SEND2_MAX) to a device without waiting for it to finish. The rumble
-   library (libvib) sends its motor settings this way. In: as sceDbcSendData. Out: 1 when the send was started; 0 when
+/* Sends a larger block of bytes (up to 4,224) to a device without waiting for it to finish. The rumble library
+   (libvib, sceVibSetActParam) sends its motor settings this way when the controller shakes. In: as sceDbcSendData. Out:
+   1 when the send was started; 0 when
    the block is too long, an earlier send of this kind is still going, or the request failed.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSendData2
@@ -365,9 +390,10 @@ const char D_00223718[] = "libdbc: SendData3 data length too long\n";
 
 const char D_00223740[] = "dbcman : SendData3 BUSY\n";
 
-/* Sends a block of up to 8,320 bytes (DBC_SEND3_MAX) to a device without waiting, and calls a function when it is
-   done. The memory card library sends card data this way. In: as sceDbcSendData, and `endf`, the function. Out: 1
+/* Sends a block of up to 8,320 bytes to a device without waiting, and calls a function when it is done. The memory
+   card library sends card data this way when the game saves. In: as sceDbcSendData, and `endf`, the function. Out: 1
    when started; 0 when the block is too long, an earlier send of this kind is still going, or the request failed.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcSendData3
@@ -403,9 +429,11 @@ int sceDbcSendData3(int socket, int cmd, int *len, unsigned char *in, void *endf
 
 const char D_00223760[] = "sceDbcReceiveData: rpc error\n";
 
-/* Reads bytes from a device, such as the rumble motors a controller has (sceVibGetProfile). In: `socket`, `cmd`, the
+/* Reads bytes from a device, such as each new controller reading (scePad2GetState) or the rumble motors a controller
+   has (sceVibGetProfile). In: `socket`, `cmd`, the
    connection and the command; `len`, how many bytes to ask for (changed to how many came); `out`, where to put them.
    Out: the driver's result (negative is an error), or 0 when the request failed.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c sceDbcReceiveData
@@ -428,7 +456,9 @@ int sceDbcReceiveData(int socket, int cmd, int *len, unsigned char *out)  {
     return p->result;
 }
 
-/* Would print a message for the game's makers. In the finished library it is empty, so it does nothing.
+/* Would print a message for the game's makers when a request fails. In the finished library it is empty, so it does
+   nothing.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc.c DPRINT

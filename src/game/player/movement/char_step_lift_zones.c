@@ -26,16 +26,17 @@
 #include "char_step_lift_zones_decls.h"
 
 
-/* Handles the up and down buttons while a character is on a lift floor.
+/* Handles the forward and back buttons while a character is on a lift floor.
 
    What the player sees: holding forward moves the character one way along it, back the other way; letting go stops it;
    at the ends it steps off.
    When the game runs it: once a frame in steps 0x34 (stopped), 0xF (going forward) and 0x10 (going back).
    In: o, the character. Out: 1 when the buttons switched step 0xF or 0x10 straight to another step; 0 otherwise.
 
-   Zone_CheckLiftFloor says what lies ahead that way: 0 nothing (stop: step 0x34), 1 more of the lift floor (keep going:
-   step 0xF forward, 0x10 back), 2 the end (forward: step 0x35; back: act on the zone touched), 3 (forward only) step
-   0x63. Steps 0xF and 0x10 look only when their piece 3 is reached.
+   Zone_CheckLiftFloor says what lies ahead that way: 0 nothing (stop: step 0x34, standing on the lift floor), 1 more of
+   the lift floor (keep going: step 0xF moving forward along it, 0x10 moving back), 2 the end (forward: step 0x35,
+   stepping off at the far end; back: act on the zone touched), 3 (forward only) step 0x63 (another way off; what the
+   player sees there is not known yet). Steps 0xF and 0x10 look only when their piece 3 is reached.
    Name: worked out from what it does.
 
    Games: Both games.

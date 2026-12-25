@@ -57,18 +57,21 @@ typedef struct {
 
 
 /* A sound task of the scenario "Outbreak" (its first in scenario_callbacks_f1.c): finds the computer-run person
-   whose model is the one this task names and has that person make sound 5 every two seconds.
+   with the first model of the list D_23AAE0 (model 0x79) and has that person make sound 5 about every four seconds.
 
-   What the player hears: the person repeats the same sound every 120 frames, until the person is
-   gone or reaches state 7 or 4.
-   When the game runs it: once a frame while the task lives; a room script starts it.
-   In: e, the task; e->unk4 picks the model from the four in D_23AAE0. Out: nothing.
+   What the player hears: the person repeats the same sound every 120 frames (a plain count that drops by 1 a frame,
+   30 a second: 4 seconds), until the person is gone or reaches state 7 or 4 (which states those are has not been
+   checked).
+   When the game runs it: once a frame while the task lives; the scenario's table of room tasks starts it.
+   In: e, the task. Step 0 sets the task's choice byte (unk4) to 0 before it looks, so it always takes the first
+   model of the list. Out: nothing.
 
    The steps, by the number in e->act[0]:
         0  look for the person (none yet: look again next frame)
-        1  count down; at 0 play sound 5 from the person and start the two seconds again
+        1  count down; when the count goes below 0, play sound 5 from the person and start the 4 seconds again
         2  end the task
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void repeat_npc_sound(Obj250L *e) {
@@ -96,7 +99,7 @@ void repeat_npc_sound(Obj250L *e) {
             break;
         }
         if (--e->timer0 < 0) {
-            e->timer0 = 0x78; /* 120 frames: two seconds */
+            e->timer0 = 0x78; /* 120 frames: 4 seconds at 30 a second */
             request_class1_actor_sound(&npc->actor, 5, 2);
         }
         break;
@@ -113,17 +116,19 @@ void repeat_npc_sound(Obj250L *e) {
 
    What the player sees: a piece of the room sinks, and a sound plays as it stops.
    When the game runs it: once a frame while the task lives (two path steps a frame at 30 frames a second); a room
-   counter task starts it.
+   counter task starts it (Job_DropRoomModelByChance).
    In: t, the task: slot, the room part; awake, 1 while it should move; flagId, the event flag. Out: nothing.
 
    The steps, by the number in t->step:
-        0  copy the part's pose and make the part follow the copy (runs on into step 1)
-        1  while awake, lower it along the path D_0023AB08
+        0  copy the part's pose and make the part follow the copy (step 1 starts on the next frame)
+        1  while awake, lower it along the recorded path of heights (the table D_0023AB08)
         2  keep the lowered pose as the part's own and end the task
 
    Written this way so it rebuilds the original exactly; the game plays the same. match: the original reads the step
-   limit again on every pass, so loop-invariant motion is off.
+   limit again on every pass of the loop, so the compiler's setting that would read it once before the loop
+   (#pragma opt_loop_invariants) is switched off for this function.
 
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void ModelSlot_LowerByKeys(DropTask *t) {
@@ -177,6 +182,7 @@ void ModelSlot_LowerByKeys(DropTask *t) {
    it once a frame for each moth.
    In: o, the moth; speed, how fast its animation plays. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void GiantMoth_PlayMotionEvents(Actor *o, f32 speed) {
@@ -273,6 +279,7 @@ void GiantMoth_PlayMotionEvents(Actor *o, f32 speed) {
    a frame for each dog.
    In: o, the dog; speed, how fast its animation plays. Out: nothing.
 
+   Name: worked out from what it does.
    How the games differ: File 2 has its own copy, Dog_PlayMotionEventsF2 (sound_f2.c).
 
    Games: File 1 only.
@@ -429,10 +436,13 @@ void Dog_PlayMotionEvents(Actor *o, f32 speed) {
     }
 }
 
-/* The licker's animation events: the sounds tied to frames of each of its animations (two of them only while it is
-   in motion state 0 or 1). Enemy_RunMotionEvents runs it once a frame for each licker.
+/* The licker's animation events: the sounds tied to frames of each of its animations. Two animations (0x64, 0x65)
+   play theirs only while its motion state is 0 or 1, and animation 0xCA only in motion state 0x14 (the motion state
+   is the kind of move the licker's own code says it is making; what each number is has not been checked).
+   Enemy_RunMotionEvents runs it once a frame for each licker.
    In: o, the licker; speed, how fast its animation plays. Out: nothing.
 
+   Name: worked out from what it does.
    How the games differ: File 2 has its own copy, Licker_PlayMotionEventsF2 (sound_f2.c).
 
    Games: File 1 only.

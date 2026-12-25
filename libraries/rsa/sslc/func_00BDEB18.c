@@ -31,6 +31,8 @@ extern int X509_EXTENSION_set_data(X509_EXTENSION *ex, ASN1_STRING *data);
 
 /* Makes a certificate extra (or fills the one given) from a name, the "must be understood" mark and its contents.
    Out: the extra, or nothing with an error noted.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link; called by X509_EXTENSION_create_by_NID.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDEB18.c func_00BDEB18

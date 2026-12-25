@@ -25,6 +25,8 @@ extern Alarm *freeAlarms;
    already off.
    In: `id`, the alarm's ticket. Out: 0 when cancelled, KE_ILLEGAL_ID for a bad ticket, KE_BUSY when the alarm is
    ringing right now.
+   No code in either game calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timeralarm.c iReleaseTimerAlarm

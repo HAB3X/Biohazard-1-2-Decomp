@@ -19,6 +19,8 @@
    time). There are six ways a key can be stored (as decimal numbers or as small whole numbers; joined by straight
    lines, by smooth curves, or a mix), each with its own size. In: chunk, the part of the file. Out: the bytes all
    its keys will take: for each curve, its number of keys times the size of its kind of key.
+   Called by plGetMotionSetSizeFromAAN, when the game works out how much memory a motion file needs before it builds
+   the motions from it (chunk.c). The game calls it by Capcom's name, plGetMotionSizeFromAAN.
    Name: from Monster Hunter 2's decomp.
 
    Games: Both games.

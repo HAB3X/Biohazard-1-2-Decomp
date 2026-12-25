@@ -3,8 +3,8 @@
  *
  * From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
  * contributors; LICENSES/borrowed-mh1.txt): src/lobby/b/lb_bz23.c.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "capcom/lobby_f.h"
 #include "netwk_ver.h"
 #include "lobby_accounts_and_records_decls.h"
@@ -12,10 +12,11 @@
 #include "lb_bz23_decls.h"
 
 
-/* cnLbc_Set_NgServerId: notes that the lobby server just tried did not work, so it is not tried again ("Ng" is "no
-   good"; the name is Monster Hunter's). It adds the first 20 bytes of the chosen account's record (gChosenAccount:
-   the account screens copy the picked account there, its name first) to the list of ones that failed
-   (gBadLobbyServers; gBadLobbyServerCount counts them). The list holds 10; later ones are not kept.
+/* Notes that the lobby server just tried did not work, so the next try picks another ("Ng" is "no good"; the name is
+   Monster Hunter's). It adds the first 20 bytes of the chosen account's record (gChosenAccount: the account screens
+   copy the picked account there, its name first) to the list of ones that failed (gBadLobbyServers;
+   gBadLobbyServerCount counts them). The list holds 10; later ones are not kept. Runs when the connection is lost and
+   the lobby goes to its connection-lost screens (enter_screen_mode).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

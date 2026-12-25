@@ -96,7 +96,7 @@ int flFileAppend(char *name, void *buf, int size) {
     strupr(p);
     strcat(path, gFlDiscFileVersion);
     ADXM_Lock();
-    if ((fd = sceOpen(path, 2)) < 0) {
+    if ((fd = sceOpen(path, 2)) < 0) { /* 2: open the file to write */
         ADXM_Unlock();
         return 0;
     }
@@ -137,8 +137,11 @@ int flFileLength(char *name) {
     return size;
 }
 
-/* Answers the size in bytes of a file on the disc, or 0 when there is none. It locks out the streamed sound only while
-   a movie is playing (gDiscLockOn). Runs when a numbered list of files is read at start-up (load_numbered_file_list).
+/* Answers the size in bytes of a file on the disc, or 0 when there is none. While CRI's disc-reading threads (the small
+   programs that stream sound and files from the disc) are running, it pauses them for the moment it uses the disc
+   (ADXM_Lock), so the two do not read at once. gDiscLockOn says whether those threads run: set_up_file_systems sets it
+   to 1 when it starts them, and end_movie_playback sets it to 0 when it shuts them down. Runs when a numbered list of
+   files is read at start-up (load_numbered_file_list).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

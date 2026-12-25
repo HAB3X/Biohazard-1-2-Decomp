@@ -15,10 +15,12 @@ extern f32 gViewMatrix[];
 void add_matrix_translation_xyz(f32 *m, f32 x, f32 y, f32 z);
 void Mtx_RotAnglesZYX(s32 x, s32 y, s32 z, f32 *m);
 
-/* Works out where one part of an effect is drawn: a matrix from the part's size, angles and position, turned by the
-   matrix the effect follows (or, with flag 0x800, to face the camera), then moved to where that matrix is. Effects
-   of kind 0x12 turn in the other order (z, y, x). The effect drawing code (engine/drawing/ingame.c) calls it for
-   every part it draws.
+/* Works out how one part of an effect is drawn this frame: its size, then its turn, then its place, all kept together
+   in one matrix (a grid of numbers that holds a size, a turn and a place). The part is turned by its own three angles,
+   then the way the effect is turned; with the switch 0x800 on it is instead turned to face the camera, so the player
+   always sees it head-on. Then it is moved to its own place and the effect's. An effect of kind 18 (0x12) applies the
+   part's angles in the other order (around the depth axis first). The effect drawing code (engine/drawing/ingame.c)
+   calls it for every part it draws, once a frame.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

@@ -19,17 +19,17 @@
    What the player sees: a partner holding a capsule shooter takes it out only when you need what it fires.
    When the game runs it: when the partner chooses which weapon to hold.
    In: o, the partner; item, the shooter's number in the table of items in play (gRoomItems).
-   Out: the shooter's rank; lower is better, and CAPSULE_RANK_NONE says "do not choose it". An empty shooter never
+   Out: the shooter's rank; lower is better, and CAPSULE_RANK_NONE (255) says "do not choose it". An empty shooter
+   never
    ranks. A loaded one ranks only when the lead player needs it:
         blue   (recovery medicine)  the player's health is at or under 60%
         red    (hemostat)           the player is bleeding
         green  (antidote)           the player is poisoned
         white  (antivirus)          the player's virus is over 30% of what kills that character
    Name: worked out from what it does.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the virus count is turned
-   into a decimal number as an unsigned one. The caller (weapons.c) hands the item number over as a byte; this
-   function takes it as a full number and cuts it down itself. Both are needed for the compiler to build the original
-   code.
+   Written this way so it rebuilds the original exactly; the game plays the same. Code note: the virus count is
+   turned into a number with a fraction as one that cannot be below 0, and the item number comes in whole and is cut
+   to a byte here, though the caller (weapons.c) hands over a byte; the original does both.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -71,8 +71,9 @@ u8 Partner_RankCapsuleShooter(DrawObjFull *o, s32 item) {
 /* A partner takes an item.
 
    What the player sees: the partner picks the item up. If it has no free place it first gets rid of one of its own
-   items: the last one in its pockets that it gives a rank above 0 and need not keep (info byte 0x15). That item is used
-   up: it is gone from the game, not dropped on the floor. If no item qualifies, it leaves the new one.
+   items: the last one in its pockets that it gives a rank above 0 and need not keep (the item's "keep" number, byte
+   0x15 of its item info, is 0 or less). That item is used up: it is gone from the game, not dropped on the floor. If
+   no item qualifies, it leaves the new one.
    When the game runs it: when the partner's thinking has decided to take an item.
    In: o, the partner; kind, the item's number; place, where the item lay (above 0), or 0 when it lay nowhere.
    Out: 1 when the item was taken, 0 when not.
@@ -81,9 +82,9 @@ u8 Partner_RankCapsuleShooter(DrawObjFull *o, s32 item) {
 
    File 1's twin is in picking_up_items.c.
    Name: worked out from what it does (File 1's twin's name; the same steps and calls).
-   Written this way so it rebuilds the original exactly; the game plays the same. match: "room" and "extra" are kept
-   as 16-bit numbers and added as such; with full-size numbers the compiler builds different code. The extra pockets
-   are numbered from 1, so pocket i is extraItems[i + 1].
+   Written this way so it rebuilds the original exactly; the game plays the same. Code note: the two free-place
+   counts are kept as two-byte numbers and added as such, as the original does. Yoko's extra pockets are counted
+   from 1, so her pocket i is extraItems[i + 1].
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -103,7 +104,8 @@ s32 Partner_TakeItem(DrawObjFull *o, s32 kind, s16 place) {
         return 0;
     }
     /* No free place anywhere: look for something to throw away. An item qualifies when the partner need not keep it
-       (info byte 0x15 is 0 or less) and its rank for it is above 0. The search does not stop at the first one, so the
+       (its "keep" number, byte 0x15 of its item info, is 0 or less) and its rank for it is above 0. The search does
+       not stop at the first one, so the
        last that qualifies is chosen. */
     if (room + extra <= 0) {
         from = 0;

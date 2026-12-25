@@ -14,8 +14,10 @@ extern void (*sceHTTPLibFreeFunction)(void *buffer);
 
 extern void free(void *buffer);
 
-/* Frees a block of memory through the function the game gave the web library, or through the C library's own when it
-   gave none. In: `buffer`, the block.
+/* Frees a block of memory through the function the game gave the web library, or through the C library's own (the
+   standard helpers every C program has) when it gave none. Every part of the web library frees its memory through
+   here. In: `buffer`, the block.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00C0B7D0.c func_00C0B7D0

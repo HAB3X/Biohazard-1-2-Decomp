@@ -24,11 +24,10 @@ void _getPtsDtsFlags(_sceMpegDecoder *m, _sceMpegPicture *pic, long *pts, long *
 void _getPtsDtsFlags(_sceMpegDecoder *m, _sceMpegPicture *pic, long *pts, long *dts, long *flags) {
     int base, n, f, odd;
 
-    /* Step 1. The show time. When the decoder is counting pictures since the last stamp (has_pts_gap) and this
-       picture has no stamp of its own (-1), work one out: the last stamp, plus the time one field lasts (pts_gap)
-       times the fields shown since, halved. `odd` adds the half that halving drops: when the field count, the
-       half-field switch and the field time are all odd, the half is rounded up, and the next picture's switch flips
-       (half_field + 1). Otherwise use the picture's own stamp. */
+    /* Step 1. The show time. Normally it is the picture's own stamp. But when the decoder keeps count of the TV fields
+       shown since the last stamp (a field is one half-picture) and this picture has no stamp (-1), it is worked out:
+       the last stamp, plus half of (one field's time times the fields shown since). When the halving would drop a
+       half, `odd` adds it back on every other such picture (a switch that flips each time). */
     if (m->has_pts_gap) {
         if (pic->pts < 0 && (base = m->last_pts) >= 0) {
             n = m->field_count;
@@ -51,9 +50,9 @@ void _getPtsDtsFlags(_sceMpegDecoder *m, _sceMpegPicture *pic, long *pts, long *
     }
     /* Step 3. The decode time is the picture's own. */
     *dts = pic->dts;
-    /* Step 4. Pack the picture's details into one number: its kind (I, P or B) in bits 0-2, its structure (frame or
-       field) from bit 3, repeat_first_field at bit 5, top_field_first at 6, progressive_frame at 7 and
-       progressive_sequence at 8. */
+    /* Step 4. Pack the picture's details into one number, each in its own on-off places: its kind (I, P or B) in the
+       lowest three, then whether it is a whole frame or a half, whether its first half is shown twice, which half
+       comes first, and whether the picture and the movie are stored as whole frames. */
     *flags = (((long)pic->progressive_sequence << 8 | (long)pic->repeat_first_field << 5)
               | ((long)pic->picture_structure << 3 | (long)pic->progressive_frame << 7))
              | ((long)pic->picture_coding_type | (long)pic->top_field_first << 6);

@@ -25,7 +25,7 @@ int _sceMcFatInit(void) {
         D_00268048[i].f888 = 1;
         D_00268048[i].f88C = 0;
         D_00268048[i].f890 = 0;
-        /* Reuse the shared root-directory string, including its terminator. */
+        /* Copy the shared text "/" (the top folder) with its end mark: 2 bytes. */
         memcpy(D_00268048[i].cwd, D_00223448, 2);
     }
     return 1;

@@ -8,7 +8,7 @@ partly decompiled; its code is reproduced as it is, with nothing bypassed or cha
 <!-- progress -->
 | Game | Functions | Hand-written | Matching | Left |
 |---|---|---|---|---|
-| File 1 | 14,646 | 156 | 14,189 (97.9%) | 301 |
+| File 1 | 14,646 | 156 | 14,191 (97.9%) | 299 |
 | File 2 | 15,624 | 160 | 14,475 (93.6%) | 989 |
 
 Hand-written functions were never C (Sony's kernel call stubs, kernel-register routines, the start code).
@@ -19,7 +19,7 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 | Part | Contents | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|---|
 | main | engine, sound, video, system libraries | 5,164 / 5,205 (99.2%) | 41 | 5,255 / 5,297 (99.2%) | 42 | 156 / 160 |
-| game | gameplay: enemies, items, scenarios | 4,306 / 4,559 (94.5%) | 253 | 4,315 / 5,254 (82.1%) | 939 | 0 / 0 |
+| game | gameplay: enemies, items, scenarios | 4,308 / 4,559 (94.5%) | 251 | 4,315 / 5,254 (82.1%) | 939 | 0 / 0 |
 | netwk | online lobby and networking | 2,385 / 2,386 (100.0%) | 1 | 2,395 / 2,396 (100.0%) | 1 | 0 / 0 |
 | nethttp | HTTPS library | 1,551 / 1,552 (99.9%) | 1 | 1,551 / 1,552 (99.9%) | 1 | 0 / 0 |
 | single | offline mode | 328 / 329 (99.7%) | 1 | 347 / 348 (99.7%) | 1 | 0 / 0 |
@@ -33,7 +33,7 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|
-| Capcom game code | 9,062 / 9,320 (97.2%) | 258 | 9,259 / 10,203 (90.7%) | 944 | 2 / 4 |
+| Capcom game code | 9,064 / 9,320 (97.3%) | 256 | 9,259 / 10,203 (90.7%) | 944 | 2 / 4 |
 | CRI ADX and Sofdec | 2,869 / 2,892 (99.2%) | 23 | 2,871 / 2,895 (99.2%) | 24 | 0 / 0 |
 | HTTPS library | 1,551 / 1,552 (99.9%) | 1 | 1,551 / 1,552 (99.9%) | 1 | 0 / 0 |
 | Sony runtime libraries | 644 / 662 (97.3%) | 18 | 642 / 660 (97.3%) | 18 | 154 / 156 |

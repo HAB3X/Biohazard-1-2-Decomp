@@ -14,8 +14,8 @@ extern int sceNetcnfifInit(void);
 extern int sce_call_rpc(sceSifClientData *, NetcnfifRequest *, int);
 
 /* Asks the network settings driver (a helper program on the console's second processor, the IOP) whether there is
-   room for a network settings file at `name` on the memory card (request 8). The online menus ask before they save
-   a connection. The driver is first made ready if it is not. In: `name`, the path the request works on. Out: the
+   room for a network settings file at `name` on the memory card (request 8). No C or asm code in the game calls it.
+   The driver is first made ready if it is not. In: `name`, the path the request works on. Out: the
    driver's answer.
    Name: from Monster Hunter's symbol table, by File 1's copy (the same request).
    Games: File 2 only.

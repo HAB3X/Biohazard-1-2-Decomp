@@ -2,7 +2,22 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BCAF18.c */
 /* netdnas: classifies a certificate and key: 0 RSA, 2 DSA, 3 or 4 Diffie-Hellman signed with RSA or DSA, -1
    otherwise. Adapted from OpenSSL_0_9_2b, ssl/s3_both.c (ssl_cert_type). See THIRD_PARTY.md.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - secure web program (nethttp): the program on the disc (PROG/NETHTTP.BIN) that fetches the online login pages over a
+     secure connection.
+   - symbol, likely: line: a symbol is a name the game's name lists give a function; a "likely:" line is our best guess
+     of the library's name for a function still named by its address.
+   - certificate (X.509): a server's signed identity card: its name, its public key, and a signature from someone who
+     vouches for it.
+   - public key, private key: the two halves of a key pair: anyone can scramble or check with the public one; only the
+     private one's holder can unscramble or sign.
+   - signature: a fingerprint scrambled with a private key; anyone with the public key can check it.
+   - Diffie-Hellman (DH): a way for two sides to agree a shared secret number over an open line.
+   - RSA, DSA: the two kinds of key pair the library signs and scrambles with.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)
  * All rights reserved.
@@ -65,14 +80,19 @@
 
 enum { KeyRSA = 6, KeyDSA = 116, KeyDH = 28 };
 enum { CertRSA = 0, CertDSA = 2, CertDH_RSA = 3, CertDH_DSA = 4 };
-/* likely: X509_get_pubkey and X509_get_signature_type (medium; the calls of OpenSSL's ssl_cert_type) */
+/* Likely library names of these two (medium confidence; OpenSSL's ssl_cert_type calls the same two):
+   X509_get_pubkey (gives a certificate's public key) and X509_get_signature_type (gives the kind of key that signed
+   it). */
 extern EVP_PKEY *func_006DC628(X509 *cert);
 extern s32 func_006DC508(X509 *cert);
 
-/* likely: ssl_cert_type (high; same instructions as nethttp's ssl_cert_type; name held: already a symbol of the
-   game) */
-/* Checks that a private key belongs to a certificate, by the kind of key and by comparing it with the certificate's
-   public key. Out: the kind of use the pair is good for, or -1 when they do not fit.
+/* Likely library name: ssl_cert_type. The secure web program has the same code under that name; this copy keeps its
+   address as its name, because that name is already taken. */
+/* Sorts a certificate's key into the library's certificate kinds, by the kind of key. With no key given it uses the
+   certificate's own public key. An RSA key gives 0 (CertRSA) and a DSA key 2 (CertDSA). A Diffie-Hellman key gives 3
+   or 4, by the kind of key that signed the certificate (RSA or DSA); with no certificate it counts as DSA-signed. It
+   never compares the two keys. Out: the kind, or -1 for any other key, an unknown signer or no key at all.
+   Part of the DNAS disc check's own copy of the library, used when you go online; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BCAF18.c func_00BCAF18

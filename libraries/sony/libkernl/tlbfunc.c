@@ -12,7 +12,10 @@
 typedef unsigned int u_int;
 
 /* Asks the console's built-in program to enlarge the scratchpad, a small area of very fast memory inside the
-   processor. One built-in request (number 89), written in assembly.
+   processor. One built-in request (Sony's number 89), written in the processor's own instructions: put the number in
+   a fixed place, then ask. In: `page`, handed straight to the built-in program. Out: its answer.
+   No code in either game calls it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/tlbfunc.c ExpandScratchPad

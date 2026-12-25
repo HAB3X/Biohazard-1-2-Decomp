@@ -4,7 +4,14 @@
    BUF_MEM_grow: changes a buffer's length, zeroing reused space and reallocating with 16 spare bytes; returns the
    new length or 0.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BAA5E0.c.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - holding area (buffer): memory that gathers data before it is passed on; a holding channel is a channel that keeps
+     one.
+   - error noted: the library writes a fault number to its error list; no player ever sees it.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include "nethttp/sslc/err.h"
@@ -22,8 +29,12 @@ typedef struct buf_mem_st {
     int max;
 } BUF_MEM;
 
-/* Sets the used length of a growing memory area, getting more memory when needed (with a third as much again to
-   spare). Out: the length, or 0 with an error noted.
+/* Sets the used length of a growing memory area to `len` bytes. Shrinking just lowers the length; growing within the
+   room it has clears the new bytes; growing past it gets new memory with 16 bytes to spare. Out: the length, or 0
+   with an error noted when memory runs out.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BAA5E0.c func_00BAA5E0

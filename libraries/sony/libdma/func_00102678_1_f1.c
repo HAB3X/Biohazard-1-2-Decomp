@@ -10,8 +10,12 @@ int sceDevVu1Sync(void);
 void sceDevVu1Exec(unsigned short addr);
 unsigned short read_VU_resume_address(void);
 
-/* Lets the second vector unit (VU1, the co-processor that prepares 3D shapes for drawing) carry on after it stopped at
-   a break. A debugging aid. Out: 1 when it was stopped and has been started again, 0 when it was not stopped.
+/* Lets VU1 carry on after it stopped at a "D" (debug) or "T" (trace) stop mark in its program, or a forced stop. VU1 is
+   the second of the console's two small maths processors (vector units); it works out what is drawn. A debugging aid
+   from Sony's library: no code in the game calls it. Out: 1 when it was stopped and has been started again, 0 when it
+   was not stopped.
+   Name: worked out from what it does (first given by a fan's label list): it starts the unit again when its status is
+   1, 2 or 3.
    Games: File 1 only.
    Versions: Japanese. */
 // src: PES6 src/sdk/libdma/func_00102678.c func_00102678

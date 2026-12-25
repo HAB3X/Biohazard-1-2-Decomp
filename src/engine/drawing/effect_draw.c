@@ -36,7 +36,8 @@
    Flags (e->flags): 0x40 own colour; 0x80 own see-through level; 0x200 its picture scrolls; 0x400 another blend (how
    its colours mix with what is behind); 0x800 always faces the camera (0x1000: turns only round the upright line, so it
    stays standing); 0x4000 a fixed part, placed in the room's space; 0x8000 drawn; 0x10000 does not hide what is drawn
-   behind it later (no depth write).
+   behind it later (no depth write: the depth note is the distance the graphics chip keeps per dot to hide what is
+   behind). 0x10000 counts only for parts without 0x4000: fixed room parts are drawn as they are.
 
    Step map: set up the lights, the picture's scrolling and the blend; pick the model part; its colour and materials
    (the surface settings of each picture); work out its matrix (the numbers that place, turn and size it), facing the
@@ -53,8 +54,7 @@ void Effect_Draw(void *e0) {
     EffModel *md;
     s32 rx;
     s32 ry;
-    s32 turn;           /* match: a local of its own for the second yaw (with rx or ry used again the three saved
-                           registers of that block come out in another order) */
+    s32 turn;           /* the second turn's angle; kept apart from rx and ry so the code builds the same bytes */
     s32 col;
     f32 p[3];
     f32 cam[3];
@@ -95,8 +95,8 @@ void Effect_Draw(void *e0) {
         if (e->flags & 0x4000) {
             k = e->part;
         } else {
-            /* the frame's part numbers. match: the table is read through a cast at the point of use (plain
-               indexing adds in another order) */
+            /* The frame's part numbers (a table of 16 per frame). match: read through the cast, as the original
+               adds the places in that order. */
             k = ((s16 (*)[16])((EffModel *)def->model)->frameParts)[e->frame][e->part];
         }
         /* The part has a model: its colour (its own with 0x4000 and 0x40, else full white). */
@@ -109,6 +109,7 @@ void Effect_Draw(void *e0) {
             } else {
                 col = -1;
             }
+            /* A part with its own drawing settings (unk88, not named yet) applies them now. */
             if (md->parts[k].unk88 != 0) {
                 apply_part_render_state(&md->parts[k], &col);
             }
@@ -146,8 +147,8 @@ void Effect_Draw(void *e0) {
                         cam[0] = gCameraPos[0];
                         cam[1] = gCameraPos[1];
                         cam[2] = gCameraPos[2];
-                        /* match: no prototype in sight for the two angle functions (see the top of the file), so their
-                           results are ints here and the mask comes only where they are used */
+                        /* The angles up and round from the effect to the camera (0x10000 a full turn). match: the
+                           two angle functions are used without their declarations, as in the original. */
                         rx = 0x10000 - get_pitch_between_points(p, cam);
                         ry = get_yaw_between_points(p, cam);
                         flmatRotX33(&m2, flConvertStoR((u16)rx));
@@ -171,11 +172,8 @@ void Effect_Draw(void *e0) {
                 if ((e->flags & 0x800) && (e->flags & 0x1000)) {
                     flmatInvert(&m3, &m);
                     flmatGetTrans(v, &m);
-                    /* match: these three stores are not plain d[n] in the original: with plain d[n] the
-                       compiler shares the addresses of d[1] and d[2] with the lines after the call, and the
-                       original only starts sharing them there. Any other spelling gives the original's
-                       code; the cast is the smallest one (the original's is not known: perhaps a vector
-                       macro). */
+                    /* The direction from the effect to the camera. match: written through a cast so the code builds
+                       the same bytes as the original. */
                     ((f32 *)d)[0] = gCameraPos[0] - v[0];
                     ((f32 *)d)[1] = gCameraPos[1] - v[1];
                     ((f32 *)d)[2] = gCameraPos[2] - v[2];
@@ -209,12 +207,13 @@ void Effect_Draw(void *e0) {
                 add_matrix_translation_xyz(&m, e->pos[0], e->pos[1], e->pos[2]);
                 add_matrix_translation_xyz(&m, p[0], p[1], p[2]);
             }
-            /* Room-space parts are moved by the room's offset (D_00470910). */
+            /* Room-space parts are moved by the room's offset (D_00470910: the room's own place in the world). */
             if (e->flags & 0x4000) {
                 flmatAddTrans2(&m, D_00470910);
             }
             flSetRenderState(RS_MTX_SLOT(0), (u32)&m);
-            /* The lights it takes, then draw it (with no depth write for 0x10000). */
+            /* The lights it takes, for the effect's light set (e->unk238, not named yet); the second value is 1 for a
+               part whose unk90[0] (not named yet) is 2, else 0. Then draw it (with no depth write for 0x10000). */
             if (md->parts[k].unk90[0] == 2) {
                 route_global_light_publication(e->unk238, 1);
             } else {

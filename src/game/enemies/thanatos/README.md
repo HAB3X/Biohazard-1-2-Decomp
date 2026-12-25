@@ -16,7 +16,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Thanatos_StepDoorBreakthrough` | Places Thanatos at its room-entry door or spawn spot, waits out the door interaction timer, plays breakthrough motion 0x12, and resets its room entry state ... |
+| `Thanatos_StepDoorBreakthrough` | Action 9, step 0: Thanatos comes into the room |
 
 ### [hit_shapes.c](hit_shapes.c)
 
@@ -32,15 +32,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `count_frames_in_same_cell` | Counts the frames the actor stays inside one 8 by 8 cell of the room grid: the count restarts at 0 when it is not tracked or when it steps into another cell, ... |
-| `Thanatos_StepRampValue` | Steps the value at 0x1B4 toward its limit and stops there |
-| `Thanatos_IsInStrikeFrames` | Tests whether the first motion layer is inside the strike window of one of four motions (the frame range where the blow lands) |
-| `Thanatos_Hurt` | Sets bit 4 of byte 0x45 of the actor's enemy set, saves its word at 0x11C and runs the handler for its current substate |
-| `Thanatos_Flinch` | Reacts to a hit: starts a motion chosen by byte 0xB1F (turning the actor around when one motion had passed frame 40), then plays it and hands over to the next ... |
-| `Thanatos_ReactToHit` | Reacts to a hit: starts a motion chosen by byte 0xB1F (turning the actor around when one motion had passed frame 40), then plays it and hands over to the next ... |
-| `Thanatos_ShowModelParts` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `Thanatos_StartAction4Or7` | Puts the actor in action 7 or 4 (0xB in File 2) by its definition |
-| `Thanatos_StaggerAndHold` | Plays stagger motions 0xC and 0x13, holds motion 0x19 for a difficulty-scaled duration, and recovers in 0x18 |
+| `count_frames_in_same_cell` | Counts how many frames in a row Thanatos has been pushing against a wall without leaving one square of the floor, 8 by 8 game units: so how long it has been ... |
+| `Thanatos_StepRampValue` | Moves a number of Thanatos's step by step towards its limit, and stops there |
+| `Thanatos_IsInStrikeFrames` | Tells whether Thanatos's blow can land now: whether the animation it plays (its first layer: an enemy can play several animations at once, blended, and the ... |
+| `Thanatos_Hurt` | Action 3, hurt: runs the hurt step Thanatos is in (the table jtbl_00707B20: a flinch, a bigger reaction or a stagger) |
+| `Thanatos_Flinch` | Hurt steps 0 and 5: Thanatos flinches |
+| `Thanatos_ReactToHit` | Hurt steps 1 and 2: Thanatos reacts to a harder hit |
+| `Thanatos_ShowModelParts` | Every five seconds, turns Thanatos's first four model parts back on (its model is drawn in parts, and each part can be shown or hidden), or only the first ... |
+| `Thanatos_StartAction4Or7` | Online: starts Thanatos's slide to the place another machine sent |
+| `Thanatos_StaggerAndHold` | Hurt step 4: Thanatos staggers after a heavy blow |
 
 ### [thanatos_f1.c](thanatos_f1.c)
 
@@ -48,23 +48,23 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Identity_S16` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `Thanatos_SetUp` | Action 0, setting up: runs the function of its current step |
-| `Thanatos_Hidden` | Action 10: hides it and takes it out of play |
-| `Thanatos_Roam` | Action 1, walking its route: runs the function of its current step |
-| `Thanatos_WanderStep` | Action 1, step 0: wanders from node to node of the room's route map, turning to the next one when it is within 100 |
-| `filter_kind_by_distance` | Whether attack kind (1 to 3) still reaches its target: returns kind, or 0 when the target is further than 300, 150 or 200 |
-| `Thanatos_GoToNextRoom` | Action 8, heading for the next room: runs the function of its current step |
-| `Thanatos_ComeIntoRoom` | Action 9, coming into a room: takes it out of play and runs the function of its current step |
-| `Thanatos_PlaceAtRoomEntry` | Puts it where it comes into the room: in rooms 0x51, 0x53, 0x56 and 0x5B at a fixed place and heading, returning 1 in 0x53 and 0x5B while event flag 0x3E or ... |
-| `Thanatos_BurstIntoRoom` | Action 9, step 1: comes into room 0x53 or 91 |
-| `turn_yaw_quarter_in_frame_window` | Between frames 240 and 770 of the motion D_0070950A[0], turns it a quarter turn and clears the turn of bone 1 |
-| `forward_actor_6f18a0_one` | Online, tells the others about this frame's event (unkC36) |
-| `Thanatos_WaitIfNotRoomOwner` | When another player's console runs this enemy, makes it wait (action 5) for a random time and returns 1; else returns 0 |
-| `func_006C4DA0` | Whether bit 0x40 of byte 0x143 is set |
-| `test_actor_6f18a0_target_class_is_one` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `Thanatos_SlideToSavedSpot` | Action 4: slides to a saved place over 20 frames (position and heading in equal parts), walking when it is near and in motion 4 when it is far, then goes back ... |
-| `Thanatos_Update` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Identity_S16` | Hands back the number it is given |
+| `Thanatos_SetUp` | Action 0, setting up: runs its set-up step (the table D_0023B298: step 0 Thanatos_Init, still in machine code, which sets it up as it is placed; step 1 ... |
+| `Thanatos_Hidden` | Action 10, hidden: Thanatos is not drawn and nothing can touch it |
+| `Thanatos_Roam` | Action 1, roaming: runs its roam step, from the table jtbl_00707AE0: 0 Thanatos_WanderStep (walking its route), 1 Thanatos_TurnAndWaitStep (turning round), 2 ... |
+| `Thanatos_WanderStep` | Action 1, step 0: Thanatos walks its route, from route point to route point |
+| `filter_kind_by_distance` | Whether an attack Thanatos picked (kind 1, 2 or 3; which swing each is has not been checked) still reaches its target: the answer is the kind, or 0 when the ... |
+| `Thanatos_GoToNextRoom` | Action 8, heading for the next room: runs its step, from the table D_0023B2A0: step 0 Thanatos_WalkToDoorStep (walking to the door), step 1 ... |
+| `Thanatos_ComeIntoRoom` | Action 9, coming into a room: while it comes in, nothing can hit it and the players' aim (and partners') skips it |
+| `Thanatos_PlaceAtRoomEntry` | Puts Thanatos where it comes into the room, when it does not come through a door |
+| `Thanatos_BurstIntoRoom` | Action 9, step 1: Thanatos bursts into room 83 or 91 (0x53 or 0x5B) the first time |
+| `turn_yaw_quarter_in_frame_window` | When a new motion starts while Thanatos plays the motion named in D_0070950A, between its frames 240 and 770 (8 to about 26 seconds in): Thanatos is turned a ... |
+| `forward_actor_6f18a0_one` | Online: sends the other machines this frame's news about Thanatos (tellOthers, an event number its steps set; 0 sends nothing), while a game is under way (the ... |
+| `Thanatos_WaitIfNotRoomOwner` | When another player's machine runs this enemy, makes it wait (action 5, step 0) for 2, 3 or 5 seconds (at random, from D_0023B2F0) and answers 1: the machine ... |
+| `func_006C4DA0` | Whether the hit that landed carries the 0x40 mark of hitFlags (what makes a hit carry it has not been checked) |
+| `test_actor_6f18a0_target_class_is_one` | Online: whether the action another machine sent for Thanatos (slideAct[0]) is one it may slide into: 1 (roam), 5 (wait) or 6 (chase) |
+| `Thanatos_SlideToSavedSpot` | Action 4: online, Thanatos slides to the place another machine sent, over 20 frames (two thirds of a second), moving and turning in equal parts, playing motion ... |
+| `Thanatos_Update` | Thanatos's whole frame: everything it does starts here |
 
 ### [thanatos_attack_f1.c](thanatos_attack_f1.c)
 
@@ -72,17 +72,17 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Thanatos_WaitStep` | Plays the actor's current motion, waits out its timer and the end of the animation, then branches on the result of Thanatos_CompareFloorWithDoor: starts the ... |
-| `Thanatos_Attack` | Runs the handler for the actor's sub-action and sets player flag 0x50 |
-| `Thanatos_StrikeStep` | Action 2, steps 0, 1 and 3: strikes at its target with the step's motion (D_0023B2C0), turned toward it first when it is out of view, setting its two strike ... |
-| `Thanatos_IsPathToTargetBlocked` | Tells whether something blocks the line from the actor to its current target (gThanatosTarget) |
+| `Thanatos_WaitStep` | Action 5, steps 0 to 2: Thanatos waits, playing a standing motion (the step's number is the motion: 0, 1 or 2) |
+| `Thanatos_Attack` | Action 2, attacking: runs the attack step Thanatos is in (the table D_00707B10: steps 0, 1 and 3 are Thanatos_StrikeStep, step 2 Thanatos_TurnAndWatchTarget) ... |
+| `Thanatos_StrikeStep` | Action 2, steps 0, 1 and 3: Thanatos swings at its target |
+| `Thanatos_IsPathToTargetBlocked` | Tells whether a wall or other solid thing stands on the straight line from Thanatos to its target (gThanatosTarget): 1 when blocked, 0 when clear |
 
 ### [thanatos_count_apart_frames.c](thanatos_count_apart_frames.c)
 
 | Function | What it does |
 |---|---|
-| `Thanatos_Chase` | Copies the target's position into the actor and runs the handler for its substate; calls the exit step when it has no target |
-| `Thanatos_CountTargetApartFrames` | Counts up how long the two sides have stood in different zones of the room (rooms 0x50 and 0x56 only) and clamps the count to three seconds |
+| `Thanatos_Chase` | Action 6, chasing: Thanatos goes after its target |
+| `Thanatos_CountTargetApartFrames` | Counts how long Thanatos and its target have stood on different levels of the room, in rooms 80 and 86 (0x50 and 0x56) only |
 
 ### [thanatos_door_breakthrough_f2.c](thanatos_door_breakthrough_f2.c)
 
@@ -96,16 +96,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Thanatos_GetRoomFloorBand` | Which floor of a two- or three-floor room a point is on, or -1 |
-| `Thanatos_TakeHit` | Takes a hit: damage, the hit effect, death, and the response to the hit |
-| `Thanatos_OpenAndCrossDoor` | Opens or enters the target door in motions 0x17, 0x12, and 3 while sliding toward saved |
+| `Thanatos_GetRoomFloorBand` | Which level of a room with several levels a point is on, or -1 |
+| `Thanatos_TakeHit` | Thanatos takes a hit that landed this frame: the damage, the hit's effect, and what it does about it |
+| `Thanatos_OpenAndCrossDoor` | Action 8, step 1: Thanatos goes through the door it walked to |
 
 ### [thanatos_hide.c](thanatos_hide.c)
 
 | Function | What it does |
 |---|---|
-| `Thanatos_ChooseNext` | Picks its next action anew and gives it back its usual shadow and collision sphere; one that another player's console runs waits instead |
-| `Thanatos_Hide` | Starts action 10: hidden, without a shadow and out of play |
+| `Thanatos_ChooseNext` | Thanatos chooses what to do next, afresh: it clears its "hold back" byte (unkD65, which Thanatos_PickSpottedAction sets for a wait) and unkD68 (which stops ... |
+| `Thanatos_Hide` | Hides Thanatos: it starts action 10, is not drawn, has no shadow and nothing can hit it |
 
 ### [thanatos_leap_into_room.c](thanatos_leap_into_room.c)
 
@@ -117,20 +117,20 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Thanatos_SetTurnToPoint` | Sets the turn rate (0x9A) and the frame count (0xC) needed to face point p |
-| `func_006C21E0` | Maps the frame of motion 0xC8 (low byte, bits 0x7E, so the 0x8C case never comes up) to 0x18, 0x1A, 0x28 or 0x2A; 0 for other frames or when the target is ... |
-| `Thanatos_AdvanceRoute` | Advances the record route of this actor's slot, samples its first route point and updates the actor's record position from the resolved descriptor with a ... |
-| `Thanatos_SlideToSpot` | One step (act[3]) of moving onto a spot over a number of frames: step 0 sets the forward speed so the walk covers the distance to the spot in `frames` frames ... |
-| `Thanatos_PauseAfterEntryStep` | Two-step timer tick (act[2] 0 and 1): sets a countdown, then calls Thanatos_ChooseNext and Enemy_ForgetTargets when it ends; runs the actor's animation and ... |
-| `Thanatos_PickCalmAction` | Picks a new four-step action for the actor from the table row the dice choose and arms its wait, unless the actor's state check refuses |
-| `Thanatos_PickSpottedAction` | As Thanatos_PickCalmAction for a three-step row: also copies the row's fourth byte into the actor and clears the last step |
-| `Thanatos_PickAttack` | As Thanatos_PickSpottedAction, also timing its next move from the actor's step row; for a player in danger (condition 2) step 2 becomes step 1 |
+| `Thanatos_SetTurnToPoint` | Sets Thanatos turning to face point p: its turn each frame (turnStep, the field at 0x9A: rate times gFrameStep, the way that is shorter) and how many frames ... |
+| `func_006C21E0` | Where in its stride Thanatos_WanderStep should start motion 4, when Thanatos, roaming, notices a far player |
+| `Thanatos_AdvanceRoute` | Thanatos leaves through a door: its enemy set moves on along its route list (when it has one), and the set's entry moves to the room the door link b leads to, ... |
+| `Thanatos_SlideToSpot` | Walks Thanatos onto a spot, using its spare number (act[3]) as its own two pieces: 0  set the forward speed so the walk covers the distance to `to` in `frames` ... |
+| `Thanatos_PauseAfterEntryStep` | Action 9, step 2: after coming into the room, Thanatos stands for 3 seconds (0xB4, 180 sixtieths), then chooses what to do, having forgotten everyone |
+| `Thanatos_PickCalmAction` | Chooses what Thanatos does when no one has caught its eye |
+| `Thanatos_PickSpottedAction` | Chooses what Thanatos does when it has spotted a player |
+| `Thanatos_PickAttack` | Chooses Thanatos's attack |
 
 ### [thanatos_set_motion.c](thanatos_set_motion.c)
 
 | Function | What it does |
 |---|---|
-| `Thanatos_SetMotion` | Starts motion from frame start, blending by blend, with each layer's motion bank as variation set has it |
+| `Thanatos_SetMotion` | Starts one of Thanatos's motions (animations) at frame `start`, blending from the last one over `blend` frames |
 
 ### [thanatos_should_leave_f1.c](thanatos_should_leave_f1.c)
 
@@ -154,15 +154,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Thanatos_TurnAndWaitStep` | Action 1, step 1: turns round with motion 7, then waits for a target (action 5) |
-| `func_006C0840` | Starts action 7 (piece 0xFF) at the place and heading it has saved (0xD14, 0xD4C) |
-| `Thanatos_IsRouteSetToSavedPlace` | Whether its route point (goalPos) is the place saved at 0xD14 |
-| `Thanatos_IsRouteSetToDoor` | Whether its route point (goalPos) is where to stand for the door it is heading for (0xABC) |
-| `Thanatos_Wait` | Action 5, waiting: goes for a target as soon as it has one, else runs the function of its current step |
-| `Thanatos_RunTargetAction` | Action 7: runs the function of its current step, or picks another action when it has no target |
-| `Thanatos_JumpInRoomStep` | A jump step (act[2] 0xFF, 0 to 5): starts motion 0xE, and in room 0x50 or 0x56 leaps forward (15 or 8 game units a frame, 24 or 20 up, slowed by 4 or 3 a ... |
-| `Thanatos_FindPlayerBehind` | Which of the four players it would notice within 500 behind it (turned half round for the test), or -1 |
-| `test_actor_6f18a0_cached_target_range` | When the saved action is 1, 5 or 6, works out the way and the turn to the saved place, and whether it is more than 200 away |
+| `Thanatos_TurnAndWaitStep` | Action 1, step 1: Thanatos turns round |
+| `func_006C0840` | Starts Thanatos going for its target (action 7, at piece 0xFF so it tells the others) from the place and heading it saved (the place in the three numbers at ... |
+| `Thanatos_IsRouteSetToSavedPlace` | Whether its route point (goalPos) is the place it saved (the three numbers at 0xD14, which func_006C0840 starts it from) |
+| `Thanatos_IsRouteSetToDoor` | Whether its route point (goalPos) is where to stand for the door it is heading for (standPos, the three numbers at 0xABC; this function reads the second and ... |
+| `Thanatos_Wait` | Action 5, waiting: Thanatos stands still |
+| `Thanatos_RunTargetAction` | Action 7, going for its target: runs its step (the table D_0023B290: step 0 func_006C2410, still in machine code; step 1 Thanatos_JumpInRoomStep) and sets ... |
+| `Thanatos_JumpInRoomStep` | Action 7, step 1: Thanatos jumps to another level of the room to reach its target |
+| `Thanatos_FindPlayerBehind` | Which of the four players Thanatos would notice behind it, within 500 game units, or -1 for none |
+| `test_actor_6f18a0_cached_target_range` | Online: can Thanatos slide to the place another machine sent? Only when the action sent (slideAct[0]) is 1 (roam), 5 (wait) or 6 (chase): then it works out the ... |
 
 Drafts that do not match the game yet: `Thanatos_CompareFloorWithDoor`.
 
@@ -170,24 +170,24 @@ Drafts that do not match the game yet: `Thanatos_CompareFloorWithDoor`.
 
 | Function | What it does |
 |---|---|
-| `Thanatos_TurnAndWatchTarget` | Plays motion 0x14 and watches the target: once it is far enough away and out of view, turns toward it until it is in view again |
+| `Thanatos_TurnAndWatchTarget` | Action 2, step 2: Thanatos plays motion 0x14 (which move that is has not been checked) and watches its target |
 
 ### [thanatos_turn_head.c](thanatos_turn_head.c)
 
 | Function | What it does |
 |---|---|
-| `Thanatos_TurnHeadToTarget` | Turns the Thanatos's head (bone 0x12) toward its target's head, 0x200 a frame on each axis |
+| `Thanatos_TurnHeadToTarget` | Turns Thanatos's head towards its target's head, so you see it watch the player |
 
 ### [thanatos_walk_to_door.c](thanatos_walk_to_door.c)
 
 | Function | What it does |
 |---|---|
-| `Thanatos_WalkToDoorStep` | Action 8, step 0: walks to the door to the next room, from route point to route point, and starts step 1 when it gets there |
+| `Thanatos_WalkToDoorStep` | Action 8, step 0: Thanatos walks to the door to the next room, from route point to route point (within 100 game units of one it takes the next), and goes ... |
 
 ### [tick_actor_6f18a0_primary_three_fixed.c](tick_actor_6f18a0_primary_three_fixed.c)
 
 | Function | What it does |
 |---|---|
-| `Thanatos_FlinchMotion10` | Plays motion 0x10 (turning the actor around when one motion had passed frame 40), then moves it on at the motion's event bit 0x40 |
+| `Thanatos_FlinchMotion10` | Hurt step 3: Thanatos is knocked back |
 
 Made by `tools/signs.py`.

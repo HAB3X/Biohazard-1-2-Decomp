@@ -40,13 +40,13 @@ void Player_DieWithoutMotion(DrawObjFull *o);
    In: o, the character. Out: nothing; the character itself is changed.
 
    Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: the "down" status flags are 0x120 in File 1 and 0x140 in File 2.
+   How the games differ: the "down" status marks (dead and lying down) are 0x120 in File 1 and 0x140 in File 2.
 
    Games: Both games.
    Versions: Japanese. */
 void Player_DieWithoutMotion(DrawObjFull *o) {
     /* Every frame: all five movement flags (walls do not stop it, it keeps its floor, nothing can hit it, it moves
-       as far as its animation does, flag 0x10) (among them: walls do not stop it, nothing can hit it). */
+       as far as its animation does, and flag 0x10, not known yet). */
     o->moveFlags |= 0x1F;
     o->noHitTimer = NO_HIT_FOREVER;
     if (Char_TakeMotionChange(o)) {
@@ -89,7 +89,9 @@ void Player_DieWithoutMotion(DrawObjFull *o) {
    In: o, the character. Out: nothing.
 
    The steps (o->act[1]) and the function for each:
-        0   health gone: the long function that plays the collapse and may let the character recover
+        0   health gone: tick_action_four_zero_health_motion_then_gauge_dependent_recovery_or_terminal_state_candidate
+            (a name from a fan's label list, not decompiled yet) plays the collapse and, by the virus gauge, may let the
+            character recover or send it on to its last pose
         1   Char_StepTerminalMotion    lies in its final pose
         2   Player_DieWithoutMotion    dies on the spot
         3   Char_StepDeathFall         falls down and stays lying (hurt.c)
@@ -107,7 +109,7 @@ void Player_DieWithoutMotion(DrawObjFull *o) {
    Games: File 1 only.
    Versions: Japanese. */
 void Actor_RunDeadAction(DrawObjFull *o) {
-    o->status |= 0x20000; /* status flag 0x20000 (not known yet) */
+    o->status |= 0x20000; /* status flag 0x20000 (the hurt and held actions put it on too; not named yet) */
     /* Something in its hand: put it away; no weapon is out. */
     if (o->handItem != 0) {
         ItemSlot_PutAway(o->handItem);
@@ -118,8 +120,8 @@ void Actor_RunDeadAction(DrawObjFull *o) {
     if (!(o->flags & 0x2000000)) {
         Char_DropHeldItems(o, 0);
     }
-    /* For the character played on this machine: on the first frame of any step but 0 and 7, write event 0x26 into the
-       game's record of the play. */
+    /* For the character played on this machine: on the first frame of any step but 0 and 7, write event 0x26 ("our
+       character died", by its use here) into the game's record of the play (the event log the results screens read). */
     if (o->act[1] != 7 && o->act[1] > 0 && o->act[2] == 0 && is_locally_controlled_actor(o) == 1) {
         Log_EventRecordWithValues(0x26, 0, 0);
     }
@@ -187,12 +189,14 @@ void Actor_RunDeadAction(DrawObjFull *o) {
         2  keep it going
 
    Name: worked out from what it does (first given by a fan's label list).
-   How the games differ: the status flags set are 0x160 in File 1 and 0x1C0 in File 2.
+   How the games differ: the status marks set are 0x160 in File 1 (dead, lying down and 0x40) and 0x1C0 in File 2
+   (its dead, lying down and 0x80).
 
    Games: Both games.
    Versions: Japanese. */
 void Char_StepTerminalMotion(Character *o) {
-    /* Every frame: movement flags 4 (cannot be hit), 8 (animation moves it unscaled) and 0x10 (not known yet). */
+    /* Every frame: movement flags 4 (cannot be hit), 8 (its animation moves it its own distance) and 0x10 (not known
+       yet). */
     o->moveFlags |= 0x1C;
     o->noHitTimer = NO_HIT_FOREVER;
     /* Flag 4 of the character's flags asks for a fresh start: clear it and begin at piece 0. */
@@ -216,8 +220,8 @@ void Char_StepTerminalMotion(Character *o) {
             Char_SaveStart((DrawObjFull *)o);
         case 1:
             /* No "break" above: straight on into piece 1. Which pose? If act[3] says 1 or 2, that one. If not, look
-               where bone 21 of its body is from its centre: within a quarter turn of straight ahead, pose 0x1043 (and
-               note 1); otherwise pose 0x1044 (and note 2). */
+               where bone 21 of its body (one joint of its skeleton) is from its centre: within a quarter turn of
+               straight ahead, lying animation 0x1043 (and note 1); otherwise lying animation 0x1044 (and note 2). */
             o->act[2]++;
             or_primary_motion_track_flags_82((DrawObjFull *)o);
             switch (o->act[3]) {

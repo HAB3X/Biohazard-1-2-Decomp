@@ -11,9 +11,9 @@ typedef struct { int a, b, c, d; } M;
 extern int func_00187860(int, M *); /* File 2's store_libmc2_device_geometry */
 
 /* Passes the card's measurements from its header (the card's first record, read when it is plugged in) to the part
-   of the library that reads and writes the card's pages (its smallest pieces): the page size (f28), how many pages
-   are wiped at once (f2C, an "erase block"), and the page count, worked out from f30, the card's size in kilobytes:
-   f30 << 10 (times 1,024) is the size in bytes, divided by the page size. The fourth value is always 1; what it
+   of the library that reads and writes the card's pages (its smallest pieces): the page size, how many pages are
+   wiped at once (an "erase block"), and the page count, worked out from the card's size in kilobytes: times 1,024
+   gives the size in bytes, divided by the page size. The fourth value is always 1; what it
    stands for is not known yet. Sony's name for it ("reset problem patch") suggests it was added to fix a problem
    at card start-up; the code only passes these numbers on. In: `x`, the card; `a`, the header. Out: that part's
    answer.

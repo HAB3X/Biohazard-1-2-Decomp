@@ -78,7 +78,8 @@ void plmatMakeLookDir(f32 *m, const f32 *dir, const f32 *up) {
     m[10] = side[2];
 }
 
-/* The length of a 3-number vector (the square root of x*x + y*y + z*z), in plain C.
+/* The length of a 3-number vector (a direction or a point given as x, y and z: the square root of x*x + y*y + z*z), in
+   plain C. Used by plvecNormalize, when plmatMakeLookDir builds a facing.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -88,7 +89,8 @@ f32 plvecCalcLength(f32 *vec) {
     return sqrtf(vec[0] * vec[0] + vec[1] * vec[1] + vec[2] * vec[2]);
 }
 
-/* Scales the vector vec to length 1, keeping its direction; a zero vector stays zero.
+/* Scales the vector vec to length 1, keeping its direction; a zero vector stays zero. Used when plmatMakeLookDir builds
+   a facing along a direction.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

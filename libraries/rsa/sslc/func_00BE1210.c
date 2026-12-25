@@ -44,6 +44,7 @@ extern ASN1_STRING *d2i_ASN1_UTCTIME(ASN1_STRING **a, unsigned char **pp, long l
 extern STACK *d2i_ASN1_SET(STACK **a, unsigned char **pp, long length, char *(*func)(), void (*free_func)(), int ex_tag,
                            int ex_class);
 
+/* Check the group ended where its head said, then hand back the record and the new read position. */
 extern int asn1_Finish(ASN1_CTX *c);
 
 extern int ASN1_get_object(unsigned char **pp, long *plength, int *ptag, int *pclass, long omax);
@@ -91,6 +92,12 @@ extern void X509_CRL_INFO_free(X509_CRL_INFO *a);
 
 /* Reads the packed main body of a list of withdrawn certificates, making the record if none is given, and moves the
    read position past it. Out: the record, or nothing with an error noted.
+   It reads (d2i; see libraries/README.md) packed bytes, as they travel inside a certificate, from the read position
+   `*pp`; fills the caller's record (`*a`) or makes a new one; and moves `*pp` past what it read. `length` is the
+   bytes there are (0: no limit). The c.line numbers are the original source lines of each check, kept for the error
+   note.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by d2i_X509_CRL.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BE1210.c func_00BE1210
@@ -99,9 +106,11 @@ X509_CRL_INFO *d2i_X509_CRL_INFO(X509_CRL_INFO **a, unsigned char **pp, long len
     int ver = 0;
     ASN1_CTX c;
     X509_CRL_INFO *ret = (void *)0;
+    /* Note where reading starts, for the error note. */
     c.pp = pp;
     c.q = *pp;
     c.error = 4;
+    /* Use the caller's record, or make a new one. */
     if ((a == ((void *)0)) || ((*a) == ((void *)0))) {
         if ((ret = (X509_CRL_INFO *)X509_CRL_INFO_new()) == ((void *)0)) {
             c.line = 115;
@@ -114,12 +123,14 @@ X509_CRL_INFO *d2i_X509_CRL_INFO(X509_CRL_INFO **a, unsigned char **pp, long len
     c.p = *pp;
     c.max = (length == 0) ? (0) : (c.p + length);
 
+    /* Read the head of the group (a sequence of parts) and note where it ends. */
     if (!asn1_GetSequence(&c, &length)) {
         c.line = 119;
         goto err;
     }
 
     if ((c.slen != 0) && (((*c.p) & (~0x20)) == (0x00 | 2))) {
+        /* Read the `version` part. */
         c.q = c.p;
         if (d2i_ASN1_INTEGER(&ret->version, &c.p, c.slen) == ((void *)0)) {
             c.line = 120;
@@ -135,6 +146,7 @@ X509_CRL_INFO *d2i_X509_CRL_INFO(X509_CRL_INFO **a, unsigned char **pp, long len
         ASN1_STRING_free((ASN1_STRING *)ret->version);
         ret->version = (void *)0;
     }
+    /* Read the `sig_alg` part. */
     c.q = c.p;
     if (d2i_X509_ALGOR(&ret->sig_alg, &c.p, c.slen) == ((void *)0)) {
         c.line = 129;
@@ -142,6 +154,7 @@ X509_CRL_INFO *d2i_X509_CRL_INFO(X509_CRL_INFO **a, unsigned char **pp, long len
     }
     c.slen -= c.p - c.q;
 
+    /* Read the `issuer` part. */
     c.q = c.p;
     if (d2i_X509_NAME(&ret->issuer, &c.p, c.slen) == ((void *)0)) {
         c.line = 130;
@@ -149,6 +162,7 @@ X509_CRL_INFO *d2i_X509_CRL_INFO(X509_CRL_INFO **a, unsigned char **pp, long len
     }
     c.slen -= c.p - c.q;
 
+    /* Read the `lastUpdate` part. */
     c.q = c.p;
     if (d2i_ASN1_UTCTIME(&ret->lastUpdate, &c.p, c.slen) == ((void *)0)) {
         c.line = 131;
@@ -157,6 +171,7 @@ X509_CRL_INFO *d2i_X509_CRL_INFO(X509_CRL_INFO **a, unsigned char **pp, long len
     c.slen -= c.p - c.q;
 
     if ((c.slen != 0) && (((*c.p) & (~0x20)) == (0x00 | 23))) {
+        /* Read the `nextUpdate` part. */
         c.q = c.p;
         if (d2i_ASN1_UTCTIME(&ret->nextUpdate, &c.p, c.slen) == ((void *)0)) {
             c.line = 132;
@@ -171,6 +186,7 @@ X509_CRL_INFO *d2i_X509_CRL_INFO(X509_CRL_INFO **a, unsigned char **pp, long len
         }
     }
     if ((c.slen != 0) && ((*c.p) == ((0x00 | 0x20) | 16))) {
+        /* Read the `revoked` part. */
         c.q = c.p;
         if (d2i_ASN1_SET(&ret->revoked, &c.p, c.slen, (char *(*)())d2i_X509_REVOKED, (void (*)())X509_REVOKED_free, 16,
                          0x00) == ((void *)0)) {
@@ -211,6 +227,7 @@ X509_CRL_INFO *d2i_X509_CRL_INFO(X509_CRL_INFO **a, unsigned char **pp, long len
             c.slen -= c.p - c.q;
         }
     }
+    /* Check the group ended where its head said, then hand back the record and the new read position. */
     if (!asn1_Finish(&c)) {
         c.line = 161;
         goto err;
@@ -222,6 +239,7 @@ X509_CRL_INFO *d2i_X509_CRL_INFO(X509_CRL_INFO **a, unsigned char **pp, long len
     return ret;
 
 err:
+    /* On a fault: note the error and where it was found, and free a record made here. */
     ERR_put_error(13, 164, c.error, (void *)0, 0);
 
     asn1_add_error(*pp, (int)(c.q - (*pp)));

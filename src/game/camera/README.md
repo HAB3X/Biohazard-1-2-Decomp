@@ -21,7 +21,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `RoomCam_SetFixed` | Points the game's camera for a fixed room camera (type 1) |
 | `RoomCam_PlayerRatio` | Returns how far our player is from one end of a camera's zone to the other: 0 at that end, 1 at the far side |
 | `RoomCam_PointRatio` | Returns how far a point on the floor is across one end of a camera's zone: its distance in from the first edge, divided by the sum of that and its distance in ... |
-| `RoomCam_BlendPoint` | Finds the point between a camera's two points of one pair, in the proportion t to u |
+| `RoomCam_BlendPoint` | Finds the point between a camera's two points of one pair |
 | `RoomCam_SetRail` | Points the game's camera for a rail camera (types 2 to 7 and 9) |
 | `RoomCam_PathStep` | Returns the camera n places further along a path |
 | `RoomCam_SetPath` | Points the game's camera for a path camera (type 8) |

@@ -18,7 +18,9 @@
 #include "engine_drawing_f2_decls.h"
 #include "enums/actor_type.h"
 
-/* Answers the sine of an angle given in eighths of a turn (a times pi/4 radians).
+/* Answers the sine of an angle given in eighths of a turn: D_00249150 is pi/4, an eighth of a turn in radians (a full
+   turn is about 6.28 radians). The sine is how far an angle points to the side, -1 to 1. Used by the room cameras'
+   light colours (effects_pools_and_room_camera.c).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -26,7 +28,8 @@ f32 Angle_SinEighthTurns(u8 a) {
     return flSin(D_00249150 * (f32)(u32)a);
 }
 
-/* Answers the sine of an angle in the game's units (0x10000 a full turn). File 2's copy of Angle_Sin16.
+/* Answers the sine (how far an angle points to the side, -1 to 1) of an angle in the game's units (0x10000 a full
+   turn). File 2's copy of Angle_Sin16; no C code calls it yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -34,7 +37,8 @@ f32 Angle_Sin16F2(u16 a) {
     return flSin(kAngleToRadians * (u32)a);
 }
 
-/* Answers the cosine of an angle in the game's units. File 2's copy of Angle_Cos16.
+/* Answers the cosine (how far an angle points forward, -1 to 1) of an angle in the game's units. File 2's copy of
+   Angle_Cos16; no C code calls it yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -42,7 +46,8 @@ f32 Angle_Cos16F2(u16 a) {
     return flCos(kAngleToRadians * (u32)a);
 }
 
-/* Turns matrix m by three angles in the game's units (around z, then y, then x).
+/* Turns matrix m by three angles in the game's units (0x10000 a full turn): about the front-back line (z) first, then
+   up-down (y), then left-right (x). Used to place an effect's parts (pool_place_part_f2.c).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -53,7 +58,8 @@ void Mtx_RotAnglesZYX(s32 rx, s32 ry, s32 rz, f32 *m) {
     flmatRotZYX33(m, x, y, flConvertStoR((u16)rz));
 }
 
-/* Makes m a rotation matrix from three angles in the game's units. File 2's copy of Mtx_SetAngles.
+/* Sets m's turn (the matrix's table of numbers that holds which way a thing faces) from three angles in the game's
+   units. File 2's copy of Mtx_SetAngles; no C code calls it yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -64,10 +70,10 @@ void Mtx_SetAnglesF2(s32 rx, s32 ry, s32 rz, f32 *m) {
     flmatSetXYZ33(m, x, y, flConvertStoR((u16)rz));
 }
 
-/* Draws one frame of play, every frame during a game: the shadows of the players, partners and enemies (only of those
-   more than 0x30 of 0xFF opaque, and not while an event scene plays), the characters and what they hold, the computer
-   characters, the enemies, the shots, the event scene's characters, the effects, the draw callbacks, the brightness
-   tint and the black bars and fade. File 2's form of Ingame_RenderFrame.
+/* Draws one frame of play, every frame during a game: the room first, then the shadows of the players, partners and
+   enemies (only of those more than 0x30 of 0xFF solid, and not while an event scene plays), the characters and what
+   they hold, the computer characters, the enemies, the items and shots, the event scene's characters, the effects, the
+   draw callbacks, the brightness tint and the black bars and fade. File 2's form of Ingame_RenderFrame.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -87,10 +93,10 @@ void Ingame_RenderFrameF2(void) {
     gGlowPass = 0;
     Lights_SetMode(0);
     Camera_SendToRenderer();
-    Render_GetState(0xE);
+    Render_GetState(0xE); /* reads setting 0xE (RS_COLOR) and throws the answer away */
     Lights_SetMode(1);
     flSetRenderState(RS_ZWRITE, 1);
-    /* The object at D_00470090 when it is shown. */
+    /* The room (D_00470090, the room's record) when it is shown. */
     if (D_00470090.active != 0 && D_00470090.visible != 0 && disabled_feature_query_zero(0x1C) == 0) {
         Actor_DrawByKindF2(&D_00470090);
     }
@@ -136,13 +142,14 @@ void Ingame_RenderFrameF2(void) {
     flSetRenderState(RS_ALPHA_TEST, 5);
     flSetRenderState(RS_ALPHA_REF, 0);
     set_model_render_defaults();
-    /* The shots and the second list of things. */
+    /* The items lying in the room (f2_func_00564CA0: File 2's RoomItems_DrawAll), the shots and the second list of
+       things. */
     f2_func_00564CA0();
     Camera_SendToRenderer();
     Shot_DrawAll();
     Actor_DrawSecondaryList();
     flSetRenderState(RS_ZWRITE, 1);
-    /* In an event scene: its 16 characters (0x11A0 bytes each) that are shown. */
+    /* In an event scene: its 16 characters (D_360104 points at them, 0x11A0 bytes each) that are shown. */
     if (D_0048BF88[0] != 0) {
         u8 *q = D_360104[0];
 
@@ -159,7 +166,8 @@ void Ingame_RenderFrameF2(void) {
     flSetRenderState(RS_ALPHA_TEST, 5);
     flSetRenderState(RS_ALPHA_REF, 0);
     Lights_SetMode(1);
-    /* The effects, the draw callbacks, the brightness tint (unless turned off), the bars and fade. */
+    /* The effects, the draw callbacks, an empty hook (func_00344AE0, File 2's Ingame_RunEmptyHook), the brightness tint
+       (unless the options byte gOptions.unk15, not named yet, is set), the bars and fade. */
     Effect_QueueBothListsF2();
     DrawCb_RunFrame();
     func_00344AE0();
@@ -173,13 +181,16 @@ void Ingame_RenderFrameF2(void) {
 
 #define OBJ_COLOR(o) ((o)->color[2] | ((o)->color[1] << 8 | ((o)->color[3] << 24 | (o)->color[0] << 16)))
 
-/* Draws one thing by its type: a player (with its lights, between func_0068FD80 and publish_base_lighting_block), a
-   computer character or an enemy through their model parts with the two nearest lights, the room (type 4), an item
-   (type 8) or a thing with its own model (type 10). Enemy kinds 0x11 and 0x25 draw as crowds, 0x12 and 0x16 with extra
-   steps. File 2's form of Actor_DrawByKind; the frame draw runs it for each thing shown.
+/* Draws one thing by its type: a player (with its lights: func_0068FD80, a game function not named yet, sets them up
+   and publish_base_lighting_block puts them back), a computer character or an enemy through their model parts with the
+   two nearest lights, the room (type 4), an item (type 8) or a thing with its own model (type 10). Enemy kinds 0x11
+   (17, the flat crowd zombies) and 0x25 (37, the low-detail zombies) draw as crowds; kind 0x12 first sets its first
+   material's colours (f2_func_0065B660), and 0x16 (22, the Alpha Hunter) sets each part's see-through level as it
+   draws. The look-up lists are as in File 1's Actor_DrawByKind (D_003559A0 players, D_00355A40 NPCs, D_00356850 and
+   D_0034F680 enemies). File 2's form of Actor_DrawByKind; the frame draw runs it for each thing shown.
    Name: worked out from what it does.
 
-   match: `default: return;` keeps the compiler from filling the branches' delay slots, as in the original.
+   match: `default: return;`, as the original.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -191,6 +202,7 @@ void Actor_DrawByKindF2(void *obj) {
 
     switch (o->type) {
     case ACTOR_TYPE_PLAYER:
+        /* A player: lit where they stand (its unk82C bone, not named yet); in form 1 with their see-through parts. */
         flmatGetTrans(m, (void *)o->model->unk82C);
         select_top_two_eligible_lights(m, o->floorSubKind);
         if (o->form == 1) {
@@ -201,6 +213,7 @@ void Actor_DrawByKindF2(void *obj) {
         publish_base_lighting_block();
         break;
     case ACTOR_TYPE_NPC:
+        /* An NPC: the same, without a tint. */
         flmatGetTrans(m, (void *)o->model->unk82C);
         select_top_two_eligible_lights(m, o->floorSubKind);
         if (o->form == 1) {
@@ -209,6 +222,7 @@ void Actor_DrawByKindF2(void *obj) {
         Model_DrawParts(o, o->unkF4, anim, NULL, -1);
         break;
     case ACTOR_TYPE_ENEMY:
+        /* An enemy: lit where it stands, with its kind's parts list for its form; some kinds draw their own way. */
         flmatGetTrans(m, (void *)o->model->unk828);
         select_top_two_eligible_lights(m, o->floorSubKind);
         if (disabled_feature_query_zero(0x38) != 0) {
@@ -255,12 +269,12 @@ void Actor_DrawByKindF2(void *obj) {
 
 #pragma push
 #pragma optimization_level 4
-/* Draws an item lying in the room: each of its bones into place (from the room's object model's poses), then its model,
-   with the materials of its picture set when the room gives its root one. File 2's form of RoomItem_Draw; runs every
-   frame for each item shown.
+/* Draws an item lying in the room: each of its bones into place (from the room's object model's poses, D_39B740), then
+   its model. Its materials come from the item's root entry in the room's object model when that entry has a list of its
+   own; else from the model's own list. File 2's form of RoomItem_Draw; runs every frame for each item shown.
    Name: worked out from what it does.
 
-   match: built at optimization level 4, as File 1's RoomItem_Draw.
+   match: built at the compiler's level 4, as File 1's RoomItem_Draw.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -290,7 +304,7 @@ void RoomItem_DrawF2(void *obj) {
     for (i = 0; i < n; i++) {
         flmatMul33((f32 *)&m, (f32 *)&o->parts[i], o->mat);
         flmatGetTrans(v, &o->parts[i]);
-        v[0] -= o->unk218;
+        v[0] -= o->unk218; /* moved across by the item's unk218 (not named yet) */
         flvecApplyMat33(w, v, o->mat);
         m.m[3][0] = o->pos[0] + w[0];
         m.m[3][1] = o->pos[1] + w[1];

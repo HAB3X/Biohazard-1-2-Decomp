@@ -23,9 +23,11 @@ DrawObjFull *Npc_FindByModel(s32 i);
 
 /* Whether character who (0-3 a player, 4 and up a character the computer plays) may pick up the item in slot item.
 
-   What the player sees: the pick-up is refused when the character already carries the same item and the item allows
-   only one (flag 0x8000000), or, in End of the road, when it carries another item of the same group (0x2971 and
-   0x2972; 0x296B, 0x296C and 0x296D), or in Desperate times the other of the pair 0x2CEE and 0x2D1E.
+   What the player sees: the pick-up is refused when the character already carries the same item and the item's row
+   has flag 0x8000000 ("one only"), or, in End of the road, when it carries another story item of the same group
+   (0x2971 or 0x2972: one of the two; 0x296B, 0x296C or 0x296D: one of the three), or in Desperate times the other of
+   the pair 0x2CEE and 0x2D1E. These are the scenarios' own items; the game's item list gives numbers from 10000 up
+   no name.
    Out: 1 yes, 0 no (also when the slot is not in use or the character is missing).
    Runs before any pick-up or swap, for players and computer partners.
    Name: worked out from what it does.

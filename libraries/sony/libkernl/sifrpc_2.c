@@ -27,6 +27,8 @@ void sceSifExecRequest(sifRpcServerData_t *server);
 
 /* The whole life of a service's job: carry out every waiting request from the second processor, then sleep until the
    next one arrives. It never returns. In: `queue`, the service's waiting line.
+   The film library's server (dtx_svr_proc) and the network settings' callback job run it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: RAIDOU src/shared/sdk/libkernl/sifrpc.c sceSifRpcLoop

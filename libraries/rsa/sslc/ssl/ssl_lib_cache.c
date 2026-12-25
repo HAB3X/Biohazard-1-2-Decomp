@@ -69,6 +69,8 @@
 
 /* Works out, from the certificates and temporary keys a side has, which kinds of key agreement and authentication it
    can offer, in full and in export strength, and keeps the answer as marks.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl3_choose_cipher.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_cache.c ssl_set_cert_masks
@@ -168,6 +170,9 @@ extern char D_0071E0F8[];
 #define __FILE__ D_0071E0F8
 /* After an opening exchange: puts the new session in the store of saved sessions when the settings allow, tells the
    program's own function about it, and every 255 connections clears out sessions that are too old.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl2_connect and
+   ssl3_connect.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_cache.c ssl_update_cache

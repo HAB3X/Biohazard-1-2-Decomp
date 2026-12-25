@@ -71,6 +71,9 @@
 /* SSL 3: switches one direction (reading or writing) to the new keys: cuts the check key, the scrambling key and the
    starting value for it out of the key block, with the extra shortening step for export ciphers. Out: 1, or 0 with
    an error noted.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); the library reaches it through a
+   table of functions.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 #line 145 /* the line number is part of the binary */
@@ -154,7 +157,7 @@ int which;
     }
 
     if (n > s->s3->tmp.key_block_length) {
-        SSLerr(SSL_F_SSL3_CHANGE_CIPHER_STATE, 157);
+        SSLerr(SSL_F_SSL3_CHANGE_CIPHER_STATE, 157); /* error note: ssl3_change_cipher_state, "internal error" */
         goto err2;
     }
 
@@ -194,6 +197,7 @@ int which;
     memset(&(exp_iv[0]), 0, sizeof(exp_iv));
     return (1);
 err:
+    /* error note: ssl3_change_cipher_state, "out of memory" */
     SSLerr(SSL_F_SSL3_CHANGE_CIPHER_STATE, ERR_R_MALLOC_FAILURE);
 err2:
     return (0);

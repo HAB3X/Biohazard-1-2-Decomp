@@ -23,7 +23,8 @@
 
 char *strcpy(char *dst, char *src);
 
-/* Forgets the RPC binding by clearing Ave_wrap_sif. Returns 0.
+/* Forgets the link to AVE (the record Ave_SifBindRpc filled in so that requests can reach the network program on the
+   second processor) by clearing it. Returns 0. CpInetTerminate calls it when the game shuts its network code down.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -34,7 +35,8 @@ s32 Ave_SifUnBindRpc(void) {
     return 0;
 }
 
-/* Returns 1 when no call to the wrapper is in progress, 0 while one is.
+/* Returns 1 when no request to AVE (the network program on the second processor) is in progress, 0 while one is.
+   Ave_SifCallRpcNb and CpInetTcpNbCallEnd ask it while they wait for a request that does not wait for its answer.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -44,9 +46,11 @@ s32 Ave_SifCallRpcEnd(void) {
     return (s16)!sceSifCheckStatRpc(&Ave_wrap_sif);
 }
 
-/* Brings the network interface up: sends ifFlag and ifKind in the first two argument words of the buffer
-   (AVE_FN_TCP_INITIALIZE). CpInetTcpInitialize picks the pair from the device type and driver (seen: ifFlag is 1 only
-   for the AN986 and LANEGG Ethernet drivers). Returns the module's answer.
+/* Starts AVE's internet part on the console's network connection (the network interface: the adapter, cable or
+   modem, as the console's network code sees it). It sends ifFlag and ifKind as the request's first two numbers
+   (AVE_FN_TCP_INITIALIZE). CpInetTcpInitialize picks the pair from the kind of adapter and its driver (the program
+   that runs it); ifFlag is 1 only for the two Ethernet adapters' drivers, AN986 and LANEGG. Returns AVE's answer.
+   It runs during the steps that connect the console to the network.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -63,7 +67,8 @@ s16 Ave_TcpInitialize(s32 ifFlag, s32 ifKind) {
     return callResult;
 }
 
-/* Takes the network interface down (AVE_FN_TCP_TERMINATE). Returns the module's answer.
+/* Stops AVE's internet part on the network connection (AVE_FN_TCP_TERMINATE). Returns AVE's answer.
+   CpInetTcpTerminate calls it when the game leaves the network.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -78,7 +83,10 @@ s16 Ave_TcpTerminate(void) {
     return callResult;
 }
 
-/* Gives the interface its address, netmask and broadcast address (AVE_FN_IFCONFIG). Returns the module's answer.
+/* Gives the network connection its address (the console's number on the network), its netmask (which part of the
+   address names the local network) and its broadcast address (the address that reaches every machine on that
+   network) (AVE_FN_IFCONFIG). The request carries 44 bytes and asks for 32 back. Returns AVE's answer.
+   CpInetNdgSetConfig calls it when a cable connection is set up by hand.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -98,7 +106,8 @@ s16 Ave_Ifconfig(s32 address, s32 netmask, s32 broadcast) {
     return callResult;
 }
 
-/* Removes the address of the interface (AVE_FN_IFDOWN). Returns the module's answer.
+/* Removes the network connection's address (AVE_FN_IFDOWN). Returns AVE's answer. CpInetNdgIfDown calls it when a
+   cable connection is taken down.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -113,8 +122,9 @@ s16 Ave_Ifdown(void) {
     return callResult;
 }
 
-/* Sets option number option of TCP connection sock to the len bytes at src (AVE_FN_SET_OPT; at most 256 bytes fit).
-   Returns the module's answer.
+/* Changes one setting (option number `option`) of internet connection sock to the len bytes at src (AVE_FN_SET_OPT;
+   at most 256 bytes fit, so the request carries 294 bytes: 38 of header and 256 of value). Returns AVE's answer.
+   CpInetTcpSetOption calls it as the game opens its connection to the game server.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -135,8 +145,10 @@ s16 Ave_SetOpt(s16 sock, s16 option, s16 len, void *src) {
     return callResult;
 }
 
-/* Opens a TCP connection to address addr, port port (AVE_FN_TCP_OPEN). openArg is sent with them (seen: 0, or
-   NetAddr.openArg). Returns the module's answer: the handle of the new connection, or negative on error.
+/* Opens an internet connection (TCP: the internet's way of sending data that arrives whole and in order) to address
+   addr, port port (the number that picks which service on that machine) (AVE_FN_TCP_OPEN). openArg is sent with them
+   (seen: 0, or NetAddr.openArg). Returns AVE's answer: the new connection's number (its handle, used to name it
+   later), or below 0 on error. The game calls it when it connects to the lobby or game server.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -156,7 +168,9 @@ s16 Ave_TcpOpen(s32 addr, u16 port, u16 openArg) {
     return callResult;
 }
 
-/* Aborts TCP connection sock (AVE_FN_TCP_ABORT). Returns the module's answer.
+/* Cuts internet connection sock off at once (AVE_FN_TCP_ABORT), without the polite close that Ave_TcpClose makes
+   (which lets the other side finish first). Returns AVE's answer. The game calls it when a connection is lost or
+   given up.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -174,7 +188,8 @@ s16 Ave_TcpAbort(s16 sock) {
     return callResult;
 }
 
-/* Frees the handle of TCP connection sock (AVE_FN_TCP_DELETE). Returns the module's answer.
+/* Frees connection number sock (its handle) once the connection is closed, so AVE can use the number again
+   (AVE_FN_TCP_DELETE). Returns AVE's answer. The game calls it after closing or cutting off a connection.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -192,9 +207,10 @@ s16 Ave_TcpDelete(s16 sock) {
     return callResult;
 }
 
-/* Ave_RouteAdd: Ave_ stands for AVE TCP network module.
-   Adds a route to dest through gateway (AVE_FN_ROUTE_ADD; seen: dest 0, the default route). Returns the module's
-   answer.
+/* Ave_RouteAdd: Ave_ stands for AVE, the network program.
+   Adds a route: tells AVE to send traffic for dest through gateway, the machine (usually the home router) that passes
+   it on to the internet (AVE_FN_ROUTE_ADD; seen: dest 0, every address not on the local network). Returns AVE's
+   answer. CpInetRouteAdd calls it during the steps that connect the console to the network.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -213,7 +229,8 @@ s16 Ave_RouteAdd(s32 dest, s32 gateway) {
     return callResult;
 }
 
-/* Removes the route Ave_RouteAdd made (AVE_FN_ROUTE_DEL). Returns the module's answer.
+/* Removes the route Ave_RouteAdd made (the way out to the internet through gateway) (AVE_FN_ROUTE_DEL). Returns
+   AVE's answer. CpInetRouteDel calls it when the game leaves the network.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -232,8 +249,9 @@ s16 Ave_RouteDel(s32 dest, s32 gateway) {
     return callResult;
 }
 
-/* Ave_PppInit: Ave_ stands for AVE TCP network module, Ppp for dial-up connection (PPP).
-   Starts the PPP layer of the wrapper (AVE_FN_PPP_INIT). Returns the module's answer.
+/* Ave_PppInit: Ave_ stands for AVE, the network program; Ppp for the dial-up login (PPP).
+   Starts AVE's dial-up part (AVE_FN_PPP_INIT). Returns AVE's answer. CpInetPppInitialize calls it during the
+   dial-up connect steps.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -249,7 +267,9 @@ s16 Ave_PppInit(void) {
 }
 
 /* Ave_PppDisp: Ave_ stands for AVE TCP network module, Ppp for dial-up connection (PPP), Disp for draw.
-   Stops the PPP layer of the wrapper (AVE_FN_PPP_DISP). Returns the module's answer.
+   Ave_PppDisp: Ave_ stands for AVE, the network program; Ppp for the dial-up login (PPP); Disp for "dispose" (shut
+   down): it stops AVE's dial-up part (AVE_FN_PPP_DISP). Nothing is drawn. Returns AVE's answer. CpInetPppCleanup
+   calls it when the game disconnects.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -264,10 +284,13 @@ s16 Ave_PppDisp(void) {
     return callResult;
 }
 
-/* Ave_PppStart: Ave_ stands for AVE TCP network module, Ppp for dial-up connection (PPP).
-   Dials with the connection settings: phyMode, isPppoe and lineMode go in the three argument words; the payload
-   (AveConfigArgs) gets the two modem chat scripts, the configuration text, the account name and key, the auth text, the
-   auth flag and the five modem options, copied from settings (AVE_FN_PPP_START). Returns the module's answer.
+/* Ave_PppStart: Ave_ stands for AVE, the network program; Ppp for the dial-up login (PPP).
+   Dials and logs in with the player's connection settings: the line kind (phyMode), whether it is a broadband login
+   (isPppoe) and lineMode go as the request's three numbers; the request's data (AveConfigArgs) gets the two modem
+   scripts (what to send the modem and what to wait for), the settings text, the account name and password (key), the
+   login text, the login switch and the five modem options, copied from settings; unk0 is copied too, its use not
+   known yet (AVE_FN_PPP_START). The request carries 814 bytes. Returns AVE's answer. CpInetPppStart calls it during
+   the dial-up connect steps.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -301,8 +324,9 @@ s16 Ave_PppStart(AveConfig *settings) {
     return callResult;
 }
 
-/* Ave_PppFinish: Ave_ stands for AVE TCP network module, Ppp for dial-up connection (PPP).
-   Hangs up the PPP connection (AVE_FN_PPP_FINISH). Returns the module's answer.
+/* Ave_PppFinish: Ave_ stands for AVE, the network program; Ppp for the dial-up login (PPP).
+   Hangs up the dial-up connection (AVE_FN_PPP_FINISH). Returns AVE's answer. CpInetPppFinish calls it when the game
+   disconnects.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -317,9 +341,10 @@ s16 Ave_PppFinish(void) {
     return callResult;
 }
 
-/* Ave_PppSetOption: Ave_ stands for AVE TCP network module, Ppp for dial-up connection (PPP).
-   Sets PPP option number option to the len bytes at src (AVE_FN_PPP_SET_OPTION; at most 256 bytes fit; seen: option 1
-   with a 4-byte value). Returns the module's answer.
+/* Ave_PppSetOption: Ave_ stands for AVE, the network program; Ppp for the dial-up login (PPP).
+   Changes one setting (option number `option`) of the dial-up login to the len bytes at src (AVE_FN_PPP_SET_OPTION; at
+   most 256 bytes fit; seen: option 1 with a 4-byte value). Returns AVE's answer. CpInetPppSetOption calls it during
+   the dial-up connect steps.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -339,8 +364,9 @@ s16 Ave_PppSetOption(s16 option, s16 len, void *src) {
     return callResult;
 }
 
-/* Ave_NdgInit: Ave_ stands for AVE TCP network module, Ndg for Ethernet (NDG).
-   Starts the Ethernet layer of the wrapper (AVE_FN_NDG_INIT). Returns the module's answer.
+/* Ave_NdgInit: Ave_ stands for AVE, the network program; Ndg for the cable (Ethernet) connection.
+   Starts AVE's cable part (AVE_FN_NDG_INIT). Returns AVE's answer. CpInetNdgInitialize calls it during the cable
+   connect steps.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -356,7 +382,9 @@ s16 Ave_NdgInit(void) {
 }
 
 /* Ave_NdgDisp: Ave_ stands for AVE TCP network module, Ndg for Ethernet (NDG), Disp for draw.
-   Stops the Ethernet layer of the wrapper (AVE_FN_NDG_DISP). Returns the module's answer.
+   Ave_NdgDisp: Ave_ stands for AVE, the network program; Ndg for the cable (Ethernet) connection; Disp for "dispose"
+   (shut down): it stops AVE's cable part (AVE_FN_NDG_DISP). Nothing is drawn. Returns AVE's answer. CpInetNdgCleanup
+   calls it when the game disconnects.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -371,9 +399,9 @@ s16 Ave_NdgDisp(void) {
     return callResult;
 }
 
-/* Ave_NdgStart: Ave_ stands for AVE TCP network module, Ndg for Ethernet (NDG).
-   Starts the Ethernet link in mode phyMode (sent in the first argument word; AVE_FN_NDG_START). Returns the module's
-   answer.
+/* Ave_NdgStart: Ave_ stands for AVE, the network program; Ndg for the cable (Ethernet) connection.
+   Starts the cable link in line mode phyMode (its speed and kind, sent as the request's first number;
+   AVE_FN_NDG_START). Returns AVE's answer. CpInetNdgStart calls it during the cable connect steps.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -389,9 +417,9 @@ s16 Ave_NdgStart(s16 phyMode) {
     return callResult;
 }
 
-/* Ave_NdgPolling: Ave_ stands for AVE TCP network module, Ndg for Ethernet (NDG).
-   Asks whether the Ethernet link is up (AVE_FN_NDG_POLLING). Returns the module's answer: nonzero once the link is up
-   (seen: the connect steps wait for nonzero).
+/* Ave_NdgPolling: Ave_ stands for AVE, the network program; Ndg for the cable (Ethernet) connection.
+   Asks whether the cable link is working yet (AVE_FN_NDG_POLLING). Returns AVE's answer: not 0 once it is.
+   CpInetNdgPolling calls it each frame while the cable connect steps wait for the link.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -406,8 +434,9 @@ s16 Ave_NdgPolling(void) {
     return callResult;
 }
 
-/* Ave_NdgFinish: Ave_ stands for AVE TCP network module, Ndg for Ethernet (NDG).
-   Stops the Ethernet link (AVE_FN_NDG_FINISH). Returns the module's answer.
+/* Ave_NdgFinish: Ave_ stands for AVE, the network program; Ndg for the cable (Ethernet) connection.
+   Stops the cable link (AVE_FN_NDG_FINISH). Returns AVE's answer. CpInetNdgFinish calls it when the game
+   disconnects.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -422,8 +451,9 @@ s16 Ave_NdgFinish(void) {
     return callResult;
 }
 
-/* Ave_DhcpInit: Ave_ stands for AVE TCP network module, Dhcp for automatic network address (DHCP).
-   Starts the DHCP client of the wrapper (AVE_FN_DHCP_INIT). Returns the module's answer.
+/* Ave_DhcpInit: Ave_ stands for AVE, the network program; Dhcp for getting an address from the network by itself
+   (DHCP). Starts AVE's part that asks the network for an address (AVE_FN_DHCP_INIT). Returns AVE's answer.
+   CpInetDhcpInitialize calls it during the cable connect steps.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -439,7 +469,9 @@ s16 Ave_DhcpInit(void) {
 }
 
 /* Ave_DhcpDisp: Ave_ stands for AVE TCP network module, Dhcp for automatic network address (DHCP), Disp for draw.
-   Stops the DHCP client of the wrapper (AVE_FN_DHCP_DISP). Returns the module's answer.
+   Ave_DhcpDisp: Ave_ stands for AVE, the network program; Dhcp for getting an address from the network (DHCP); Disp
+   for "dispose" (shut down): it stops AVE's part that asks for an address (AVE_FN_DHCP_DISP). Nothing is drawn.
+   Returns AVE's answer. CpInetDhcpDispose calls it when the game leaves the network.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -454,9 +486,9 @@ s16 Ave_DhcpDisp(void) {
     return callResult;
 }
 
-/* Ave_DhcpTimer: Ave_ stands for AVE TCP network module, Dhcp for automatic network address (DHCP).
-   Returns the state of the DHCP client (AVE_FN_DHCP_TIMER); seen: the connect steps take 3 as address obtained and
-   negative as failed.
+/* Ave_DhcpTimer: Ave_ stands for AVE, the network program; Dhcp for getting an address from the network (DHCP).
+   Despite "Timer" in its name, it gives the state of the address request (AVE_FN_DHCP_TIMER): the connect steps take
+   3 as "address obtained" and below 0 as failed. CpInetDhcpTimer calls it each frame while they wait.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -496,7 +528,9 @@ s16 Ave_DhcpReleaseNb(s32 address, s32 dhcpArg) {
 }
 
 /* Ave_DnsDisp: Ave_ stands for AVE TCP network module, Disp for draw.
-   Stops the resolver (AVE_FN_DNS_DISP). Returns the module's answer.
+   Ave_DnsDisp: Ave_ stands for AVE, the network program; Disp for "dispose" (shut down).
+   Stops the name look-up part (AVE_FN_DNS_DISP), the part that turns a server's name into its address. Nothing is
+   drawn. Returns AVE's answer. CpInetDnsDispose calls it when the game leaves the network.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -511,9 +545,10 @@ s16 Ave_DnsDisp(void) {
     return callResult;
 }
 
-/* Ave_DnsGetTicket: Ave_ stands for AVE TCP network module.
-   Starts looking up host name name (copied with at most 511 characters and always terminated; AVE_FN_DNS_GET_TICKET).
-   Returns the module's answer: the id of the request for Ave_DnsLookUp and Ave_DnsReleaseTicket, or negative on error.
+/* Ave_DnsGetTicket: Ave_ stands for AVE, the network program.
+   Starts looking up the address of a server's name (at most 511 letters are copied, and an end mark always follows;
+   AVE_FN_DNS_GET_TICKET). Returns AVE's answer: the request's number (its ticket) for Ave_DnsLookUp and
+   Ave_DnsReleaseTicket, or below 0 on error. The game calls it when it connects to a server by name.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -532,8 +567,9 @@ s16 Ave_DnsGetTicket(char *name) {
     return callResult;
 }
 
-/* Ave_DnsReleaseTicket: Ave_ stands for AVE TCP network module.
-   Frees DNS request id (AVE_FN_DNS_RELEASE_TICKET). Returns the module's answer.
+/* Ave_DnsReleaseTicket: Ave_ stands for AVE, the network program.
+   Frees name look-up request number id once its answer has been read (AVE_FN_DNS_RELEASE_TICKET). Returns AVE's
+   answer.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -551,9 +587,10 @@ s16 Ave_DnsReleaseTicket(s16 id) {
     return callResult;
 }
 
-/* Ave_DnsLookUp: Ave_ stands for AVE TCP network module.
-   Asks for the answer to DNS request id (AVE_FN_DNS_LOOK_UP); when the result is not negative stores the address found
-   in *addr. Returns the module's answer (seen: CpInetDnsLookUp tells -6 and -2 apart from other errors).
+/* Ave_DnsLookUp: Ave_ stands for AVE, the network program.
+   Asks for the answer to name look-up request number id (AVE_FN_DNS_LOOK_UP); when the result is 0 or more it stores
+   the address found in the place addr points to. Returns AVE's answer (seen: CpInetDnsLookUp tells -6 and -2 apart
+   from other errors). The game asks it while it waits for a server's address.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -574,9 +611,11 @@ s16 Ave_DnsLookUp(s16 id, s32 *addr) {
     return callResult;
 }
 
-/* Reads device record number selector from the AVE module (AVE_FN_DG_GET_DEVICE_INFO; the game always asks for record
-   0) and stores its first three words in *deviceId (which _device_check keeps in the device table), *unk4 and *unk8
-   (unused by the game), whatever the result. Returns the module's answer, positive when a record was read.
+/* Reads the record of one network adapter or modem plugged into the console (record number selector; the game
+   always asks for 0) from AVE (AVE_FN_DG_GET_DEVICE_INFO), and stores its first three 4-byte numbers in the places
+   deviceId, unk4 and unk8 point to, whatever the result. The game keeps the first (the device's id) in its device
+   table and does not use the other two. The request asks for 812 bytes back. Returns AVE's answer, above 0 when a
+   record was read. CpInetDevGetStatus calls it when the game checks what is plugged in.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -597,8 +636,9 @@ s16 Ave_DgGetDeviceInfo(s32 selector, s32 *deviceId, s32 *unk4, s32 *unk8) {
     return callResult;
 }
 
-/* Tells the AVE module to use the device with this id, the one Ave_DgGetDeviceInfo read (AVE_FN_DG_SELECT_DEVICE).
-   Returns the module's answer, 0 on success.
+/* Tells AVE (the network program) to use the network adapter or modem with this id, the one Ave_DgGetDeviceInfo read
+   (AVE_FN_DG_SELECT_DEVICE). Returns AVE's answer, 0 on success. CpInetDevSelect calls it before the game
+   connects.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

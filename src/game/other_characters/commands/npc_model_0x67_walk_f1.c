@@ -33,11 +33,13 @@
 
 extern RouteSpot D_006FD8E0;    /* the fixed scenario position it walks to */
 void Npc67_AdvancePhase(Npc *n);
-/* Phase 1 of NPC model 0x67's room 0x16 scene, every frame: the character walks to a fixed place (D_006FD8E0);
-   within 20 game units it turns to 0x5780 (about 123 degrees; 0x10000 is a full turn), plays way 0xD and the scene
-   moves on. Not finished: a first draft that does not rebuild the original yet (71 instructions for 70: the original
-   keeps the character in a saved register across the way change; next: share the way change with 0x690380 as a
-   static function), so the game uses the original's code.
+/* File 1: phase 1 of NPC model 0x67's room 0x16 scene (room 22; which person model 0x67 is is not known yet), every
+   frame: the character walks (way 1) to a set place (8482, 310, 7535 in game units: across, height, along; D_006FD8E0).
+   Within 20 game units it turns to face 0x5780 (about 123 degrees; 0x10000 is a full turn; way 0xD, turn to a given
+   facing, then stand), marks that a scripted move is under way (byte 0xFCC set to 1; the way sets it back to 0 when the
+   turn is done) and the scene moves on to phase 2.
+   Not finished: a first draft that does not rebuild the original yet (one instruction too many: the original keeps the
+   character in one of the processor's registers across the way change), so the game uses the original's code.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

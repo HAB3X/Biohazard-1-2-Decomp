@@ -22,8 +22,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Nav_NearestVisibleNode` | The route node nearest pos (in group, unless negative) that can be seen from pos: Nav_NearestNodeFiltered with flags 2 |
-| `Nav_NearestNodeFacing` | The route node nearest pos (in group, unless negative), preferring one within 45 degrees of heading ang: Nav_NearestNodeFiltered with flags 1 |
+| `Nav_NearestVisibleNode` | The route node nearest pos (in group, unless negative) that can be seen from pos: Nav_NearestNodeFiltered with choice mark 2 ("must be in sight") |
+| `Nav_NearestNodeFacing` | The route node nearest pos (in group, unless negative), preferring one within 45 degrees of heading ang (0x10000 is a full turn): Nav_NearestNodeFiltered with ... |
 
 ### [door_init_slot_program.c](door_init_slot_program.c)
 
@@ -37,7 +37,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Offset` | Adds by to base |
+| `Offset` | Adds by to base: a model's place plus this frame's slide |
 | `Door_EmptySlotStartHook` | Does nothing in File 1 |
 | `task_swing_door_slot` | A task that swings the door's model about the up-down line by the curve the character's motion group picks, playing the curve's sounds as the frames pass |
 | `task_slide_door_slot_in_two_moves` | A task that slides the door's model sideways (along x) by a curve (the second pair of the move lists), tells the task that started it when each part is done, ... |
@@ -61,8 +61,8 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 
 | Function | What it does |
 |---|---|
-| `run_enemy_action_handler` | Runs the handler for an enemy's action and passes its event on; an enemy that has been hit goes to action 2 first when this machine owns the room |
-| `tick_enemy_wait_step` | Counts down an enemy's wait step |
+| `run_enemy_action_handler` | Runs the handler for an enemy's action and tells the other players' machines what changed (Enemy_SendChangedMessage, with what the handler marked in ... |
+| `tick_enemy_wait_step` | Counts down a zombie's wait at a stop on its route (timer0, counted once a frame at 30 a second) |
 
 ### [enemy_route_timers.c](enemy_route_timers.c)
 
@@ -107,16 +107,16 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 
 | Function | What it does |
 |---|---|
-| `handle_zone_action_phase` | One step of a character's action that looks for zone actions |
-| `check_player_zones_and_idle` | For a player (type 0), runs the zone and idle checks; returns 1 when they start an action |
+| `handle_zone_action_phase` | The control check of steps 0x90 and 0x91 of action 1 in File 2 (the character holds at a door for a minute, Char_EndInteractionAndHoldF2) |
+| `check_player_zones_and_idle` | File 2's control check (the test run each frame beside a step) for steps 0x21, 0x22, 0x25, 0x2F, 0x31, 0x38 and others of action 1: for a player (type 0) it ... |
 
 ### [push_zone.c](push_zone.c)
 
 | Function | What it does |
 |---|---|
-| `Count_PushContact` | Each frame a player stands in an object's push zone facing it (within 45 degrees) from a side it can be pushed from, counts the frames (up to 0xFF) and ... |
-| `Zone_MarkTouchingCharacter` | Asks the character in the push zone to start pushing the zone's object (asked action kind 1), when the object may move (File 1: the grid has room; File 2: a ... |
-| `Char_TurnToGridExitSide` | Turns the character to face the object from the side it stands at, when the object can be pushed that way, and asks for push action kind 2 |
+| `Count_PushContact` | Each frame a player stands in an object's push zone facing it (within 45 degrees, an eighth of a turn) from a side it can be pushed from, counts the frames ... |
+| `Zone_MarkTouchingCharacter` | Offers the character in an object's side area a climb onto it: it asks for action kind 1 (actionAskedKind; the action button then starts step 0x36, climbing ... |
+| `Char_TurnToGridExitSide` | Offers the character on top of an object a climb down: it finds the side of the object the character faces (Zone_FindFacedBoxSide: one of four marks), and when ... |
 
 ### [room_switch_tables_f1.c](room_switch_tables_f1.c)
 
@@ -136,12 +136,12 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 |---|---|
 | `Nav_ReadNodes` | Reads the route nodes out of the room's file |
 | `Nav_ResetNodes` | Empties the room's route nodes: all 32 cleared, with no neighbours (-1) and a count of 0 |
-| `Nav_SetUp` | Sets the room's route nodes up from the nodes part f of the room's file (x is passed on, not read) |
+| `Nav_SetUp` | Sets the room's route nodes up from f, the room file's section on nodes |
 | `Nav_GetCount` | How many route nodes the room has |
 | `Nav_GetNodes` | The room's route nodes |
-| `Nav_GetNextNode` | The next node to walk to on the way from node from to node to, from the next-node table (0xFF: no way) |
+| `Nav_GetNextNode` | Which node to walk to next, going from the start node (from) toward the goal node (to): read from the room's next-node table (0xFF: no way there) |
 | `Nav_GetNodePos` | Writes route node i's spot into out |
-| `Nav_CountDistinctNeighbours` | How many different neighbours route node n has (a neighbour listed twice counts once) |
+| `Nav_CountDistinctNeighbours` | How many different neighbours route node n has |
 | `Nav_NearestNode` | The route node nearest the spot pos, of any group (-1: none) |
 | `flGetHierarchySI` | The route node nearest the spot pos among those of one group (any group when group is negative; -1: none) |
 | `Nav_NearestNodeFiltered` | Finds the route node nearest the spot pos, with choices |
@@ -149,7 +149,7 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 | `Nav_RandomNeighbour` | Picks the next route node for a wandering character to walk to, at random |
 | `Nav_NextPoint` | Finds where to walk next on the way from spot b to spot a, through the room's route nodes |
 | `Nav_NextPointInSight` | As Nav_NextPoint, for a character o that must have a clear line to where it walks |
-| `Nav_NextPointInSightNoArg` | The same as Nav_NextPointInSight, without its unused second argument |
+| `Nav_NextPointInSightNoArg` | The same as Nav_NextPointInSight, without its unused second argument: the same steps, line for line |
 
 ### [rooms_2.c](rooms_2.c)
 
@@ -177,8 +177,8 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 | Function | What it does |
 |---|---|
 | `EnemySet_PlaceInRoom` | Puts a wandering enemy on the route points of the room it is in, when that room has any |
-| `EnemySet_CanPassNode` | Answers 1 when an enemy may walk on past route node n, else 0 |
-| `RouteNode_PointByte` | Reads route node node's byte for the point a character has reached (its timer2 counts the points), from D_006D71F0 (per node: how many points, then one byte ... |
+| `EnemySet_CanPassNode` | Answers 1 when a wandering enemy may walk on past route node n, else 0 |
+| `RouteNode_PointByte` | Reads route node node's byte for the point a character has reached (its timer2 counts the points), from the game's list of route bytes (per node: how many ... |
 | `EnemySet_SendIntoRoom` | Sends a wandering enemy through the door into the next room on its way to room to |
 | `EnemySet_WaitThenSendIntoRoom` | A wandering enemy waits by the door, then goes through it on its way to room to |
 | `EnemySet_WaitAtDoor` | A wandering enemy held up at a door on its way to room to: it pushes at the door and goes through once it is free |
@@ -186,7 +186,7 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 | `Play_DoNothingEachFrame` | Does nothing |
 | `Switch_SetUpFromZone` | Gets switch n ready to move, as its door zone says: which program it plays (by the zone's type), its model, and the first move kind and curve |
 | `Switch_RestartCurve` | Starts switch i moving again on the curve its program has reached (its program and step stay as they are) |
-| `Switch_StartCurveNumber` | Starts switch i moving on curve number v of the curve table D_006ED800, whatever its program says |
+| `Switch_StartCurveNumber` | Starts switch i moving on curve v, whatever its program says (a fixed list in the game turns v into the curve) |
 | `EnemySet_ArriveInRoomAndTell` | Moves a wandering enemy into room node and tells the other players |
 
 Drafts that do not match the game yet: `Switch_RunAnimation`, `Switch_StartFromZone`.
@@ -198,13 +198,13 @@ Drafts that do not match the game yet: `Switch_RunAnimation`, `Switch_StartFromZ
 | `EnemySet_FindRouteList` | Finds the list of rooms an enemy set walks round, for the scenario being played |
 | `Route_FindRoom` | Finds where a room is on a route list |
 | `Route_RoomsEitherSide` | Finds the rooms just before and just after a place on an enemy's route, so the game knows where it came from and where it goes next |
-| `EnemySet_StartRouteWait` | Starts an enemy set's wait before it walks on: ten times its own wait number (the two bytes at 0x3C), or 150 frames when that number is not above 0 |
-| `EnemySet_RouteWaitValue` | How many frames an enemy of this type waits at a closed door before it tries again: 30 for most types, 90 for type 1 (gEnemyTypeRouteWait, one number per type) |
+| `EnemySet_StartRouteWait` | Starts an enemy set's wait before it walks on: its own wait number (from the set) times 10 frames, so each unit is a third of a second at 30 frames a second; ... |
+| `EnemySet_RouteWaitValue` | How many frames an enemy of this type waits at a closed door before it tries again: 30 (1 second at 30 frames a second) for most types, 90 (3 seconds) for ... |
 | `EnemySet_Respawns` | Answers 1 when this enemy comes back after it dies (the set's respawn byte is 1), else 0 |
 | `EnemySet_StartRouteWork` | Puts a wandering enemy on its route at the start: picks the route point nearest to where it stands and a point to walk to, starts its wait, and records its new ... |
 | `EnemySet_InitRouteWorkPhase` | Picks the first step of an enemy set's route work, by its state |
-| `EnemySet_AdvanceRouteCursor` | Moves an enemy set on to the next room of its route list (its route node, byte 0x40), back to the first room after the last |
-| `EnemySet_DeadRespawnsNoTimer` | Answers 1 when an enemy set is dead (dead bit 0), comes back after it dies (respawn 1) and its wait timer is off (0xFF), else 0 |
+| `EnemySet_AdvanceRouteCursor` | Moves an enemy set on to the next room of its route list (its place on the list), back to the first room after the last |
+| `EnemySet_DeadRespawnsNoTimer` | Answers 1 when an enemy set is dead, comes back after it dies (its respawn byte is 1) and has no wait timer running (its timer reads 0xFF, "off"), else 0 |
 
 ### [rooms_route_search.c](rooms_route_search.c)
 
@@ -264,15 +264,15 @@ Drafts that do not match the game yet: `Switch_RunAnimation`, `Switch_StartFromZ
 
 | Function | What it does |
 |---|---|
-| `draw_choice_cursor` | Draws the cursor rectangle of a two-way choice (yes or no) once, on the left or the right choice; its width comes from a table indexed by the byte ... |
-| `EnemySet_SetReleased` | Sets `released` (a waiting enemy may start) of the first enemy set whose scene flag is `id` and whose group number is `variant` to `value` |
-| `hold_flag_job_while_character_flagged` | Job: while the character has flag 0x40 set in `flags`, the global byte D_0048BF50 is 0 and (for a partner) the character is in the room the game goes to next, ... |
+| `draw_choice_cursor` | Draws the cursor box of a two-way choice (yes or no) once, on the left or the right choice |
+| `EnemySet_SetReleased` | Lets a waiting enemy start, or holds it again: sets the "released" mark of the first enemy set whose scene flag is id and whose group number is variant to ... |
+| `hold_flag_job_while_character_flagged` | A job step (step 3 of File 2's table of job steps, which the job runner runs each frame) |
 
 ### [table_copy.c](table_copy.c)
 
 | Function | What it does |
 |---|---|
-| `RoomData_CopyThreeTables` | Copies the room block as one piece, then points at the three tables in the copy |
+| `RoomData_CopyThreeTables` | Copies the three tables of the room's effects file in one piece, then notes where each table starts in the copy |
 
 ### [variant_yaw_tables_f1.c](variant_yaw_tables_f1.c)
 

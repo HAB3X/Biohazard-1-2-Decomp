@@ -31,8 +31,8 @@ s32 fptodp(f32 v);
 s32 strlen(void *s);
 
 /* Draws the file reader page, every frame while it is up: the frame, then the open file's icon and text (page step 3),
-   or else up to six file titles taken from the scenario's document pack (the text bank D_0023BFB4), only the ones found
-   (flag bank), with the selection bars on the chosen row and the scroll arrows.
+   or else up to six file titles taken from the scenario's document pack, only the ones found (the game keeps a found
+   mark for each), with the selection bars on the chosen row and the scroll arrows. The menu's page drawing calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -52,7 +52,7 @@ void draw_file_reader_page(void) {
 
     set_font_square_size(0x14);
     set_active_font_packed_rgba(0x80808080);
-    /* The frame (its last piece moved to x D_24A214) and the page's pictures. */
+    /* The frame (its last piece moved across to a place the game keeps) and the page's pictures. */
     q = D_006FEAD0;
     i = count_sprites(q) - 1;
     draw_ui_sprites(q, i, -1);
@@ -79,7 +79,8 @@ void draw_file_reader_page(void) {
             i = 0;
             py = &s.y;
             p++;
-            /* Each document found (all of them with the feature switch 0x5B), from the scroll place, six at most. */
+            /* Each document found (all of them with the developer switch 0x5B on), from the scroll place, six at most.
+               */
             for (; i < count; i++) {
                 size = *p;
                 if (disabled_feature_query_zero(0x5B) != 0 || FlagBank_Test(i) != 0) {
@@ -114,10 +115,11 @@ void draw_file_reader_page(void) {
 }
 
 
-/* Draws the item screen's background (unless gMenuDrawRegistered is set), then the local player's virus percentage as
-   digit pictures, right-aligned to end near x 616, with the "%" picture after it. Nothing while D_00491364 is set or
-   the player's flag 0x1000 is set, or when one of the four menu textures (0x2600 to 0x2603) is missing. Runs every
-   frame while the item screen is up.
+/* Draws two things: the item screen's background (unless the menu's own drawing job is already set up), then the local
+   player's virus percentage as digit pictures, right-aligned to end near 616 dots across, with the "%" picture after
+   it. The percentage is left out while a menu setting (D_00491364, not named yet) is on or the player's status mark
+   0x1000 (not named yet) is on, or when one of the four menu pictures (picture slots 0x2600 to 0x2603) is missing.
+   Runs every frame while the item screen is up.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -201,10 +203,11 @@ void Inventory_DrawVirusPercent(void) {
     }
 }
 
-/* Draws the file list page, every frame while it is up: the frame, then either the chosen entry's name and description
-   (page step 3) or up to six names of the list from the scroll place, with the selection bars and the scroll arrows.
-   Unlike the reader page it takes the names and descriptions from the message table (copy_file_title_text,
-   copy_file_description_text).
+/* Draws the special item list page (the special items the player has found), every frame while it is up: the frame,
+   then either the chosen item's name and description (page step 3) or up to six names of the list from the scroll
+   place, with the selection bars and the scroll arrows. Unlike the file reader page (draw_file_reader_page, above) it
+   takes the names and descriptions from the message table (copy_file_title_text, copy_file_description_text). The
+   menu's page drawing calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -258,7 +261,7 @@ void draw_special_item_list_page(void) {
                 if (disabled_feature_query_zero(0x5B) != 0) {
                     draw_text_at_cursor((char *)copy_file_title_text(i));
                 } else {
-                    /* match: the address is D_00491166[i]; by that name one instruction differs */
+                    /* match: this place is D_00491166[i]; written by that name the code comes out different */
                     draw_text_at_cursor((char *)copy_file_title_text(gWorldState.files[i]));
                 }
                 if (k == gUiScreen->row) {

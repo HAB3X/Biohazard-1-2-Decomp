@@ -56,8 +56,9 @@ void Npc_ClearPersistentTable(void) {
     memset(gNpcRecords, 0, sizeof(gNpcRecords));
 }
 
-/* Empties one of the ten words of D_003614C0, or all ten when i is 0xFF (what they hold is not known yet). The game
-   start empties all ten.
+/* Clears one of ten numbers the game keeps for its whole length (the list D_003614C0; what they hold is not known
+   yet), or all ten when i is 0xFF. Runs when a new game clears its parts (Game_ClearAllSubsystems), which clears all
+   ten.
 
    Games: Both games.
    Versions: Japanese. */

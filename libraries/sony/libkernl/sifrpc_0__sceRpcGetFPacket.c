@@ -13,6 +13,8 @@
 
 /* Picks the next spare reply message. The spares are used in turn, round and round. In: `state`, the link's record.
    Out: the message.
+   The link's reply senders call it: sceSifExecRequest, _request_bind, _request_rdata and _sceRpcGetFPacket2.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c _sceRpcGetFPacket

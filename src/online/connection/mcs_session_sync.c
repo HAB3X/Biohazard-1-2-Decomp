@@ -102,9 +102,10 @@ int mcsls_check_syncflag(int flag) {
 }
 #endif
 
-/* Tells the other players this console has reached sync point `flag` (command 3, tag 0x90 and our player number) and
-   marks the flag as sent for our own player; flag 0 also marks flag 1. Runs while the session waits for the players to
-   join and to start.
+/* Tells the other players this console has reached sync point `flag` (a point every console must reach before the
+   session goes on) and marks the flag as sent for our own player; flag 0 also marks flag 1. The message is three
+   bytes: its length (3, which mcsls_recv reads first), a tag byte (0x90 with our player number in its low four
+   bits) and the flag. Runs while the session waits for the players to join and to start.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -123,8 +124,10 @@ void mcsls_send_command_syncfrag(int flag) {
 }
 
 /* mcsls_send_command_ping: mcsls_ stands for keeping online players in step.
-   Sends a ping (command 7, tag 0x20 and our player number) with its number id and the session's clock (mcsls_w.time),
-   and keeps id to match the answer. Runs while the session measures the link (mcsls_r0_pingpong).
+   Sends a ping (a short message the other side answers at once, so the game can time the round trip) with its number
+   id and the session's clock (mcsls_w.time), and keeps id to match the answer. The message is 7 bytes: its length
+   (7, which mcsls_recv reads first), a tag byte (0x20 with our player number in its low four bits), id, and the
+   4-byte clock. Runs while the session measures the link (mcsls_r0_pingpong).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

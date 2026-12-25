@@ -13,8 +13,9 @@
 #include "held_by_gamma_hunter.h"
 #include "enums/actor_type.h"
 
-/* Puts the character in the hunter's jaws: offset `at` turned by the hunter's bone 19 (its mouth, by this use), less
-   the character's own bone 2, so that bone sits in the mouth. Both functions below use it every frame of the hold.
+/* Puts the character in the hunter's jaws. It takes the offset `at`, turns it the way the hunter's bone 19 (a joint
+   of its skeleton: its mouth, by this use) faces, adds where that bone is, and takes off where the character's own
+   bone 2 sits in its body, so that bone ends up in the mouth. Both functions below use it every frame of the hold.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -32,10 +33,12 @@ static inline void hang_from_jaws(DrawObjFull *o, Enemy *by, Vec3 *at) {
 /* Action 5, step 0x13: caught by a Gamma Hunter from the front. Runs once a frame while the character is held; the
    player sees it turn to the hunter, hang in its jaws while it bites, and be swallowed when the hunter says so
    (GRAB_KILL), or get away and drop to the floor or into the water. Nothing can hit it from anything else meanwhile.
-   Pieces (act[2]): 0 caught; 1 and 2 the caught animation, turning to face the hunter; 3 into the jaws (bite hit
-   0x2A); 4 held (bite hit 0x2B at each bite of the animation) until swallowed; 5 getting away; 6 dropping; 7 and 8
-   landing, then hurt step 0x10 (action 3); 10 and 11 swallowed: no health, dead (action 4, step 8), unseen from
-   animation frame 124; 20 and 21 sinking in deep water, then the water walk (step 0x4A); 0xFF let go.
+   Pieces (act[2]): 0 caught (the hunter's grab kind 0x18); 1 and 2 the caught animation, turning to face the
+   hunter; 3 into the jaws (bite hit kind 0x2A, the first bite's entry in the game's table of hits); 4 held (bite
+   hit kind 0x2B at each bite of the animation) until swallowed; 5 getting away; 6 dropping; 7 and 8 landing, then
+   the hurt action's step 0x10 (action 3, getting up); 10 and 11 swallowed: no health, dead (action 4, step 8, with
+   the dead marks and the dying-here mark), unseen from animation frame 124; 20 and 21 sinking in deep water, then
+   the water walk (normal action step 0x4A); 0xFF let go. The holder is kept in unkB24.
    When the hunter is gone it lets go (0xFF); when the hunter turns to another player, it lets go, or gets away
    (piece 5) once held; when the hunter is hurt or leaves its attack (action 2), it gets away.
    Name: worked out from what it does.
@@ -290,10 +293,11 @@ void Char_HeldInJaws(DrawObjFull *o) {
 }
 
 /* Action 5, step 0x14: caught by a Gamma Hunter that leapt at it. Runs once a frame while held; the same pieces as
-   Char_HeldInJaws (with the leaping animations, gHeldInLeapingJawsMotions), with three differences: an outside change
-   of animation sends it to the water walk (step 0x4A) instead of standing; a hunter that is hurt or leaves its
-   attack before the bite lets it go at once (piece 0xFF), not by the getting-away animation; and a hunter that turns to
-   another player sets it getting away (piece 5) at any piece before 5.
+   Char_HeldInJaws (with the leaping animations, gHeldInLeapingJawsMotions), with these differences: the hunter's
+   grab kind is 0x19 (not 0x18) and the bites are hit kinds 0x2C and 0x2D (not 0x2A and 0x2B); an outside change of
+   animation, or no hunter found at the start, sends it to the water walk (step 0x4A) instead of standing; a hunter
+   that is hurt or leaves its attack before the bite lets it go at once (piece 0xFF), not by the getting-away
+   animation; and a hunter that turns to another player sets it getting away (piece 5) at any piece before 5.
    Name: worked out from what it does.
 
    Games: Both games.

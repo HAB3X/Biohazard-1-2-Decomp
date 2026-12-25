@@ -36,8 +36,11 @@ extern Thing *gGMutantAttacker; /* who hit it */
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed); /* > 0: the motion has ended */
 
-/* Hands back the number it is given. Written this way so it rebuilds the original exactly; the game plays the same.
-   match: with this helper and a named local, y and z read the position before the step, as the original adds them.
+/* Hands back the number it is given. It changes nothing in the game.
+
+   Why it is here: Enemy_MoveByMotion passes the up-and-down and forward position through it, so the rebuilt game adds
+   the move in the same order as the original and matches it byte for byte. The game plays the same.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -49,7 +52,8 @@ static inline f32 Identity_F32(f32 v) {
    allows a change (GMutant_GetStaggerBlendFrames), then strikes (animation 8, its body able to hurt). When the strike
    ends, it takes the next move of its pattern, or chooses its next action.
 
-   When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
+   When the game runs it: once a frame in that step; you see it lash out as it walks. In: t, the G mutant. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -78,15 +82,16 @@ void GMutant_MoveStep5(Thing *t) {
         }
         break;
     }
-    *(s16 *)t->unkC = 0x7FFF; /* 0x7FFF into its second timer (not known yet why) */
+    *(s16 *)t->unkC = 0x7FFF; /* its pattern wait to the most (32767) every frame, so the walk never ends the move */
     GMutant_WalkAlongRoute(t); /* it walks on along its route all the while */
 }
 
 /* Action 2, step 1: the G mutant strikes at its target (animation 8, its body able to hurt), then takes the next move
    of its pattern or chooses its next action. At a fresh start (piece 0xFF) it first takes the route point towards the
-   target and tells the other players' machines (message 0x41).
+   target and tells the other players' machines (message 65, 0x41); the last piece (0xFF, 255) is the fresh start.
 
    When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -116,10 +121,13 @@ void GMutant_AttackStrike(Thing *t) {
     }
 }
 
-/* Action 3, hurt: its body does not hurt, its enemy set is marked as hurt (bit 0x10 of `dead`), the attacker is kept in
-   gGMutantAttacker, and the step it is in runs.
+/* Action 3, hurt: its body does not hurt, its enemy set is marked as hurt for this frame (a mark kept beside the set's
+   dead mark, cleared every frame before the enemy runs), the one who hit it is kept where the G mutant's other steps
+   read it (gGMutantAttacker), and the step it is in runs.
 
-   When the game runs it: once a frame while act[0] is 3. In: t, the G mutant. Out: nothing.
+   When the game runs it: once a frame while it is hurt (action 3); you see it react to the hit. In: t, the G mutant.
+   Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -132,9 +140,11 @@ void GMutant_Hurt(Thing *t) {
 
 /* Action 5, step 2: as GMutant_MoveStep5, while it follows its target: it chases along its route until it may change
    animation, then strikes (animation 8). When the strike has ended and its wait is over, it takes the next move of its
-   follow pattern.
+   follow pattern (its wait was 3 to 10 seconds).
 
-   When the game runs it: once a frame in that step. In: t, the G mutant. Out: nothing.
+   When the game runs it: once a frame in that step; you see it lash out as it follows you. In: t, the G mutant. Out:
+   nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -161,11 +171,12 @@ void GMutant_FollowStep2(Thing *t) {
     GMutant_ChaseAlongRoute(t);
 }
 
-/* Moves an enemy by what its animation moves it this frame (rootMove), turned the way it faces and stretched by its
-   size (unless move flag 8 says to keep the animation's own distance), times moveScale. In action 3, step 5 only its
-   heading turns the move. The Queen Leech, Neptune and the caterpillar use it too.
+/* Moves an enemy by the distance its animation moves it this frame, turned the way it faces and stretched by its size
+   (unless its "unscaled" move mark, mark 8, says to keep the animation's own distance), times its speed factor. In
+   action 3, step 5 only its heading turns the move. The Queen Leech, Neptune and the caterpillar use it too.
 
    When the game runs it: once a frame, from those enemies' updates. In: t, the enemy. Out: nothing; pos changes.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -198,9 +209,11 @@ void Enemy_MoveByMotion(Thing *t) {
     t->pos[2] = pz + g->vel[2];
 }
 
-/* Online, sends the change the G mutant noted this frame (tellOthers) to the other players' machines.
+/* Online, sends the message the G mutant noted this frame (the message number its steps set, such as 65 for a strike)
+   to the other players' machines.
 
    When the game runs it: not known yet (no caller in the C code so far). In: t, the G mutant. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -211,7 +224,8 @@ void GMutant_SendAction(Thing *t) {
 }
 
 /* The test that would let the G mutant glide to a place another machine sent. It always answers 0, so in File 1 it
-   never glides that way.
+   never glides that way. GMutant_CanGlideToSentPose asks it first.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -221,6 +235,7 @@ s32 GMutant_GlideTestReturnsZero(void) {
 
 /* Starts action 6, the glide to the place another machine sent. When the game runs it: from the list of glide starts by
    enemy type (enemy_handlers_f1.c).
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */

@@ -2,7 +2,8 @@
 /* The gamma hunter, File 2: lunging out of the water at its target.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -21,13 +22,16 @@
    In: t, the hunter. Out: nothing. Without a target, nothing happens.
 
    The pieces, by the number in act[2]:
-        0  find the edge between it and the target: come up 50 game units out from it, 170 below the floor the target
-           stands on, facing the edge; start the lunge (animation 0x11). With no edge between them, go back to
-           action 1, step 3
-        1  the lunge: from frame 16, for a few frames, its bite can hurt (and sound 0x4F plays). If it caught someone it
-           can take, it grabs (action 2, step 2)
-        2  set up the drop back: 16 frames of game time to a point 135 below the water's surface (animation 0x12)
-        3  drop back; then action 1, step 3
+     0  find the edge between it and the target: come up 50 game units out from it, 170 below the floor the target
+       stands on, facing the edge; start the lunge (animation 0x11). With no edge between them, go back to action 1,
+       step 3
+     1  the lunge: from animation frame 16, for 2 animation frames in play (D_0023A838, 1 at 60 a second), its bite can
+       hurt and its bite sound 0x4F plays. If it touched someone it can take (func_0057E600, File 2's helper that takes
+       the touched player as its target; its name is still an address), it grabs (action 2, step 2) and sets enemy flag
+       0x2000 while it holds them
+     2  set up the drop back: over 16 60ths of a second (8 frames), 75 game units back and down to 135 below the water's
+       surface (animation 0x12)
+     3  drop back; then action 1, step 3
    Name: worked out from what it does.
 
    How the games differ: File 1's copy plays sound 0x4E and does not set enemy flag 0x2000 on a grab.
@@ -82,7 +86,7 @@ void GammaHunter_LungeFromWaterStepF2(Thing *t) {
             break;
         }
         if (v->canGrab == 1 && func_0057E600(t)) {
-            t->enemyFlags |= 0x2000; /* File 2 also sets status bit 0x2000 */
+            t->enemyFlags |= 0x2000; /* enemy flag 0x2000 while it holds someone */
             GammaHunter_StartAction(t, 2, 2);
         }
         break;

@@ -17,11 +17,13 @@
 
    When the game runs it: every frame while the player is in the lobby. It reads the USB keyboard, copies the
    controller's buttons (newly pressed, held, and repeating) for the lobby's use, and runs the screen numbered in
-   gLobbyScreen:
+   gLobbyScreen (the lobby's current screen):
      0  load the lobby's pictures          1  the lobby's main screens      3  connect to the lobby server again
      4  start the game                     5  connect (its answer is passed on)
      6  an account's page                  7  the account screens          8  disconnect
-     9  func_005BC370 (not named yet)      10 reload the lobby page        0x17 clear the lobby's flags
+     9  the account page's way out: back to the account page, or out of online play (func_005BC370)
+     10 reload the lobby page              23 clear the lobby's flags
+   Callers: CnfWork_RunLobby and go_to_lobby each frame, and the lobby's task (Lobby_RunTaskFrame).
    Out: screen 5's answer; 0 for every other screen.
 
    File 1's Lobby_RunFrame (online_front_end_short.c) has two screens fewer and another keyboard call.
@@ -64,7 +66,7 @@ s32 Lobby_RunFrame(void) {
     case 10:
         LobbyPage_Reload();
         break;
-    case 0x17:
+    case 0x17: /* 23 */
         FrontEnd_ClearFlags();
         break;
     }

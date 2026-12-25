@@ -90,6 +90,8 @@ typedef struct {
     s16 savedMotion;        /* 0xD2C / 0xD44 */
 } ScissortailEdgeView;
 
+extern f32 D_00239E24;          /* a quarter of pi (0.7853982): an eighth of a turn, in radians */
+extern f32 D_00239E28;          /* seven quarters of pi (5.4977875): an eighth of a turn the other way */
 extern f32 D_00239E2C;
 extern f32 D_00239E30;
 

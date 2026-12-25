@@ -32,7 +32,7 @@ extern MapState gMapScreen;
 
 /* The item message window's background (its picture scrolls by scroll, a 0x200 wide wrap). */
 
-/* match: declared without a prototype, as the original callers see it (the arguments are passed as plain ints). */
+/* match: declared without its list of inputs, as the original's callers see it. */
 
 extern FileBgTint *gFilesBackground;
 

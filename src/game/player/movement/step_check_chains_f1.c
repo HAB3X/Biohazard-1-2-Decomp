@@ -22,10 +22,13 @@
    (Char_CheckActionButton starts the step) and waits for the answer.
    When the game runs it: once a frame in step 0x36, online only.
    In: o, the character. Out: 1 when the step changed, else 0. It takes the server's answer (serverAnswer: 1 yes, 2 no)
-   when it is for this request (requestId) and keeps it in sub-step 2. While sub-step 1 is 2 or 3: yes moves on to
-   sub-step 4 and tells the others; no, or the wait (timer0, in frames) running out, puts it back to standing with the
-   standing animation (0x2050) blended in over 10 frames. Name: worked out from what it does.
-   Code note: the sub-step test is a switch with one shared return 0 after it, as in File 2's copy (match).
+   when it is for this request (requestId) and keeps it in its second progress number (act[3]). While the step's first
+   progress number (act[2]) is at piece 2 or 3: yes moves on to piece 4 and tells the others; no, or the wait running
+   out (timer0, counted down once a frame, 30 a second), puts it back to standing with the standing animation (0x2050)
+   blended in.
+   What the player sees: the character waits a moment at the thing; then it opens or moves, or the character gives up
+   and stands.
+   Name: worked out from what it does.
 
    How the games differ: File 2's copy is in step_check_chains_f2.c.
 
@@ -73,9 +76,11 @@ s32 Char_WaitForServerAnswer(DrawObjFull *o) {
 }
 
 /* When you let go of back while backing away, the character turns on the spot if a turn button is held (right 8, left
-   4; the step set comes from its motion kind: 0x22 to 0x24 set 1, 0x2E and 0x2F set 2, others set 0), or else stops
-   (sub-step 1 set to 0xFF). Returns 1 when it turned or stopped, 0 while back is held. Name: worked out from what it
-   does.
+   4; the step list comes from what it is doing, its motion kind: 0x22 to 0x24 list 1, 0x2E and 0x2F list 2, others
+   list 0), or else stops (its backing-away step is marked finished: sub-step 0xFF). First it asks Char_StepAlwaysOne,
+   which always answers 1, so that test never stops it. Returns 1 when it turned or stopped, 0 while back is held.
+   When it runs: from the control check of the backing-away step.
+   Name: worked out from what it does.
 
    How the games differ: File 2's copy is in step_check_chains_f2.c; it does not list motion kind 4.
 

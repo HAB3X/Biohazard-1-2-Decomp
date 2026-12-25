@@ -11,16 +11,21 @@
 s32 func_006C97A0(void);
 void func_006C97D0(void);
 
-/* Gives the last library answer the steps below kept (D_0024B50C; below 0 is an error).
+/* Answers the last answer of Sony's DNAS library (the disc-check library, which also unpacks the protected online
+   update) that the steps below kept in D_0024B50C; below 0 is an error. It sits in File 2's INSDNAS program at the same
+   place as NETDNAS's InetDNAS2ConnectGetError; no caller was found in the C or the asm.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_006AF080(void) {
     return D_0024B50C;
 }
 
-/* Unpacks one block of protected data, one step per call: arg2 and arg3 are the library's two buffers (for the update:
-   the patch work and the data received), limit the most bytes allowed. Returns the data's size in bytes once done, -1
-   after a failure, 0 while it is still going. No direct caller was found in the C or the asm.
+/* Unpacks one block of protected data (data locked by Sony's DNAS library so only a real disc can use it, such as the
+   online update), one step per call: arg2 and arg3 are the two pieces of memory the library works in (for the update:
+   the patch's work copy and the data received), limit the most bytes allowed. Returns the data's size in bytes once
+   done, -1 after a failure, 0 while it is still going. No caller was found in the C or the asm. The library calls it
+   makes have no names yet: func_006C97A0 opens the library, func_006CF888 reads the data and its size, func_006CF8D8
+   hands it on, func_006C97D0 closes the library; D_0024B508 keeps the size.
    Games: File 2 only.
    Versions: Japanese. */
 s32 func_006AF090(s8 *step, s32 unused, void *arg2, void *arg3, s32 limit) {
@@ -66,11 +71,14 @@ s32 func_006AF090(s8 *step, s32 unused, void *arg2, void *arg3, s32 limit) {
     return 0;
 }
 
-/* The same steps as func_006AF090 with two other library calls (func_006C97E8, func_006CA128). File 2's network set-up
-   (ms_net_patch_set, step 0x46) calls it every frame to unpack the online update into the patch work (at most 0x8000
-   bytes, 32 KB). Returns the size in bytes once done, -1 after a failure, 0 while it is still going.
+/* The same steps as func_006AF090 with two other calls into Sony's DNAS library (func_006C97E8 reads the data,
+   func_006CA128 hands it on; their real names are not known yet). File 2's network set-up (ms_net_patch_set, step 0x46)
+   calls it every frame to unpack the online update (a fix to the game's code downloaded from the server) into the
+   patch's work copy (at most 32 KB), and the save code (own2_f2.c) to check a saved update. Returns the size in bytes
+   once done, -1 after a failure, 0 while it is still going.
 
-   @bug: step 11 passes `handle`, which nothing sets.
+   @bug: step 11 passes `handle`, which nothing sets, so the library gets whatever number was left in that memory. What
+   that does in the game is not known.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -99,9 +107,8 @@ s32 func_006AF1D0(s8 *step, s32 unused, void *arg2, void *arg3, s32 limit) {
         break;
     case 11:
         *step = 15;
-        /* match: the game loads the unset local from its stack slot, so it lived in memory: proven from its code.
-           Read here through a cast of its own address, the smallest form that does it (lead ruling 2026-12-24);
-           the original's spelling (a cast, a union or a volatile) is not known. */
+        /* Code note: the original reads `handle` from memory, where it was never set; it is read here through its own
+           address to rebuild that (lead ruling 2026-12-24). How the original wrote it is not known. */
         D_0024B50C = func_006CA128(*(s32 *)&handle, D_0024B508);
         if (D_0024B50C < 0) {
             *step = 99;

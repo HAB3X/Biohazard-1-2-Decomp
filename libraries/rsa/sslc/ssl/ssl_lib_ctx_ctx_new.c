@@ -79,6 +79,8 @@ struct SslCtxGlobal *get_sslc_global(void);
    saved sessions, an empty store of trusted certificates, the default cipher list and the three fingerprint methods
    the protocols need. The game makes one before it opens connections. Out: the record, or nothing with an error
    noted.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by sceHTTPSOpen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_ctx.c SSL_CTX_new
@@ -92,7 +94,7 @@ SSL_METHOD *meth;
 
     if (meth == NULL) {
 #line 1276 /* the line number is part of the binary */
-        SSLerr(168, 196);
+        SSLerr(168, 196); /* error note: ssl_ctx_new, "null ssl method passed" */
         return (NULL);
     }
     ret = (SSL_CTX *)Malloc(sizeof(SSL_CTX));
@@ -117,7 +119,7 @@ SSL_METHOD *meth;
     ret->remove_session_cb = NULL;
     ret->get_session_cb = NULL;
 
-    memset(&ret->sess_connect, 0, 44);
+    memset(&ret->sess_connect, 0, 44); /* zero the 11 session counters (44 bytes) */
 
     ret->references = 1;
     ret->info_callback = NULL;
@@ -149,33 +151,33 @@ SSL_METHOD *meth;
     ret->cert_store = SSLCERT_STORE_new();
     if ((ret->cert_store != NULL) && (SSL_get_ex_data_X509_STORE_CTX_idx() < 0)) {
 #line 1357 /* the line number is part of the binary */
-        SSLerr(168, 269);
+        SSLerr(168, 269); /* error note: ssl_ctx_new, "x509 verification setup problems" */
         goto err;
     }
 
     ssl_create_cipher_list(ret->method, &ret->cipher_list, &ret->cipher_list_by_id, SSL_DEFAULT_CIPHER_LIST);
     if ((ret->cipher_list == NULL) || (sk_num(ret->cipher_list) <= 0)) {
 #line 1369 /* the line number is part of the binary */
-        SSLerr(168, 161);
+        SSLerr(168, 161); /* error note: ssl_ctx_new, "library has no ciphers" */
         goto err2;
     }
 
     if ((ret->rsa_md5 = EVP_OBJ_get_digestbyname("ssl2-md5")) == NULL) {
-        SSLerr(168, 241);
+        SSLerr(168, 241); /* error note: ssl_ctx_new, "unable to load ssl2 md5 routines" */
         goto err2;
     }
     if ((ret->md5 = EVP_OBJ_get_digestbyname("ssl3-md5")) == NULL) {
-        SSLerr(168, 242);
+        SSLerr(168, 242); /* error note: ssl_ctx_new, "unable to load ssl3 md5 routines" */
         goto err2;
     }
     if ((ret->sha1 = EVP_OBJ_get_digestbyname("ssl3-sha1")) == NULL) {
-        SSLerr(168, 243);
+        SSLerr(168, 243); /* error note: ssl_ctx_new, "unable to load ssl3 sha1 routines" */
         goto err2;
     }
     if (SSL_feature_test(2)) {
         if ((ret->dss1 = EVP_OBJ_get_digestbyname("DSA-SHA1")) == NULL) {
 #line 1393 /* the line number is part of the binary */
-            SSLerr(168, 1102);
+            SSLerr(168, 1102); /* error note: ssl_ctx_new, "unable to load dsa sha1 routines" */
             goto err2;
         }
     } else {
@@ -189,13 +191,13 @@ SSL_METHOD *meth;
     CRYPTO_new_ex_data(ex_meth, (char *)ret, &ret->ex_data);
 
     ret->extra_certs = NULL;
-    ret->default_rbuf_size = 4096;
-    ret->default_wbuf_size = 16384;
+    ret->default_rbuf_size = 4096; /* the read area starts at 4,096 bytes */
+    ret->default_wbuf_size = 16384; /* the write area is 16,384 bytes (one full record) */
 
     return (ret);
 err:
 #line 1430 /* the line number is part of the binary */
-    SSLerr(168, 33);
+    SSLerr(168, 33); /* error note: ssl_ctx_new, "out of memory" */
 err2:
     if (ret != NULL) {
         SSL_CTX_free(ret);

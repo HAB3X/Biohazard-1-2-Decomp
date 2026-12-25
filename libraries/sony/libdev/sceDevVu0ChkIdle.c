@@ -12,8 +12,10 @@
 #include "sdk/libdev/common_6.h"
 #include "sdk/libdev/libdev_internal.h"
 
-/* Says whether either vector unit is in the middle of a program. Out: 1 when one is running, 0 when both are idle
-   (the opposite of what "ChkIdle", KFIV's name, suggests).
+/* Says whether either vector unit (VU0 or VU1, the console's two small maths processors) is in the middle of a program.
+   A debugging aid from Sony's library: no code in the game calls it. Out: 1 when one is running, 0 when both are idle
+   (the opposite of what "ChkIdle", King's Field IV's name, suggests).
+   Name: from King's Field IV's decomp; the game's symbol lists still call it func_00102350.
    Games: Both games.
    Versions: Japanese. */
 // src: KFIV src/game/libdev/sceDevVu0ChkIdle.c sceDevVu0ChkIdle

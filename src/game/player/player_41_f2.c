@@ -28,18 +28,21 @@ void Actor_SetTrackRestartMarks(ActorF2 *o);
 s8 Actor_AdvanceMotionTracks(ActorF2 *o, f32 speed);
 void Scissortail_StartMotion(ActorF2 *o, s32 id);
 
-/* The scissortail's movement step 12 (D_0071F680) in File 2: online, it slides to the place and heading another machine
-   sent, so all machines show it in the same spot. Piece 0 splits the move and the turn into 20 equal parts (20 frames,
-   two thirds of a second) and starts motion 9 when unkCE2 is set, else motion 8. Piece 1 plays the animation and moves
-   and turns one part a frame; after the last part it stands exactly on the saved place and heading and takes back its
-   saved action, step and timers.
+/* The scissortail's movement step 12 in File 2 (entry 12 of its step list, D_0071F680): online, it slides to the
+   place and facing another player's machine sent, so every machine shows it in the same spot. Piece 0 splits the move
+   and the turn into 20 equal parts (20 frames, two thirds of a second at 30 a second) and starts one of its two
+   sliding animations (animation 9 of its set when byte unkCE2 is set, else 8; what picks between them is not known
+   yet). Piece 1 plays the animation and moves and turns one part a frame; after the last part it stands exactly on
+   the sent place and facing and takes back the action, step and timers it had before. Runs every frame while the
+   slide lasts.
    Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy_SlideToSavedPos(ActorF2 *o) {
+    /* for this frame: walls do not stop it and nothing can hit it */
     o->moveFlags = 5;
-    o->unkC9E = 1;
+    o->unkC9E = 1; /* set every frame of the slide (what it does is not known yet) */
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
@@ -74,9 +77,12 @@ void Enemy_SlideToSavedPos(ActorF2 *o) {
     }
 }
 
-/* Online: can enemy types 18 and 64 slide to the place another machine sent? (their row of gEnemyPoseChecks). Only when
-   the saved action is 1 (moving about) and its step is 0, 1, 3, 5, 6, 8, 9, 11, 12 or 13: it works out the way and the
-   turn to the saved place, and answers 1 when that place is more than 10 and under 500 game units away (else 0).
+/* Online: answers 1 when a monster of enemy type 18 or 64 (neither identified yet) may slide to the place another
+   player's machine sent for it, else 0. This is their entry in the list of such checks by enemy type
+   (gEnemyPoseChecks). It may only when the action it was sent in is 1 (its normal moves) and the step is one of 0,
+   1, 3, 5, 6, 8, 9, 11, 12 or 13 (what each step is for these monsters is not known yet). It then works out the move
+   and the turn to that place, and says yes when the place is more than 10 and under 500 game units away. Runs when
+   such a monster's news arrives (through the type's entry, by common_update.c).
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -112,10 +118,12 @@ s32 func_0065B580(Thing *t) {
     return r;
 }
 
-/* Moves a character by its pending pushes and clears them: it builds the character's turn from its three angles
-   (another builder while in action 2), turns the local push (pushLocal) by it, adds that and the world push (pushWorld)
-   to the position, and puts the new position into the character's matrix (its place-and-turn table). Its callers are
-   not in C yet.
+/* Moves a character by the pushes waiting for it this frame and clears them. There are two: one along the way the
+   character faces (pushLocal, such as a step forward) and one in the room's own directions (pushWorld, such as being
+   shoved). It works out the character's turn from its three angles (in action 2 with the other of the game's two
+   ways of doing that; why is not known yet), turns the facing push by it, adds both to the character's place, and
+   puts the new place into the character's matrix (the table of numbers that places and turns its model). Its callers
+   are not in C yet, so when it runs is not shown here.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -141,9 +149,11 @@ void Actor_ApplyPush(DrawObjFull *o) {
     m->m[3][2] = o->pos[2];
 }
 
-/* Looks ahead of a character for a wall: traces a line of `length` game units from its position, tipped by its pitch
-   and turned by its heading plus yawOffset (0x10000 a full turn), against the room (collision mask 0x20FFFF). Out: 1
-   when it hits, with the wall's facing in `normal` and the hit point in `hit`; else 0. Its callers are not in C yet.
+/* Looks ahead of a character for a wall: draws an invisible line `length` game units long from where it stands, tilted
+   up or down as the character is (its pitch) and turned the way it faces plus yawOffset (0x10000 is a full turn),
+   and tests it against the room's walls (the collision kinds 0x20FFFF picks). Out: 1 when the line hits a wall, with
+   the way the wall faces in `normal` and the point hit in `hit`; else 0. Its callers are not in C yet, so when it
+   runs is not shown here.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -173,9 +183,11 @@ s32 Actor_ProbeForward(DrawObjFull *o, f32 *normal, f32 *hit, s16 yawOffset, f32
     return 0;
 }
 
-/* A room task in the End of the Road scenario (entry 2 of D_0074ECF0): sinks an effect into the floor. After `delay`
-   frames it finds the effect of kind `id` and moves it by D_24923C a frame (its speed) for about 60 frames (2 seconds),
-   then ends. A delay of 0xFF puts the effect at height -200 at once and ends.
+/* A room task in End of the Road (entry 2 of that scenario's task list, D_0074ECF0): lowers one of the room's effects
+   (a model drawn as an effect; which one is not known yet) into the floor. After `delay` frames (30 a second) it
+   finds the effect of kind `id` and moves it down by 200/60 game units a frame (D_24923C holds -200 / 60) for 61
+   frames, about 2 seconds, so it ends 200 game units down; then the task ends. A delay of 0xFF (255) puts the effect
+   at once at height -200 game units, already lowered, and ends.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -209,10 +221,12 @@ void func_006F7F80(void *task) {
     }
 }
 
-/* A room-script job step: waits for a character. While the character has flag 0x40 (a partner must also be in the room
-   the game goes to next, gOptions.nextRoom) and D_0048BF50 is 0, the job goes on to its state 3 and keeps the state it
-   was in to come back to. Otherwise it clears the job's two player flags (args[0] and args[1]) for this player and
-   ends.
+/* A room-script job step (a job is one running task of a room script) that waits on a character. When the character
+   has flag 0x40 (what sets it is not known yet), the game-wide byte D_0048BF50 is 0, and the character is a player or
+   is a computer partner already in the room the game goes to next (gOptions.nextRoom), the job moves on to the step it
+   saved for later (unk3) and sets that saved step to 3. Otherwise it clears the job's two player flags (whose numbers
+   are its first two settings) for this player and the job ends. Runs once a frame from the job's step list while the
+   job waits.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -231,8 +245,9 @@ void Job_WaitForActor(Job *j, DrawObjFull *a) {
 /* A room-script job that raises an event flag once enough time has passed in the scenario. The player sees nothing
    directly; the room script can read the flag later. Runs once, as one of the jobs a room script starts for a player,
    and ends at once.
-   In: j, the job: j->player is the player it is for; j->args[0] is the flag to raise. Out: nothing. Script counter 0
-   counts the time. The table D_0074FD60 gives the time to reach: one row for offline and one for online, one time in
+   In: j, the job, with the player it is for and the number of the flag to raise (its first setting). Out: nothing.
+   The time is the room script's counter 0 (gScriptCounters[0]; the unit is whatever the script counts in, which is
+   not shown here). The table D_0074FD60 gives the time to reach: one row for offline and one for online, one time in
    each for each of the four difficulties. A computer-run partner never gets the flag.
 
    Games: File 2 only.
@@ -254,8 +269,10 @@ void func_006FCFF0(Job *j) {
     Job_Clear(j); /* either way the job is done */
 }
 
-/* Online: can enemy type 44 slide to the place another machine sent? (its row of gEnemyPoseChecks). The same test as
-   func_0065B580 with other steps of action 1 (0 to 5 and 7).
+/* Online: answers 1 when a monster of enemy type 44 (not identified yet) may slide to the place another player's
+   machine sent for it, else 0 (its entry in gEnemyPoseChecks). The same test as for types 18 and 64 just above: the
+   action it was sent in must be 1 and the step one of 0 to 5 or 7, and the place more than 10 and under 500 game units
+   away. Runs when such a monster's news arrives (common_update.c).
    Name: worked out from what it does.
 
    Games: File 2 only.

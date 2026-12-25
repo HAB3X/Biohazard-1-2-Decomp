@@ -34,10 +34,11 @@ extern ThreadRequestQueue topArg;
 
 void topThread(ThreadRequestQueue *queue);
 
-/* Makes the "helper job" that lets signal handlers wake, pause or reorder the program's jobs. A signal handler cannot
-   always do those things itself, so it leaves a note and the helper job (topThread) carries it out. Runs once at
-   start-up, from _InitSys.
+/* Makes the "helper job" that lets interruption handlers (code that runs the moment hardware breaks in) wake, pause or
+   reorder the program's jobs. An interruption handler cannot always do those things itself, so it leaves a note and the
+   helper job (topThread) carries it out. Runs once at start-up, from _InitSys.
    Out: the helper job's number, or -1 when it exists already or could not be made.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/thread.c InitThread
@@ -51,8 +52,8 @@ int InitThread(void)  {
     sema.maxCount = 255;
     topSema = CreateSema(&sema);
     if (topSema < 0) return -1;
-    /* Step 3. Describe the helper job (its function, its own stack, top priority) and make it. On failure delete the
-       lock. */
+    /* Step 3. Describe the helper job (its function, its own work area of memory for its notes and answers, top
+       priority) and make it. On failure delete the lock. */
     thread.entry = (void (*)(void *))topThread;
     thread.stack = stack;
     thread.stackSize = TOP_THREAD_STACK_SIZE;

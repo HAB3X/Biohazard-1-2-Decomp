@@ -21,7 +21,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Effect_UpdateDriftingFragment` | Moves a drifting spark one frame: it spins, moves by its speed and speeds up |
-| `Effect_AdjustPartFade` | Fades every part of an effect in or out by delta (added to each colour channel, kept between 0 and 1) |
+| `Effect_AdjustPartFade` | Fades every part of an effect in or out by delta |
 | `Effect_UpdateWithSound` | The every-frame update of an effect that makes one sound: hidden for its delay (frames, 30 a second), it shows, and after its sound delay plays its sound once ... |
 
 ### [effect_falling_and_delayed_spawn_f2.c](effect_falling_and_delayed_spawn_f2.c)
@@ -31,8 +31,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Effect_UpdateFalling` | The every-frame update of an effect that falls (Effect_WaitThenFall starts it): it moves by its speed, falls faster each frame and drags its parts along |
-| `func_0068FCB0` | Starts the owner-timer task (OwnerTimer_Task) for a living character, unless one is already running for that character, and notes the low two bits of flags for ... |
-| `EffectJob_SpawnDelayedEffectsAtList` | Starts effect 4 at every place of the list the job's first value picks (D_24A3C8, with D_24A3D0 places), each waiting the job's second value in frames (30 a ... |
+| `func_0068FCB0` | Starts a short timer for a living character: a task (OwnerTimer_Task, a small job the game runs every frame) that counts 15 frames down (half a second at 30 a ... |
+| `EffectJob_SpawnDelayedEffectsAtList` | Starts effect number 4 (what it looks like is not known yet) at every place of a list, each waiting the job's second value in frames (30 a second) before it ... |
 
 ### [effect_on_character_joint_f1.c](effect_on_character_joint_f1.c)
 
@@ -40,16 +40,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Effect_UpdateOnCharacterJoint` | The every-frame update of an effect that follows a player (Effect_SpawnPlayerFollowers starts it): it runs only while the current room's extended flag is set ... |
+| `Effect_UpdateOnCharacterJoint` | The every-frame update of an effect that follows a player |
 
 ### [effect_on_floor_81_and_heights.c](effect_on_floor_81_and_heights.c)
 
 | Function | What it does |
 |---|---|
-| `Effect_SpawnSurfaceEffectOnFloor` | Starts surface effect kind on the floor under pos, but only when that floor is of collision kind 0x81 (which floors those are is not known yet) |
-| `Effect_RecordHeight` | Notes the height a player (number 0 to 3) is at, in D_0070E4C0, as they start to fall; the water splash later sizes itself from it |
+| `Effect_SpawnSurfaceEffectOnFloor` | Starts a surface effect (an effect drawn on a floor or water, picked by its number, kind) on the floor under pos, but only when that floor is of collision kind ... |
+| `Effect_RecordHeight` | Notes the height a player (number 0 to 3) is at, in a table of four heights, one for each player (D_0070E4C0), as they start to fall; the water splash later ... |
 | `Eff_SpawnWaterSplash` | Makes the splash you see and hear when a character falls into water or moves in it |
-| `Effect_GetSpawnPoint` | Works out where an effect starts on a character: at the character, or at joint node of its model (0xFF: none), plus an offset x, z turned the way the character ... |
+| `Effect_GetSpawnPoint` | Works out where an effect starts on a character: at the character, or at one joint (a moving point of the model's skeleton, number node; 0xFF: none, use the ... |
 
 ### [effect_part_track_readers_f1.c](effect_part_track_readers_f1.c)
 
@@ -71,7 +71,7 @@ Drafts that do not match the game yet: `Effect_SampleTrackPose`.
 |---|---|
 | `Effect_UpdateWithRandomPartAngle` | The every-frame update of an effect with one part turned at random: on its first frame it picks one of 16 angles (a sixteenth of a full turn, 0x10000, each) ... |
 | `Effect_UpdateDelayed` | The every-frame update of an effect that waits before it shows: hidden for its delay (frames, 30 a second), then each frame it places its parts from their ... |
-| `Effect_FollowParentAndPlaySound` | The every-frame update of a sound effect that sticks to a character (an animation event starts it, MotEvent_Effect): on its first frame it picks its sound ... |
+| `Effect_FollowParentAndPlaySound` | The every-frame update of a sound effect that sticks to a character (an animation event starts it, MotEvent_Effect): on its first frame it picks its sound by ... |
 
 ### [effect_random_yaw_and_spinner_f2.c](effect_random_yaw_and_spinner_f2.c)
 
@@ -89,37 +89,37 @@ Drafts that do not match the game yet: `Effect_SampleTrackPose`.
 | Function | What it does |
 |---|---|
 | `Effect_Release` | Ends an effect: frees its parts' records and gives its slot back to the effect pool |
-| `EffectJob_StartListedEffects` | Starts up to four room effects at once: for each of the job's values 1 to 4 that is not 0xFF, the effect at that number of the room's effect lists (position ... |
-| `EffectJob_SpawnEffectsAtList` | Starts effect 5 at every place of the list the job's first value picks (D_0074E570, with D_24A3E0 places) |
-| `EffectJob_SpawnTwoDelayedEffects` | Starts effect 7 at two fixed places (D_0074E580), each waiting the job's second value in frames (30 a second) before it shows |
+| `EffectJob_StartListedEffects` | Starts up to four room effects at once |
+| `EffectJob_SpawnEffectsAtList` | Starts effect number 5 (what it looks like is not known yet) at every place of a list |
+| `EffectJob_SpawnTwoDelayedEffects` | Starts effect number 7 (what it looks like is not known yet) at two fixed places, kept in a table in the game's data, each waiting the job's second value in ... |
 
 ### [effect_room_lights_and_followers.c](effect_room_lights_and_followers.c)
 
 | Function | What it does |
 |---|---|
-| `key_value` | Gives a light key's value (Key_Interpolate reads keys through it) |
-| `Effect_SpawnInZone` | Starts effect 0x22 at point at, only in scenario 24 (0x18) and only inside a sound area whose id's high byte is 0x43 or 0x44 |
-| `Effect_RunSparkStep` | Runs one frame of a drifting spark thing by its action (start, fly or end) through the table jtbl_006D5BE8 |
+| `key_value` | Gives a light key's value |
+| `Effect_SpawnInZone` | Starts effect number 34 (0x22; what it looks like is not known yet) at point at |
+| `Effect_RunSparkStep` | Runs one frame of a drifting spark by the step it is on (0 start, 1 fly, 2 end), from the spark's list of steps |
 | `Effect_StepKeyedChannel` | Moves channel ch of light effect p one frame along its n keys from key k: Key_Interpolate gives the value at the channel's frame, which becomes a size ... |
 | `Key_Interpolate` | Gives the value at frame of n keys (each a value and the frame it is reached at), on a straight line between the two keys either side; before the first key the ... |
-| `Effect_RunOwnerEffectStep` | Runs one frame of an effect that shows only in some rooms, by its action (start, run or end), through the table jtbl_006D81B8 |
-| `Effect_ShowIfRoomAllows` | Shows effect e only in scenario 35 (0x23, Below Freezing Point), while event flag 0x40000 of bank 7 is clear and the room has a height listed in D_006D8190; ... |
-| `Effect_SpawnSurfaceEffect` | Starts the effect the surface table gives for kind (a splash and the like), on the owner's matrix when there is one and offset by ofs; the owner owns it |
-| `Effect_ResetScaleAndColour` | Gives a new effect its model and resets its three sizes, its colour and two more values to 1 |
+| `Effect_RunOwnerEffectStep` | Runs one frame of an effect that shows only in some rooms of Below Freezing Point, by the step it is on (0 start, 1 run, 2 end) from the effect's list of steps |
+| `Effect_ShowIfRoomAllows` | Shows effect e only in scenario 35 (0x23, Below Freezing Point), while one story flag is still off and the room has a height in a table of one height for each ... |
+| `Effect_SpawnSurfaceEffect` | Starts the effect the surface table gives for kind (a splash and the like) |
+| `Effect_ResetScaleAndColour` | Gives a new effect its model and resets its three sizes, its colour (red, green, blue and see-through level, kept at 0x208 to 0x214 of the effect's record) and ... |
 | `Effect_UpdateDelayed` | Runs one frame of an effect that waits before it shows: hidden for its delay (timer0, frames), then each frame its parts' poses are read and the changed ones ... |
-| `Effect_FollowParentAndPlaySound` | Runs one frame of an effect that follows a character: on its first frame it picks its start by whether the target is a player, or frees itself when it has no ... |
+| `Effect_FollowParentAndPlaySound` | Runs one frame of an effect that follows a character: on its first frame it picks its sound by whether the target is a player, or frees itself when it has no ... |
 | `Effect_WaitThenStart` | Runs one frame of an effect's start delay: counts timer0 (frames) down, then switches to its simple update (Effect_UpdateSimple) and runs it at once |
 
 ### [effect_sample_part_channel11.c](effect_sample_part_channel11.c)
 
 | Function | What it does |
 |---|---|
-| `Effect_InitSpinningParticle` | Starts a spinning particle (action 0 of its update): shown, with random spin speeds, 5 frames before it fades, and a drift: variant 0 sideways 5 game units a ... |
-| `Effect_Release` | Frees an effect's parts and gives the effect back to the pool when it ends (an effect's last action) |
-| `Effect_ReleaseCopyB` | Frees an effect's parts and gives the effect back to the pool when it ends (an effect's last action) |
-| `Effect_ReleaseCopyC` | Frees an effect's parts and gives the effect back to the pool when it ends (an effect's last action) |
-| `Effect_SamplePartChannel11` | Reads every type-11 channel of an effect piece at the owner's frame and keeps one minus its value over 16, times scale, as the piece's size |
-| `Effect_StartOwnerEffect` | Starts effect 0x23 on a character when its motion's effect event says so (MotEvent_Effect) |
+| `Effect_InitSpinningParticle` | Starts a spinning particle (step 0 of its list of steps; Effect_UpdateScatteredFragment is step 1): shown, with random spin speeds, 5 frames (a sixth of a ... |
+| `Effect_Release` | Frees an effect's parts and gives the effect back to the pool when it ends (an effect's last step) |
+| `Effect_ReleaseCopyB` | The second of the three copies of Effect_Release (see there): frees an effect's parts and gives the effect back to the pool at its last step |
+| `Effect_ReleaseCopyC` | The third of the three copies of Effect_Release (see there): frees an effect's parts and gives the effect back to the pool at its last step |
+| `Effect_SamplePartChannel11` | Reads a piece's fade for this frame: what the player sees is the piece fading in or out |
+| `Effect_StartOwnerEffect` | Starts effect number 35 (0x23; what it looks like is not known yet) on a character when its motion's effect event says so (MotEvent_Effect) |
 
 ### [effect_sampled_update_f2.c](effect_sampled_update_f2.c)
 
@@ -136,17 +136,17 @@ Drafts that do not match the game yet: `Effect_SampleTrackPose`.
 | `Effect_UpdateStandard` | Runs one frame of the standard effect, the update most effects use: hidden for its delay, then shown at its offset, and each frame its parts' poses are read ... |
 | `Effect_UpdateWithRandomPartRoll` | Runs one frame of an effect like Effect_UpdateStandard whose second part gets a random roll (one of 16 steps of 0x1000, 0x10000 a full turn) when it appears |
 | `Effect_UpdateWithRandomScale` | Runs one frame of a contact effect (Effect_SpawnContactByKind): like Effect_UpdateStandard, but all its parts get one random size when it appears and are moved ... |
-| `Effect_UpdateThenFadeOut` | Runs one frame of an effect that shows, waits, then fades: after its delay its parts' poses are read until its time runs out; then it waits timer3 frames and ... |
-| `Effect_UpdateTumblingFragment` | Runs one frame of a tumbling fragment (ceiling debris and the like): after its delay it starts in a random direction with three random spins, then moves and ... |
-| `Effect_SpawnUnderOwnerPeriodically` | Runs one frame of the poison cloud a poisoned character gives off (Effect_NewPoisonEffect): while its owner has status bit 2 (poisoned) and is in our room, it ... |
+| `Effect_UpdateThenFadeOut` | Runs one frame of an effect that shows, waits, then fades: after its delay its parts' poses are read until its time runs out; then it waits a number of frames ... |
+| `Effect_UpdateTumblingFragment` | Runs one frame of a tumbling fragment (ceiling debris and the like): after its delay it starts in a random direction with three random spins, then moves, and ... |
+| `Effect_SpawnUnderOwnerPeriodically` | Runs one frame of the poison cloud a poisoned character gives off (Effect_NewPoisonEffect): while its owner has poisoned mark (bit 2 of its status) and is in ... |
 
 ### [effect_scattered_fragment_and_owner_joint.c](effect_scattered_fragment_and_owner_joint.c)
 
 | Function | What it does |
 |---|---|
 | `Effect_UpdateScatteredFragment` | Moves a scattered fragment (a flying chip or spark) one frame: it spins, moves by its speed and speeds up |
-| `func_005BD7D0` | Runs the owner-joint effect's current step from its step table (jtbl_0071A330: Effect_PlaceOnOwnerJoint, Effect_UpdateParts, then the end step) |
-| `Effect_PlaceOnOwnerJoint` | The first step of an effect that sits on a joint of the character it follows: it puts the effect on joint unk4 of the character's model, offset by the table's ... |
+| `func_005BD7D0` | Runs one frame of the effect that sits on a character's joint, by the step it is on, from its list of three steps: 0 Effect_PlaceOnOwnerJoint, 1 ... |
+| `Effect_PlaceOnOwnerJoint` | The first step of an effect that sits on a joint of the character it follows: it puts the effect on the joint Effect_StartOwnerEffect chose (joint 5 or 8 of ... |
 
 ### [effect_spark_start_f1.c](effect_spark_start_f1.c)
 
@@ -160,12 +160,12 @@ Drafts that do not match the game yet: `Effect_SampleTrackPose`.
 
 | Function | What it does |
 |---|---|
-| `Effect_SampleTextureOffsets` | Gives a scene effect its texture offsets for this frame: reads the u and v channels (kinds 9 and 10) of a track group at the effect's time, each key value over ... |
-| `Effect_SpawnSurfaceEffectAtBone` | Starts surface effect kind (dust, a splash) on the floor under a model's bone (moved by rot when given): in mode 0 only on a kind 0x81 floor, in mode 1 on any ... |
+| `Effect_SampleTextureOffsets` | Gives a scene effect its picture shift for this frame |
+| `Effect_SpawnSurfaceEffectAtBone` | Starts surface effect kind (dust, a splash) on the floor under one joint of a model's skeleton (a moving point of the model, number node) |
 | `Effect_UpdateFallingSpinner` | Runs one frame of a falling, spinning effect: it waits a random 0 to 4 frames, then turns by a fixed random step (up to 0x800 of 0x10000 a turn a frame) while ... |
-| `Effect_UpdateTrailAfterParent` | Runs one frame of a trail: while the effect it follows is alive and of kind 0xF it copies its matrix and place and adds effect 0x10 there each frame; then it ... |
-| `Effect_UpdateSimple` | Runs one frame of a simple effect: on its first frame it is placed at its offset (with a random heading when bit 0x80 is set); then its parts' poses are read ... |
-| `Effect_UpdateThenFadeOnEventFlag` | Runs one frame of an effect that stays until an event flag is set (the flag number in timer3, bank 6): then it plays sound 0xC4 and fades out faster and faster ... |
+| `Effect_UpdateTrailAfterParent` | Runs one frame of a trail: while the effect it follows is alive and of kind 15 (0xF) it copies that effect's turn and place (its matrix, a grid of numbers that ... |
+| `Effect_UpdateSimple` | Runs one frame of a simple effect: on its first frame it is placed at its offset (with a random heading when the effect's switch 0x80, "turn at random", is ... |
+| `Effect_UpdateThenFadeOnEventFlag` | Runs one frame of an effect that stays until a story flag is set |
 
 ### [effect_update_fog_flash_f1.c](effect_update_fog_flash_f1.c)
 
@@ -208,16 +208,16 @@ Drafts that do not match the game yet: `Effect_SpawnCharacterSplashes`.
 
 | Function | What it does |
 |---|---|
-| `Effect_UpdateOnJoint` | Runs one frame of an effect fixed to a joint of its character (the model works and joint effects call it): it takes the joint's matrix (kind 3: only its ... |
-| `func_0055FC40` | Runs one frame of a falling effect by its action, through jtbl_007179C8: 0 func_0055FC60 (set up), 1 Effect_WaitThenFall, 2 Effect_UpdateFalling |
-| `func_0055FC60` | Sets a falling effect up (its action 0): hidden, on to action 1; with a count in byte 5 it is shrunk by a fifth for each and gets bit 0x100 of unk23E |
+| `Effect_UpdateOnJoint` | Runs one frame of an effect fixed to a joint of its character (a moving point of the character's skeleton; the code that drives a character's extra model ... |
+| `func_0055FC40` | Runs one frame of a falling effect, by the step it is on, from its list of three steps: 0 func_0055FC60 (set up), 1 Effect_WaitThenFall, 2 Effect_UpdateFalling |
+| `func_0055FC60` | Sets a falling effect up (step 0): hidden, on to step 1 |
 | `Effect_WaitThenFall` | Runs action 1 of a falling effect: counts timer0 (frames) down; when it runs out the effect shows and starts to fall (action 2, Effect_UpdateFalling) |
-| `Effect_ReturnToPool` | Gives effect e back to the pool |
-| `func_00563720` | Runs one frame of a drifting spark by its action, through jtbl_00717CE8: 0 func_00563740 (start), 1 Effect_UpdateDriftingFragment, 2 Effect_Release |
+| `Effect_ReturnToPool` | Gives effect e back to the effect pool (the fixed set of effect slots the game reuses), at an effect's last step |
+| `func_00563720` | Runs one frame of a drifting spark, by the step it is on, from its list of three steps: 0 func_00563740 (start), 1 Effect_UpdateDriftingFragment, 2 ... |
 | `func_00563740` | Starts a drifting spark (File 1's Effect_InitSpark): shown at its start with two random spins, for 5 frames before it fades |
-| `Effect_UpdateDriftingFragment` | Moves a drifting spark or fragment one frame: it turns, moves and speeds up; after its life it fades out, and it ends (action 2, hidden) when it has faded or ... |
-| `Effect_ResetModelAndScale` | Gives a new effect its model and resets its three sizes, its colour, two more values and the diagonal of its matrix to 1 |
-| `Effect_AdjustPartFade` | Fades an effect's parts by adding delta to each of their channels, kept between 0 and 1 (0 gone, 1 full) |
+| `Effect_UpdateDriftingFragment` | Moves a drifting spark or fragment one frame: it turns, moves and speeds up; after its life it fades out (its see-through level drops by its fade step each ... |
+| `Effect_ResetModelAndScale` | Gives a new effect its model and resets to 1: its three sizes; its colour (the four numbers at 0x208: red, green, blue and see-through level); two more values ... |
+| `Effect_AdjustPartFade` | Fades an effect's parts by adding delta to each of their colour values (a list for each part), kept between 0 and 1 (0 gone, 1 full) |
 
 ### [landing_effects_f2.c](landing_effects_f2.c)
 
@@ -225,6 +225,6 @@ Drafts that do not match the game yet: `Effect_SpawnCharacterSplashes`.
 
 | Function | What it does |
 |---|---|
-| `RustedRods_SpawnLandingEffect` | Starts the effect a falling rusted rod sets off where it lands: in step 1 it counts its timer down (frames, 30 a second), then starts surface effect 6 on the ... |
+| `RustedRods_SpawnLandingEffect` | Starts the effect a falling rusted rod sets off where it lands: in step 1 it counts its timer down (frames, 30 a second), then starts surface effect number 6 ... |
 
 Made by `tools/signs.py`.

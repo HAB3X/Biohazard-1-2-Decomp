@@ -14,6 +14,8 @@ s32 CpInetTcpDelete(s32 *sock);
 /* CpInetTcpAbort: cuts one internet connection off at once, without the polite goodbye a normal close sends (CpInet:
    network layer). In: sock, the connection's number. Out: the network program's answer; below 0 is a failure.
    Name: from Monster Hunter 1's symbols.
+   The game calls it when a connection is lost, fails or is given up (the connection-lost steps, the lobby
+   connect steps).
    Games: Both games.
    Versions: Japanese. */
 s32 CpInetTcpAbort(s32 sock) {
@@ -24,6 +26,7 @@ s32 CpInetTcpAbort(s32 sock) {
    where the connection's number is kept; it is always set to -1 ("no connection") afterwards. Out: 0, or a failure
    number (below 0).
    Name: from Monster Hunter 1's symbols.
+   The game calls it after closing or cutting off a connection.
    Games: Both games.
    Versions: Japanese. */
 s32 CpInetTcpDelete(s32 *sock) {
@@ -53,6 +56,7 @@ void http_wait_thread(void) {
 /* CpInetHttpSignalThread: despite the name, it only waits: 64 ticks (lines the TV draws), so the web page fetcher's own
    job gets a turn while this one sleeps (CpInet: network layer).
    Name: from Monster Hunter 1's symbols.
+   The web page tests (http_test_04, http_test_05 in cp_http.c) call it while they wait.
    Games: Both games.
    Versions: Japanese. */
 // src: MH1 0x002378C0

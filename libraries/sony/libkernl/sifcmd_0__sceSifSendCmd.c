@@ -24,10 +24,12 @@ unsigned int isceSifSetDma(sceSifDmaData *transfers, int count);
 
 /* Sends a short message to the second processor, with an optional block of data alongside. All requests to the disc
    drive, sound, controllers and network start as one of these.
-   In: `cid`, the kind of message; `mode`, switches (called from a signal handler; data needs writing out of the
-   processor's fast copy first); `packet`, `size`, the message; `src`, `dest`, `len`, the data, where it goes on the
-   other side, and its length.
+   In: `cid`, the kind of message; `mode`, switches (called from an interruption handler, code that runs the moment
+   hardware breaks in; data needs writing out of the processor's fast copy first); `packet`, `size`, the message; `src`,
+   `dest`, `len`, the data, where it goes on the other side, and its length.
    Out: a ticket for the transfer, or 0 when the message is the wrong size or the link is full.
+   sceSifSendCmd and isceSifSendCmd call it.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifcmd.c _sceSifSendCmd
@@ -69,7 +71,7 @@ unsigned int _sceSifSendCmd(unsigned int cid, int mode, void *packet, int size, 
     /* Step 4. Write the message out of the fast copy too. */
     sceSifWriteBackDCache(packet, size);
     count++;
-    /* Step 5. Hand the list to the link, in the form for signal handlers or the ordinary one. */
+    /* Step 5. Hand the list to the link, in the form for interruption handlers or the ordinary one. */
     if (mode & SIF_CMD_M_INTR) {
         return isceSifSetDma(transfers, count);
     }

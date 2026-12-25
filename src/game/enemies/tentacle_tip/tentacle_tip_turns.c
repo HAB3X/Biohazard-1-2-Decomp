@@ -34,10 +34,11 @@ void TentacleTip_ChooseAction(Thing *t);
 
 /* Move, step 4: the tentacle tip walks toward its target.
 
-   What the player sees: it walks at the character (animation 1), steering 2 degrees a frame.
-   When the game runs it: once a frame while it is in action 1, step 4.
-   In: t, the tentacle tip. Out: nothing; when its time runs out or the target is within 100 units, it chooses its next
-   action.
+    What the player sees: it crawls at the character (animation 1), steering by at most about 4 degrees a frame.
+   Runs every frame while it is in action 1, step 4.
+   In: t, the tentacle tip. Out: nothing; when its time runs out (5 to 10 seconds) or the target is within 100 game
+   units, it chooses its next action.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -47,6 +48,7 @@ void TentacleTip_WalkToTarget(Thing *t) {
         t->act[2]++; /* on to the next piece */
         Variant_KeepOrPickMotion(t, 1, 0.0f);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
+        /* 0x16C (364) is about 2 degrees (0x10000 is a full turn); times gFrameStep (2) about 4 degrees a frame */
         t->turnStep = gFrameStep * 0x16C;
         break;
     case 1:
@@ -65,7 +67,11 @@ void TentacleTip_WalkToTarget(Thing *t) {
 }
 
 /* Move, step 5: the tentacle tip walks toward its target the faster way (animation 2, at the second speed of its speed
-   row). Otherwise the same as TentacleTip_WalkToTarget.
+    row). Otherwise the same as TentacleTip_WalkToTarget.
+
+   Runs every frame while it is in action 1, step 5; you see it crawl at a player faster. In: t, the tentacle tip.
+   Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -96,8 +102,10 @@ void TentacleTip_WalkToTargetB(Thing *t) {
 
    What the player sees: it turns left or right (animation 3 or 4) until the character is within about 11 degrees of
    straight ahead, or its time runs out.
-   When the game runs it: once a frame while it is in action 1, step 6.
+    Runs every frame while it is in action 1, step 6. It turns by at most turnStep a frame: 0x16C (about 2 degrees)
+   times gFrameStep, about 4 degrees a frame.
    In: t, the tentacle tip. act[3] holds the move step to go on to. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

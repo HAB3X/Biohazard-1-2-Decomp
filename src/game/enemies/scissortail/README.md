@@ -152,6 +152,7 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 |---|---|
 | `Scissortail_Init` | Action 0: sets a scissortail up |
 | `Scissortail_TakeHit` | Answers a hit on a scissortail |
+| `Scissortail_StepOntoWall` | Lets a moving scissortail climb onto a wall it is about to run into |
 | `Scissortail_PickStepVariantF2` | Picks the variant (act[3]) of the action and step the scissortail is starting |
 | `Scissortail_CannotStepSideways` | Tests whether the scissortail cannot step sideways along the surface it clings to, and if so turns it away |
 

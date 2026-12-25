@@ -28,11 +28,15 @@ void To_NetErrorDialog(s32);
 
    It sends two things to the page's address: the user id (the one typed into the page's form if that differs from
    the saved account's, else the saved one) and the connection id. Out: 1 when sent; -1 when the form has no room for
-   them.
+   them. The connection id is read 17 bytes (0x11) into the account record (gBrowserAccount, the MMBB data:
+   MmbbData.connectionId, just after the 17-byte user id). Runs when the browser starts its first page request
+   (Page_RequestStep) and when it goes back to its start address (return_to_start_address).
    Name: worked out from what it does.
 
+   How the games differ: File 2 also notes that an answer is awaited.
+
    Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. File 2 also notes that an answer is awaited. */
+   Versions: Japanese. */
 s32 Browser_PostLogin(void) {
     s32 r;
     char *id = gBrowserState->formLoginId;
@@ -98,7 +102,8 @@ s32 return_to_start_address(void) {
 }
 
 /* retry_page_load: tries once more to read the data of a page that failed. Out: 1 when it worked. Otherwise, or when
-   the tries are used up (three in File 1, two in File 2), it puts up the "network error" box and answers 2.
+   the tries are used up (three in File 1, two in File 2), it puts up the "network error" box and answers 2. Runs
+   when a page's data could not be read (Browser_WaitForPage, BsBody03_PrsSrc).
    Name: worked out from what it does.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
@@ -109,7 +114,7 @@ s32 retry_page_load(void) {
         }
     }
     /* Give up: the page is nothing, and the viewer's end reason is 3, "the page's data could not be read" (1 is a
-       network fault, 2 a page that never came). */
+       network fault; 2 the leave dialog, set when a page could not be fetched or when the player chose to leave). */
     gBrowserState->pageMode = CSV_KIND_NONE;
     gBrowserWork->endReason = 3;
     To_NetErrorDialog(0);

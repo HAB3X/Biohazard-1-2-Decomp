@@ -67,8 +67,13 @@
 #include "ssl/crypto/lhash/lhash_2.h"
 #include "ssl/ssl/ssl_locl_2.h"
 
-/* SSL-C: SSL_CTX_set_verify calls the SSLCERT_ trampoline instead of the macro
- * X509_STORE_set_verify_cb_func. */
+/* Sets how a settings record (SSL_CTX, the shared settings every connection is made from) checks the server's
+   certificate: `mode` says whether to check it, `cb` is the function asked about each certificate in the chain. When
+   the record has a certificate store, the function is passed on to it too.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by sceHTTPSOpen.
+   Games: Both games.
+   Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_setvfy.c SSL_CTX_set_verify
 void SSL_CTX_set_verify(ctx, mode, cb) SSL_CTX *ctx;
 int mode;
@@ -76,12 +81,15 @@ int (*cb)();
 {
     ctx->default_verify_mode = mode;
     ctx->default_verify_callback = cb;
-    if (ctx->cert_store != NULL) { /* RCOM: guardia + trampolino SSLCERT_ */
+    if (ctx->cert_store != NULL) { /* only when there is a store; SSL-C's own setter (RCOM note) */
         SSLCERT_STORE_set_verify_cb(ctx->cert_store, cb);
     }
 }
 
 /* Sets how long a chain of certificates a settings record accepts.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_lib_setvfy.c SSL_CTX_set_verify_depth

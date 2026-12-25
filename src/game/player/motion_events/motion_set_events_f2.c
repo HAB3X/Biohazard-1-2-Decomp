@@ -23,7 +23,20 @@
      bank 13 through Actor_RandomSoundAtFrame for every other type.
    - MotEvent_Attack(frame, t, what, 0, speed): what 1 is the weapon's hit, 2 fires a shot, 3 sets the hit flag.
    - MotEvent_Effect(frame, t, kind, b, c, speed): an effect of that kind (3 to 6 appear here); b and c are its
-     arguments (kind 6 takes b 0x41, 0x42, 0x81 or 0x82).
+     arguments (kind 6 takes b 0x41, 0x42, 0x81 or 0x82, always beside a footstep; in File 1 kind 6 is the
+     character's own effect b, shown only in Below Freezing Point).
+   Words in the case comments:
+   - "sound picked by who plays it": the pair of calls that tests t->unk2 == 0 (above): a player character plays one
+     of its own sounds, picked at random from n; anyone else plays one fixed sound of the computer-run people's set.
+   - "step sounds (kinds 0 and 3)", "(kind 1)" ...: the step-sound kinds listed above; "(from bones 6 and 9)": the
+     sound comes from those two bones of the model, not from where the character stands.
+   - "hit sound": request_sound_on_frame_crossing, the item in hand's sound for a player.
+   - "weapon hit": MotEvent_Attack with what 1, the weapon's own swing sound; "hit flag set": what 3, the mark that
+     the blow can land from this frame on.
+   - "weapon animation-set change": MotEvent_SelectWeaponMotionSet switches the weapon's animations to another set.
+   - "door sound": door_sound_on_frame_crossing, the door's own sound.
+   What the player sees and hears: the footsteps, swings, shots, door sounds and small effects that go with each move
+   of the characters.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -33,6 +46,8 @@
 
 /* File 2's motion events of motion set 0: the footsteps of the layer-0 animation, then every event of the layer-1
    animation, then the list sets 0 and 1 share (MotionEvents_005755B0). File 1's copy is in motion_events.c.
+   What the player sees and hears: the character's footsteps, swing and shot sounds and small effects, each on its
+   frame of the move.
    When the game runs it: once a frame for a character on motion set 0 (MotionEvents_Dispatch, motion_events.c).
    In: the character; speed, animation frames this frame. Out: nothing.
    Name: worked out from what it does.
@@ -176,7 +191,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         MotEvent_Effect(0x72, t, 6, 0x41, 0, speed);
         MotEvent_Effect(0xA0, t, 6, 0x42, 0, speed);
         break;
-    /* 2 step sounds (kind 1), 1 random-pick sound, 2 effects of kind 6. */
+    /* 2 step sounds (kind 1), 1 sound picked by who plays it, 2 effects of kind 6. */
     case 0x67:
         Actor_SoundAtFrame(0x1E, t, 1, 0, speed);
         Actor_SoundAtFrame(0x36, t, 1, 0, speed);
@@ -200,7 +215,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         MotEvent_Effect(0x1C, t, 6, 0x81, 0, speed);
         MotEvent_Effect(0x56, t, 6, 0x82, 0, speed);
         break;
-    /* 2 step sounds (kind 1), 1 random-pick sound, 2 effects of kind 6. */
+    /* 2 step sounds (kind 1), 1 sound picked by who plays it, 2 effects of kind 6. */
     case 0x7D:
         Actor_SoundAtFrame(0x1A, t, 1, 0, speed);
         Actor_SoundAtFrame(0x32, t, 1, 0, speed);
@@ -228,7 +243,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0, t, 1, 0, speed);
         Actor_SoundAtFrame(0x14, t, 1, 0, speed);
         break;
-    /* 1 random-pick sound. */
+    /* 1 sound picked by who plays it. */
     case 0x83:
         if (t->unk2 == 0) {
             MotEvent_Sound(0x40, t, 2, 0xA, speed);
@@ -236,7 +251,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
             Actor_RandomSoundAtFrame(0x40, t, 0, 3, speed);
         }
         break;
-    /* 1 random-pick sound. */
+    /* 1 sound picked by who plays it. */
     case 0x84:
         if (t->unk2 == 0) {
             MotEvent_Sound(0x1C, t, 2, 0xA, speed);
@@ -252,7 +267,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
     case 0x86:
         Actor_SoundAtFrame(0xC, t, 0, 0, speed);
         break;
-    /* 4 step sounds (kind 0/3), 1 random-pick sound. */
+    /* 4 step sounds (kinds 0 and 3), 1 sound picked by who plays it. */
     case 0x87:
         Actor_SoundAtFrame(0x1A, t, 0, 0, speed);
         Actor_SoundAtFrame(0x52, t, 0, 0, speed);
@@ -264,7 +279,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         }
         Actor_SoundAtFrame(0x68, t, 3, 0, speed);
         break;
-    /* 2 step sounds (kind 0/3), 1 random-pick sound. */
+    /* 2 step sounds (kinds 0 and 3), 1 sound picked by who plays it. */
     case 0x88:
         Actor_SoundAtFrame(0x2A, t, 0, 0, speed);
         Actor_SoundAtFrame(0x2C, t, 3, 0, speed);
@@ -274,7 +289,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
             Actor_RandomSoundAtFrame(0x70, t, 0, 3, speed);
         }
         break;
-    /* 4 step sounds (kind 0/3), 1 random-pick sound. */
+    /* 4 step sounds (kinds 0 and 3), 1 sound picked by who plays it. */
     case 0x89:
         Actor_SoundAtFrame(0x30, t, 0, 0, speed);
         Actor_SoundAtFrame(0x4C, t, 0, 0, speed);
@@ -286,7 +301,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
             Actor_RandomSoundAtFrame(0x7E, t, 0, 2, speed);
         }
         break;
-    /* 1 step sound, 1 random-pick sound. */
+    /* 1 step sound, 1 sound picked by who plays it. */
     case 0x8A:
         Actor_SoundAtFrame(0x28, t, 0, 0, speed);
         if (t->unk2 == 0) {
@@ -314,7 +329,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0xA, t, 0, 0, speed);
         Actor_SoundAtFrame(0x16, t, 0, 0, speed);
         break;
-    /* 1 step sound (kind 3), 1 random-pick sound. */
+    /* 1 step sound (kind 3), 1 sound picked by who plays it. */
     case 0x8E:
         Actor_SoundAtFrame(0x50, t, 3, 0, speed);
         if (t->unk2 == 0) {
@@ -323,7 +338,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
             Actor_RandomSoundAtFrame(0x36, t, 0, 3, speed);
         }
         break;
-    /* 1 step sound (kind 3), 1 random-pick sound. */
+    /* 1 step sound (kind 3), 1 sound picked by who plays it. */
     case 0x8F:
         Actor_SoundAtFrame(8, t, 3, 0, speed);
         if (t->unk2 == 0) {
@@ -368,7 +383,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
     case 0xD5:
         Actor_SoundAtFrame(0xC, t, 0, 0, speed);
         break;
-    /* 1 step sound, 3 weapon hits, 2 hit flag sets, 1 sound by id. */
+    /* 1 step sound, 3 weapon hits, 2 hit flag sets, 1 hit sound. */
     case 0xD7:
         Actor_SoundAtFrame(0xC, t, 0, 0, speed);
         request_sound_on_frame_crossing(0x12, t, 0, 0, speed);
@@ -378,7 +393,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         MotEvent_Attack(0x40, t, 3, 0, speed);
         MotEvent_Attack(0x42, t, 1, 0, speed);
         break;
-    /* 3 weapon hits, 2 hit flag sets, 1 sound by id. */
+    /* 3 weapon hits, 2 hit flag sets, 1 hit sound. */
     case 0xFC:
         request_sound_on_frame_crossing(0x12, t, 0, 0, speed);
         MotEvent_Attack(0x12, t, 1, 0, speed);
@@ -417,7 +432,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0xA5, t, 0, 0, speed);
         Actor_SoundAtFrame(0xC4, t, 0, 0, speed);
         break;
-    /* 2 step sounds, 1 random-pick sound, 1 weapon hit, 1 hit flag set. */
+    /* 2 step sounds, 1 sound picked by who plays it, 1 weapon hit, 1 hit flag set. */
     case 0xE9:
         MotEvent_Sound(0xA, t, 2, 3, speed);
         Actor_SoundAtFrame(0x14, t, 0, 0, speed);
@@ -431,19 +446,19 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x1E, t, 0, 0, speed);
         Actor_SoundAtFrame(0x36, t, 0, 0, speed);
         break;
-    /* 1 step sound, 1 random-pick sound, 1 hit, 1 hit flag set. */
+    /* 1 step sound, 1 sound picked by who plays it, 1 hit, 1 hit flag set. */
     case 0x11E:
         Actor_SoundAtFrame(0x3A, t, 0, 0, speed);
         MotEvent_Sound(0x12, t, 2, 3, speed);
         MotEvent_Attack(0x10, t, 0, 0x7E, speed);
         MotEvent_Attack(0x16, t, 3, 0, speed);
         break;
-    /* 2 step sounds (bone 6/9). */
+    /* 2 step sounds (from bones 6 and 9). */
     case 0x154:
         Actor_SoundAtFrame(0x1E, t, 0, 6, speed);
         Actor_SoundAtFrame(0x44, t, 0, 9, speed);
         break;
-    /* 5 step sounds (bone 6/9). */
+    /* 5 step sounds (from bones 6 and 9). */
     case 0x155:
         Actor_SoundAtFrame(0x18, t, 0, 6, speed);
         Actor_SoundAtFrame(0x30, t, 0, 9, speed);
@@ -451,13 +466,13 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x60, t, 0, 9, speed);
         Actor_SoundAtFrame(0x7E, t, 0, 6, speed);
         break;
-    /* 3 step sounds (bone 6/9). */
+    /* 3 step sounds (from bones 6 and 9). */
     case 0x156:
         Actor_SoundAtFrame(0x18, t, 0, 9, speed);
         Actor_SoundAtFrame(0x54, t, 0, 9, speed);
         Actor_SoundAtFrame(0x72, t, 0, 6, speed);
         break;
-    /* 6 step sounds (bone 6/9). */
+    /* 6 step sounds (from bones 6 and 9). */
     case 0x157:
         Actor_SoundAtFrame(8, t, 0, 6, speed);
         Actor_SoundAtFrame(0x1A, t, 0, 9, speed);
@@ -466,7 +481,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x84, t, 0, 9, speed);
         Actor_SoundAtFrame(0xA0, t, 0, 6, speed);
         break;
-    /* 1 surface sound at a model node. */
+    /* 1 door sound. */
     case 0x158:
         door_sound_on_frame_crossing(0x24, t, 3, speed);
         break;
@@ -521,7 +536,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
     case 0x19A:
         Actor_SoundAtFrame(0x16, t, 0, 0, speed);
         break;
-    /* 1 effect of kind 4, 1 sound by id. */
+    /* 1 effect of kind 4, 1 hit sound. */
     case 0x19C:
     case 0x19F:
     case 0x1A1:
@@ -543,23 +558,23 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x1E, t, 0, 0, speed);
         Actor_SoundAtFrame(0x46, t, 0, 0, speed);
         break;
-    /* 1 sound by id. */
+    /* 1 hit sound. */
     case 0x1A6:
         request_sound_on_frame_crossing(0xE, t, 0, 2, speed);
         break;
-    /* 1 sound by id, a weapon channel change. */
+    /* 1 hit sound, a weapon animation-set change. */
     case 0x1A7:
         MotEvent_SelectWeaponMotionSet(0, t, 4, 0, speed);
         request_sound_on_frame_crossing(0x14, t, 0, 6, speed);
         break;
-    /* 1 sound by id, some only under a condition. */
+    /* 1 hit sound, some only under a condition. */
     case 0x1F2:
         request_sound_on_frame_crossing(0x20, t, 0, 2, speed);
         if (t->layers[1].frame >= 4.0f) {
             t->unkCBD = 2;
         }
         break;
-    /* 1 sound by id, a weapon channel change, some only under a condition. */
+    /* 1 hit sound, a weapon animation-set change, some only under a condition. */
     case 0x1F3:
         MotEvent_SelectWeaponMotionSet(0, t, 4, 0, speed);
         request_sound_on_frame_crossing(0x14, t, 0, 6, speed);
@@ -594,7 +609,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x1A, t, 0, 0, speed);
         Actor_SoundAtFrame(0x44, t, 0, 0, speed);
         break;
-    /* 3 weapon hits, 2 hit flag sets, 1 sound by id. */
+    /* 3 weapon hits, 2 hit flag sets, 1 hit sound. */
     case 0x115:
         MotEvent_Attack(0x14, t, 1, 0, speed);
         MotEvent_Attack(0x18, t, 3, 0, speed);
@@ -668,7 +683,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0xC, t, 0, 0, speed);
         Actor_SoundAtFrame(0x20, t, 0, 0, speed);
         break;
-    /* 1 effect of kind 5, 3 sounds by id, a weapon channel change. */
+    /* 1 effect of kind 5, 3 sounds by id, a weapon animation-set change. */
     case 0x1DB:
         MotEvent_SelectWeaponMotionSet(0, t, 2, 0, speed);
         MotEvent_Effect(0, t, 5, 0x1D, 0, speed);
@@ -693,7 +708,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
     /* No events of its own. */
     case 0xEC:
         break;
-    /* 1 random-pick sound, 1 shot fired, 1 hit flag set, 1 sound by id. */
+    /* 1 sound picked by who plays it, 1 shot fired, 1 hit flag set, 1 hit sound. */
     case 0x108:
         request_sound_on_frame_crossing(0xE, t, 0, 1, speed);
         MotEvent_Sound(0xE, t, 2, 3, speed);
@@ -722,7 +737,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
     case 0x10D:
         Actor_SoundAtFrame(0xC, t, 0, 0, speed);
         break;
-    /* 1 sound by id. */
+    /* 1 hit sound. */
     case 0x10E:
         request_sound_on_frame_crossing(0, t, 0, 0x11, speed);
         break;
@@ -808,7 +823,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x14, t, 0, 0, speed);
         Actor_SoundAtFrame(0x50, t, 0, 0, speed);
         break;
-    /* 2 step sounds (kind 1), 1 random-pick sound. */
+    /* 2 step sounds (kind 1), 1 sound picked by who plays it. */
     case 0x207:
         Actor_SoundAtFrame(0x10, t, 1, 0, speed);
         if (t->unk2 == 0) {
@@ -828,7 +843,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x10, t, 0, 0, speed);
         Actor_SoundAtFrame(0x4C, t, 0, 0, speed);
         break;
-    /* 2 step sounds (kind 1), 1 random-pick sound. */
+    /* 2 step sounds (kind 1), 1 sound picked by who plays it. */
     case 0x20A:
         Actor_SoundAtFrame(6, t, 1, 0, speed);
         if (t->unk2 == 0) {
@@ -838,7 +853,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         }
         Actor_SoundAtFrame(0x1C, t, 1, 0, speed);
         break;
-    /* 2 step sounds, 1 random-pick sound. */
+    /* 2 step sounds, 1 sound picked by who plays it. */
     case 0x20B:
         if (t->unk2 == 0) {
             MotEvent_Sound(0xC, t, 2, 0xA, speed);
@@ -848,7 +863,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0xE, t, 0, 0, speed);
         Actor_SoundAtFrame(0x4E, t, 0, 0, speed);
         break;
-    /* 2 step sounds, 1 random-pick sound. */
+    /* 2 step sounds, 1 sound picked by who plays it. */
     case 0x20C:
         Actor_SoundAtFrame(0x12, t, 0, 0, speed);
         if (t->unk2 == 0) {
@@ -858,7 +873,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         }
         Actor_SoundAtFrame(0x4E, t, 0, 0, speed);
         break;
-    /* 2 step sounds (kind 1), 1 random-pick sound. */
+    /* 2 step sounds (kind 1), 1 sound picked by who plays it. */
     case 0x20D:
         Actor_SoundAtFrame(0xB, t, 1, 0, speed);
         if (t->unk2 == 0) {
@@ -868,7 +883,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         }
         Actor_SoundAtFrame(0x28, t, 1, 0, speed);
         break;
-    /* 2 step sounds, 1 random-pick sound. */
+    /* 2 step sounds, 1 sound picked by who plays it. */
     case 0x20E:
         Actor_SoundAtFrame(2, t, 0, 0, speed);
         Actor_SoundAtFrame(0xC, t, 0, 0, speed);
@@ -878,7 +893,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
             Actor_RandomSoundAtFrame(0x14, t, 0, 3, speed);
         }
         break;
-    /* 2 step sounds, 1 random-pick sound. */
+    /* 2 step sounds, 1 sound picked by who plays it. */
     case 0x20F:
         Actor_SoundAtFrame(0xE, t, 0, 0, speed);
         if (t->unk2 == 0) {
@@ -888,7 +903,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         }
         Actor_SoundAtFrame(0x50, t, 0, 0, speed);
         break;
-    /* 2 step sounds (kind 1), 1 random-pick sound. */
+    /* 2 step sounds (kind 1), 1 sound picked by who plays it. */
     case 0x210:
         Actor_SoundAtFrame(0, t, 1, 0, speed);
         Actor_SoundAtFrame(0xA, t, 1, 0, speed);
@@ -908,7 +923,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(2, t, 0, 0, speed);
         Actor_SoundAtFrame(0x48, t, 0, 0, speed);
         break;
-    /* 2 step sounds (kind 1), 1 random-pick sound. */
+    /* 2 step sounds (kind 1), 1 sound picked by who plays it. */
     case 0x213:
         Actor_SoundAtFrame(0xE, t, 1, 0, speed);
         if (t->unk2 == 0) {
@@ -928,7 +943,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0xC, t, 0, 0, speed);
         Actor_SoundAtFrame(0x46, t, 0, 0, speed);
         break;
-    /* 2 step sounds (kind 1), 1 random-pick sound. */
+    /* 2 step sounds (kind 1), 1 sound picked by who plays it. */
     case 0x216:
         Actor_SoundAtFrame(6, t, 1, 0, speed);
         if (t->unk2 == 0) {
@@ -986,7 +1001,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
     case 0x22E:
         Actor_SoundAtFrame(0x42, t, 0, 0, speed);
         break;
-    /* 2 step sounds (kind 4), 6 random-pick sounds, 1 sound. */
+    /* 2 step sounds (kind 4), 6 sound picked by who plays its, 1 sound. */
     case 0x234:
         if (t->unk2 == 0) {
             MotEvent_Sound(0x22, t, 2, 8, speed);
@@ -1012,7 +1027,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
     case 0x236:
         Actor_SoundAtFrame(0x60, t, 0, 0, speed);
         break;
-    /* 1 step sound, 4 random-pick sounds, 1 sound. */
+    /* 1 step sound, 4 sound picked by who plays its, 1 sound. */
     case 0x237:
         if (t->unk2 == 0) {
             MotEvent_Sound(0x1E, t, 2, 8, speed);
@@ -1025,13 +1040,13 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         MotEvent_Sound(0x11A, t, 2, 0xC, speed);
         Actor_SoundAtFrame(0x1A8, t, 0, 0, speed);
         break;
-    /* 3 step sounds (kind 0/3). */
+    /* 3 step sounds (kinds 0 and 3). */
     case 0x2E1:
         Actor_SoundAtFrame(0x18, t, 3, 0, speed);
         Actor_SoundAtFrame(0x40, t, 0, 0, speed);
         Actor_SoundAtFrame(0x54, t, 0, 0, speed);
         break;
-    /* 1 effect of kind 4, 1 sound by id, some only under a condition. */
+    /* 1 effect of kind 4, 1 hit sound, some only under a condition. */
     case 0x1CD:
     case 0x1CE:
     case 0x1CF:
@@ -1041,7 +1056,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
             t->unkCBD = 1;
         }
         break;
-    /* 1 sound by id, a weapon channel change, some only under a condition. */
+    /* 1 hit sound, a weapon animation-set change, some only under a condition. */
     case 0x1DF:
         MotEvent_SelectWeaponMotionSet(0, t, 3, 0, speed);
         request_sound_on_frame_crossing(0x36, t, 0, 2, speed);
@@ -1049,7 +1064,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
             t->unkCBD = 1;
         }
         break;
-    /* 1 sound by id, a weapon channel change, some only under a condition. */
+    /* 1 hit sound, a weapon animation-set change, some only under a condition. */
     case 0x1E0:
         MotEvent_SelectWeaponMotionSet(0, t, 4, 0, speed);
         request_sound_on_frame_crossing(0x14, t, 0, 6, speed);
@@ -1057,7 +1072,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
             t->unkCBD = 1;
         }
         break;
-    /* 2 step sounds (bone 6/9). */
+    /* 2 step sounds (from bones 6 and 9). */
     case 0x246:
         Actor_SoundAtFrame(0x24, t, 0, 6, speed);
         Actor_SoundAtFrame(0x3C, t, 0, 9, speed);
@@ -1069,12 +1084,12 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x7C, t, 3, 8, speed);
         Actor_SoundAtFrame(0xA2, t, 0, 6, speed);
         break;
-    /* 2 step sounds (bone 6/9). */
+    /* 2 step sounds (from bones 6 and 9). */
     case 0x248:
         Actor_SoundAtFrame(0x16, t, 0, 9, speed);
         Actor_SoundAtFrame(0x3E, t, 0, 6, speed);
         break;
-    /* 5 step sounds (bone 6/9). */
+    /* 5 step sounds (from bones 6 and 9). */
     case 0x249:
         Actor_SoundAtFrame(0x20, t, 0, 9, speed);
         Actor_SoundAtFrame(0x66, t, 0, 6, speed);
@@ -1082,17 +1097,17 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0xAC, t, 0, 6, speed);
         Actor_SoundAtFrame(0xCA, t, 0, 9, speed);
         break;
-    /* 2 step sounds (bone 6/9). */
+    /* 2 step sounds (from bones 6 and 9). */
     case 0x24A:
         Actor_SoundAtFrame(0x1C, t, 0, 9, speed);
         Actor_SoundAtFrame(0x34, t, 0, 6, speed);
         break;
-    /* 2 step sounds (bone 6/9). */
+    /* 2 step sounds (from bones 6 and 9). */
     case 0x24B:
         Actor_SoundAtFrame(0x1C, t, 0, 6, speed);
         Actor_SoundAtFrame(0x34, t, 0, 9, speed);
         break;
-    /* 1 step sound (bone 9), 4 random-pick sounds. */
+    /* 1 step sound (bone 9), 4 sound picked by who plays its. */
     case 0x24D:
         Actor_SoundAtFrame(0x36, t, 0, 9, speed);
         MotEvent_Sound(0x72, t, 2, 0xC, speed);
@@ -1100,7 +1115,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         MotEvent_Sound(0xEA, t, 2, 0xC, speed);
         MotEvent_Sound(0x112, t, 2, 0xC, speed);
         break;
-    /* 6 step sounds (kind 0/4, bone 6/9), 2 random-pick sounds. */
+    /* 6 step sounds (kind 0/4, bone 6/9), 2 sound picked by who plays its. */
     case 0x24E:
         Actor_SoundAtFrame(2, t, 4, 0, speed);
         Actor_SoundAtFrame(0x38, t, 4, 0, speed);
@@ -1111,11 +1126,11 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x120, t, 0, 6, speed);
         Actor_SoundAtFrame(0x13C, t, 0, 9, speed);
         break;
-    /* 1 random-pick sound. */
+    /* 1 sound picked by who plays it. */
     case 0x24F:
         MotEvent_Sound(0, t, 2, 1, speed);
         break;
-    /* 1 step sound, 1 random-pick sound, 1 shot fired, 1 hit flag set, 1 sound by id. */
+    /* 1 step sound, 1 sound picked by who plays it, 1 shot fired, 1 hit flag set, 1 hit sound. */
     case 0x254:
         Actor_SoundAtFrame(0x10, t, 0, 0, speed);
         request_sound_on_frame_crossing(0x10, t, 0, 1, speed);
@@ -1123,7 +1138,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         MotEvent_Attack(0x10, t, 2, 0, speed);
         MotEvent_Attack(0x1E, t, 3, 0, speed);
         break;
-    /* 1 step sound, 1 random-pick sound, 1 shot fired, 1 hit flag set, 1 sound by id. */
+    /* 1 step sound, 1 sound picked by who plays it, 1 shot fired, 1 hit flag set, 1 hit sound. */
     case 0x255:
         Actor_SoundAtFrame(0x10, t, 0, 0, speed);
         request_sound_on_frame_crossing(0x10, t, 0, 1, speed);
@@ -1131,7 +1146,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         MotEvent_Attack(0x10, t, 2, 0, speed);
         MotEvent_Attack(0x1C, t, 3, 0, speed);
         break;
-    /* 1 step sound, 1 random-pick sound, 1 effect of kind 3, 1 shot fired, 1 hit flag set, 1 sound by id. */
+    /* 1 step sound, 1 sound picked by who plays it, 1 effect of kind 3, 1 shot fired, 1 hit flag set, 1 hit sound. */
     case 0x256:
         Actor_SoundAtFrame(0x14, t, 0, 0, speed);
         request_sound_on_frame_crossing(0x16, t, 0, 1, speed);
@@ -1150,7 +1165,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x12, t, 0, 0, speed);
         Actor_SoundAtFrame(0x20, t, 0, 0, speed);
         break;
-    /* 1 step sound, 1 random-pick sound, 1 shot fired, 1 hit flag set, 1 sound by id. */
+    /* 1 step sound, 1 sound picked by who plays it, 1 shot fired, 1 hit flag set, 1 hit sound. */
     case 0x25A:
         request_sound_on_frame_crossing(0x1E, t, 0, 1, speed);
         MotEvent_Sound(0x1E, t, 2, 3, speed);
@@ -1158,7 +1173,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         MotEvent_Attack(0x28, t, 3, 0, speed);
         Actor_SoundAtFrame(0x65, t, 0, 0, speed);
         break;
-    /* 1 step sound, 1 random-pick sound, 1 shot fired, 1 hit flag set, 1 sound by id. */
+    /* 1 step sound, 1 sound picked by who plays it, 1 shot fired, 1 hit flag set, 1 hit sound. */
     case 0x25B:
         request_sound_on_frame_crossing(0x1E, t, 0, 1, speed);
         MotEvent_Sound(0x1E, t, 2, 3, speed);
@@ -1166,7 +1181,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         MotEvent_Attack(0x26, t, 2, 0, speed);
         MotEvent_Attack(0x2C, t, 3, 0, speed);
         break;
-    /* 1 step sound, 1 random-pick sound, 1 shot fired, 1 hit flag set, 1 sound by id. */
+    /* 1 step sound, 1 sound picked by who plays it, 1 shot fired, 1 hit flag set, 1 hit sound. */
     case 0x25C:
         request_sound_on_frame_crossing(0x24, t, 0, 1, speed);
         MotEvent_Sound(0x24, t, 2, 3, speed);
@@ -1215,7 +1230,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
     case 0x26B:
         Actor_SoundAtFrame(0x3A, t, 0, 0, speed);
         break;
-    /* 3 step sounds (bone 6/9). */
+    /* 3 step sounds (from bones 6 and 9). */
     case 0x2D5:
         Actor_SoundAtFrame(0x1A, t, 0, 6, speed);
         Actor_SoundAtFrame(0x36, t, 0, 9, speed);
@@ -1246,7 +1261,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x54, t, 4, 0, speed);
         Actor_SoundAtFrame(0x76, t, 4, 0, speed);
         break;
-    /* 3 step sounds (kind 0/3). */
+    /* 3 step sounds (kinds 0 and 3). */
     case 0x2DD:
         Actor_SoundAtFrame(0x1C, t, 0, 0, speed);
         Actor_SoundAtFrame(0x36, t, 3, 0, speed);
@@ -1334,7 +1349,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x19A, t, 0, 0, speed);
         Actor_SoundAtFrame(0x1BC, t, 0, 0, speed);
         break;
-    /* 4 step sounds, 1 random-pick sound, some only under a condition. */
+    /* 4 step sounds, 1 sound picked by who plays it, some only under a condition. */
     case 0x2FB:
         MotEvent_Sound(0x36, t, 2, 3, speed);
         Actor_SoundAtFrame(0x18, t, 0, 0, speed);
@@ -1359,7 +1374,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x9E, t, 0, 0, speed);
         Actor_SoundAtFrame(0xB0, t, 0, 0, speed);
         break;
-    /* 4 step sounds, 1 random-pick sound. */
+    /* 4 step sounds, 1 sound picked by who plays it. */
     case 0x37A:
         Actor_SoundAtFrame(0x1C, t, 0, 0, speed);
         Actor_SoundAtFrame(0x26, t, 0, 0, speed);
@@ -1367,7 +1382,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x86, t, 0, 0, speed);
         Actor_SoundAtFrame(0xBC, t, 0, 0, speed);
         break;
-    /* 1 random-pick sound. */
+    /* 1 sound picked by who plays it. */
     case 0x37B:
         MotEvent_Sound(0, t, 2, 3, speed);
         break;
@@ -1398,7 +1413,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
     case 0x383:
         MotEvent_Sound(0, t, 0, 5, speed);
         break;
-    /* 4 step sounds, 1 random-pick sound. */
+    /* 4 step sounds, 1 sound picked by who plays it. */
     case 0x386:
         Actor_SoundAtFrame(0xC, t, 0, 0, speed);
         Actor_SoundAtFrame(0x16, t, 0, 0, speed);
@@ -1431,7 +1446,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0xC8, t, 0, 0, speed);
         Actor_SoundAtFrame(0xF8, t, 0, 0, speed);
         break;
-    /* 1 random-pick sound. */
+    /* 1 sound picked by who plays it. */
     case 0x399:
         if (t->unk2 == 0) {
             MotEvent_Sound(0xE, t, 2, 8, speed);
@@ -1439,7 +1454,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
             Actor_RandomSoundAtFrame(0xE, t, 0, 2, speed);
         }
         break;
-    /* 2 random-pick sounds. */
+    /* 2 sound picked by who plays its. */
     case 0x39A:
         if (t->unk2 == 0) {
             MotEvent_Sound(0xA, t, 2, 8, speed);
@@ -1461,13 +1476,13 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
     case 0x39E:
         Actor_SoundAtFrame(4, t, 0, 0, speed);
         break;
-    /* 2 sounds by id, a weapon channel change. */
+    /* 2 sounds by id, a weapon animation-set change. */
     case 0x18D:
         request_sound_on_frame_crossing(0x1E, t, 0, 4, speed);
         request_sound_on_frame_crossing(0x20, t, 0, 4, speed);
         MotEvent_SelectWeaponMotionSet(0, t, 2, 0, speed);
         break;
-    /* 1 sound by id, a weapon channel change. */
+    /* 1 hit sound, a weapon animation-set change. */
     case 0x18E:
         request_sound_on_frame_crossing(0xA, t, 0, 2, speed);
         MotEvent_SelectWeaponMotionSet(0, t, 3, 0, speed);
@@ -1475,7 +1490,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
     /* No events of its own. */
     case 0x190:
         break;
-    /* 1 sound by id. */
+    /* 1 hit sound. */
     case 0x191:
         request_sound_on_frame_crossing(0x10, t, 0, 0x19, speed);
         break;
@@ -1487,7 +1502,7 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
             request_sound_on_frame_crossing(0x32, t, 0, 2, speed);
         }
         break;
-    /* 1 sound by id, a weapon channel change. */
+    /* 1 hit sound, a weapon animation-set change. */
     case 0x193:
         request_sound_on_frame_crossing(0xA, t, 0, 0x18, speed);
         MotEvent_SelectWeaponMotionSet(0x22, t, 5, 0, speed);
@@ -1498,6 +1513,8 @@ void Char_PlayMotionSet0Events(BankMotionActor *t, f32 speed) {
 }
 
 /* File 2's motion events of motion set 1, as Char_PlayMotionSet0Events for set 0. File 1's copy is in motion_events.c.
+   What the player sees and hears: the character's footsteps, swing and shot sounds and small effects, each on its
+   frame of the move.
    When the game runs it: once a frame for a character on motion set 1 (MotionEvents_Dispatch, motion_events.c).
    In: the character; speed, animation frames this frame. Out: nothing.
    Name: worked out from what it does.
@@ -1640,7 +1657,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         MotEvent_Effect(0x16, t, 6, 0x41, 0, speed);
         MotEvent_Effect(0x36, t, 6, 0x42, 0, speed);
         break;
-    /* 2 step sounds (kind 1), 1 random-pick sound, 2 effects of kind 6. */
+    /* 2 step sounds (kind 1), 1 sound picked by who plays it, 2 effects of kind 6. */
     case 0x67:
         Actor_SoundAtFrame(0x1C, t, 1, 0, speed);
         Actor_SoundAtFrame(0x34, t, 1, 0, speed);
@@ -1664,7 +1681,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         MotEvent_Effect(0x1A, t, 6, 0x81, 0, speed);
         MotEvent_Effect(0x4C, t, 6, 0x82, 0, speed);
         break;
-    /* 2 step sounds (kind 1), 1 random-pick sound, 2 effects of kind 6. */
+    /* 2 step sounds (kind 1), 1 sound picked by who plays it, 2 effects of kind 6. */
     case 0x7D:
         Actor_SoundAtFrame(0x1E, t, 1, 0, speed);
         Actor_SoundAtFrame(0x36, t, 1, 0, speed);
@@ -1692,7 +1709,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0xC, t, 1, 0, speed);
         Actor_SoundAtFrame(0x18, t, 1, 0, speed);
         break;
-    /* 1 random-pick sound. */
+    /* 1 sound picked by who plays it. */
     case 0x83:
         if (t->unk2 == 0) {
             MotEvent_Sound(0x20, t, 2, 0xA, speed);
@@ -1700,7 +1717,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
             Actor_RandomSoundAtFrame(0x20, t, 0, 3, speed);
         }
         break;
-    /* 1 random-pick sound. */
+    /* 1 sound picked by who plays it. */
     case 0x84:
         if (t->unk2 == 0) {
             MotEvent_Sound(0x46, t, 2, 0xA, speed);
@@ -1716,7 +1733,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
     case 0x86:
         Actor_SoundAtFrame(8, t, 0, 0, speed);
         break;
-    /* 3 step sounds (kind 0/3), 1 random-pick sound. */
+    /* 3 step sounds (kinds 0 and 3), 1 sound picked by who plays it. */
     case 0x87:
         Actor_SoundAtFrame(0x28, t, 0, 0, speed);
         Actor_SoundAtFrame(0x3C, t, 3, 0, speed);
@@ -1727,7 +1744,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         }
         Actor_SoundAtFrame(0x68, t, 3, 0, speed);
         break;
-    /* 2 step sounds (kind 0/3), 1 random-pick sound. */
+    /* 2 step sounds (kinds 0 and 3), 1 sound picked by who plays it. */
     case 0x88:
         if (t->unk2 == 0) {
             MotEvent_Sound(0x38, t, 2, 0xA, speed);
@@ -1737,7 +1754,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x34, t, 0, 0, speed);
         Actor_SoundAtFrame(0x2C, t, 3, 0, speed);
         break;
-    /* 4 step sounds (kind 0/3), 1 random-pick sound. */
+    /* 4 step sounds (kinds 0 and 3), 1 sound picked by who plays it. */
     case 0x89:
         Actor_SoundAtFrame(0x26, t, 0, 0, speed);
         Actor_SoundAtFrame(0x44, t, 0, 0, speed);
@@ -1749,7 +1766,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         }
         Actor_SoundAtFrame(0x5C, t, 3, 0, speed);
         break;
-    /* 2 step sounds, 1 random-pick sound. */
+    /* 2 step sounds, 1 sound picked by who plays it. */
     case 0x8A:
         if (t->unk2 == 0) {
             MotEvent_Sound(0x16, t, 2, 0xA, speed);
@@ -1774,7 +1791,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(2, t, 0, 0, speed);
         Actor_SoundAtFrame(0x12, t, 0, 0, speed);
         break;
-    /* 1 step sound (kind 3), 1 random-pick sound. */
+    /* 1 step sound (kind 3), 1 sound picked by who plays it. */
     case 0x8E:
         Actor_SoundAtFrame(0x4A, t, 3, 0, speed);
         if (t->unk2 == 0) {
@@ -1783,7 +1800,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
             Actor_RandomSoundAtFrame(0x22, t, 0, 3, speed);
         }
         break;
-    /* 2 step sounds (kind 3), 1 random-pick sound. */
+    /* 2 step sounds (kind 3), 1 sound picked by who plays it. */
     case 0x8F:
         Actor_SoundAtFrame(0x12, t, 3, 0, speed);
         Actor_SoundAtFrame(0x44, t, 3, 0, speed);
@@ -1826,7 +1843,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
     case 0xD5:
         Actor_SoundAtFrame(0xE, t, 0, 0, speed);
         break;
-    /* 3 weapon hits, 2 hit flag sets, 1 sound by id. */
+    /* 3 weapon hits, 2 hit flag sets, 1 hit sound. */
     case 0xD7:
         request_sound_on_frame_crossing(0x14, t, 0, 0, speed);
         MotEvent_Attack(0x14, t, 1, 0, speed);
@@ -1875,7 +1892,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0xA5, t, 0, 0, speed);
         Actor_SoundAtFrame(0xC4, t, 0, 0, speed);
         break;
-    /* 3 step sounds, 1 random-pick sound, 1 weapon hit, 1 hit flag set. */
+    /* 3 step sounds, 1 sound picked by who plays it, 1 weapon hit, 1 hit flag set. */
     case 0xE9:
         MotEvent_Sound(0xA, t, 2, 3, speed);
         Actor_SoundAtFrame(0x16, t, 0, 0, speed);
@@ -1890,21 +1907,21 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x24, t, 0, 0, speed);
         Actor_SoundAtFrame(0x36, t, 0, 0, speed);
         break;
-    /* 1 step sound, 1 random-pick sound, 1 hit, 1 hit flag set. */
+    /* 1 step sound, 1 sound picked by who plays it, 1 hit, 1 hit flag set. */
     case 0x11E:
         Actor_SoundAtFrame(0x3A, t, 0, 0, speed);
         MotEvent_Sound(0x12, t, 2, 3, speed);
         MotEvent_Attack(0x10, t, 0, 0x7E, speed);
         MotEvent_Attack(0x16, t, 3, 0, speed);
         break;
-    /* 4 step sounds (bone 6/9). */
+    /* 4 step sounds (from bones 6 and 9). */
     case 0x154:
         Actor_SoundAtFrame(0x16, t, 0, 6, speed);
         Actor_SoundAtFrame(0x3A, t, 0, 9, speed);
         Actor_SoundAtFrame(0x54, t, 0, 6, speed);
         Actor_SoundAtFrame(0x6A, t, 0, 9, speed);
         break;
-    /* 5 step sounds (bone 6/9). */
+    /* 5 step sounds (from bones 6 and 9). */
     case 0x155:
         Actor_SoundAtFrame(0xA, t, 0, 6, speed);
         Actor_SoundAtFrame(0x28, t, 0, 9, speed);
@@ -1912,7 +1929,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x64, t, 0, 9, speed);
         Actor_SoundAtFrame(0x78, t, 0, 6, speed);
         break;
-    /* 5 step sounds (bone 6/9). */
+    /* 5 step sounds (from bones 6 and 9). */
     case 0x156:
         Actor_SoundAtFrame(0xE, t, 0, 9, speed);
         Actor_SoundAtFrame(0x22, t, 0, 6, speed);
@@ -1920,7 +1937,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x70, t, 0, 9, speed);
         Actor_SoundAtFrame(0x8A, t, 0, 6, speed);
         break;
-    /* 7 step sounds (bone 6/9). */
+    /* 7 step sounds (from bones 6 and 9). */
     case 0x157:
         Actor_SoundAtFrame(8, t, 0, 6, speed);
         Actor_SoundAtFrame(0x22, t, 0, 9, speed);
@@ -1930,7 +1947,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x96, t, 0, 9, speed);
         Actor_SoundAtFrame(0xB0, t, 0, 6, speed);
         break;
-    /* 1 surface sound at a model node. */
+    /* 1 door sound. */
     case 0x158:
         door_sound_on_frame_crossing(0x24, t, 3, speed);
         break;
@@ -2043,7 +2060,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
     case 0x19A:
         Actor_SoundAtFrame(0x28, t, 0, 0, speed);
         break;
-    /* 1 effect of kind 4, 1 sound by id. */
+    /* 1 effect of kind 4, 1 hit sound. */
     case 0x19C:
     case 0x19F:
     case 0x1A1:
@@ -2064,23 +2081,23 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x1C, t, 0, 0, speed);
         Actor_SoundAtFrame(0x46, t, 0, 0, speed);
         break;
-    /* 1 sound by id. */
+    /* 1 hit sound. */
     case 0x1A6:
         request_sound_on_frame_crossing(0xE, t, 0, 2, speed);
         break;
-    /* 1 sound by id, a weapon channel change. */
+    /* 1 hit sound, a weapon animation-set change. */
     case 0x1A7:
         MotEvent_SelectWeaponMotionSet(0, t, 4, 0, speed);
         request_sound_on_frame_crossing(0x14, t, 0, 6, speed);
         break;
-    /* 1 sound by id, some only under a condition. */
+    /* 1 hit sound, some only under a condition. */
     case 0x1F2:
         request_sound_on_frame_crossing(0x20, t, 0, 2, speed);
         if (t->layers[1].frame >= 4.0f) {
             t->unkCBD = 2;
         }
         break;
-    /* 1 sound by id, a weapon channel change, some only under a condition. */
+    /* 1 hit sound, a weapon animation-set change, some only under a condition. */
     case 0x1F3:
         MotEvent_SelectWeaponMotionSet(0, t, 4, 0, speed);
         request_sound_on_frame_crossing(0x14, t, 0, 6, speed);
@@ -2108,7 +2125,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x1E, t, 0, 0, speed);
         Actor_SoundAtFrame(0x44, t, 0, 0, speed);
         break;
-    /* 3 weapon hits, 2 hit flag sets, 1 sound by id. */
+    /* 3 weapon hits, 2 hit flag sets, 1 hit sound. */
     case 0x115:
         MotEvent_Attack(0x14, t, 1, 0, speed);
         MotEvent_Attack(0x18, t, 3, 0, speed);
@@ -2182,7 +2199,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x10, t, 0, 0, speed);
         Actor_SoundAtFrame(0x2A, t, 0, 0, speed);
         break;
-    /* 1 effect of kind 5, 3 sounds by id, a weapon channel change. */
+    /* 1 effect of kind 5, 3 sounds by id, a weapon animation-set change. */
     case 0x1DB:
         MotEvent_SelectWeaponMotionSet(0, t, 2, 0, speed);
         MotEvent_Effect(0, t, 5, 0x19, 0, speed);
@@ -2211,21 +2228,21 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
     /* No events of its own. */
     case 0xEC:
         break;
-    /* 1 random-pick sound, 1 shot fired, 1 hit flag set, 1 sound by id. */
+    /* 1 sound picked by who plays it, 1 shot fired, 1 hit flag set, 1 hit sound. */
     case 0x108:
         request_sound_on_frame_crossing(0x12, t, 0, 1, speed);
         MotEvent_Sound(0x12, t, 2, 3, speed);
         MotEvent_Attack(0x12, t, 2, 0, speed);
         MotEvent_Attack(0x1C, t, 3, 0, speed);
         break;
-    /* 1 random-pick sound, 1 shot fired, 1 hit flag set, 1 sound by id. */
+    /* 1 sound picked by who plays it, 1 shot fired, 1 hit flag set, 1 hit sound. */
     case 0x109:
         request_sound_on_frame_crossing(0x10, t, 0, 1, speed);
         MotEvent_Sound(0x10, t, 2, 3, speed);
         MotEvent_Attack(0x12, t, 2, 0, speed);
         MotEvent_Attack(0x1C, t, 3, 0, speed);
         break;
-    /* 1 random-pick sound, 1 shot fired, 1 hit flag set, 1 sound by id. */
+    /* 1 sound picked by who plays it, 1 shot fired, 1 hit flag set, 1 hit sound. */
     case 0x10A:
         request_sound_on_frame_crossing(0x14, t, 0, 1, speed);
         MotEvent_Sound(0x14, t, 2, 3, speed);
@@ -2240,7 +2257,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
     case 0x10D:
         Actor_SoundAtFrame(0x1A, t, 0, 0, speed);
         break;
-    /* 1 sound by id. */
+    /* 1 hit sound. */
     case 0x10E:
         request_sound_on_frame_crossing(0, t, 0, 0x11, speed);
         break;
@@ -2312,7 +2329,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x1E, t, 0, 0, speed);
         Actor_SoundAtFrame(0x54, t, 0, 0, speed);
         break;
-    /* 2 step sounds (kind 1), 1 random-pick sound. */
+    /* 2 step sounds (kind 1), 1 sound picked by who plays it. */
     case 0x207:
         Actor_SoundAtFrame(0xC, t, 1, 0, speed);
         if (t->unk2 == 0) {
@@ -2332,7 +2349,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x12, t, 0, 0, speed);
         Actor_SoundAtFrame(0x4A, t, 0, 0, speed);
         break;
-    /* 2 step sounds (kind 1), 1 random-pick sound. */
+    /* 2 step sounds (kind 1), 1 sound picked by who plays it. */
     case 0x20A:
         Actor_SoundAtFrame(0xA, t, 1, 0, speed);
         if (t->unk2 == 0) {
@@ -2342,7 +2359,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         }
         Actor_SoundAtFrame(0x1E, t, 1, 0, speed);
         break;
-    /* 1 step sound, 1 random-pick sound. */
+    /* 1 step sound, 1 sound picked by who plays it. */
     case 0x20B:
         Actor_SoundAtFrame(0x18, t, 0, 0, speed);
         if (t->unk2 == 0) {
@@ -2351,7 +2368,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
             Actor_RandomSoundAtFrame(0x1E, t, 0, 3, speed);
         }
         break;
-    /* 2 step sounds, 1 random-pick sound. */
+    /* 2 step sounds, 1 sound picked by who plays it. */
     case 0x20C:
         if (t->unk2 == 0) {
             MotEvent_Sound(0x1E, t, 2, 0xA, speed);
@@ -2361,7 +2378,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x1E, t, 0, 0, speed);
         Actor_SoundAtFrame(0x62, t, 0, 0, speed);
         break;
-    /* 2 step sounds, 1 random-pick sound. */
+    /* 2 step sounds, 1 sound picked by who plays it. */
     case 0x20D:
         Actor_SoundAtFrame(0x10, t, 0, 0, speed);
         if (t->unk2 == 0) {
@@ -2371,7 +2388,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         }
         Actor_SoundAtFrame(0x2E, t, 0, 0, speed);
         break;
-    /* 2 step sounds, 1 random-pick sound. */
+    /* 2 step sounds, 1 sound picked by who plays it. */
     case 0x20E:
         Actor_SoundAtFrame(0x10, t, 0, 0, speed);
         if (t->unk2 == 0) {
@@ -2381,7 +2398,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         }
         Actor_SoundAtFrame(0x46, t, 0, 0, speed);
         break;
-    /* 2 step sounds, 1 random-pick sound. */
+    /* 2 step sounds, 1 sound picked by who plays it. */
     case 0x20F:
         Actor_SoundAtFrame(0xC, t, 0, 0, speed);
         if (t->unk2 == 0) {
@@ -2391,7 +2408,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         }
         Actor_SoundAtFrame(0x5A, t, 0, 0, speed);
         break;
-    /* 2 step sounds, 1 random-pick sound. */
+    /* 2 step sounds, 1 sound picked by who plays it. */
     case 0x210:
         Actor_SoundAtFrame(8, t, 0, 0, speed);
         if (t->unk2 == 0) {
@@ -2411,7 +2428,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x18, t, 0, 0, speed);
         Actor_SoundAtFrame(0x5A, t, 0, 0, speed);
         break;
-    /* 2 step sounds (kind 1), 1 random-pick sound. */
+    /* 2 step sounds (kind 1), 1 sound picked by who plays it. */
     case 0x213:
         Actor_SoundAtFrame(0xE, t, 1, 0, speed);
         if (t->unk2 == 0) {
@@ -2431,7 +2448,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x16, t, 0, 0, speed);
         Actor_SoundAtFrame(0x4A, t, 0, 0, speed);
         break;
-    /* 2 step sounds (kind 1), 1 random-pick sound. */
+    /* 2 step sounds (kind 1), 1 sound picked by who plays it. */
     case 0x216:
         Actor_SoundAtFrame(0xE, t, 1, 0, speed);
         if (t->unk2 == 0) {
@@ -2488,7 +2505,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x40, t, 0, 0, speed);
         Actor_SoundAtFrame(0x60, t, 0, 0, speed);
         break;
-    /* 2 step sounds (kind 4), 7 random-pick sounds, 1 sound. */
+    /* 2 step sounds (kind 4), 7 sound picked by who plays its, 1 sound. */
     case 0x234:
         if (t->unk2 == 0) {
             MotEvent_Sound(0x1A, t, 2, 8, speed);
@@ -2515,7 +2532,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
     case 0x236:
         Actor_SoundAtFrame(0x5C, t, 0, 0, speed);
         break;
-    /* 1 step sound, 4 random-pick sounds, 1 sound. */
+    /* 1 step sound, 4 sound picked by who plays its, 1 sound. */
     case 0x237:
         if (t->unk2 == 0) {
             MotEvent_Sound(0x1E, t, 2, 8, speed);
@@ -2528,7 +2545,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         MotEvent_Sound(0x112, t, 2, 0xC, speed);
         Actor_SoundAtFrame(0x1A6, t, 0, 0, speed);
         break;
-    /* 1 effect of kind 4, 1 sound by id, some only under a condition. */
+    /* 1 effect of kind 4, 1 hit sound, some only under a condition. */
     case 0x1CD:
     case 0x1CE:
     case 0x1CF:
@@ -2538,7 +2555,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
             t->unkCBD = 1;
         }
         break;
-    /* 1 sound by id, a weapon channel change, some only under a condition. */
+    /* 1 hit sound, a weapon animation-set change, some only under a condition. */
     case 0x1DF:
         MotEvent_SelectWeaponMotionSet(0, t, 3, 0, speed);
         request_sound_on_frame_crossing(0x36, t, 0, 2, speed);
@@ -2546,7 +2563,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
             t->unkCBD = 1;
         }
         break;
-    /* 1 sound by id, a weapon channel change, some only under a condition. */
+    /* 1 hit sound, a weapon animation-set change, some only under a condition. */
     case 0x1E0:
         MotEvent_SelectWeaponMotionSet(0, t, 4, 0, speed);
         request_sound_on_frame_crossing(0x14, t, 0, 6, speed);
@@ -2554,7 +2571,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
             t->unkCBD = 1;
         }
         break;
-    /* 2 step sounds (bone 6/9). */
+    /* 2 step sounds (from bones 6 and 9). */
     case 0x246:
         Actor_SoundAtFrame(0x24, t, 0, 6, speed);
         Actor_SoundAtFrame(0x3C, t, 0, 9, speed);
@@ -2566,12 +2583,12 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x7C, t, 3, 8, speed);
         Actor_SoundAtFrame(0xA2, t, 0, 6, speed);
         break;
-    /* 2 step sounds (bone 6/9). */
+    /* 2 step sounds (from bones 6 and 9). */
     case 0x248:
         Actor_SoundAtFrame(0x16, t, 0, 9, speed);
         Actor_SoundAtFrame(0x3E, t, 0, 6, speed);
         break;
-    /* 5 step sounds (bone 6/9). */
+    /* 5 step sounds (from bones 6 and 9). */
     case 0x249:
         Actor_SoundAtFrame(0x20, t, 0, 9, speed);
         Actor_SoundAtFrame(0x64, t, 0, 6, speed);
@@ -2579,17 +2596,17 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0xAE, t, 0, 6, speed);
         Actor_SoundAtFrame(0xCC, t, 0, 9, speed);
         break;
-    /* 2 step sounds (bone 6/9). */
+    /* 2 step sounds (from bones 6 and 9). */
     case 0x24A:
         Actor_SoundAtFrame(0x1C, t, 0, 9, speed);
         Actor_SoundAtFrame(0x34, t, 0, 6, speed);
         break;
-    /* 2 step sounds (bone 6/9). */
+    /* 2 step sounds (from bones 6 and 9). */
     case 0x24B:
         Actor_SoundAtFrame(0x1C, t, 0, 6, speed);
         Actor_SoundAtFrame(0x34, t, 0, 9, speed);
         break;
-    /* 1 step sound (bone 9), 4 random-pick sounds. */
+    /* 1 step sound (bone 9), 4 sound picked by who plays its. */
     case 0x24D:
         Actor_SoundAtFrame(0x36, t, 0, 9, speed);
         MotEvent_Sound(0x72, t, 2, 0xC, speed);
@@ -2597,7 +2614,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         MotEvent_Sound(0xEA, t, 2, 0xC, speed);
         MotEvent_Sound(0x112, t, 2, 0xC, speed);
         break;
-    /* 6 step sounds (kind 0/4, bone 6/9), 2 random-pick sounds. */
+    /* 6 step sounds (kind 0/4, bone 6/9), 2 sound picked by who plays its. */
     case 0x24E:
         Actor_SoundAtFrame(2, t, 4, 0, speed);
         Actor_SoundAtFrame(0x38, t, 4, 0, speed);
@@ -2608,7 +2625,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x12A, t, 0, 6, speed);
         Actor_SoundAtFrame(0x146, t, 0, 9, speed);
         break;
-    /* 1 random-pick sound. */
+    /* 1 sound picked by who plays it. */
     case 0x24F:
         MotEvent_Sound(0, t, 2, 1, speed);
         break;
@@ -2617,7 +2634,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(8, t, 0, 0, speed);
         Actor_SoundAtFrame(0x13, t, 0, 0, speed);
         break;
-    /* 1 step sound, 1 random-pick sound, 1 shot fired, 1 hit flag set, 1 sound by id. */
+    /* 1 step sound, 1 sound picked by who plays it, 1 shot fired, 1 hit flag set, 1 hit sound. */
     case 0x254:
         Actor_SoundAtFrame(0x10, t, 0, 0, speed);
         request_sound_on_frame_crossing(0x14, t, 0, 1, speed);
@@ -2625,7 +2642,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         MotEvent_Attack(0x12, t, 2, 0, speed);
         MotEvent_Attack(0x22, t, 3, 0, speed);
         break;
-    /* 1 step sound, 1 random-pick sound, 1 shot fired, 1 hit flag set, 1 sound by id. */
+    /* 1 step sound, 1 sound picked by who plays it, 1 shot fired, 1 hit flag set, 1 hit sound. */
     case 0x255:
         request_sound_on_frame_crossing(0x14, t, 0, 1, speed);
         MotEvent_Sound(0x14, t, 2, 3, speed);
@@ -2633,7 +2650,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         MotEvent_Attack(0x14, t, 2, 0, speed);
         MotEvent_Attack(0x20, t, 3, 0, speed);
         break;
-    /* 2 step sounds, 1 random-pick sound, 1 effect of kind 3, 1 shot fired, 1 hit flag set, 1 sound by id. */
+    /* 2 step sounds, 1 sound picked by who plays it, 1 effect of kind 3, 1 shot fired, 1 hit flag set, 1 hit sound. */
     case 0x256:
         Actor_SoundAtFrame(0x14, t, 0, 0, speed);
         Actor_SoundAtFrame(0x5E, t, 0, 0, speed);
@@ -2657,7 +2674,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtMainFrame(0x14, t, 0, 0, speed);
         Actor_SoundAtMainFrame(0x28, t, 0, 0, speed);
         break;
-    /* 2 step sounds, 1 random-pick sound, 1 shot fired, 1 hit flag set, 1 sound by id. */
+    /* 2 step sounds, 1 sound picked by who plays it, 1 shot fired, 1 hit flag set, 1 hit sound. */
     case 0x25A:
         Actor_SoundAtFrame(0x16, t, 0, 0, speed);
         Actor_SoundAtFrame(0x5E, t, 0, 0, speed);
@@ -2666,7 +2683,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         MotEvent_Attack(0x24, t, 2, 0, speed);
         MotEvent_Attack(0x2A, t, 3, 0, speed);
         break;
-    /* 2 step sounds, 1 random-pick sound, 1 shot fired, 1 hit flag set, 1 sound by id. */
+    /* 2 step sounds, 1 sound picked by who plays it, 1 shot fired, 1 hit flag set, 1 hit sound. */
     case 0x25B:
         Actor_SoundAtFrame(0x16, t, 0, 0, speed);
         Actor_SoundAtFrame(0x5E, t, 0, 0, speed);
@@ -2675,7 +2692,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         MotEvent_Attack(0x26, t, 2, 0, speed);
         MotEvent_Attack(0x2C, t, 3, 0, speed);
         break;
-    /* 2 step sounds, 1 random-pick sound, 1 shot fired, 1 hit flag set, 1 sound by id. */
+    /* 2 step sounds, 1 sound picked by who plays it, 1 shot fired, 1 hit flag set, 1 hit sound. */
     case 0x25C:
         Actor_SoundAtFrame(0x14, t, 0, 0, speed);
         Actor_SoundAtFrame(0x5E, t, 0, 0, speed);
@@ -2725,7 +2742,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
     case 0x26B:
         Actor_SoundAtFrame(0x24, t, 0, 0, speed);
         break;
-    /* 2 step sounds (bone 6/9). */
+    /* 2 step sounds (from bones 6 and 9). */
     case 0x2D5:
         Actor_SoundAtFrame(0x22, t, 0, 6, speed);
         Actor_SoundAtFrame(0x3C, t, 0, 9, speed);
@@ -2739,7 +2756,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x32, t, 0, 6, speed);
         Actor_SoundAtFrame(0x54, t, 0, 6, speed);
         break;
-    /* 3 step sounds (kind 0/3). */
+    /* 3 step sounds (kinds 0 and 3). */
     case 0x2D8:
         Actor_SoundAtFrame(0x16, t, 0, 0, speed);
         Actor_SoundAtFrame(0x8A, t, 3, 0, speed);
@@ -2750,13 +2767,13 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x18, t, 3, 0, speed);
         Actor_SoundAtFrame(0x6E, t, 3, 0, speed);
         break;
-    /* 3 step sounds (kind 0/3). */
+    /* 3 step sounds (kinds 0 and 3). */
     case 0x2E1:
         Actor_SoundAtFrame(0x18, t, 3, 0, speed);
         Actor_SoundAtFrame(0x34, t, 0, 0, speed);
         Actor_SoundAtFrame(0x4A, t, 0, 0, speed);
         break;
-    /* 2 step sounds (kind 0/3). */
+    /* 2 step sounds (kinds 0 and 3). */
     case 0x2DD:
         Actor_SoundAtFrame(0x30, t, 0, 0, speed);
         Actor_SoundAtFrame(0x4B, t, 3, 0, speed);
@@ -2883,7 +2900,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x195, t, 0, 0, speed);
         Actor_SoundAtFrame(0x1B5, t, 0, 0, speed);
         break;
-    /* 4 step sounds, 1 random-pick sound, some only under a condition. */
+    /* 4 step sounds, 1 sound picked by who plays it, some only under a condition. */
     case 0x2FB:
         MotEvent_Sound(0x36, t, 2, 3, speed);
         Actor_SoundAtFrame(0x14, t, 0, 0, speed);
@@ -2908,7 +2925,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x9E, t, 0, 0, speed);
         Actor_SoundAtFrame(0xB0, t, 0, 0, speed);
         break;
-    /* 4 step sounds, 1 random-pick sound. */
+    /* 4 step sounds, 1 sound picked by who plays it. */
     case 0x37A:
         Actor_SoundAtFrame(0x1C, t, 0, 0, speed);
         Actor_SoundAtFrame(0x26, t, 0, 0, speed);
@@ -2916,7 +2933,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0x86, t, 0, 0, speed);
         Actor_SoundAtFrame(0xBC, t, 0, 0, speed);
         break;
-    /* 1 random-pick sound. */
+    /* 1 sound picked by who plays it. */
     case 0x37B:
         MotEvent_Sound(0, t, 2, 3, speed);
         break;
@@ -2951,7 +2968,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
     case 0x385:
         Actor_SoundAtFrame(0x26, t, 0, 0, speed);
         break;
-    /* 4 step sounds, 1 random-pick sound. */
+    /* 4 step sounds, 1 sound picked by who plays it. */
     case 0x386:
         Actor_SoundAtFrame(0xC, t, 0, 0, speed);
         Actor_SoundAtFrame(0x16, t, 0, 0, speed);
@@ -2988,7 +3005,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
         Actor_SoundAtFrame(0xBC, t, 0, 0, speed);
         Actor_SoundAtFrame(0xFC, t, 0, 0, speed);
         break;
-    /* 1 random-pick sound. */
+    /* 1 sound picked by who plays it. */
     case 0x399:
         if (t->unk2 == 0) {
             MotEvent_Sound(0xE, t, 2, 8, speed);
@@ -2996,7 +3013,7 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
             Actor_RandomSoundAtFrame(0xE, t, 0, 2, speed);
         }
         break;
-    /* 2 random-pick sounds. */
+    /* 2 sound picked by who plays its. */
     case 0x39A:
         if (t->unk2 == 0) {
             MotEvent_Sound(0xA, t, 2, 8, speed);
@@ -3018,13 +3035,13 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
     case 0x39E:
         Actor_SoundAtFrame(4, t, 0, 0, speed);
         break;
-    /* 2 sounds by id, a weapon channel change. */
+    /* 2 sounds by id, a weapon animation-set change. */
     case 0x18D:
         request_sound_on_frame_crossing(0x1E, t, 0, 4, speed);
         request_sound_on_frame_crossing(0x20, t, 0, 4, speed);
         MotEvent_SelectWeaponMotionSet(0, t, 2, 0, speed);
         break;
-    /* 1 sound by id, a weapon channel change. */
+    /* 1 hit sound, a weapon animation-set change. */
     case 0x18E:
         request_sound_on_frame_crossing(0xA, t, 0, 2, speed);
         MotEvent_SelectWeaponMotionSet(0, t, 3, 0, speed);
@@ -3032,18 +3049,18 @@ void Char_PlayMotionSet1Events(BankMotionActor *t, f32 speed) {
     /* No events of its own. */
     case 0x190:
         break;
-    /* 1 sound by id. */
+    /* 1 hit sound. */
     case 0x191:
         request_sound_on_frame_crossing(0x10, t, 0, 0x19, speed);
         break;
-    /* 1 sound by id, a hand item effect, some only under a condition. */
+    /* 1 hit sound, a hand item effect, some only under a condition. */
     case 0x192:
         MotEvent_SetHeldWeaponEffectTimer(0, t, 0, speed);
         if (gWeapons[t->unkCB8][0] & 0x20) {
             request_sound_on_frame_crossing(0xA, t, 0, 7, speed);
         }
         break;
-    /* 1 sound by id, a weapon channel change. */
+    /* 1 hit sound, a weapon animation-set change. */
     case 0x193:
         request_sound_on_frame_crossing(0xA, t, 0, 0x18, speed);
         MotEvent_SelectWeaponMotionSet(0x22, t, 5, 0, speed);

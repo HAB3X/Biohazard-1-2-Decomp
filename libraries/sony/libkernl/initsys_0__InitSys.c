@@ -30,7 +30,7 @@ void _InitSys(void)  {
     /* The stopwatch service, at its slowest tick, and the master clock. */
     InitTimer(TIMER_CLOCK_BUSCLK_256);
     StartTimerSystemTime();
-    /* The helper job for interruption handlers (code the processor runs when hardware signals it). */
+    /* The helper job for interruption handlers (code the processor runs the moment hardware breaks in on it). */
     InitThread();
     /* Repairs to "run another program", on consoles that need them; the memory-map functions; and the list of things
        to tell when the second processor restarts. */

@@ -10,7 +10,9 @@
 /* LobbyReq_SearchUser: asks the lobby server where another player is (the server's question number 0x6703), for the
    "find a user" screen (Req: request). The answer comes later, so the request takes one of the "waiting for the server"
    slots. In: id, the player's id; done, the function to call when the server answers. Out: the slot's number, or -1
-   when every slot is taken and nothing was sent.
+   when every slot is taken and nothing was sent. Sent by File 1's member search (UserSearch_RequestMember) and
+   File 2's user search (UserSearch_StepAsk).
+   Name: worked out from what it does (Monster Hunter 2's symbols call the same code LobbyReq_DlFileInfo).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x00701C10

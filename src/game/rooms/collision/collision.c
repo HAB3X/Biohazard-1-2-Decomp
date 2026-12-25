@@ -71,6 +71,9 @@ s8 Coll_PushOutVector(CollSweep *s, f32 *out, s8 k);
 
 /* Coll_IsOverGrid1: Coll_ stands for collision.
    Whether point p lies over the floor grid (grid 1), seen from above: 1 yes, 0 no (outside the room's floor plan).
+   The grid covers cellWidth times ny game units across and cellDepth times nx deep from its corner (originX,
+   originZ); the code pairs the width with ny and the depth with nx, as the original does.
+   When the game runs it: each time Coll_FindFloor looks for a floor, first of all.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -89,7 +92,9 @@ s32 Coll_IsOverGrid1(const f32 *p) {
 }
 
 /* Coll_GetGrid0Triangles: Coll_ stands for collision.
-   The list of wall triangles in the wall grid's square under point p (the list ends with -1).
+   The list of wall triangles in the wall grid's square under point p (the list ends with -1, a mark that is not a
+   triangle).
+   When the game runs it: as the wall tests (Coll_SweepSphereContacts) gather the walls near a moving character.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -101,7 +106,9 @@ CollTri **Coll_GetGrid0Triangles(const f32 *p) {
 }
 
 /* Coll_GetGrid1Triangles: Coll_ stands for collision.
-   The list of floor triangles in the floor grid's square under point p (the list ends with -1).
+   The list of floor triangles in the floor grid's square under point p (the list ends with -1, a mark that is not a
+   triangle).
+   When the game runs it: each time Coll_FindFloor looks for the floor under a point.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -116,6 +123,8 @@ CollTri **Coll_GetGrid1Triangles(const f32 *p) {
    Whether point p, lying on the flat of triangle t, is inside the triangle: 1 yes, 0 no.
    How: stand at p and look at the three corners. From inside, the three angles between them add up to a full turn;
    from outside they add up to less.
+   When the game runs it: when a line is tested against a triangle (Coll_SegmentCrossTriangle), for the sight and
+   way-finding tests of characters and enemies.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -175,15 +184,18 @@ s32 Coll_IsPointInTriangle(CollTri *t, const f32 *p) {
 }
 /* Coll_TriangleCounts: Coll_ stands for collision.
    Whether wall triangle t counts for this test: 1 yes, 0 no.
-   In: want and skip each hold kinds (one bit per kind, low half) and flags (high half); open is 1 when a door that
-   is opening should still count as solid.
+   In: want and skip each hold kinds (one bit per kind, in the low half: the low 16 of the 32 bits) and flags (the
+   high half); open is 1 when a door that is opening should still count as solid.
+   When the game runs it: for each wall near a moving character (Coll_SweepSphereContacts) and each wall a line is
+   tested against (Coll_CellTriangleBlocksSegment).
    A triangle counts when its kind is one want asks for, it has one of want's flags, it has none of skip's kinds or
    flags, and its flags are not switched off (gCollGrids.offFlags[0]). A door triangle (kind 1) is solid while its
    door is shut; with open, also while the door is moving.
    Name: worked out from what it does.
+   Code note: not yet rebuilt exactly (NON_MATCHING): the compiled code differs in where it keeps its numbers, and in
+   the number of the 0xFFFF test, so the game uses the original's own code.
    Games: Both games.
-   Versions: Japanese.
-   Not matching yet: the registers differ, and the 0xFFFF test's number. */
+   Versions: Japanese. */
 #ifdef NON_MATCHING
 s32 Coll_TriangleCounts(CollTri *t, u32 want, u32 skip, s32 open) {
     s32 ok = 0;
@@ -193,7 +205,8 @@ s32 Coll_TriangleCounts(CollTri *t, u32 want, u32 skip, s32 open) {
     u32 info;
     u32 hi;
 
-    /* its kind must be one of want's */
+    /* its kind must be one of want's (a one-byte value is never 0xFFFF, so this test always passes, as written in the
+       original) */
     if ((u8)want != 0xFFFF) {
         for (i = 0; i < 16; i++) {
             if (((u16)want & (1 << i)) && *(u8 *)&t->info == i) {
@@ -224,12 +237,14 @@ s32 Coll_TriangleCounts(CollTri *t, u32 want, u32 skip, s32 open) {
     if (hi & gCollGrids.offFlags[0]) {
         return 0;
     }
-    /* a door: its switch number is in bits 24 to 27 */
+    /* a door: its switch number is in bits 24 to 27 of the info word (the triangle's packed description) */
     if ((info & 0xFF) == 1) {
         k = ((hi >> 16) & 0xF00) >> 8;
+        /* D_004747C0, the room's door switches: byte 0x14 is 2 when the door is fully open */
         if (open != 0 && D_004747C0[k][0x14] != 2) {
             return 1;
         }
+        /* byte 1 is 2 when the door is shut: then only a triangle with flag 0x40 counts */
         if (D_004747C0[k][1] == 2) {
             if (!((hi >> 16) & 0x40)) {
                 return 0;
@@ -240,8 +255,10 @@ s32 Coll_TriangleCounts(CollTri *t, u32 want, u32 skip, s32 open) {
 }
 #endif
 
-/* Turns a triangle's info word into the form the wall tests take: its flags (high half) with its kind (0 to 15) as
-   one bit, so it can be compared with a "want" or "skip" word.
+/* Turns a triangle's info word (its packed description: the kind in the lowest bits, the flags in the high half, the
+   top 16 of its 32 bits) into the form the wall tests take: its flags with its kind (0 to 15) as one of 16 on/off
+   marks, so it can be compared with a "want" or "skip" word.
+   When the game runs it: when a line is tested against the walls of a grid square (Coll_CellTriangleBlocksSegment).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -254,10 +271,12 @@ s32 Coll_InfoAsWantBits(u32 info) {
 }
 
 /* Coll_FindFloor: Coll_ stands for collision.
-   Finds the floor under point p: the game runs it whenever a character, item or effect needs to stand on the floor.
+   Finds the floor under point p: the game runs it whenever a character, item or effect needs to stand on the floor
+   (through Char_FindFloor, Coll_GetFloorHeight, Coll_GetFloorSubKind and Coll_PutOnFloor).
    It takes the highest floor triangle that faces up and is below p's height + 100 game units (so a small step
    up is found).
-   In: want, the floor kind to look for (0xFF: any kind without flag 0x80); doMtx, 1 to also fill m.
+   In: want, the floor kind to look for (0xFF: any kind, but not a triangle with flag 0x80, which marks floors only a
+   named kind finds); doMtx, 1 to also fill m.
    Out: the floor's height (p's own height when there is no floor); normal, the way the floor faces (straight up when
    none); kind, sub and id, the floor's kind, sub-kind and number (0xFF, 0xFF, 0 when none); m, a matrix (a table of
    numbers that turns things) that tilts a model to lie on the floor's slope.
@@ -351,7 +370,9 @@ f32 Coll_FindFloor(const f32 *p, f32 *normal, f32 *m, u8 *kind, s32 want, u8 *su
 }
 
 /* Finds the floor under point p for character o and stores it in the character: its height, facing, kind, sub-kind
-   and number. want is the floor kind to look for (0xFF any).
+   and number. want is the floor kind to look for (0xFF: any kind).
+   When the game runs it: each frame for the characters and enemies that stand on the floor (Enemy_UpdateFloorAndSlope,
+   Enemy_MoveAllOntoFloor and others), so each knows the floor it stands on.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -362,7 +383,9 @@ void Char_FindFloor(Actor *o, f32 *p, s32 want) {
 }
 
 /* Coll_GetFloorHeight: Coll_ stands for collision.
-   The height of the floor under point p; kind gets the floor's kind. want is the kind to look for (0xFF any).
+   The height of the floor under point p; kind gets the floor's kind. want is the kind to look for (0xFF: any kind).
+   When the game runs it: whenever something needs only the floor's height and kind: enemies keeping to the floor or
+   to water (the Gamma Hunter, the Scissortail), effects put on the floor, and the wading check (Char_SwapWadingWalkF2).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -375,7 +398,10 @@ f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want) {
     return Coll_FindFloor(p, normal, m, kind, want, &sub, &id, 0);
 }
 
-/* The height of the floor under point p, like Coll_GetFloorHeight, but sub gets the floor's sub-kind instead.
+/* The height of the floor under point p, like Coll_GetFloorHeight, but sub gets the floor's sub-kind instead. want is
+   the kind to look for (0xFF: any kind).
+   When the game runs it: when lights and items are placed by the floor under them (LightKey_Bind, Task_PlaceDoorLight,
+   Item_PutDownPlaced and others).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -392,7 +418,10 @@ f32 Coll_GetFloorSubKind(const f32 *p, u8 *sub, s32 want) {
    Adds a wall triangle for a room object, so characters bump into it.
    In: a, b, c, its corners; n, the way it faces. Out: 1 when added, 0 when all 31 places are taken.
    It gets kind 0 and flags 0x27, goes on the object triangle list (ended by -1), and its plane number d is worked
-   out from a corner.
+   out from a corner (d: how far the triangle's flat lies from the room's centre point, along the way it faces; with
+   the facing it says where the flat is).
+   When the game runs it: when a room's pushable objects are set up and moved (Grid_AddCollision), once for each side
+   of each object.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -418,9 +447,12 @@ s32 Coll_AddObjectTriangle(f32 *a, f32 *b, f32 *c, f32 *n) {
 /* Looks ahead of an enemy for a locked door: zombies and leech men use it to decide whether a door in front of them
    can be opened.
    In: o, the enemy; off, the place to look at, measured from the enemy; ang, the direction to turn off by.
-   Out: the door's lock state (0 to 3, two bits per door in D_00470928) when the line from the enemy (raised by off's
-   height) to that place hits a door triangle (flag 0x4000) of a door the room has; 0 otherwise. hit and normal get
-   where the line stopped and the way that wall faces.
+   Out: the door's lock state (0 to 3, from D_00470928, the doors' lock states: two bits, a number 0 to 3, for each
+   door) when the line from the enemy (raised by off's height) to that place hits a door triangle (flag 0x4000) of a
+   door the room has (D_00472FB0, the room's lock groups by door, above 0); 0 otherwise. hit and normal get where the
+   line stopped and the way that wall faces.
+   When the game runs it: while zombies and Leechmen choose what to do and walk at doors (Zombie_ChooseBaseAction,
+   Leechman_ChooseAction, Leechman_StrikeDoor, Zombie_WalkToBarrierOrPoint and others).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -433,13 +465,14 @@ s32 Coll_DoorLockAhead(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal) {
     flmatInit(m);
     flmatRotY33(m, flConvertStoR(ang));
     flvecApplyMat33(to, off, m);
+    /* the enemy's position is the three numbers at bytes 0x38, 0x3C and 0x40 of it (x, height, z) */
     *(Vec3 *)from = *(Vec3 *)(o + 0x38);
     from[1] += off[1];
     to[0] += FIELD(o, f32, 0x38);
     to[1] += FIELD(o, f32, 0x3C);
     to[2] += FIELD(o, f32, 0x40);
     if (Grid_ShortenSegment(from, to, hit, normal, -1, 0, (s32 *)&kind)) {
-        if (kind & 0x4000) {
+        if (kind & 0x4000) { /* a door triangle: its door number is in bits 24 to 27 */
             kind = ((kind >> 16) & 0xF00) >> 8;
             if (D_00472FB0[gOptionsRoom[0]][kind] > 0) {
                 return (D_00470928[0] >> (kind * 2)) & 3;
@@ -449,7 +482,7 @@ s32 Coll_DoorLockAhead(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal) {
     return 0;
 }
 /* Tests a moving character, as a ball of radius r going from "from" to "to", against the walls, and works out the
-   push that keeps it out of them. The game runs it each time a character moves.
+   push that keeps it out of them. The game runs it each time a character moves (Char_MoveCollSphere).
    In: want, skip and open, which walls count (see Coll_TriangleCounts).
    Out: push, the push back out of the walls; n and q, the point and facing of the last wall touched; the number of
    walls hit (0 when "to" is outside the room's grid).
@@ -457,9 +490,11 @@ s32 Coll_DoorLockAhead(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal) {
    four, or more squares for a big ball), then the room objects' own triangles; each wall counts once (a short list
    of recent ones and the list of hits); Coll_SphereVsTriangle notes each touch; Coll_ResolveHits turns them into
    the push.
+   Name: worked out from what it does (first given by a fan's label list).
+   Code note: not yet rebuilt exactly (NON_MATCHING): 141 of the original's 427 compiled instructions differ, so the
+   game uses the original's own code.
    Games: Both games.
-   Versions: Japanese.
-   Not matching yet: 141 of the original's 427 instructions differ. */
+   Versions: Japanese. */
 #ifdef NON_MATCHING
 s32 Coll_SweepSphereContacts(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *q,
                                                            u32 want, u32 skip, s32 open) {
@@ -489,6 +524,7 @@ s32 Coll_SweepSphereContacts(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *
     push[0] = 0.0f;
     push[1] = 0.0f;
     push[2] = 0.0f;
+    /* a fresh move: no walls touched (gTouchedWallCount) or pushing (gPushingWallCount) yet */
     gTouchedWallCount = 0;
     gPushingWallCount = 0;
     *(CollVec *)sw.pos = *(CollVec *)to;
@@ -504,6 +540,7 @@ s32 Coll_SweepSphereContacts(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *
     if (cells == 2) {
         quad = Coll_CellQuarter(to);
     }
+    /* D_006DB1C0: for each quarter of a square, which way (in squares, x and z) the four squares to test lie */
     off = D_006DB1C0[quad];
     half = cells / 2;
     for (i = 0; i < 2; i++) {
@@ -587,7 +624,7 @@ s32 Coll_SweepSphereContacts(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *
             continue;
         }
         if (Coll_SphereVsTriangle(&sw, t, n, q)) {
-            D_0070F120[nhit++] = t;
+            D_0070F120[nhit++] = t; /* D_0070F120: the list of walls this move has touched */
         }
         recent[nrecent++] = t;
         if (nrecent >= 20) {
@@ -602,10 +639,13 @@ s32 Coll_SweepSphereContacts(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *
 /* Whether moving ball s goes through the flat of a wall (the plane through point p facing n), and where.
    Out: 1 when the ball's goal is in front of the wall and its start behind, 2 the other way round, 0 when both are
    on one side; out gets the point where the move crosses the wall.
+   When the game runs it: for each wall the ball is tested against (Coll_SphereVsTriangle), when the ball is further
+   from the wall than its radius.
    Name: worked out from what it does.
+   Code note: not yet rebuilt exactly (NON_MATCHING): the compiled code keeps its numbers in other places, so the game
+   uses the original's own code.
    Games: Both games.
-   Versions: Japanese.
-   Not matching yet: the registers and the stack differ. */
+   Versions: Japanese. */
 #ifdef NON_MATCHING
 s32 Coll_SweepCrossesPlane(CollSweep *s, const f32 *n, const f32 *p, f32 *out) {
     f32 w[4];
@@ -618,7 +658,7 @@ s32 Coll_SweepCrossesPlane(CollSweep *s, const f32 *n, const f32 *p, f32 *out) {
 
     PointToPoint(back, s->from, s->pos);
     PointToPoint(fwd, s->pos, s->from);
-    /* which side of the wall each end is on (bit 1 the goal, bit 2 the start: set when in front) */
+    /* which side of the wall each end is on, as two marks added together: 1 the goal is in front, 2 the start is */
     side = 0;
     PointToPoint(w, (f32 *)s->pos, (f32 *)p);
     if (!((da = flvecInnerProduct(w, n)) < 0.0f)) {
@@ -637,6 +677,8 @@ s32 Coll_SweepCrossesPlane(CollSweep *s, const f32 *n, const f32 *p, f32 *out) {
         break;
     case 1: /* goal in front: go back from the goal along the move to the wall */
         k = flvecInnerProduct(fwd, n);
+        /* k is 0 when the move runs along the wall (both halves of this test say the same thing, as written in the
+           original): then go straight back along the wall's facing instead */
         if (k == 0.0f || !(k != 0.0f)) {
             Vec3_Scale(w, n, da);
         } else {
@@ -646,7 +688,7 @@ s32 Coll_SweepCrossesPlane(CollSweep *s, const f32 *n, const f32 *p, f32 *out) {
         break;
     case 2: /* start in front: go from the start along the move to the wall */
         k = flvecInnerProduct(back, n);
-        if (k == 0.0f || !(k != 0.0f)) {
+        if (k == 0.0f || !(k != 0.0f)) { /* the move runs along the wall: go along its facing instead */
             Vec3_Scale(w, n, db);
         } else {
             Vec3_Scale(w, back, db / k);
@@ -659,8 +701,10 @@ s32 Coll_SweepCrossesPlane(CollSweep *s, const f32 *n, const f32 *p, f32 *out) {
 #endif
 
 /* Whether point p, on the flat of the triangle with corners v (nine numbers) facing n, is inside it: 1 yes, 0 no.
-   For each edge it checks that p is on the inner side.
-   Games: Both games.
+   For each edge it checks that p is on the inner side: the edge helper (the code at 0x00340630 in File 1, its copy
+   at 0x00343630 in File 2; not in C yet) gives the turn from the edge to p, which must face the same way as n.
+   When the game runs it: when a moving ball meets a wall's flat (Coll_SphereVsTriangle), to see whether it touches
+   the triangle's face or only passes its edge.
    Name: from Monster Hunter 1's decomp (mh1-xbox, hit/f_sphr.c), which has this function under this name.
    Games: Both games.
    Versions: Japanese; File 2 calls its own copy of the edge helper. */
@@ -706,7 +750,8 @@ s32 NormalClipFace(const f32 *p, const f32 *v, const f32 *n) {
    triangle, the ball touches its face. Otherwise the nearest point on the triangle's three edges is found; the ball
    touches that edge when it is closer than the ball's radius. Each touch is noted in the touch lists
    (gTouchedWalls, gWallTouchFrom, gWallTouchSide, gWallTouchPoint, gWallTouchIsEdge; at most six touches), and hit
-   and n get the touch point and the wall's facing (a face's by IS_FACE_HIT_TOLD, an edge's within 10000 game units).
+   and n get the touch point and the wall's facing (a face's when IS_FACE_HIT_TOLD, the test just above, allows it;
+   an edge's within 10000 game units).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -727,7 +772,8 @@ s32 Coll_SphereVsTriangle(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
     s32 i;
     Vec3f pc;
 
-    /* behind: the ball started behind the wall. how: bit 1 the goal is not in front, bit 2 the move crosses it */
+    /* behind: the ball started behind the wall. how: two marks added together: 1 the goal is not in front, 2 the move
+       crosses the wall's flat */
     PointToPoint(w, s->from, t->v[0]);
     behind = (flvecInnerProduct(w, t->n) > 0.0f) ^ 1;
     PointToPoint(w, s->pos, t->v[0]);
@@ -756,6 +802,7 @@ s32 Coll_SphereVsTriangle(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
             return 0;
         }
         gTouchedWalls[gTouchedWallCount] = *t;
+        /* the wall's facing, with any very small part set to 0 (so a wall that is nearly upright counts as upright) */
         Vec3_ZeroTinyParts((Vec3 *)gTouchedWalls[gTouchedWallCount].n, (Vec3 *)gTouchedWalls[gTouchedWallCount].n);
         k = gTouchedWallCount;
         *(Vec3f *)gWallTouchFrom[k] = *(Vec3f *)v;
@@ -779,8 +826,11 @@ s32 Coll_SphereVsTriangle(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
     pc.x = c.x;
     pc.y = c.y;
     pc.z = c.z;
+    /* e holds the corners in order with the first again at the end, so e[i] to e[i + 1] is edge i. The ball's goal is
+       used, or the crossing point when the move went through the flat (mark 2 of how). */
     if (!(how & 2)) {
         for (i = 0, a = e[0]; i < 3; i++, a += 3) {
+            /* where along edge i the ball lies: marks 1 before its start, 2 past its end, both added together */
             side = 0;
             PointToPoint(w, s->pos, a);
             PointToPoint(v, a + 3, a);
@@ -794,19 +844,20 @@ s32 Coll_SphereVsTriangle(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
                 side |= 2;
             }
             switch (side) {
-            case 0:
+            case 0: /* beside the edge: the nearest point is on it */
                 Vec3_Scale(&c.x, v, d);
                 Vec3_Add(&c.x, &c.x, a + 3);
                 break;
-            case 1:
+            case 1: /* before its start: the start corner */
                 c = *(Vec3f *)a;
                 break;
-            case 2:
+            case 2: /* past its end: the end corner */
                 c = *(Vec3f *)&a[3];
                 break;
-            case 3:
+            case 3: /* both at once cannot be: no touch */
                 return 0;
             }
+            /* keep the nearest point of the three edges */
             d = flvecCalcDistance(s->pos, &c.x);
             if (d < most) {
                 most = d;
@@ -814,6 +865,7 @@ s32 Coll_SphereVsTriangle(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
             }
         }
     } else {
+        /* the same, measured from the crossing point pc */
         for (i = 0, a = e[0]; i < 3; i++, a += 3) {
             side = 0;
             PointToPoint(w, &pc.x, a);
@@ -854,6 +906,7 @@ s32 Coll_SphereVsTriangle(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
             return 0;
         }
         gTouchedWalls[gTouchedWallCount] = *t;
+        /* the wall's facing, with any very small part set to 0 */
         Vec3_ZeroTinyParts((Vec3 *)gTouchedWalls[gTouchedWallCount].n, (Vec3 *)gTouchedWalls[gTouchedWallCount].n);
         k = gTouchedWallCount;
         *(Vec3f *)gWallTouchFrom[k] = *(Vec3f *)s->pos;
@@ -875,10 +928,12 @@ s32 Coll_SphereVsTriangle(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
    The push that moves ball s off wall touch number k: out gets it; 1 when there is one, 0 when not.
    A face pushes straight out from the wall; an edge pushes away from the edge point. Either way the ball's centre
    goes to one radius off the wall.
+   When the game runs it: for each wall touch of a move, as Coll_ResolveHits builds the move's one push.
    Name: worked out from what it does.
+   Code note: not yet rebuilt exactly (NON_MATCHING): the original works out the place of touch k in the edge lists
+   (k times 12 bytes) once and keeps it, which this C does not, so the game uses the original's own code.
    Games: Both games.
-   Versions: Japanese.
-   Not matching yet: the original keeps k * 12 in one register for the edge tables. */
+   Versions: Japanese. */
 #ifdef NON_MATCHING
 s8 Coll_PushOutVector(CollSweep *s, f32 *out, s8 k) {
     f32 n[3];
@@ -890,6 +945,8 @@ s8 Coll_PushOutVector(CollSweep *s, f32 *out, s8 k) {
     s32 i = k;
 
     if (gWallTouchIsEdge[i] != 1) {
+        /* a face: the spot one radius out from the touch point, along the wall's facing; the push is the way from
+           where the ball came from to that spot */
         n[0] = gTouchedWalls[i].n[0];
         n[1] = gTouchedWalls[i].n[1];
         n[2] = gTouchedWalls[i].n[2];
@@ -900,6 +957,8 @@ s8 Coll_PushOutVector(CollSweep *s, f32 *out, s8 k) {
         flvecNormalize(b);
         Vec3_Scale(a, b, l);
     } else {
+        /* an edge: away from the edge point, from the ball (or from the crossing point when the move went through the
+           flat), to one radius off; the push is the way from where the ball came from to there */
         switch (gWallTouchSide[i]) {
         case 0:
             p = gWallTouchPoint[i];
@@ -919,7 +978,7 @@ s8 Coll_PushOutVector(CollSweep *s, f32 *out, s8 k) {
         c[2] = gWallTouchFrom[i][2];
         PointToPoint(b, a, c);
         l = flvecCalcLength(b);
-        if (l == 0.0f) {
+        if (l == 0.0f) { /* already there: no push */
             return 0;
         }
         flvecNormalize(b);
@@ -932,8 +991,10 @@ s8 Coll_PushOutVector(CollSweep *s, f32 *out, s8 k) {
 }
 #endif
 
-/* Takes push v into the push box acc, which keeps the biggest push each way along each axis: acc[0] to [2] the
-   biggest forwards (x, y, z), acc[3] to [5] the biggest backwards.
+/* Takes push v into the push box acc, which keeps the biggest push each way along each axis (the room's three
+   directions: x across, y up, z front to back): acc[0] to [2] the biggest forwards (x, y, z), acc[3] to [5] the
+   biggest backwards.
+   When the game runs it: for each pushing wall touch, as Coll_ResolveHits builds the move's one push.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1070,11 +1131,16 @@ void Coll_GrowPushBox(const f32 *v, f32 *acc) {
    This is what makes a character slide along a wall or stop in a corner. Out: how many walls were touched.
    Step map:
    - no touch: nothing.
-   - one touch: its push, cut to at most gPushLimitShare of the move's length.
+   - one touch: its push, cut to at most gPushLimitShare of the move's length (a number kept in the game's data: the
+     share of the move a push may reach; its value is not read yet).
    - more: sort the touches into faces and edges. Drop edge touches a face already covers (same facing, an outward
      corner, or the same point as another edge). Put every remaining push in the push box, join each axis
      (JOIN_PUSHES), and cut the result to at most gPushLimitShare of the move.
-   gPushingWalls lists the touches that pushed.
+   gPushingWalls lists the touches that pushed. The macros it uses are explained just above it: SAME_PLANE and
+   IS_LEVEL (two walls facing the same way; a flat wall), DROP_EDGE (note an edge touch that gives no push),
+   DROP_AT_CORNER (drop an edge at an outward corner), JOIN_PUSHES (join the pushes along one axis).
+   When the game runs it: once for each move a character makes (Coll_SweepSphereContacts), after all the touches are
+   found.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1093,8 +1159,7 @@ s16 Coll_ResolveHits(CollSweep *s, f32 *push) {
     s32 k;
     s32 a;
     s32 b;
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: set here though both loops
-       set it first. */
+    /* match: (kept this way to rebuild the original exactly) set here although both loops set it again before use. */
     s8 dup = 0;
     s32 found;
     f32 len;
@@ -1254,7 +1319,9 @@ s16 Coll_ResolveHits(CollSweep *s, f32 *push) {
 /* Coll_PutOnFloor: Coll_ stands for collision.
    Puts a model on the floor under point p, tilted to the floor's slope. out is the model's matrix (sixteen numbers
    that place and turn it): its turn becomes the floor's tilt, its place p's x and z at the floor's height.
-   want is the floor kind to look for (0xFF any).
+   want is the floor kind to look for (0xFF: any kind).
+   When the game runs it: when an effect or a model is set on the floor (Eff_StepBoneFollow65Children,
+   Char_ClassifyFloorSlope, Enemy_ClassifySlopeFacing and others).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1264,6 +1331,7 @@ void Coll_PutOnFloor(const f32 *p, f32 *out, s32 want) {
     u8 sub;
     u8 kind;
 
+    /* the matrix's place is its numbers 12, 13 and 14 (x, height, z); the floor's height goes in 13 */
     out[13] = Coll_FindFloor(p, normal, out, &kind, want, &sub, &id, 1);
     out[12] = p[0];
     out[14] = p[2];

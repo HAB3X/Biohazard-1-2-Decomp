@@ -31,7 +31,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [rat/](rat) | Rat (type 4) | 4 |
 | [regis_licker/](regis_licker) | Regis Licker (type 20) | 42 |
 | [rusted_rods/](rusted_rods) | Cluster of rusted steel rods (type 56) | 14 |
-| [scissortail/](scissortail) | Scissortail (type 36) | 88 |
+| [scissortail/](scissortail) | Scissortail (type 36) | 89 |
 | [severed_arms/](severed_arms) | Pair of severed arms (type 59) | 40 |
 | [targeting/](targeting) | Angles, distances and choosing who to attack | 43 |
 | [tentacle_tip/](tentacle_tip) | Severed tentacle tip (type 55) | 57 |
@@ -49,7 +49,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `start_motion_0x64_then_advance` | Runs the do-nothing enemy for one frame: on its first frame it is shown and starts animation 0x64; after that the animation just plays on |
+| `start_motion_0x64_then_advance` | Runs, for one frame, an enemy whose type has no update of its own: on its first frame it is shown and starts animation 0x64 (number 100); after that the ... |
 
 ### [enemies.c](enemies.c)
 
@@ -64,10 +64,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Enemy_ApplyTiltAndMoveByType` | Runs the "tilt to the surface and move" function of an enemy that walks on walls: the licker, the giant bee, the giant spider or the scissortail |
-| `Enemy_HideByType` | Hides an enemy and writes its type's "hidden step" number (byte 0xC48), so that its own code knows how to bring it back: zombie 0x11; alpha hunter, Leech Man ... |
+| `Enemy_HideByType` | Hides an enemy and writes its type's hidden step (the step of its hiding action it waits in, plus one), so that its own code knows how to bring it back: zombie ... |
 | `EnemySet_ApplyToEnemy` | Brings an enemy up to date from the room's record of it, when a player comes into a room |
-| `Enemy_RunStepWhileTargetInMotionB0` | A grab step shared by several enemies: runs the current piece while the victim stays in its "being held" state (0xB0) |
-| `Enemy_IsInListedTypes` | Returns 1 when the enemy in row idx of the room's record is one of eleven listed types (4, 0x11, 0x22, 0x25, 0x2E, 0x35, 0x36, 0x39, 0x3A, 0x3C, 0x3D), 0 when ... |
+| `Enemy_RunStepWhileTargetInMotionB0` | The zombie's first kind of grab in File 2 (action 2, step 0): runs the grab's piece it is in while the character it holds still shows it is held by an enemy |
+| `Enemy_IsInListedTypes` | Returns 1 when the enemy in row idx of the room's record is one of eleven listed types, 0 when not |
 
 ### [knockback_pairs.c](knockback_pairs.c)
 
@@ -97,5 +97,13 @@ Low-detail zombie (type 37).
 | `Crowd_TakeRecord` | Takes the next free record of the 32 that the simple zombies share, clears it and writes its type in |
 | `Crowd_PickRandomPointAhead` | Picks a random point ahead: 0.3 to 0.99 of "radius" away, in the direction "heading". In: heading; radius |
 | `LowZombie_UpdateCrowd` | Runs one crowd of simple zombies for one frame |
+
+### [low_detail_zombie_sway_f1.c](low_detail_zombie_sway_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `LowZombie_SwayAndWander` | Moves the far-off zombie figures of one crowd for a frame: each sways through its animation and, now and then, shuffles a little way toward a new spot |
 
 Made by `tools/signs.py`.

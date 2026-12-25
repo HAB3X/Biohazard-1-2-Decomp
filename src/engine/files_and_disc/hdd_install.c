@@ -68,8 +68,11 @@ void draw_message_line_list(u32 *msg, s32 x, s32 y);
 void latch_hdd_install_error(HddJob *job, s32 err);
 void abort_hdd_install(HddJob *job, s32 err);
 
-/* Notes the size of each of the game's files on the disc and, when the game's partition on the HDD can be opened, on
-   it; gHddPartitionState becomes 2 when one differs (the install is out of date).
+/* Notes the size of each of the game's files on the disc and, when the game's partition (its own part of the hard disk
+   drive, the HDD) can be opened, on it; gHddPartitionState becomes 2 when one differs (the install is out of date).
+   Runs once at start-up, when the hard disk's driver is set up (set_up_hdd_driver_stack), before the hard disk screen;
+   the player sees nothing.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void check_game_file_sizes(void) {
@@ -105,7 +108,10 @@ void check_game_file_sizes(void) {
 }
 
 /* Counts the HDD's partitions by size (from 128 MB up to the largest the disk allows) and how many more of each size
-   would fit in the free space. Returns 0, or the disk's error.
+   would fit in the free space. Returns 0, or the disk's error. Runs during the install, when the layout is picked
+   (pick_hdd_install_layout). Sizes are counted in sectors of 512 bytes: 2048 sectors are 1 MB and 0x200000 sectors 1
+   GB.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 count_hdd_partitions_by_size(void) {
@@ -134,6 +140,7 @@ s32 count_hdd_partitions_by_size(void) {
     /* The sizes, each twice the one before, with their names ("128MB" ...). */
     for (size = HDD_SMALLEST_PARTITION; size <= max; size <<= 1) {
         gHddPartSizes[gHddSizesCounted].sectors = size;
+        /* 1 GB or more: named in GB (>> 21 divides the sectors by 2,097,152); else in MB (>> 11 divides by 2048). */
         if (size >= 0x200000) {
             sprintf(gHddPartSizes[gHddSizesCounted].name, gGigabytesFmt, size >> 21);
         } else {
@@ -146,7 +153,7 @@ s32 count_hdd_partitions_by_size(void) {
         return dir;
     }
     used = 0;
-    /* match: through a pointer, so its address stays in a register across the loop */
+    /* match: read through a pointer, as the original does, so the code builds the same bytes. */
     entSize = &ent.size;
     while (sceDread(dir, &ent) > 0) {
         used += *entSize;
@@ -163,6 +170,8 @@ s32 count_hdd_partitions_by_size(void) {
     }
     sceDclose(dir);
     last = gHddSizesCounted - 1;
+    /* How many more of each size fit: over and over, take the largest size that starts on a whole multiple of itself
+       and still leaves room on the disk, and count one more of it; stop when not even the smallest fits. */
     do {
         for (n = last, size = max; size >= HDD_SMALLEST_PARTITION; n--, size >>= 1) {
             if (used % size == 0 && used + size < total) {
@@ -177,7 +186,9 @@ s32 count_hdd_partitions_by_size(void) {
 }
 
 /* Turns the install check's state into a result code: -2 when the HDD is not formatted, -1 when it is unusable or
-   missing, -6 when the game's partition is out of date, -4 when there is no game partition, else 0.
+   missing, -6 when the game's partition is out of date, -4 when there is no game partition, else 0. Asked by the hard
+   disk screen at start-up (run_hdd_check_screen) and by the install page of the title menu (HddInstall_RunPage).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 get_install_check_result(void) {
@@ -197,8 +208,10 @@ s32 get_install_check_result(void) {
     return 0;
 }
 
-/* Sets up the HDD install job in job: counts the files and the sectors they need, in whole clusters, plus room
-   for four more clusters.
+/* Sets up the HDD install job in job, when the player starts the install from the title menu. It counts the files and
+   the sectors (512 bytes each) they need: each file takes whole clusters (the disk's unit of space, 128 KB here) plus
+   one more cluster for itself, and four more clusters are added for the whole install.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void init_hdd_install_job(HddJob *job) {
@@ -207,7 +220,7 @@ void init_hdd_install_job(HddJob *job) {
     gHddJob = job;
     memset(job, 0, sizeof(HddJob));
     job->result = 1;
-    job->buffer = (u8 *)job + 0x100;
+    job->buffer = (u8 *)job + 0x100; /* the copy memory starts 256 bytes into the job, after its own record */
     job->files = gHddInstallFiles;
     job->clusterSize = 131072;
     job->blockSize = 131072;
@@ -225,14 +238,18 @@ void init_hdd_install_job(HddJob *job) {
 #ifdef VERSION_F2
 extern u32 **gHddMessagesByLanguage[];      /* per language */
 
-/* Returns the group of install messages with this number, in the game's language.
+/* Returns the group of install messages with this number, in the game's language. Asked each time the hard disk screen
+   or the install pages draw their text.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
 u32 *get_hdd_install_msg_group(s32 id) {
     return gHddMessagesByLanguage[gOptions.language][id];
 }
 #else
-/* Returns the group of install messages with this number.
+/* Returns the group of install messages with this number. Asked each time the hard disk screen or the install pages
+   draw their text.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 u32 *get_hdd_install_msg_group(s32 id) {
@@ -245,7 +262,9 @@ u32 *get_hdd_install_msg_group(s32 id) {
 
 /* The start-up task's hard disk screen: notes in the options whether the game can run from the HDD, and when the HDD is
    not formatted or the installed files are out of date, shows a message until a button is pressed. Returns 1 while it
-   shows, 0 when done.
+   shows, 0 when done. Runs every frame at start-up until it is done. The note it leaves (gOptions.unk10[1], not named
+   yet) says where files can come from: 0 no usable HDD, 1 an HDD with no up-to-date game partition, 2 the HDD.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 run_hdd_check_screen(Task *t) {
@@ -260,6 +279,7 @@ s32 run_hdd_check_screen(Task *t) {
            or out of date: show the message. */
         switch (get_install_check_result()) {
         case 0:
+            /* t->unkB[0] (not named yet): how many frames the message waits before a button counts. */
             t->count++;
             t->unkB[0] = 0;
             break;
@@ -287,7 +307,9 @@ s32 run_hdd_check_screen(Task *t) {
         gOptions.unk10[1] = 2;
         return 0;
     case HDD_SCREEN_NOT_FORMATTED:
-        /* "Not formatted": after 32 frames, any button goes on. */
+        /* "Not formatted": after 32 frames (about a second at 30 a second), any button but the four directions (codes
+           above 0xF) goes on. The text sits 48 (0x30) dots from the screen's left, 312 (0x138) and 392 (0x188) dots
+           down. */
         if (t->unkB[0] != 0) {
             t->unkB[0]--;
         } else {
@@ -314,7 +336,9 @@ s32 run_hdd_check_screen(Task *t) {
     return 1;
 }
 
-/* Runs the install job's current step; gives the percentage done in out and returns the job's result (-1: no job).
+/* Runs the install job's current step; gives the percentage done in out and returns the job's result (-1: no job). Runs
+   every frame while the install page copies (HddInstall_RunPage); the player sees the percentage go up.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 s32 run_hdd_install_step(f32 *out) {
@@ -328,7 +352,10 @@ s32 run_hdd_install_step(f32 *out) {
     return job->result;
 }
 
-/* Records the install error in the job (-5 is kept, any other error becomes -99), then aborts the install.
+/* Records the install error in the job, then aborts the install. -5 (the system's input-output error) is kept: the
+   install page then shows its hard-disk-error page. Any other error becomes -99, which the page shows as "the install
+   failed".
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void latch_hdd_install_error(HddJob *job, s32 err) {
@@ -341,6 +368,7 @@ void latch_hdd_install_error(HddJob *job, s32 err) {
 }
 
 /* Install step: deletes the partition of an earlier install; -2 (there was none) is no error.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void install_delete_old_partition(HddJob *job) {
@@ -359,6 +387,7 @@ void install_delete_old_partition(HddJob *job) {
 
 /* Install step: counts the HDD's partitions, then picks the first layout in gHddLayoutPartitions whose counts of each
    size (-1 ends the list) fit them. Fails with -3 when none does.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void pick_hdd_install_layout(HddJob *job) {
@@ -386,6 +415,7 @@ void pick_hdd_install_layout(HddJob *job) {
                 break;
             }
         }
+        /* The largest size this layout uses: the main partition is made at it. */
         gHddLargestPartition = i - 1;
         if (n < 0) {
             break;
@@ -394,8 +424,9 @@ void pick_hdd_install_layout(HddJob *job) {
     job->step++;
 }
 
-/* Install step: loads hddrc.bin and gcres.bin off the disc into the job's buffer, the second on the next 64
-   bytes.
+/* Install step: loads hddrc.bin and gcres.bin off the disc into the job's copy memory. The second starts at the first
+   multiple of 64 bytes after the end of the first.
+   Name: worked out from what it does.
    @bug: when hddrc.bin cannot be opened the step neither fails nor moves on (gcres.bin's failure ends the install
    with an error), so the install tries again every frame and its screen waits for ever. A real disc always has the
    file, so players never see it.
@@ -418,7 +449,8 @@ void install_load_two_disc_files(HddJob *job) {
         job->bytesDone = size;
         job->resData = job->buffer + (size + 0x3F) / 64 * 64;
         build_disc_path(path, gGcresName);
-        /* match: the first uses read the call's result, later ones the saved descriptor */
+        /* match: the first uses read the open call's answer, the later ones the kept file number, as the
+           original does. */
         if ((r = fd2 = sceOpen(path, 1, 0)) < 0) {
             latch_hdd_install_error(job, r);
             return;
@@ -434,6 +466,7 @@ void install_load_two_disc_files(HddJob *job) {
 
 /* Install step: creates the game's partition from the largest size chosen, adds the others as sub-partitions
    and writes hddrc.bin into it.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void install_create_game_partition(HddJob *job) {
@@ -446,10 +479,12 @@ void install_create_game_partition(HddJob *job) {
     char *sub;
     s32 r;
 
+    /* The name with its password (0x1234 is the number the password is made from: build_partition_name). */
     build_partition_name(name, gGamePartitionName, 0x1234);
     sprintf(arg, gPartitionArgsFmt, name, gHddPartSizes[i].name);
+    /* 0x203: open to write, made new (Sony's open settings 0x2 write and 0x200 create). */
     if ((r = sceOpen(arg, 0x203)) < 0) {
-    /* match: one copy of the failure, reached by goto as in the original (an early return in each place grows it) */
+    /* match: one copy of the failure, reached by a jump (goto) as in the original. */
     fail:
         latch_hdd_install_error(job, r);
         return;
@@ -459,6 +494,7 @@ void install_create_game_partition(HddJob *job) {
         n = counts[i];
         sub = gHddPartSizes[i].name;
         for (; n > 0; n--) {
+            /* 0x6801: Sony's hard disk command "add a sub-partition" of this size. */
             if ((r = sceIoctl2(fd, 0x6801, sub, strlen(sub) + 1, NULL, 0)) < 0) {
                 sceClose(fd);
                 goto fail;
@@ -470,7 +506,9 @@ void install_create_game_partition(HddJob *job) {
     job->step++;
 }
 
-/* Install step: formats the partition and mounts it, then starts the file copy.
+/* Install step: formats the partition (writes Sony's PFS file layout onto it, so it can hold files) and mounts it
+   (opens it as pfs0:, the name the game's file paths use), then starts the file copy.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void format_and_mount_hdd_partition(HddJob *job) {
@@ -478,8 +516,9 @@ void format_and_mount_hdd_partition(HddJob *job) {
     s32 r;
 
     build_partition_name(path, gGamePartitionName, 0x1234);
+    /* 4: the size in bytes of the cluster size handed over. */
     if ((r = sceFormat(gPfsDevice, path, &job->clusterSize, 4)) < 0) {
-    /* match: one copy of the failure, reached by goto as in the original (an early return in each place grows it) */
+    /* match: one copy of the failure, reached by a jump (goto) as in the original. */
     fail:
         latch_hdd_install_error(job, r);
         return;
@@ -496,7 +535,10 @@ void format_and_mount_hdd_partition(HddJob *job) {
     job->percent = 0.0f;
 }
 
-/* Install step: makes the directory pfs0:/res and writes into it each file packed in gcres.bin.
+/* Install step: makes the folder pfs0:/res and writes into it each file packed in gcres.bin. The folder is made with
+   the settings 0x1FF (anyone may read, write and open it) and each file opened with 0x602 (write, create, empty it
+   first) and 0x1B6 (anyone may read and write it).
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void install_write_resource_files(HddJob *job) {
@@ -511,7 +553,7 @@ void install_write_resource_files(HddJob *job) {
     strcpy(path, gResFolderPath);
     r = sceMkdir(path, 0x1FF);
     if (r < 0) {
-    /* match: one copy of the failure, reached by goto as in the original (an early return in each place grows it) */
+    /* match: one copy of the failure, reached by a jump (goto) as in the original. */
     fail:
         latch_hdd_install_error(job, r);
         return;
@@ -535,8 +577,9 @@ void install_write_resource_files(HddJob *job) {
 
 /* Install step: copies the game's files from the disc onto the HDD, one block a call, keeping the share done. Steps: 0
    open the file on both, 1 copy a block, 2 close them and go on to the next file (after the last, close the partition
-   and go to the next install step). Any error ends the install.
-
+   and go to the next install step). Any error ends the install. Runs every frame of the copy, so the percentage on the
+   install page goes up.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void copy_disc_files_to_hdd(HddJob *job) {
@@ -545,8 +588,7 @@ void copy_disc_files_to_hdd(HddJob *job) {
     s32 r;
     s32 n;
 
-    /* match: one copy of the failure, reached by goto as in the original
-       (an early return in each place grows it) */
+    /* match: each failure jumps (goto) to the one copy of the failure code in step 0, as in the original. */
     switch (job->copyStep) {
     case 0:
         /* Step 0: open the file on the disc and make it on the HDD. */
@@ -578,6 +620,7 @@ void copy_disc_files_to_hdd(HddJob *job) {
         }
         job->bytesDone += n;
         job->clusterBytes += n;
+        /* The share done: bytes written over the bytes needed (sectors << 9 is sectors times 512 bytes). */
         job->percent = 100.0f * ((f32)job->clusterBytes / (f32)(job->sectors << 9));
         if (job->bytesDone >= f->discSize) {
             f->hddSize = f->discSize;
@@ -603,7 +646,8 @@ void copy_disc_files_to_hdd(HddJob *job) {
     }
 }
 
-/* Install step: done.
+/* Install step: done; nothing is left to do.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void complete_hdd_install(HddJob *job) {
@@ -612,8 +656,10 @@ void complete_hdd_install(HddJob *job) {
     job->percent = 100.0f;
 }
 
-/* Marks the install as failed, closes the job's two open files, unmounts the partition and deletes it. Both
-   arguments are unused: it works on gHddJob.
+/* Marks the install as failed, closes the job's two open files, unmounts the partition and deletes it. Both arguments
+   are unused: it works on gHddJob. Runs when an install step fails (latch_hdd_install_error) or the player stops the
+   install on the install page; the page then shows the result.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void abort_hdd_install(HddJob *arg, s32 err) {

@@ -16,7 +16,7 @@ s32 cnLBS_Answer_PatchFinish(s32 unused);
 
 /* cnLBS_Answer_PatchFinish: tells the lobby server that an update to the game (a "patch") has finished downloading
    (cnLBS: lobby server request).
-   In: one value, not used. Out: always 0.
+   In: one value, not used. Out: always 0. Runs once a patch is in (step 4 of the patch screen, LobbyPatch_RunStep).
    Name: from Monster Hunter 1's symbols.
    Games: File 2 only.
    Versions: Japanese. */
@@ -27,7 +27,7 @@ s32 cnLBS_Answer_PatchFinish(s32 unused) {
 
 /* tagAct_140: handles the closing ">" of an <INPUT ...> tag in a lobby web page: the input box is complete, so it is
    added to the page's layout (tagAct: web page, handle HTML tag). Out: always 0. (140 is the tag's number in the
-   reader's table.)
+   web page reader's table of tag handlers, which lists this function: the reader runs it when it meets that tag.)
    Name: from Monster Hunter 1's symbols.
    Games: File 2 only.
    Versions: Japanese. */

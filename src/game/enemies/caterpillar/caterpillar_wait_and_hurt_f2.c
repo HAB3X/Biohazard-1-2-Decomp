@@ -36,10 +36,12 @@ s32 Caterpillar_IsRoomOwner(Thing *t);
 s32 Enemy_IsRunByThisMachine(Thing *t);
 
 /* Action 1, step 7: the caterpillar waits two seconds in motion 3, then rears up (motion 4) and picks its next move.
-   The rear-up ends early when a player comes within 400 once it is past frame 34.
+   The rear-up ends early when a player comes within 400 game units once it is past frame 34. Its next move comes
+   from func_0069E9E0 (code not in C yet).
 
    When the game runs it: every frame of the step. In: a, the caterpillar. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Caterpillar_WaitThenRaise(ActorF2 *a) {
@@ -86,11 +88,15 @@ void Caterpillar_WaitThenRaise(ActorF2 *a) {
 }
 
 /* The caterpillar idles (motion 0) for a second, then picks its next move. When it was idling already (animation
-   0x64 or 0x65) the idle goes on from frame 58; else it blends in over 20 frames and waits 58 frames longer.
+   0x64 or 0x65) the idle goes on from frame 58; else it eases in over 20 frames and waits 58 60ths of a second longer
+   (0x3A / gFrameStep: 29 frames, about 1 second, at the game's 30 a second).
 
-   When the game runs it: every frame of an idle (its caller is still in asm). In: a, the caterpillar. Out: nothing.
-   Starting at 0xFF also tells the other players (message 0x3D); starting at 0 does not set the timer.
+   When the game runs it: every frame of an idle; no C code calls it (its caller is game code not turned into C yet).
+   In: a, the caterpillar. Out: nothing. Starting at 0xFF also tells the other players (message 0x3D); starting at 0
+   does not set the timer. Each frame it sets a mark of the caterpillar's (unkD89) to 1; what reads it is not known
+   yet. Its next move comes from func_0069E9E0 (code not in C yet).
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Caterpillar_WaitBeforeNextMove(ActorF2 *a) {
@@ -139,11 +145,13 @@ void Caterpillar_WaitBeforeNextMove(ActorF2 *a) {
     }
 }
 
-/* Action 3 (hurt): marks its room record (0x10: the set's timer runs), keeps who hit it, and runs the current step
-   (step_tables_f2.c, jtbl_0073C660).
+/* Action 3 (hurt): marks its room record as hurt (the record's "dead" byte gets its 0x10 part, which the game sets
+   while the set's wait timer runs), keeps who hit it, and runs the current hurt step from action 3's list of steps
+   (in step_tables_f2.c), so the player sees it react to the hit or fall down.
 
    When the game runs it: every frame of the action. In: t, the caterpillar. Out: nothing.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Caterpillar_RunHurtAction(Thing *t) {
@@ -153,12 +161,16 @@ void Caterpillar_RunHurtAction(Thing *t) {
 }
 
 /* Action 3, steps 1 and 2: the caterpillar reacts to a hit (motion 0x16). When the reaction ends it may head for the
-   nearest route point (action 1, step 5) when unkD85 is set and Caterpillar_SetGoalToNearestNode finds one; it then
-   remembers its health less 1200 (unkD7A). Otherwise it picks its next move.
+   nearest route point (action 1, step 5) when a switch of the caterpillar's (unkD85) is on and
+   Caterpillar_SetGoalToNearestNode finds one; it then notes its health less 1200 as a mark to compare with later
+   (unkD7A; what compares it is code not in C yet, so why 1200 is not known yet). Otherwise it picks its next move
+   (func_0069E9E0, code not in C yet).
 
    When the game runs it: every frame of the step. In: a, the caterpillar. Out: nothing. Piece 0 answers the hit
-   first; a start at piece 0xFF tells the other players (message 0x3E). Enemy flag 0x20 sends message 0x58 as it ends.
+   first; a start at piece 0xFF tells the other players (message 0x3E). When its enemyFlags has 0x20 ("it has turned
+   on someone who hit it") it tells the other players (message 0x58) as it ends.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Caterpillar_ReactToHit(ActorF2 *a) {
@@ -205,10 +217,12 @@ void Caterpillar_ReactToHit(ActorF2 *a) {
     }
 }
 
-/* Whether a wall stands between the caterpillar and its target (grid 0 of the room's walls).
+/* Whether a wall stands between the caterpillar and its target. It tests only the room's first collision grid (grid
+   0: the room's walls are kept in grids, flat maps of the room). Caterpillar_ChaseTarget asks every frame it steers.
 
    In: t, the caterpillar. Out: 1 when blocked, else 0.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Caterpillar_IsPathBlocked(Thing *t) {
@@ -218,8 +232,10 @@ s32 Caterpillar_IsPathBlocked(Thing *t) {
 }
 
 /* Online, one machine runs each enemy and the others copy it. On a machine that does not run this caterpillar, this
-   puts it in action 5 (wait) for 2, 3 or 5 seconds and answers 1; on the machine that runs it, it answers 0.
+   puts it in action 5 (wait) for 2, 3 or 5 seconds (from a small table of times in the game's data, D_249FC8) and
+   answers 1; on the machine that runs it, it answers 0. The choosers and the chase call it before they choose.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Caterpillar_WaitIfNotRoomOwner(Thing *t) {
@@ -235,10 +251,12 @@ s32 Caterpillar_WaitIfNotRoomOwner(Thing *t) {
     return 0;
 }
 
-/* Whether this machine runs the caterpillar (Enemy_IsRunByThisMachine).
+/* Whether this machine runs the caterpillar (Enemy_IsRunByThisMachine). Online, one machine runs each enemy and the
+   others copy it; "room owner" in the name is that machine. Several caterpillar steps ask before they act.
 
    In: t, the caterpillar. Out: 1 when it does.
 
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Caterpillar_IsRoomOwner(Thing *t) {

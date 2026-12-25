@@ -24,11 +24,13 @@ void Variant_KeepOrPickMotion(DrawObjFull *o, s32 motion, f32 start);
 
 /* Move, step 2: the tentacle tip turns on the spot.
 
-   What the player sees: it turns left or right, 2 degrees for each frame of game time, until its wait runs out.
-   When the game runs it: once a frame while it is in action 1, step 2.
+    What the player sees: it turns left or right, about 4 degrees a frame (120 degrees a second), until its wait runs
+   out.
+   Runs every frame while it is in action 1, step 2.
    In: o, the tentacle tip. act[3] says which way (not 0: animation 4 and one way; 0: animation 3 and the other).
    Out: nothing; when the wait runs out it starts one of the move steps at random; if it finds a target first, it
-   chooses its action for that target.
+    chooses its action for that target.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -37,6 +39,8 @@ void TentacleTip_TurnInPlace(DrawObjFull *o) {
     case 0:
         o->act[2]++; /* on to the next piece */
         if (o->act[3] != 0) {
+            /* 0x16C (364) is about 2 degrees (0x10000 is a full turn); times gFrameStep (2) it is about 4 degrees a
+               frame */
             ((Thing *)o)->turnStep = gFrameStep * 0x16C;
             Variant_KeepOrPickMotion(o, 4, 0.0f);
         } else {
@@ -52,7 +56,9 @@ void TentacleTip_TurnInPlace(DrawObjFull *o) {
         } else if (TentacleTip_PickTarget(o) != 0) {
             TentacleTip_ChooseAction(o);
         }
-        Actor_AdvanceMotionTracks(o, gEnemySpeeds[*((u8 *)&o->status + 1)][0]); /* move the animation on by one frame */
+        /* move the animation on by one frame, at the first speed of its speed row. This function sees the enemy as
+           a character record, where its speedRow byte is the second byte of status. */
+        Actor_AdvanceMotionTracks(o, gEnemySpeeds[*((u8 *)&o->status + 1)][0]);
         break;
     }
 }

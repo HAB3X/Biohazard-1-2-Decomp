@@ -17,8 +17,8 @@
    the player has been sent there is too late to matter. gNetFrontAwaitedRequest holds the number of the request the
    screen is waiting for; 0 is none. */
 
-/* advance_download_sub_step: the server has answered a file download request: moves the download on to its next
-   part (gNetDownloadSubStep).
+/* advance_download_sub_step: the server has answered a file download request that Download_StepFiles sent while
+   File 2 fetches the lobby's files: moves the download on to its next part (gNetDownloadSubStep).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -54,8 +54,8 @@ void RoomMake_OnRoomSettingsAnswer(void) {
     }
 }
 
-/* advance_lobby_sub_step: the server has answered: moves the lobby screen's smaller step counter on
-   (gNetFrontSubStep, the step inside the screen's current step).
+/* advance_lobby_sub_step: the server has answered the match data that Room_SendMatchData sends before a match: moves
+   the lobby screen's smaller step counter on (gNetFrontSubStep, the step inside the screen's current step).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -68,6 +68,7 @@ void advance_lobby_sub_step(void) {
 /* QuickEntry_OnRoomMadeAnswer: RoomMake_OnRoomMadeAnswer's twin (request 0xC, "make my room") for the room that
    quick entry makes (QuickEntry_MakeRoom, end_of_netwk_short.c). The code is the same; only the screen that hands it
    over differs.
+   Runs once, when the server answers QuickEntry_MakeRoom's request.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -81,6 +82,7 @@ void QuickEntry_OnRoomMadeAnswer(void) {
 /* QuickEntry_OnRoomSettingsAnswer: RoomMake_OnRoomSettingsAnswer's twin (request 0xE, "set my room's settings")
    for the room that quick entry makes (QuickEntry_MakeRoom). The code is the same; only the screen that hands it
    over differs.
+   Runs once, when the server answers QuickEntry_MakeRoom's request.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

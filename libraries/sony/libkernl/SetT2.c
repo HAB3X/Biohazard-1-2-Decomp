@@ -22,7 +22,9 @@ void SetT2(unsigned int addr, unsigned int value);
    broken into. It is written in assembly (the processor's own instructions, with mfc0/mtc0 reading and writing the
    status word and eret leaving the privileged state) because the chip can only be written from the processor's
    privileged state.
-   In: `addr`, which of the chip's settings; `value`, what to write. Out: nothing.
+   In: `addr`, which of the chip's settings; `value`, what to write. Out: nothing. The timer library's SetT2_COUNT,
+   SetT2_MODE and SetT2_COMP call it, when InitTimer starts the stopwatch the library's alarms and time-limit counts
+   run on.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */

@@ -6,7 +6,9 @@
    stick into walking, AvatarGrid_CheckPosition says what the fifty-unit grid holds where an avatar steps (the hit
    tests are in hit_geometry_f1.c), Avatar_SetMotion changes its motion, Avatar_HoldAction keeps an action going and
    Avatar_ShowTextLines shows its text. AvatarScene_MoveDebugCamera is a developer camera on
-   the pad. */
+   the pad. Times are frames at 30 a second; distances are game units.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 #include "common.h"
 #include "capcom/render_state.h"
 #include "capcom/types_4.h"
@@ -61,8 +63,10 @@ typedef struct {
 
 
 /* Loads a lobby scene's light file (data/rom/netwk/ followed by the name scene holds; the function's name says fog, but
-   the code sets a light) and sets its first record as light 0 of the render state: its colour, and its direction turned
-   by the record's two angles. The game runs it when the 3D lobby is set up (AvatarScene_StepStart). Name: worked out
+   the code sets a light) and makes its first record the scene's main light, the one that lights the 3D lobby and its
+   figures: its colour, and the direction it shines from (a fixed starting direction turned by the record's two
+   angles). The lobby's scene loading (load_lobby_scene_files) runs it when the 3D lobby is set up; the player sees
+   the lobby's lighting. Name: worked out
    from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -88,7 +92,8 @@ void AvatarScene_LoadFog(s32 scene) {
             memset(&fog, 0, 0x68);
             rec = data + 0x24;
         }
-        /* The colour (four numbers), then the direction: the axis D_005DE368 turned by the record's two angles. */
+        /* The colour (four numbers), then the direction: the fixed starting direction turned by the record's two
+           angles. */
         memcpy(fog.color, rec, 0x10);
         Mtx_SetAngles(*(s32 *)(rec + 0x30), *(s32 *)(rec + 0x34), 0, &mat);
         flvecApplyMat33(fog.dir, &axis.x, &mat);
@@ -106,14 +111,19 @@ typedef struct {
 
 void Avatar_LoadAll(void);
 
-/* One step of the avatar scene start-up: audio ramp, short delays, sprites and models; 1 once the last step ran.
+/* One step of the 3D lobby's start-up, once a frame as the login finishes (LoginFinish_RunStep); the player sees the
+   music fade, the screen fade in, a loading picture, and then the lobby with its figures. Answers 1 once the last step
+   ran. With the second kind of account (the kind chosen at the start; no 3D lobby) it answers 1 at once.
+   Steps: 0 fade the music out over 10 frames, wait 11 (10 down to below 0); 1 clear the screen's widgets, run
+   func_34AAE0 (not named yet), stop the music, wait 11 frames more; 2 fade in; 3 draw the loading picture; 4 load the
+   eight figures (Avatar_LoadAll), fade out, done.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s32 AvatarScene_StepStart(AvatarSceneStep *s) {
     switch (s->step) {
     case 0:
-        /* D_008B90A3 already set: the scene start-up reports done at once. */
+        /* The second kind of account: done at once. */
         if (D_008B90A3[0] == 0) {
             s->delay = 10;
             s->step++;
@@ -177,8 +187,9 @@ typedef struct {
 
 void *NodePool_AddRecord(void *src, u8 a, u8 b, void *pool);
 
-/* Loads a scene's light file and adds each of its records to the pool of eight.
-   Runs when the 3D lobby's files load.
+/* Loads a scene's light file and adds each of its records (a light: two colours, a direction and two more numbers) to
+   the pool, which it first clears (448 bytes). The lobby's scene loading (load_lobby_scene_files) runs it when the 3D
+   lobby is set up; the player sees the lobby's lights.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -200,7 +211,8 @@ void AvatarScene_LoadLights(void *pool, s32 scene) {
         if (head->type != 4 || count == 0) {
             return;
         }
-        /* match: both sides of the sum cast to unsigned (here and in AvatarScene_LoadFog) */
+        /* Where the records start in the loaded file. Code note: both sides of the sum are unsigned, as the original
+           has it. */
         base = (NetSceneLightHead *)((u32)gOptionsWorkMemory[0] + (u32)head->offset);
         for (i = 0; i < base->count; i++) {
             src = &base->recs[i];
@@ -214,7 +226,7 @@ void AvatarScene_LoadLights(void *pool, s32 scene) {
     }
 }
 
-/* Adds two numbers; Avatar_LoadAll uses it to keep the original's order of address sums. Name: worked out from
+/* Adds two numbers. Code note: Avatar_LoadAll needs it to rebuild the original's instructions. Name: worked out from
    what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -222,7 +234,9 @@ static inline s32 Sum(s32 a, s32 b) {
     return a + b;
 }
 
-/* Sets up the lobby's eight avatars once: loads each model and motion table and places them in a row.
+/* Sets up the lobby's eight avatars once: loads each model and motion table and places them in a row along the x
+   line, 100 game units apart from -400. AvatarScene_StepStart runs it in its last step; a mark keeps it from running
+   twice.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -237,8 +251,7 @@ void Avatar_LoadAll(void) {
         for (i = 0; i < 8; i++, o = (DrawObjFull *)((u8 *)o + 0x10E0)) {
             load_avatar_model_resources((u8 *)o);
             load_mp80_motion_table((u8 *)o);
-            /* The model slots follow the eight avatars.
-               match: Sum keeps the address arithmetic in the original's registers. */
+            /* The model slots follow the eight avatars' records. */
             m = &((Slot1468 *)Sum(gScreenWorkMem[0], 8 * 0x10E0))[((u8 *)o)[3]];
             o->model = (ObjModel *)m;
             o->unk30 = o->character;
@@ -289,6 +302,7 @@ void Avatar_LoadModelFile(s32 slot, DrawObjFull *obj, Slot1468 *m) {
     s32 count;
     s32 *model;
 
+    /* A figure of kind 20 and up: clear two of its model's parts first (what they hold is not named yet). */
     if (obj->kind >= 0x14) {
         ((Slot1468 *)obj->model)->unk1460 = NULL;
         ((Slot1468 *)obj->model)->unk1464 = NULL;
@@ -327,6 +341,8 @@ void Avatar_LoadModelFile(s32 slot, DrawObjFull *obj, Slot1468 *m) {
         return;
     }
     memcpy(&hdr, buf, sizeof(hdr));
+    /* The key its textures are filed under in the picture store: 8 a figure, from 0x1000 (0x1100 for the high detail
+       model), so each figure's pictures can be found and freed together. */
     if (obj->form == 1) {
         id = slot * 8 + 0x1100;
     } else {
@@ -363,8 +379,13 @@ void Avatar_LoadModelFile(s32 slot, DrawObjFull *obj, Slot1468 *m) {
     flCompact();
 }
 
-/* A developer camera: with the camera pad's buttons it moves and turns the lobby camera, faster with one button
-   held and slower with another; one button combination puts it back where it started.
+/* A developer camera: with the camera pad's buttons it moves and turns the lobby camera. It moves 20 game units a step
+   (100 with button 0x400 held) and turns 256 (of 0x10000 a full turn) a step; with the developer switch 0x4B on, it
+   is slower (2 or 10, and 128). Button 0x4000 held sets 5 a step and changes the view's angle instead. One button
+   combination (0x330) puts it back where it started. Which pad buttons the bits are has not been checked; the bits
+   come from the developer pad's held word and the pad's button word.
+   Its values: three moves for this frame (side, up and down, forward), the two turn angles, the view's angle (27 to
+   start), the distance to the target (500 to start) and a far limit (200,000).
    Called every frame by the lobby's camera (update_camera), for the developers.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -394,7 +415,7 @@ void AvatarScene_MoveDebugCamera(void) {
         D_00306370[0] = 0.0f;
         D_00306378[0] = (f32)200000;
     }
-    /* How fast it moves and turns (button 0x400 faster). */
+    /* How fast it moves and turns: button 0x400 faster; the developer switch slower. */
     if (disabled_feature_query_zero(0x4B) == 0) {
         if (D_00306508[0] & 0x400) {
             step = 100.0f;
@@ -410,8 +431,8 @@ void AvatarScene_MoveDebugCamera(void) {
         }
         turn = 128.0f;
     }
-    /* With button 0x4000 held: the view's angle (D_00306380, 27 to start) goes up or down, and buttons 0x800 and 0x400
-       move the camera. */
+    /* With button 0x4000 held: the view's angle (27 to start) goes up or down a step a frame, and buttons 0x800 and
+       0x400 move the camera up and down. */
     if (D_00306508[0] & 0x4000) {
         step = 5.0f;
         if (D_00306500[0] == 0x10) {
@@ -464,16 +485,21 @@ void AvatarScene_MoveDebugCamera(void) {
     }
 }
 
-/* Puts the lobby avatar's five animation layers on a new motion from its own motion rows.
-   Called when a lobby figure's motion changes.
+/* Puts the lobby avatar's five animation layers on a new motion. A figure's body is moved by up to five motions at
+   once (layers, for example the legs and the upper body); all five start the same motion here, from the motion table
+   of the figure's character, at frame, blended in by blend. The lobby's figures call it when their motion changes
+   (change_avatar_anim): the player sees the figure start walking, talking or standing.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void Avatar_SetMotion(u8 *avatar, s16 track, f32 frame, f32 blend) {
+    /* Layers 1 and 0 from the figure's motion table (picked by its character), then note the motion in two places of
+       the figure's record. */
     Avatar_StartMotionTrack(avatar, gAvatarMotions[avatar[0xB98]], track, frame, 1, blend);
     Avatar_StartMotionTrack(avatar, gAvatarMotions[avatar[0xB98]], track, frame, 0, blend);
     *(s16 *)(avatar + 0x212) = track;
     *(s16 *)(avatar + 0x1F2) = track;
+    /* Clear what layers 2 to 4 were linked to in the model, and their notes, then start them too. */
     find_and_clear_animation_track_links(*(void **)(*(u8 **)(avatar + 0x34) + 0x820), 2);
     find_and_clear_animation_track_links(*(void **)(*(u8 **)(avatar + 0x34) + 0x820), 3);
     find_and_clear_animation_track_links(*(void **)(*(u8 **)(avatar + 0x34) + 0x820), 4);
@@ -487,9 +513,12 @@ void Avatar_SetMotion(u8 *avatar, s16 track, f32 frame, f32 blend) {
 
 typedef struct { u8 unk0[3]; s8 unk3; s8 unk4; s8 unk5; u8 unk6[2]; s8 unk8; u8 unk9[7]; void *unk10; } NetBubble;
 
-/* Keeps an avatar's action going for at least 30 frames: a new request (unk5) starts it, with sound 0 on its target;
-   the 30-frame timer starts over whenever the request changes; when it runs out the action ends, with sound 1. Runs
-   every frame for each avatar in the 3D lobby. Name: worked out from what it does.
+/* Keeps an avatar's action going for at least 30 frames (1 second): a new request starts it, with sound 0 on its
+   figure; the 1-second timer starts over whenever the request changes; when it runs out the action ends, with sound
+   1. (Its notes' type is called a bubble; what the player sees of the action has not been checked.) Its notes: unk5
+   the request, unk3 the one showing, unk4 its state (0 idle, 1
+   showing), unk8 the timer. create_avatar_hold_task starts it as a task; it runs every frame for each avatar in the
+   3D lobby. Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void Avatar_HoldAction(NetBubble *b) {
@@ -523,10 +552,10 @@ void Avatar_HoldAction(NetBubble *b) {
 }
 
 /* Turns the stick into walking buttons for an avatar in the 3D lobby: the stick's heading, taken from the camera's
-   view, against the avatar's facing picks a sector (D_005D61C0); every sector presses forward (bit 1), and all but the
-   first also left (4) or right (8) by which side the turn is. Then it works out the newly pressed and released buttons.
-   Runs every frame while the player walks their avatar. Angles: 0x10000 is a full turn (the turn's sign bit picks the
-   side). Name: worked out from what it does.
+   view, against the avatar's facing picks a sector from a table of five angle ranges; every sector presses forward,
+   and all but the first also left or right by which side the turn is. Then it works out the newly pressed and
+   released buttons. update_lobby_avatars runs it every frame while the player walks their avatar. Angles: 0x10000 is
+   a full turn (the turn's top bit, 0x8000, says which side). Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void Avatar_StickToButtons(DrawObjFull *o) {
@@ -584,8 +613,11 @@ typedef struct {
 void change_avatar_anim_default(void *, s32);
 
 /* An avatar's talking action: plays its text lines one after another, each drawn centred near the bottom of the screen
-   (y 350, size 20) until its frame count runs out, or at once when the skip bit (0x20 of unkF78) is set; after the last
-   line the action ends. Runs every frame while the avatar talks. Name: worked out from what it does.
+   (350 down, 20 dots high) until its frame count runs out, or at once when the figure's "skip" mark is set (bit 0x20
+   of its flags, unkF78); after the last line the action ends. A line's "last" field is 0 on the last line (despite
+   its name; any other value says more lines follow). The figures' action steps
+   (dispatch_eight_lobby_avatar_action_modes) run it every frame while the avatar talks. Name: worked out from what it
+   does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void Avatar_ShowTextLines(LobbyAvatar *a) {
@@ -596,7 +628,7 @@ void Avatar_ShowTextLines(LobbyAvatar *a) {
 
     switch (a->unkA) {
     case 0:
-        /* Start: take the avatar's lines from the scene's text set, start the talking motion (0x64). */
+        /* Start: take the avatar's lines from the scene's text set, start the talking motion (motion 100). */
         set = D_0062EAF8[0];
         idx = a->unkB98;
         line = set->unk10[idx];
@@ -609,8 +641,7 @@ void Avatar_ShowTextLines(LobbyAvatar *a) {
         change_avatar_anim_default(a, 0x64);
         break;
     case 1:
-        /* Each frame: next line when the time is up; else draw this line, centred by its length (10 pixels a letter).
-           */
+        /* Each frame: next line when the time is up; else draw this line, centred by its length (10 dots a letter). */
         if (a->unkF78 & 0x20) {
             a->unkC = 0;
         }
@@ -626,7 +657,7 @@ void Avatar_ShowTextLines(LobbyAvatar *a) {
         } else {
             ui_draw_set_color(0);
             {
-                char *text = line->text; /* match: a local copy of the pointer for the length loop */
+                char *text = line->text; /* Code note: a copy of its own, as the original has it */
                 for (n = 0;; n++) {
                     if (text[n] == 0 || text[n] == 0xA) {
                         break;
@@ -645,10 +676,12 @@ void Avatar_ShowTextLines(LobbyAvatar *a) {
     }
 }
 
-/* An avatar's entry action in the 3D lobby. With unk4 clear it is put at its place (the scene's point after the first,
-   by unk3) facing the camera, and the action ends. Otherwise it starts at the scene's first point, waits 8 frames,
-   walks to its place (motion 0x65), and once within 10 game units turns to face the camera over 16 frames; then the
-   action ends. Runs every frame while the avatar enters. Name: worked out from what it does (first given by a fan's
+/* An avatar's entry action in the 3D lobby. When it is to appear at once (its walk-in mark, unk4, clear) it is put at
+   its place (the scene's point for its place number, unk3, counting after the first point) facing the camera, and the
+   action ends. Otherwise it starts at the scene's first point, waits 9 frames (8 down to below 0), walks to its place
+   (motion 101), and once within 10 game units turns to face the camera over 17 frames, about half a second; then the
+   action ends. The figures' action steps (dispatch_eight_lobby_avatar_action_modes) run it every frame while the
+   avatar enters. Name: worked out from what it does (first given by a fan's
    label list).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -680,7 +713,7 @@ void Avatar_WalkToPlace(LobbyAvatar *a) {
         }
         break;
     case 1:
-        /* Wait 8 frames, then walk, facing the target. */
+        /* Wait 9 frames, then walk, facing the target. */
         if (--a->unkC < 0) {
             a->unkA++;
             a->unkC = 0;

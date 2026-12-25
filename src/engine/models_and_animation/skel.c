@@ -43,11 +43,14 @@ typedef struct {
     flmatMakeScale(SKELETON((Slot1468 *)(o)->model)->local[0], (o)->scale[0], (o)->scale[1], (o)->scale[2])
 
 /* For each of the eight player places in use: puts the skeleton at the player's position and size, poses it from its
-   motion (with the feet set on the floor unless the player's moveFlags hold MOVE_KEEP_FLOOR or bit 0x10), and puts the
-   items in both hands (bones 0x13 and 0xF). Runs every frame of play and when a room finishes loading.
+   motion, and puts the items in both hands. Runs every frame of play and when a room finishes loading; you see each
+   player's body move and hold its gun or item. The feet are set on the floor (Char_PoseSkeletonWithFootIk) unless the
+   player's move settings this frame (moveFlags) say "stay on the floor it is on" (MOVE_KEEP_FLOOR, 2) or have the
+   setting 16 (0x10), not identified yet. The hands: bone 19 (0x13) is the main hand, bone 15 (0xF) the left hand
+   (Char_PlaceHandItem mirrors that one).
    Name: worked out from what it does.
 
-   How the games differ: File 2 first runs func_005A39E0 on each player.
+   How the games differ: File 2 first runs a GAME.BIN function not identified yet (func_005A39E0) on each player.
 
    Games: Both games.
    Versions: Japanese. */
@@ -63,11 +66,13 @@ void Players_PoseSkeletons(void) {
 #ifdef VERSION_F2
         func_005A39E0(p);
 #endif
+        /* Copy the position into the place row of the world matrix (unk80, the last row of mtx). */
         p->unk80[0] = p->pos[0];
         p->unk80[1] = p->pos[1];
         p->unk80[2] = p->pos[2];
         SKEL_SCALE(p);
         Model_AdjustRootY(p);
+        /* Feet on the floor, unless MOVE_KEEP_FLOOR (2) or setting 0x10 is on this frame. */
         if (!(p->moveFlags & 0x12)) {
             Char_PoseSkeletonWithFootIk(p);
         } else {
@@ -78,8 +83,8 @@ void Players_PoseSkeletons(void) {
     }
 }
 
-/* The same for each NPC (computer-controlled character) in play, without the feet step, with one item in hand (bone
-   0x13). Runs every frame of play and of a message scene.
+/* The same for each NPC (computer-controlled character) in play, without the feet step, with one item in the main
+   hand (bone 19, 0x13). Runs every frame of play and of a message scene; you see the NPCs move.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -90,6 +95,7 @@ void Npcs_PoseSkeletons(void) {
         if (n->active == 0) {
             continue;
         }
+        /* Copy the position into the place row of the world matrix (unk80, the last row of mtx). */
         n->unk80[0] = n->pos[0];
         n->unk80[1] = n->pos[1];
         n->unk80[2] = n->pos[2];
@@ -100,14 +106,16 @@ void Npcs_PoseSkeletons(void) {
     }
 }
 
-/* The same for each enemy that is shown, with what some kinds need first: a floor-height fix for kinds 1 (unless its
-   definition says not) and 0x1B, the Queen Leech's link to its bone (kind 0x38), and File 2's kinds 0x0F and 0x2A. The
-   feet are set on the floor unless moveFlags holds 0x12 or the enemy's form is 2. Runs every frame of play and of a
-   message scene.
+/* The same for each enemy that is shown, with what some kinds need first: a floor-height fix (Model_AdjustRootY) for
+   zombies (kind 1, unless its variant's definition says not) and Leechmen (kind 27, 0x1B), and for the rusted rods
+   (kind 56, 0x38) their fixing to the Queen Leech's bone. The feet are set on the floor unless the enemy's move
+   settings this frame hold MOVE_KEEP_FLOOR (2) or 0x10, or its variant (form) is 2. Runs every frame of play and of a
+   message scene; you see the enemies move.
    Name: worked out from what it does.
 
-   How the games differ: File 2 also runs func_00709FE0 for kinds 0x0F and 0x2A, and reads the enemy's definition at
-   File 2's place in the thing.
+   How the games differ: File 2 also runs a GAME.BIN function not identified yet (func_00709FE0) for its kinds 15
+   (0x0F) and 42 (0x2A), File 2 enemies not identified yet, and reads the enemy's definition at File 2's place in the
+   thing.
 
    Games: Both games.
    Versions: Japanese. */
@@ -116,6 +124,7 @@ void Enemies_PoseSkeletons(void) {
         if (D_0023BCCC->visible == 0) {
             continue;
         }
+        /* Copy the position into the place row of the world matrix, and its size into the first bone. */
         D_0023BCCC->mtx[12] = D_0023BCCC->pos[0];
         D_0023BCCC->mtx[13] = D_0023BCCC->pos[1];
         D_0023BCCC->mtx[14] = D_0023BCCC->pos[2];
@@ -151,8 +160,8 @@ void Enemies_PoseSkeletons(void) {
     }
 }
 
-/* Poses one character's skeleton at its size, straight from its motion, when it is in use. Runs when the players move
-   between rooms and in File 2's model viewer.
+/* Poses one character's skeleton at its size, with the height fix (Model_AdjustRootY), straight from its motion, when
+   it is in use. Runs while the players move between rooms (Players_RunTransition); you see them walk through.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -164,8 +173,9 @@ void Character_PoseSkeleton(DrawObjFull *o) {
     }
 }
 
-/* Turns the character's collision sphere's offset (sphere, the ball used to test what it touches) through its matrix
-   (its turn), into sphereTurned, so the sphere follows the way it faces. Runs every frame for enemies and NPCs.
+/* Turns the character's collision sphere's offset (unk1AC, the centre of the ball used to test what it touches,
+   measured from the character) by the way it faces (its world matrix, unk50), into sphereTurned, so the ball follows
+   the way it faces. Runs every frame for players, NPCs and enemies.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -173,8 +183,8 @@ void Character_TurnSphereCentre(DrawObjFull *o) {
     flvecApplyMat33(o->sphereTurned, o->unk1AC, (f32 *)o->unk50);
 }
 
-/* Poses the skeleton of o from its matrix (its place and turn, at 0x50) and its motion. Runs for each character the
-   other functions here pose, and from the feet step.
+/* Poses the skeleton of o from its world matrix (its place and turn) and its motion. Runs for each character the
+   other functions here pose, from the feet step, for the crowd of low-detail zombies and in File 2's model viewer.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -182,7 +192,7 @@ void Actor_PoseSkeleton(void *p) {
     DrawObjFull *o = p;
     void **b = (void **)((Slot1468 *)o->model)->blockTable;
 
-    /* match: the original tests the object's type, and both branches pose the skeleton the same way. */
+    /* Code note: the original tests the object's type, and both branches pose the skeleton the same way. */
     switch (o->type) {
     case ACTOR_TYPE_PLAYER:
     case ACTOR_TYPE_NPC:

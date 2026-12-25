@@ -44,7 +44,10 @@ s32 Render_GetClearColour(s32 cmd);
 s32 Render_GetState(u8 cmd);
 
 /* Changes one drawing setting: cmd says which, arg is the new value. Everything that draws calls it (through
-   flSetRenderState) before drawing. Settings the chip holds are sent to it only when they change. Out: always 1.
+   flSetRenderState) before drawing. Most settings the graphics chip holds are sent to it only when they change; the
+   picture smoothing (RS_TEX_FILTER) is sent every time. The commands' names are in capcom/render_state.h (RS_...); the
+   bare numbers below carry their name beside them. The matrices go into the scratchpad (the console's small fast
+   memory, at 0x70000000). Out: always 1.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -74,20 +77,20 @@ s32 Render_ApplyState(u8 cmd, u32 arg) {
         n = cmd - 0x5A;
         flLIGHT[n] = *(Light *)arg;
         flvecNormalize(&flLIGHT[n].w[13]);  /* the direction, at +0x34 */
-        flLIGHT[n].w[4] = 0;                /* clears the floats at +0x10 and +0x20 */
+        flLIGHT[n].w[4] = 0;                /* two of the light's numbers (16 and 32 bytes in) start at 0 */
         flLIGHT[n].w[8] = 0;
-        flPS2ATTENUATION1[n] = 1.0f / flLIGHT[n].w[20];  /* +0x50: the reach */
+        flPS2ATTENUATION1[n] = 1.0f / flLIGHT[n].w[20];  /* the light's reach, 80 bytes in */
         return 1;
     }
     switch (cmd) {
-    case 0x00:
-        /* Commands 0 to 2: bits of the drawing flags (not named yet). */
+    case 0x00: /* RS_CULL in capcom/render_state.h (the flags 0x60) */
+        /* Commands 0 to 2 each set a group of the drawing flags (flSystemRenderState). */
         flSystemRenderState &= ~0x60;
         flSystemRenderState |= arg;
         break;
-    case 0x03:
+    case 0x03: /* not used */
         break;
-    case 0x01:
+    case 0x01: /* RS_LIGHTING: how models are lit (the flags 0xF00) */
         flSystemRenderState &= ~0xF00;
         switch (arg) {
         case 0x200:
@@ -118,7 +121,7 @@ s32 Render_ApplyState(u8 cmd, u32 arg) {
             break;
         }
         break;
-    case 0x02:
+    case 0x02: /* RS_SPECULAR: shine (the flags 0x1C) */
         flSystemRenderState &= ~0x1C;
         if (arg == 0) {
             break;
@@ -148,7 +151,7 @@ s32 Render_ApplyState(u8 cmd, u32 arg) {
         i = cmd - 4;
         (&flTextureStage)[i] = v;
         break;
-    case 0x08:
+    case 0x08: /* 0x08 to 0x0B: not used */
     case 0x09:
     case 0x0A:
     case 0x0B:
@@ -216,19 +219,19 @@ s32 Render_ApplyState(u8 cmd, u32 arg) {
     case RS_FOG_FAR:
         flFogEnd = *(f32 *)&arg;
         break;
-    case 0x12:
+    case 0x12: /* RS_FOG_ON: fog on (0x8000) or off */
         flSystemRenderState &= ~0x18000;
         if (arg == 0x8000) {
             flSystemRenderState |= 0x8000;
         }
         break;
-    case 0x13:
+    case 0x13: /* not used */
         break;
     case RS_BG_COLOR:
         /* The colour the screen is cleared to. */
         Render_SetClearColour(arg);
         break;
-    case 0x15:
+    case 0x15: /* RS_MATERIAL_STATE: surface colours on (2) or off */
         flSystemRenderState &= ~3;
         if (arg != 0 && arg == 2) {
             flSystemRenderState |= 2;
@@ -250,7 +253,7 @@ s32 Render_ApplyState(u8 cmd, u32 arg) {
     case RS_UV_MTX:
         *(Mat44 *)PS2_SPR(0x70003FC0) = *(Mat44 *)arg;
         break;
-    case 0x5D:
+    case 0x5D: /* RS_SHADER: the drawing kind, in the flags' top byte */
         flSystemRenderState &= 0xFFFFFF;
         flSystemRenderState |= arg;
         break;
@@ -295,7 +298,7 @@ s32 Render_ApplyState(u8 cmd, u32 arg) {
             flPS2SendRenderState_TEST(flSystemRenderOperation, 0);
         }
         break;
-    case 0x62:
+    case 0x62: /* RS_UV_SCROLL: pictures that scroll across their model */
         flSystemRenderState &= ~0x4000;
         if (arg != 0) {
             flSystemRenderState |= 0x4000;
@@ -315,9 +318,9 @@ s32 Render_ApplyState(u8 cmd, u32 arg) {
             flSystemRenderOperation |= RF_TEX_CLAMP;
         }
         break;
-    case 0x65:
+    case 0x65: /* not used */
         break;
-    case 0x66:
+    case 0x66: /* RS_FADE_ON: the fade colour on (1) or off */
         flSystemRenderState &= ~0x20000;
         if (arg == 1) {
             flSystemRenderState |= 0x20000;
@@ -331,7 +334,7 @@ s32 Render_ApplyState(u8 cmd, u32 arg) {
         flPS2FadeColor[2] = (arg & 0xFF) / 255.0f;
         flPS2FadeColor[3] = ((arg >> 24) & 0xFF) / 255.0f;
         break;
-    case 0x68:
+    case 0x68: /* not used */
         break;
     case RS_TEX_LOD_L:
         /* The mipmap settings (smaller copies of a picture for far away). */
@@ -388,7 +391,7 @@ s32 Render_ApplyState(u8 cmd, u32 arg) {
 /* Reads back one drawing setting (the commands of Render_ApplyState). Out: its value, or 0 for one it does not keep.
    Name: worked out from what it does.
 
-   match: the order of the cases and of the defaults, here and in the two inner switches, sets the compare chains.
+   match: the cases are kept in the original's order, so the code builds the same bytes.
 
    Games: Both games.
    Versions: Japanese. */
@@ -398,19 +401,19 @@ s32 Render_GetState(u8 cmd) {
     switch (cmd) {
     default:
         return 0;
-    case 0x00:
-    case 0x03:
+    case 0x00: /* RS_CULL in capcom/render_state.h (the flags 0x60) */
+    case 0x03: /* not used */
         break;
-    case 0x01:
+    case 0x01: /* RS_LIGHTING: how models are lit (the flags 0xF00) */
         return flSystemRenderState & 0xF00;
-    case 0x02:
+    case 0x02: /* RS_SPECULAR: shine (the flags 0x1C) */
         return flSystemRenderState & 0x1C;
     case RS_TEXTURE:
     case RS_TEXTURE_1:
     case RS_TEXTURE_2:
     case RS_TEXTURE_3:
         return (&flTextureStage)[(s32)(cmd - 4)];
-    case 0x08:
+    case 0x08: /* 0x08 to 0x0B: not used */
     case 0x09:
     case 0x0A:
     case 0x0B:
@@ -429,16 +432,16 @@ s32 Render_GetState(u8 cmd) {
     case RS_FOG_NEAR:
     case RS_FOG_FAR:
         break;
-    case 0x12:
+    case 0x12: /* RS_FOG_ON: fog on (0x8000) or off */
         if ((flSystemRenderState & 0x18000) == 0x8000) {
             r = 1;
         }
         break;
-    case 0x13:
+    case 0x13: /* not used */
         break;
     case RS_BG_COLOR:
         return Render_GetClearColour(0x14);
-    case 0x15:
+    case 0x15: /* RS_MATERIAL_STATE: surface colours on (2) or off */
         r = flSystemRenderState & 3;
         if (r == 0) {
             return 0;
@@ -451,7 +454,7 @@ s32 Render_GetState(u8 cmd) {
     case RS_LIGHT(1):
     case RS_LIGHT(2):
         return (s32)&flLIGHT[cmd - 0x5A];
-    case 0x5D:
+    case 0x5D: /* RS_SHADER: the drawing kind, in the flags' top byte */
         return flSystemRenderState & 0xFF000000;
     case RS_BLEND:
         return (u8)flSystemRenderOperation;
@@ -481,11 +484,12 @@ s32 Render_GetState(u8 cmd) {
     case RS_ALPHA_REF:
         return gAlphaReference;
     case RS_BLEND_ON:
+        /* 0x01000000: the "blending on" flag. */
         if ((flSystemRenderOperation & 0x01000000) == 0x01000000) {
             r = 1;
         }
         break;
-    case 0x62:
+    case 0x62: /* RS_UV_SCROLL: pictures that scroll across their model */
         if ((flSystemRenderState & 0x4000) == 0x4000) {
             r = 1;
         }
@@ -494,27 +498,27 @@ s32 Render_GetState(u8 cmd) {
         return flSystemRenderOperation & 0x10000;
     case RS_TEX_CLAMP:
         return flSystemRenderOperation & RF_TEX_CLAMP_MASK;
-    case 0x65:
+    case 0x65: /* not used */
         break;
-    case 0x66:
+    case 0x66: /* RS_FADE_ON: the fade colour on (1) or off */
         if ((flSystemRenderState & 0x20000) == 0x20000) {
             r = 1;
         }
         break;
-    case 0x68:
+    case 0x68: /* not used */
         break;
-    case 0x69:
+    case 0x69: /* RS_TEX_LOD_L */
         return gMipmapL;
-    case 0x6A:
+    case 0x6A: /* RS_TEX_LOD_K */
         return gMipmapK;
-    case 0x6B:
+    case 0x6B: /* RS_MIPMAP */
         return flSystemRenderOperation & RF_MIPMAP_MASK;
-    case 0x6C:
+    case 0x6C: /* RS_ZWRITE */
         if ((flSystemRenderOperation & 0x8000) == 0x8000) {
             r = 1;
         }
         break;
-    case 0x6D:
+    case 0x6D: /* RS_ZTEST */
         switch (flSystemRenderOperation & RF_ZTEST_MASK) {
         case 0:
             break;
@@ -576,13 +580,15 @@ typedef union {
 /* match: this one function was built at optimization level 4 (the order of each OR in the value) */
 #pragma push
 #pragma optimization_level 4
-// src: sf3-3s-decomp flps2render.c flPS2SendRenderState_SCISSOR
-/* flPS2SendRenderState_SCISSOR: flPS2 stands for Capcom's PS2 hardware code.
-   Clips drawing to a rectangle on the screen (x, y, width, height), kept inside the screen, for context 0, 1 or 2
-   (both). Capcom's name: "send render state, scissor".
+/* flPS2SendRenderState_SCISSOR: flPS2 stands for Capcom's PS2 hardware code. Clips drawing to a rectangle on the screen
+   (x, y, width, height, in screen dots), kept inside the screen. The graphics chip keeps two full sets of drawing
+   settings (contexts), so two kinds of drawing can switch quickly; context 0 or 1 picks one, 2 sets both. Capcom's
+   name: "send render state, scissor". Runs when the drawing settings are first set up (Gs_InitRenderState) and when the
+   viewport is set (flmatrMakeViewport).
    Name: from Street Fighter III 3rd Strike's decomp.
    Games: Both games.
    Versions: Japanese. */
+// src: sf3-3s-decomp flps2render.c flPS2SendRenderState_SCISSOR
 s32 flPS2SendRenderState_SCISSOR(s32 dx, s32 dy, s32 dw, s32 dh, u32 context) {
     s32 dx2;
     s32 dy2;
@@ -605,7 +611,7 @@ s32 flPS2SendRenderState_SCISSOR(s32 dx, s32 dy, s32 dw, s32 dh, u32 context) {
         dh = flHeight - dy;
     }
     dy2 = dy + dh - 1;
-    /* Room for the packet: one write, or two for both contexts. */
+    /* Room for the packet (a block of commands for the chip): one write, or two for both contexts. */
     if (context != 2) {
         p = (PktQw *)flPS2GetSystemTmpBuff(0x30, 0x10);
         qwc = 2;
@@ -615,7 +621,8 @@ s32 flPS2SendRenderState_SCISSOR(s32 dx, s32 dy, s32 dw, s32 dh, u32 context) {
     }
     keep = (u32)p;
     GS_AD_PACKET_HEAD(p, qwc);
-    /* Note the rectangle and write it to the context's SCISSOR register. */
+    /* Note the rectangle and write it to the context's clip setting (the chip's SCISSOR register: setting 0x40 for
+       context 0, 0x41 for context 1). */
     switch (context) {
     case 0:
         flPs2State.scissor1Rect[0] = dx;
@@ -658,12 +665,14 @@ s32 flPS2SendRenderState_SCISSOR(s32 dx, s32 dy, s32 dw, s32 dh, u32 context) {
 }
 #pragma pop
 
-// src: sf3-3s-decomp flps2render.c flPS2SendRenderState_ZBUF
-/* Turns depth writing on or off (flag 0x8000) for context 0, 1 or 2 (both): whether what is drawn records how far away
-   it is, so that things behind it are hidden.
+/* Turns depth writing on or off for context 0, 1 or 2 (both; a context is one of the graphics chip's two sets of
+   drawing settings): whether what is drawn records how far away it is, so that things behind it are hidden. Depth
+   writing is on when state holds the flag 0x8000. Runs when the drawing settings are first set up (Gs_InitRenderState)
+   and when Render_ApplyState changes depth writing.
    Name: from Street Fighter III 3rd Strike's decomp.
    Games: Both games.
    Versions: Japanese. */
+// src: sf3-3s-decomp flps2render.c flPS2SendRenderState_ZBUF
 s32 flPS2SendRenderState_ZBUF(u32 state, u32 context) {
     u32 qwc;
     u32 keep;
@@ -671,7 +680,9 @@ s32 flPS2SendRenderState_ZBUF(u32 state, u32 context) {
     u64 zbuf;
     PktQw *p;
 
-    /* The depth buffer's place, its format and the write switch. */
+    /* The chip's depth setting packs three things into one number: the depth buffer's place in the chip's memory (zbp
+       >> 5, in blocks of 8 KB), from the first digit; how each depth is stored (zPsm), from digit 24; and the write
+       switch (1: do not write), at digit 32 (digits here are binary on-off digits, bits). */
     zmsk = (state & 0x8000) != 0x8000;
     zbuf = (u64)(s32)(flPs2State.zbp >> 5) | (u64)((s64)flPs2State.zPsm << 24) | ((u64)zmsk << 32);
     if (context != 2) {
@@ -683,7 +694,8 @@ s32 flPS2SendRenderState_ZBUF(u32 state, u32 context) {
     }
     keep = (u32)p;
     GS_AD_PACKET_HEAD(p, qwc);
-    /* Note it and write it to the context's ZBUF register; then queue the packet. */
+    /* Note it and write it to the context's depth setting (the chip's ZBUF register: 0x4E for context 0, 0x4F for
+       context 1); then queue the packet. */
     switch (context) {
     case 0:
         p[2].ud[0] = flPs2State.zbuf[0] = zbuf;
@@ -704,13 +716,15 @@ s32 flPS2SendRenderState_ZBUF(u32 state, u32 context) {
     return 1;
 }
 
-// src: sf3-3s-decomp flps2render.c flPS2SendRenderState_TEST
-/* flPS2SendRenderState_TEST: flPS2 stands for Capcom's PS2 hardware code.
-   Sends the alpha test and the depth test to the chip for context 0, 1 or 2 (both). The alpha test skips pixels by how
-   see-through they are, against the alpha reference; the depth test skips pixels behind what is already drawn.
+/* flPS2SendRenderState_TEST: flPS2 stands for Capcom's PS2 hardware code. Sends the alpha test and the depth test to
+   the chip for context 0, 1 or 2 (both; a context is one of the graphics chip's two sets of drawing settings). The
+   alpha test skips dots by how see-through they are, compared with a set level (the alpha reference, 0 to 255); the
+   depth test skips dots behind what is already drawn. Runs when the drawing settings are first set up and when
+   Render_ApplyState changes the alpha or depth test.
    Name: from Street Fighter III 3rd Strike's decomp.
    Games: Both games.
    Versions: Japanese. */
+// src: sf3-3s-decomp flps2render.c flPS2SendRenderState_TEST
 s32 flPS2SendRenderState_TEST(u32 state, u32 context) {
     u32 qwc;
     u32 keep;
@@ -778,7 +792,9 @@ s32 flPS2SendRenderState_TEST(u32 state, u32 context) {
         ztst = 1;
         break;
     }
-    /* TEST: ATE 1, ATST, AREF, ZTE 1, ZTST */
+    /* The chip's test setting (its TEST register), packed: alpha test on (1, in the first digit), how to compare (atst,
+       from digit 1), the alpha reference (aref, from digit 4), depth test on (0x10000) and how to compare depth (ztst,
+       from digit 17). */
     test = (u64)((s64)aref << 4) | ((u64)((s64)atst << 1) | 1) | 0x10000 | (u64)((s64)ztst << 17);
     if (context != 2) {
         p = (PktQw *)flPS2GetSystemTmpBuff(0x30, 0x10);
@@ -789,7 +805,8 @@ s32 flPS2SendRenderState_TEST(u32 state, u32 context) {
     }
     keep = (u32)p;
     GS_AD_PACKET_HEAD(p, qwc);
-    /* Note it and write it to the context's TEST register; then queue the packet. */
+    /* Note it and write it to the context's test setting (0x47 for context 0, 0x48 for context 1); then queue the
+       packet. */
     switch (context) {
     case 0:
         p[2].ud[0] = flPs2State.test[0] = test;
@@ -810,17 +827,23 @@ s32 flPS2SendRenderState_TEST(u32 state, u32 context) {
     return 1;
 }
 
+/* The chip's blend: the colour drawn = (a - b) times c / 128, plus d. For a, b and d: 0 the new dot's colour, 1 the
+   colour already on screen, 2 nothing (0). For c: 0 the new dot's alpha (see-through level), 1 the alpha on screen, 2
+   the fixed number fix (128 is full). So GS_ALPHA(0, 1, 0, 1, 0) mixes new and old by the new dot's alpha, and
+   GS_ALPHA(0, 2, 2, 2, 128) draws the new colour as it is. */
 #define GS_ALPHA(a, b, c, d, fix) \
     ((u64)(a) | ((u64)(b) << 2) | ((u64)(c) << 4) | ((u64)(d) << 6) | ((u64)(fix) << 32))
 
-// src: sf3-3s-decomp flps2render.c flPS2SendRenderState_ALPHA
-/* flPS2SendRenderState_ALPHA: flPS2 stands for Capcom's PS2 hardware code.
-   Sends how see-through drawing blends with what is already on screen, for context 0, 1 or 2 (both). The flags give the
-   operation (0xC00), the destination (0xF0) and the source (0xF); without flag 0x1000000 blending is off. Out: 1, or 0
-   for a mix there is no blend for.
+/* flPS2SendRenderState_ALPHA: flPS2 stands for Capcom's PS2 hardware code. Sends how see-through drawing blends with
+   what is already on screen, for context 0, 1 or 2 (both; a context is one of the graphics chip's two sets of drawing
+   settings). Three groups of state's digits say how: 0xC00 the operation (add, or another), 0xF0 how much of what is on
+   screen counts, 0xF how much of the new dot counts; without the flag 0x1000000 blending is off. Out: 1, or 0 for a mix
+   there is no blend for. Runs when the drawing settings are first set up, when Render_ApplyState changes the blend and
+   when the drop shadows are drawn (queue_drop_shadow).
    Name: from Street Fighter III 3rd Strike's decomp.
    Games: Both games.
    Versions: Japanese. */
+// src: sf3-3s-decomp flps2render.c flPS2SendRenderState_ALPHA
 s32 flPS2SendRenderState_ALPHA(u32 state, u32 context) {
     u32 qwc;
     u32 keep;
@@ -1096,7 +1119,8 @@ s32 flPS2SendRenderState_ALPHA(u32 state, u32 context) {
         alpha = GS_ALPHA(0, 2, 2, 2, 128);
     }
 
-    /* Write it to the context's ALPHA register; then queue the packet. */
+    /* Write it to the context's blend setting (the chip's ALPHA register: 0x42 for context 0, 0x43 for context 1); then
+       queue the packet. */
     switch (context) {
     case 0:
         p[2].ud[0] = alpha;
@@ -1117,27 +1141,33 @@ s32 flPS2SendRenderState_ALPHA(u32 state, u32 context) {
     return 1;
 }
 
-// src: sf3-3s-decomp flps2render.c flPS2SendRenderState_FOGCOL
-/* Sends the fog's colour (0xRRGGBB) to the chip: a header, then the FOGCOL register write, queued for the chip.
+/* Sends the fog's colour (0xRRGGBB: red, green and blue, 0 to 255 each) to the chip, queued for the chip. Runs when the
+   drawing settings are first set up (Gs_InitRenderState) and when the fog colour changes (Render_ApplyState).
    Name: from Street Fighter III 3rd Strike's decomp.
    Games: Both games.
    Versions: Japanese. */
+// src: sf3-3s-decomp flps2render.c flPS2SendRenderState_FOGCOL
 s32 flPS2SendRenderState_FOGCOL(u32 fogcol) {
     PktQw *p;
 
     p = (PktQw *)flPS2GetSystemTmpBuff(0x30, 0x10);
+    /* The packet's headings: the copier's (0x70000000 "end", 2 units long, 0x80000000 "signal when done"); the data
+       gate's 0x13000000 (FLUSHA: wait for the chip) and 0x51000000 + 2 (DIRECT: pass 2 units on); then the chip's own
+       (0x10000000 << 32: one setting follows, 0x8000: the last; 0xE: as address and data). */
     p[0].ud[0] = (2 + 0x70000000) | 0x80000000;
     p[0].uw[2] = 0x13000000;
     p[0].uw[3] = 2 | 0x51000000;
     p[1].ud[0] = (u64)1 | 0x8000 | ((u64)0x10000000 << 32);
     p[1].ud[1] = 0xE;
     p[2].ud[0] = (u64)((fogcol >> 16) & 0xFF) | ((u64)((fogcol >> 8) & 0xFF) << 8) | ((u64)(fogcol & 0xFF) << 16);
-    p[2].ud[1] = 0x3D;
+    p[2].ud[1] = 0x3D; /* setting 0x3D: the fog colour (FOGCOL) */
     DmaQueue_AddChain(0, (u32)p & 0x0FFFFFFF, (u32 *)p, &flPs2VIF1Control);
     return 1;
 }
 
-/* Sets how pictures are smoothed (an index into filter_mode_265), applying it only when it changes.
+/* Sets how pictures are smoothed: mode picks an entry of the list filter_mode_265 (smooth or sharp), applied only when
+   it changes. Runs when flat pictures are drawn: effects' pictures, the on-screen keyboard and the timer a script shows
+   (draw_picture_with_texture, DispSoftkeyboard, ScriptOp_DrawTickTimer).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */

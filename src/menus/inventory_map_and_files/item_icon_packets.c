@@ -67,9 +67,11 @@ typedef struct {
 #define WIDE_SLOT 0x80
 
 
-/* Sends the buffered map icon packet (gMapScreen) to the drawing chip once a frame, ended with an END tag, through the
-   DMA queue, then swaps the two packet buffers. When the menu is not open (the byte at 0x3065D5 or 0x3137F5 is not 1)
-   it only hides the map icons. Name: worked out from what it does.
+/* Sends this frame's list of item icon drawing commands (kept in the picture notes, gMapScreen) to the graphics chip,
+   with an end mark, through the console's copier (the DMA queue), then swaps to the other of its two lists for the
+   next frame. When the menu is not open (a menu byte, at 0x3065D5 in File 1 and 0x3137F5 in File 2, is not 1) it
+   only hides the icons. Runs each frame the item screen or the map draws (draw_inventory_screen, Map_DrawScreen).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void send_item_icon_packets(void) {
@@ -97,8 +99,9 @@ void send_item_icon_packets(void) {
     d->npackets = 0;
 }
 
-/* Sends the buffered file icon packet to the drawing chip once a frame, as send_item_icon_packets does the map's, then
-   swaps the two packet buffers. Name: worked out from what it does (first given by a fan's label list).
+/* Sends this frame's list of file icon drawing commands to the graphics chip, as send_item_icon_packets does for the
+   item icons (the same "hide when the menu is not open" test included), then swaps to its other list. Runs each frame
+   the files page draws. Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 void enqueue_file_icon_packet(void) {
@@ -128,9 +131,10 @@ void enqueue_file_icon_packet(void) {
    sprite and texture packet words are identical */
 #ifdef NON_MATCHING
 
-/* Appends the draw packet of an item icon: the upload of its texture, then one textured sprite scaled to the screen's
-   width (640 pixels in the game's coordinates) and placed from the icon's own position (halved in height when the
-   display is interlaced); shift halves the sprite's width that many times. Answers the end of the packet. The item page
+/* Adds the drawing commands of an item icon: a copy order that sends its picture to the graphics chip, then one
+   picture drawn scaled to the screen's width (640 dots in the game's own measure) and placed from the icon's own
+   position (halved in height when the screen draws every other line); shift halves the picture's width that many
+   times. Answers the end of the packet. The item page
    runs it for each icon it draws. Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -197,6 +201,8 @@ u32 *append_item_icon_sprite(ItemIcon *icon, u32 *p, u32 src, s32 shift) {
 
 /* Puts the item page back on the player's own items, unless the player chosen now is still one of the four listed (the
    others in the room).  Name: worked out from what it does.
+   Runs on the item screen each frame it runs (ItemMenu_Run), so the screen never stays on a player who has left the
+   room.
    Games: Both games.
    Versions: Japanese. */
 void reset_selected_player_if_unlisted(void) {
@@ -218,9 +224,11 @@ void reset_selected_player_if_unlisted(void) {
     }
 }
 
-/* Closes the player's own item page when it can no longer stay open: status bits 0x120 (File 1) or 0x140 (File 2) are
-   set, the motion kind is not 9 (unless D_0048BF7E is set), or the player's bit of D_0048C016 is set. Answers 1 when it
-   closed it, else 0. Runs every frame the item page is up (update_item_page). Name: worked out from what it does.
+/* Closes the player's own item page when it can no longer stay open: the player's status marks 0x120 (File 1) or
+   0x140 (File 2) are on (not named yet), the player's motion is not kind 9 (the standing motion the menu needs, as a
+   guess; unless a menu setting, D_0048BF7E, is on), or the player's mark in a menu byte (D_0048C016) is on. Answers 1
+   when it closed it, else 0. Runs every frame the item page is up (update_item_page). Name: worked out from what it
+   does.
 
    @bug: the test (D_0048C016[0] & (1 << me)) == 1 is true only for player 0, so for every other player the mask never
    closes the screen.
@@ -292,6 +300,7 @@ void update_item_page(void) {
 /* Moves a menu cursor over a two-column grid by the held direction: up and down by 2 (one row), right and left by 1,
    within 0 to limit - 1. Answers 1 when it moved, else 0. Name: worked out from what it does (first given by a fan's
    label list).
+   Runs when the player presses up or down in a short list of the item screen (the item box, a bag, a take request).
    Games: Both games.
    Versions: Japanese. */
 s32 move_bounded_byte_cursor(Menu *menu, u8 *cur, s32 limit) {
@@ -313,8 +322,8 @@ s32 move_bounded_byte_cursor(Menu *menu, u8 *cur, s32 limit) {
 }
 
 /* Moves the cursor over the chosen player's two-column item grid by the held direction, stepping over both halves of a
-   wide slot (bit 0x80 of present), and plays the cursor sound when it moves. count is the number of cells. Runs every
-   frame the item cursor can move. Name: worked out from what it does.
+   wide slot (a cell whose item takes two places, marked by its top mark, 0x80), and plays the cursor sound when it
+   moves. count is the number of cells. Runs every frame the item cursor can move. Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void move_item_cursor(Menu *menu, s32 count, u8 *cursor) {

@@ -2,7 +2,9 @@
 /* Thanatos, File 2: its strikes.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   The game runs at 30 frames a second, so a timer of 30 lasts one second. Where the code divides a number by
+   gFrameStep (2 in play), that number is in sixtieths of a second (0x12C, 300, is 5 seconds). Distances are game
+   units.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -20,15 +22,18 @@
    What the player sees: Thanatos swings at the character with the blow for this step. If the character is not in front
    of it when the blow starts, it turns toward them first; late in the blow it may turn after a character who has
    stepped out of the way.
-   When the game runs it: once a frame while Thanatos is in action 2, step 0, 1 or 3.
-   In: t, Thanatos. Out: nothing; at the animation's mark it chooses what to do next.
+    Runs every frame while Thanatos is in action 2, step 0, 1 or 3 (File 2's attack table D_0074C890).
+   In: t, Thanatos. Out: nothing; at the animation's 0x40 event mark (where it may end) it chooses what to do next.
 
    The pieces, by the number in act[2]: 0xFF and 0 start the blow (0xFF also tells the other players, message 0x3C); 1
    plays it and watches for the target leaving its view; 2 plays it to the mark. Beside them act[3] handles the late
-   turn: 0 waits for the step's frame (D_0023B2A8); 1 turns while the blow is in its striking frames, until the target
-   is in view again.
-
-   The tables of animations and sizes are D_0024A2C8 and D_0024A2D0 here.
+    turn: 0 waits for the step's frame (D_0023B2A8); then, with the target out of view, 1 turns after it at the step's
+   rate (D_0023B2B8) only while the blow can land (Thanatos_IsInStrikeFrames), until the target is inside the step's
+   view (D_0023B2B0); with the target in view it stops looking (act[3] 99, a value no case handles).
+   As the blow starts it sets its reach going (as File 1's Thanatos_StrikeStep): the ramp Thanatos_StepRampValue moves,
+   so the collision sphere reaches out with the blow. Its motions come from D_0024A2C8 and the reach (a limit, kept in
+   postureQuat.v[2] at 0xC94, and a step a frame, unkC68) from D_0024A2D0, by step.
+   How the games differ: File 1's piece 1 moves on when the target is IN view; this one when it is out of view.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -40,11 +45,11 @@ void Thanatos_StrikeStepF2(Thing *t) {
         Thanatos_SetMotion(t, D_0024A2C8[t->act[1]], 0, 0.0f, 10.0f);
         Actor_ClearTrackRestartMarks((Actor *)t);
         /* The target is outside its view, 0x1554 wide (30 degrees: 15 either side of straight ahead): turn toward
-           it. */
+           it at 0xB6 a frame (about 1 degree). */
         if (Enemy_IsInView((Actor *)t, ((Thing *)gThanatosTarget)->pos, 0x1554) == 0) {
             Thanatos_SetTurnToPoint(t, (Vec3 *)((Thing *)gThanatosTarget)->pos, 0xB6);
         }
-        /* The reach of this blow: two sizes from the table, by step. */
+        /* The reach of this blow: the ramp on (unkC80 and unkC81), its limit and its step from the table, by step. */
         t->unkC80 = 1;
         t->unkC81 = 1;
         t->postureQuat.v[2] = D_0024A2D0[t->act[1]][0];

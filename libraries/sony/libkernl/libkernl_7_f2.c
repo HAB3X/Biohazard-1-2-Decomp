@@ -11,8 +11,11 @@
 #include "sdk/sdk_libkernl.h"
 
 /* Copies a block of memory four bytes (one word) at a time. It is made to run inside the console's built-in program,
-   where the ordinary copy functions cannot be called. In: `dst`, to; `src`, from; `count`, how many bytes (count >> 2
-   turns it into words; any last one to three bytes are not copied). Out: 0.
+   where the ordinary copy functions cannot be called. In: `dst`, to; `src`, from; `count`, how many bytes (divided by
+   four to give the words; any last one to three bytes are not copied). Out: 0.
+   No code calls it by name: Sony's start-up repair code installs it in the console's built-in program as a numbered
+   request (see setup) and the built-in program runs it there.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: File 2 only.
    Versions: Japanese. */
 // src: DDS src/dds1/sdk/libkernl.c kCopy

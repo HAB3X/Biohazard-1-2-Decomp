@@ -13,6 +13,7 @@
 /* Sets the function to run each time a disc command finishes. With it the game learns that a read is done without
    waiting for it. In: `func`, the function. Out: the function that was set before, or 0 when the drive is busy and
    nothing was changed.
+   Name: Sony's, from Monster Hunter's symbol list. No code in the game calls it; it comes with the library.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libcdvd.c sceCdCallback
@@ -23,7 +24,8 @@ void *sceCdCallback(void (*func)(int))  {
 	/* Step 1. Refuse while a command is running. */
 	if (sceCdSync(1) != 0)
 		return 0;
-	/* Step 2. With interruptions off, swap in the function and save the caller's data base register for the call. */
+	/* Step 2. Hold back hardware signals for a moment (interruptions off), so none breaks in halfway. Swap in the
+	   function and save the value the caller's code needs to find its own data ($gp), for the call later. */
 	oldi = DIntr();
 	old = sceCdCbfunc;
 	sceCdCbfunc = func;

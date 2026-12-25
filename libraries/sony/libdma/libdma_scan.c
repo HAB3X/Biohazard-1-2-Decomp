@@ -16,8 +16,10 @@ unsigned int sceDmaPause(sceDmaChan *d);
 /* Spins while the channel runs; after about 16M polls it reports and pauses it. */
 extern char D_00219378[];
 
-/* Waits until a channel's copy has ended. After about 16 million looks it prints "libdma: sync timeout" for developers
-   and pauses the channel. In: `d`, the channel.
+/* Waits until a channel's copy has ended. Every copy-starting function here calls it first, so a new copy never
+   starts over a running one. After about 16 million looks it prints "libdma: sync timeout" for developers and pauses
+   the channel. In: `d`, the channel.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libdma/libdma.c WaitDma

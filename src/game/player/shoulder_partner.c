@@ -24,7 +24,8 @@
    Pieces (act[2]):
      0, 1  waits up to 5 seconds for the partner (piece 2 is set from outside this function)
      2     starts the step together: the spot beside the partner (gShoulderOffset), both turn, the first animations
-     3     slides beside the partner over 20 frames while both turn
+     3     slides beside the partner over a third of a second (TOGETHER_FRAMES: 10 frames at 30 a second) while both
+           turn
      4, 5  plays the pair's animations to their end, the two bodies kept lined up
      6     both start their walking-together animations (entry 0 of each list)
      0xFF  goes on to step 0x98
@@ -75,7 +76,7 @@ void Char_ShoulderPartner(DrawObjFull *o) {
             return;
         }
     }
-    o->moveFlags |= 0x4000; /* movement bit 0x4000: what it does is not known yet */
+    o->moveFlags |= 0x4000; /* movement mark 0x4000 (what it changes is not known yet) */
     /* Mark the character as one of a pair; the partner too, once they move together. */
     o->status |= STATUS_PAIRED;
     if (o->act[2] >= 3) {
@@ -144,6 +145,8 @@ void Char_ShoulderPartner(DrawObjFull *o) {
         or_primary_motion_track_flags_82(o);
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(partner);
+        /* the first animations of the two lists (OWN_FIRST_MOTION and PARTNER_FIRST_MOTION, shoulder_partner.h): one
+           pair when the partner is dying (mark 8 in its status), another when it is not */
         own = OWN_FIRST_MOTION(partner, (partner->status & 8) ? 1 : 0);
         theirs = PARTNER_FIRST_MOTION((partner->status & 8) ? 1 : 0);
         Char_StartMotionRef(o, 0.0f, 10.0f, &gShoulderCarrierMotions[own]);
@@ -158,7 +161,8 @@ void Char_ShoulderPartner(DrawObjFull *o) {
         partner->rootMove[2] = 0.0f;
         break;
     /* Piece 3: slide smoothly to the spot and ease both headings over TOGETHER_FRAMES (both choices of the partner's
-       step take the same time); then stand exactly there and wait one second (timer0). */
+       step take the same time); then stand exactly there and set timer0 to one second. Nothing in this step reads
+       timer0 again (piece 4 runs on the next frame); what reads it is not found yet. */
     case 3:
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         Actor_AdvanceMotionTracks(partner, 1.0f); /* move the animation on by one frame */
@@ -194,6 +198,8 @@ void Char_ShoulderPartner(DrawObjFull *o) {
         o->pos[1] = partner->pos[1];
         o->rot[0] = partner->rot[0];
         o->rot[2] = partner->rot[2];
+        /* line the two bodies up at bone 0xD: a helper still only in the original's machine code (its raw label
+           guesses it corrects the pair's pose from a timer) */
         compose_related_actor_pair_node0d_pose_correction_from_timer_candidate(o);
         break;
     /* Piece 5: both animations play until the partner's ends. */

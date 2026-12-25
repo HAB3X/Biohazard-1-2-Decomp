@@ -1,9 +1,10 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > room_steps_f2.c */
-/* NETWK.BIN, File 2: steps of the area list, the room list and the room screens. Each screen step is one part of the
-   front end's work (gNetFront: the screen; gNetFrontStep to Step4: its step and sub-steps). Words: a "widget" is one
-   thing drawn on the screen with its own small task (NetWidget), run every frame; requests go to the lobby server, and
-   its answers come back to the function named with them. Buttons: input_pressed(0x20) is confirm, 0x10 cancel. Times
-   are in frames.
+/* NETWK.BIN, File 2: steps of the plaza menu, the room list, the automatic room choice and the room screens. Each
+   screen's progress is kept in the front end's work (the screen's number and its four step numbers, step to step4).
+   Words: a "widget" is one thing drawn on the screen with its own small task (NetWidget), run every frame; requests
+   go to the lobby server, and its answers come back to the function named with them. The chosen room is kept as a
+   number (gLobbyFloor, 0 none). Buttons: input_pressed(0x20) is confirm, 0x10 cancel. Times are in frames, 30 a
+   second.
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
@@ -29,9 +30,10 @@ void reset_to_frontend_mode_11(NetF2Work *);
 s32 cursor_nav_byte(void *, s32, s32);
 s32 find_first_name_row(void *, s32, char *);
 
-/* Widget task: the cursor over the area list, placed on the chosen area (D_005E81A0); a second widget (index not 0) is
-   its glow, fading in a loop of 64 steps. It shows only on floor 0. Runs every frame while the area list is up. Name:
-   worked out from what it does.
+/* Widget task: the cursor over the plaza menu's rows, placed on the chosen row (at places from a table, one per
+   row); a second widget (index not 0) is its glow, fading in a loop of 64 frames (about 2 seconds). It shows only
+   while no room is chosen. PlazaMenu_Build makes both; they run every frame while the plaza menu is up.
+   Name: worked out from what it does (an older name: it serves the plaza menu, not a lobby list).
    Games: File 2 only.
    Versions: Japanese. */
 void LobbyList_DrawCursor(NetWidget *w) {
@@ -75,8 +77,11 @@ void LobbyList_DrawCursor(NetWidget *w) {
     }
 }
 
-/* Opens the room list screen (screen 3) at page n (1 up; 5 and over are the fifth row's later pages), with the keyboard
-   closed and the list cleared. The game runs it when the player enters a lobby. Name: worked out from what it does.
+/* Opens the room list screen (screen 3) with the cursor on room n (counted from 1; 0 or less is room 1), with the
+   keyboard closed and the list cleared. The list shows five rows: for rooms 1 to 5 the cursor goes on that row with
+   the list unscrolled; for a later room the cursor goes on the fifth row and the list scrolls by n - 5. The game runs
+   it when the player enters a lobby, follows another user, or leaves a room.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void RoomList_Enter(s32 n) {
@@ -103,8 +108,9 @@ void RoomList_Enter(s32 n) {
 }
 
 /* Opens the room screen (screen 4) and asks the server for the chosen room's members, its player count, its time left,
-   the match's entries and the room's details. The game runs it when the player joins or makes a room. Name: worked out
-   from what it does.
+   the match's entries and the room's join details (File 1 calls the same request "its join information"). The game
+   runs it when the player joins or makes a room (Room_Enter, Room_Make).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Room_EnterScreen(void) {
@@ -115,9 +121,12 @@ void Room_EnterScreen(void) {
     gNetFront[0] = 4;
     gNetFrontStep3[0] = 0;
     gNetFrontStep4[0] = 0;
+    /* Clear a work byte, close the chat window and restart the background exchange with the server. */
     f2_D_0062E23C[0] = 0;
     Lb_mix_init_member();
     NetFront_ResetBackground(gNetFront);
+    /* Clear the two match entry counts and the time left, turn the caption lines on, and set three work numbers
+       whose use is not known yet (1, 60 and 20). */
     D_0062E684[0] = 0;
     D_0062E682[0] = 0;
     D_0062E765[0] = 1;
@@ -126,6 +135,7 @@ void Room_EnterScreen(void) {
     D_0062E680[0] = 1;
     gRoomRestTime[0] = 0;
     D_0062E767[0] = 0;
+    /* Ask about the chosen room: five requests, each with its own answer function. */
     n = gLobbyFloor[0];
     cnLBS_Read_RoomMemberList(n, handle_room_member_slots_answer);
     LobbyReq_RoomPlayers(n, handle_room_user_count_answer);
@@ -134,9 +144,11 @@ void Room_EnterScreen(void) {
     cnLBS_Read_RoomJoinInfo(n, handle_room_join_info_answer);
 }
 
-/* Runs the on-screen keyboard for a message's "to" name, a frame at a time. When the player finishes (answer 1), the
-   name is filled in from the friend list when the id is a friend's, and the entry line is cleared. Out: 1 once the
-   keyboard closes (done or cancelled), else 0. Name: worked out from what it does.
+/* Runs the on-screen keyboard for a message's "to" id, a frame at a time, while the player writes a mail and types
+   who it goes to (Recipient_TypeId). When the player finishes (answer 1), the name is filled in from the friend list
+   when the id is a friend's; an empty id leaves both the id and the name empty. The entry line is then cleared. Out:
+   1 once the keyboard closes (done or cancelled), else 0.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 MsgTarget_StepNameEntry(NetF2Work *w, s32 unused, NetF2Target *t) {
@@ -163,14 +175,18 @@ s32 MsgTarget_StepNameEntry(NetF2Work *w, s32 unused, NetF2Target *t) {
     return 0;
 }
 
-/* Screen step: moves over the area list; confirm takes the area's id and goes on, cancel goes back to the second
-   screen. Runs every frame while the area list is up. Name: worked out from what it does.
+/* The automatic room choice's first stage: the player picks a character from the character list (CharChoice_Build
+   filled it when the screen opened, LobbyListScreen_Open). Left and right move the cursor, wrapping round; confirm
+   keeps the chosen character's id (w->unkC) with the confirm sound and goes on to the next stage; cancel goes back to
+   the plaza menu (FrontEnd_ResetToSecondScreen). Runs every frame of that stage (dispatch_auto_room_flow).
+   Name: worked out from what it does (an older name: the list is of characters, not lobbies).
    Games: File 2 only.
    Versions: Japanese. */
 void LobbyList_StepChoose(NetF2Work *w) {
     switch (w->step2) {
     case 0:
-        /* Sub-step 0: build the list's widgets, then go straight on to sub-step 1. */
+        /* Sub-step 0: build the screen's widgets, then go straight on to sub-step 1. The widgets are handed the
+           place of step3, set to 1 first (RoomSlots_DrawMember reads it). */
         w->step2++;
         w->step3 = 1;
         Room_UiBuildTasks(&w->step3);
@@ -182,7 +198,8 @@ void LobbyList_StepChoose(NetF2Work *w) {
             w->step2 = 0;
             w->step3 = 0;
             {
-                /* match: the id's address is taken first; e[w->unk4].id adds the operands in the other order */
+                /* Code note: taking the id's place first and then moving along the list keeps the original's code;
+                   writing e[w->unk4].id gives different code. */
                 u8 *id = &((NetListView *)w)->e[0].id;
 
                 w->unkC = id[w->unk4 * sizeof(NetListEntry)];
@@ -195,9 +212,12 @@ void LobbyList_StepChoose(NetF2Work *w) {
     }
 }
 
-/* Picks a room to enter by itself (quick entry): first a waiting room (state 3) that the player's option byte
-   (gOptions.unk10[1]) allows, else an open one (state 1). When neither is there, it counts down unk998 frames, then
-   gives up (sub-step 4). Runs every frame while it looks. Name: worked out from what it does.
+/* Picks a room for the player by itself (quick entry): first a waiting room (status 3) not tried yet that fits where
+   the game's files are played from (the setting PlazaList_CheckEntry also reads: 2 the hard disk), else an empty room
+   (status 1), in which it makes its own room (step 3), with sound 0xB. When neither is there, it counts down the
+   1-minute limit (Room_StepEnterPickedLobby sets it to 1,800 frames), then gives up (step 4, a notice). Runs every
+   frame while it looks (RoomEntry_Run, File 1's dispatch_auto_room_search).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void QuickEntry_PickRoom(NetF2Work *w) {
@@ -206,7 +226,8 @@ void QuickEntry_PickRoom(NetF2Work *w) {
 
     w->unk45A = 1;
     kind = gOptions.unk10[1];
-    /* A waiting room not tried yet: rooms with bit 0x20000 take only option 2, rooms with 0x10000 refuse it. */
+    /* A waiting room not tried yet: a room whose settings have the "hard disk only" mark (0x20000) is taken only when
+       the files come from the hard disk, and one with the "disc only" mark (0x10000) only when they do not. */
     for (i = 0; i < D_0062DCC2[0]; i++) {
         if (PlazaInfo[i].status == 3 && w->unk9A4[i] == 0) {
             if (PlazaInfo[i].prop & 0x20000) {
@@ -244,8 +265,9 @@ void QuickEntry_PickRoom(NetF2Work *w) {
 }
 
 /* Screen step: asks the server, one answer at a time, for the chosen room's members and name, its player count and the
-   match's entries, then sets the room's countdowns and goes on. Runs every frame until it is done. Name: worked out
-   from what it does.
+   match's entries, then sets the room's countdowns and goes on. Runs every frame until it is done, while the player
+   waits in a room the automatic room choice entered (Room_RunWaiting).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Room_StepReadMembers(NetF2Work *w) {
@@ -272,6 +294,7 @@ void Room_StepReadMembers(NetF2Work *w) {
         wait_request_or_leave();
         break;
     case 4:
+        /* Sub-step 4 does nothing but move on. */
         w->step3++;
         break;
     case 5:
@@ -285,7 +308,9 @@ void Room_StepReadMembers(NetF2Work *w) {
         break;
     case 7:
         /* Sub-step 7: the time left for the match, when there is one: 60 seconds (1,800 frames at the half rate of 30 a
-           second, else 3,600 at 60). Also a 1,800-frame countdown (unk13F4). */
+           second, else 3,600 at 60). Also allow the pop-up menu, and start the room's own one-minute timer (1,800
+           frames, with its running mark set; RoomEntry_Restart stops it). The code here does not show what happens
+           when it runs out. */
         if (w->unk976 != 0) {
             w->unk984 = gOptions.halfRate != 0 ? 0x708 : 0xE10;
             w->step2++;
@@ -301,9 +326,15 @@ void Room_StepReadMembers(NetF2Work *w) {
     }
 }
 
-/* Screen step: the room's yes/no choice; with four members the answer is always yes. Confirm on yes goes to part 2;
-   cancel puts the cursor on yes (or plays the refusal sound with four members). Sub-step 2 sends the match start. Runs
-   every frame while the choice is up. Name: worked out from what it does.
+/* Screen step: a two-way choice in the room, with the room's slots drawn (RoomSlots_Build). What the question says
+   is not in this code; its caption line comes from the caption table (RoomScreen_DrawCaption). The cursor is choice 0
+   or 1. Confirm on choice 1 goes back to the plaza (Room_RunWaiting's part 2, Room_StepReturnToPlaza) with the
+   confirm sound; confirm on choice 0 does nothing. Cancel moves the cursor to choice 1 (with the cancel sound when it
+   moved). When four players have entered for the match (the first match entry count), the cursor is held on choice 1
+   and cancel buzzes. Parts 2 and 3 (tell the server the match starts, then back to part 0 the next frame) run only
+   when something outside this function sets step3 to 2; nothing in the C here does. It also calls func_005D2B90,
+   which does nothing. Runs every frame while the choice is up (Room_RunWaiting, when the chat line is not in use).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Room_StepStartChoice(NetF2Work *w) {
@@ -352,8 +383,11 @@ void Room_StepStartChoice(NetF2Work *w) {
     }
 }
 
-/* Screen step: goes back from the room to the plaza (request 0x23) and follows the server's answer: 1 shows the plaza's
-   screens again, 2 goes back to front-end mode 11. Name: worked out from what it does.
+/* Screen step: goes back from the room to the plaza: asks the server to enter only the plaza level (awaited request
+   0x23) and follows its answer: when it worked, the plaza menu opens again (init_dir3_room_frontend); when not, the
+   screen that enters the lobby's levels from the start (screen 11). Either way it plays sound 0xA and stops the room's
+   one-minute timer. Runs every frame of that part, after the player chose to go back (Room_StepStartChoice).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Room_StepReturnToPlaza(NetF2Work *w) {
@@ -382,7 +416,10 @@ void Room_StepReturnToPlaza(NetF2Work *w) {
 }
 
 /* Moves to the room screen's step 3 and asks the server again for the room's members, its player count, its time left
-   and the match's entries. Name: worked out from what it does.
+   and the match's entries. It also clears the two match entry counts and the time left, and sets the same three
+   work numbers as Room_EnterScreen (1, 60 and 20; their use is not known yet). The game runs it after a room is made
+   or entered by quick entry (QuickEntry_Enter, QuickEntry_MakeRoom, Room_StepMakeAndEnter).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Room_RequestLists(void) {

@@ -14,21 +14,21 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_GetPlayerDistance` | Returns how far a player is from an enemy, from the table |
+| `Enemy_GetPlayerDistance` | Returns how far a player is from an enemy, in game units, from the table |
 | `Enemy_MeasurePlayerDistance` | Returns how far a player is from an enemy, on the flat |
-| `Enemy_GetBearingToPlayer` | Returns the direction from an enemy to a player, as a direction in the room |
+| `Enemy_GetBearingToPlayer` | Returns the direction from an enemy to a player, as a direction in the room (65536 a full turn) |
 | `Enemy_GetPlayerAngleFromFacing` | Returns the direction from an enemy to a player, counted from the way the enemy faces (0: straight ahead) |
 | `Enemy_GetAngleFromPlayer` | Returns the direction from a player to an enemy, as the table keeps it: the opposite of Enemy_GetBearingToPlayer |
-| `Enemy_IsPlayerHidden` | Returns 1 when something hides a player from an enemy (no line of sight, or too far), 0 when not, from the table |
-| `Enemy_GetNpcDistance` | Returns how far a partner (NPC) is from an enemy, from the partners' table (gNpcRelations) |
-| `Enemy_MeasureNpcDistance` | Returns how far a partner (NPC) is from an enemy: from the partners' table, or, for an enemy that flies or climbs (enemy flag 0x40) and is not at the partner's ... |
+| `Enemy_IsPlayerHidden` | Returns the table's "hidden" mark for a player and an enemy: 1 when something hides the player from the enemy, 0 when not (the code that fills the table ... |
+| `Enemy_GetNpcDistance` | Returns how far a partner (NPC) is from an enemy, in game units, from the partners' table (gNpcRelations) |
+| `Enemy_MeasureNpcDistance` | Returns how far a partner (NPC) is from an enemy: from the partners' table, or, for an enemy that flies or climbs (its switches, enemyFlags, have 0x40 on: ... |
 | `Enemy_GetNpcAngleFromFacing` | Returns the direction from an enemy to a partner (NPC), counted from the way the enemy faces |
-| `Enemy_GetNpcAngleOrKept` | Returns the direction from an enemy to a partner (NPC), counted from the way the enemy faces; an enemy with enemy flag 0x80 (what sets it is not known yet) ... |
+| `Enemy_GetNpcAngleOrKept` | Returns the direction from an enemy to a partner (NPC), counted from the way the enemy faces; an enemy whose switches (enemyFlags) have 0x80 on gets the angle ... |
 | `Enemy_UpdateTargetRelation` | Brings an enemy's distance and direction to its target up to date, from the tables |
 | `Enemy_MeasureTargetDistance` | Returns an enemy's distance to its target, measured with Enemy_MeasurePlayerDistance or Enemy_MeasureNpcDistance |
 | `Enemy_GetTargetAngle` | Returns the direction from an enemy to its target, counted from the way the enemy faces |
 | `Enemy_TakeTouchedAsTarget` | Makes whoever an enemy has just touched its target, if that is a player or a partner |
-| `Enemy_BothOnUnmarkedFloor` | Tells whether an enemy and its target both stand on unmarked floor: each floor of a room has a number (floorId), and an odd number marks the floor (what such a ... |
+| `Enemy_BothOnUnmarkedFloor` | Tells whether an enemy and its target both stand on unmarked floor: each floor of a room has a number (floorId), and an odd number marks the floor |
 | `GammaHunter_Update` | Runs a gamma hunter (enemy type 23) for one frame |
 | `GammaHunter_Init` | Action 0: sets a gamma hunter up |
 
@@ -39,7 +39,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Enemy_RunMotionEvents` | Runs the "animation events" of one enemy: the sounds and effects tied to frames of its animations (a footstep, a growl) |
-| `Enemy_PlayLoopingMotion` | Plays animation 0x64 (probably the enemy's first: enemy animation numbers start at 0x64) over and over |
+| `Enemy_PlayLoopingMotion` | Plays motion 0x64 (100; enemy motion numbers start at 0x64, so it is the enemy's first motion) over and over |
 
 ### [draw_values_f1.c](draw_values_f1.c)
 
@@ -76,7 +76,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Enemy_RunFallAction` | An enemy falls to the floor |
+| `Enemy_RunFallAction` | An enemy's drop: its height follows its up-down speed, which keeps turning upward |
 | `Enemy_RunFadeOutAction` | An enemy fades out |
 | `Enemy_IdleRandomMotion` | An enemy stands idle, playing one of two idle animations (numbers 5 and 0x1B) picked at random, until it notices someone to go after |
 
@@ -101,8 +101,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_PlayEitherSoundAtFrame` | Plays one of two sounds from the enemy, picked by the floor it stands on, when its animation passes a frame (a footstep that sounds different on some floors) |
 | `Enemy_FireShotAtFrame` | Fires a shot from the enemy when its animation passes a frame |
 | `Enemy_SetAttackAtFrame` | Switches an enemy's attack on or off when its animation passes a frame, so that a swing hurts only during the frames the animation list sets |
-| `Enemy_StartDoorModelAtFrame` | Makes a door move when the enemy's animation passes a frame (for an enemy that opens a door) |
-| `Enemy_PlaySoundUnlessHurtAtFrame` | Plays a sound from the enemy ("sound", a row of sound table 1) when its animation passes a frame, unless the enemy is hurt (action 3) or down (action 4) |
+| `Enemy_StartDoorModelAtFrame` | Makes a door move when the enemy's animation passes a frame (for an enemy that opens a door): the door's model, which the enemy keeps while it stands at the ... |
+| `Enemy_PlaySoundUnlessHurtAtFrame` | Plays a sound from the enemy ("sound", its number in sound bank 1, one of the game's numbered sets of sounds) when its animation passes a frame, unless the ... |
 | `Enemy_PlaySoundAtPointAtFrame` | Plays a sound at a place in the room when the enemy's animation passes a frame |
 
 ### [motion_events_f2.c](motion_events_f2.c)
@@ -122,8 +122,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Enemy_GetPlayerAngleOrOverride` | Returns the direction of a player from an enemy, counted from the way the enemy faces |
-| `Enemy_IsHiddenFromPlayer` | Returns 1 when an enemy is hidden from a player (something stands between them), 0 when not |
-| `Enemy_PlayLoopingMotion` | Plays animation 0x64 (probably the enemy's first: enemy animation numbers start at 0x64) over and over |
+| `Enemy_IsHiddenFromPlayer` | Returns 1 when an enemy is hidden from a player (the table of who is where marks it hidden), 0 when not |
+| `Enemy_PlayLoopingMotion` | Plays motion 0x64 (100; enemy motion numbers start at 0x64, so it is the enemy's first motion) over and over |
 
 ### [saved_pose_checks.c](saved_pose_checks.c)
 
@@ -131,13 +131,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Crow_CheckSavedPose` | The crow's saved-pose check (type 5): whether the crow can slide to its saved pose |
 | `GammaHunter_CheckSavedPose` | The gamma hunter's saved-pose check (type 23): whether the hunter can slide to its saved pose |
-| `Enemy16_CheckSavedPose` | The saved-pose check of enemy type 16 (not identified yet): whether it can slide to its saved pose |
-| `Enemy32_CheckSavedPose` | The saved-pose check of enemy type 32 (not identified yet): whether it can slide to its saved pose |
-| `Dog_CheckSavedPose` | The dog's saved-pose check (type 2; type 65 uses it too): whether the dog can slide to its saved pose |
-| `Enemy30_CheckSavedPose` | The saved-pose check of enemy type 30 (not identified yet; its code is in src/game/enemies/type_30): whether it can slide to its saved pose |
+| `Enemy16_CheckSavedPose` | The saved-pose check of enemy type 16 (a fan's notes call type 16 the Gnew; not checked): whether it can slide to its saved pose |
+| `Enemy32_CheckSavedPose` | The saved-pose check of enemy type 32 (a fan's notes call type 32 the elephant; not checked): whether it can slide to its saved pose |
+| `Dog_CheckSavedPose` | The dog's saved-pose check (type 2; type 65, an enemy type not identified yet, uses it too): whether the dog can slide to its saved pose |
+| `Enemy30_CheckSavedPose` | The saved-pose check of enemy type 30 (which enemy that is is not known yet; its code is in src/game/enemies/type_30): whether it can slide to its saved pose |
 | `GammaHunter_StartSlideToSavedPose` | The gamma hunter starts sliding to its saved pose: it goes to step 8 of action 1, its slide step |
 | `Crow_StartSlideToSavedPose` | The crow starts sliding to its saved pose: it goes to step 13 of action 1, its slide step |
-| `TentacleTip_CheckSavedPose` | The saved-pose check of the severed tentacle tip (type 55, an enemy of its own): whether it can slide to its saved pose |
+| `TentacleTip_CheckSavedPose` | The saved-pose check of the severed tentacle tip (type 55: the tip of a cut-off tentacle, which moves as an enemy of its own): whether it can slide to its ... |
 | `TentacleTip_StartSlideToSavedPose` | The tentacle tip starts sliding to its saved pose: it goes to step 9 of action 1, its slide step |
 
 ### [sliding_model_f1.c](sliding_model_f1.c)

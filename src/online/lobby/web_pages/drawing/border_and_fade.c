@@ -19,8 +19,9 @@
 #define BUTTON(x, y, w, h, u, v, uw, vh) Prim_DrawSprite(-1, PageTex_Get(0), x, y, w, h, u, v, uw, vh)
 
 /* Draws the frame around the page every frame the browser shows a page (from its steps, such as
-   Browser_CloseAllDialogs): plain borders, or the title bar, the title picture for the page's style
-   (gBrowserState->styleMode) and the message buttons, then the screen filter and any fade.
+   Browser_CloseAllDialogs): plain borders, or the title bar, the title picture for the page's look (its style mode,
+   which Page_SetStyle sets: 0 no title bar) and the message buttons, then the screen filter (the page dimmed with
+   half-see-through black, behind a menu or box) and any fade.
    Name: worked out from what it does.
 
    How the games differ: File 2's title bar draws one wide picture for each style (and has style 7); File 1 puts two or
@@ -129,8 +130,8 @@ void draw_page_frame_and_fade(void) {
             }
         }
     }
-    /* The screen filter: only on a page without the pointer, and not while the dialog state is menu 0, input 2 and box
-       kind 1. */
+    /* The screen filter, which dims the page: only on a page without the pointer, and only while something is up over
+       it. With the menu hidden (0), the soft keyboard waiting (2) and no box (box kind 1), the page is not dimmed. */
     if (!(gBrowserState->style & PAGE_STYLE_POINTER)
         && (gBrowserWork->dlgMenuState != 0 || gBrowserWork->dlgInputState != 2 || gBrowserWork->dlgBoxKind != 1)) {
         drawScreenFilter();

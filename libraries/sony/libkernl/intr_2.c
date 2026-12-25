@@ -22,9 +22,10 @@ extern void EIntr(void);
 int DisableIntc(int ch) __asm__("EnableDmac");
 
 /* Switches on the "copy finished" signal of one of the console's fast memory copiers (DMA channels), from ordinary
-   code. In: `ch`, the channel. Out: the console's answer. sceSifInitCmd (the link to the second processor), the
-   game's copy queue (flPS2DmaInitControl) and the movie picture converter (csc.c) call it.
-   Its C name is the donor's DisableIntc; the __asm__ line above links it as Sony's EnableDmac, its real job.
+   code. That signal is an interruption: the hardware stopping the processor's work to run a handler. In: `ch`, the
+   channel. Out: the console's answer. sceSifInitCmd (the link to the second processor), the game's copy queue
+   (flPS2DmaInitControl) and the movie picture converter (csc.c) call it. Its C name is the donor's DisableIntc; the
+   __asm__ line above links it as Sony's EnableDmac, its real job.
    Name: Sony's EnableDmac, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */

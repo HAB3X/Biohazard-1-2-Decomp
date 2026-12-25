@@ -2,16 +2,16 @@
 /* NETWK.BIN: the answer to the server's message and the users a search found.
  *
  * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_party.c.
-   Games: File 1 JP/US + File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 #include "capcom/lbnet_proto.h"
 #include "netwk_ver.h"
 #include "net_party_decls.h"
 #include "capcom/lobby_cmd.h"
 
-/* cnLBS_AnswerAdminMessage: tells the lobby server that its notice to the players (server message 0x6706) has been
-   received.
-   Name: from Monster Hunter 1's decomp (mh1-xbox).
+/* Tells the lobby server that the player has seen its notice from the service's staff (command 0x6706). Runs when the
+   player closes that notice (AdminMessage_Show; File 2's Notice_StepConfirm).
+   Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0070AAD0

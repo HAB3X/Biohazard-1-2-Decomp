@@ -2,7 +2,19 @@
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bio > bss_mem.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_mem.c).
    The memory BIO: its method, reading bytes and lines out of the buffer, which move the rest down.
-   The words these comments use are explained in libraries/README.md.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - data channel (BIO): the library's way of reading and writing: a file, a memory area or a network connection all
+     look the same through it. Channels can be chained, each passing data on to the next.
+   - holding area (buffer): memory that gathers data before it is passed on; a holding channel is a channel that keeps
+     one.
+   - control function, command: the one function of a channel or look-up that takes every other request, picked by a
+     command number.
+   - function table, method: a record listing the functions that do one kind of job, so the library can swap one kind
+     for another.
+   Longer explanations: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* crypto/bio/bss_mem.c */
@@ -83,6 +95,10 @@ int mem_gets();
 extern BIO_METHOD mem_method;
 
 /* Gives the function table of the memory channel: a channel that keeps what is written in memory for later reading.
+   Out: the table.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c BIO_s_mem
@@ -90,7 +106,9 @@ BIO_METHOD *BIO_s_mem() {
     return (&mem_method);
 }
 
-/* Makes a new memory channel. Out: the channel, or nothing.
+/* Makes a new memory channel (see BIO_s_mem above). Out: the channel, or nothing when memory runs out.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c BIO_new_mem
@@ -103,8 +121,11 @@ BIO *BIO_new_mem() {
     return (ret);
 }
 
-/* Reads from a memory channel: copies bytes out and closes the gap. With nothing to read it answers -1 and marks
-   "try again", unless the channel was told that empty is the end.
+/* Reads up to `outl` bytes from a memory channel into `out`, then moves what is left to the front. Out: the number of
+   bytes read. With nothing to read it answers the channel's own empty-read number instead (-1 unless set otherwise,
+   see mem_new and mem_ctrl), and marks "try again" unless that number is 0, which says empty is the end.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c mem_read
@@ -131,7 +152,8 @@ int outl;
             to[i] = from[i];
         }
     } else if (bm->length == 0) {
-        /* RCOM: EOF only when b->num (set via mem_ctrl case 130) is 0 */
+        /* SSL-C's change: empty is the end only when the empty-read number (b->num, set by command 130 of
+           mem_ctrl) is 0; otherwise it says "try again". */
         if (b->num != 0) {
             BIO_set_retry_read(b);
         }
@@ -140,7 +162,11 @@ int outl;
     return (ret);
 }
 
-/* Reads one line from a memory channel, line end included. Out: its length; 0 when the channel is empty.
+/* Reads one line from a memory channel into `buf` (room for `size` characters, the last kept for the end mark), line
+   end included. With no line end in what is there, it reads all there is and marks "try again". Out: its length; 0
+   when the channel is empty.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses for its online login pages; nothing shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_mem.c mem_gets
@@ -167,7 +193,7 @@ int size;
     }
     if (i == j) {
         BIO_set_retry_read(bp);
-        /* return(-1);  change the semantics 0.6.6a */
+        /* SSLeay 0.6.6a changed this to read what there is instead of failing. */
     } else {
         i++;
     }

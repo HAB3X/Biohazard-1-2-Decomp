@@ -22,6 +22,8 @@ extern void _sceSDC(void *start, void *end);
 /* Writes a stretch of the processor's fast copy of memory (its cache) out to real memory, so that hardware reading
    that memory directly sees the latest values. The game does this before handing data to the graphics chip or the
    second processor. In: `start`, `end`, the stretch.
+   The film, sound and card libraries call it before every hand-over (DTX_Create, SyncDma and many more).
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: SMT3 src/smt3/sdk/libkernl.c SyncDCache

@@ -1,5 +1,7 @@
 /* FILE 1 ONLY | game > not sorted yet > light_puzzle_and_blink_jobs_f1.c */
-/* File 1's 4 by 4 light puzzle job, a job that blinks pairs of room models, and two small helpers.
+/* File 1's 4 by 4 light puzzle job, a job that blinks pairs of room models, and two small helpers. The three jobs are
+   rows of D_00708230, the job table of the scenario "Decisions, Decisions" (scenario 41; Char_RunHandlerForType runs
+   it).
    Games: File 1 only.
    Versions: Japanese. */
 
@@ -71,7 +73,9 @@ typedef struct {
 extern RoomWork D_00470090;
 extern u32 D_0048C020[];
 
-/* Puts a character in action 1, step 0x25, from its first piece. It is row 1 of the table gEnemySlideStarts.
+/* Online, when another machine sends where a zombie (enemy type 1) is: Enemy_StartSlideToSavedPose runs this from the
+   slide-start table (gEnemySlideStarts, row 1). It puts the zombie into action 1, step 0x25 (37, the number in the
+   name), where it slides back to the sent place (Zombie_SlideBackToSavedPlace), from its first piece.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -81,8 +85,8 @@ void Char_StartAction1Step37(Thing *t) {
     t->act[2] = 0;
 }
 
-/* Ends the job at once (Job_Clear). It is row 2 of the job table D_00708230; it runs every frame while the job
-   lives.
+/* Job kind 2 of Decisions, Decisions' job table (D_00708230): it ends the job at once (Job_Clear), so this kind does
+   nothing.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -98,11 +102,12 @@ typedef struct {
 } BlinkPairsJob;
 
 
-/* A room job for args[2] pairs of room models (numbered from args[3], two each). Until bit 15 of flag word 0x60 is
-   set it keeps bit 0x80 of each model's style byte set (it seems to hide the model). Then it clears the bit, gives
-   each pair a random start of 0 to 7 frames, and from then on the second model of each pair blinks: 4 frames with
-   the bit clear and 4 with it set, about four blinks a second at 30 frames a second. It is row 3 of the job table
-   D_00708230; it runs every frame while the job lives.
+/* A room job of Decisions, Decisions (kind 3 of its job table D_00708230), every frame while it lives: it works on
+   args[2] pairs of the room's models (numbered from args[3], two each). Until world flag 0xC0F is set (word 0x60, bit
+   0x8000) it keeps mark 0x80 on in each model's style byte (the byte that sets how the model is drawn; by what the
+   job does with it, the mark hides the model, not confirmed). Then it clears the mark, gives each pair a random start
+   of 0 to 7 frames, and from then on the second model of each pair blinks: 4 frames with the mark off and 4 with it
+   on, about four blinks a second at 30 frames a second. Which models those are in the room is not known yet.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -150,15 +155,15 @@ void Job_BlinkModelPairs(BlinkPairsJob *j) {
     }
 }
 
-/* The 4 by 4 light puzzle: 16 lights on a room model (style slots 3 to 18). The player moves a cursor over the grid
-   with the direction buttons; a press flips the light under the cursor and the lights diagonally next to it (the
-   toggle table). When all 16 are lit, event flag 0x5E is set. The start pattern is one of two for the difficulty.
-   The player has 900 frames (30 seconds) and can give up through a yes/no question. It is row 4 of the job table
-   D_00708230; it runs every frame while the job lives.
-   Step map: 0-1 set the lights up; 2 wait for flag bit 29 of word 0; 3 show the start pattern fading in (15 frames); 4
-   the puzzle starts; 5 the player plays; 6 the give-up question; 7 reset to the start; 8 solved: wait, then set event
-   flag 0x5E; 9 a flip fading over 8 frames; 10 end; 11 time is up: wait, then reset; 12 already solved: all lit, end;
-   13 reset.
+/* The 4 by 4 light puzzle of Decisions, Decisions (kind 4 of its job table D_00708230), every frame while the job
+   lives: 16 lights on a room model (style slots 3 to 18). The player moves a cursor over the grid with the direction
+   buttons; the confirm button flips the light under the cursor and the lights diagonally next to it (the toggle
+   table), and the cancel button asks whether to give up. When all 16 are lit, event flag 0x5E is set. The start
+   pattern is one of two for the difficulty. The player has 900 frames (30 seconds at 30 a second).
+   Step map: 0-1 set the lights up; 2 wait for world flag 29 (word 0, bit 0x20000000); 3 show the start pattern fading
+   in (15 frames); 4 the puzzle starts; 5 the player plays; 6 the give-up question; 7 reset to the start; 8 solved:
+   wait, then set event flag 0x5E; 9 a flip fading over 8 frames; 10 end; 11 time is up: wait, then reset; 12 already
+   solved: all lit, end; 13 reset.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -236,7 +241,7 @@ void Job_RunLightPuzzle(MaskPuzzleTask *t) {
             set_remapped_model_slot_style_word(i + 3, 0x88888888);
         }
         break;
-    /* wait for flag bit 29 of word 0 */
+    /* wait for world flag 29 (word 0, bit 0x20000000) */
     case 2:
         if (gWorldState.flags[0] & 0x20000000) {
             t->step = 3;
@@ -333,17 +338,18 @@ void Job_RunLightPuzzle(MaskPuzzleTask *t) {
             }
             w->flip = w->toggle[w->order[t->row][t->col]];
         }
-        if (D_0048C020[0] & 0x20) {
+        if (D_0048C020[0] & 0x20) { /* the confirm button: flip */
             t->step = 9;
             t->timer = 0;
             w->prevLit = w->lit;
             w->lit = w->lit ^ w->flip;
             request_bank2_sound_remapped(0, 0x9D);
         }
-        if (D_0048C020[0] & 0x10) {
+        if (D_0048C020[0] & 0x10) { /* the cancel button: ask whether to give up */
             t->step = 6;
             Prompt_StartChoice(t, 1);
         }
+        /* the cursor's model sits over the cell: 8 game units down a row, 12 across a column */
         dy = t->row * 8;
         dz = t->col * -12;
         t->mtx[12] = rw->pose[w->slot].m[12];
@@ -362,6 +368,8 @@ void Job_RunLightPuzzle(MaskPuzzleTask *t) {
         t->timer = 0;
         t->col = 0;
         t->row = 0;
+        /* once the puzzle has been reached (world flag 29): player flag 0x1D off and 0x1E on (what the room's script
+           does with them is not known yet) */
         if (gWorldState.flags[0] & 0x20000000) {
             PlayerFlag_Put(0x1D, 0, t->player);
             PlayerFlag_Put(0x1E, 1, t->player);

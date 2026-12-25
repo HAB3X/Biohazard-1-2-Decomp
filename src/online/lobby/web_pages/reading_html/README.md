@@ -27,8 +27,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 |---|---|
 | `Html_ReadQuotedText` | Reads the next text in double quotes ("...") from the page into dst (at most max letters, line breaks dropped) and moves the reading place past the closing ... |
 | `lookup_keyword` | Looks up the word at text (in capitals, up to '>' or 30 letters) in the keyword table tbl (size bytes long) |
-| `Html_GameStyle` | Reads a &lt;GAME-STYLE> list: entries like "MOUSE=ON" that say what the page lets the player do (use the pointer, scroll, go back or forward, cancel, reload), ... |
-| `Html_ParseTag` | At a '&lt;' or '&' (or inside a tag), looks the text up in the current tag set, in capitals |
+| `Html_GameStyle` | Reads a &lt;GAME-STYLE> list: entries like "MOUSE=ON" that say what the page lets the player do (use the pointer, scroll, go back or forward, cancel, reload) |
+| `Html_ParseTag` | At a '&lt;' or '&' (or inside a tag), looks the text up in the list of tags the reader knows at this point (the current mode's tag set: one list for the page's ... |
 | `Html_Comment` | Reads a comment in the page |
 | `start_parse_pass` | Sets the reader and the layout up for one pass over the page (HTML_PASS_\*): everything back to the start, with black text and blue links on white |
 | `Html_ParseSome` | Reads the page from where it is until the page's end (returns 0) or until maxTags tags have been handled (returns 1, so a big page is read over several ... |

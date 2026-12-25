@@ -86,6 +86,9 @@ int ssl23_get_server_hello();
 /* Runs the client's opening exchange when the version is not yet settled: send a greeting both old and new servers
    understand, read the server's answer, and hand over to SSL 2, SSL 3 or TLS 1 by what it says. Out: 1 when the
    hand-over is done; 0 or less while more data is needed or on an error.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); SSLv23_client_method passes it on
+   to be called.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_clnt.c ssl23_connect
@@ -99,6 +102,8 @@ SSL *s;
     int ret = -1;
     int new_state, state;
 
+    /* Stir the random source, clear old errors, find the watcher function (`cb`) told about each step, and start
+       the connection afresh unless it is already part way through. */
     R_rand_add_entropy(R_rand_get_default(), 2);
     ERR_clear_error();
     clear_sys_error();
@@ -118,6 +123,8 @@ SSL *s;
         state = s->state;
 
         switch (s->state) {
+        /* Start: a saved session cannot be used here; make the 2,048-byte message area and the read and write
+           areas, and start the running fingerprint of the exchange. */
         case SSL_ST_BEFORE:
         case SSL_ST_CONNECT:
         case SSL_ST_BEFORE | SSL_ST_CONNECT:
@@ -125,7 +132,7 @@ SSL *s;
 
             if (s->session != NULL) {
 #line 101 /* the line number is part of the binary */
-                SSLerr(117, 221);
+                SSLerr(117, 221); /* error note: ssl23_connect, "ssl23 doing session id reuse" */
                 ret = -1;
                 goto end;
             }
@@ -165,6 +172,7 @@ SSL *s;
             s->init_num = 0;
             break;
 
+        /* Send the any-version greeting. */
         case SSL23_ST_CW_CLNT_HELLO_A:
         case SSL23_ST_CW_CLNT_HELLO_B:
 
@@ -178,6 +186,7 @@ SSL *s;
 
             break;
 
+        /* Read the server's answer; that hands the link to SSL 2, SSL 3 or TLS, so this function is done. */
         case SSL23_ST_CR_SRVR_HELLO_A:
         case SSL23_ST_CR_SRVR_HELLO_B:
             ret = ssl23_get_server_hello(s);
@@ -188,7 +197,7 @@ SSL *s;
 
         default:
 
-            SSLerr(117, 255);
+            SSLerr(117, 255); /* error note: ssl23_connect, "unknown state" */
             ret = -1;
             goto end;
             /* break; */
@@ -216,6 +225,8 @@ end:
 /* Builds and sends the any-version greeting: an SSL 2-style message that names the highest version this side speaks,
    the cipher choices it offers and a fresh random challenge. Out: the answer of the write, or -1 with an error
    noted.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl23_connect.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_clnt.c ssl23_client_hello
@@ -238,12 +249,14 @@ SSL *s;
         acbarg = s->ctx->ctx_alert_info_cb_arg;
     }
 
+    /* Build the message only the first time; a retry just sends what is left. */
     buf = (unsigned char *)s->init_buf->data;
     if (s->state == SSL23_ST_CW_CLNT_HELLO_A) {
         p = s->s3->client_random;
         R_rand_bytes(R_rand_get_default(), p, SSL3_RANDOM_SIZE);
 
-        /* Do the message type and length last */
+        /* The message kind, then the highest version allowed (TLS 1, else SSL 3, else SSL 2); the 2-byte length at
+           the front goes in last (original note: "Do the message type and length last"). */
         d = &(buf[2]);
         p = d + 9;
 
@@ -265,18 +278,18 @@ SSL *s;
                 acb(s, SSL_CB_WRITE_ALERT, 0, acbarg);
             }
 #line 247 /* the line number is part of the binary */
-            SSLerr(116, 191);
+            SSLerr(116, 191); /* error note: ssl23_client_hello, "no protocols available" */
             return (-1);
         }
 
-        /* Ciphers supported */
+        /* The cipher choices offered, as 3-byte codes. */
         i = ssl_cipher_list_to_bytes(s, SSL_get_ciphers(s), p);
         if (i == 0) {
             /* no ciphers */
             if (acb != NULL) {
                 acb(s, SSL_CB_READ_ALERT, 1, acbarg);
             }
-            SSLerr(116, 181);
+            SSLerr(116, 181); /* error note: ssl23_client_hello, "no ciphers available" */
             return (-1);
         }
         s2n(i, d);
@@ -292,7 +305,8 @@ SSL *s;
             ch_len = SSL2_MAX_CHALLENGE_LENGTH;
         }
 
-        /* write out sslv2 challenge */
+        /* The challenge: 16 or 32 fresh random bytes (SSL 2's name for the random value), kept at the end of the
+           32-byte client random value. */
         if (SSL3_RANDOM_SIZE < ch_len) {
             i = SSL3_RANDOM_SIZE;
         } else {
@@ -304,6 +318,7 @@ SSL *s;
         memcpy(p, &(s->s3->client_random[SSL3_RANDOM_SIZE - i]), i);
         p += i;
 
+        /* The 2-byte length, with the top bit set (SSL 2's mark for a 2-byte head). */
         i = p - &(buf[2]);
         buf[0] = ((i >> 8) & 0xff) | 0x80;
         buf[1] = (i & 0xff);
@@ -323,6 +338,8 @@ SSL *s;
 /* Reads the first bytes of the server's answer to the any-version greeting and decides the version from them: an SSL
    2 server-hello sets the connection up for SSL 2; an SSL 3 or TLS record sets it up for that. Then it carries on
    with the chosen version's own exchange. Out: that exchange's answer, or -1 with an error noted.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by ssl23_connect.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/s23_clnt.c ssl23_get_server_hello
@@ -347,6 +364,7 @@ SSL *s;
         acbarg = s->ctx->ctx_alert_info_cb_arg;
     }
 
+    /* Read the first 7 bytes of the answer; they show which version the server speaks. */
     n = ssl23_read_bytes(s, 7);
 
     if (n != 7) {
@@ -357,7 +375,8 @@ SSL *s;
     memcpy(buf, p, n);
 
     if ((p[0] & 0x80) && (p[2] == SSL2_MT_SERVER_HELLO) && (p[5] == 0x00) && (p[6] == 0x02)) {
-        /* we are talking sslv2 */
+        /* An SSL 2 server greeting: switch the connection to SSL 2 and put the 7 bytes back for it to read
+           (original note: "we are talking sslv2"). */
         /* we need to clean up the SSLv3 setup and put in the
          * sslv2 stuff. */
 
@@ -366,7 +385,7 @@ SSL *s;
                 acb(s, SSL_CB_READ_ALERT, 0, acbarg);
             }
 #line 344 /* the line number is part of the binary */
-            SSLerr(SSL_F_SSL23_GET_SERVER_HELLO, 258);
+            SSLerr(SSL_F_SSL23_GET_SERVER_HELLO, 258); /* error note: ssl23_get_server_hello, "unsupported protocol" */
             goto err;
         }
         if (s->s2 == NULL) {
@@ -396,6 +415,7 @@ SSL *s;
             if (acb != NULL) {
                 acb(s, SSL_CB_READ_ALERT, 0, acbarg);
             }
+            /* error note: ssl23_get_server_hello, reason 2055 (not in ssl.h) */
 #line 374 /* the line number is part of the binary */
             SSLerr(SSL_F_SSL23_GET_SERVER_HELLO, 2055);
             goto err;
@@ -428,7 +448,7 @@ SSL *s;
         s->handshake_func = SSL_connect;
     } else if ((p[0] == SSL3_RT_HANDSHAKE) && (p[1] == SSL3_VERSION_MAJOR) &&
                ((p[2] == SSL3_VERSION_MINOR) || (p[2] == TLS1_VERSION_MINOR)) && (p[5] == SSL3_MT_SERVER_HELLO)) {
-        /* we have sslv3 or tls1 */
+        /* An SSL 3 or TLS record holding the server's greeting: switch to that version and put the 7 bytes back. */
 
         if (!ssl_init_wbio_buffer(s, 1)) {
             goto err;
@@ -457,7 +477,7 @@ SSL *s;
                 acb(s, SSL_CB_READ_ALERT, 0, acbarg);
             }
 #line 443 /* the line number is part of the binary */
-            SSLerr(SSL_F_SSL23_GET_SERVER_HELLO, 258);
+            SSLerr(SSL_F_SSL23_GET_SERVER_HELLO, 258); /* error note: ssl23_get_server_hello, "unsupported protocol" */
             goto err;
         }
 
@@ -467,7 +487,7 @@ SSL *s;
         void (*cb)() = NULL;
         int j;
 
-        /* An alert */
+        /* An alert record instead: tell the watcher functions and stop (original note: "An alert"). */
         if (s->info_callback != NULL) {
             cb = s->info_callback;
         } else if (s->ctx->info_callback != NULL) {
@@ -485,11 +505,12 @@ SSL *s;
         }
 
         s->rwstate = SSL_NOTHING;
+        /* error note: ssl23_get_server_hello, 1000 plus the number of the alert the other side sent */
 #line 480 /* the line number is part of the binary */
         SSLerr(SSL_F_SSL23_GET_SERVER_HELLO, 1000 + p[6]);
         goto err;
     } else {
-        SSLerr(SSL_F_SSL23_GET_SERVER_HELLO, 252);
+        SSLerr(SSL_F_SSL23_GET_SERVER_HELLO, 252); /* error note: ssl23_get_server_hello, "unknown protocol" */
         goto err;
     }
     s->init_num = 0;

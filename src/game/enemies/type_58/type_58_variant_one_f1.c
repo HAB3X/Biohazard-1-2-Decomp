@@ -26,6 +26,7 @@ void Sound_StartFromBank(Thing *t, u8 sound, s32 a);
    When the game runs it: on the object's first frame in the room.
    In: t, the object. params[3] picks its shadow and params[2] its shape for hits. Out: nothing; it starts in action 1
    (whole) with health, or in action 3 (destroyed) without.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -36,12 +37,13 @@ void Enemy58_Init(Thing *t) {
     flmatSetTrans(t->mtx, t->pos[0], t->pos[1], t->pos[2]);
     /* Nothing can hit it yet; its "last frame" place and turn start as the current ones. */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    /* Players' aim skips it (1), partners ignore it (0x200), it makes no sound (0x400); 2, 4 and 0x100 are not
-       known yet. */
+    /* Players' aim skips it (1), partners ignore it (0x200), it makes no sound (0x400); the marks 2, 4, 0x100 and
+       0x1000 are not known yet. */
     t->enemyFlags |= 0x1707;
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
     *(Rot4 *)t->prevRot = *(Rot4 *)t->rot;
-    /* No bone to look with; last action and all four timers cleared. unk551 is not known yet. */
+    /* No bone to look with; last action and all four timers cleared. unk551 (the byte at 0x551) is set to 0; what it is
+       for is not known yet. */
     t->unk551 = 0;
     t->lookBone = 0;
     memset(t->prevAct, 0, 4);
@@ -72,6 +74,7 @@ void Enemy58_Init(Thing *t) {
    What the player sees: the object blows apart with a white flash, and its broken form is left.
    When the game runs it: once a frame while a variant 1 object is in action 2.
    In: t, the object. params[1] is the sound's number (0 for none). Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -92,9 +95,10 @@ void Enemy58_BreakWithLight(Thing *t) {
         Vec3_Add((f32 *)&pos, (f32 *)&pos, t->pos);
         spawn_scaled_effect_by_table(2.0f, (f32 *)&pos, 1);
         Light_SpawnWhiteAt((f32 *)&pos);
-        /* With a sound: start it from sound table 1 and wait the frames that table gives for it (D_006E0751 is byte 1
-           of each 32-byte row of gSoundDefsSecond); half as many at 30 frames a second. Its body counts in hits and
-           collision while it waits. */
+        /* With a sound (params[1], the sound's number): start it, and wait as long as the sound lasts: each
+           sound has a 32-byte record in the list gSoundDefsSecond, and its second byte (read here as D_006E0751)
+           is its length in sixtieths of a second, halved in normal play (30 frames a second). Its body counts in
+           hits and collision while it waits. */
         if (t->params[1] > 0) {
             t->contactFlags &= 0xFE; /* its body counts in hits and collision */
             Sound_StartFromBank(t, t->params[1], 1);

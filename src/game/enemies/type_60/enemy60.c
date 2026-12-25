@@ -44,10 +44,11 @@ void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
    drawn and nothing can hit it; what the player sees is its appearing (Enemy60_AppearStep: a light, a burst and a
    sound, and a short time when touching it hurts).
 
-   When the game runs it: once a frame for each enemy of this type.
+    Runs every frame for each enemy of this type, from the enemy update table.
    In: t, the enemy. Out: nothing; the enemy itself is changed.
 
    Its actions (gEnemy60Actions): 0 set up, 1 wait, 2 appear, 3 and 4 empty, 5 hidden.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -57,11 +58,13 @@ void Enemy60_Update(Thing *t) {
     *(Rot4 *)t->prevRot = *(Rot4 *)t->rot;
     /* Start the frame clean: only movement flag 0x10 (not known yet), its motion may move it, nothing to tell the
        others. */
-    t->moveFlags = 0x10;
+    t->moveFlags = 0x10; /* this frame's move marks start afresh: only 0x10 (not known yet) */
     t->skipRootMotion = 0;
     t->tellOthers = 0;
     Enemy_UpdateTargetRelation(t, t->target); /* how far away its target is and in which direction */
-    t->unkC29 = t->posture; /* note its posture for this frame (unkC29 is not named yet) */
+    /* keep a copy (unkC29) of how it is lined up (posture: 0 on the floor; 1, 2, 3 on walls and ceilings); what
+       reads the copy has not been checked */
+    t->unkC29 = t->posture;
     /* Run the function of its action (act[0]) from its list of actions. */
     gEnemy60Actions[t->act[0]](t);
     t->enemyFlags |= 0x20B; /* players' aim skips it (1) and partners too (0x200); what 2 and 8 do is not known yet */
@@ -74,9 +77,10 @@ void Enemy60_Update(Thing *t) {
 /* Action 0: sets the enemy up when its room is entered.
 
    What the player sees: nothing; the enemy is not drawn.
-   When the game runs it: once, on the enemy's first frame.
+    Runs once, on the enemy's first frame (action 0 of gEnemy60Actions).
    In: t, the enemy. Out: nothing; it is hidden in action 5 (step 1 if it belongs to another room, or the step its
    set-up names) or waits in action 1, step 0, with that step's wait.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -86,8 +90,9 @@ void Enemy60_Init(Thing *t) {
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx); /* build its turn from its three angles */
     t->visible = 0; /* not drawn */
     /* Normal size, no motion, no knock-down count, on no route (0xFF is none), what it collides with (the same mask
-       as most enemies), no shadow, and the hit shape that nothing can hit (gEnemy60HitShape). The action it had
-       before and both timers (timer0 and timer1, at 0xC) are cleared. */
+        as most enemies), no shadow, and the hit shape that nothing can hit (gEnemy60HitShape). The action it had
+       before and its timers (the 8 bytes from unkC, which hold timer0 and timer1) are cleared; unkC80 is cleared too
+       (what it is for is not known yet). */
     t->moveScale = 1.0f;
     t->unkC80 = 0;
     t->motion = -1;
@@ -128,6 +133,7 @@ void Enemy60_Init(Thing *t) {
 /* Action 1 (wait): runs the current step from its list of steps (gEnemy60WaitSteps; step 0 is Enemy60_CountDownStep).
 
    When the game runs it: every frame of the action. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -135,10 +141,12 @@ void Enemy60_RunWaitAction(Thing *t) {
     gEnemy60WaitSteps[t->act[1]](t);
 }
 
-/* Action 1, step 0 (wait): counts the wait down, then starts action 2 (appear), step 0.
-
+/* Action 1, step 0 (wait): counts the wait down, then starts action 2 (appear), step 0. The wait (timer1) is in
+   frames at 30 a second, set by Enemy60_SetStepTimers.
    What the player sees: nothing yet; the enemy bides its time.
+   Runs every frame it is in action 1, step 0 (from Enemy60_RunWaitAction).
    In: t, the enemy. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -152,6 +160,7 @@ void Enemy60_CountDownStep(Thing *t) {
    Enemy60_HideStep).
 
    When the game runs it: every frame of the action. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -159,9 +168,10 @@ void Enemy60_RunHiddenAction(Thing *t) {
     gEnemy60HiddenSteps[t->act[1]](t);
 }
 
-/* Action 5 (hidden), steps 0 and 1: the enemy is not drawn and is out of play.
+/* Action 5 (hidden), steps 0 and 1: the enemy is not drawn, nothing can hit it and the players' aim skips it.
 
    When the game runs it: every frame of the action. In: t, the enemy. Out: nothing.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -170,7 +180,7 @@ void Enemy60_HideStep(Thing *t) {
     t->moveFlags = MOVE_NO_WALLS | MOVE_NO_HITS; /* for this frame: walls do not stop it, nothing can hit it */
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    t->enemyFlags |= 9; /* players' aim skips it (1); what 8 does is not known yet */
+    t->enemyFlags |= 9; /* players' aim skips it (1); what the 8 mark does is not known yet */
 }
 
 /* Starts an action at a step, from its first piece.

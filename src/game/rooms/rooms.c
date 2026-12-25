@@ -48,9 +48,14 @@ s8 Nav_CountDistinctNeighbours(NavNode *n);
 
 /* Reads the route nodes out of the room's file.
 
-   In: f, the nodes part of the room's file (a count, then where each node is in the part, then the next-node table);
-   unused (not read); nodes, where the nodes go; n, the table's size (32); mat, where the next-node table goes.
+   In: f, the room file's section on nodes (a count, then each node's distance in bytes from the section's start,
+   then the next-node table); unused (not read); nodes, where the nodes go; n, the most nodes a room can have (32,
+   so the table is 32 by 32 bytes); mat, where the next-node table goes.
    Out: how many nodes the file has (0: none, and nothing is read).
+
+   Runs once as a room loads, through Nav_SetUp; you never see it, but every enemy that walks a route uses what it
+   reads.
+   Name: worked out from what it does.
 
    How the games differ: File 2 also skips a neighbour number past the last node.
 
@@ -93,13 +98,16 @@ s32 Nav_ReadNodes(s32 *f, s32 unused, NavNode *nodes, s32 n, u8 *mat) {
             nodes->nlinks = k;
         }
     }
-    /* The next-node table follows the last node's offset. */
+    /* The next-node table's place is the word after the last node's place: clear it to "no way", then copy it. */
     memset(m, 0xFF, n * n);
     memcpy(m, base + *off, n * n);
     return cnt;
 }
 
 /* Empties the room's route nodes: all 32 cleared, with no neighbours (-1) and a count of 0.
+
+   Runs when the game clears the room for leaving it or for a new game (Room_ClearForLeaving, Game_ClearAllSubsystems),
+   and before each room's nodes are read. Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -113,7 +121,11 @@ void Nav_ResetNodes(void) {
     gNavNodeCount = 0;
 }
 
-/* Sets the room's route nodes up from the nodes part f of the room's file (x is passed on, not read).
+/* Sets the room's route nodes up from f, the room file's section on nodes. x, the section's size in bytes, is handed
+   on to Nav_ReadNodes, which does not use it.
+
+   Runs once as a room loads: the room loader (load_relocate_dispatch_room_sections) hands it part 15 of the room's
+   file. Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -124,6 +136,8 @@ void Nav_SetUp(s32 *f, s32 x) {
 
 /* How many route nodes the room has.
 
+   Used by the node searches in this file. Name: worked out from what it does.
+
    Games: Both games.
    Versions: Japanese. */
 static s32 Nav_GetCount(void) {
@@ -132,6 +146,8 @@ static s32 Nav_GetCount(void) {
 
 /* The room's route nodes.
 
+   Used by the node searches in this file. Name: worked out from what it does.
+
    Games: Both games.
    Versions: Japanese. */
 static NavNode *Nav_GetNodes(void) {
@@ -139,7 +155,10 @@ static NavNode *Nav_GetNodes(void) {
 }
 
 /* Nav_GetNextNode: Nav_ stands for route nodes.
-   The next node to walk to on the way from node from to node to, from the next-node table (0xFF: no way).
+   Which node to walk to next, going from the start node (from) toward the goal node (to): read from the room's
+   next-node table (0xFF: no way there). Nav_ in the name stands for route nodes.
+
+   Used by Nav_NextPoint and its two copies below, when an enemy plans its walk. Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -149,6 +168,9 @@ static s8 Nav_GetNextNode(s32 from, s32 to) {
 
 /* Writes route node i's spot into out.
 
+   Enemies call it while they walk a route (zombies, Thanatos, the hunters, caterpillars, crows, bees). Name: worked out
+   from what it does.
+
    Games: Both games.
    Versions: Japanese. */
 void Nav_GetNodePos(f32 *out, s32 i) {
@@ -157,7 +179,11 @@ void Nav_GetNodePos(f32 *out, s32 i) {
     *(Vec3 *)out = *(Vec3 *)((NavNode *)((i << 6) + (s32)nodes))->pos;
 }
 
-/* How many different neighbours route node n has (a neighbour listed twice counts once).
+/* How many different neighbours route node n has. The room's file may list the same neighbour twice (one path
+   joined both ways); it counts once.
+
+   Used by the two wandering pickers below: a node with only one different neighbour is a dead end, so the enemy turns
+   back. Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -184,6 +210,8 @@ s8 Nav_CountDistinctNeighbours(NavNode *n) {
 
 /* The route node nearest the spot pos, of any group (-1: none).
 
+   Used by the route pickers in this file to find which node a spot belongs to. Name: worked out from what it does.
+
    Games: Both games.
    Versions: Japanese. */
 s8 Nav_NearestNode(const f32 *pos) {
@@ -195,6 +223,11 @@ s8 Nav_NearestNode(const f32 *pos) {
    The name is from Monster Hunter's disc, whose symbol table names a wrapper with the same code; it says nothing
    about what this one does here.
 
+   Enemies call it to find the node they stand at before picking a route (zombies, Thanatos, the hunters, caterpillars,
+   crows, bees).
+   Name: from Monster Hunter 1's symbol table (a wrapper with the same code there); the name says nothing about what it
+   does here.
+
    Games: Both games.
    Versions: Japanese. */
 s8 flGetHierarchySI(const f32 *pos, s8 group) {
@@ -203,11 +236,13 @@ s8 flGetHierarchySI(const f32 *pos, s8 group) {
 
 /* Finds the route node nearest the spot pos, with choices.
 
-   In: pos; group (only nodes of this group; any group when negative); ang, a heading (the game's angle units, 0x10000
-   a full turn); flags: 2 only nodes with a clear line to pos (nothing on floor grid 0 in the way); 1 rather the
-   nearest node within 45 degrees either side of heading ang, when there is one. Out: the node (-1: none). Nodes
-   with no neighbours are skipped.
-   Nodes are only counted when nearer than 10000.
+   In: pos; group (only nodes of this group; any group when negative); ang, a heading (0x10000 is a full turn);
+   flags, two choices added together: 2 = only nodes with a clear line to pos (no wall of the room's collision shapes
+   in the way); 1 = rather the nearest node within 45 degrees either side of heading ang, when there is one.
+   Out: the node (-1: none). Nodes with no neighbours are skipped, and so are nodes 10000 game units or more away.
+
+   Runs when an enemy chooses where to start a route: called through Nav_NearestNode and flGetHierarchySI, and by File
+   2's bone tree setup (Nav_NearestNodeFacing, Nav_NearestVisibleNode). Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -268,10 +303,15 @@ s8 Nav_NearestNodeFiltered(const f32 *pos, s8 group, s16 ang, s32 flags) {
 /* Picks the next route node for a wandering character to walk to, heading roughly one way.
 
    In: out, where the chosen node's spot goes; pos, where the character is; from, the node it came from (-1: none);
-   limit, how ready it is to go back the way it came (a pick that goes back stands only when a random 0 to 3 is under
-   limit, or when going back is the only way); group (only neighbours of this group; any when negative); ang, the
-   heading it would like. Out: the chosen node; -1 (and pos into out) when there is no node near. It picks among the
-   neighbours of the node nearest pos, preferring those within 90 degrees either side of ang (0x4000), at random.
+   limit, 0 to 4, how ready it is to go back the way it came (a pick that goes back stands only when a random 0 to 3
+   is under limit, so 0 never and 4 always, or when going back is the only way); group (only neighbours of this
+   group; any when negative); ang, the heading it would like (0x10000 is a full turn). Out: the chosen node; -1 (and
+   pos into out) when there is no node near. It picks at random among the neighbours of the node nearest pos,
+   preferring those within 90 degrees (0x4000) either side of ang.
+
+   Runs when a wandering enemy reaches a node and needs the next one: caterpillars, the G mutant, the Neptune shark,
+   crows, and enemies updating their route goal. You see it walk on to the next spot. Name: worked out from what it
+   does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -360,6 +400,9 @@ s8 Nav_NeighbourToward(f32 *out, const f32 *pos, s8 from, s32 limit, s8 group, s
    going back is the only way). Out: a neighbour of the node nearest pos; -1 (and pos into out) when there is no node
    near.
 
+   Runs when Thanatos wanders (Thanatos_WanderStep): you see him walk to a random next spot. Name: worked out from what
+   it does.
+
    Games: Both games.
    Versions: Japanese. */
 s8 Nav_RandomNeighbour(f32 *out, const f32 *pos, s8 from, s32 limit) {
@@ -395,6 +438,10 @@ s8 Nav_RandomNeighbour(f32 *out, const f32 *pos, s8 from, s32 limit) {
    into out. When b and a are nearest the same node, the answer is that node and out is a itself. With no node near
    either spot, or no way between them, the answer is -1 and out is a.
 
+   Runs while an enemy or a helper character walks toward a goal (zombies chasing you, the Licker, Leechman, the G
+   mutant, scripted characters walking to a spot): you see it go round walls by way of the nodes. Name: worked out from
+   what it does.
+
    Games: Both games.
    Versions: Japanese. */
 s8 Nav_NextPoint(f32 *out, f32 *a, f32 *b) {
@@ -425,10 +472,12 @@ s8 Nav_NextPoint(f32 *out, f32 *a, f32 *b) {
 
 /* As Nav_NextPoint, for a character o that must have a clear line to where it walks.
 
-   In: o, the character (its spot is at 0x38); unused (not read); out, a and b as for Nav_NextPoint.
+   In: o, the character (its position is read from its record); unused (not read); out, a and b as for Nav_NextPoint.
    When a and b are nearest the same node, out is a when o has a clear line to it, else that node's spot. Otherwise,
-   when something stands between o and the next node, it walks to the node it is at first. "A clear line": nothing
-   on floor grid 0 in the way (Coll_IsBlockedOnGrid0, mask 0x20FFFF).
+   when something stands between o and the next node, it walks to the node it is at first. "A clear line": no wall
+   of the room's collision shapes in the way (Coll_IsBlockedOnGrid0; 0x20FFFF picks which kinds of wall count).
+
+   Runs while a File 2 caterpillar chases its target (next_route_node). Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -468,7 +517,10 @@ s8 Nav_NextPointInSight(u8 *o, s32 unused, f32 *out, f32 *a, f32 *b) {
     return (s8)next;
 }
 
-/* The same as Nav_NextPointInSight, without its unused second argument.
+/* The same as Nav_NextPointInSight, without its unused second argument: the same steps, line for line.
+
+   Runs while Thanatos walks to a door (Thanatos_WalkToDoorStep). The original has both copies, one for each caller.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

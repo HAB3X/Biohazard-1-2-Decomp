@@ -13,8 +13,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `CheckHTMLSource` | Takes the page's answer from the server once it has come |
-| `request_page_images` | Asks the server for the page's pictures, PAGE_IMG_MAX at most (the others fail), one request each; a picture with no address counts as loaded |
-| `CheckAllImages` | Looks at the page's picture requests: each picture that has come gets its texture place (PAGE_IMG_LOADED) or fails (PAGE_IMG_FAILED); a size-16 picture as tall ... |
+| `request_page_images` | Asks the server for the page's pictures, 20 at most (PAGE_IMG_MAX; the others fail), one request each; a picture with no address counts as loaded |
+| `CheckAllImages` | Looks at the page's picture requests: each picture that has come gets its place in the list of textures (pictures loaded into the graphics chip's memory, ready ... |
 
 ### [image_heap.c](image_heap.c)
 
@@ -45,27 +45,27 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `pool_find_free_slot` | Finds a free cell of the image heap's list (64 cells); NULL when all are used |
+| `pool_find_free_slot` | Finds a free cell of the image heap's list (64 cells); 0 (none) when all are used |
 | `pool_free` | Gives back the image heap's block with the given address (id) by taking its cell out of the list (the browser's BsMemFree, for this heap) |
-| `U32Val` | Gives v back unchanged |
+| `U32Val` | Gives v back unchanged: it does nothing in the game |
 | `zcalloc` | Gives out n cleared bytes of the image heap: the memory zlib (the unpacking library) asks for |
 | `_png_malloc` | Gives n cleared bytes of the image heap |
 | `Png_ReadInto` | Copies the next n bytes of the PNG file into dst (fewer at its end) |
-| `_png_read_chunk` | Steps over the next n bytes of the PNG file (fewer at its end) and points s->ptr at them, without copying (not a PNG chunk, whatever Capcom's name says) |
+| `_png_read_chunk` | Steps over the next n bytes of the PNG file (fewer at its end) and leaves the reader's place marker (s->ptr) on them, without copying (not a PNG chunk, ... |
 | `Png_FilterRow` | Undoes the filter of one row of a PNG picture |
-| `_png_read_start_row` | Gets ready to read a PNG picture's rows: notes the rows and width, and takes a row buffer (with 32 bytes of room before it) and a cleared copy of the previous ... |
-| `_png_read_finish_row` | Moves on to the next row; after the last one, resets zlib |
-| `Png_DecodeIdat` | Reads the next row of the PNG picture into dst (as libpng's png_read_row) |
-| `Img_TexWidth` | Gives the texture width for a picture w wide: as Img_TexSize, except that an 8-bit picture whose height is not 32 or 64 gets at least 128 |
+| `_png_read_start_row` | Gets ready to read a PNG picture's rows: notes the rows and width, and takes memory for one row (with 32 bytes of room before it) and a cleared copy of the ... |
+| `_png_read_finish_row` | Moves on to the next row; after the last one, resets zlib (the unpacking library) so it is ready for the next picture |
+| `Png_DecodeIdat` | Reads the next row of the PNG picture into dst (as the standard PNG library's row reader does) |
+| `Img_TexWidth` | Gives the texture width for a picture w wide: as Img_TexSize, except that a palette picture (8 bits, one byte, a pixel) whose height is not 32 or 64 gets at ... |
 | `plPNGSetContextFromImage` | Reads a PNG picture's header and describes it in img |
-| `Img_TexSize` | Gives a texture size for n: n itself for 32, 64, 128, 256 or 512, else the next of them up (512 at most) |
+| `Img_TexSize` | Gives a texture size for n pixels: n itself for 32, 64, 128, 256 or 512, else the next of them up (512 at most) |
 | `Png_ReadImage` | Reads the PNG picture's rows into dst, a texture of img's size |
 | `load_png_texture` | Makes a texture of a PNG picture |
-| `plBMPSetContextFromImage` | Reads a BMP picture's header and describes it in img: 24-bit RGB (3 bytes a pixel) or an 8-bit palette |
-| `bmp_pixel_data_offset` | Gives where the pixels of the BMP at p start (the offset at byte 0xA); NULL when it is not a BMP. Name: worked out from what it does (first given by the PAL ... |
+| `plBMPSetContextFromImage` | Reads a BMP picture's header and describes it in img: colour at 3 bytes a pixel (24 bits), or a palette picture at 1 byte a pixel (8 bits) |
+| `bmp_pixel_data_offset` | Gives where the pixels of the BMP at p start (the file keeps how far in, in bytes, at byte 10); 0 (none) when it is not a BMP. Called by load_bmp_texture |
 | `copy_bmp_rows_bottom_up` | Copies a BMP's pixels into the texture dst |
-| `upload_bmp_palette_to_clut` | Makes the palette of an 8-bit BMP picture: 256 colours, from the BMP's blue-green-red order and in the order the graphics chip wants (gClutOrder), each fully ... |
-| `Png_CreatePalette` | Makes the palette of an 8-bit PNG picture: its colours in the order the graphics chip wants (gClutOrder), see-through (alpha 0) where the tRNS chunk says so, ... |
+| `upload_bmp_palette_to_clut` | Makes the palette of a palette BMP picture: 256 colours, from the BMP's blue-green-red order and in the order the graphics chip wants (gClutOrder), each fully ... |
+| `Png_CreatePalette` | Makes the palette of a palette PNG picture: its colours in the order the graphics chip wants (gClutOrder) |
 | `load_bmp_texture` | Makes a texture (and, for an 8-bit picture, a palette) from a BMP picture |
 | `NetAutoLoad` | Loads the network settings from the memory card, one step a frame |
 

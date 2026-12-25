@@ -1,9 +1,12 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
 /* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB3A18.c */
-/* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
+/* Part of SSL-C 2.1.0, RSA Security's secure-connection library (grown out of the free SSLeay and OpenSSL code), kept
+   in NETHTTP.BIN (the game's network program on the disc); this file is from its crypto part (scrambling, fingerprints,
+   certificates and keys). The game uses the library for its HTTPS link, the encrypted web link to the online servers.
+   File 2's DNAS program (NETDNAS.BIN, Sony's online disc check) holds a copy too.
    ERR_add_error_data: concatenates count strings and attaches the result to the newest error. Derived from SSLeay /
    OpenSSL (notice below).
-   The words these comments use are explained in libraries/README.md.
+   Words: cipher: one way of scrambling data with a key (DES, RC2 and RC4 are three). Other words: libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 /* Adapted from SSLeay 0.9.0b, crypto/err/err.c (ERR_add_error_data).
@@ -88,6 +91,8 @@ extern unsigned int strlen(const char *text);
 extern char *strcat(char *destination, const char *source);
 
 /* Joins several texts into one and attaches it to the newest error.
+   Name: from Monster Hunter 1's symbols (the same library).
+   Used when part of the game's HTTPS link fails, to keep a note for a developer. Called by asn1_add_error.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BB3A18.c func_00BB3A18
@@ -95,6 +100,7 @@ void ERR_add_error_data(int count, ...) {
     va_list args;
     char *part, *next, *data;
     int i, used, capacity = 64;
+    /* Start with room for 64 characters plus the closing zero byte; with no memory, nothing is attached. */
     data = R_malloc(capacity + 1);
     if (!data) {
         return;
@@ -102,6 +108,8 @@ void ERR_add_error_data(int count, ...) {
     data[0] = '\0';
     va_start(args, count);
     used = 0;
+    /* Add each text in turn (an empty one is skipped). When the joined text outgrows the room, grow it to the new
+       length plus 20; when that fails, give up. */
     for (i = 0; i < count; i++) {
         part = va_arg_pointer(args);
         if (!part) {
@@ -120,6 +128,7 @@ void ERR_add_error_data(int count, ...) {
         }
         strcat(data, part);
     }
+    /* Attach the joined text to the newest error; the error list frees it later. */
     ERR_set_error_data(data, ERR_TXT_MALLOCED | ERR_TXT_STRING);
     va_end(args);
 }

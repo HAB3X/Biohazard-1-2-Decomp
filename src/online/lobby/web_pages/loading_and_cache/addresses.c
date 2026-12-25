@@ -25,8 +25,8 @@
 s32 strncmp(const char *a, const char *b, u32 n);
 void Url_ClearBase(void);
 
-/* match: the URL helpers are static in this file, as in the game, so that their callers keep values in temporary
- * registers across the calls. */
+/* Code note: the address helpers are private to this file (static), as in the game, so their callers rebuild the
+ * original. */
 char *Url_ResolveRelative(char *base, char *url, s32 isBase);
 static char *bs_url_path();
 u32 strlen(const char *s);
@@ -179,10 +179,11 @@ static char *bs_url_dot_dot_slash(char *pos, char *end) {
 }
 
 /* BsUrlParse: Bs stands for lobby web browser.
-   Tidies a link's address in place before the browser follows it: makes it whole against base (or the page's base
-   address when base is NULL or empty), takes out doubled '/' and every "/../" ("up one folder") and "/./" ("this
-   folder"). For other kinds of address than http, a "../" at the start of the path is kept. Answers the address, or
-   NULL for a "javascript:" link or an address it cannot use. The browser runs it on every page and picture it asks for.
+   Tidies a link's address in place before the browser follows it: makes the page's base address (from <BASE HREF>)
+   whole against base (or against "http:///", gStrHttpRoot, when base is NULL or empty), then makes the link whole
+   against that; then takes out doubled '/' and every "/../" ("up one folder") and "/./" ("this folder"). For other
+   kinds of address than http, a "../" at the start of the path is kept. Answers the address, or NULL for a
+   "javascript:" link or an address it cannot use. The browser runs it on every page and picture it asks for.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

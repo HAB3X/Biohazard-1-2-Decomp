@@ -3,6 +3,18 @@
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (bss_file.c).
    file_ctrl: the file BIO's control call: seek, tell, flush, and opening a file by flags or by an explicit mode
    string.
+   Words used here:
+   - secure connection (SSL, TLS, HTTPS): a link to a server whose data is scrambled, so no one in between can read or
+     change it. SSL-C is RSA Security's library for it, grown out of the free SSLeay library.
+   - DNAS: Sony's online check that the game disc is genuine, run when you go online.
+   - packed item (ASN.1, DER): the standard layout certificates and keys are stored in: each item is a kind number, a
+     length and its contents, and items can hold other items. To pack is to write one; to unpack is to read one.
+   - data channel (BIO): the library's way of reading and writing: a file, a memory area or a network connection all
+     look the same through it. Channels can be chained, each passing data on to the next.
+   - control function, command: the one function of a channel or look-up that takes every other request, picked by a
+     command number.
+   - #line lines: they set the source line number the error notes carry; the game's code holds those numbers, so they
+     must stay.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 /* 03-Dec-1997 rdenny@dc3.com Fix bug preventing use of stdin/stdout with binary data (e.g. asn1parse -inform DER <
    xxx) under Windows */
@@ -67,7 +79,8 @@
 #ifndef HEADER_BSS_FILE_C
 #define HEADER_BSS_FILE_C
 
-/* the donor headers' and sources' names for these */
+/* The code keeps the address names (func_...) of the decomp it came from; each line below turns one into the
+   library's own name. */
 #define fseek Libc_Fseek
 #define ftell Libc_Ftell
 #include <stdio.h>
@@ -97,9 +110,16 @@ extern struct bio_file_open {
     char *mode;
 };
 
-/* The file channel's control function: move in the file, say where it is, ask whether the end is reached, attach an
-   open file, open a file by name and mode, flush, and set whether closing the channel closes the file. Out: the
-   command's answer.
+/* The file channel's control function: it takes every request to a file channel, picked by its command number. The
+   commands: move to a place in the file (BIO_C_FILE_SEEK, and BIO_CTRL_RESET to go back to the start), ask whether
+   the end is reached (BIO_CTRL_EOF), say where it is (BIO_C_FILE_TELL, BIO_CTRL_INFO), use a file already open
+   (BIO_C_SET_FILE_PTR), open a file by name with mode marks (BIO_C_SET_FILENAME) or by name and mode text (SSL-C's
+   own BIO_C_RCOM_SET_FILENAME_MODE), give the open file (BIO_C_GET_FILE_PTR), say or set whether freeing the channel
+   closes the file (BIO_CTRL_GET_CLOSE, BIO_CTRL_SET_CLOSE), and write out anything waiting (BIO_CTRL_FLUSH). Out: the
+   command's answer: 1 for done, 0 or -1 on failure.
+   Name: from Monster Hunter 1's symbols (the library's own name).
+   Part of the secure-connection library the game uses online, for the login pages and the DNAS disc check; nothing
+   shows on screen.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/crypto/bio/bss_file.c file_ctrl

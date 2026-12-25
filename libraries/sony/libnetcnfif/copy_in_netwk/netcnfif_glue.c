@@ -27,7 +27,8 @@ s32 my_close(void) {
 
 /* Stops the card service, the job that serves the network settings driver's memory card requests
    (sceNetcnfifCreateMc2Thread starts it). Out: 0.
-   Name: an earlier name with no recorded evidence (COMMUNITY in the symbol list).
+   yn_netcnf_exit calls it when the game leaves the network settings.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 s32 delete_netcnf_cb_worker(void) {

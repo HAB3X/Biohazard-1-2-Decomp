@@ -10,6 +10,9 @@
 #define SSL_EVP_GATED_TYPE 116
 
 /* Gives a key's strength in bits; 0 for a DSA key when DSA is switched off.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_evp.c SSL_EVP_PKEY_bits
@@ -25,6 +28,9 @@ zero:
 }
 
 /* Says whether a DSA key lacks shared numbers, when DSA is switched on. Out: 1 when some are missing; otherwise 0.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
+   ssl3_get_server_certificate.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_evp.c SSL_EVP_PKEY_missing_parameters
@@ -36,6 +42,9 @@ int SSL_EVP_PKEY_missing_parameters(EVP_PKEY *pkey) {
 }
 
 /* Gives the basic kind of key a key record holds.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
+   SSL_X509_certificate_type_ex.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_evp.c SSL_EVP_PKEY_key_type
@@ -45,8 +54,15 @@ int SSL_EVP_PKEY_key_type(int type) {
 
 /* Works out what a certificate's key can be used for, as a set of marks: the kind of key (RSA, DSA, Diffie-Hellman),
    signing or scrambling, the kind of key it was signed with, and export strength. Out: the marks; 0 for no key.
-   @bug: the export flag compares SSL_EVP_PKEY_size, which is bytes, with 512, so keys up to 4096 bits are marked
-   export strength. SSLeay does the same.
+   Numbers: key kinds 6 RSA, 116 DSA, 28 Diffie-Hellman (the object numbers NID_rsaEncryption, NID_dsa,
+   NID_dhKeyAgreement); marks 0x01 RSA key, 0x02 DSA key, 0x04 Diffie-Hellman key, 0x10 can sign, 0x20 can
+   scramble, 0x40 can agree keys, 0x100 signed with RSA, 0x200 signed with DSA (signature kind 512 is SSL-C's own),
+   0x1000 export strength (EVP_PK_ and EVP_PKT_ in evp.h).
+   @bug: the export test compares the key's size in bytes (from SSL_EVP_PKEY_size) with 512, a limit meant in bits,
+   so keys up to 4,096 bits are marked export strength. SSLeay, the older library SSL-C grew from, does the same.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). Used by the
+   game's secure (HTTPS) online link and the DNAS check (Sony's online disc check); called by
+   SSL_X509_certificate_type and ssl3_check_cert_and_algorithm.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_evp.c SSL_X509_certificate_type_ex
@@ -96,6 +112,9 @@ EVP_PKEY *pkey;
 
 /* Works out what a certificate's key can be used for, taking the key from the certificate when none is given. Out:
    the marks; 0 on failure.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link and the DNAS check (Sony's online disc check), but
+   nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_evp.c SSL_X509_certificate_type

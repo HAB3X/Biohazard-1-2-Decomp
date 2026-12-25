@@ -17,19 +17,20 @@
 
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
-/* George's special action (File 2's action-2 step table f2_D_00720000, entries 0xD and 0x17): he plays the animation
-   D_0071E010 through, and then goes on to action 2, step 0x10.
+/* George's special action (File 2's action-2 step table f2_D_00720000, entries 0xD and 0x17, 13 and 23): he plays
+   his special animation (D_0071E010, its list) through, and then goes on to action 2, step 0x10 (what that step shows
+   is not worked out yet).
+   What the player sees: George's special move; nothing can hurt him while it plays.
    When the game runs it: once a frame while he is in that step.
    In: o, the character. Out: nothing. Pieces, by act[2]:
-     0  set up: motion kind 0x41, its start saved, no root motion this frame, aim level; our own player's count of
-        these actions (D_00389660) goes up by 1
+     0  set up: motion kind 0x41 (a special action), its start saved, the animation does not move him this frame, aim
+        level; our own player's count of these actions (D_00389660, which bare-handed attacks also raise) goes up by 1
      1  nothing can hit him; start the animation, blended in over 10 frames
      2  play to frame 40
      3  play to the end
      4  go on to action 2, step 0x10
      5  (entered from elsewhere) play to frame 40, then go on to action 2, step 0xF
-   A change of animation asked from outside starts the step again from piece 0.
-   Code note: piece 0 runs on into piece 1.
+   A change of animation asked from outside starts the step again from piece 0. Piece 0 runs on into piece 1.
 
    How the games differ: File 1's George step is Char_PlayMotionThenStep10 (push_and_scripted_play_motion.c).
 
@@ -42,7 +43,7 @@ void func_0060D7E0(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x41; /* what others see it doing: number 0x41 (not named yet) */
+        o->motionKind = 0x41; /* what others see it doing: number 0x41, a character's own special action */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
@@ -97,11 +98,12 @@ void func_0060D7E0(DrawObjFull *o) {
 }
 
 /* The second form of Yoko's special action (File 2's action-2 step table f2_D_00720000, entry 0x1A; the first form,
-   entry 0x10, is Char_StepTiltTurnF2): she plays the animation D_0071E088 through, and then goes on to action 2, step
-   0x14. The pieces are func_0060D7E0's, with step 0x13 after piece 5.
+   entry 0x10, is Char_StepTiltTurnF2): she plays her special animation (D_0071E088, its list) through, and then goes
+   on to action 2, step 0x14 (20). The pieces are func_0060D7E0's; entered at piece 5 she goes on to step 0x13 (19)
+   instead. What those two steps show is not worked out yet.
+   What the player sees: Yoko's special move; nothing can hurt her while it plays.
    When the game runs it: once a frame while she is in that step.
-   In: o, the character. Out: nothing.
-   Code note: piece 0 runs on into piece 1.
+   In: o, the character. Out: nothing. Piece 0 runs on into piece 1.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -112,7 +114,7 @@ void func_0060E340(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        o->motionKind = 0x41; /* what others see it doing: number 0x41 (not named yet) */
+        o->motionKind = 0x41; /* what others see it doing: number 0x41, a character's own special action */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */

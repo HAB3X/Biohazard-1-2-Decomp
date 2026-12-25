@@ -39,7 +39,8 @@ void Enemy_WriteHealthMsg8(ActorF2 *a, EnemySet *set) {
     D_0071A004[0] = a->hp;
 }
 
-/* Message 20, write: puts the enemy's x position in the message.
+/* Message 20, write: puts the enemy's x position in the message. The other machines move their copy of the enemy to
+   it and start step 3 of its attack (Enemy_ApplyPlaceXMsg20).
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -48,7 +49,8 @@ void Enemy_WritePlaceXMsg20(ActorF2 *a) {
     D_0071A004[0] = a->pos[0];
 }
 
-/* Message 55, write: puts the enemy's action numbers, two timers and target in the message; the set keeps its health.
+/* Message 55, write: puts the enemy's action, step and the two numbers after them, two of its timers and its target
+   number in the message; the set keeps its health.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -65,8 +67,8 @@ void Enemy_WriteActionTimersMsg55(ActorF2 *a, EnemySet *set) {
     D_0071A008[0] = a->targetIndex;
 }
 
-/* Message 55, apply: gives a set's enemy the action numbers, timers and target of the message. Answers the enemy, or
-   NULL.
+/* Message 55, apply: gives a set's enemy the action, step and two numbers after them, the two timers and the target
+   number of the message, so it does the same move as on the machine that runs it. Answers the enemy, or none.
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -87,7 +89,8 @@ ActorF2 *Enemy_ApplyActionTimersMsg55(EnemySet *set, ActionMsg *msg) {
     return a;
 }
 
-/* Message 73, apply: sets the timer of the set to the value of the message.
+/* Message 73, apply: sets the set's wait timer to the value of the message. The timer counts down once every 5
+   seconds; when it runs out the set's enemy comes back.
    Runs online when the message arrives; the enemy on your screen changes to match.
    Name: worked out from what it does.
    Games: File 2 only.

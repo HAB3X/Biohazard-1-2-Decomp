@@ -10,23 +10,22 @@
 #include "menus_collection_decls.h"
 #include "shared_decls.h"
 
-/* fill_wheel_pictures: chooses the pictures on the turning wheel of a Collection list.
+/* Chooses the pictures on the turning character wheel of File 2's select screen.
 
    What the player sees: the character wheel of File 2's select screen (the character and partner steps in
    lists_f2.c): the entries as pictures on a wheel that turns as the cursor moves, with the picked entry's picture
-   large in the middle. When the game runs
-   it: each time the wheel is set up or the cursor moves. In: s, the wheel's position (s->first is the picked entry);
-   w, the list's notes: n entries, and `elems`, the on-screen pieces. Pieces 0 to 8 are hidden. Pieces 9 and up get
-   the entries' pictures in order, starting two entries before the picked one and wrapping round the end of the list.
-   Each picture's sheet, size and place on the sheet come from the table D_005692A0; a sheet number of 0xFF ends the
-   list early. One case differs: on the partner step (state 10) with extra characters switched on (D_00308076) and
-   the wheel's extra place (unk759C), the last entry uses the picture D_00569E00 instead. Piece 19, the large one in
-   the middle, gets the sheet named in D_0056941C.
+   large in the middle. When the game runs it: each time the character, partner or extra-character wheel is set up
+   or the cursor moves (run_character_stepF2, run_partner_stepF2, run_select_step_15F2). In: s, the wheel's position
+   (s->first is the picked entry); w, the list's notes: n entries, and `elems`, the on-screen pieces. Pieces 0 to 8 are
+   hidden. Pieces 9 and up get the entries' pictures in order, starting two entries before the picked one and wrapping
+   round the end of the list. Each picture's sheet, size and place on the sheet come from a table of the wheel's
+   pictures; a sheet number of 255 ends the list early. One case differs: on the partner step (state 10) with extra
+   characters switched on (the start settings' byte 6) and the wheel's extra place (the shop's mark 2), the last entry
+   uses a picture of its own. Piece 19, the large one in the middle, gets the sheet a one-word table names.
 
-   In plain words: the code is written in an odd order (it jumps backwards) because only that rebuilds the game's
-   own machine code.
-   match: the game hides element 9 at the end of the function and jumps back into the fill: the goto loop (an older
-   style of loop) gives that jump, which is why the function reads out of order: start at "hide_first", then "fill".
+   match: the code is written in an odd order (it jumps backwards) because only that rebuilds the game's own
+   machine code: the game hides piece 9 at the end of the function and jumps back into the fill. Read it from
+   "hide_first", then "fill".
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -46,8 +45,8 @@ void fill_wheel_pictures(WheelState *s, WheelListWork *w) {
         first += n;
     }
     e = &w->elems[9];
-    /* Hide piece 9 first (the code for it sits at the end), then fill the wheel.
-       match: see the opening's note; the same store as a statement before the fill is 8 words off. */
+    /* Hide piece 9 first (the code for it sits at the end), then fill the wheel. match: see the opening's note;
+       written plainly before the fill, the code comes out different. */
     goto hide_first;
 fill:
     for (i = 9; i < end; i++) {
@@ -75,8 +74,8 @@ fill:
         w->place[k] = k;
     }
     w->elems[19].page = D_0056941C[0];
-    /* Hide pieces 0 to 8 and stop their animations.
-       match: a do loop with a counter of its own (j); a for loop over i is 15 words off, the same loop over k 8 */
+    /* Hide pieces 0 to 8 and stop their animations. match: a do loop with a counter of its own (j), as the
+       original; a for loop builds different code. */
     j = 0;
     do {
         w->elems[j].anim = 0;

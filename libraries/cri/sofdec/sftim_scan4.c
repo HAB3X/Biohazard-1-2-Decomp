@@ -49,10 +49,11 @@ int SFD_SetUsrTimeFn(void *sfd, SfdTimeFn fn) {
    of the first picture to be shown, or failing that of the last picture skipped before it. `useOfs` says which. It also
    keeps the time and the count in two memory words of its own (D_00211750 and D_00211754), which nothing in the C code
    reads. Out: the count, or -1 when neither is known.
-   The movie's sound part calls it when it lines the sound up with the pictures at the start of a movie (sfadx_scan.c).
+   Name: CRI's, from Monster Hunter's symbol list. The movie's sound part calls it when it lines the sound up with the
+   pictures at the start of a movie (sfadx_scan.c).
    Games: Both games.
    Versions: Japanese. */
-int Sofdec_video_position_in_audio_rate(SfdTim *tim, int rate,
+int SFTIM_GetVideoStartSample(SfdTim *tim, int rate,
                                                                                    int *useOfs) {
     SfdTimeRec *ofs = &tim->vofst;
     SfdTimeRec *start = &tim->latest;

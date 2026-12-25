@@ -48,8 +48,9 @@ s32 mount_hdd_partition_pfs0(s32 mode);
 s32 unmount_pfs0(void);
 void build_partition_name(char *dst, const char *name, s32 key);
 
-/* Deletes the game's HDD partition and forgets it. Answers 0 when done, -4 when there is none (the system's -2), -1 for
-   its -0x13, else -0x63. The install code runs it when an install is given up (abort_hdd_install).
+/* Deletes the game's HDD partition and forgets it. Answers 0 when done; -4 when there is none (the system answered -2,
+   "no such file"); -1 when the system answered -0x13 ("no such device": no usable hard disk); else -0x63 (99, any other
+   failure). The install code runs it when an install is given up (abort_hdd_install).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -70,8 +71,9 @@ s32 delete_hdd_partition(void) {
 
 /* Switches where the game reads its files from: the HDD (hdd 1) or the disc (0), when an HDD with the game's partition
    is there. It mounts or unmounts the partition, sets the file system up again and reads the archive list again, then
-   notes the new source (gOptions.unk10[1]: 0 no HDD, 1 no game partition, 2 the HDD, 3 the disc). Runs from the install
-   screen and from service_resource_root_switch.
+   notes the new source (gOptions.unk10[1], an options byte not named yet: 0 no HDD, 1 no game partition, 2 the HDD, 3
+   the disc). Runs from the install screen and from service_resource_root_switch. gHostPrefix2 ("HST:") and
+   gHostPfsPrefix ("HST:pfs0:") are the start of every file path: the disc's, or the hard disk partition's.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -125,8 +127,10 @@ s32 delete_game_partition(void) {
     return sceRemove(path);
 }
 
-/* Mounts the game's HDD partition as pfs0: (the name the game's file paths use), with its password; mode plus 4.
-   Answers the system's result (below 0 failed).
+/* Mounts (opens for use) the game's HDD partition as pfs0: (the name the game's file paths use), with its password.
+   mode is 0 to read and write or 1 to read only; the 4 added is Sony's "check for errors" mount setting. Answers the
+   system's result (below 0 failed). Runs at start-up (check_game_file_sizes), during the install
+   (format_and_mount_hdd_partition) and when the game switches to reading from the hard disk.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -178,7 +182,8 @@ void build_partition_name(char *dst, const char *name, s32 key) {
     sprintf(dst, gHddPathFmt, name);
     p = dst + strlen(dst);
     k = key;
-    /* Step the number on and keep its low 7 bits when they are a digit or a letter, until 8 are kept. */
+    /* Step the number on and keep its value below 128 (k & 0x7F) as a letter code when it is a digit (0x30-0x39, '0' to
+       '9'), a capital (0x41-0x5A, 'A' to 'Z') or a small letter (0x61-0x7A, 'a' to 'z'), until 8 are kept. */
     for (n = 0; n < 8;) {
         if (k == 0) {
             k = 1;
@@ -202,6 +207,7 @@ void build_partition_name(char *dst, const char *name, s32 key) {
 void begin_resource_root_switch(s32 hdd) {
     gFileSourceWanted[0] = hdd;
     gFileSourceSwitch[0] = 0;
+    /* The three bytes after the switch's state (its unk1; no code reads them). */
     D_00306671[0] = 0;
     D_00306672[0] = 0;
     D_00306673[0] = 0;
@@ -210,8 +216,10 @@ void begin_resource_root_switch(s32 hdd) {
 /* Runs the switch begin_resource_root_switch asked for, one step a frame. Answers 0 when there is nothing to switch or
    it is done, 1 while it works, -1 when it failed.
 
-   Step map (state): 0 already there: done, else go on; 2 stop the music streams and any movie, wait 20 frames; 3 after
-   the wait, switch (failed: 0x63), then 20 frames more; 4 done; 0x63 failed.
+   Step map (state): 0 already there: done, else go on; 2 stop the music streams and any movie, wait 20 frames (two
+   thirds of a second at 30 a second); 3 after the wait, switch (failed: 0x63); 4 done; 0x63 failed. Step 3 also sets a
+   second 20-frame wait, but step 4 answers "done" at once and nothing counts that wait down, so there is no second
+   wait. Where the files come from now is the options byte gOptions.unk10[1] (not named yet): 2 the HDD, 3 the disc.
    Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.

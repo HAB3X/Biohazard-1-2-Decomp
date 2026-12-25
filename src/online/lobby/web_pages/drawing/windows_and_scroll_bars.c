@@ -124,7 +124,8 @@ void DlgBox_Update(BrowserObj *obj) {
 
    How the games differ: File 2 steps by 40, File 1 by 15.
 
-   match: it must be inline; as a plain function DlgBox_Draw no longer matches.
+   Code note: it is written as an inline helper (its code is copied into DlgBox_Draw); as a separate function
+   DlgBox_Draw would not rebuild the original.
 
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -190,8 +191,10 @@ static inline void PulseWindowClamped(BrowserObj *obj) {
 #endif
 
 /* Draws the dialog box by its state (BDLG_BOX_*): nothing when hidden; the pulsing loading mark (states 1 and 2, a
-   strip of the page texture, shown in rounds of 600 frames); the five dialog layouts (states 3 to 7), each drawn by its
-   own function while the box's glow pulses; or, in state BOBJ_STATE_FREE, frees the box and counts it in freedObjs.
+   strip of the page texture, always at the same place near the bottom right whatever box DlgBox_Update set up); the
+   five dialog layouts (states 3 to 7), each drawn by its own function while the box's glow pulses; or, in state
+   BOBJ_STATE_FREE, frees the box and counts it in freedObjs. The loading mark keeps a frame counter that starts again
+   after 600 frames (20 seconds); nothing else depends on it, so the mark shows the whole time.
    Runs every frame while the browser is open. Name: from Monster Hunter 2's decomp (the code does what its DlgBox_Draw
    does).
 
@@ -323,9 +326,9 @@ void DlgVScroll_Draw(BrowserObj *obj) {
 
 /* Draws the bar under the page (when the page has a status bar): the page item's title, or the word for "address" and
    the page's current address, or the item's status text (the text of what the pointer is on), by the object's state
-   (BDLG_STATUS_TITLE, _URL, _TARGET). The texts are 20 or 16 pixels high. Draws nothing while the pointer is hidden by
-   a dialog. Runs every frame while the browser is open. Name: from Monster Hunter 2's decomp (the code does what its
-   DlgStatus_Draw does).
+   (BDLG_STATUS_TITLE, _URL, _TARGET). The texts are 20 or 16 pixels high. The bar itself is always drawn; its text is
+   left out while the soft keyboard is open (its state 1, BDLG_INPUT_OPEN). Runs every frame while the browser is
+   open. Name: from Monster Hunter 2's decomp (the code does what its DlgStatus_Draw does).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void DlgStatus_Draw(BrowserObj *obj) {
@@ -343,6 +346,7 @@ void DlgStatus_Draw(BrowserObj *obj) {
     }
     if (gBrowserState->plain == 0 && (gBrowserState->style & PAGE_STYLE_STATUS_BAR) >> 2) {
         Page_DrawWidget(SKIN_STATUS_BAR, obj->x, obj->y, obj->w, obj->h, 0);
+        /* The text, unless the soft keyboard is open. */
         if (gBrowserWork->dlgInputState != 1) {
             NetBsItem *item = (NetBsItem *)gBrowserWork->pageObj[0];
 

@@ -19,10 +19,10 @@
 
 /* A motion (the memory block a handle gives). */
 typedef struct {
-    u16 flags;                  /* 0x0: 0x8000 has unkC */
+    u16 flags;                  /* 0x0: the top bit (0x8000) set: the motion has a loop point (unkC) */
     u8 unk2[6];
     f32 length;                 /* 0x8: in frames */
-    f32 unkC;                   /* 0xC */
+    f32 unkC;                   /* 0xC: the loop point, in frames (read by flGetMotionSetLoopInfo) */
     s32 tracks;                 /* 0x10: offset of its node tracks */
 } AnimMotion;
 
@@ -268,8 +268,8 @@ top:
 }
 
 /* flFindGroupRoot: fl stands for Capcom's low-level library.
-   Answers the first bone of layer id in n's tree (looking down to the children first), or NULL when the layer has no
-   bones. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Answers the first bone of layer id in n's tree (looking down to the children first), or nothing (NULL, an empty
+   address) when the layer has no bones. Name: from Monster Hunter 1's decomp (mh1-xbox).
    Called whenever a layer's motion is started, blended or played.
    Games: Both games.
    Versions: Japanese. */
@@ -309,8 +309,8 @@ f32 flGetMotionSetTime(s32 motion) {
     return flPS2GetSystemBuffAdrs(motion)->length;
 }
 
-/* Answers 1, with motion's loop value (unkC, frames) in out, when the motion has one (flag 0x8000); else 0, with 0 in
-   out. Name: from Monster Hunter 1's decomp (mh1-xbox).
+/* Answers 1, with the motion's loop point (the frame it loops back to, kept in unkC) in out, when the motion has one
+   (the top bit, 0x8000, of its flags is set); else 0, with 0 in out. Name: from Monster Hunter 1's decomp (mh1-xbox).
    Called when a motion starts and when the game asks where a motion loops.
    Games: Both games.
    Versions: Japanese. */
@@ -384,9 +384,10 @@ s32 Anim_PoseLayer(FlBone *root, u16 id, f32 frame) {
     return flPlayMotionExSI(root, id, frame);
 }
 
-/* Builds a bone's matrix m at time (frames): v gets its nine channels (bind's, with the ones track animates read from
-   their keys), then m is the scale, the three turns and the place. last keeps each channel's last key, so the next read
-   starts there. Answers 1. Name: worked out from what it does.
+/* Builds a bone's matrix m at time (frames): v gets the bone's ten numbers from its rest pose (bind), and the ones the
+   track animates are read from their keys; m is then made from the first nine: the size (three numbers), the three
+   turns and the place (three numbers). The tenth is copied but not used to build m. last keeps each channel's last
+   key, so the next read starts there. Answers 1. Name: worked out from what it does.
    Called when the game works out how far a motion moves the body (flCalcTransVelocity).
    Games: Both games.
    Versions: Japanese. */

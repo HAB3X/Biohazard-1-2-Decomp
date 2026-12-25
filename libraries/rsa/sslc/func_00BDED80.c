@@ -12,8 +12,10 @@ extern int OBJ_obj2nid(ASN1_OBJECT *o);
 
 extern int X509v3_pack_type_by_NID(int nid);
 
-/* Gives how the contents of a certificate extra of a given name are wrapped. Out: the way; 1 when the extra is not
-   known.
+/* Gives the packing kind of a certificate extra's contents (the kind number its packed bytes are stored under, such
+   as "text" or "bit string"), for the extra named. Out: that kind; 1 when the extra is not known.
+   Name: from RSA's SSL-C 2.1.0 source (open-bn's copy; open-bn is Sony's published BB Navigator source). It came
+   with the library for the game's secure (HTTPS) online link, but nothing in the game calls it.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/overlays/https/func_00BDED80.c func_00BDED80

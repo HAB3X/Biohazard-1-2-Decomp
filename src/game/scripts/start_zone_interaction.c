@@ -28,13 +28,17 @@
         break;                                  \
     }
 
-/* Starts what a zone asks of the player who steps into it, by the zone's kind:
+/* Starts what an action zone (a trigger zone of kind 7; this is the kind 7 entry of the zones' table of functions,
+   D_006D6D00) asks of the player who touches it. You see your character take a set spot, face the thing and start
+   the action. The zone's own action number (c->kind below) picks what happens:
    - 3 and 4: start a job (a short task that runs each frame) with the zone's numbers; nothing more.
    - 2 and 34: a place in front of the zone to stand, used only when the player already faces the zone.
    - 13, 14, 26, 27, 31, 33: a place to stand and a way to face, beside the zone's model (13, 14 and 33 also set the
-     door action and flags; 34 sets flags too).
+     door action, 0x13 or 0x2E, and flags, so these are doors; 34 sets flags too).
    - 1, 5 to 12, 15, 16: nothing to set.
-   Every kind that does not stop early then queues the kind as the player's reaction (what the player does next).
+   - any other number: nothing at all (it returns at once).
+   Every number that does not stop early then queues the number as the player's reaction (the move the player
+   plays next). Which thing each other number is in the game (a ladder, a switch, a box) has not been checked.
    Flags: mode 1 an event flag, mode 2 a flag of the player who touched it (player 0 online).
    Name: worked out from what it does.
    How the games differ: in File 2, kinds 13 and 14 first check a condition on the character.
@@ -77,8 +81,8 @@ void Zone_StartInteractionForCharacter(ProxyCmd *c) {
             flvecCopy(o->standPos, spot);
             break;
         }
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: a `return` here leaves
-           the delay slots of the switch's compares empty. */
+        /* Written this way so it rebuilds the original exactly; the game plays the same. match: with a `return`
+           here the original's compiled tests come out in another shape, so the code jumps to the end instead. */
         goto end;
     case 3:
         slot = c->id1;

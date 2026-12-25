@@ -12,7 +12,9 @@ M2C_UNK WaitDma(void *);
 
 
 /* Starts a fast memory copy on a channel in "interleave" form, where the data is copied in stripes with gaps between.
-   In: `arg0`, the channel; `arg1`, the block; `arg2`, its size in 16-byte units.
+   No code in the game calls it; it comes with the library. In: the channel's settings in the hardware; the memory to
+   copy into; its size in 16-byte pieces.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/sceDmaRecvI.c sceDmaRecvI

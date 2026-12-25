@@ -20,12 +20,15 @@ s32 Motion_PassesFrame(Thing *t, s32 layer, f32 frame, f32 speed);
 
 void play_footstep_sound(Thing *t, s8 kind);
 /* Plays an enemy's footstep when its animation passes a frame: first the floor's own footstep effect for the kind of
-   step (none for an enemy of def 9; kind 4 counts as kind 2 here), then a step sound from bank 12: 9 for kind 4, 4
-   for kind 2, else 2 or 3 at random.
+   step (none for an enemy of variant 9: def, which version of its type it is; which version 9 is has not been
+   checked; kind 4 counts as kind 2 here), then a step sound from sound bank 12 (the set the enemies' own sounds come
+   from, heard where the enemy stands): 9 for kind 4, 4 for kind 2, else 2 or 3 at random. You hear the leech man's
+   steps this way.
 
-   When the game runs it: from an enemy's motion events. In: frame; t, the enemy; kind, the kind of step; speed, the
-   animation's speed. Out: nothing.
+   When the game runs it: from the leech man's motion events (Leechman_PlayMotionEvents), every frame. In: frame;
+   t, the enemy; kind, the kind of step; speed, the animation's speed. Out: nothing.
 
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void Sound_PlayFootstep(s32 frame, Thing *t, s32 kind, f32 speed) {

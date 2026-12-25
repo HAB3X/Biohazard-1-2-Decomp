@@ -48,6 +48,8 @@ void _request_rdata(sceSifRpcOtherDataPkt *request, sceSifRpcState *state);
 /* Starts the request link to the second processor, on top of the message link. Every Sony library calls it before use;
    only the first call does anything.
    In: `mode` is not used.
+   The disc, sound, film, controller and network libraries call it before their first request.
+   Name: Sony's, from Digimon World 4's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/sifrpc.c sceSifInitRpc

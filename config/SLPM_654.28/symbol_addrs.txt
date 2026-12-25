@@ -10968,16 +10968,16 @@ Sofdec_publish_picture_timestamp_and_track_latest_movie_position_candidate = 0x0
 Sofdec_preserve_reference_userdata_and_select_B_picture_userdata_candidate = 0x0016F178; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Sofdec_reserve_first_idle_unreferenced_picture_descriptor_candidate = 0x00170370; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-Sofdec_initialize_clock_callbacks_rational_records_and_prediction_state_candidate = 0x00175790; // type:func
+// src: MH1-SYM 0x001EA580 (the same size there)
+SFTIM_InitHn = 0x00175790; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Sofdec_convert_cached_clock118_by_sample_rate_over22500_candidate = 0x00175E00; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-Sofdec_video_position_in_audio_rate = 0x00175E50; // type:func
+// src: MH1-SYM 0x001EAC48 (the same size there)
+SFTIM_GetVideoStartSample = 0x00175E50; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Sofdec_store_audio_synchronization_position_pair_candidate = 0x00175EC8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-query_external_movie_clock_with_optional_delta_accumulation_candidate = 0x001762B8; // type:func
+// src: MH1-SYM 0x001EB0B0 (the same size there)
+sftim_GetTimeExtClock = 0x001762B8; // type:func
 // src: COMMUNITY unverified community label (probable)
 request_movie_clock_step = 0x00176400; // type:func
 // src: COMMUNITY unverified community label (confirmed)

@@ -1,9 +1,11 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > rooms and floors > room_list_and_entry_widgets.c */
-/* NETWK.BIN: the pieces on screen of the online lobby's area list (the five-row list of areas to enter) and of the room
-   entry dialog (the page where the player names a room, sets a password and the rules, and picks a character). Words: a
-   "widget" is one piece on screen (a frame, a text, a picture, a cursor) with its own small function that runs each
-   frame (its task): step 0 sets it up, step 1 updates it, step 2 frees it. Widgets come from a shared pool
-   (allocate_first_free_overlay_callback). The picture numbers differ between File 1 and File 2 (BY_GAME).
+/* NETWK.BIN: the pieces on screen of the online lobby's room list (the five-row list of a lobby's rooms; File 1's
+   screen title calls it "AREA") and of the room entry dialog (the page where the player names a room, sets a password
+   and the rules, and picks a character). Words: a "widget" is one piece on screen (a frame, a text, a picture, a
+   cursor) with its own small function that runs each frame (its task): step 0 sets it up, step 1 updates it, step 2
+   frees it. Widgets come from a shared pool (allocate_first_free_overlay_callback). The picture numbers differ between
+   File 1 and File 2 (BY_GAME). Places are in screen dots from the top left; frames are at 30 a second. Colours are
+   written 0xAABBGGRR, how solid first (0x80 is fully solid).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #include "common.h"
@@ -19,8 +21,11 @@
 void update_room_scenario_icon();
 void RoomList_RowMarkerWidgetCb();
 
-/* Builds the area list's widgets when the list opens: the frame, then for each of the five rows its three pieces (see
-   below), its marker and its scenario picture; the page's table widgets last. Stops when the pool runs out.
+/* Builds the room list's widgets: the frame, then for each of the five rows its three pieces (see below), its
+   password marker and its scenario picture; the page's other widgets and its heading last. Stops when the pool runs
+   out. Runs when the room list opens (start_room_list_request), when the player backs out of the character choice
+   (CharChoice_Run) and after a refusal message (acknowledge_room_error). The frame, the markers and the scenario
+   pictures also get a widget word (unk30) set to 1, whose use is not known yet.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -39,8 +44,9 @@ void alloc_room_browser_rows(void) {
     o->drawn = 1;
     o->pic = BY_GAME(0x3E, 0x42);
     o->unk30 = 1;
-    /* Each row: its plain picture, shown on every row but the cursor's (channel 2); its picture and texts, shown on the
-       cursor's row (channel 0); its pulsing highlight (channel 1); its marker and its scenario picture. */
+    /* Each row: its plain picture, shown on every row but the cursor's (channel 2); the row's texts, drawn on every
+       row, with a lit picture shown only on the cursor's row (channel 0); its pulsing highlight on the cursor's row
+       (channel 1, faint blue); its password marker and its scenario picture. */
     for (i = 0; i < 5; i++) {
         o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == NULL) {
@@ -103,11 +109,13 @@ void alloc_room_browser_rows(void) {
 
 #pragma push
 #pragma optimization_level 4 /* match: File 2 reads each member of the row's entry at the table's own address */
-/* Draws one row of the area list (channel 0), or its highlight (channel 1). The row shows the area's state, its players
-   ("%d/%d" from state 3 up, else "-/-"), its number, a mark for attribute bit 16 or 17 and its name; from state 3 up
-   (File 1: at state 3) and with a mark, also the name of the profile record in the attribute's low byte. Row 0 draws
-   the page's heading lines as well, and File 1 writes "AREA nn" after the last of them. The widget shows only on the
-   cursor's row (channel 2: on every other row).
+/* Draws one row of the room list (channel 0), or its highlight (channel 1). The row's texts are drawn on every row
+   (the cursor's row in a lit colour): the room's status, its players ("%d/%d" from status 3, players waiting, up;
+   else "-/-"), its number, a "disc" or "hard disk" mark (where its players read the game files) and its name; for a
+   waiting room with a mark (File 2: status 3 and up), also the name of the record the room's settings name (from the
+   player's saved records, resolve_profile_record_name). Row 0 draws the page's heading lines as well, and File 1
+   writes "AREA nn" (the lobby's number) after the last of them. The widget's own picture shows only on the cursor's
+   row (channel 2: on every other row). Runs every frame while the room list is up (alloc_room_browser_rows made it).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -116,7 +124,7 @@ void RoomList_DrawRow(NetWidget *w) {
     NetListLine *line;
     NetFrontWork *f;
 #ifndef VERSION_F2
-    s32 length; /* match: declared here, the floor count and the width take the original's registers */
+    s32 length; /* Code note: declared here, as the original's code needs */
 #endif
     NetListLine *page;
     s32 k;
@@ -152,7 +160,7 @@ void RoomList_DrawRow(NetWidget *w) {
             w->drawn = 1;
         }
         channel = w->channel;
-        /* The texts: the area's state, players, number, mark, name and profile name. */
+        /* The texts: the room's status, players, number, mark, name and record name. */
         if (channel == 0) {
             k = (s8)(f->unk444 + w->index);
             page = BY_GAME(D_005DDFC8, D_005DC708)[0];
@@ -199,7 +207,7 @@ void RoomList_DrawRow(NetWidget *w) {
                     draw_lobby_text(line->x, line->y + w->index * 0x38, line->align, buf);
                 }
             }
-            /* Row 0 also draws the heading lines (File 1 adds the area number). */
+            /* Row 0 also draws the heading lines (File 1 adds the lobby's number). */
             if (w->index == 0) {
                 for (line = &page[15];; line++) {
                     ui_draw_set_size(line->size);
@@ -237,8 +245,10 @@ void RoomList_DrawRow(NetWidget *w) {
 }
 #pragma pop
 
-/* The small picture beside an area's name in the list, picked by the area's scenario bits. It shows while the area is
-   open (state 3; 3 and above in File 2) and the pad hint is on.
+/* The scenario picture beside a room's record name in the list, picked by the room's scenario (bits 20 to 23 of its
+   settings). It shows while the room has players waiting (status 3; 3 and above in File 2) and a mode number in the
+   player's saved profile is not 0 (read_profile_signed_mode_byte; what that number is is not known yet). Runs every
+   frame while the room list is up (alloc_room_browser_rows made it).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -272,8 +282,9 @@ void update_room_scenario_icon(NetWidget *w) {
     }
 }
 
-/* RoomList_RowMarkerWidgetCb: Cb stands for callback.
-   Shows a row's marker when that row of the area list has its flag set, at the row's place.
+/* RoomList_RowMarkerWidgetCb ("Cb", callback: a function the screen runs for this widget every frame).
+   Shows a row's password marker when the room on that row needs a password (its password mark, the same one
+   RoomJoin_EnterText reads), at the row's place. Runs every frame while the room list is up.
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -303,9 +314,11 @@ void Lobby_ReadRoomName(u16, u8 *);
 void cnLBS_Get_RoomJoinInfo(u16, u16 *, u16 *, u16 *, u16 *, u16 *);
 void cnLBS_Get_RoomPasswordInfo(u16, u8 *);
 
-/* Takes the server's answer to the area list request (cnLBS_Read_RoomAllocation). While it runs (val 2) it moves the
-   progress bar; when it is done (val 0) it reads every area into PlazaInfo and goes on; else it keeps the server's
-   message and goes on. A late answer, or one to another request, is ignored.
+/* Takes the server's answer to the room list request (cnLBS_Read_RoomAllocation). While the answer is not complete
+   (result 2) it puts up the progress bar (the answer's part 10, with the number of parts) or moves it on (part 11);
+   when it is done (result 0) it reads every room into the room records and goes on; else it keeps the server's
+   message and goes on. A late answer, or one to another request, is ignored. Runs when the server answers
+   start_room_list_request's request.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -328,7 +341,7 @@ void consume_room_browse_results(NetResult res) {
                 break;
             }
         } else if (res.val == 0) {
-            /* Done: read each area's number, state, players, name, rules, password and attributes. */
+            /* Done: read each room's number, status, players, name, join details, password mark and settings. */
             s32 i;
 
             Cnet_GetRoomCount((u16 *)D_0062DCC2);
@@ -361,7 +374,9 @@ void consume_room_browse_results(NetResult res) {
 void place_room_config_field_frames();
 
 /* Builds the room entry dialog's widgets for one page (kind 0 to 3): the frames and pulsing arrows of its fields, or
-   for kind 3 the three buttons; then the page's widget table and its heading.
+   for kind 3 the three buttons (the third tinted a faint red-orange, 0x32003CFF); then the page's widget table and its
+   heading (heading kind 0x1C for page 1, 0xB for pages 0 and 2). Runs when a page of the room making screen or the
+   character choice opens (RoomEntryScreen_Run, CharChoice_Run, RoomEntry_ReadRules).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -469,7 +484,8 @@ void spawn_room_entry_widgets(s32 kind) {
     enable_special_black_overlay_pass();
 }
 
-/* Shows the widget and resets its two slide values.
+/* Shows the widget, clears one widget word (unk30) and sets another (unk34) to -26; what the two do is not known yet.
+   The lobby's widget tables use it as a widget task.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -479,7 +495,9 @@ void show_widget_and_reset_slide(u8 *o) {
     *(s32 *)(o + 0x34) = -0x1A;
 }
 
-/* Places a small picture after the chosen name on the room settings page; hidden when no name is chosen.
+/* Places the scenario picture of the chosen record after its name on the room settings page; hidden when no record
+   is chosen, or while the mode number in the player's saved profile is 0. Runs every frame while that page is up
+   (the lobby's widget tables start it).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -508,9 +526,11 @@ void place_scenario_icon_in_config(NetWidget *w) {
     }
 }
 
-/* Draws the room entry dialog's page each frame: the room name and password (with blanks while empty), the rule and
-   each choice for the rooms looked for, the chosen character and the search button, lighting the field the cursor is
-   on.
+/* Draws the room entry dialog's page each frame: the room name and password (with blanks while empty), each rule and
+   its choice, the chosen record, the chosen character and the button, lighting the line the cursor is on (the room
+   making screen's cursor). The name is drawn grey while the name box is off (the rules data's first byte is not 1),
+   since the player cannot change it then. Runs every frame while the page is up (the lobby's widget tables start
+   it).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -527,7 +547,7 @@ void draw_room_entry_page(NetWidget *w) {
     s32 len;
     s32 k;
 
-    /* Step 0: a row widget past the areas listed frees itself. */
+    /* Step 0: a row widget past the rules listed frees itself. */
     if (w->step == 0) {
         if (w->index >= 2 && w->index - 2 >= gNetAreaCount[0]) {
             release_overlay_callback_record();
@@ -671,8 +691,10 @@ void draw_room_entry_page(NetWidget *w) {
     draw_lobby_text(0x11C, 0x16E, 0, D_005DE1F0[0][0]);
 }
 
-/* The room entry dialog's frames: kind 0 the questions, kind 2 the texts (the lit one's colour pulses); kind 1 the
-   chosen scenario's picture. They follow the cursor.
+/* The room entry dialog's frames, by the widget's channel: 0 the frame on the room making screen's cursor line (its
+   lit copy pulses); 1 the chosen character's picture (a fixed one for an extra character); 2 the frame on the line of
+   the dialog's second cursor (the buttons below; its lit copy pulses). Runs every frame while the dialog is up
+   (spawn_room_entry_widgets made them).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -708,7 +730,7 @@ void place_room_config_field_frames(NetWidget *w) {
         if ((s8)D_0062E24A[n].kind != 0) {
             w->pic = BY_GAME(0xC1, 0xD6);
         } else {
-            /* The text frame on the second cursor's line. */
+            /* A main character: its own picture, by its id. */
             w->pic = D_0062E24A[n].id + BY_GAME(0xB9, 0xCE);
         }
     } else {
@@ -735,9 +757,11 @@ void place_room_config_field_frames(NetWidget *w) {
 typedef struct { u8 unk0[0xC8]; s16 unkC8; s16 unkCA; u8 unkCC[0x3A8 - 0xCC]; } NetRoom3A8;
 typedef struct { u8 unk0[BY_GAME(0x2C40, 0x2E88)]; NetRoom3A8 rooms[8]; } NetRoomView;
 
-/* The two arrows beside the room entry dialog's current line, fading in and out. On the questions the right arrow sits
-   just past the line's text; a line with nothing to choose hides both. On the buttons below they show for the first
-   button only.
+/* The two arrows beside the room entry dialog's current line, fading in and out: their see-through level follows a
+   sine wave, up and back in 32 frames (about a second). On the questions the right arrow sits just past the line's
+   text; a line with nothing to choose hides both. On the buttons below they show for the first button only. Step 0
+   sets them up: a widget number (20) whose use is not known yet, full white, and flag 0x80 (draw with the colour's
+   see-through part). Runs every frame while the dialog is up (spawn_room_entry_widgets made them).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -811,7 +835,7 @@ void RoomEntry_PulseArrows(NetWidget *w) {
 }
 
 /* Shows the picture of the character a member picked (a fixed picture for an extra character), or hides it when the
-   slot is empty.
+   slot is empty. Runs every frame while a room's member list is up (the lobby's widget tables start it).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -831,11 +855,12 @@ void MemberIcon_Show(u8 *o) {
     }
 }
 
-/* Draws the room summary's texts, by the widget's kind. Kind 0: the room's name, password (or the rule's name) and each
-   choice of the rooms looked for; kind 1: the members listed, each with id, name and scenario or character; both end
-   with the player's own name, chosen scenario or character and the button. Kind 3: the chosen character's name and help
-   text (File 1 as one marked-up text, File 2 as a list of lines). A row's widget hides itself when its member is not
-   listed, and the list's ends when it has no room to show.
+/* Draws the room summary's texts, by the widget's kind. Kind 0: the room's name, its password (or, for a room without
+   one, a text picked by the room's password mark, such as "none") and each rule's choice; kind 1: the members listed,
+   each with id, name and character; both end with the player's own record name, chosen character and the button.
+   Kind 3: the chosen record's name and help text (File 1 as one marked-up text, File 2 as a list of lines). A rule
+   row's widget past the rules listed frees itself, and a member row's widget hides itself when its member slot is
+   empty. Runs every frame while the summary is up (the lobby's widget tables start it).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -936,7 +961,8 @@ void RoomSummary_DrawTexts(NetWidget *w) {
         draw_lobby_text(0x1D8, 0x3C, 0, D_005DE260[0][0]);
         ui_draw_set_size(0x12);
         for (i = 0, j = 0; i < 4; i++) {
-            /* match: the view moved on by i rooms (indexing rec[i] adds the array's offset too early) */
+            /* Code note: the view is moved on by i records, as the original does; writing rec[i] gives different
+               code. */
             rec = (NetListedView *)(gNetFront + i * sizeof(NetRoomRec));
             if (rec->rec[0].name[0] != 0) {
                 sprintf(buf, D_005FA4B8, rec->rec[0].unk288);
@@ -1005,7 +1031,9 @@ void RoomSummary_DrawTexts(NetWidget *w) {
     draw_lobby_text(0x125, 0x16E, 0, D_005DE1F8[0][0]);
 }
 
-/* Places a small picture after the chosen name on the room summary page; hidden when no name is chosen.
+/* Places the scenario picture of the chosen record after its name on the room summary page; hidden when no record is
+   chosen, or while the mode number in the player's saved profile is 0. Runs every frame while the summary is up (the
+   lobby's widget tables start it).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -1030,7 +1058,9 @@ void place_scenario_icon_in_summary(u8 *w) {
 
 /* NOT USED BY FILE 2: its own is in online/lobby/rooms_and_floors/character_choice_f2.c. */
 /* Lists the characters a player can pick for a room: the eight characters, each followed by its unlocked costumes (up
-   to two), then the unlocked extra characters. Not used by File 2 (its own is in character_choice_f2.c).
+   to two), then the unlocked extra characters (up to 128, one switch each in the system save). Not used by File 2
+   (its own is in character_choice_f2.c). Runs when a room's page opens (ChosenRoom_Open) and when the player makes a
+   room as its host (select_room_as_host).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
@@ -1069,6 +1099,8 @@ void CharChoice_Build(u8 *w) {
 }
 
 /* Finds a character id in the character table (ids are kept plus 1). Out: its place, or -1 when it is not listed.
+   Runs when the room screens draw an extra character's name or picture (the member lists, the room details, the
+   room entry page).
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */

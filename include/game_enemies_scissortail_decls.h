@@ -25,7 +25,7 @@ extern s32 D_0038965C[];
 extern Vec3 D_006DE7B0;
 extern f32 D_006DE6C8[];
 s32 Scissortail_TakeHit(Thing *t);
-void func_00629C30(Thing *t);
+void Scissortail_StepOntoWall(Thing *t);
 void Scissortail_FollowSurfaceEdge(Thing *t);
 void Scissortail_KeepHidden(Thing *t);
 f32 Enemy_MeasureTargetDistance();

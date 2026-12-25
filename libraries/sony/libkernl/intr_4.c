@@ -16,6 +16,7 @@
 /* Switches on one kind of interruption (a hardware signal that stops the processor's work to run a handler, the code
    set up for it). The form for use inside an interruption handler. In: `cause`, the kind. Out: the console's answer.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
+   The game's copy queue (dmaq.c: flPS2DmaInterrupt, send_entry) calls it while it runs its copies.
    Games: Both games; File 2 also has its own copy in intr_f2.c.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iEnableIntc
@@ -29,6 +30,7 @@ int iEnableIntc(int cause)  {
 /* Switches off one kind of interruption. The form for use inside an interruption handler. In: `cause`, the kind.
    Out: the console's answer.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
+   The game's copy queue calls it (IntGsStoreImageHandler) when a picture has been copied back from the graphics chip.
    Games: Both games; File 2 also has its own copy in intr_f2.c.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iDisableIntc
@@ -42,6 +44,7 @@ int iDisableIntc(int cause)  {
 /* Switches on the "copy finished" signal of one of the console's fast memory copiers (DMA channels). The form for use
    inside an interruption handler. In: `channel`. Out: the console's answer.
    Name: Sony's, from Monster Hunter's symbol list.
+   No code in either game calls it.
    Games: Both games; File 2 also has its own copy in intr_7_f2.c.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iEnableDmac
@@ -55,6 +58,7 @@ int iEnableDmac(int channel)  {
 /* Switches off the "copy finished" signal of one of the console's fast memory copiers (DMA channels). The form for use
    inside an interruption handler. In: `channel`. Out: the console's answer.
    Name: Sony's, from Monster Hunter's symbol list.
+   No code in either game calls it.
    Games: Both games; File 2 also has its own copy in intr_6_f2.c.
    Versions: Japanese. */
 // src: ICO sce/libkernl/intr.c iDisableDmac

@@ -25,7 +25,7 @@
 
 /* Tells the lobby about the device in use, at login (LobbyLogin_RunStep): its maker and product numbers, whether the
    USB keyboard is ready (1) or not (0), and for a modem-type device (NET_DEV_MODEM, NET_DEV_PPP_OTHER) the link speed
-   divided by 100 (0 for any other device).
+   in hundreds of bits a second (0 for any other device). The player sees nothing; the lobby server is told.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -47,9 +47,10 @@ void DeviceGetOptionalStatus(s16 *outVendor, s16 *outProduct, s16 *outKbReady, s
     }
 }
 
-/* Clears the list of devices when none is in use, so the next DeviceUpdateStatus reads them again: the first 32 bytes
-   of the list become 255 and both counts -1 (not read yet). Runs when the network modules start and after a driver is
-   taken out.
+/* Clears the list of network devices (modems and adapters) when none is in use, so the next DeviceUpdateStatus reads
+   them again: the list's first 32 bytes are filled with 255 (0xFF, the "empty" mark) and both counts become -1 (not
+   read yet). Runs when the network programs on the PlayStation 2's input/output chip are started (the driver modules:
+   the programs that work each device), when the connection is closed, and after a driver is taken out.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -64,11 +65,13 @@ void DeviceSelectInitialize(void) {
 }
 
 /* Takes the Ethernet driver in use back out, when the connection is closed (shutdown_net_interface) or from
-   CnInetNetworkAveTcpPoll, and notes that it did (Device_driver_rollbacked). For every Ethernet driver except the AN986
-   it unloads the AVE TCP module (lit_295_0036CD70), stops the TCP layer (the network's message layer), unloads the
-   driver's own module (only LANEGG and SMAP have one), loads the USB device searcher again, reconnects to it (its RPC
-   server, the IOP side's entry point), forgets the device and reads the device list again. Returns 0, or -1 for
-   modem-type devices and the AN986 driver.
+   CnInetNetworkAveTcpPoll, and notes that it did (Device_driver_rollbacked). The player sees nothing; the next try
+   finds the adapter afresh. The network programs run on the PlayStation 2's second chip (the IOP, input/output
+   processor) as modules, small programs loaded by name. For every Ethernet driver except the AN986 it unloads the
+   network program ("Capcom_AVE_TCP_Wrapper"), stops the network code (TCP, the internet's way of sending data), unloads
+   the driver's own program (only LANEGG and SMAP have one), loads the USB device searcher again, waits until the main
+   chip can call it again (binds its service number), forgets the device and reads the device list again. Returns 0, or
+   -1 for modem-type devices and the AN986 driver.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
    Versions: Japanese. */
@@ -87,13 +90,13 @@ s32 DeviceRollbackDriver(void) {
         case NET_DRV_AN986:
             return -1;
         }
-        /* Unload the AVE TCP module when it is loaded, then stop the TCP layer. */
+        /* Unload the network program ("Capcom_AVE_TCP_Wrapper") when it is loaded, then stop the network code. */
         if (0 <= (modId = sceSifSearchModuleByName(lit_295_0036CD70))) {
             module_unload_00232D00(modId);
         }
         modId = -1;
         CpInetTerminate();
-        /* The driver's own module: LANEGG's or SMAP's (lit_296_0036CD90, lit_297_0036CDB0); unload it when found. */
+        /* The driver's own program: "INET_LANEGG_driver" or "INET_SMAP_driver"; unload it when found. */
         switch (CurDevice->driver) {
         case NET_DRV_LANEGG:
             modId = sceSifSearchModuleByName(lit_296_0036CD90);
@@ -105,8 +108,8 @@ s32 DeviceRollbackDriver(void) {
         if (0 <= modId) {
             module_unload_00232D00(modId);
         }
-        /* Load the USB device searcher again and wait for its RPC server (0x1270010), then forget the device and read
-           the list again. */
+        /* Load the USB device searcher again and wait until the main chip can call it (0x1270010 is the searcher's
+           service number on the IOP), then forget the device and read the list again. */
         module_loadhigh(INET_USBSRCH_LOCATION, 0, 0, 0, 0);
         bind_rpc_blocking(&Search_sif, 0x1270010);
         CurDevice = 0;

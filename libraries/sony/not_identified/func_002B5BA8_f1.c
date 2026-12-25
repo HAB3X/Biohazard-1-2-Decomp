@@ -73,12 +73,11 @@ extern void Libc_Strcpy(char *, char *);
    keep drawing its "Saving..." screen during a save or load. It never returns.
    Name: Sony's, from Viewtiful Joe's symbol list.
    Started by sceMc2Init when the card library starts; every save, load and card check passes through it.
-   The jobs: the asker writes a job record (D_0025BA00: card connection `a`, job number `op`, result `x8`, the job's
-   values `xC` to `x18`, and up to two names), then wakes this worker. Job numbers below are the record's `op`.
-   match: (for programmers) the compiler breaks a tie between two registers by a number worked out from a symbol's
-   name, so the name of the worker's data (Mc2ThreadInfo) decides the match. The original name is not known; any name
-   whose number lands above 68 of 121 rebuilds the game's code (Mc2ThreadInfo: 105; the old D_0025BF20: 32, which swaps
-   two registers). Re-check the match after any rename here.
+   The jobs: the asker fills in the one shared job record (the card connection, the job's number, a place for the
+   result, up to four of the job's values, and up to two names), then wakes this worker.
+   Code note: the name of the worker's data (Mc2ThreadInfo) decides this match, because the compiler breaks a tie
+   between two of the processor's working slots by a number worked out from a name. Re-check the match after any
+   rename here.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5BA8.c basic_thread
@@ -91,9 +90,10 @@ void basic_thread(void)  {
         mc2_WaitForJob();
         /* Step 2. Do the job by its number. The switch counts from job 2 (case 0 is job 2). Job 2: read the card's
            details. 3: format. 4: wipe the formatting. 5: read a file. 6: write a file. 7: create a file. 8: delete.
-           9: rename. 10: list a folder. 11: create a folder. 12: change folder. 13: change a file's mode (what may be
-           done with it). 14: look up one file. 15: count a folder's free places. 16, 17: read or write raw card pages
-           (one page at a time). 100: nothing (the asker only wants a "done"). */
+           9: rename. 10: list a folder. 11: create a folder. 12: change folder. 13: change a folder's mode (what may be
+           done with it; func_00186288 refuses anything that is not a folder with 0x81010014). 14: look up one
+           file. 15: count a folder's free places. 16, 17: read or write raw card pages (one page at a time).
+           100: nothing (the asker only wants a "done"). */
         op = D_0025BA00.op - 2;
         switch (op) {
         case 0:
@@ -162,8 +162,8 @@ void basic_thread(void)  {
         case 98:
             break;
         }
-        /* Step 3. Signal the "done" semaphore (Mc2ThreadInfo.x8; a counter the system keeps), which wakes the asker
-           waiting for the result. */
+        /* Step 3. Signal the "done" lock (a semaphore: a counter the system keeps, which a waiting job sleeps on),
+           which wakes the asker waiting for the result. */
         SignalSema(Mc2ThreadInfo.x8);
     }
 }

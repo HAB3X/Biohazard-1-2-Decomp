@@ -240,8 +240,10 @@ struct sceHTTPAuthList *addlist(struct sceHTTPAuthList *list, const struct sceHT
     return n;
 }
 
-/* Adds one item to a list that ends with a 0 entry, growing the list's memory when needed. In: `list` (0 to start
-   one); `item`. Out: the list, which may have moved, or 0 when memory ran out.
+/* Adds one item to a list that ends with a 0 entry. It asks for the list's memory again on every add, sized to the next
+   power of two (2, 4, 8 ... entries) that holds the items and the end mark. parse calls it for each detail of a
+   server's login request. In: `list` (0 to start one); `item`. Out: the list, which may have moved, or 0 when memory
+   ran out.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
@@ -809,8 +811,7 @@ int parsei(char *p, char **nextnonce_out, char **rspauth_out, char **cnonce_out,
                 goto fail;
             }
             /* Find the eight digits after the "=". `hex` marks where they start.
-               match: (for programmers) the digits get their own pointer, `hex`; read through `p` itself, `p` and `q`
-               swap registers, because the compiler serves the busier of the two first. */
+               match: (for programmers) the digits get their own pointer, `hex`; only that rebuilds the game's code. */
             hex = sceHTTPLibSkipWS(p + 1);
             q = sceHTTPLibSkipToken(hex);
             if (q == 0 || q - hex != 8) {

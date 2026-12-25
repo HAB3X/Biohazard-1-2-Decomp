@@ -24,7 +24,8 @@ s32 strncmp(const char *, const char *, u32);
    timer; when it runs out, that friend is asked about again (an answer sets it to 5,400 frames: 3 minutes). This
    clears the 50 timers and the note of which friend to ask about next (gFriendCheckId), then switches a timer on for
    each friend in the list, noting the friend's 8-letter id. A new timer holds no time, so every friend is asked
-   about soon.
+   about soon. Runs when File 2's front end is set up for the lobby (FrontEnd_Setup) and when found friends are
+   merged into the list (FriendList_MergeFound).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -60,7 +61,8 @@ s32 FriendTimers_Find(char (*entry)[12], char *name) {
     return -1;
 }
 
-/* FriendTimers_CountDown: counts every running friend timer down by one frame.
+/* FriendTimers_CountDown: counts every running friend timer down by one frame (the game runs 30 frames a second).
+   Runs every frame of the lobby's front end (FrontEnd_RunFrame).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

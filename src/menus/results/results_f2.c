@@ -83,10 +83,11 @@ s32 measure_text_width(char *s);
 ResultsInfo *get_results_heading_group(s32 a);
 char *get_message_table_entry_text(u16 id);
 
-/* Draws the results screen after an offline game, as File 1's draw_single_item_list_page: the frames and boxes, the
-   scenario's name with the share of events found (a percentage), five lines of the item list, the facts found, and the
-   chapter's two captions. Chapters 6 to 11 (scenarios with no facts) get eight empty boxes in place of the facts. It
-   runs every frame while the screen is up (ResultsScreen_Draw). Positions are screen pixels; letter sizes in pixels.
+/* Draws the results screen's item list page after an offline game, as File 1's draw_single_item_list_page: the frames
+   and boxes, the scenario's name with the share of events found (a percentage), five lines of the item list, the facts
+   found, and the chapter's two captions. Chapters 6 to 11 (scenarios with no facts) get eight empty boxes in place of
+   the facts. It runs every frame while the screen is up (ResultsScreen_Draw). Positions are screen pixels; letter sizes
+   in pixels.
    Name: worked out from what it does.
 
    How the games differ: File 2 writes the share's line by language (a full-width form for Japanese) and adds the boxes
@@ -133,7 +134,7 @@ void draw_single_item_list_page_f2(void) {
     set_active_font_palette_index(0);
     /* The first line: the scenario's name and the share of events found, size 20. */
     info = get_results_heading_group(0);
-    text = buf;   /* match: the pointer is its own variable, as the matching code has it; not retried plain */
+    text = buf;   /* match: the pointer is a variable of its own, as the original. */
     if (D_003137DD[0] == 0) {
         sprintf(text, gResultsNamePercentFullWidthFmt, info->unk30, Score_GetEventsFoundPercent());
     } else {
@@ -170,7 +171,7 @@ void draw_single_item_list_page_f2(void) {
     /* The facts, size 16: chapters 6 to 11 draw eight 160-pixel boxes (one a place); the others write each fact found
        (gWorldState.files). */
     if (gSglText->chapter >= 6 && gSglText->chapter < 12) {
-        /* match: the box written through pointers taken in the loop's start, which leaves factPlace in s1. */
+        /* match: the box is written through pointers taken at the loop's start, as the original. */
         for (k = 0, py0 = &box.y0, px1 = &box.x1, py1 = &box.y1, color = &box.color; k < 8; k++, factPlace++) {
             x = D_007EEE40[factPlace].x;
             y = D_007EEE40[factPlace].y;
@@ -207,7 +208,7 @@ void draw_single_item_list_page_f2(void) {
     flSetRenderState(RS_ZWRITE, 1);
 }
 
-/* match: only -O4 allocates the CSE'd work pointer's register as the original does. */
+/* match: built at the compiler's level 4, as the original. */
 #pragma push
 #pragma optimization_level 4
 /* Runs one frame of the results screen after an offline game (File 2's run_results_screen; the drawing function
@@ -304,8 +305,8 @@ s32 run_results_screen_f2(void) {
                 gSglText->timer = 10;
                 configure_stream_channel_level_ramp(0, 0, 10);
             } else {
-                /* Else button 0x200 turns between the stats page (step 0) and the item list (step 1); on the list, up
-                   and down move it a line. */
+                /* Else the button whose bit is 0x200 (not named yet) turns between the stats page (step 0) and the item
+                   list (step 1); on the list, up and down move it a line. */
                 switch (gSglText->step) {
                 case 0:
                     if (gSglText->pressed == 0x200) {
@@ -440,7 +441,7 @@ SglPos gStatsValuePlaces[12] = {
    show a points row in place of two other rows, and scenarios 6 to 11 have no "facts" row, so the code tests
    those two ranges again and again.
    Names not yet known are kept as addresses (D_...); each is explained where it is used.
-   match: the order the locals are declared in decides which registers they get.
+   match: the locals are declared in this order, as the original's code needs.
    Name: worked out from what it does.
 
    Games: File 2 only.

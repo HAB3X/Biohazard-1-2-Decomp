@@ -53,8 +53,10 @@
     PACK(o->pos[2], 18)
 
 /* Writes message kind (0x00 to 0x59) about enemy o into the outgoing message, after its kind, length and set number,
-   and keeps in the enemy's set what the message says of its place, health and target. An enemy a script moves, or one
-   in another room than its set, writes none; done counts the ones written.
+   and keeps in the enemy's set what the message says of its place, health and target. Each kind's case below says what
+   it carries (kind numbers in hex, base 16: 0x42 is 66). An enemy a script moves writes none, nor does one whose
+   "always" mark is set while it is in another room than its set's; done counts the ones written. Runs on the console
+   that runs the enemy, each time the enemy changes in a way the others must know (Enemy_SendChangedMessage).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -660,7 +662,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         KEEP_PLACE();
         set->hp = o->hp;
         set->dead |= 1;
-        /* match: the low byte of the s16, read as a byte; a plain read loads the halfword */
+        /* Code note: only the low byte of the 2-byte value is read, as in the original */
         gNetMsg.b[4] = *(u8 *)&o->unkCE8;
         break;
     case 0x43:
@@ -712,7 +714,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
         gNetMsg.b[0xE] = o->act[0];
         PUT_PLACE();
         gNetMsg.h[6] = o->rot[1];
-        /* match: doorId is signed; the game reads it unsigned here */
+        /* Code note: the door number is read as 0 to 255 here, as in the original */
         gNetMsg.b[0xF] = *(u8 *)&o->doorId;
         break;
     case 0x48:
@@ -732,7 +734,7 @@ void Enemy_WriteMessage(Thing *o, s32 kind, u8 *done) {
     case 0x50:
         /* 0x50: its room and the door. */
         gNetMsg.b[4] = o->room;
-        /* match: doorId is signed; the game reads it unsigned here */
+        /* Code note: the door number is read as 0 to 255 here, as in the original */
         gNetMsg.b[5] = *(u8 *)&o->doorId;
         break;
     case 0x51:

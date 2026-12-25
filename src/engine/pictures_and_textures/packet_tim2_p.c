@@ -43,8 +43,7 @@ void *Packet_Alloc(u32 size, s32 align) {
 
     /* An empty check: in the developers' version it complained when align was not a power of two; the shipped
        game keeps only the test.
-       match: what is left of an assert that align is a power of two (its message compiled out of the release
-       build); without the test the compiler gives the values other registers */
+       Code note: without the empty test the program comes out different from the original. */
     if (align == 0 || (align & (align - 1)) != 0) {
     }
     block = (u8 *)(~(align - 1) & (u32)(cur + align - 1));

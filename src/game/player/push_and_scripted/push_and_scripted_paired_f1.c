@@ -22,7 +22,7 @@
 
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
-/* A computer partner's state byte (npc.h names it state). */
+/* A computer partner's state byte at 0xFCF (npc.h names it state; what each value is has not been worked out). */
 typedef struct {
     u8 pad00[0xFCF];
     s8 unkFCF;
@@ -41,16 +41,17 @@ typedef struct {
    Name: worked out from what it does.
 
    Steps and the animation row each plays (the same row for both characters): 0x98 row 0, 0x99 row 4, 0x9A row 5, 0x9B
-   to 0x9D row 2, 0x9E to 0xA0 row 3. Steps 0x9B to 0x9D play at the speed D_00239DDC, the rest at 1 (one animation
-   frame a game frame). In steps 0x99 and 0x9A neither character is moved by its animation.
+   to 0x9D row 2, 0x9E to 0xA0 row 3. Steps 0x9B to 0x9D play at a fixed speed kept in the game's data (D_00239DDC; its
+   value is not read yet), the rest at 1 (one animation frame a game frame). In steps 0x99 and 0x9A neither character is
+   moved by its animation.
 
    Pieces (act[2]):
      0  start: set both motion kinds (runs on into 1)
      1  start the two animations
      2  play them
 
-   Code note: the original loads the constant 1 separately for each of the first two tests (registers differ from there
-   on), which this C does not do yet.
+   Code note: not yet rebuilt exactly. The original works out the number 1 afresh for each of the first two tests,
+   which this C does not do yet, so the compiled code differs from there on.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -135,7 +136,8 @@ void Player_StepPairedAction(DrawObjFull *o) {
         }
         break;
     case ACTOR_TYPE_NPC:
-        /* a computer partner whose state is not 1 or 2: player 1's machine ends the pair and tells the others */
+        /* a computer partner whose state (unkFCF, byte 0xFCF) is not 1 or 2: player 1's machine ends the pair and
+           tells the others */
         if (o->kind == gGamePlayerNo[0] && (u32)(((PartnerView *)partner)->unkFCF - 1) > 1) {
             o->status &= ~0x80000;
             partner->status &= ~0x80000;
@@ -287,7 +289,9 @@ void Player_StepPairedAction(DrawObjFull *o) {
         partner->unk4E4[2] = 0;
         break;
     }
-    /* two helpers not in C yet, what they do not known yet (Char_ShoulderPartner runs the second too) */
+    /* two helpers still only in the original's machine code (the code at 0x00601530, and one with a long raw label
+       that guesses it corrects the pair's pose from a timer); what they do is not worked out yet. Char_ShoulderPartner
+       runs the second too. */
     func_00601530(o);
     compose_related_actor_pair_node0d_pose_correction_from_timer_candidate(o);
 }

@@ -47,8 +47,9 @@ extern void (*gBrowserLobbySteps[8])(void);
 void To_ReqCancelWait(s32);
 
 /* One frame of the lobby's web browser (the game's own viewer for the online service's web pages) in its normal mode:
-   empties the list of things to draw, runs the current mode's frame (from the table normal_browser_jmp_383), then the
-   open boxes' step (BsCsMain). Runs every frame while a page is open, from the browser's top-mode table.
+   empties the list of things to draw, runs the current mode's frame (from the browser's mode table: start, run a page,
+   close, done), then the step of the open boxes over the page (BsCsMain). Runs every frame while a page is open, as
+   top mode 0 of the browser's top mode table.
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -89,9 +90,10 @@ void Page_FreeObjs(void) {
     }
 }
 
-/* A start step: copies the first page's address (gBrowserStartUrl), marks whether it is one of the KDDI account pages
-   (the session or the next address; the browser posts the login to those), empties the drawing command list and moves
-   on to the start's next step. Reached through a step table, not called by name.
+/* A start step: clears the browser's result, copies the first page's address (gBrowserStartUrl), marks whether it is
+   one of the KDDI account pages (KDDI is the Japanese telephone company that ran the online service; the account pages
+   are the session or the next address, and the browser posts the login to those), empties the drawing command list
+   and moves on to the start's next step. Reached through a step table, not called by name.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -159,8 +161,9 @@ void Browser_RunLobbyStep(void) {
 }
 
 /* Page step 0: asks for the page. For a KDDI account page, posts the login to it when the account is kept
-   (gBrowserKeepAccount 1 or 2); any other page is asked for by its address. Then moves to the step that waits for the
-   page (To_BodyMain_RcvSrc).
+   (gBrowserKeepAccount 1 or 2); with no kept account it sends nothing and still moves on. Any other page is asked for
+   by its address. Then moves to the step that waits for the page (To_BodyMain_RcvSrc; after a login post it runs
+   twice, which changes nothing).
    Runs for one frame when the lobby's browser opens a page (gBrowserLobbySteps lists the steps).
    Name: worked out from what it does.
 
@@ -249,8 +252,8 @@ void run_shown_page(void) {
 }
 
 /* End step 0, when the browser closes: marks every box around the page (background, page, status line, scroll bars,
-   menu, keyboard, message box, pointer) to close, draws the frame's fade when the browser is not in its first mode, and
-   moves to end step 1.
+   menu, keyboard, message box, pointer) to close and clears the count of objects freed by their own step, draws the
+   frame's fade when the browser was not opened in its black-start mode (initMode 0), and moves to end step 1.
    Runs for one frame when the player closes the browser.
    Name: worked out from what it does.
    Games: File 1 only.
