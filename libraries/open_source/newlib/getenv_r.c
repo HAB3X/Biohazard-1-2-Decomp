@@ -14,6 +14,11 @@
 extern char ***p_environ;
 
 
+/* Looks up a setting by name in the C library's list of settings (the environment: lines such as "HOME=/"). In:
+   `name`, the setting's name; `offset`, where to put its place in the list. Out: the text after the "=", or 0 when
+   the list has no such setting. _getenv_r below uses it.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/getenv_r.c _findenv_r
 char *
 _findenv_r(struct _reent *reent_ptr, register const char *name, int *offset) {

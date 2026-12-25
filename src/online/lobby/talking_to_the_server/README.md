@@ -484,8 +484,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `draw_id_and_handle_windows` | Draws the windows for choosing and confirming the player's ID and handle name: their rows of text ("ID:", "HN:", and 未登録, "not registered", for an empty one), ... |
 | `func_0054DA20` | A message from another player: unless the sender is in D_008B5440, moves the kept message lines down one (up to 8) and puts the new one first |
 | `RoomMember_Leave` | A member leaving the room (screen 0xE): removes it from the room's member list and from the 0x820-byte records at 0xD8588 of the data gScreenWorkMem points to, ... |
-| `Raised` | A text line drawn above its place in the table |
-| `draw_message_box_text` | Draws the text of the message box with the given number, then the extra lines of the boxes that have them |
+| `Raised` | Gives y moved by d (the callers pass -20: a text line drawn 20 pixels above its place in the table) |
+| `draw_message_box_text` | Draws the text of message box number modal on a lobby web page's dialog: its lines from D_005DD390 (each in its colour, 20 pixels above its place), then what ... |
 | `func_005511B0` | A message box's text, as a widget task |
 
 ### [lobby_events_f2.c](lobby_events_f2.c)

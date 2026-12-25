@@ -1,6 +1,8 @@
 // cc: mwcps2-3.0b38-030307 -O4,s -str readonly
 /* FILE 1 ONLY | game > scripts > script_op_set_resource_flag10_f1.c */
-/* The room script op that gives one of the room's extra things flag 0x10 (File 1). */
+/* GAME.BIN, File 1: the room script op that gives a room object flag 0x10.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "options.h"
@@ -11,9 +13,10 @@
 #include "roomslot.h"
 #include "game_scripts_f1_decls.h"
 
-/* script_op_set_resource_flag10: room script command, set resource flag 10.
-   Script op: the room's extra thing args[0] (0-0x1F) gets flag 0x10.
-   File 1 only. */
+/* Room script op: room object args[0] (its script number, 0 to 31) gets flag 0x10. Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_set_resource_flag10(u8 *args) {
     u8 id = args[0];
     s16 i;

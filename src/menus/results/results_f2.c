@@ -83,8 +83,15 @@ s32 measure_text_width(char *s);
 ResultsInfo *get_results_heading_group(s32 a);
 char *get_message_table_entry_text(u16 id);
 
-/* Draws the results screen: as File 1's draw_single_item_list_page, with the share's line by language, boxes under the
-   facts for chapters 6-11 and the chapter's two captions.
+/* Draws the results screen after an offline game, as File 1's draw_single_item_list_page: the frames and boxes, the
+   scenario's name with the share of events found (a percentage), five lines of the item list, the facts found, and the
+   chapter's two captions. Chapters 6 to 11 (scenarios with no facts) get eight empty boxes in place of the facts. It
+   runs every frame while the screen is up (ResultsScreen_Draw). Positions are screen pixels; letter sizes in pixels.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 writes the share's line by language (a full-width form for Japanese) and adds the boxes
+   for chapters 6 to 11 and the two captions.
+
    Games: File 2 only.
    Versions: Japanese. */
 void draw_single_item_list_page_f2(void) {
@@ -108,6 +115,8 @@ void draw_single_item_list_page_f2(void) {
     u32 *color;
     char *text;
 
+    /* The background, the menu's frame and the page's pictures, with depth writes off (the depth buffer keeps what is
+       in front; these lie flat on top). */
     flSetRenderState(RS_ZWRITE, 0);
     draw_single_sprites(D_0083ABB8, 1, 0x30000060, 0);
     draw_menu_backdrop_and_border();
@@ -122,6 +131,7 @@ void draw_single_item_list_page_f2(void) {
     set_active_font_packed_rgba(0x80808080);
     set_font_square_size(0x14);
     set_active_font_palette_index(0);
+    /* The first line: the scenario's name and the share of events found, size 20. */
     info = get_results_heading_group(0);
     text = buf;   /* match: the pointer is its own variable, as the matching code has it; not retried plain */
     if (D_003137DD[0] == 0) {
@@ -131,6 +141,8 @@ void draw_single_item_list_page_f2(void) {
     }
     set_active_font_cursor_xy(D_007EEE40[0].x, D_007EEE40[0].y);
     draw_text_at_cursor(text);
+    /* The item list: five lines from the top one, size 18, with an arrow above when there are lines above, and one
+       below when there are more below. */
     if (gSglText->chapter >= 0) {
         set_font_square_size(0x12);
         i = gSglText->top;
@@ -155,6 +167,8 @@ void draw_single_item_list_page_f2(void) {
     }
     set_font_square_size(0x10);
     factPlace = 6;
+    /* The facts, size 16: chapters 6 to 11 draw eight 160-pixel boxes (one a place); the others write each fact found
+       (gWorldState.files). */
     if (gSglText->chapter >= 6 && gSglText->chapter < 12) {
         /* match: the box written through pointers taken in the loop's start, which leaves factPlace in s1. */
         for (k = 0, py0 = &box.y0, px1 = &box.x1, py1 = &box.y1, color = &box.color; k < 8; k++, factPlace++) {
@@ -177,6 +191,7 @@ void draw_single_item_list_page_f2(void) {
             draw_text_at_cursor(get_message_table_entry_text(gWorldState.files[k]));
         }
     }
+    /* The chapter's title (size 32, in the title colour), then its caption (size 20) after it. */
     pos = &gStatsTitlePlace;
     if (gSglText->chapter >= 0 && gSglText->chapter < 12) {
         set_font_square_size(0x20);
@@ -198,6 +213,7 @@ void draw_single_item_list_page_f2(void) {
 /* Runs one frame of the results screen after an offline game (File 2's run_results_screen; the drawing function
    ResultsScreen_Draw draws it each frame). Returns 1 when the screen is done, else 0. States (gSglText->state): 0 set
    up, 1 the stats page and the item list, 2 each new note found, 3 close.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 run_results_screen_f2(void) {
@@ -425,6 +441,7 @@ SglPos gStatsValuePlaces[12] = {
    those two ranges again and again.
    Names not yet known are kept as addresses (D_...); each is explained where it is used.
    match: the order the locals are declared in decides which registers they get.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. File 1's page is draw_single_stats_page (results_f1.c): the same idea with no chapter tests. */

@@ -244,7 +244,7 @@ Actor_IsTargetGoneOrDisabled = 0x00557EC0; // type:func
 Player_ReadControlsWhileWaiting = 0x00558190; // type:func
 initialize_numeric_action27_contact = 0x00558350; // type:func guess
 // src: BEHAVIOUR Walks to a spot, plays a motion, turns a quarter turn with the next one and goes on to step 0xCD (steps 0xCE and 0xCF turn opposite ways)
-Char_AlignToSavedGoalF2 = 0x00558440; // type:func
+Char_PlayQuarterTurnAtSpotF2 = 0x00558440; // type:func
 Actor_CountDownMoveDistance = 0x005586E0; // type:func
 play_d4_d5_two_motions = 0x00558BF0; // type:func
 f2_func_00558E50 = 0x00558E50; // type:func
@@ -5093,7 +5093,7 @@ Dog_GetUpStepF2 = 0x005DD3E0; // type:func
 Dog_FadeAwayStepF2 = 0x005DD6A0; // type:func
 // src: BEHAVIOUR File 2 copy of Dog_PickIdleStep
 Dog_PickIdleStepF2 = 0x005DDF60; // type:func
-// src: BEHAVIOUR function: File 2: picks a close action when the target is near, else starts another moving step. (C name func_005DE040; called by Enemy_RunSearchIdle, func_005DB170; src/file2_only/game/enemies/dog/do
+// src: BEHAVIOUR function: File 2: picks a close action when the target is near, else starts another moving step. (C name func_005DE040; called by Enemy_RunSearchIdle, Dog_RoamStepF2; src/file2_only/game/enemies/dog/do
 Dog_ChooseByDistance = 0x005DE040; // type:func
 // src: BEHAVIOUR File 2 copy of Dog_ChooseAfterHit
 Dog_ChooseAfterHitF2 = 0x005DE500; // type:func

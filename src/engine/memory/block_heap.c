@@ -1,6 +1,12 @@
 /* BOTH GAMES | engine > memory > block_heap.c */
-/* A heap of blocks found by handle (plmem). Because callers keep handles, not addresses, plmemCompact can slide blocks
-   together to close gaps. Start with plmemInit and plmemRegisterS. */
+/* Capcom's heap of blocks found by handle (plmem: Capcom's "memory" code). A heap is one range of memory that blocks
+   are handed out from; each block has a record (its address, size and links) and its handle is its record's number plus
+   1. Because callers keep handles, not addresses, plmemCompact can slide the blocks together to close the gaps freed
+   blocks leave. The heap grows up from its start or down from its end (direction); the blocks are linked in address
+   order. The engine's system memory (system_heap.c) is one such heap, with 4,096 records: models, textures and the rest
+   come from it. Start with plmemInit and plmemRegisterS. Sizes are in bytes.
+   Games: Both games.
+   Versions: Japanese. */
 #include "plmem.h"
 #include "capcom/heap.h"
 
@@ -9,9 +15,12 @@ s32 plmemPullHandle(Heap *heap);
 void plmemAppendBlockList(Heap *heap, s32 slot);
 void plmemDeleteBlockList(Heap *heap, s32 slot);
 
-/* plmemInit: memory allocator, set up.
-   Sets up a block allocator over a memory range with a table of block records.
-   Both games. */
+/* plmemInit: plmem stands for memory allocator.
+   Sets up heap mem over size bytes from base, with count block records, every block aligned to align bytes (its address
+   a multiple of it), growing up from base (upward 1) or down from its end (0). No block is in use yet. The game runs it
+   once at start-up for the system memory. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0018D940
 void plmemInit(Heap *mem, HeapBlock *blocks, s32 count, u32 base, u32 size, s32 align, s32 upward) {
     mem->cnt = count;
@@ -31,21 +40,26 @@ void plmemInit(Heap *mem, HeapBlock *blocks, s32 count, u32 base, u32 size, s32 
     plMemset(blocks, 0, count * sizeof(HeapBlock));
 }
 
-/* plmemRegister: memory allocator, register.
-   Reserves a block of the given size at the allocator's default alignment and returns its handle.
-   Both games. */
+/* plmemRegister: plmem stands for memory allocator.
+   Reserves a block of size bytes where the next block goes, at the heap's own alignment, and answers its handle (0 when
+   it does not fit). Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0018D9C0
 s32 plmemRegister(Heap *mem, u32 size) {
     return plmemRegisterAlign(mem, size, mem->memalign);
 }
 
-/* plmemRegisterAlign: memory allocator, register align.
-   Allocates size bytes where the next block goes (heap->memnow): upward heaps place it at cur and move cur past it,
-   aligned up to align; downward heaps place it below cur, aligned down, and move cur to it. The block is recorded in a
-   new record and linked into the address list. Returns its handle (record index + 1), or 0 when size is 0, when the
-   free space is not more than size + align, or when no record is free. match: the end of the new block is computed as a
-   pointer, so that the addition has the address first.
-   Both games. */
+/* plmemRegisterAlign: plmem stands for memory allocator.
+   Reserves size bytes where the next block goes (heap->memnow): an upward heap puts it there and moves memnow past it,
+   aligned up to align; a downward heap puts it below memnow, aligned down, and moves memnow to it. The block gets a new
+   record, linked into the address list. Answers its handle (record number + 1), or 0 when size is 0, when the free
+   space is not more than size + align, or when no record is free. Name: from Monster Hunter 1's decomp (mh1-xbox).
+
+   match: the end of the new block is computed as a pointer, so that the addition has the address first.
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00182760
 // src: MH1 0x0018D9D0
 s32 plmemRegisterAlign(Heap *heap, u32 size, s32 align) {
@@ -76,9 +90,12 @@ s32 plmemRegisterAlign(Heap *heap, u32 size, s32 align) {
     return slot + 1;
 }
 
-/* A block of size bytes in the first gap between blocks that holds it (upward heaps from the lowest address, downward
-   ones from the highest), else after the last block (plmemRegister); returns its handle.
-   Both games. */
+/* Reserves size bytes in the first gap between blocks that holds it (an upward heap looks from its lowest address, a
+   downward one from its highest), else where the next block goes (plmemRegister); answers its handle, or 0 when no
+   record is free. The engine's memory requests use it, so freed gaps are used again. Name: from Monster Hunter 2's
+   decomp.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x001828C0
 s32 plmemRegisterS(Heap *heap, u32 size) {
     s32 slot;
@@ -93,11 +110,13 @@ s32 plmemRegisterS(Heap *heap, u32 size) {
     if (slot == HEAP_NONE) {
         return 0;
     }
+    /* No blocks yet: reserve at the start. */
     if (heap->blocklist == HEAP_NONE) {
         return plmemRegister(heap, size);
     }
     blocks = heap->block;
     block = &blocks[heap->blocklist];
+    /* Upward: try each gap after a block, then the space between the last block and memnow. */
     if (heap->direction) {
         while (block->next != HEAP_NONE) {
             next = &blocks[block->next];
@@ -124,6 +143,7 @@ s32 plmemRegisterS(Heap *heap, u32 size) {
             return slot + 1;
         }
     } else {
+        /* Downward: the same, going down. */
         while (block->next != HEAP_NONE) {
             next = &blocks[block->next];
             if (need <= block->addr - HEAP_ALIGN(next->addr + next->size, heap->memalign)) {
@@ -150,10 +170,11 @@ s32 plmemRegisterS(Heap *heap, u32 size) {
     return plmemRegister(heap, size);
 }
 
-/* plmemTemporaryUse: memory allocator, temporary use.
-   Returns a scratch address for `size` bytes at the far end of the heap, without making a block; it compacts first
-   when the free space is too small, and returns 0 when it still is.
-   Both games. */
+/* Answers a scratch address for size bytes at the far end of the heap's free space, without making a block, for memory
+   needed only for a moment. It compacts first when the free space is too small, and answers 0 when it still is. Name:
+   from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0018DE50
 u32 plmemTemporaryUse(Heap *mem, u32 size) {
     u32 need = ~(mem->memalign - 1) & (size + mem->memalign - 1);
@@ -171,9 +192,11 @@ u32 plmemTemporaryUse(Heap *mem, u32 size) {
     return mem->memptr - mem->memsize;
 }
 
-/* plmemRetrieve: memory allocator, retrieve.
-   Returns the address of the block with the given handle, or 0 when the handle is invalid.
-   Both games. */
+/* plmemRetrieve: plmem stands for memory allocator.
+   Answers the address of the block with this handle, or 0 when the handle is 0 or too big. Callers ask it each time,
+   because plmemCompact can move a block. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0018DF10
 u32 plmemRetrieve(Heap *mem, s32 handle) {
     s32 i = handle - 1;
@@ -183,9 +206,11 @@ u32 plmemRetrieve(Heap *mem, s32 handle) {
     return mem->block[i].addr;
 }
 
-/* plmemRelease: memory allocator, release.
-   Frees the block with the given handle; returns 0 when the handle is invalid or the block is not in use.
-   Both games. */
+/* plmemRelease: plmem stands for memory allocator.
+   Frees the block with this handle: its record becomes free and it leaves the address list. Answers 1, or 0 when the
+   handle is too big or the block is not in use. Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0018DF50
 s32 plmemRelease(Heap *mem, s32 handle) {
     u32 size;
@@ -204,21 +229,25 @@ s32 plmemRelease(Heap *mem, s32 handle) {
     return 1;
 }
 
-/* plmemCompact: memory allocator, compact.
-   Moves the blocks together (towards the start or the end of the heap), in address order; returns where the next block
-   goes.
-   Both games. */
+/* plmemCompact: plmem stands for memory allocator.
+   Slides the blocks together, in address order, to the heap's start (upward) or end (downward), closing the gaps
+   between them; answers where the next block now goes. The engine runs it when memory runs short (flCompact). Name:
+   from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00182D70
 u32 plmemCompact(Heap *heap) {
     HeapBlock *block;
     HeapBlock *following;
     u32 addr;
 
+    /* No blocks: the next one goes at the start. */
     if (heap->blocklist == HEAP_NONE) {
         heap->memnow = heap->memptr;
         return heap->memnow;
     }
     block = heap->block + heap->blocklist;
+    /* Upward: move the first block to the start, then each next one to just after the one before it. */
     if (heap->direction) {
         addr = HEAP_ALIGN(heap->memptr, heap->memalign);
         if (addr != block->addr) {
@@ -236,6 +265,7 @@ u32 plmemCompact(Heap *heap) {
         }
         heap->memnow = HEAP_ALIGN(block->addr + block->size, heap->memalign);
     } else {
+        /* Downward: the same from the end, going down. */
         addr = ~(heap->memalign - 1) & (heap->memptr - block->size);
         if (addr != block->addr) {
             plMemmove((u8 *)addr, (u8 *)block->addr, block->size);
@@ -255,9 +285,11 @@ u32 plmemCompact(Heap *heap) {
     return heap->memnow;
 }
 
-/* plmemGetFreeSpace: memory allocator, get free space.
-   Returns the bytes still free in the allocator, counting up or down depending on its direction.
-   Both games. */
+/* plmemGetFreeSpace: plmem stands for memory allocator.
+   Answers the bytes still free between where the next block goes and the heap's far end, less the space kept for
+   scratch use (tmemsize). Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH1 0x0018E1B0
 u32 plmemGetFreeSpace(Heap *mem) {
     if (mem->direction) {
@@ -266,11 +298,12 @@ u32 plmemGetFreeSpace(Heap *mem) {
     return mem->memnow - (mem->memptr - mem->memsize) - mem->tmemsize;
 }
 
-/* plmemPullHandle: memory allocator, pull handle.
-   plmemPullHandle: memory allocator, take a free block record (Capcom's name; it returns a record index, and the
-   callers hand out that index plus 1 as the handle).
-   Returns the index of the first unused block record, cleared, or the no-block value when all are in use.
-   Both games. */
+/* plmemPullHandle: plmem stands for memory allocator.
+   Answers the number of the first free block record (size 0), cleared, or HEAP_NONE when every record is in use; the
+   callers hand out that number plus 1 as the handle. Name: from Monster Hunter 2's decomp, though it answers a record
+   number, not a handle.
+   Games: Both games.
+   Versions: Japanese. */
 s32 plmemPullHandle(Heap *mem) {
     s32 i;
 
@@ -283,11 +316,14 @@ s32 plmemPullHandle(Heap *mem) {
     return HEAP_NONE;
 }
 
-/* plmemAppendBlockList: memory allocator, append block list.
-   Links block slot into the address-ordered list (in order, not at the end, whatever Capcom's name says): in front
-   of the first block above it (upward heaps) or below it (downward heaps).
+/* plmemAppendBlockList: plmem stands for memory allocator.
+   Links block record slot into the address list in its place (not at the end, whatever its name says): in front of the
+   first block above it (upward heaps) or below it (downward heaps). Name: from Monster Hunter 2's decomp.
+
    match: the two empty branches give the first test its own compare ahead of the loop's.
-   Both games. */
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00183010
 void plmemAppendBlockList(Heap *heap, s32 slot) {
     s32 next;
@@ -299,6 +335,7 @@ void plmemAppendBlockList(Heap *heap, s32 slot) {
     next = heap->blocklist;
     prev = HEAP_NONE;
 
+    /* An empty list: the block is the whole list. */
     if (next == HEAP_NONE) {
         heap->blocklist = slot;
         block->prev = HEAP_NONE;
@@ -306,6 +343,7 @@ void plmemAppendBlockList(Heap *heap, s32 slot) {
         return;
     }
     neighbor = &heap->block[next];
+    /* Find the first block past it, going the heap's way. */
     if (heap->direction) {
         if (neighbor->addr > block->addr) {
         } else {
@@ -331,6 +369,7 @@ void plmemAppendBlockList(Heap *heap, s32 slot) {
             }
         }
     }
+    /* Link it between the block before and the one after. */
     block->prev = prev;
     block->next = next;
     if (prev != HEAP_NONE) {
@@ -343,23 +382,29 @@ void plmemAppendBlockList(Heap *heap, s32 slot) {
     }
 }
 
-/* Returns the heap's block record array.
-   Both games. */
+/* Answers the heap's table of block records. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static inline HeapBlock *Heap_Blocks(Heap *heap) {
     return heap->block;
 }
 
-/* Returns the block that follows the given one.
-   Both games. */
+/* Answers the block after block in the address list. Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 static inline HeapBlock *Heap_NextOf(HeapBlock *blocks, HeapBlock *block) {
     return blocks + block->next;
 }
 
-/* plmemDeleteBlockList: memory allocator, delete block list.
-   Unlinks block slot from the address list; when the list becomes empty, heap->memnow goes back to base. match: the two
-   static inline accessors above (the blocks of a heap, the next block of a block) give the game's registers and operand
-   order.
-   Both games. */
+/* plmemDeleteBlockList: plmem stands for memory allocator.
+   Takes block record slot out of the address list; when the list becomes empty, the next block goes at the heap's start
+   again. Name: from Monster Hunter 2's decomp.
+
+   match: the two static inline accessors above (the blocks of a heap, the next block of a block) give the game's
+   registers and operand order.
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00183140
 void plmemDeleteBlockList(Heap *heap, s32 slot) {
     HeapBlock *blocks = Heap_Blocks(heap);

@@ -9,6 +9,8 @@ extern void AdjustTime(int, int); /* moves the clock reading on (or back) by a n
 
 /* Turns the console clock's reading, which is always Japan time, into Greenwich time by taking off 540 minutes (nine hours). In:
    `rtc`, the reading, changed in place.
+   Called by verify_cert_expiration.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/main/func_00326720.c sceScfGetGMTfromRTC

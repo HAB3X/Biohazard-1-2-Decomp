@@ -1,36 +1,28 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* FILE 2 ONLY | libraries > open source > newlib > 001915C8_f2.c */
 /* From SOCOM II's decomp (DabDavis/socom2-decomp, used with the owner's permission): src/auto/main/001915C8.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
-   below gives each name the Outbreak name it has there. Everything else of the file is a declaration
-   here, and its data stays in the game's data.
+   The function below compiles to the same bytes as Outbreak's. SOCOM II's decomp calls it calloc; the game's
+   symbol lists and its code (it calls _memalign_r) show it is memalign.
    The words these comments use are explained in libraries/README.md.
    Games: File 2 only. Versions: Japanese. */
 
-#define _calloc_r _memalign_r
+void __malloc_lock(void *reent);
+void __malloc_unlock(void *reent);
+void *_memalign_r(void *reent, unsigned int align, unsigned int size);
 
-typedef int s32;
+extern void *_impure_ptr; /* newlib's record of the running job's C-library state */
 
-void __malloc_lock(s32);
-void __malloc_unlock(s32);
-
-s32 _calloc_r(s32, s32, s32);
-
-extern s32 _impure_ptr;
-
-/* memalign in Outbreak: allocates aligned memory from newlib's heap, under its lock. */
-// src: SOCOM2 src/auto/main/001915C8.c calloc
-s32 calloc(s32 arg0, s32 arg1) __asm__("memalign");
-
-/* Gets a block of memory for `n` items of `size` bytes each, filled with zeros (the C library's calloc). The memory
-   pool is locked for the duration, so two jobs cannot change it at once. Out: the block, or 0 when there is no memory.
+/* The C library's memalign: gets a block of heap memory (memory handed out as the game asks for it) that starts at a
+   multiple of `align` bytes. The heap is locked while _memalign_r does the work. In: `align`; `size`, in bytes.
+   Out: the block, or 0 when there is no room.
    Games: File 2 only.
    Versions: Japanese. */
-s32 calloc(s32 arg0, s32 arg1)  {
-    s32 ptr;
+// src: SOCOM2 src/auto/main/001915C8.c calloc (the same bytes as this function, under the donor's name)
+void *memalign(unsigned int align, unsigned int size) {
+    void *result;
 
-    __malloc_lock(_impure_ptr);
-    ptr = _calloc_r(_impure_ptr, arg0, arg1);
+    __malloc_lock(_impure_ptr);                       /* lock the heap: no other job may change it meanwhile */
+    result = _memalign_r(_impure_ptr, align, size);
     __malloc_unlock(_impure_ptr);
-    return ptr;
+    return result;
 }

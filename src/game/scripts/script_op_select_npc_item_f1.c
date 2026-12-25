@@ -1,5 +1,7 @@
 /* FILE 1 ONLY | game > scripts > script_op_select_npc_item_f1.c */
-/* The room script op that puts an item in the hands of the NPCs of one model (File 1). */
+/* GAME.BIN, File 1: the room script op that puts an item in the hands of the NPCs of one model.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #define D_0023AE88_IS_ARRAY
 #define ROOM_ACTOR_ID_IS_INT
@@ -47,10 +49,11 @@ typedef struct {
 
 extern NpcRecord gNpcRecords[0x40];
 
-/* script_op_select_npc_item: room script command, select NPC item.
-   Room script command, select object resource.
-   Script op: the NPCs of model args[0] hold item args[1] (if they carry it).
-   File 1 only. */
+/* Room script op: the first NPC of model args[0] that carries an item with id args[1] (in one of its four item
+   places) holds that item. Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_select_npc_item(u32 *args) {
     s8 model = *(s8 *)&args[0];
     s32 i;

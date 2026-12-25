@@ -7,6 +7,7 @@
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
 /* Stores a picture-conversion worker's colour adjustment.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0014A3E0.gcc.c func_0014A850 (the same bytes as this function, under the donor's name)
@@ -15,6 +16,7 @@ void SFX_SetColAdj(SfxHn *hn, int value) {
 }
 
 /* Gives a picture-conversion worker's colour adjustment.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0014A3E0.gcc.c func_0014A858 (the same bytes as this function, under the donor's name)

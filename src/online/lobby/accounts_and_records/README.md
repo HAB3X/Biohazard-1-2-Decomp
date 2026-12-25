@@ -64,20 +64,20 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `receive_lobby_packet` | Reads one lobby message from sock: the 12 header bytes into hdr, then the payload (hdr bytes 4-5, big-endian, long) into data, part by part when it is longer ... |
-| `LobbyConnect_Reset` | Clears the state of the steps that connect to the lobby server |
-| `poll_lobby_connect` | Runs one step of the connection to the lobby server; returns 1 once it is connected, 0 while it is still working and -1 on failure |
-| `LobbyServer_Connect` | Connects to the lobby server of the chosen account: reads the account's "host:port" text, looks the host up, opens the connection and waits up to 20 seconds ... |
-| `LobbyConnect_ResetRetries` | Clears the retry counters of the connection to the game server |
-| `LobbyConnect_StepStart` | Connection step 0: counts the attempt, resets the wait counters and closes the old socket |
-| `LobbyConnect_StepOpenSocket` | Connection step 1: opens a connection to the game server's address and waits 300 frames for it; after more than three tries it gives up (step 99) |
+| `receive_lobby_packet` | Reads one lobby message from sock: the 12 header bytes into hdr, then the body (its length is header bytes 4 and 5, high byte first) into data, part by part ... |
+| `LobbyConnect_Reset` | Clears the state of LobbyServer_Connect's steps (8 bytes), so the next connection starts from its first step |
+| `poll_lobby_connect` | Runs one step of the connection to the lobby server, a frame at a time: answers 1 once it is connected, 0 while it is still working and -1 on failure |
+| `LobbyServer_Connect` | Connects to the lobby server of the chosen account, one step a frame: reads the account's "host:port" text, looks the host up, opens the connection and waits ... |
+| `LobbyConnect_ResetRetries` | Clears the game-server connection's step and retry counters (8 bytes), so the next connection starts from step 0 |
+| `LobbyConnect_StepStart` | Connection step 0: counts the attempt (on to step 1), resets the wait counters and closes any old socket |
+| `LobbyConnect_StepOpenSocket` | Connection step 1: when its wait runs out, opens a connection to the game server's address and waits 300 frames for it (step 2 watches it); after three tries ... |
 | `LobbyConnect_StepStartMessages` | Connection step 3: starts the lobby's message exchange on the new socket (LobbyToMcsInit) and allows 1,800 frames for the server's challenge |
-| `LobbyConnect_StepAnswerChallenge` | Connection step 4: waits for the server's challenge (message 0x1031) and answers it with the account's secret text encoded with the server's number |
-| `LobbyConnect_StepAdvance` | Connection step 5: moves on to the next step |
-| `LobbyConnect_StepStartGame` | Connection step 6: the connection is ready, so it starts the game from the lobby |
-| `LobbyConnect_StepFailed` | Connection failed (step 99): sets the lobby's avatars, widgets and keyboard up again and returns the account screens to their first state |
-| `LobbyConnect_RunStep` | Runs the connection step the retry counter names; returns 1 after the last step (6) has run |
-| `LobbyServer_WaitConnect` | Waits for the TCP connection to open, stepping back to retry after a pause when it fails or takes too long |
+| `LobbyConnect_StepAnswerChallenge` | Connection step 4: waits for the server's challenge (message 0x1031) and answers it with the account's secret text, encoded with the number the server sent ... |
+| `LobbyConnect_StepAdvance` | Connection step 5: moves on to step 6 |
+| `LobbyConnect_StepStartGame` | Connection step 6: the connection is ready, so it starts the game from the lobby; the match begins |
+| `LobbyConnect_StepFailed` | Connection failed (step 99): sets the lobby's avatars (the players' figures), widgets and keyboard up again and sends the account screens back to their first ... |
+| `LobbyConnect_RunStep` | Runs the connection step the step counter (gInetRetry.a) names, one a frame while a match starts: 0 start, 1 open, 2 wait for it to open, 3 start the messages, ... |
+| `LobbyServer_WaitConnect` | Connection step 2: waits for the connection to open (on to step 3) |
 
 ### [lobby_values_for_other_parts.c](lobby_values_for_other_parts.c)
 
@@ -94,10 +94,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Mailbox_StepBlockSender` | Blocks the sender of the mail picked: asks yes or no, then adds the name to the refused senders (D_008B5440), whose mail is dropped; says so when the name is ... |
-| `WriteMail_StepConfirmSend` | Asks yes or no (message -0x7A) before the mail is sent; on yes runs send_mail_to_targets |
-| `send_mail_to_targets` | Sends the written mail to each of the three recipients in turn, shows how many arrived and waits for a button; returns 1 when finished |
-| `WriteMail_StepConfirmRemoveRecipient` | Asks yes or no (message -0x78) before the chosen recipient is removed; on yes empties that recipient |
+| `Mailbox_StepBlockSender` | The mailbox's "refuse mail from this sender?" question |
+| `WriteMail_StepConfirmSend` | The write-mail screen's "send this mail?" question (message -0x7A); on yes it shows "sending" (message 0x5C) and sends the mail (send_mail_to_targets) |
+| `send_mail_to_targets` | Sends the written mail to each of the three recipients that has an id, one after another, waiting for the server's answer each time; then shows the result text ... |
+| `WriteMail_StepConfirmRemoveRecipient` | The write-mail screen's "remove this recipient?" question (message -0x78); on yes it empties the chosen recipient |
 
 ### [online_results_and_rankings_short.c](online_results_and_rankings_short.c)
 

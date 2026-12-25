@@ -77,17 +77,17 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `Ave_GetOpt` | Reads option number option of TCP connection sock (AVE_FN_GET_OPT) |
-| `Ave_TcpStat` | Reads the state of TCP connection sock (AVE_FN_TCP_STAT) |
-| `Ave_PppStatus` | Reads the status of the PPP connection (AVE_FN_PPP_STATUS) and copies it to \*out (AveInfo: phase, speed, error, the DNS servers PPP was given) |
-| `Ave_PppGetUsbDeviceId` | Reads the USB device id of the PPP (modem) device (AVE_FN_PPP_GET_USB_DEVICE_ID) into \*out |
-| `Ave_DhcpGetDns` | Reads what DHCP gave for name resolution (AVE_FN_DHCP_GET_DNS): copies the domain name string to domain and the two DNS server addresses to \*primaryDns and ... |
+| `Ave_GetOpt` | Reads option number option of connection sock (AVE_FN_GET_OPT) |
+| `Ave_TcpStat` | Reads the state of connection sock (AVE_FN_TCP_STAT): its state, the room left to send and the bytes waiting to be read, into \*state, \*sendSpace and \*recvLen |
+| `Ave_PppStatus` | Reads the dial-up link's state (AVE_FN_PPP_STATUS) into \*out: its phase, speed, error, and the DNS servers it was given |
+| `Ave_PppGetUsbDeviceId` | Reads the USB id of the dial-up device (the modem; AVE_FN_PPP_GET_USB_DEVICE_ID) into \*out |
+| `Ave_DhcpGetDns` | Reads what DHCP gave for name lookup (AVE_FN_DHCP_GET_DNS): the domain name into domain and the two DNS server addresses into \*primaryDns and \*secondaryDns |
 | `Ave_DhcpGetGateway` | Reads the router (gateway) address DHCP gave into \*out (AVE_FN_DHCP_GET_GATEWAY) |
-| `Ave_DhcpGetIfInfo` | Reads the address and netmask DHCP gave, and a third word (seen: its caller drops it), into \*address, \*netmask and \*broadcast (AVE_FN_DHCP_GET_IF_INFO) |
-| `Ave_DnsInit` | Starts the resolver with domain name domain (an empty string when NULL) and the DNS servers primaryDns and secondaryDns (AVE_FN_DNS_INIT) |
-| `Ave_DgGetDeviceInfoNum` | Asks the AVE module how many device records it has for the network devices (AVE_FN_DG_GET_DEVICE_INFO_NUM) and, when the result is not negative, stores the ... |
-| `Ave_DgGetOption` | Reads interface option number option (AVE_FN_DG_GET_OPTION) |
-| `Ave_DhcpRequestNb` | Starts a DHCP request without waiting for the answer (AVE_FN_DHCP_REQUEST_NB) |
+| `Ave_DhcpGetIfInfo` | Reads the address and netmask DHCP gave, and a third word (its caller drops it), into \*address, \*netmask and broadcast (AVE_FN_DHCP_GET_IF_INFO) |
+| `Ave_DnsInit` | Starts name lookup with domain name domain (an empty one when NULL) and the DNS servers primaryDns and secondaryDns (AVE_FN_DNS_INIT) |
+| `Ave_DgGetDeviceInfoNum` | Asks the AVE module how many network device records it has (AVE_FN_DG_GET_DEVICE_INFO_NUM) and, when the result is not below 0, stores the first word of the ... |
+| `Ave_DgGetOption` | Reads the network adapter's option number option (AVE_FN_DG_GET_OPTION) |
+| `Ave_DhcpRequestNb` | Starts a DHCP request (asking the network for an address) without waiting for the answer (AVE_FN_DHCP_REQUEST_NB) |
 
 ### [byte_swap_buffer.c](byte_swap_buffer.c)
 
@@ -634,27 +634,27 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CnInetStreamRecv` | Receives up to 900 bytes (and no more than the free space) into the message buffer; returns the byte count |
-| `CnInetMcsInitialize` | Stores the session socket and empties the 1 KB receive buffer |
-| `CnInetMcsReceive` | Pulls whole packets from the mcs socket into out (at most max bytes): type-1 packets (>= 12 bytes) get a 2-byte header (their length and a type mark) in front, ... |
-| `CnInetCheckMcsPacket2` | Looks at the first packet in the receive queue: returns 0 = incomplete, -1 = bad, 1 = whole packet marked 40, 2 = whole packet; len gets the packet size |
-| `CCnNetMsg_CnGetReadSize` | Returns how many unread bytes a message holds |
-| `CCnNetMsg_CnGetMsgSize` | Returns the number of bytes written to a message |
-| `CCnNetMsg_CnGetBuffSizeLeft` | Returns how many more bytes fit in a message |
-| `CCnNetMsg_CnGetReadTopPtr` | Returns a pointer to the next unread byte of a message |
-| `CCnNetMsgBob_Construct` | Copies the 20-byte header of one message to another |
-| `CCnNetMsgBob_CnGetReadSize` | Returns how many unread bytes a byte-swapped message holds |
-| `CCnNetMsg_CnReadTop` | Moves a message's read position back to the start |
-| `CCnNetMsg_CnClear` | Empties a message |
-| `CCnNetMsg_CnRead` | Copies the next n bytes of a message into dst |
-| `CCnNetMsg_CnWriteU16` | Appends a 16-bit value to a message |
-| `CCnNetMsg_CnWriteU8` | Appends one byte to a message |
-| `CCnNetMsg_CnWriteNetTime` | Appends the network time to a message |
-| `CCnNetMsg_CnReadU16` | Reads a 16-bit value from a message |
-| `CCnNetMsg_CnReadU8` | Reads one byte from a message |
-| `CCnNetMsg_CnReadNetTime` | Reads the network time from a message |
-| `CCnNetMsg_CnPurgeData` | Drops the first n bytes (the read position if n &lt;= 0) and moves the rest to the front |
-| `CpInetTcpSelect2` | The socket's state (CpInetTcpGetStatus): nonzero when it is ready for kind (0 connected, 2 readable, 3 writable; -6 when reading or writing a socket that is ... |
+| `CnInetStreamRecv` | Receives up to 900 bytes from the socket into the message, no more than it has room for, and answers the byte count (below 0 for a socket error) |
+| `CnInetMcsInitialize` | Remembers the session's socket and empties its 1,024-byte receive buffer |
+| `CnInetMcsReceive` | Takes every whole packet that has come in from the server into out (at most max bytes): a type-1 packet (12 bytes or more) gets a 2-byte front (its length and ... |
+| `CnInetCheckMcsPacket2` | Looks at the first packet waiting in the receive buffer without taking it, and sets len to its size in bytes |
+| `CCnNetMsg_CnGetReadSize` | Answers how many unread bytes a message holds |
+| `CCnNetMsg_CnGetMsgSize` | Answers how many bytes have been written into a message |
+| `CCnNetMsg_CnGetBuffSizeLeft` | Answers how many more bytes fit in a message |
+| `CCnNetMsg_CnGetReadTopPtr` | Answers the place of a message's next unread byte |
+| `CCnNetMsgBob_Construct` | Copies a message's 20-byte header (its buffer, sizes and read place) into another, so the copy can read ahead without moving the first one |
+| `CCnNetMsgBob_CnGetReadSize` | Answers how many unread bytes a header copy (CCnNetMsgBob_Construct) still has |
+| `CCnNetMsg_CnReadTop` | Moves a message's read place back to its start and clears its extra word |
+| `CCnNetMsg_CnClear` | Empties a message and clears its extra word |
+| `CCnNetMsg_CnRead` | Copies the next n bytes of a message into dst and moves the read place on |
+| `CCnNetMsg_CnWriteU16` | Adds a 2-byte number to the end of a message |
+| `CCnNetMsg_CnWriteU8` | Adds one byte to the end of a message |
+| `CCnNetMsg_CnWriteNetTime` | Adds the network time (a 4-byte decimal number, the session's shared clock) to a message |
+| `CCnNetMsg_CnReadU16` | Reads the next 2-byte number from a message |
+| `CCnNetMsg_CnReadU8` | Reads the next byte from a message |
+| `CCnNetMsg_CnReadNetTime` | Reads the network time (a 4-byte decimal number) from a message |
+| `CCnNetMsg_CnPurgeData` | Drops the first n bytes of a message (all it has read when n is 0 or less) and moves the rest to the front; a message with nothing left is emptied |
+| `CpInetTcpSelect2` | Answers 1 when the socket is ready for kind: 0 connected, 2 something to read, 3 room to send (kind 1 never is) |
 
 ### [session_state_get.c](session_state_get.c)
 

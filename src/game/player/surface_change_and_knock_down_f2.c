@@ -131,19 +131,22 @@ void Char_SwapWadingWalkF2(void *enemy) {
     }
 }
 
-/* Knocks a character down (File 2).
+/* Knocks a character down (File 2): it ends up lying on the ground and, with health left, gets up through the hurt
+   action.
 
-   What the player sees: the character ends up on the ground, on its front or its back. One with no health left dies
-   there.
+   What the player sees: the character lands on the ground; one with no health left dies there.
+   When the game runs it: at the end of the hurt steps that floor a character (the shoves, Char_StepFallAndKnockDown,
+   Char_StepBlownAway and others).
    In: o, the character; quick, not 0 to start the lying animation with no blend (straight into the new pose). Out:
-   nothing; (online) the other players are told.
-        no health, and not already "out" (status flag 0x20): a partner drops its items and dies (action 4); a player
-        goes to its ending. The lying animation is 0x1043 or 0x1044, by which way bone 21 of its body lies from
-        its centre
-        otherwise: the getting-up step of the hurt action (action 3, step 0x11 or 0x10)
-   act[3] keeps whether "quick" was set.
+   nothing; (online) the other players are told. act[3] keeps whether quick was set. Which way it lies: "front" when
+   its head (bone 0x15) is ahead of where it stands, within a quarter turn of its heading (0x10000 is a full turn).
+     no health, and not already dead (status bit 0x20): a person who is not a player drops its items and dies (action 4,
+     piece 10); a player starts its dying ending (Char_PickEndAction, 10). Lying animation: 0x1043 with its head in
+     front, 0x1044 otherwise (kept going if already playing)
+     otherwise: the getting-up step of the hurt action (action 3, step 0x11 with its head in front, else 0x10)
+   Name: worked out from what it does.
 
-   How the games differ: File 1's is Char_KnockDown, with one argument.
+   How the games differ: File 1's is Char_KnockDown, with no quick argument.
 
    Games: File 2 only.
    Versions: Japanese. */

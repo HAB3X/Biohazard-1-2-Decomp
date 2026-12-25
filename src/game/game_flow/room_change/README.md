@@ -122,7 +122,7 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 
 | Function | What it does |
 |---|---|
-| `ResultScreen_DecodeLine` | Decodes one line of one page of the event text (0x1000 bytes a page, 0x40 a line, every byte inverted) into the line buffer and returns it |
+| `ResultScreen_DecodeLine` | Decodes one line of one page of the results screen's event text (0x1000 bytes a page, 0x40 a line, each byte stored inverted) into the line buffer and returns ... |
 
 ### [results_f1.c](results_f1.c)
 

@@ -83,32 +83,33 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `end_form_tag` | &lt;/FORM>: as &lt;DL>, but in a table only when the innermost part open is a cell |
-| `finish_form_tag` | &lt;FORM ...>'s ">": on the drawing pass outside a frame, starts the form |
-| `tagAct_034` | &lt;INPUT ...>: ends the text before it and clears the attributes |
-| `tagAct_144` | &lt;INPUT SIZE=...>: 16 characters when it is 0 |
+| `end_form_tag` | &lt;/FORM>: ends the line, as &lt;/DL> does (inside a table only when the innermost part open is a cell) |
+| `finish_form_tag` | The ">" that ends &lt;FORM ...>: on the drawing pass, outside a frame, starts the form with its address and its way of sending (stockActionURL) |
+| `tagAct_034` | &lt;INPUT ...>: ends the text before it and clears the field's attributes, ready for the ones that follow |
+| `tagAct_144` | &lt;INPUT SIZE=n>: the field's width in letters; 16 when n is 0 |
+| `read_input_maxlength_attribute` | &lt;INPUT MAXLENGTH=n>: the most letters the field takes; 256 when n is missing, 0 or more than 256 |
 | `Option_tag_close_check` | Ends the &lt;OPTION> that is open, if any: its text becomes an entry of the list |
-| `start_option_tag` | &lt;OPTION>: ends the one before it and opens one without a value |
-| `start_option_with_attributes_tag` | &lt;OPTION ...>: ends the one before it, opens one and clears the attributes |
-| `Html_AttrOptionSelected` | &lt;OPTION SELECTED> |
-| `tagAct_202` | &lt;/OPTION>: its text becomes an entry of the list |
-| `tagAct_203` | &lt;SELECT>: ends the text before it and starts a list without a name |
-| `tagAct_037` | &lt;SELECT ...>: ends the text before it and clears the attributes |
-| `tagAct_200` | Opens the drop-down list |
-| `tagAct_201` | &lt;/SELECT>: ends the last option and the list |
-| `reset_input_record` | Clears &lt;INPUT>'s attributes: 256 characters at the most, 30 by 30 dots |
-| `tagAct_133` | &lt;FORM ...>: ends the text before the form and clears the form's attributes |
+| `start_option_tag` | &lt;OPTION>: ends the one before it and opens a new entry without a value |
+| `start_option_with_attributes_tag` | &lt;OPTION ...>: ends the one before it and opens a new entry, ready for its attributes |
+| `Html_AttrOptionSelected` | &lt;OPTION SELECTED>: marks the entry as the one the list starts on |
+| `tagAct_202` | &lt;/OPTION>: the entry's text becomes an entry of the list |
+| `tagAct_203` | &lt;SELECT>: ends the text before it and starts a drop-down list without a name |
+| `tagAct_037` | &lt;SELECT ...>: ends the text before it and clears the list's attributes |
+| `tagAct_200` | The ">" that ends &lt;SELECT ...>: starts the drop-down list |
+| `tagAct_201` | &lt;/SELECT>: ends the last entry and the list |
+| `reset_input_record` | Clears &lt;INPUT>'s attributes to their starting values: 256 letters at the most, 30 by 30 dots |
+| `tagAct_133` | &lt;FORM ...>: ends the line before the form and clears the form's attributes |
 | `tagAct_130` | &lt;FORM ACTION=...>: keeps the address the form is sent to |
-| `read_form_method_attribute` | &lt;FORM METHOD=...>: makes the form post its fields when the value starts with POST |
-| `tagAct_141` | &lt;INPUT TYPE=...>: looks the type up in the table of input kinds (text, password, button, radio and so on) |
-| `tagAct_142` | &lt;INPUT NAME=...>: keeps the name of the input field |
+| `read_form_method_attribute` | &lt;FORM METHOD=...>: the form sends its fields by POST (inside the request, not in its address) when the value starts with POST. Name: worked out from what it ... |
+| `tagAct_141` | &lt;INPUT TYPE=...>: looks the kind of field up in the table of 72 kinds (text, password, button, radio and so on) |
+| `tagAct_142` | &lt;INPUT NAME=...>: keeps the field's name, which is sent with its value |
 | `tagAct_1401` | &lt;INPUT SRC=...>: keeps the name of an image button's picture |
-| `tagAct_1402` | &lt;INPUT WIDTH=...>: keeps the width of an image button |
-| `tagAct_1403` | &lt;INPUT HEIGHT=...>: keeps the height of an image button |
-| `tagAct_160` | &lt;OPTION VALUE=...>: keeps the value of the list entry |
-| `tagAct_150` | &lt;SELECT NAME=...>: keeps the name of the drop-down list |
-| `read_input_value_attribute` | &lt;INPUT VALUE=...>: keeps the field's value, with its entities turned into characters |
-| `read_input_alt_attribute` | &lt;INPUT ALT=...>: keeps an image button's alternative text, with its entities turned into characters |
+| `tagAct_1402` | &lt;INPUT WIDTH=...>: keeps an image button's width in dots |
+| `tagAct_1403` | &lt;INPUT HEIGHT=...>: keeps an image button's height in dots |
+| `tagAct_160` | &lt;OPTION VALUE=...>: keeps the value the entry sends |
+| `tagAct_150` | &lt;SELECT NAME=...>: keeps the drop-down list's name |
+| `read_input_value_attribute` | &lt;INPUT VALUE=...>: keeps the field's starting value, with its entities (such as &amp;) turned into letters |
+| `read_input_alt_attribute` | &lt;INPUT ALT=...>: keeps an image button's stand-in text, with its entities turned into letters |
 
 ### [input_checked_f1.c](input_checked_f1.c)
 
@@ -136,8 +137,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `tagAct_044` | &lt;/CENTER>: lays out the text so far and takes one &lt;CENTER> back |
 | `start_definition_list_tag` | &lt;DL>: ends the text before it, with an empty line unless the line above is one |
 | `start_paragraph_tag` | &lt;P>: as &lt;DL>, unless a paragraph is open; opens one |
-| `end_paragraph_tag` | &lt;/P>: closes the paragraph, then as &lt;DL> |
-| `end_definition_list_tag` | &lt;/DL>: ends the text before it and the indent of &lt;DD> |
+| `end_paragraph_tag` | &lt;/P>: closes the paragraph, then as &lt;DL>. Name: worked out from what it does |
+| `end_definition_list_tag` | &lt;/DL>: ends the text before it and the indent of &lt;DD>. Name: worked out from what it does |
 | `start_definition_tag` | &lt;DD>: ends the text before it and indents what follows by 60 dots |
 | `start_term_tag` | &lt;DT>: ends the indent of &lt;DD> and the text before it |
 | `start_rule_tag` | &lt;HR>: a rule 4 dots thick across the page |
@@ -145,11 +146,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `finish_rule_tag` | &lt;HR ...>'s ">": draws the rule, centred when a WIDTH was given |
 | `read_rule_size_attribute` | &lt;HR SIZE=...>: 4 dots at the least |
 | `tagAct_182` | &lt;HR WIDTH=...>: 2 dots at the least |
-| `Html_TagPre` | &lt;PRE> |
-| `Html_TagEndPre` | &lt;/PRE> |
+| `Html_TagPre` | &lt;PRE> Name: from Monster Hunter 2's decomp |
+| `Html_TagEndPre` | &lt;/PRE> Name: from Monster Hunter 2's decomp |
 | `tagAct_604` | &lt;DIV>: one deeper, with no ALIGN yet; the text so far is laid out |
-| `Html_AttrDivAlign` | &lt;DIV ALIGN=...> |
-| `Html_TagEndDiv` | &lt;/DIV> |
+| `Html_AttrDivAlign` | The ALIGN setting of &lt;DIV>: keeps the division's alignment (up to HTML_DIV_DEPTH_MAX divisions inside each other), and for CENTER adds one to the centring ... |
+| `Html_TagEndDiv` | &lt;/DIV>: closes the innermost division; when it was centred, takes one off the centring count of the table cell or the page |
 | `lay_out_text_for_tag` | &lt;/DT>, &lt;/DD>, &lt;SCRIPT> and &lt;STYLE>: lays out the text read so far, without ending the line |
 
 ### [link_and_image_tags.c](link_and_image_tags.c)

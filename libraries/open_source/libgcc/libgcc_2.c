@@ -72,16 +72,12 @@ typedef union { float value; unsigned int word; } ieee_float_shape_type;
 
 extern float Math_Sqrtf(float x);
 
-// src: SYPHON src/lib/libgcc/libgcc_2.c Math_AcosKernel
-/* fdlibm's float arc cosine; the symbol lists call it Math_Atan2Kernel. */
-float Math_AcosKernel(float x) __asm__("Math_Atan2Kernel");
-
 /* Works out the arc cosine: the angle whose cosine is the given number. newlib's __ieee754_acosf. In: `x`, from -1 to
    1. Out: the angle, from 0 to half a turn; "not a number" when `x` is outside that range.
    Games: Both games.
    Versions: Japanese. */
-// src: SYPHON src/lib/libgcc/libgcc_2.c Math_AcosKernel
-float Math_AcosKernel(float x)  {
+// src: SYPHON src/lib/libgcc/libgcc_2.c Math_AcosKernel (the same bytes as this function, under the donor's name)
+float __ieee754_acosf(float x)  {
 	const float
 	one =  1.0000000000e+00,
 	pi =  3.1415925026e+00,
@@ -149,16 +145,13 @@ extern float Libc_Fabsf__as_fabsf(float x);
 
 extern float Libc_Atanf(float x);
 
-// src: SYPHON src/lib/libgcc/libgcc_2.c Math_Atan2Kernel
-float Math_Atan2Kernel(float y, float x) __asm__("__ieee754_atan2f");
-
 /* Works out the angle of the direction (x, y), over the full circle. The game uses it to find which way something
    faces, or the bearing from one thing to another. newlib's __ieee754_atan2f. In: `y`, `x`. Out: the angle in radians,
    from minus half a turn to half a turn.
    Games: Both games.
    Versions: Japanese. */
-// src: SYPHON src/lib/libgcc/libgcc_2.c Math_Atan2Kernel
-float Math_Atan2Kernel(float y, float x)  {
+// src: SYPHON src/lib/libgcc/libgcc_2.c Math_Atan2Kernel (the same bytes as this function, under the donor's name)
+float __ieee754_atan2f(float y, float x)  {
 	const float
 	tiny  = 1.0e-30,
 	pi_o_2  = 1.5707963705e+00,

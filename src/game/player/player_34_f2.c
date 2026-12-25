@@ -1,5 +1,13 @@
 /* FILE 2 ONLY | game > player > player_34_f2.c */
-/* Player. */
+/* File 2's pieces of characters and monsters, not yet sorted: a character's lift, door and water steps (action 1), the
+   monster state runners and death steps of several kinds, slides back to a saved place, a boss's line attacks in the
+   Underbelly, hit answers, motion blends, and freeing claim slots of players who are gone.
+
+   A character or monster runs one action at a time (act[0]), a step of it (act[1]) and pieces of the step (act[2]).
+   Distances and places are in game units; frames at 60 a second, or 30 with the half rate on.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -88,8 +96,12 @@ void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
 s32 Enemy_PickTarget(ActorF2 *a, s32 range);
 void func_00708360(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: an identity inline, so that
-   the divisor is read first, as in the original. File 2 only.
+/*
+   Code note (match): an identity inline, so that the divisor is read first, as in the original. Called by
+   Caterpillar_GlideToSentPose, Char_GetTurnStepTo, Enemy_SlideToSavedPos10, Enemy_SlideToSavedPos10B,
+   Enemy_SlideToSavedPos10C and others.
+   Name: worked out from what it does.
+
    Games: File 2 only.
    Versions: Japanese. */
 static inline s16 Identity_S16(s16 v) {
@@ -106,9 +118,12 @@ s32 Npc_MayInteractWith(ActorF2 *a, void *p, u32 range, s32 n, f32 far);
 void Enemy_StartMotionF2(ActorF2 *a, s16 motion, f32 start, f32 blend);
 
 /* Resets an actor's per-room state when it changes rooms: clears its flags and speed, clears its twelve motion layers,
-   clears the link words at 0xCF0 to 0xCF8 and the transition flags, then enters the room the way the session mode calls
-   for (Player_RoomStartOwn or func_0063FE30) and tells the session.
-   File 2 only. */
+   clears the link words at 0xCF0 to 0xCF8 and the transition flags, then enters the room the way the session mode
+   calls for (Player_RoomStartOwn or func_0063FE30) and tells the session. Called by Players_RoomStart.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_ResetForRoomChange(ActorF2 *a) {
     u32 i;
 
@@ -157,10 +172,13 @@ void Char_ResetForRoomChange(ActorF2 *a) {
     }
 }
 
-/* Action handler of a player: step 0 enters state 0x1A (byte 0x54B) and falls into step 1, which starts motion 0x205D,
-   blending over 6 frames unless it comes from motion 0x205C. When the motion has ended, step 3 asks
-   Zone_CheckLiftFloor with 0: on 1 it plays on from step 2, otherwise it goes to action 1 step 0x34.
-   File 2 only. */
+/* A player's step: piece 0 enters state 0x1A (byte 0x54B) and falls into step 1, which starts motion 0x205D, blending
+   over 6 frames unless it comes from motion 0x205C. When the motion has ended, step 3 asks Zone_CheckLiftFloor with 0:
+   on 1 it plays on from step 2, otherwise it goes to action 1 step 0x34. Runs from table jtbl_006DED10[0xf].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Player_LiftEnterUp(ActorF2 *a) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does */
@@ -215,8 +233,12 @@ void Player_LiftEnterUp(ActorF2 *a) {
     }
 }
 
-/* The same steps as Player_LiftEnterUp with motion 0x205E, asking Zone_CheckLiftFloor with 1.
-   File 2 only. */
+/* The same steps as Player_LiftEnterUp with motion 0x205E, asking Zone_CheckLiftFloor with 1. Runs from table
+   jtbl_006DED10[0x10].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Player_LiftEnterDown(ActorF2 *a) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does */
@@ -271,11 +293,14 @@ void Player_LiftEnterDown(ActorF2 *a) {
     }
 }
 
-/* Action handler: step 0 enters state 0xD, step 1 starts motion 0x204B and starts adding up the root motion's x, step 2
+/* A step: piece 0 enters state 0xD, piece 1 starts motion 0x204B and starts adding up the root motion's x, piece 2
    adds each frame's move until the sum reaches 120 and starts motion 0x2024, step 3 waits for the animation and ends
-   through Job_SendOwnKind4ToStep5F2, and step 0xFF restarts the action with motion 0x2050 (for the local player it also
-   drops the stick direction kept over a camera cut).
-   File 2 only. */
+   through Job_SendOwnKind4ToStep5F2, and step 0xFF restarts the action with motion 0x2050 (for the local player it
+   also drops the stick direction kept over a camera cut). Runs from table jtbl_006DED10[0x1b].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Player_DoorSlideOut(ActorF2 *a) {
     /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
     a->moveFlags |= 0xD;
@@ -338,11 +363,14 @@ void Player_DoorSlideOut(ActorF2 *a) {
     }
 }
 
-/* Action handler for entering a door: step 0 enters state 0xB, requests the room owner when the actor has the byte at
+/* The step for entering a door: piece 0 enters state 0xB, requests the room owner when the actor has the byte at
    0xABA, remembers the door spot from the actor's members and steps toward it; later steps keep stepping, start motion
    0x2053 and run the animation (setting flag 0x10000 on the event frame), start the color fade, and step 4 either
-   restarts the action (type 1) or runs the admitted cross-room action.
-   File 2 only. */
+   restarts the action (type 1) or runs the admitted cross-room action. Runs from table jtbl_006DED10[0x2b].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Player_DoorExit(ActorF2 *a) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
@@ -408,10 +436,14 @@ void Player_DoorExit(ActorF2 *a) {
     }
 }
 
-/* Action handler: step 0 refreshes the actor's class, moves it to its saved position and starts the effect, step 1
-   starts motion 0x205D or 0x205E by the action step and remembers the distance at 0xACC, step 2 counts the distance
-   down by the speed at 0x4E8 and, when spent, restarts the action 1 step 0x34 and sends the state message.
-   File 2 only. */
+/* A step: piece 0 refreshes the actor's class, moves it to its saved position and starts the effect, piece 1 starts
+   motion 0x205D or 0x205E by the action step and remembers the distance at 0xACC, step 2 counts the distance down by
+   the speed at 0x4E8 and, when spent, restarts the action 1 step 0x34 and sends the state message. Runs from table
+   jtbl_006DED10[0x45], jtbl_006DED10[0x5c].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Player_LiftArrive(ActorF2 *a) {
     s32 motion;
     f32 left;
@@ -467,9 +499,12 @@ void Player_LiftArrive(ActorF2 *a) {
     }
 }
 
-/* Action handler of a player: starts motion 0x205F (blending over 6 frames, or at once from motion 0x205C) and then
-   plays it at the speed at 0xBC0.
-   File 2 only. */
+/* A player's step: starts motion 0x205F (blending over 6 frames, or at once from motion 0x205C) and then plays it at
+   the speed at 0xBC0. Runs from table jtbl_006DED10[0x34].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Player_LiftWait(ActorF2 *a) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does */
@@ -499,10 +534,14 @@ void Player_LiftWait(ActorF2 *a) {
     }
 }
 
-/* Action handler: steps 0 and 1 pick the motion by the action's step (0x48 or 0x49, the second possibly swapped for the
-   value at 0xFF2 and with a random wait of 5 to 14), set the bytes at 0xCE8 and 0xCE9 and start the motion; step 2 runs
-   the animation, then either counts the byte at 0xFD4 up or counts the wait down and returns to step 1.
-   File 2 only. */
+/* A step: pieces 0 and 1 pick the motion by the action's step (0x48 or 0x49, the second possibly swapped for the value
+   at 0xFF2 and with a random wait of 5 to 14), set the bytes at 0xCE8 and 0xCE9 and start the motion; step 2 runs the
+   animation, then either counts the byte at 0xFD4 up or counts the wait down and returns to step 1. Runs from table
+   jtbl_006DED10[0x48], jtbl_006DED10[0x49].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_PlayScriptedMotion(ActorF2 *a) {
     s32 motion;
 
@@ -557,10 +596,13 @@ void Char_PlayScriptedMotion(ActorF2 *a) {
     }
 }
 
-/* Action handler of a player going to a door: step 0 keeps the spot at 0xABC and the heading at 0xAC8 and starts
+/* Action handler of a player going to a door: piece 0 keeps the spot at 0xABC and the heading at 0xAC8 and starts
    walking there, and steps go on until the player has arrived. Then motion 0x1016 plays and action 1 step 0x4A
-   follows.
-   File 2 only. */
+   follows. Runs from table jtbl_006DED10[0x56].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Player_DoorEnter(ActorF2 *a) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, flag 0x10 (not known yet) */
     a->moveFlags |= 0x17;
@@ -612,10 +654,13 @@ void Player_DoorEnter(ActorF2 *a) {
     }
 }
 
-/* Action handler for leaving a door: on a motion change it restarts the action 1 step 0x4A; otherwise step 0 remembers
-   the door spot from the actor's members and steps toward it, later steps keep stepping, then start motion 0x1017 and
-   wait for it, and step 0xFF restarts the action with motion 0x2050.
-   File 2 only. */
+/* The step for leaving a door: on a motion change it restarts the action 1 step 0x4A; otherwise piece 0 remembers the
+   door spot from the actor's members and steps toward it, later steps keep stepping, then start motion 0x1017 and wait
+   for it, and step 0xFF restarts the action with motion 0x2050. Runs from table jtbl_006DED10[0x57].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Player_DoorEnterQuick(ActorF2 *a) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, flag 0x10 (not known yet) */
     a->moveFlags |= 0x17;
@@ -676,10 +721,13 @@ void Player_DoorEnterQuick(ActorF2 *a) {
     }
 }
 
-/* Action handler for a door jump: step 0 remembers the door spot and steps toward it; later steps start motion 0x1018,
-   wait for it, fall until the actor reaches the floor, start motion 0x1019 with the surface effects and wait again
-   before restarting the actor at action 1 step 0x4A.
-   File 2 only. */
+/* The step for a door jump: piece 0 remembers the door spot and steps toward it; later steps start motion 0x1018, wait
+   for it, fall until the actor reaches the floor, start motion 0x1019 with the surface effects and wait again before
+   restarting the actor at action 1 step 0x4A. Runs from table jtbl_006DED10[0x58].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Player_DropIntoWater(ActorF2 *a) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, flag 0x10 (not known yet) */
     a->moveFlags |= 0x17;
@@ -756,10 +804,13 @@ void Player_DropIntoWater(ActorF2 *a) {
     }
 }
 
-/* Action handler: picks the motion from the table D_00728F40 by the byte at 0xBB3 and the actor's condition (column 3
-   while flag 8 is set), starts it and waits for the animation; the motion 0x2050 or the end of the animation restarts
-   the action at step 1.
-   File 2 only. */
+/* A step: picks the motion from the table D_00728F40 by the byte at 0xBB3 and the actor's condition (column 3 while
+   flag 8 is set), starts it and waits for the animation; the motion 0x2050 or the end of the animation restarts the
+   action at step 1. Runs from table jtbl_006DED10[0x62].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_PlayConditionMotion(ActorF2 *a) {
     u8 row;
     u16 motion;
@@ -824,10 +875,13 @@ void Char_PlayConditionMotion(ActorF2 *a) {
     }
 }
 
-/* Action handler: step 0 enters state 0x80 and clears the speed vector, step 1 starts the motion reference D_0071E018;
-   step 2 jumps to step 3 (motion 0x307B) when the flag at 0x116 is set and restarts the action when the animation ends;
-   step 4 does the same after motion 0x307B.
-   File 2 only. */
+/* A step: piece 0 enters state 0x80 and clears the speed vector, piece 1 starts the motion reference D_0071E018; piece
+   2 jumps to step 3 (motion 0x307B) when the flag at 0x116 is set and restarts the action when the animation ends;
+   step 4 does the same after motion 0x307B. Runs from table D_0071FFB0[0xf], D_0071FFB0[0x10].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Player_DuckOrCrouchReact(ActorF2 *a) {
     if (Char_TakeMotionChange(a)) {
         a->motionKind = 0; /* what others see it doing: nothing special */
@@ -904,10 +958,13 @@ void Player_DuckOrCrouchReact(ActorF2 *a) {
     }
 }
 
-/* Start of an actor that belongs to an enemy of kind 0x40: builds its matrix, hides it, sets its defaults and takes the
-   first active enemy of that kind as its target. Without one, or when that enemy's set has flag 1, it goes straight to
-   action 3.
-   File 2 only. */
+/* Start of an actor that belongs to an enemy of kind 0x40: builds its matrix, hides it, sets its defaults and takes
+   the first active enemy of that kind as its target. Without one, or when that enemy's set has flag 1, it goes
+   straight to action 3. Runs from table D_00720090[0x0].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_InitFollower(ActorF2 *a) {
     ActorF2 *node;
     ActorF2 *found;
@@ -952,8 +1009,11 @@ void Enemy_InitFollower(ActorF2 *a) {
 }
 
 /* Moves the actor by its speed at 0x4E4, turned by its rotation, with only the height kept and scaled by 0xC58, times
-   the factor at 0xF0.
-   File 2 only. */
+   the factor at 0xF0. Called by Actor_UpdateByTable.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Actor_ApplyScaledRootMove(ActorF2 *a) {
     f32 move[3];
     Mat44 rot;
@@ -973,8 +1033,11 @@ void Actor_ApplyScaledRootMove(ActorF2 *a) {
 }
 
 /* Counts the visible enemies of kind 0x3F that are in action 2, for an actor whose variant byte at 5 is 2; 0 for any
-   other.
-   File 2 only. */
+   other. Called by Enemy_WakeUp.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 Enemy_CountActiveKind3F(ActorF2 *a) {
     ActorF2 *node;
     s8 count;
@@ -994,9 +1057,13 @@ s8 Enemy_CountActiveKind3F(ActorF2 *a) {
     return count;
 }
 
-/* Action handler that slides the actor to a saved place: step 0 divides the move at 0xCC8 and the turn by 10 frames and
-   starts motion 2; step 1 applies them each frame and then puts back the saved position, heading, action and timers.
-   File 2 only. */
+/* The step that slides the actor to a saved place: piece 0 divides the move at 0xCC8 and the turn by 10 frames and
+   starts motion 2; piece 1 applies them each frame and then puts back the saved position, heading, action and timers.
+   Runs from table f2_D_00720130[0xe].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_SlideToSavedPos10(ActorF2 *a) {
     s16 n;
 
@@ -1034,8 +1101,11 @@ void Enemy_SlideToSavedPos10(ActorF2 *a) {
 }
 
 /* State dispatcher: on the first step it shows the enemy at its type's size and sets its collision mask and its value
-   from D_00720940; every frame it runs the handler for its step from D_00720170.
-   File 2 only. */
+   from D_00720940; every frame it runs the handler for its step from D_00720170. Runs from table D_00720110[0x2].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_UpdateClassA(ActorF2 *a) {
     f32 size;
 
@@ -1063,8 +1133,11 @@ void Enemy_UpdateClassA(ActorF2 *a) {
 }
 
 /* The same state dispatcher for the state with the handlers at D_00720190; every frame it also raises flag 0x10 of the
-   enemy's set and sets byte 0x32 to 0xFF once its health is gone.
-   File 2 only. */
+   enemy's set and sets byte 0x32 to 0xFF once its health is gone. Runs from table D_00720110[0x3].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_UpdateClassB(ActorF2 *a) {
     f32 size;
 
@@ -1095,9 +1168,12 @@ void Enemy_UpdateClassB(ActorF2 *a) {
     D_00720190[a->act[1]](a);
 }
 
-/* The same state dispatcher for the state with the handlers at D_007201B0; it sets byte 0x32 to 0xFF once the health is
-   gone and only sizes the enemy in steps 0 to 3.
-   File 2 only. */
+/* The same state dispatcher for the state with the handlers at D_007201B0; it sets byte 0x32 to 0xFF once the health
+   is gone and only sizes the enemy in steps 0 to 3. Runs from table D_00720110[0x4].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_UpdateClassC(ActorF2 *a) {
     f32 size;
 
@@ -1127,10 +1203,13 @@ void Enemy_UpdateClassC(ActorF2 *a) {
     D_007201B0[a->act[1]](a);
 }
 
-/* Action handler of a dead enemy: step 0 clears its health and starts motion 0x13, turning it round when it came from
-   motion 0x18; step 1 starts motion 0x14 (variant 0) or 0x15 when the timer has counted enough passes; step 2 plays
-   that out and goes to state 4 step 3.
-   File 2 only. */
+/* A dead monster's step: piece 0 clears its health and starts motion 0x13, turning it round when it came from motion
+   0x18; piece 1 starts motion 0x14 (variant 0) or 0x15 when the timer has counted enough passes; step 2 plays that out
+   and goes to state 4 step 3. Runs from table D_007201B0[0x2].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_DeathCollapse(ActorF2 *a) {
     s16 left;
 
@@ -1170,11 +1249,14 @@ void Enemy_DeathCollapse(ActorF2 *a) {
     }
 }
 
-/* Action handler: step 0 clears the actor's health, marks its enemy set and, in room 0xA variant 0x20, puts the actor
-   at its fixed spot and raises event flag 0x2E if we own the room; step 1 waits for the animation and raises event
-   flag 0x2F if we own the room; step 2 runs the animation; step 5 repeats the placement and starts motion 0x16 at
-   frame 350.
-   File 2 only. */
+/* A step: piece 0 clears the actor's health, marks its enemy set and, in room 0xA variant 0x20, puts the actor at its
+   fixed spot and raises event flag 0x2E if we own the room; step 1 waits for the animation and raises event flag 0x2F
+   if we own the room; step 2 runs the animation; step 5 repeats the placement and starts motion 0x16 at frame 350.
+   Runs from table D_007201B0[0x4].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Boss_DeathUnderbelly(ActorF2 *a) {
     a->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     a->enemyFlags |= 0x301;
@@ -1228,12 +1310,15 @@ void Boss_DeathUnderbelly(ActorF2 *a) {
     }
 }
 
-/* Action handler: step 0 shows the actor, restores its full health, sends the action record and, when func_0065A7E0
-   accepts, starts motion 0xA, otherwise it skips to step 0xFF; step 1 waits for the animation, drops the actor 150
-   units (times its scale) and starts motion 2; step 2 starts motion 0xB when the actor has fallen to within 116 units
-   (times its scale) of the floor; step 3 sends the record and hands over to Enemy_PickNextAction; every call copies the
-   position into the matrix.
-   File 2 only. */
+/* A step: piece 0 shows the actor, restores its full health, sends the action record and, when func_0065A7E0 accepts,
+   starts motion 0xA, otherwise it skips to step 0xFF; step 1 waits for the animation, drops the actor 150 units (times
+   its scale) and starts motion 2; piece 2 starts motion 0xB when the actor has fallen to within 116 units (times its
+   scale) of the floor; step 3 sends the record and hands over to Enemy_PickNextAction; every call copies the position
+   into the matrix. Runs from table D_007201D0[0x1].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_Revive(ActorF2 *a) {
 
     a->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
@@ -1287,8 +1372,12 @@ void Enemy_Revive(ActorF2 *a) {
 }
 
 /* Picks the enemy's next action: remembers the current action and step, clears the phases, runs the chooser for its
-   variant (byte 5) and arms its timers.
-   File 2 only. */
+   variant (byte 5) and arms its timers. Called by Enemy_FollowRoute, Enemy_Reappear, Enemy_Revive, func_00654A80,
+   hand_actor_over_to_target.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_PickNextAction(ActorF2 *a) {
     CallTable1 table;
 
@@ -1305,8 +1394,11 @@ void Enemy_PickNextAction(ActorF2 *a) {
 /* Picks the enemy's next state: 1 step 0xD while it is more than 50 short of the x limit 11488, 2 step 5 when the
    player passes the interaction test, 2 step 6 when the timer at 0xD26 is spent and the target is closer than the
    distance at 0xBD8, and otherwise what Boss_PickLineAttack picks or 1 step 3. An enemy that is not ours to run takes
-   1 step 3 instead of state 2.
-   File 2 only. */
+   1 step 3 instead of state 2. Runs from table D_00720210[0x10].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Boss_ChooseNextAction(ActorF2 *a, void *p) {
     if (!((f32)0x2CE0 - a->pos[0] <= 50.0f)) {
         a->act[0] = 1;
@@ -1327,10 +1419,13 @@ void Boss_ChooseNextAction(ActorF2 *a, void *p) {
     }
 }
 
-/* Starts the answer to a hit: remembers the player the enemy holds, passes a pending 1 at 0xB36 on to that player as 6,
-   works out which side the player is on, runs the hit kind's handler (byte 0x141) and returns what the handler for its
-   variant (byte 5) returns.
-   File 2 only. */
+/* Starts the answer to a hit: remembers the player the enemy holds, passes a pending 1 at 0xB36 on to that player as
+   6, works out which side the player is on, runs the hit kind's handler (byte 0x141) and returns what the handler for
+   its variant (byte 5) returns.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 u8 Enemy_OnHit(ActorF2 *a) {
     HeldTable table;
     ActorF2 *held;
@@ -1354,8 +1449,12 @@ u8 Enemy_OnHit(ActorF2 *a) {
 
 /* Starts the given motion on the actor with the given start frame and a blend picked by the motion it comes from and
    goes to (20 into or out of 0x1F or from 0x19, none out of 0x18, 0xA or 0xB, otherwise 10 for motions 6 to 9 and 0x1C
-   or when its first state byte is 1); when the motion is already playing it just plays the animation.
-   File 2 only. */
+   or when its first state byte is 1); when the motion is already playing it just plays the animation. Called by
+   Boss_DeathUnderbelly, Boss_PlayMoveClamped, Enemy_ChargeToLimit, Enemy_ChaseGoal, Enemy_DeathCollapse and others.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Actor_ChangeMotion(ActorF2 *a, s32 motion, f32 start) {
     f32 blend = 0.0f;
     s16 current = a->motion;
@@ -1383,8 +1482,12 @@ void Actor_ChangeMotion(ActorF2 *a, s32 motion, f32 start) {
 }
 
 /* Finds which of the three z positions in D_007201F8 is nearest to the actor, within 1000. When there is one and `out`
-   is given, fills it with (11488, -2700, that z). Returns its number, or -1.
-   File 2 only. */
+   is given, fills it with (11488, -2700, that z). Returns its number, or -1. Called by Boss_PickLineAttack,
+   Boss_PlayMoveClamped.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 Boss_NearestMarkerLine(ActorF2 *a, f32 *out) {
     s8 best;
     f32 bestDist;
@@ -1410,8 +1513,11 @@ s8 Boss_NearestMarkerLine(ActorF2 *a, f32 *out) {
 
 /* When the room is ours to run and the timer at 0xD28 is spent, notes which of the three z positions the enemy is
    nearest to and picks action 1 step 0xB or 0xC with a variant for the way to go from there. Returns 1 when it did,
-   otherwise 0.
-   File 2 only. */
+   otherwise 0. Called by Boss_ChooseNextAction, func_00658BA0.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 Boss_PickLineAttack(ActorF2 *a) {
     ActorAltF2 *alt = (ActorAltF2 *)a;
 
@@ -1445,9 +1551,11 @@ s8 Boss_PickLineAttack(ActorF2 *a) {
 }
 
 /* Hides the actor, unless its variant byte at 5 is 2: while Options.scenario is 0x15 to 0x17 and the event flag
-   numbered like the current room is set, and in room 0x20 while Options.scenario is 0xA and the byte at 0x3B31D5 is
-   3.
-   File 2 only. */
+   numbered like the current room is set, and in room 0x20 while Options.scenario is 0xA and the byte at 0x3B31D5 is 3.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_HideIfRoomDone(ActorF2 *a) {
     u16 scenario;
     u16 id;
@@ -1468,8 +1576,11 @@ void Enemy_HideIfRoomDone(ActorF2 *a) {
 }
 
 /* Plays a sound once the actor's motion crosses `frame`: the base number plus 16 times the actor's variant (byte 5),
-   plus a random offset below `count` when that is 2 or more.
-   File 2 only. */
+   plus a random offset below `count` when that is 2 or more. Called by func_0065BE00, func_0065C450.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Actor_VariantSoundAtFrame(s32 frame, ActorF2 *a, s32 base, s32 count, f32 speed) {
     s32 sound;
 
@@ -1484,7 +1595,10 @@ void Actor_VariantSoundAtFrame(s32 frame, ActorF2 *a, s32 base, s32 count, f32 s
 
 /* Frees the claim slots whose owner is gone: offline a character that is out of the game, online one that has left the
    session. The slot's owner becomes 0xFF, its timer -1, and the others are told.
-   File 2 only. */
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Session_ReleaseGoneSlots(void) {
     s32 i;
 
@@ -1511,7 +1625,10 @@ void Session_ReleaseGoneSlots(void) {
 }
 
 /* Walks the actor toward the point at 0xD84 and picks its next action when it is within 50 of it.
-   File 2 only. */
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_WalkToGoal(ActorF2 *a) {
     *(Vec3 *)a->unkC60 = *(Vec3 *)((ActorGoalF2 *)a)->goal;
     Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
@@ -1524,7 +1641,10 @@ void Enemy_WalkToGoal(ActorF2 *a) {
 /* Step of a slow chase: plays its motion, keeps its goal and turns toward it at a quarter of the turn limit. Once the
    timer at 0xC is spent f2_func_00687AD0 may take over. It goes to state 1 step 0 when flag 0x800 at 0xCB0 is gone and
    picks the next action when the timer at 0xE runs out.
-   File 2 only. */
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_ChaseTarget(ActorF2 *a) {
     s16 left;
 
@@ -1555,9 +1675,11 @@ void Enemy_ChaseTarget(ActorF2 *a) {
 }
 
 /* The same steps as Enemy_SlideToSavedPos10 over 20 frames, starting motion 3 when byte 0xCE2 says the place is far
-   and motion 2
-   when it is near.
-   File 2 only. */
+   and motion 2 when it is near. Runs from table gZombieMoveSteps[0x25].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_SlideToSavedPos20(ActorF2 *a) {
     s16 n;
 
@@ -1599,8 +1721,12 @@ void Enemy_SlideToSavedPos20(ActorF2 *a) {
     }
 }
 
-/* The same grab step as Zombie_SecondGrabHold, for the grab that Zombie_FirstGrabConnect (zombie/substeps_f2.c) starts.
-   File 2 only. */
+/* The same grab step as Zombie_SecondGrabHold, for the grab that Zombie_FirstGrabConnect (zombie/substeps_f2.c)
+   starts. Runs from table D_00726A60[0x3].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_HoldTarget(ActorF2 *a) {
     ActorF2 *target;
     Vec3 off;
@@ -1643,8 +1769,12 @@ void Enemy_HoldTarget(ActorF2 *a) {
     }
 }
 
-/* The same steps as Enemy_SlideToSavedPos10 over 20 frames, starting motion 7 through Enemy_SetMotion.
-   File 2 only. */
+/* The same steps as Enemy_SlideToSavedPos10 over 20 frames, starting motion 7 through Enemy_SetMotion. Runs from table
+   D_0074EC50[0xd].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_SlideToSavedPos20B(ActorF2 *a) {
     s16 n;
 
@@ -1681,9 +1811,12 @@ void Enemy_SlideToSavedPos20B(ActorF2 *a) {
     }
 }
 
-/* Action handler of a fall: plays motions 0x11, 0x14 and 0x17 in turn and then goes to action 4, step 1 when its set's
-   respawn byte is 1 (it comes back) and step 0 otherwise.
-   File 2 only. */
+/* The step of a fall: plays motions 0x11, 0x14 and 0x17 in turn and then goes to action 4, step 1 when its set's
+   respawn byte is 1 (it comes back) and step 0 otherwise. Runs from table D_0074ECB0[0x6].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_ThreePartMotion(ActorF2 *a) {
     switch (a->act[2]) {
     case 0:
@@ -1716,7 +1849,11 @@ void Enemy_ThreePartMotion(ActorF2 *a) {
 
 /* Runs the handler for the actor's current step, unless byte 0xD6B is 0 and it can pick a target: then func_00702300
    may start the next action when func_006FEF60 accepts the target within 150, and func_00702220 starts it when not.
-   File 2 only. */
+   Runs from table D_0074FF30[0x5].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_UpdateBrain(ActorF2 *a) {
     if (a->unkD6B == 0 && Enemy_PickTarget(a, 0xFA) != 0) {
         if (func_006FEF60(a, 0x8000, 150.0f) != 0) {
@@ -1734,7 +1871,10 @@ void Enemy_UpdateBrain(ActorF2 *a) {
 /* Looks behind the actor: takes the position of the player at D_24B2C4 as its goal (0xC60) and returns the number of
    the first of the four players that the actor, turned round for the test, notices within 500 units; -1 when there is
    none.
-   File 2 only. */
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 Enemy_FindPlayerInSight(ActorF2 *a) {
     u8 *p = gPlayers;
 
@@ -1751,8 +1891,11 @@ s8 Enemy_FindPlayerInSight(ActorF2 *a) {
     return -1;
 }
 
-/* The same steps as Enemy_SlideToSavedPos10, starting motion 5 through func_00701F10.
-   File 2 only. */
+/* The same steps as Enemy_SlideToSavedPos10, starting motion 5 through func_00701F10. Runs from table D_0074FF30[0xa].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_SlideToSavedPos10B(ActorF2 *a) {
     s16 n;
 
@@ -1789,8 +1932,11 @@ void Enemy_SlideToSavedPos10B(ActorF2 *a) {
 }
 
 /* The same steps as Enemy_SlideToSavedPos10, starting motion 4 or 3 by byte 0xCE2 unless motion 0x6E or 0x6F already
-   plays.
-   File 2 only. */
+   plays. Runs from table D_00750110[0xa].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_SlideToSavedPos10C(ActorF2 *a) {
     s16 n;
 
@@ -1838,7 +1984,11 @@ void Enemy_SlideToSavedPos10C(ActorF2 *a) {
 }
 
 /* The same steps as Enemy_SlideToSavedPos10 over 20 frames, with the motion routines func_0070E6D0 and func_0070E890.
-   File 2 only. */
+   Runs from table D_007507F0[0x8].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_SlideToSavedPos20C(ActorF2 *a) {
     s16 n;
 

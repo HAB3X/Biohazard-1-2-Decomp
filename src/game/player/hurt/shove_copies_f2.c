@@ -1,7 +1,14 @@
 /* FILE 2 ONLY | game > player > hurt > shove_copies_f2.c */
-/* File 2: three more copies of the step in which a character is shoved, staggers and is knocked flat. The first copy,
-   Char_StepShoved in hurt.c, explains every piece; these do the same, each with its own table of stagger animations.
-   Why the game has four is not known.
+/* File 2: three more copies of the hurt step in which a character is shoved, staggers and is knocked flat. The first
+   copy, Char_StepShoved in hurt.c (hurt step 0x4E), explains every piece; these do the same, each with its own list of
+   stagger animations. File 2's hurt-step runner (func_0059CC00, the switch of action 3) starts them at hurt steps 0x41
+   (Char_StepShoved4), 0x50 (Char_StepShoved2) and 0x53 (Char_StepShoved3); Char_StepShovedRandomSide in hurt.c is step
+   0x52. Which attacks lead to which step is not known yet.
+
+   Words used here: "who shoved it" comes from the character's hit record (hitterType, hitterIndex). The root bone is
+   bone 1 of the skeleton, the one the whole body hangs from; turning it turns the picture of the body without moving
+   the character. A quarter turn is 0x4000 (0x10000 is a full turn); D_00239DD8 holds minus a quarter turn in radians
+   (the unit the matrix code takes) and D_00239CDC plus a quarter turn.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -40,16 +47,21 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 /* A second, older set of names for some of a character's fields (see hurt.c). */
 #define V(o) ((CharView *)(o))
 #define CHAR_KIND(o) ((u8)(o)->motionGroup)
+/* The root bone's own turn (bone 1's local matrix, 0x40 into the bone the skeleton list at 0x824 of the model
+   points to). */
+#define ROOT_BONE_MATRIX(o) ((f32 *)(*(u8 **)((u8 *)(o)->model + 0x824) + 0x40))
 
-/* A character is shoved by someone, staggers and falls over: the second copy (its table is D_007190A0).
+/* A character is shoved by someone, staggers and falls over: hurt step 0x50, with its own stagger animations
+   (D_007190A0, two for each kind of character).
 
    What the player sees: the character turns to face whoever shoved it (or turns its back, if they are behind it),
    staggers to one side, then is knocked flat.
-   When the game runs it: once a frame while the character is in this step of the hurt action.
-   In: o, the character. Out: nothing; at the end File 2's knock-down function takes over.
+   When the game runs it: once a frame while the character is in hurt step 0x50.
+   In: o, the character. Out: nothing; at the end File 2's knock-down function (Char_KnockDownF2) takes over.
 
    The pieces, by the number in o->act[2]: 0 find who did it, turn, pick the side, start the stagger; 1 play it; 2 turn
    the body a quarter turn and knock it down.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -71,7 +83,7 @@ void Char_StepShoved2(DrawObjFull *o) {
         o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
-        t = Char_Get(V(o)->contact[0], V(o)->contact[1]); /* who did it, from its hit record */
+        t = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
         if (t == NULL) {
             o->motionKind = 0; /* what others see it doing: nothing special */
             o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
@@ -85,10 +97,10 @@ void Char_StepShoved2(DrawObjFull *o) {
             Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             return;
         }
-        /* Side 1 unless the hit record's "from behind" bit (0x80) is set. In front (within a quarter turn): face them
-           and swap the side. Behind: turn its back to them. */
+        /* Side 1 unless the hit record marks the shove as from behind (facingFlags 0x80). In front (within a quarter
+           turn): face them and swap the side. Behind: turn its back to them. */
         side = !(V(o)->facingFlags & 0x80);
-        yaw = Geom_HeadingTo(o->pos, (f32 *)(t + 0x38));
+        yaw = Geom_HeadingTo(o->pos, ((DrawObjFull *)t)->pos);
         if (flAbs((f32)(s16)(yaw - o->rot[1])) < 16384.0f) {
             side = !side;
             idx = (side & 1) + CHAR_KIND(o) * 2;
@@ -110,26 +122,28 @@ void Char_StepShoved2(DrawObjFull *o) {
             o->act[2]++; /* on to the next piece */
         }
         break;
-    /* Piece 2: turn the heading a quarter turn (0x4000) and the body's root bone back by the same (D_00239DD8 is minus
-       a quarter turn in radians, D_00239CDC plus), so the picture does not jump; then knock it down. */
+    /* Piece 2: turn the heading a quarter turn and the root bone back by the same, so the picture does not jump; then
+       knock it down. */
     case 2:
         if (o->act[3] == 0) {
             o->rot[1] += 0x4000;
-            flmatRotY33((f32 *)(*(u8 **)((u8 *)o->model + 0x824) + 0x40), D_00239DD8);
+            flmatRotY33(ROOT_BONE_MATRIX(o), D_00239DD8);
         } else {
             o->rot[1] -= 0x4000;
-            flmatRotY33((f32 *)(*(u8 **)((u8 *)o->model + 0x824) + 0x40), D_00239CDC);
+            flmatRotY33(ROOT_BONE_MATRIX(o), D_00239CDC);
         }
         Char_KnockDownF2(o, 1);
         break;
     }
 }
 
-/* The fourth copy (its table is D_00718F30). One difference from the others: besides turning the body's root bone, it
-   also notes the quarter turn in that bone's posed rotation.
-
-   What the player sees: the same shove, stagger and fall.
-   In: o, the character. Out: nothing; at the end File 2's knock-down function takes over.
+/* The same shove, stagger and fall as Char_StepShoved2, at hurt step 0x41, with its own stagger animations
+   (D_00718F30). One difference: after the quarter turn it also writes the turn into the root bone's current pose
+   (cur[1][1]), so the next frame's animation starts from the turned pose. What difference a player would see is not
+   known yet.
+   When the game runs it: once a frame while the character is in hurt step 0x41.
+   In: o, the character. Out: nothing; at the end Char_KnockDownF2 takes over.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -151,7 +165,7 @@ void Char_StepShoved4(DrawObjFull *o) {
         o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
-        t = Char_Get(V(o)->contact[0], V(o)->contact[1]); /* who did it, from its hit record */
+        t = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
         if (t == NULL) {
             o->motionKind = 0; /* what others see it doing: nothing special */
             o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
@@ -205,9 +219,14 @@ void Char_StepShoved4(DrawObjFull *o) {
         break;
     }
 }
-/* The third copy (its table is D_00719100). The same as Char_StepShoved2 above.
+/* The same shove, stagger and fall as Char_StepShoved2, at hurt step 0x53, with its own stagger animations
+   (D_00719100).
 
-   In: o, the character. Out: nothing; at the end File 2's knock-down function takes over.
+   What the player sees: the character turns to face whoever shoved it (or its back), staggers to one side and is
+   knocked flat.
+   When the game runs it: once a frame while the character is in hurt step 0x53.
+   In: o, the character. Out: nothing; at the end Char_KnockDownF2 takes over.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -229,7 +248,7 @@ void Char_StepShoved3(DrawObjFull *o) {
         o->motionKind = 0x90; /* what others see it doing: 0x90, "being shoved or knocked over" */
         o->startingMotion = 1; /* 1 while a special animation is being started */
         Char_SaveStart(o); /* remember where it stands as this begins */
-        t = Char_Get(V(o)->contact[0], V(o)->contact[1]); /* who did it, from its hit record */
+        t = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
         if (t == NULL) {
             o->motionKind = 0; /* what others see it doing: nothing special */
             o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
@@ -245,7 +264,7 @@ void Char_StepShoved3(DrawObjFull *o) {
         }
         /* Side 1 unless the "from behind" bit is set; in front, face them and swap the side; behind, turn its back. */
         side = !(V(o)->facingFlags & 0x80);
-        yaw = Geom_HeadingTo(o->pos, (f32 *)(t + 0x38));
+        yaw = Geom_HeadingTo(o->pos, ((DrawObjFull *)t)->pos);
         if (flAbs((f32)(s16)(yaw - o->rot[1])) < 16384.0f) {
             side = !side;
             idx = (side & 1) + CHAR_KIND(o) * 2;
@@ -271,10 +290,10 @@ void Char_StepShoved3(DrawObjFull *o) {
     case 2:
         if (o->act[3] == 0) {
             o->rot[1] += 0x4000;
-            flmatRotY33((f32 *)(*(u8 **)((u8 *)o->model + 0x824) + 0x40), D_00239DD8);
+            flmatRotY33(ROOT_BONE_MATRIX(o), D_00239DD8);
         } else {
             o->rot[1] -= 0x4000;
-            flmatRotY33((f32 *)(*(u8 **)((u8 *)o->model + 0x824) + 0x40), D_00239CDC);
+            flmatRotY33(ROOT_BONE_MATRIX(o), D_00239CDC);
         }
         Char_KnockDownF2(o, 1);
         break;

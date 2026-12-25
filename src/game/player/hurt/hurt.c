@@ -605,8 +605,8 @@ void Char_StepSideDrop(DrawObjFull *o) {
         2  turn the body a quarter turn to match how it fell, and knock it down
 
    How the games differ: File 2 also sets movement flag 0x10 and knocks the character down with its own function
-   (Char_KnockDownF2; the 1 is passed on to it). File 2 has three more copies of this step: Char_StepShovedRandomSide
-   below and two in shove_copies_f2.c.
+   (Char_KnockDownF2; the 1 is passed on to it). File 2 has four more copies of this step: Char_StepShovedRandomSide
+   below and three in shove_copies_f2.c.
 
    Games: Both games.
    Versions: Japanese. */

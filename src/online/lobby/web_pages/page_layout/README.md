@@ -59,7 +59,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `DispFontSize` | The widths of a full and a half-width character at the current font size, bold or not |
+| `DispFontSize` | Sets the widths of a full and a half-width character at the current font size, bold or not |
 | `next_line` | Goes to the next line; the page stays on the last of its 1000 |
 | `next_line_at` | The same, moving \*linePtr with it |
 | `wrap_to_next_line` | Wraps to the next line and returns the x it starts at; the second pass keeps the finished line's width, its left edge plus x |

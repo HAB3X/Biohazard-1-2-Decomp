@@ -42,7 +42,7 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `draw_single_item_list_page_f2` | Draws the results screen: as File 1's draw_single_item_list_page, with the share's line by language, boxes under the facts for chapters 6-11 and the chapter's ... |
+| `draw_single_item_list_page_f2` | Draws the results screen after an offline game, as File 1's draw_single_item_list_page: the frames and boxes, the scenario's name with the share of events ... |
 | `run_results_screen_f2` | Runs one frame of the results screen after an offline game (File 2's run_results_screen; the drawing function ResultsScreen_Draw draws it each frame) |
 | `draw_single_stats_page_f2` | draw_single_stats_page_f2: draws the first page of the results screen, the one with the player's numbers |
 

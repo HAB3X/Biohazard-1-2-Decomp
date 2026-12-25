@@ -15,6 +15,7 @@ int get_PS2RNA_sampling_frequency(char *rna) {
 
 /* Gives the Z offset set on a movie picture converter (SFX): the amount added to every depth (Z) value when the
    converter turns a movie picture into depth values for the graphics chip. It starts at 0 (sfx_InitHn).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_0013ED80.gcc.c func_0013ED88 (the same bytes as this function, under the donor's name)

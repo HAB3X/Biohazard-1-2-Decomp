@@ -2402,3 +2402,9 @@ ItemSlot_TakeUseCostF2 = 0x00586CC0; // type:func
 Combine_UseJunkPartsF2 = 0x00587DC0; // type:func
 // src: BEHAVIOUR finds David's vinyl tape combinations; File 1's name for its twin (rp-C14)
 Item_FindTapeCombine = 0x00588960; // type:func
+// src: BEHAVIOUR File 2 step 1 of gDogMoveSteps (row 1, as File 1 Dog_RoamStep): walks toward its route goal (Enemy_UpdateRouteGoal), looks for a target (Enemy_PickTarget), picks its next idle step; motion 5
+Dog_RoamStepF2 = 0x005DB170; // type:func
+// src: BEHAVIOUR File 2 step 3 of gDogMoveSteps: chases (motion 6), stops when the player hides, as File 1 Dog_ChaseStep
+Dog_ChaseStepF2 = 0x005DB3C0; // type:func
+// src: BEHAVIOUR File 2 step 3 of gDogHiddenStepsF2: drops in (gDogDropInReach, jump timer), as File 1 Dog_DropInStep
+Dog_DropInStepF2 = 0x005DDB90; // type:func

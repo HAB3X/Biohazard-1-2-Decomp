@@ -39,7 +39,7 @@ void SVM_UnlockVar(void);
 void SVM_UnlockSync(void);
 void SVM_UnlockDev(void);
 void SVM_UnlockThrd(void);
-void SVM_UnlockUsr(void);
+void SVM_UnlockEtc(void);
 int SVM_GetLockType(void);
 void SVM_CallErr(const char *format, ...);
 void SVM_CallErr1(const char *msg);

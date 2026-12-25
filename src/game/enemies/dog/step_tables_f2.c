@@ -22,9 +22,9 @@ EnemyStep gDogActions[6] = {
 /* Action 1, moving: its 9 steps. */
 EnemyStep gDogMoveSteps[9] = {
     Dog_SearchIdleStepF2,
-    func_005DB170,
+    Dog_RoamStepF2,
     Dog_ReactToTargetStep,
-    func_005DB3C0,
+    Dog_ChaseStepF2,
     func_005DB5B0,
     Dog_MoveStep6,
     Dog_IdleWaitStepF2,
@@ -56,6 +56,6 @@ ActorDStep gDogHiddenStepsF2[5] = {
     Dog_WaitForSignalStepF2,
     (ActorDStep)Dog_WakeUpStep,
     (ActorDStep)Dog_WaitOutDelayStep,
-    func_005DDB90,
+    Dog_DropInStepF2,
     Dog_HiddenReturnStepF2,
 };

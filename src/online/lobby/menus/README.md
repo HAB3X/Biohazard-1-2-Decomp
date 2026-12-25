@@ -52,9 +52,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `ConfigName_RunEditor` | Runs the name editor for one configuration: builds its page, shows the keyboard, stores the accepted name after censoring it, and returns 1 two frames later |
-| `ConfigName_ConfirmOrRename` | Asks to confirm a configuration (yes or back), then opens its name editor when it can be renamed |
-| `ConfigName_NameNew` | Names a new configuration from scratch: name it, choose to keep or retype it, and on cancel ask what to do with the ones already saved |
+| `ConfigName_RunEditor` | Runs the name editor for one configuration, a frame at a time: builds its page (layout page), shows the keyboard at x 76, y 280 for up to 16 letters, and keeps ... |
+| `ConfigName_ConfirmOrRename` | The question on a configuration the player chose: use it (yes) or rename it, or cancel back to the list |
+| `ConfigName_NameNew` | Names a new configuration from scratch: the player types its name, then chooses to keep it or type it again; leaving it empty asks what to do with the ones ... |
 
 ### [connection_text_f1.c](connection_text_f1.c)
 
@@ -677,7 +677,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Lobby_RunRankingLine` | Widget task: one line of the ranking list, by slot |
+| `Lobby_RunRankingLine` | Widget task: one line of the online ranking list, by slot |
 | `func_005C04F0` | Widget task: one line of the full ranking list, by slot as Lobby_RunRankingLine |
 
 ### [ranking_line_f2.c](ranking_line_f2.c)
@@ -694,22 +694,22 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `TextLine_Draw` | Widget callback: the plaza list's title, "AREA select" (Japanese on screen) |
-| `ServerMessageBox_Run` | Shows the server's message, or a fixed one when there is none, until a button closes it |
-| `PlazaSettings_TakeChanged` | Takes the server's answer: when the plaza settings changed, raises a flag and fetches the server's message |
-| `draw_yes_no_cursor` | Widget callback: the cursor of a yes/no box, beside the answer chosen |
-| `spawn_clock_widget` | Starts the clock widget |
-| `clock_widget_cb` | Draws the time at the bottom of the screen |
-| `ListWidget_Setup` | Sets a list widget up for its kind of list: which rows it shows and how far it can scroll |
-| `Screen_BuildWidgets` | Makes a screen's widgets from its list, with its heading |
-| `Widget_DrawTitle` | Widget callback: the "NO RECORD" line above the widget; the ranking list's line calls it for a row with no record, with the row, its slot and the view, which ... |
-| `Widget_SetOffset` | Moves the widget up a little from where it would be drawn |
-| `Widget_DrawDisplayList` | Draws the picture of the widget's number |
-| `ui_alloc_render_record` | Starts a widget that draws a picture for the target on the given channel |
-| `ui_task_anim_reset` | Resets the widget's animation: how fast it moves back, its colour and its visibility |
-| `create_two_modal_choice_cursor_callbacks` | Makes the two cursor widgets of a yes/no box; owner 2 uses the other pair of pictures |
-| `spawn_message_widget_with_data` | Makes a message box widget with its yes/no cursor; ids 0x86, 0x88 and 0xAF use other pictures or cursors |
-| `frames_to_clock_time` | Splits a play time in frames, at 30 a second, into hours (99 at most), minutes and seconds |
+| `TextLine_Draw` | Widget callback that draws the plaza list's title, "AREA select" (in Japanese), at size 28 near the top left of the screen |
+| `ServerMessageBox_Run` | Shows the server's message in a box until the player closes it |
+| `PlazaSettings_TakeChanged` | Takes the server's answer to the plaza settings request: when the plaza table changed, it raises the first of three flags (f2_D_006354A0) and asks the server ... |
+| `draw_yes_no_cursor` | Widget callback for one of the two cursor pictures of a yes/no box: it sits beside the answer chosen (page[0] picks the place from two tables, by box kind) |
+| `spawn_clock_widget` | Starts the clock widget (clock_widget_cb) in a free widget record |
+| `clock_widget_cb` | Widget callback that draws the clock at the bottom left of the screen as hours:minutes:seconds ("%02d:%02d:%02d"), from the frame count D_0062E210 |
+| `ListWidget_Setup` | Sets a list widget up for its kind of list (w->page): how many rows it has and how many show at once, from two tables, with the view at the top and rows 6 ... |
+| `Screen_BuildWidgets` | Makes a screen's widgets from its list in D_005E8B98 (by screen kind), then its heading (kind + 0x16) and the dark backing |
+| `Widget_DrawTitle` | Widget callback that draws the "NO RECORD" line 24 units above the widget, at size 24 |
+| `Widget_SetOffset` | Moves the widget's drawing 26 units up from its place |
+| `Widget_DrawDisplayList` | Widget callback that draws the picture list for the widget's number (D_005DC3AC) |
+| `ui_alloc_render_record` | Starts a widget that draws a picture for target on the given channel (func_005CDE80 does the drawing) |
+| `ui_task_anim_reset` | Resets a widget's look: no fade, full colour (all bits set), shown |
+| `create_two_modal_choice_cursor_callbacks` | Makes the two cursor widgets of a yes/no box (draw_yes_no_cursor): the plain picture and the blinking one, both 26 units up from their place |
+| `spawn_message_widget_with_data` | Makes a message box widget (func_005511B0 draws it) with its yes/no cursor |
+| `frames_to_clock_time` | Splits a time in frames, at 30 a second, into hours (99 at most), minutes and seconds: 108,000 frames an hour, 1,800 a minute |
 
 ### [scroll_bar_f1.c](scroll_bar_f1.c)
 

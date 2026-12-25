@@ -9,12 +9,12 @@ typedef char Sint8;
 typedef signed int Sint32;
 
 typedef struct {
-    Sint8 unk0;
-    Sint8 unk1;
-    Sint8 unk2;
+    Sint8 used;
+    Sint8 devtype;
+    Sint8 stat;
     char pad3[0x2D];
     Sint32 fd;
-    Sint32 unk34;
+    Sint32 error;
 } SRD_OBJ;
 
 typedef SRD_OBJ* SRD;
@@ -48,8 +48,8 @@ void srd_wait_hst(SRD srd) {
         SRD_SetHistory(0x1101);
 
         if (stat < 0) {
-            srd->unk2 = 9;
-            srd->unk34 = stat;
+            srd->stat = 9;
+            srd->error = stat;
             return;
         }
 

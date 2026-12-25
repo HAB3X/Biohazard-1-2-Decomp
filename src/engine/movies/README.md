@@ -64,12 +64,13 @@ Built into SUBMAIN.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 o
 | `play_game_over_movie` | Plays the game-over movie (PS2youdead.sfd) once, full screen, with its sound (Died.adx) |
 | `play_continue_movie` | Plays the continue movie (PS2continue.sfd) once, with its sound (continue.adx) |
 | `play_survivor_movie` | Plays the survivor movie (PS2ys.sfd) once, full size, with its sound (Survive.adx) |
-| `Movie_StartOpeningOnce` | Starts the opening movie (PS2opening.sfd) once, as the menu's movie (kind 2, a 512x368 player), with no loop: File 2's title and the collection's first scene ... |
-| `play_title_movie` | Starts the title movie: PS2title1_jpn.sfd, then PS2title2_jpn.sfd five times, without looping |
-| `Msg_InsertTwoHeaders` | Replaces the shown messages before first with two headers (0x1E, then 0x16 with first's speaker) and moves those after first up behind them |
-| `Msg_InsertThreeHeaders` | The same with a third header: 0x1E, 0x16 (first's speaker) and 0x1E |
-| `IsInGame` | 1 while a game is being played (gOptions.inGame) |
-| `play_ending_movie` | Plays an ending movie once, full size: n picks PS2end02NN.sfd by number (9 after D_0024B044 is set), 0 the default PS2ending.sfd |
+| `Movie_StartOpeningOnce` | Starts the opening movie (PS2opening.sfd) once, as the menu's movie (kind 2, a 512 by 368 player), with no loop |
+| `play_title_movie` | Starts the title movie: PS2title1_jpn.sfd, then PS2title2_jpn.sfd five times, one after another, without looping |
+| `Msg_InsertTwoHeaders` | Puts two header messages (0x1E, then 0x16 with first's speaker) in front of the shown messages and moves those after first up behind them, for scenario 6's ... |
+| `Msg_InsertThreeHeaders` | The same with a third header: 0x1E, 0x16 (first's speaker) and 0x1E with number 1 |
+| `IsInGame` | Answers 1 while a game is being played (gOptions.inGame), else 0 |
+| `Movie_PlayMessageMoviesF2` | File 2's Movie_PlayMessageMovies: queues the movie of every shown message (D_0035F730 names its file from the message's three bytes: text, number, speaker) and ... |
+| `play_ending_movie` | Plays an ending movie once, full size (512 by 448): n picks PS2end02&lt;n - 1>.sfd by number (9 when D_0024B044 is set, which Msg_InsertTwoHeaders sets), 0 the ... |
 
 ### [room_movie_tables_f1.c](room_movie_tables_f1.c)
 

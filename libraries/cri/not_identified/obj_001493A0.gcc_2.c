@@ -10,6 +10,7 @@ void *func_0015D820__as_memcpy(void *dst, const void *src, int n) __asm__("memcp
 
 /* Does nothing: the shut-down of CRI's MPS data reader (the reader of a movie's mixed sound and picture data),
    which has nothing to undo in this version.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001493A0.gcc.c func_001493A0 (the same bytes as this function, under the donor's name)
@@ -17,6 +18,7 @@ void MPSGET_Finish() {
 }
 
 /* Copies `n` bytes from `src` to `dst` (CRI's memory copy; it hands the work to memcpy).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/adx/obj_001493A0.gcc.c func_001493A8 (the same bytes as this function, under the donor's name)

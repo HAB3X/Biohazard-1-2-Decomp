@@ -104,9 +104,9 @@ Drafts that do not match the game yet: `Actor_StepFall`.
 
 | Function | What it does |
 |---|---|
-| `Char_StepShoved2` | A character is shoved by someone, staggers and falls over: the second copy (its table is D_007190A0) |
-| `Char_StepShoved4` | The fourth copy (its table is D_00718F30) |
-| `Char_StepShoved3` | The third copy (its table is D_00719100) |
+| `Char_StepShoved2` | A character is shoved by someone, staggers and falls over: hurt step 0x50, with its own stagger animations (D_007190A0, two for each kind of character) |
+| `Char_StepShoved4` | The same shove, stagger and fall as Char_StepShoved2, at hurt step 0x41, with its own stagger animations (D_00718F30) |
+| `Char_StepShoved3` | The same shove, stagger and fall as Char_StepShoved2, at hurt step 0x53, with its own stagger animations (D_00719100) |
 
 ### [struck_f2.c](struck_f2.c)
 

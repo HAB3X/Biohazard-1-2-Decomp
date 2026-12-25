@@ -17,6 +17,8 @@ extern char D_00223220[];
    through the connection.
    In: `p`, which port and kind of controller (0 for the usual ones); `buf`, memory for the controller's data, whose
    place in memory must be a whole multiple of 64 (the hardware copies in blocks of 64 bytes). Out: the connection's number, or a negative number on failure.
+   Called by PADPortOpen.
+   Name: from Sony's library names (Syphon Filter's decomp).
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B298.c scePad2CreateSocket

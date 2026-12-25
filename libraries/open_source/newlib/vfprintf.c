@@ -59,6 +59,11 @@ int __sbprintf(register FILE *fp, const char *fmt, va_list ap)  {
         return (ret);
 }
 
+/* The C library's vfprintf: writes text into a file, filling in the values the format text asks for ("%d" a whole
+   number, "%s" a text and so on). It is the worker behind printf and its relatives. In: `fp`, the file; `fmt`, the
+   format text; `ap`, the values. Out: how many letters were written, or -1 on an error.
+   Games: Both games.
+   Versions: Japanese. */
 // src: DW4 src/newlib/vfprintf.c vfprintf
 int
 vfprintf(FILE * fp ,

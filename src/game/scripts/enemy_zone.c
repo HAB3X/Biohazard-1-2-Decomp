@@ -1,12 +1,18 @@
 /* BOTH GAMES | game > scripts > enemy_zone.c */
-/* A kind 12 zone watches enemies with a given scene flag. */
+/* GAME.BIN: room script op 0x167, a flag set when enemies are in a kind 12 zone.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "enemy_zone.h"
 
-/* Op 0x167 raises the event or scene flag for enemies with scene flag args[3].
-   Mode 0 needs any one inside. Mode 1 needs at least one present and none outside.
-   Both games. */
+/* Room script op 0x167: sets a flag when enemies are in a kind 12 zone (args: zone number, 0 event flag or 1 scene
+   flag, the flag, the enemies' scene flag, mode). Mode 0 needs any one of those enemies inside; mode 1 needs every one
+   of them inside. The room's script runs it, for example to open a way once the enemies are in a place.
+   Returns 0 (the script goes on).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Scr_SetFlagWhenEnemiesInZone(u32 *args) {
     s32 id;
     u32 flag;
@@ -23,6 +29,7 @@ s32 Scr_SetFlagWhenEnemiesInZone(u32 *args) {
     sceneFlag = args[3];
     all = args[4];
 
+    /* no zones in the room at all */
     if (gFreeZoneCount == 0x80) {
         return 0;
     }
@@ -48,6 +55,7 @@ s32 Scr_SetFlagWhenEnemiesInZone(u32 *args) {
             break;
         }
     }
+    /* set the event flag, or the scene flag in gWorldState */
     if (found == 1) {
         if (scene == 0) {
             EvFlag_PutAsOurs(flag, 1);

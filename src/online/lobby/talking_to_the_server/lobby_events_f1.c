@@ -65,7 +65,7 @@ unsigned int strlen(const char *);
 
 /* Draws the windows for choosing and confirming the player's ID and handle name: their rows of text ("ID:", "HN:",
    and 未登録, "not registered", for an empty one), then the status line.
-   The status line's style and text are in the table's next entry.
+   The status line's style and text are in the table's next entry. Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void draw_id_and_handle_windows(LobbyLayoutWork *w) {
@@ -218,6 +218,7 @@ typedef struct {
 
 /* A member leaving the room (screen 0xE): removes it from the room's member list and from the 0x820-byte records at
    0xD8588 of the data gScreenWorkMem points to, closing the gap.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void RoomMember_Leave(NetResult res) {
@@ -271,14 +272,19 @@ void RoomMember_Leave(NetResult res) {
 
 void set_text_cell_20(f32, f32);
 
-/* A text line drawn above its place in the table.
+/* Gives y moved by d (the callers pass -20: a text line drawn 20 pixels above its place in the table). A helper of
+   draw_message_box_text. Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 static inline f32 Raised(f32 y, f32 d) {
     return y + d;
 }
 
-/* Draws the text of the message box with the given number, then the extra lines of the boxes that have them.
+/* Draws the text of message box number modal on a lobby web page's dialog: its lines from D_005DD390 (each in its
+   colour, 20 pixels above its place), then what some boxes add after their lines: D_005DF1FC[0] 190 pixels to the right
+   of the next line (or of the next two), or, for box 0x2D, that and the number 123 (0x7B) written by D_005F2B08. Boxes
+   0x18 and 0x51 have no lines of their own. The browser's dialog box runs it every frame it shows a numbered message
+   (dialog_boxes.c). Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void draw_message_box_text(s64 modal) {
@@ -292,6 +298,7 @@ void draw_message_box_text(s64 modal) {
         idx = modal;
         id = modal; /* match: the signed copy is taken before the table lookup */
         l = D_005DD390[idx];
+        /* The box's lines: up to and including the one marked last (kind not 0). */
         if (id != 0x18 && id != 0x51) {
             while (!l->kind) {
                 set_lobby_text_colour(l->style);
@@ -301,6 +308,7 @@ void draw_message_box_text(s64 modal) {
             set_lobby_text_colour(l->style);
             Lobby_DrawTextAlignedPlain(l->x, Raised(l->y, -20.0f), 2, l->text);
         }
+        /* What the box adds, by its number. */
         switch (idx) {
         case 0x31:
         case 0x32:
@@ -321,6 +329,7 @@ void draw_message_box_text(s64 modal) {
             Lobby_DrawTextAlignedPlain(l[1].x + 0xBE, Raised(l[1].y, -20.0f), 2, D_005DF1FC[0]);
             break;
         case 0x2C:
+            /* Two added lines. */
         case 0x72:
             set_lobby_text_colour(l[1].style);
             Lobby_DrawTextAlignedPlain(l[1].x + 0xBE, Raised(l[1].y, -20.0f), 2, D_005DF1FC[0]);
@@ -328,6 +337,7 @@ void draw_message_box_text(s64 modal) {
             Lobby_DrawTextAlignedPlain(l[2].x + 0xBE, Raised(l[2].y, -20.0f), 2, D_005DF1FC[0]);
             break;
         case 0x2D:
+            /* One added line and the number. */
             set_lobby_text_colour(l[1].style);
             Lobby_DrawTextAlignedPlain(l[1].x + 0xBE, Raised(l[1].y, -20.0f), 2, D_005DF1FC[0]);
             memset(buf, 0, 8);

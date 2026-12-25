@@ -20,6 +20,8 @@ int scePad2LinkDriver(int port);
    buttons. In: `port`, the connection; `profile`, where to put the list of buttons the
    controller reports. Out: the list's size in
    bytes, or -1 when no controller is answering.
+   Called by read_pad_socket.
+   Name: from Sony's library names (Syphon Filter's decomp).
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/libpad2.c scePad2GetButtonProfile

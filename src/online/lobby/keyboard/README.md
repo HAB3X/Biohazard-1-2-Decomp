@@ -12,10 +12,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `cmd_delete` | The Delete key: removes the character at the cursor from the letters typed, or, when none are waiting, from the text |
-| `hk_yn_hardkeyboard_check` | Whether a character typed on the USB keyboard may go into a name (hk_kbd_input_sub asks): a one-byte character (its second byte a space) if it is printable ... |
+| `cmd_delete` | The Delete key: removes the letter at the cursor from the letters typed (two bytes), or, when none are waiting, from the text (one letter, one or two bytes) |
+| `hk_yn_hardkeyboard_check` | Answers 1 when a letter typed on the USB keyboard may go into a name, else 0: a one-byte letter (its second byte a space) when it is printable ASCII (space to ... |
 | `cmd_kakutei_all` | Enters the letters typed: makes them full width and puts them into the text at the cursor, as far as the text's length allows |
-| `kbd_insert` | Inserts s into d at pos and returns the length inserted |
+| `kbd_insert` | Puts s into d at pos and answers the length put in, in bytes |
 
 ### [f_sk.c](f_sk.c)
 
@@ -152,25 +152,25 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `kbdExecServer` | Reads the USB keyboard once a frame: the key and the modifier keys down, and which of them are new |
-| `hk_get_key_state` | Copies the USB keyboard's state for the lobby's menus: the key down, last frame's and the new one, then the same for the modifier keys |
-| `HardKeyboard_move` | The on-screen keyboard's step for the USB keyboard: when a key other than last step's is down, runs what that key does (hk_kbd_input) |
-| `hk_alt_key_ck` | True while an Alt key is down |
-| `hk_shift_key_ck` | True while a Shift key is down |
-| `hk_ctrl_key_ck` | True while a Ctrl key is down |
-| `hk_kanainp_ck` | True when the keys type kana, not romaji |
+| `kbdExecServer` | Reads the USB keyboard once a frame while the lobby's text entry is up: the key down and the modifier keys down, and which of them are new since last frame (a ... |
+| `hk_get_key_state` | Copies the USB keyboard's state for the lobby's menus, six bytes: the key down, last frame's and the new one, then the same three for the modifier keys |
+| `HardKeyboard_move` |  |
+| `hk_alt_key_ck` | Answers nonzero while an Alt key is down; Alt with the katakana/hiragana key switches kana and romaji |
+| `hk_shift_key_ck` | Answers nonzero while a Shift key is down; Shift with the space bar goes back a kanji choice |
+| `hk_ctrl_key_ck` | Answers nonzero while a Ctrl key is down; Ctrl with Backspace or Delete removes a whole part of the text |
+| `hk_kanainp_ck` | Answers 1 when the keys type kana, 0 when they type romaji (Latin letters turned into kana) |
 | `hk_kanainp_chg` | Switches between typing kana and typing romaji |
 | `hk_kanainp_clr` | Goes back to typing romaji |
-| `hk_key_esc` | The Esc key: stops converting to kanji (and, for a symbol, drops what was typed), else drops the letters typed, else cancels the text entry |
+| `hk_key_esc` | The Esc key: stops choosing a kanji (and, for a symbol, drops what was typed), else drops the letters typed, else cancels the text entry; with the cancel sound |
 | `hk_key_space` | The space bar: with nothing typed, types a space (only from the USB keyboard, not from the pad: sk_cmd_input types the USB key while the USB keyboard has the ... |
-| `hk_key_backspace` | The Backspace key: removes the character before the cursor; with Ctrl, everything before it |
-| `hk_key_dakuten` | The dakuten key (゛, the voicing mark): when the keys type kana, joins the mark to the kana before the cursor (cmd_dakuten); else types the key's own character ... |
+| `hk_key_backspace` | The Backspace key: removes the letter before the cursor; with Ctrl, everything before it |
+| `hk_key_dakuten` | The dakuten key (゛, the voicing mark): when the keys type kana, joins the mark to the kana before the cursor (cmd_dakuten); else types the key's own letter ... |
 | `hk_key_handakuten` | The handakuten key (゜, the p-sound mark): when the keys type kana, joins the mark to the kana before the cursor (cmd_handakuten); else types the key's own ... |
-| `hk_key_f1` | The F1 key: the next palette of the on-screen keyboard, unless converting |
-| `hk_key_f2` | The F2 key: the palette before, unless converting |
-| `hk_key_f3` | The F3 key: goes to the free-key palette when this kind of entry has one and the input mode allows it |
-| `hk_key_f4` | The F4 key: goes to the fixed-phrase palette in the same way, first entering what is typed |
-| `hk_key_home` | The Home key, while letters are typed: puts the cursor at the start |
-| `hk_key_delete` | The Delete key: removes the character at the cursor; with Ctrl, everything from there on |
+| `hk_key_f1` | The F1 key: the on-screen keyboard's next page of letters; sound 5 instead while choosing a kanji |
+| `hk_key_f2` | The F2 key: the on-screen keyboard's page before; sound 5 instead while choosing a kanji |
+| `hk_key_f3` | The F3 key: goes to the free-key page when this kind of entry has one and the input mode allows it, with the confirm sound; else sound 5 |
+| `hk_key_f4` | The F4 key: goes to the fixed-phrase page in the same way, first entering what is typed |
+| `hk_key_home` | The Home key, while letters are typed: puts the cursor at the start, with the confirm sound (sound 5 when there is nothing to do) |
+| `hk_key_delete` | The Delete key: removes the letter at the cursor; with Ctrl, everything from there on |
 
 Made by `tools/signs.py`.

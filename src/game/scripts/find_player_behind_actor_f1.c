@@ -1,5 +1,7 @@
 /* FILE 1 ONLY | game > scripts > find_player_behind_actor_f1.c */
-/* Finds the first of the four players behind an actor, within 500 units (File 1). */
+/* GAME.BIN, File 1: finding a player behind an actor, within 500 game units.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -10,9 +12,12 @@
 extern u8 gPlayers[];
 
 
-/* Returns the index of the first of the four players behind the actor, within 500 units, that the actor may act on, or
-   -1 (it turns the actor half round for the test and back).
-   File 1 only. */
+/* Finds the first of the four players behind actor t: one t would notice if it faced the other way, within 500 game
+   units and a 0x5550 angle (a third of a turn; 0x10000 is a full turn). It turns t half round (0x8000) for the test
+   and back. Returns that player's number, or -1 when none is behind.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
 s8 Actor_FindPlayerBehind(Thing *t) {
     u8 *p = gPlayers;
 

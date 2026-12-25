@@ -38,7 +38,8 @@ void *_sceRpcGetPacket(sceSifRpcState *state)  {
         if (!(packet->rpch.rec_id & SIF_RPC_PKT_USED)) {
             /* Step 2. Mark it used and remember which slot it is. */
             packet->rpch.rec_id = (i << 16) | SIF_RPC_PKT_CLIENT | SIF_RPC_PKT_USED;
-            /* Step 3. Give it the next serial number. The number 1 is skipped. */
+            /* Step 3. Give it the next serial number. When the count reaches 1, the message still gets 1, but the count
+               jumps on to 2, so the next message gets 3. */
             state->pid++;
             if (state->pid == 1) {
                 state->pid++;

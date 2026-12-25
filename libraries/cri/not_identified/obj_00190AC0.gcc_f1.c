@@ -10,6 +10,7 @@ void SFLIB_SetErr(int sfd, int err);
 /* The standby step of the picture-output part (SFVOM). The movie decoder (Sofdec) gives each of its parts a table of
    14 steps (cri_sdk_tables_f1.c) and runs the matching step of every part when a movie is made ready to play. This part
    has no work to do then, so its step is empty. Out: 0 (no error).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_00190AC0.gcc.c func_00190BA8 (the same bytes as this function, under the donor's name)
@@ -20,6 +21,7 @@ int SFVOM_Standby() {
 /* The start step of the picture-output part (SFVOM). The movie decoder (Sofdec) gives each of its parts a table of
    14 steps (cri_sdk_tables_f1.c) and runs the matching step of every part when a movie starts playing. This part has no
    work to do then, so its step is empty. Out: 0 (no error).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_00190AC0.gcc.c func_00190BB0 (the same bytes as this function, under the donor's name)
@@ -30,6 +32,7 @@ int SFVOM_Start() {
 /* The stop step of the picture-output part (SFVOM). The movie decoder (Sofdec) gives each of its parts a table of 14
    steps (cri_sdk_tables_f1.c) and runs the matching step of every part when a movie is stopped. This part has no work
    to do then, so its step is empty. Out: 0 (no error).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_00190AC0.gcc.c func_00190BB8 (the same bytes as this function, under the donor's name)
@@ -37,7 +40,10 @@ int SFVOM_Stop() {
     return 0;
 }
 
-/* Stands in for a movie-decoder function this version does not support: reports error 0xFF000701.
+/* Stands in for the picture-output part's "get a place to write" step, which this version of the movie decoder does
+   not support: it reports the movie library's error 0xFF000701 and gives
+   nothing back.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: File 1 only.
    Versions: Japanese. */
 // src: DMC3 src/lib/cri/misc/obj_00190AC0.gcc.c func_00190BE8 (the same bytes as this function, under the donor's name)

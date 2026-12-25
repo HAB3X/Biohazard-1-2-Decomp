@@ -19,6 +19,8 @@ extern int sceDbcReceiveData(int a, int b, int *len, unsigned char *out);
 
 /* Says what state a controller connection is in. The game checks it before reading buttons, and uses it to notice a
    controller being pulled out. In: `dev`, the connection. Out: the state number the controller reports (one byte, 0 to 255); 0 when nothing can be read.
+   Called by read_pad_socket, scePad2GetButtonProfile.
+   Name: from Sony's library names (Syphon Filter's decomp).
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libdbc/libdbc_26B5A0.c scePad2GetState

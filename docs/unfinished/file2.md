@@ -99,7 +99,7 @@ One folder or file per enemy, and what they share.
 | `func_0054CF20` | `game` 0054CF20 | 109 | [regis_licker_anchor_task.c](../../src/game/enemies/regis_licker/regis_licker_anchor_task.c) | Calls Task\_Free |
 | `func_005DC3B0` | `game` 005DC3B0 | 109 | [dog_wait_and_glide.c](../../src/game/enemies/dog/dog_wait_and_glide.c) | Calls Dog\_ChangeMotion, Actor\_AdvanceMotionTracks, S16\_ClampAbs |
 | `Dog_ChooseNextAction` | `game` 005DE340 | 109 | [dog_update_f2.c](../../src/game/enemies/dog/dog_update_f2.c) | Its name says: Dog ChooseNextAction |
-| `func_005DB170` | `game` 005DB170 | 110 | [dog_idle_steps_f2.c](../../src/game/enemies/dog/dog_idle_steps_f2.c) | Calls Dog\_ChangeMotion, Actor\_SetTrackRestartMarks, Enemy\_UpdateRouteGoal |
+| `Dog_RoamStepF2` | `game` 005DB170 | 110 | [dog_idle_steps_f2.c](../../src/game/enemies/dog/dog_idle_steps_f2.c) | Its name says: Dog RoamStepF2 |
 | `func_00581630` | `game` 00581630 | 112 | [gamma_hunter_get_up_f2.c](../../src/game/enemies/gamma_hunter/gamma_hunter_get_up_f2.c) | Calls GammaHunter\_PlayMotion, Enemy\_ForgetTargets, Actor\_AdvanceMotionTracks |
 | `func_00682BC0` | `game` 00682BC0 | 113 | [zombie_enemy45_f2.c](../../src/game/enemies/zombie/zombie_enemy45_f2.c) | Calls Actor\_RotateVector, Zone\_Trigger, Switch\_GetStatus |
 | `func_0062B160` | `game` 0062B160 | 114 | [scissortail.c](../../src/game/enemies/scissortail/scissortail.c) | Calls Enemy\_SendChangedMessage, Effect\_StartPairAtPoint, Scissortail\_StartMotion |
@@ -120,7 +120,7 @@ One folder or file per enemy, and what they share.
 | `func_0058B7E0` | `game` 0058B7E0 | 123 | [dog_update_f2.c](../../src/game/enemies/dog/dog_update_f2.c) | Calls Actor\_StartFollowEffect, func\_0058D640, func\_0058DA60 |
 | `func_005E6450` | `game` 005E6450 | 123 | [zombie_enemy45_f2.c](../../src/game/enemies/zombie/zombie_enemy45_f2.c) | Calls Enemy\_TurnYawLimited, Actor\_AdvanceMotionTracks, Enemy45\_SetStep |
 | `func_005E7090` | `game` 005E7090 | 123 | [zombie_f2.c](../../src/game/enemies/zombie/zombie_f2.c) | Calls Actor\_SetTrackRestartMarks, move\_actor\_by\_rotated\_offset, Actor\_AdvanceMotionTracks |
-| `func_005DB3C0` | `game` 005DB3C0 | 124 | [dog.c](../../src/game/enemies/dog/dog.c) | Calls Dog\_ChangeMotion, Actor\_SetTrackRestartMarks, Enemy\_UpdateChaseGoal |
+| `Dog_ChaseStepF2` | `game` 005DB3C0 | 124 | [dog.c](../../src/game/enemies/dog/dog.c) | Its name says: Dog ChaseStepF2 |
 | `func_006852F0` | `game` 006852F0 | 124 | [zombie_state.c](../../src/game/enemies/zombie/zombie_state.c) | Calls Enemy\_EnterAction, probe\_rotated\_offset\_against\_grid, Enemy\_IsPointWithinRange |
 | `func_00663560` | `game` 00674640 | 125 | [low_detail_zombie.c](../../src/game/enemies/low_detail_zombie.c) | Called by Room\_UpdateDoorsAndSwitches |
 | `func_0069C390` | `game` 0069C390 | 125 | [caterpillar_long_crawl_f2.c](../../src/game/enemies/caterpillar/caterpillar_long_crawl_f2.c) | Called by func\_0069B530 |
@@ -143,7 +143,7 @@ One folder or file per enemy, and what they share.
 | `GammaHunter_GrabSwallowJump` | `game` 00580840 | 158 | [the other game's C](../../src/game/enemies/gamma_hunter/actions.c#L261) | Runs the 5-step leaping grab-and-swallow sequence in motions 0x19..0x1C. How the games differ: File 2 has its own, not turned into C yet |
 | `func_0054D2E0` | `game` 0054D2E0 | 159 | [regis_licker_anchor_task.c](../../src/game/enemies/regis_licker/regis_licker_anchor_task.c) | Calls Task\_Free |
 | `func_005DE0C0` | `game` 005DE0C0 | 159 | [dog_update_f2.c](../../src/game/enemies/dog/dog_update_f2.c) | Called by Dog\_ChooseNextAction. Calls Enemy\_GetAngleFromPlayer, Npc\_MayInteractWith, Enemy\_BothOnUnmarkedFloor |
-| `func_005DDB90` | `game` 005DDB90 | 162 | [dog_wait_and_glide.c](../../src/game/enemies/dog/dog_wait_and_glide.c) | Calls Dog\_ChangeMotion, Enemy\_SendChangedMessage, Actor\_AdvanceMotionTracks |
+| `Dog_DropInStepF2` | `game` 005DDB90 | 162 | [dog_wait_and_glide.c](../../src/game/enemies/dog/dog_wait_and_glide.c) | Its name says: Dog DropInStepF2 |
 | `func_005E9D30` | `game` 005E9D30 | 162 | [zombie_f2.c](../../src/game/enemies/zombie/zombie_f2.c) | Called by Zombie\_UpdateHeadLook |
 | `func_0062FFD0` | `game` 0062FFD0 | 163 | [wall_probe.c](../../src/game/enemies/scissortail/wall_probe.c) | Called by func\_00629A80. Calls Coll\_GetFloorHeight |
 | `func_005E57A0` | `game` 005E57A0 | 164 | [zombie_f2.c](../../src/game/enemies/zombie/zombie_f2.c) | Calls Enemy\_PickTarget, Enemy\_FindNextRouteDoorPose, Enemy45\_SetStep |
@@ -513,14 +513,14 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `func_0070C740` | `game` 0070C740 | 80 | [player_34_f2.c](../../src/game/player/player_34_f2.c) | Calls Sound\_StartFromBank, func\_0070E6D0, func\_0070E890 |
 | `func_007020D0` | `game` 007020D0 | 82 | [player_22_f2.c](../../src/game/player/player_22_f2.c) | Called by func\_00701FE0. Calls Enemy\_FindPlayerInSight, func\_00701F00 |
 | `func_00708550` | `game` 00708550 | 82 | [player_22_f2.c](../../src/game/player/player_22_f2.c) | Called by func\_00708430. Calls Player\_OwnsActorRoom, func\_00708950 |
-| `Scissortail_ReactToHit` | `game` 0062E1D0 | 84 | [draft](../../src/game/player/player_32_f2.c#L295) | Rolls a chance from the actor's health fraction (4, 8, 20 or 80 per cent); on success the actor starts action 1 step 9 or 4 (and phase 2 in two states), otherwise it picks a response to its target |
+| `Scissortail_ReactToHit` | `game` 0062E1D0 | 84 | [draft](../../src/game/player/player_32_f2.c#L314) | What the scissortail does after a hit: a chance by how much health it has left (4, 8, 20 or 80 per cent); on a hit of the chance it starts action 1 step 9 or 4 (and piece 2 in two steps), else it ... |
 | `f2_func_00656CA0` | `game` 00656CA0 | 85 | [player_28_f2.c](../../src/game/player/player_28_f2.c) | Calls Actor\_ChangeMotion, Actor\_SetTrackRestartMarks, Actor\_AdvanceMotionTracks |
 | `func_0059F2C0` | `game` 0059F2C0 | 86 | [hurt_step_dead.c](../../src/game/player/hurt/hurt_step_dead.c) | Called by func\_0059CC00. Calls Char\_TakeMotionChange, Char\_SaveStart, or\_primary\_motion\_track\_flags\_82 |
 | `func_007002D0` | `game` 007002D0 | 86 | [player_9_f2.c](../../src/game/player/player_9_f2.c) | Calls Nav\_NextPoint, Actor\_AdvanceMotionTracks, Enemy\_TurnTowardPosF2 |
-| `interpolate_position_smooth` | `game` 00639B90 | 87 | [draft](../../src/game/player/player_32_f2.c#L475) | Moves from `from` toward `to` along the straight line by the fraction x / y of the distance, eased by a Hermite curve |
+| `interpolate_position_smooth` | `game` 00639B90 | 87 | [draft](../../src/game/player/player_32_f2.c#L516) | Gives the point a fraction x / y of the way from `from` to `to`, eased so the move starts and ends gently (a Hermite curve) |
 | `func_006F50A0` | `game` 006F50A0 | 87 | [player_28_f2.c](../../src/game/player/player_28_f2.c) | Called by func\_006F4D40, func\_006F5500. Calls Actor\_AdvanceMotionTracks, Actor\_CheckSpecialFloor, Enemy\_HasTouchedCharacter |
 | `func_0055F9D0` | `game` 0055F9D0 | 88 | [player_3.c](../../src/game/player/player_3.c) | Called by Char\_LookUpMotionVariant, Char\_LookUpMotionVariantEntry |
-| `Vec3_BlendSpeedingUp` | `game` 00639CF0 | 88 | [draft](../../src/game/player/player_32_f2.c#L501) | The same movement with another Hermite curve (start slope 0, end slope 3) |
+| `Vec3_BlendSpeedingUp` | `game` 00639CF0 | 88 | [draft](../../src/game/player/player_32_f2.c#L545) | As interpolate\_position\_smooth with another curve, which starts slowly and ends fast (start slope 0, end slope 3) |
 | `func_00660390` | `game` 00660390 | 88 | [player_4.c](../../src/game/player/player_4.c) | Called by run\_item\_confirm\_screen\_a, run\_item\_confirm\_screen\_b. Calls show\_item\_notice\_lines |
 | `func_006FBEC0` | `game` 006FBEC0 | 88 | [player_30_f2.c](../../src/game/player/player_30_f2.c) | Calls Job\_Clear |
 | `func_0058D640` | `game` 0058D640 | 89 | [player_32_f2.c](../../src/game/player/player_32_f2.c) | Called by Enemy\_ResetToIdle, func\_0058B640, func\_0058B7E0 |
@@ -601,7 +601,7 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `func_005D89C0` | `game` 005D89C0 | 128 | [player_20_f2.c](../../src/game/player/player_20_f2.c) | Calls Actor\_ChangeMotionSlow, Enemy\_ForgetTargets, Spots\_Get |
 | `func_006E8B00` | `game` 006E8B00 | 128 | [player_36_f2.c](../../src/game/player/player_36_f2.c) | Called by Enemy\_ApplyMessage. Calls decode\_int\_xyz, read\_low\_order\_integer\_bits, Enemy\_FindActiveOfSet |
 | `func_006E90D0` | `game` 006E90D0 | 128 | [player_36_f2.c](../../src/game/player/player_36_f2.c) | Called by Enemy\_WriteMessage. Calls encode\_float\_xyz, append\_low\_order\_integer\_bits, EnemySet\_ClearFollowFlag |
-| `Claim_SendChanges` | `game` 006607E0 | 129 | [draft](../../src/game/player/player_4.c#L896) | Once a frame: sends the marks' changes (and the queued 5-byte messages) to the others |
+| `Claim_SendChanges` | `game` 006607E0 | 129 | [draft](../../src/game/player/player_4.c#L989) | Once a frame: sends the room marks' changes and the queued 5-byte messages to the other players |
 | `func_00556BE0` | `game` 00556BE0 | 131 | [player_f2.c](../../src/game/player/player_f2.c) | Called by func\_00554C20. Calls Char\_CheckZonesAndIdle, Char\_StepReadyWeapon |
 | `func_0055BCC0` | `game` 0055BCC0 | 131 | [player_f2.c](../../src/game/player/player_f2.c) | Calls Char\_SaveStart, Player\_ReduceMashCount |
 | `func_00659C90` | `game` 00659C90 | 131 | [player_34_f2.c](../../src/game/player/player_34_f2.c) | Called by func\_006541C0 |
@@ -793,7 +793,7 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `actor_action_two_secondary_resource_animation_candidate` | `game` 0064D5C0 | 351 | [player_34_f2.c](../../src/game/player/player_34_f2.c) | Its name says: actor action two secondary resource animation |
 | `Coll_SphereCapsule` | `game` 005F7070 | 353 | [draft](../../src/game/player/player.c#L1167) | Answers 1 when a ball (centre p, radius r) touches a capsule c (see hit\_cap\_pk), else 0 |
 | `func_0060B880` | `game` 0060B880 | 353 | [push_and_scripted_f2.c](../../src/game/player/push_and_scripted/push_and_scripted_f2.c) | Calls Char\_TakeMotionChange, Grid\_AddStander, Char\_SaveStart |
-| `Npc_SendActionToOthers` | `game` 00663D10 | 356 | [the other game's C](../../src/game/player/player_4.c#L1167) | Sends an NPC's state (kinds 0-7) to the other players, keeping its gNpcRecords record up to date |
+| `Npc_SendActionToOthers` | `game` 00663D10 | 356 | [the other game's C](../../src/game/player/player_4.c#L1301) | Sends an NPC's state (kinds 0-7) to the other players, keeping its gNpcRecords record up to date |
 | `func_005D4860` | `game` 005D4860 | 372 | [action_step_starts.c](../../src/game/player/commands/action_step_starts.c) | Calls EvFlag\_PutAsOurs, Enemy\_SendChangedMessage, Enemy\_RollStepTimer |
 | `func_00702C10` | `game` 00702C10 | 373 | [player_36_f2.c](../../src/game/player/player_36_f2.c) | Called by func\_00701BF0. Calls Char\_FindFloor, Actor\_RotateVector |
 | `func_00618BA0` | `game` 00618BA0 | 374 | [held_by_zombie.c](../../src/game/player/held_by_zombie.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |
@@ -1004,14 +1004,14 @@ The inventory screen, the item box, the map, the file reader and item messages.
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
 | `f2_func_006B5330` | `game` 006B5330 | 23 | [files_and_map_f2.c](../../src/menus/inventory_map_and_files/files_and_map_f2.c) | Nothing known yet |
-| `load_item_message_files` | `game` 006BB0F0 | 25 | [map_screen_loading_f2.c](../../src/menus/inventory_map_and_files/map_screen_loading_f2.c) | As in the other game: Loads the map display's pictures and message table, with the map definition when which is 1 and the files screen's otherwise; -1 loads again whichever was loaded last |
+| `load_item_message_files` | `game` 006BB0F0 | 25 | [map_screen_loading_f2.c](../../src/menus/inventory_map_and_files/map_screen_loading_f2.c) | As in the other game: Loads the item message files: itmsg.dat (into D\_0023BFC0), the scenario's itmsg&lt;number>.dat (D\_0023BFC4; from the room archive when the game reads archives) and spitem.dat ... |
 | `f2_func_006B5440` | `game` 006B5440 | 36 | [files_and_map_f2.c](../../src/menus/inventory_map_and_files/files_and_map_f2.c) | Called by load\_screen\_data\_packs, start\_screen\_data\_load. Calls setup\_image\_packet\_buffers, setup\_file\_image\_packet\_buffers |
 | `func_006B4FE0` | `game` 006B4FE0 | 47 | [files_and_map_f2.c](../../src/menus/inventory_map_and_files/files_and_map_f2.c) | Nothing known yet |
 | `func_006BCF00` | `game` 006BCF00 | 49 | [item_screen_actions_f2.c](../../src/menus/inventory_map_and_files/item_screen_actions_f2.c) | Called by Speech\_Update, show\_item\_notice\_lines |
 | `load_door_records_f2` | `game` 006BAD50 | 62 | [draft](../../src/menus/inventory_map_and_files/map_screen_loading_f2.c#L159) | Copies the pack's door piece into the door area (gOptions.door, 0x4000 bytes, cleared first) when a scenario starts, and turns its offsets into addresses, as File 1's load\_door\_records does for its ... |
 | `func_006C66A0` | `game` 006C66A0 | 65 | [file_screen_pages_f2.c](../../src/menus/inventory_map_and_files/file_screen_pages_f2.c) | Called by func\_006AE420. Calls decode\_message\_text\_range |
 | `draw_screen_tab_strip` | `game` 006B9A00 | 66 | [draft](../../src/menus/inventory_map_and_files/item_screen_f2.c#L108) | Draws the strip of three tab pieces across the top of the item message window, then the piece of the current tab (D\_00723F9E) with its background scrolling |
-| `ItemMenu_GetCellListKind` | `game` 006BE890 | 66 | [item_notices_f2.c](../../src/menus/inventory_map_and_files/item_notices_f2.c) | As in the other game: Stores in gCellListKind the byte at offset 0x10 of the item info for an inventory slot (0 when the slot is empty); base == NULL selects the current inventory's slot, else a slot ... |
+| `ItemMenu_GetCellListKind` | `game` 006BE890 | 66 | [item_notices_f2.c](../../src/menus/inventory_map_and_files/item_notices_f2.c) | As in the other game: Answers which list of actions an item cell has (byte 0x10 of its item's info: the row of D\_006D8AB0 the action box shows), 0 for an empty cell, and keeps it in gCellListKind |
 | `func_006BCD40` | `game` 006BCD40 | 76 | [item_notices_f2.c](../../src/menus/inventory_map_and_files/item_notices_f2.c) | Called by run\_item\_confirm\_screen\_a, run\_item\_confirm\_screen\_b. Calls find\_npc\_model\_name\_index, split\_text\_at\_tag |
 | `store_position_record` | `game` 006C9570 | 76 | [files_and_map_f2.c](../../src/menus/inventory_map_and_files/files_and_map_f2.c) | Its name says: store position record |
 | `find_floor_of_room` | `game` 006B8130 | 78 | [draft](../../src/menus/inventory_map_and_files/files_and_map.c#L553) | Finds which floor of the map a room is on, at height y: the first floor whose parts include the room, among the floors of a building that y is below the next one of |
@@ -1021,7 +1021,7 @@ The inventory screen, the item box, the map, the file reader and item messages.
 | `func_006AAE20` | `game` 006BA710 | 101 | [item_screen_actions_f2.c](../../src/menus/inventory_map_and_files/item_screen_actions_f2.c) | Called by queue\_menu\_background. Calls append\_background\_sprite, func\_006BA450 |
 | `func_006C6850` | `game` 006C6850 | 112 | [files_and_map.c](../../src/menus/inventory_map_and_files/files_and_map.c) | Called by draw\_item\_screen\_item\_model. Calls ItemType\_GetScale, ItemType\_GetMenuRaise, func\_00589890 |
 | `func_006B4D50` | `game` 006B4D50 | 117 | [files_and_map_f2.c](../../src/menus/inventory_map_and_files/files_and_map_f2.c) | Nothing known yet |
-| `combine_selected_items` | `game` 006C2AC0 | 127 | [draft](../../src/menus/inventory_map_and_files/inventory_drawing_f2.c#L118) | Combines the item in \*slot with the one in the selected storage slot and reacts to Item\_Combine's answer: 0 they do not combine (error sound), 1 a result without losing either (notifies the other ... |
+| `combine_selected_items` | `game` 006C2AC0 | 127 | [draft](../../src/menus/inventory_map_and_files/inventory_drawing_f2.c#L131) | Combines the item in \*slot with the one in the chosen storage slot and acts on Item\_Combine's answer: 0 they do not combine (the error sound); 1 both stay (the other players are told); 2 the slot's ... |
 | `func_006B5120` | `game` 006B5120 | 132 | [files_and_map_f2.c](../../src/menus/inventory_map_and_files/files_and_map_f2.c) | Calls spawn\_scaled\_effect\_by\_table, Light\_SpawnWhiteAt, Enemy\_FindAttacker |
 | `setup_file_image_packet_buffers` | `game` 006B5740 | 135 | [draft](../../src/menus/inventory_map_and_files/map_screen_loading_f2.c#L377) | The same for the files page's picture: 0x80 high, 7 rows of 0x4000 bytes, seven palettes (to clutBase), the halved see-through part while the packs load, and the two packets |
 | `func_006CA2D0` | `game` 006CA2D0 | 148 | [item_screen_f2.c](../../src/menus/inventory_map_and_files/item_screen_f2.c) | Called by gameplay\_ui\_update\_dispatch. Calls hide\_virus\_meter, register\_menu\_draw, EnemySet\_StepCounter |
@@ -1031,7 +1031,7 @@ The inventory screen, the item box, the map, the file reader and item messages.
 | `append_background_sprite` | `game` 006B9720 | 176 | [files_and_map_2.c](../../src/menus/inventory_map_and_files/files_and_map_2.c) | Its name says: append background sprite |
 | `func_006B5E40` | `game` 006B5E40 | 177 | [map_screen_loading_f2.c](../../src/menus/inventory_map_and_files/map_screen_loading_f2.c) | Called by load\_screen\_data\_packs, start\_screen\_data\_load, reload\_map\_if\_loaded. Calls Map\_IsLevelShown, find\_floor\_of\_room, copy\_up\_to\_sixteen\_map\_view\_identifier |
 | `func_006C5F60` | `game` 006C5F60 | 183 | [menu_setup_and_item_actions.c](../../src/menus/inventory_map_and_files/menu_setup_and_item_actions.c) | Called by draw\_file\_reader\_page. Calls draw\_ui\_sprites |
-| `append_item_icon_sprite` | `game` 006B88A0 | 192 | [draft](../../src/menus/inventory_map_and_files/item_icon_packets.c#L125) | Appends the draw packet of an item icon: the upload of its texture, then one textured sprite scaled to the screen width and placed from the icon's own position |
+| `append_item_icon_sprite` | `game` 006B88A0 | 192 | [draft](../../src/menus/inventory_map_and_files/item_icon_packets.c#L137) | Appends the draw packet of an item icon: the upload of its texture, then one textured sprite scaled to the screen's width (640 pixels in the game's coordinates) and placed from the icon's own ... |
 | `gameplay_ui_update_dispatch` | `game` 006BBDC0 | 192 | [draft](../../src/menus/inventory_map_and_files/files_and_map.c#L864) | Runs the in-game menu for one frame during play: reads the pad, updates the virus meter, then acts on the open page (see the file's top) |
 | `append_map_tile_sprite_packet_from_cached_uv_and_draw_state_candidate` | `game` 006B8F20 | 220 | [files_and_map.c](../../src/menus/inventory_map_and_files/files_and_map.c) | Its name says: append map tile sprite packet from cached uv and draw state |
 | `func_006B6110` | `game` 006B6110 | 224 | [map_screen_loading_f2.c](../../src/menus/inventory_map_and_files/map_screen_loading_f2.c) | Called by func\_006B5E40. Calls append\_palette\_uploads, append\_map\_psm4\_texture\_upload\_reference |

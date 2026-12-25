@@ -1,9 +1,13 @@
 /* BOTH GAMES | engine > pictures and textures > texture.c */
-/* Texture and palette handles: a handle is a slot number + 1 (a texture's in the low 16 bits, a palette's in the
-   high 16). flCreateTextureHandle makes a texture handle from an Image, Tex_Upload sends its pixels to GS memory,
-   and the release functions free the slot (fltex.c has the others). The records are the tables gTexRecs and
-   gPalRecs of 256 entries each.
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/texture.c. */
+/* Texture and palette handles. A texture is a picture the graphics chip (the GS) draws onto shapes; a palette is a
+   picture's list of colours. To draw a picture the game copies it into the GS's own 4 MiB of memory ("GS memory"). A
+   handle is the number the rest of the game keeps for a loaded picture: a record number + 1 (a texture's in the low 16
+   bits, a palette's in the high 16), in the tables gTexRecs and gPalRecs of 256 records each. flCreateTextureHandle
+   makes a texture handle from an Image, Tex_Upload sends its pixels to GS memory, and the release functions free the
+   record (fltex.c has the others). A texture can have mip levels: smaller copies (half the width and height each) for
+   drawing it far away. From Monster Hunter 2's decomp (mh2-decomp, CC0): src/main/texture.c.
+   Games: Both games.
+   Versions: Japanese. */
 /* The donor's names for symbols the game's lists name otherwise. */
 #define gDmaQueue flPs2VIF1Control
 #define Packet_Alloc flPS2GetSystemTmpBuff
@@ -39,46 +43,51 @@ extern DmaQueue gDmaQueue;
 extern char gPaletteNotOneRowMsg[];
 extern char gPaletteBitDepthMsg[];
 
-/*
- * flCreateTextureHandle: Capcom's low-level library, create texture handle.
- * Creates a texture handle from img (one mip level) with mode (the
- * TexRec mode: 1 and 4 keep it out of GS memory). Without pixels, GS
- * memory is reserved and an empty pixel block allocated; otherwise the
- * pixels are converted to the GS layout and sent (Tex_Upload). Returns the
- * handle (index + 1 of gTexRecs), 0 when none is free.
- *
- * @bug: Tex_FindFree gives 257 (0x101) when all 256 records are in use, not 0, so the test below never catches it
- * and the record at index 256, past the end of gTexRecs, is overwritten. packet_tim2.c does not test at all.
- * Both games.
- */
+/* flCreateTextureHandle: fl stands for Capcom's low-level library.
+   Makes a texture handle from img (one mip level) with mode (the record's mode: 1 and 4 keep it out of GS memory for
+   now). Without pixels, GS memory is set aside and an empty pixel block made; otherwise the pixels are put in the GS's
+   order and sent (Tex_Upload). Answers the handle (record number + 1), 0 when no record is free. Runs when the game
+   loads a picture (a movie's frames, a PNG or BMP picture).
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+
+   @bug: Tex_FindFree gives 257 (0x101) when all 256 records are in use, not 0, so the test below never catches it
+   and the record at index 256, past the end of gTexRecs, is overwritten. packet_tim2.c does not test at all.
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x0017B330
 // src: MH1 0x00187D10
 u32 flCreateTextureHandle(Image *img, s32 mode) {
     u32 handle;
     TexRec *texRec;
 
+    /* A free record, or stop. */
     handle = Tex_FindFree();
     if (handle == 0) {
         return 0;
     }
     texRec = &gTexRecs[(handle & 0xFFFF) - 1];
     Tex_SetupRec(img, 1, handle, mode);
+    /* No pixels yet: set GS memory aside and make an empty block for them. */
     if (img->pixels == NULL) {
         Tex_Reserve(&handle, 1);
         texRec->mem = flPS2GetSystemMemoryHandle(texRec->size, 2);
         gTexCount++;
     } else {
+        /* Pixels: reorder them for the GS and send them. */
         flPS2ConvertTextureFromContext(img, texRec, 0);
         Tex_Upload(handle, mode);
     }
     return handle;
 }
 
-/* Tex_Upload: textures, upload.
- * Sends the texture to GS memory unless mode is TEX_MODE_DEFERRED or
- * TEX_MODE_ON_DEMAND (it becomes TEX_MODE_ON_DEMAND also when no GS memory
- * is free).
- * Both games. */
+/* Sends the texture of handle to GS memory, unless mode is TEX_MODE_DEFERRED or TEX_MODE_ON_DEMAND (the texture goes up
+   later). With no GS memory free it becomes TEX_MODE_ON_DEMAND. Answers 1. Runs when a picture is loaded
+   (flCreateTextureHandle, packet_tim2.c).
+   Name: from Monster Hunter 2's decomp; the symbol lists call it flPS2CreateTextureHandle, from Monster Hunter 1's
+   decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x0017B570
 // src: MH1 0x00188010
 s32 Tex_Upload(u32 handle, s32 mode) {
@@ -94,11 +103,13 @@ retry:
     case 2:
     case 3:
     default:
+        /* No room in GS memory: keep it for later and try again as on-demand. */
         if (Tex_Reserve(&handle, 1) == 0) {
             mode = TEX_MODE_ON_DEMAND;
             texRec->mode = TEX_MODE_ON_DEMAND;
             goto retry;
         }
+        /* Queue the pixels, then the closing packet that tells the GS the copy has ended. */
         Tex_SendLevels(texRec);
         endPkt = Packet_Alloc(Dma_EndPacketSize(texRec->size), 16);
         Dma_BuildEndPacket(endPkt, 1);
@@ -109,14 +120,15 @@ retry:
     return 1;
 }
 
-/*
- * Tex_SendLevels: textures, send levels.
- * Queues the upload of every mip level of rec from its heap pixels (mem)
- * to its GS address (Tex_LevelVram), one load-image chain per level. When
- * rec->swizzled is set (swizzled pixels) each level is sent as 32-bit
- * xferW x xferH.
- * Both games.
- */
+/* Tex_SendLevels: Tex_ stands for textures.
+   Queues the copy of every mip level of rec from its pixels in main memory (mem) to its place in GS memory
+   (Tex_LevelVram), one DMA chain per level (DMA: the hardware that copies memory without the main chip). A swizzled
+   record (its pixels already in the GS's order) sends each level as 32-bit pixels of xferW by xferH. Runs when a
+   texture or palette is sent (Tex_Upload, Pal_Upload).
+   Name: from Monster Hunter 2's decomp; the symbol lists call it flPS2VramTrans, from Monster Hunter 1's decomp
+   (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x0017B670
 // src: MH1 0x00188110
 void Tex_SendLevels(TexRec *rec) {
@@ -134,6 +146,7 @@ void Tex_SendLevels(TexRec *rec) {
     levelWidth = rec->width;
     levelHeight = rec->height;
     for (i = 0; i < rec->levels; i++) {
+        /* This level's size in bytes, from its pixel format: 4 or 8 bits, 16, 24 or 32 bits a pixel. */
         switch (rec->psm) {
         case GS_PSMT4:
             size = (levelWidth * levelHeight) >> 1;
@@ -153,6 +166,7 @@ void Tex_SendLevels(TexRec *rec) {
         }
         pkt = Packet_Alloc(Dma_ImagePacketSize(size), 16);
         vram = Tex_LevelVram(rec, i);
+        /* The copy packet: as its format, or as 32-bit pixels when swizzled. */
         if (rec->swizzled == 0) {
             last =
                 Dma_BuildLoadImage(pkt, 1, src, size, vram, levelWidth / 64, rec->psm, 0, 0, levelWidth, levelHeight);
@@ -160,19 +174,19 @@ void Tex_SendLevels(TexRec *rec) {
             last = Dma_BuildLoadImage(pkt, 1, src, size, vram, rec->xferW / 64, 0, 0, 0, rec->xferW, rec->xferH);
         }
         DmaQueue_AddChain(0, ((u32)pkt & 0x0FFFFFFF) | 0x10000000, (u32 *)last, &gDmaQueue);
+        /* The next level is half as wide and half as tall. */
         levelWidth >>= 1;
         levelHeight >>= 1;
         src += size;
     }
 }
 
-/*
- * Tex_LevelVram: textures, level graphics memory.
- * GS address (256-byte blocks) of mip level level of rec: its vram plus
- * the sizes of the levels before it. Returns -1 when level is past the
- * last level or the psm is unknown.
- * Both games.
- */
+/* Tex_LevelVram: Tex_ stands for textures, Vram for graphics memory.
+   Answers where mip level level of rec starts in GS memory (in 256-byte blocks): its start plus the sizes of the levels
+   before it. -1 when level is past the last level or the pixel format is not known. Tex_SendLevels uses it.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x0017B890
 s32 Tex_LevelVram(TexRec *rec, u32 level) {
     s32 i;
@@ -187,6 +201,7 @@ s32 Tex_LevelVram(TexRec *rec, u32 level) {
     levelWidth = rec->width;
     levelHeight = rec->height;
     vram = rec->vram;
+    /* Add each earlier level's size, rounded up to whole 256-byte blocks. */
     for (i = 0; i < (s32)level; i++) {
         switch (rec->psm) {
         default:
@@ -214,13 +229,14 @@ s32 Tex_LevelVram(TexRec *rec, u32 level) {
     return vram;
 }
 
-/*
- * Fills the palette record of handle from img: format (16, 24 or 32 bits),
- * mode, size as a texture (16 x 16 for 256 colours, 8 x 2 for 16), one
- * level, GS memory blocks and bytes. Returns 1, 0 (with a debug message)
- * when img is more than one row or of another depth.
- * Both games.
- */
+/* Fills the palette record of handle from img: its format (16, 24 or 32 bits a colour), mode, size as a picture (16 by
+   16 for 256 colours, 8 by 2 for 16), one level, its GS memory blocks and bytes. Answers 1, or 0 with a debug message
+   when img is more than one row or of another depth. Runs when a picture with a palette is loaded (packet_tim2.c,
+   png_and_bmp.c).
+   Name: from Monster Hunter 2's decomp; the symbol lists call it flPS2GetPaletteInfoFromContext, from Monster Hunter
+   1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x0017BAD0
 // src: MH1 0x00188570
 s32 Pal_SetupRec(Image *img, u32 handle, s32 mode) {
@@ -230,6 +246,7 @@ s32 Pal_SetupRec(Image *img, u32 handle, s32 mode) {
         Debug_Printf(gPaletteNotOneRowMsg /* "Supported only 1 palette. Unallocatable. @flCreatePaletteHandle" */);
         return 0;
     }
+    /* The colour format, from bytes a colour (2, 3 or 4). */
     switch (img->bpp) {
     default:
         Debug_Printf(gPaletteBitDepthMsg /* "Not supported texture bit depth @flCreatePaletteHandle" */);
@@ -247,6 +264,7 @@ s32 Pal_SetupRec(Image *img, u32 handle, s32 mode) {
         palRec->fmt = 4;
         break;
     }
+    /* The palette's shape as a picture. */
     if (img->width == 256) {
         palRec->width = 16;
         palRec->height = 16;
@@ -270,13 +288,12 @@ s32 Pal_SetupRec(Image *img, u32 handle, s32 mode) {
     return 1;
 }
 
-/*
- * Pal_Upload: palettes, upload.
- * Sends the palette of handle to GS memory unless mode is 1 or 4 (mode 4
- * also when no GS memory is free), as Tex_Upload does for textures.
- * Returns 1.
- * Both games.
- */
+/* Sends the palette of handle to GS memory unless mode is 1 or 4 (it becomes 4 when no GS memory is free), as
+   Tex_Upload does for textures. Answers 1. Runs when a picture with a palette is loaded (packet_tim2.c, png_and_bmp.c).
+   Name: from Monster Hunter 2's decomp; the symbol lists call it flPS2CreatePaletteHandle, from Monster Hunter 1's
+   decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x0017BC50
 // src: MH1 0x001886F0
 s32 Pal_Upload(u32 handle, s32 mode) {
@@ -292,11 +309,13 @@ retry:
     case 2:
     case 3:
     default:
+        /* No room in GS memory: keep it for later and try again as on-demand. */
         if (Tex_Reserve(&handle, 1) == 0) {
             mode = TEX_MODE_ON_DEMAND;
             palRec->mode = TEX_MODE_ON_DEMAND;
             goto retry;
         }
+        /* Queue the colours, then the closing packet. */
         Tex_SendLevels(palRec);
         endPkt = Packet_Alloc(Dma_EndPacketSize(palRec->size), 16);
         Dma_BuildEndPacket(endPkt, 1);

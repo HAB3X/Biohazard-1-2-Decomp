@@ -13,6 +13,7 @@ void MWSFD_SetReqSvrBdrHn(MwsfdPly *ply, int sw);
    movie. The decoding job is the movie library's idle-time work: it unpacks pictures whenever the game has time to
    spare. The game's movie player runs this when a movie is stopped (mwSfdStopDec) or paused (mwSfdPause).
    In: `ply`, the player.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0017A5E0.gcc.c func_0017A5E0 (the same bytes as this function, under the donor's name)
@@ -27,6 +28,7 @@ void mwlSfdSleepDecSvr(MwsfdPly *ply) {
 
 /* The start-up step of the movie file reader (MWSTM). It is empty: in this version of the library the reader needs
    no start-up work, but the library still calls its start-up steps by name. Out: 0 (done).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0017A5E0.gcc.c func_0017A630 (the same bytes as this function, under the donor's name)
@@ -37,6 +39,7 @@ int MWSTM_Init(void) {
 /* The one-time start-up of the movie file reader (MWSTM), called once when the movie library first starts up
    (mwsfd_scan3.c). It is empty: the reader needs no set-up here. Out: 0 (done); any other answer would make the movie
    library report error -101.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_0017A5E0.gcc.c func_0017A638 (the same bytes as this function, under the donor's name)

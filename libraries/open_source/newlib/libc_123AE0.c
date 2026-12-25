@@ -20,7 +20,7 @@ typedef struct {
 } FILE;
 extern int Newlib_Sflags(void *, const char *, int *);
 extern FILE *Newlib_Sfp(void *);
-extern int Newlib_OpenR(void *, const char *, int, int);
+extern int _open_r(void *, const char *, int, int);
 extern int Newlib_Sread(), Newlib_Swrite(), Newlib_Sseek(), Newlib_Sclose();
 extern int Libc_Fseek(FILE *, long, int);
 
@@ -40,7 +40,7 @@ FILE *Newlib_FopenR(void *ptr, const char *file, const char *mode) {
     if ((fp = Newlib_Sfp(ptr)) == 0)
         return 0;
     /* Step 2. Open the file with the system. On failure give the record back. */
-    if ((f = Newlib_OpenR(fp->_data, file, oflags, 0666)) < 0) {
+    if ((f = _open_r(fp->_data, file, oflags, 0666)) < 0) {
         fp->_flags = 0;
         return 0;
     }

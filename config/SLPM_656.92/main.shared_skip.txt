@@ -18,7 +18,7 @@ InitSystemCallTableAddress  # link: multiple definition of `InitSystemCallTableA
 MWSFD_IsFrmDivField  # link: multiple definition of `MWSFD_IsFrmDivField'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_m
 MWSFLSC_GetStmFname  # link: multiple definition of `MWSFLSC_GetStmFname'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw4_
 MWSFSFX_SetColAdj  # link: first defined here
-Newlib_OpenR  # link: uses a discarded function
+_open_r  # link: uses a discarded function
 SFD_Finish  # link: uses a discarded function
 SFD_IsHnSize  # link: multiple definition of `SFD_IsHnSize'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_sfdlib_s
 SdrGetStateSend  # link: uses a discarded function

@@ -1,6 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > open source > newlib > atol.c */
-/* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libgcc/libgcc_6.c.
+/* Four small parts of newlib, the C library Sony's compiler tools ship: text to number, list search, zero-filled
+   memory, file closing, and one step of exact number printing.
+   From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/libgcc/libgcc_6.c.
    The functions below compile to the same bytes as Outbreak's, under the game's names for them.
    Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
@@ -14,7 +16,8 @@
 
 extern int strtol(int, int, int);
 
-/* Reads a whole number written as text in base ten (the C library's atol).
+/* Reads a whole number written as text in base ten (the C library's atol), through strtol.
+   Name: the C library's own name, as Syphon Filter's decomp and Monster Hunter's symbol table have it.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_6.c atol
@@ -24,7 +27,9 @@ int atol(int a0)  {
 
 /* Finds an item in a sorted list by halving: look at the middle, and carry on in the half that must hold the item (the
    C library's bsearch). In: `key`, what to find; `base`, `nmemb`, `size`, the list, its length and the size of one
-   item; `compar`, the function that compares two items. Out: the item, or 0 when it is not in the list.
+   item in bytes; `compar`, the function that compares two items (below 0: the key comes first). Out: the item, or 0
+   when it is not in the list.
+   Name: worked out from what it does (the C library's name is bsearch).
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_6.c Libc_Bsearch
@@ -61,7 +66,8 @@ void* Newlib_CallocR(void* reent, unsigned int n, unsigned int elem_size) __asm_
 extern void* Newlib_CallocR(void* reent, unsigned int n, unsigned int elem_size);
 
 /* Gets a block of memory for `n` items of `size` bytes each, filled with zeros (the C library's calloc). The memory
-   pool is locked for the duration. Out: the block, or 0.
+   pool is locked meanwhile, so no other thread changes it. Out: the block, or 0. The web code (libhttp) uses it.
+   Name: worked out from what it does (the C library's name is calloc).
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_6.c Libc_Calloc
@@ -77,11 +83,15 @@ extern void* _malloc_r(void* reent, unsigned int n);
 
 extern void* memset(void* p, int c, unsigned int n);
 
+/* The memory pool's 8-byte header in front of every block (newlib's "chunk"): the size of the block before it, and
+   this block's size in bytes, whose low 2 bits are marks. mem2chunk steps back from a block to its header;
+   chunksize reads the size without the marks. */
 typedef struct { unsigned int prev_size; unsigned int size; } chunk_00121D68;
 
 #define mem2chunk(mem) ((chunk_00121D68*)((char*)(mem) - 8))
 #define chunksize(p) ((p)->size & ~3)
 
+/* MALLOC_ZERO(p, n): fills n bytes at p with zeros. Up to 36 bytes it writes them word by word; more go to memset. */
 #define MALLOC_ZERO(charp, nbytes) \
 do { \
   unsigned int mzsz = (nbytes); \
@@ -95,7 +105,8 @@ do { \
 } while(0)
 
 /* The worker behind calloc: gets the memory, then fills the whole block with zeros. In: `reent`, the C library's
-   working record; `n`, `elem_size`. Out: the block, or 0.
+   working record (newlib's per-thread state, "reent"); `n`, `elem_size`. Out: the block, or 0. Libc_Calloc calls it.
+   Name: newlib's _calloc_r, the symbol the code is linked under; Newlib_CallocR is our C name for it.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_6.c Newlib_CallocR
@@ -108,6 +119,8 @@ void* Newlib_CallocR(void* reent, unsigned int n, unsigned int elem_size)  {
     else {
         p = mem2chunk(mem);
         csz = chunksize(p);
+        /* Zero what the caller can use: the block's size less 4 bytes (its header's size word sits in front; the
+           next block's first word is usable too, so only 4 of the 8 header bytes are lost). */
         MALLOC_ZERO(mem, csz - 4);
         return mem;
     }
@@ -124,6 +137,7 @@ int Newlib_CloseR(struct reent_00121E20* ptr, int fd) __asm__("_close_r");
 
 /* Closes a file for the C library, and stores the system's error number in the library's working record if it failed
    (newlib's _close_r). In: `ptr`, the working record; `fd`, the file. Out: 0, or -1.
+   Name: newlib's _close_r, the symbol the code is linked under; Newlib_CloseR is our C name for it.
    Games: Both games.
    Versions: Japanese. */
 int Newlib_CloseR(struct reent_00121E20* ptr, int fd)  {
@@ -146,12 +160,16 @@ typedef struct _Bigint {
 
 extern int Newlib_Mcmp(_Bigint *a, _Bigint *b);
 
+/* Storeinc(a, hi, lo): writes a 4-byte piece from two 2-byte halves and moves on to the next piece. Sign_Extend is
+   empty in this build: the halves' borrows are already right. */
 #define Storeinc(a,b,c) (((unsigned short *)a)[0] = (unsigned short)c, ((unsigned short *)a)[1] = (unsigned short)b, a++)
 #define Sign_Extend(a,b)
 
 /* One step of the long division the C library uses to print decimal numbers exactly. It works out one digit: how many
    times the big number `S` goes into the big number `b`, and leaves the remainder in `b`. Both are held as lists of
-   32-bit pieces. Out: the digit.
+   4-byte pieces, lowest first. Out: the digit (0 to 9). dtoa_r (turning a decimal number into text,
+   as printf does) calls it once per digit.
+   Name: newlib's quorem (Monster Hunter's symbol table has it at the same place), with our Newlib_ prefix.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libgcc/libgcc_6.c Newlib_Quorem
@@ -173,7 +191,8 @@ int Newlib_Quorem(_Bigint *b, _Bigint *S)  {
     bxe = bx + n;
     /* Step 2. Guess the digit from the top pieces. The guess is right or one too small. */
     q = *bxe / (*sxe + 1);
-    /* Step 3. Take the guess times `S` off `b`, piece by piece in 16-bit halves, carrying and borrowing as on paper.
+    /* Step 3. Take the guess times `S` off `b`, piece by piece in 2-byte halves (so no product overflows), carrying
+       and borrowing as on paper.
        Drop top pieces that became zero. */
     if (q) {
         borrow = 0;

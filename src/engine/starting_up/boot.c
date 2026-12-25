@@ -1,12 +1,15 @@
 /* BOTH GAMES | engine > starting up > boot.c */
-/* Boot-time graphics setup, called first thing by main(): resets the vector units and
-   DMA, clears video memory, sets up 640x448 double buffering and shows a small boot
-   image (256x32, 16 colours) while the game loads. */
+/* The first graphics setup, run by main() before anything else: it resets the PS2's vector units (VU, the maths chips)
+   and DMA (the hardware that moves memory without the main chip), clears video memory, sets up a 640 by 448 picture
+   with two screens in turn (one shown while the other is drawn) and shows a small boot picture (256 by 32 pixels, 16
+   grey shades) while the game loads.
+   Games: Both games.
+   Versions: Japanese. */
 #include "libgraph.h"
 #include "libdma.h"
 #include "ps2mem.h"
 
-/* 16-colour grayscale palette and 256x32 4-bpp bitmap shown while the executable starts. */
+/* The boot picture's 16 grey shades (light to dark) and its 256 by 32 pixels, two 4-bit shades a byte. */
 u32 gBootImagePalette[16] = {
     0x80FFFFFFU, 0x80EEEEEEU, 0x80DDDDDDU, 0x80CCCCCCU, 0x80BBBBBBU, 0x80AAAAAAU, 0x80999999U, 0x80888888U,
     0x80777777U, 0x80666666U, 0x80555555U, 0x80444444U, 0x80333333U, 0x80222222U, 0x80111111U, 0x80000000U,
@@ -271,8 +274,12 @@ u8 gBootImagePixels[4096] = {
     0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
 };
 
-/* Resets the graphics hardware, clears video memory and draws the boot image with its palette.
-   Both games. */
+/* Resets the graphics hardware, clears all of video memory, sets up the 640 by 448 screen and shows the boot picture
+   near the bottom left (x 16, y 400). Runs once when the game starts; the player sees the boot picture while the game
+   loads.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese. */
 void init_boot_graphics_and_image(void) {
     sceGsDBuff db;
     sceGsLoadImage gp;
@@ -281,6 +288,7 @@ void init_boot_graphics_and_image(void) {
     u32 *pal;
     u32 *dst;
 
+    /* Reset the vector units, their feeds and the DMA, so nothing is left from before the game ran. */
     sceDevVif0Reset();
     sceDevVif1Reset();
     sceDevVu0Reset();
@@ -288,7 +296,7 @@ void init_boot_graphics_and_image(void) {
     sceGsResetPath();
     sceDmaReset(1);
 
-    /* clear all 4 MiB of video memory, 1024x64 at a time, from a zeroed buffer */
+    /* Clear all 4 MiB of video memory, 1024 by 64 pixels at a time, from a block of zeroes. */
     memset(PS2_RAM(0x01000000), 0, 0x40000);
     for (i = 0; i < 16; i++) {
         sceGsSetDefLoadImage(&gp, 0, 16, 0, 0, i * 64, 1024, 64);
@@ -297,17 +305,19 @@ void init_boot_graphics_and_image(void) {
         sceGsSyncPath(0, 0);
     }
 
+    /* Start the screen (interlaced, NTSC) and wait 20 frames for it to settle. */
     sceGsResetGraph(0, 1, 2, 0);
     for (i = 0; i < 20; i++) {
         sceGsSyncV(0);
     }
+    /* The two 640 by 448 screens; the second starts at video memory place 140 (in 8 KiB blocks). */
     sceGsSetDefDBuff(&db, 0, 640, 448, 0, 0, 1);
     db.disp[1].dispfb.FBP = db.draw0.frame1.FBP = 140;
     while (!sceGsSyncV(0)) {
     }
     sceGsSyncPath(0, 0);
 
-    /* expand the boot image to 32-bit colour and show it */
+    /* Turn each pixel's 4-bit shade into a 32-bit colour from the palette: two pixels a byte. */
     pal = gBootImagePalette;
     src = gBootImagePixels;
     dst = PS2_RAM(0x01000000);
@@ -317,6 +327,7 @@ void init_boot_graphics_and_image(void) {
         dst[1] = pal[c & 0xF];
         dst += 2;
     }
+    /* Copy the picture into the screen at x 16, y 400 and show it. */
     sceGsSetDefLoadImage(&gp, 0, 10, 0, 16, 400, 256, 32);
     FlushCache(0);
     sceGsSwapDBuff(&db, 1);

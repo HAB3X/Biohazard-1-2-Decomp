@@ -1,6 +1,9 @@
 /* FILE 2 ONLY | online > lobby > friends and mail > user_search_f2.c */
-/* NETWK.BIN, File 2: the user search, opened from the plaza menu and from the received mail screen: three ids to look
-   for, where each found user is with their message, and joining a user found in another lobby. */
+/* NETWK.BIN, File 2: the user search, opened from the plaza menu and from the received mail screen: the player types up
+   to three ids, the server says where each user is (with their message), and the player can join a user found in
+   another lobby. The steps run every frame (60 a second here) while the search is up; timers count frames.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "netwk_f2.h"
 #include "netwk_widget.h"
@@ -31,8 +34,11 @@ s32 LobbyChoice_TakeEntry();
 s32 Lobby_LeaveForChosen();
 s32 name_entry_kbd_menu3();
 
-/* Opens the user search from the plaza menu: restarts it and makes it the screen's page.
-   File 2 only. */
+/* Opens the user search from the plaza menu: puts it back to its first step and makes it the screen's page (2). Runs
+   when the player picks the search on the plaza menu.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void UserSearch_OpenFromMenu(NetF2Work *work) {
     UserSearch_Open();
     work->unk1 = 2;
@@ -42,8 +48,12 @@ void UserSearch_OpenFromMenu(NetF2Work *work) {
     work->step4 = 0;
 }
 
-/* Takes the server's answer to a search that comes without a message: keeps where the user is.
-   File 2 only. */
+/* Takes the server's answer to a search that comes without a message (request 0x24): on success (state 2) it keeps
+   where the user is, else marks a failure (state 1). Answers are ignored on screen 6 or when not waited for. Runs when
+   the answer comes in.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void UserSearch_TakeResults(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == 0x24) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -56,8 +66,11 @@ void UserSearch_TakeResults(NetResult res) {
     }
 }
 
-/* Runs the user search inside another screen's dialog; when it ends, that dialog goes back to its first state.
-   File 2 only. */
+/* Runs the user search inside another screen's dialog (the received mail screen); when the search ends, that dialog
+   goes back to its first state. Runs every frame while it is up; answers -1 (the screen goes on).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 UserSearch_RunInDialog(NetF2Work *work, NetF2Dialog *d) {
     if (UserSearch_Step(work) != 0) {
         d->state = 0;
@@ -66,8 +79,12 @@ s32 UserSearch_RunInDialog(NetF2Work *work, NetF2Dialog *d) {
     return -1;
 }
 
-/* Takes the server's answer to a user search: where the user is and their message, or the server's own message.
-   File 2 only. */
+/* Takes the server's answer to a user search (request 0x1E): on success (state 2) where the user is, then it asks for
+   their place message; on a failure (state 1) it asks for the server's own message. Answers are ignored on screen 6 or
+   when not waited for. Runs when the answer comes in.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void UserSearch_TakeAnswer(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == 0x1E) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -82,16 +99,22 @@ void UserSearch_TakeAnswer(NetResult res) {
     }
 }
 
-/* Puts the user search back to its first step.
-   File 2 only. */
+/* Puts the user search back to its first step (clears its 24 bytes of state). Runs when the search opens.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void UserSearch_Open(void) {
     memset(f2_D_005FE688, 0, 0x18);
 }
 
 #pragma push
 #pragma opt_propagation off /* match: keeps the step pointer in a register */
-/* Runs one frame of the user search: its menu, the search, and joining a found user.
-   File 2 only. */
+/* Runs one frame of the user search, by its state: 0 the opening (f2_func_005CFBF0), 1 the menu, 2 the search, 3 an
+   id's name entry, 4 joining a found user. Answers 1 when the search is over, else 0. Runs every frame while the search
+   is up.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 UserSearch_Step(NetF2Work *w) {
     u8 *step = f2_D_005FE688;
     s32 r = 0;
@@ -117,12 +140,16 @@ s32 UserSearch_Step(NetF2Work *w) {
 }
 #pragma pop
 
-/* The search menu, three ids and send: confirm edits an id or starts the search, cancel leaves, and on a found user
-   in another lobby the join button (0x200) asks to go there.
-   File 2 only. */
+/* The search menu: three ids and "send". Confirm on an id edits it; confirm on "send" starts the search (sound 5 when
+   no id is set); cancel leaves; and on a user found in another lobby the join button (pad bit 0x200) asks to go there.
+   Runs every frame while the menu is up; answers 1 when the player leaves, else 0.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 UserSearch_StepMenu(NetF2Work *w, NetF2Dialog *d) {
     switch (d->step) {
     case 0:
+        /* Step 0: move the cursor; confirm, cancel or join. */
         cursor_nav_byte(&d->sel, 3, 2);
         if (input_pressed(0x20) != 0) {
             if (d->sel == 3 && MsgTarget_AnySet(w) == 0) {
@@ -148,6 +175,7 @@ s32 UserSearch_StepMenu(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 1:
+        /* Step 1: after 8 frames, "send" starts the search; an id opens its name entry. */
         if (--d->timer <= 0) {
             if (d->sel == 3) {
                 d->state++;
@@ -167,9 +195,11 @@ s32 UserSearch_StepMenu(NetF2Work *w, NetF2Dialog *d) {
     return 0;
 }
 
-/* Returns 1 when the chosen result was found in a lobby other than the current one, so the player can join them
-   there.
-   File 2 only. */
+/* Answers 1 when the chosen result was found in a plaza (kind 3) other than the one the player is in (another class,
+   area or floor), so the player can join them there; else 0. UserSearch_StepMenu asks it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 UserSearch_IsJoinable(NetF2Work *w, NetF2Dialog *d) {
     s32 n = d->sel;
     s32 r = 0;
@@ -183,8 +213,11 @@ s32 UserSearch_IsJoinable(NetF2Work *w, NetF2Dialog *d) {
     return r;
 }
 
-/* Looks for the three ids one after another: the step the dialog is on.
-   File 2 only. */
+/* The search: looks for the ids one after another, by the dialog's step: 0 start, 1 ask the server, 2 keep where the
+   user is, 3 keep the failure. Runs every frame while the search goes on; answers 0.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 UserSearch_RunSearch(NetF2Work *w, NetF2Dialog *d) {
     switch (d->step) {
     case 0:
@@ -203,8 +236,11 @@ s32 UserSearch_RunSearch(NetF2Work *w, NetF2Dialog *d) {
     return 0;
 }
 
-/* Empties the results, shows the searching box and waits a moment.
-   File 2 only. */
+/* Empties the results, shows the "searching" box (message 0x64) and waits 16 frames, then asks the server. Runs as the
+   search's first step.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void UserSearch_StepStartSearch(NetF2Work *w, NetF2Dialog *d) {
     switch (d->sub) {
     case 0:
@@ -223,8 +259,11 @@ void UserSearch_StepStartSearch(NetF2Work *w, NetF2Dialog *d) {
     }
 }
 
-/* Keeps the server's failure text as the row of the id just searched, then goes to the next id.
-   File 2 only. */
+/* Keeps the server's failure text as the result of the id just searched, then goes on to the next id. Runs when the
+   server could not find a user.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void UserSearch_StepKeepFailure(NetF2Work *w, NetF2Dialog *d) {
     memcpy(w->entry[w->unk13F0].name, w->message, 0x81);
     w->unk13F0++;
@@ -232,8 +271,11 @@ void UserSearch_StepKeepFailure(NetF2Work *w, NetF2Dialog *d) {
     d->sub = 0;
 }
 
-/* Makes the rows of the user search list, with its own heading.
-   File 2 only. */
+/* Makes the user search list's widgets (its rows) from the screen's list D_0024AB0C (by kind), each at its place, with
+   the list's heading (0x12) and the dark backing. Runs when the search list opens.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void List_BuildSearchRows(u8 *owner, s8 kind) {
     WidgetDef *d;
     NetWidget *o;
@@ -257,8 +299,12 @@ void List_BuildSearchRows(u8 *owner, s8 kind) {
     enable_special_black_overlay_pass();
 }
 
-/* Goes to a found user: the step the dialog is at (question, check, enter).
-   File 2 only. */
+/* Goes to a found user, by the dialog's step: 0 the "go there?" question (LobbyChoice_TakeEntry), 1
+   name_entry_kbd_menu3, 2 the entry check, 3 and 4 the result message, 5 leaving for the chosen plaza. Runs every frame
+   while it goes on; answers 0.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 JoinFound_Run(s32 unused, NetF2Dialog *dlg) {
     switch (dlg->step) {
     case 0:
@@ -283,8 +329,11 @@ s32 JoinFound_Run(s32 unused, NetF2Dialog *dlg) {
     return 0;
 }
 
-/* After a short wait, checks what bars entry to the found user's plaza; enters when nothing does.
-   File 2 only. */
+/* After the wait, checks whether anything bars entry to the found user's plaza (Lobby_FindBlocker); enters it when
+   nothing does, else keeps the reason (unk1044, the blocker + 2) for the result message. Runs as the join's step 2.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void JoinFound_StepCheckEntry(NetF2Work *work, NetF2Dialog *dlg) {
     s32 result;
 

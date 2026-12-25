@@ -1,5 +1,8 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > chat > chat_window.c */
-/* NETWK.BIN: the lobby's chat window: its message log, its row colours and markers, and the word filter. */
+/* NETWK.BIN: the lobby's chat window: its message log (the last 50 lines), the colours and markers of its rows, and the
+   word filter that masks banned words with asterisks before a message is sent.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "capcom/sk_g.h"
@@ -12,12 +15,16 @@
 /* The chat log, kept in the work memory (gScreenWorkMem). */
 #define CHAT_LOG ((NetChatLog *)(gScreenWorkMem[0] + BY_GAME(0xD7640, 0xC2100)))
 
-/* Reads the scroll-down keys of the chat and message lists: down on the pad or the down arrow key gives 1 and the page
-   down key gives 5; it repeats after 20 frames and then every 4.
-   File 1 JP/US + File 2 only. */
+/* Reads the scroll-down keys of the chat and message lists: down on the pad or the down arrow key (USB key 0x51) gives
+   1 line, Page Down (USB key 0x4E) gives 5. A new press counts at once; a held key repeats after 20 frames and then
+   every 4. Answers 0 when there is nothing. Runs every frame while such a list is up.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 Chat_ReadScrollKeys(void) {
     NetPadState *pad = &gNetPad;
 
+    /* A new press: count it and wait 20 frames before repeating. */
     if (gNetPad.unk8 & 0x20002) {
         D_0023C1C0 = 0x14;
         return 1;
@@ -30,10 +37,12 @@ s32 Chat_ReadScrollKeys(void) {
         D_0023C1C0 = 0x14;
         return 5;
     }
+    /* Still waiting: nothing this frame. */
     if (D_0023C1C0 != 0) {
         D_0023C1C0--;
         return 0;
     }
+    /* Held: count it again and wait 4 frames. */
     if (pad->unk0 & 0x20002) {
         D_0023C1C0 = 4;
         return 1;
@@ -50,8 +59,10 @@ s32 Chat_ReadScrollKeys(void) {
 }
 
 #ifdef VERSION_F2
-/* Whether the byte starts a two-byte Japanese (Shift-JIS) character.
-   File 2 only. */
+/* Answers 1 when byte c starts a two-byte Japanese letter (Shift-JIS: 0x80 to 0x9F or 0xE0 to 0xFF).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 static inline s32 IsLead0(s8 c) {
     return ((u8)c >= 0x80 && (u8)c < 0xA0) || ((u8)c >= 0xE0 && (u8)c < 0x100);
 }
@@ -59,9 +70,11 @@ static inline s32 IsLead0(s8 c) {
 inline s32 IsLead0(s8 c);
 
 /* Adds a chat message to the window, unless PlayerList_MarkSeen says to leave this sender out: a line of at most 66
-   columns counting the sender's name, the rest on the next line. File 1's copy is in chat_window_f1.c (64 columns,
-   no player list).
-   File 2 only. */
+   letters counting the sender's name, the rest on the next line (a two-byte letter is never split). Runs when a chat
+   message comes in or the player sends one. File 1's copy is in chat_window_f1.c (64 letters, no player list).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void ChatLog_AddMessage(char *from, char *name, char *text, s32 a, s32 b, s32 c, s32 d) {
     char buf[48];
     NetChatLog *log = CHAT_LOG;
@@ -72,12 +85,14 @@ void ChatLog_AddMessage(char *from, char *name, char *text, s32 a, s32 b, s32 c,
     if (PlayerList_MarkSeen(from, name, b) != 0) {
         return;
     }
+    /* Keep the sender and the line's marks. */
     strcpy(log->from[log->next], from);
     strcpy(log->name[log->next], name);
     log->unkE80[log->next] = a;
     log->unkEB2[log->next] = b;
     log->unkEE4[log->next] = c;
     log->unkF16[log->next] = d;
+    /* The room for the text: 66 letters less the name and its frame (a player's line has more of it). */
     if (*from != 0) {
         width = strlen(name) + 7 + strlen(text);
         room = 0x42 - (strlen(name) + 0xD);
@@ -86,6 +101,7 @@ void ChatLog_AddMessage(char *from, char *name, char *text, s32 a, s32 b, s32 c,
         room = 0x42 - (strlen(name) + 1);
     }
     n = 0;
+    /* Too long: the first part, up to the room left, then the rest on a new line with no name. */
     if (width > 0x42) {
         do {
             if (IsLead0(*text)) {
@@ -115,15 +131,20 @@ void ChatLog_AddMessage(char *from, char *name, char *text, s32 a, s32 b, s32 c,
 }
 #endif
 
-/* Empties the chat log.
-   File 1 JP/US + File 2 only. */
+/* Empties the chat log (all 3,912 bytes). Runs when the player enters a room (Lb_mix_init_member).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void clear_chat_log(void) {
     memset(CHAT_LOG, 0, 0xF48);
 }
 
-/* Sets the text colour for one line of the chat log: kind 0 the sender's mark, kind 1 the name (our own stands out),
-   kind 2 the message. A digit in the mark picks one of eight colours.
-   File 1 JP/US + File 2 only. */
+/* Sets the text colour for one line of the chat log: kind 0 the sender's mark, kind 1 the name (the player's own stands
+   out in colour 0x15), kind 2 the message (colour 0x14 while the chat line has the focus). A digit mark ('0' to '7')
+   picks one of eight colours instead. Runs every frame for each line drawn.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void ChatLog_SetLineColour(s32 i, u8 kind) {
     u8 *work = (u8 *)(gScreenWorkMem[0] + BY_GAME(0xD7640, 0xC2100));
     s32 c;                          /* match: held unmasked, each use takes its byte */
@@ -166,9 +187,11 @@ void ChatLog_SetLineColour(s32 i, u8 kind) {
 
 void mask_dictionary_terms(char *text);
 
-/* Tells whether the text can be sent: 1 once its dictionary terms are masked (mask_dictionary_terms), unless it
-   holds only full-width spaces.
-   File 1 JP/US + File 2 only. */
+/* Answers whether the text can be sent: 0 when it holds only full-width spaces (or nothing), else 1, after masking its
+   banned words (mask_dictionary_terms). Runs when the player sends a chat line.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 Chat_CanSend(char *text) {
     u16 c;
     s32 i;
@@ -178,6 +201,7 @@ s32 Chat_CanSend(char *text) {
     length = strlen(text);
     found = 0;
     i = 0;
+    /* Any two-byte letter that is not a full-width space (0x8140)? */
     for (length /= 2; i < length; i++) {
         c = (u16)((u8)text[i * 2] << 8) | (u8)text[i * 2 + 1];
         if (c != 0x8140) {
@@ -191,8 +215,11 @@ s32 Chat_CanSend(char *text) {
     return 1;
 }
 
-/* Shows the row's button beside it, lower for the second kind, while the pad hint is up.
-   File 1 JP/US + File 2 only. */
+/* Widget callback that shows the row's button picture beside it (lower for the second kind) while the pad hint is on;
+   hidden when the row is empty. Runs every frame while the chat window is up.
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void update_chat_row_markers(s8 *w) {
     if (D_0062EB40[w[3]] == 0) {
         w[1] = 0;
@@ -206,8 +233,11 @@ void update_chat_row_markers(s8 *w) {
     }
 }
 
-/* Clears a line that starts with a full-width space; keeps any other.
-   File 1 JP/US + File 2 only. */
+/* Clears a text (size bytes) that starts with a full-width space; masks the banned words of any other. Runs when the
+   player enters a login name (config_name_entry.c).
+   Name: worked out from what it does (first given by the PAL server project's labels).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void Text_CensorEntry(u8 *text, s32 size) {
     if (text[0] == 0x81 && text[1] == 0x40) {
         memset(text, 0, size);
@@ -218,22 +248,27 @@ void Text_CensorEntry(u8 *text, s32 size) {
 
 #include "chat_window_decls.h"
 
-/* Scans the text for each word in the banned-word list and replaces every match that stands at the start of the
-   text or between the listed separator characters with full-width asterisks.
-   match: three forms the compiled code proves, where the original's own spelling cannot be told.
-   (1) The word loop stands in an outer loop on the same test that runs once (`while ... { for ... return; }`): the
-   original tests the first word in a block at the function's end, entered by a jump, which is where a loop's test
-   goes; an `if` puts that test at the top. A `for (; test;)` outside, a `while` inside, or a hand-written
-   `goto check` with the check at the end compile the same.
-   (2) Inside the search loop the text's address and the word's address each pass through a number once: here the
-   two strlen arguments. The compiler moves such a conversion out of the loops as a register move, which later
-   falls away; what stays is the empty block it stood in (the jump after the first-word test) and three empty
-   delay slots. Any one use of the text with any one use of the word gives the same code (the comparisons
-   `hit == text` and `end == text + textLen`, or strstr's arguments).
-   (3) The byte after the match is read through its address taken as a number, as Page_Click reads its objects:
-   the original adds the 1 in a register outside the separator loop instead of in the load.
-   The second separator loop shares the first one's counter; the masking loop has its own.
-   File 1 JP/US + File 2 only. */
+/* Looks through the text for each word of the banned-word list (D_00218300) and replaces a match with full-width
+   asterisks when it stands alone: at the start of the text, or with a listed separator letter (D_00218290) before it
+   and a separator or the end of the text after it. A match at the start is masked whatever follows. A match that does
+   not stand alone stops the search for that word, so a later match of the same word stays unmasked. Runs when a chat
+   line or entry is checked (Chat_CanSend, Text_CensorEntry).
+   Name: worked out from what it does (first given by a fan's label list).
+
+   match: three forms the compiled code proves, where the original's own spelling cannot be told. (1) The word loop
+   stands in an outer loop on the same test that runs once (`while ... { for ... return; }`): the original tests the
+   first word in a block at the function's end, entered by a jump, which is where a loop's test goes; an `if` puts that
+   test at the top. A `for (; test;)` outside, a `while` inside, or a hand-written `goto check` with the check at the
+   end compile the same. (2) Inside the search loop the text's address and the word's address each pass through a number
+   once: here the two strlen arguments. The compiler moves such a conversion out of the loops as a register move, which
+   later falls away; what stays is the empty block it stood in (the jump after the first-word test) and three empty
+   delay slots. Any one use of the text with any one use of the word gives the same code (the comparisons `hit == text`
+   and `end == text + textLen`, or strstr's arguments). (3) The byte after the match is read through its address taken
+   as a number, as Page_Click reads its objects: the original adds the 1 in a register outside the separator loop
+   instead of in the load. The second separator loop shares the first one's counter; the masking loop has its own.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void mask_dictionary_terms(char *text) {
     char *word;
     char *hit;
@@ -249,6 +284,7 @@ void mask_dictionary_terms(char *text) {
     word = D_00218300[0];
     while (*word != 0) {
         for (; *word != 0; word = D_00218300[++w]) {
+            /* Each match of this word: does it start alone? */
             while ((hit = strstr(text, word)) != 0) {
                 kind = 0;
                 if (hit == text) {
@@ -261,6 +297,7 @@ void mask_dictionary_terms(char *text) {
                         }
                     }
                 }
+                /* It does: does it also end alone? */
                 if (kind != 0) {
                     len = strlen((char *)(u32)word);
                     textLen = strlen((char *)(u32)text);
@@ -279,6 +316,7 @@ void mask_dictionary_terms(char *text) {
                         }
                     }
                     if (kind != 0) {
+                        /* Mask it, one asterisk (0x8196) for each two-byte letter, and look again. */
                         for (j = 0; j < len / 2; j++) {
                             hit[0] = 0x81;
                             hit[1] = 0x96;

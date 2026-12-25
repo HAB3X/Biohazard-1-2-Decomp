@@ -19,6 +19,8 @@ extern char D_002323A8[]; /* the text "rom0:ROMVER", the version file in the con
 
 /* Gives the console's version text, which says which model and region the console is. It is read from the console's
    built-in memory the first time and kept. Out: the text.
+   Called by IsT10K.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326080.c GetRomName
@@ -57,6 +59,8 @@ extern unsigned char gConfigLanguage;
 /* Gives the language chosen in the console's own settings. A game can use it to pick its language. Out: the language's
    number (0 is Japanese, 1 English). On a developer's test console ("T10K", Sony's DTL-T10000, which has no settings
    screen) the value set by sceScfSetT10kConfig is given.
+   No C file in the tree calls it.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326080.c sceScfGetLanguage

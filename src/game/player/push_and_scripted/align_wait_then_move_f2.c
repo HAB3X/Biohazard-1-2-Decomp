@@ -18,20 +18,24 @@
 #include "vu0.h"
 #include "task.h"
 #include "align_wait_then_move_f2_decls.h"
+#include "enums/condition.h"
 
 /* A character walks to a set spot and heading, waits there, then walks on a set distance and stands.
 
    What the player sees: the character steps into place, pauses, walks forward a little and stops.
    When the game runs it: once a frame while the character is in action 1, step 0x61 (File 2's step table,
    action_tables_f2.c).
-   In: o, the character. standPos and standHeading are the spot; unkAEA the wait in frames (0: no wait); walkOn the
-   distance to walk after, in game units. Out: nothing; at the end it stands in the normal action.
+   In: o, the character. standPos and standHeading are the spot; the wait there is in frames (member unkAEA, which
+   scenes set to 60, one second, or 0 for no wait); walkOn is the distance to walk after, in game units. Out: nothing;
+   at the end it stands in the normal action.
 
-   The pieces, by the number in act[3]:
-        0, 1  walk to the spot (Char_StepToDoorSpot)
-        2     snap exactly onto the spot; with a wait, start the standing animation
+   The pieces, by the number in act[3] (act[2] is left to Char_StepToDoorSpot, which counts its own walking pieces
+   there):
+        0, 1  walk to the spot
+        2     snap exactly onto the spot; with a wait, start the standing animation 0x2051
         3     wait
         4     walk on until the distance is covered; then stand
+   What others see it doing: motion kind 0x38 ("being moved to a spot") on the way, then 0x40 (not named yet).
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -80,8 +84,9 @@ void Char_AlignWaitThenMoveF2(DrawObjFull *o) {
             break;
         }
         o->act[3]++;
-        /* The standing animation starts 16 frames back for character type 2 and 8 for the others. */
-        Char_StartMotion(o, 0x2051, 0.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f);
+        /* The standing animation, blended in from 16 frames back in danger, 8 otherwise (a blend below 0, as in
+           Char_StepDoorHit). */
+        Char_StartMotion(o, 0x2051, 0.0f, o->condition == CONDITION_DANGER ? -16.0f : -8.0f);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         break;
     case 3:

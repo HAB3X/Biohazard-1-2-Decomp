@@ -163,13 +163,13 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Scenario_LoadPicture` | Loads the picture file of the chosen scenario into the buffer; 0 when it fails |
+| `Scenario_LoadPicture` | Loads the chosen scenario's subtitle text file (D_0056C040's folder, "dm" and the scenario's number, ".bin") into out; out's first word is 0 when it fails |
 | `MovieSubtitles_Start` | MovieSubtitles_Start: gets a movie's subtitles ready before the movie plays |
-| `SubtitlePack_Append` | Appends the source's records to the destination, moving their offsets (65535 for none) to the destination's base; an empty last record of the destination is ... |
-| `SubtitlePack_ReadHeader` | Reads a packed file's header into a table: its base, then past the blocks of chunk lists to the record count and the records |
-| `MovieSubtitles_RunFrame` | Once a frame while a movie plays: shows the next subtitle on its frame and ends the box |
-| `MovieSubtitles_Tick` | Once a frame: counts frames (two at 30 fps) and runs the notice's timer |
-| `CardMessageBox_Draw` | The message box (its 15 pieces) and its three lines, one of two sets of lines by the box's kind |
+| `SubtitlePack_Append` | Appends the source list's records (24 bytes each) to the joined list, moving their text offsets (65535 for none) by the joined list's base; a last record of ... |
+| `SubtitlePack_ReadHeader` | Reads a subtitle file's header into t: its base (at byte 0x20), then past the blocks of chunk lists to the record count and the records |
+| `MovieSubtitles_RunFrame` | Once a frame while a Collection movie plays: when the movie's frame count reaches the next record's time, it shows that record's lines at the bottom of the ... |
+| `MovieSubtitles_Tick` | Once a frame while a Collection movie plays: counts the movie's frames (two a frame at the half rate, so it counts 60 a second either way), runs the subtitles, ... |
+| `CardMessageBox_Draw` | Draws the card message box: its 15 picture pieces (texture 0xC), then three lines of text at x 100, y 330 (size 20): lines 7 to 9 of the quit question's texts ... |
 
 ### [collection_unlocks_f2.c](collection_unlocks_f2.c)
 

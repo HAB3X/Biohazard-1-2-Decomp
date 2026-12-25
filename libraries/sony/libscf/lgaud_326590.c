@@ -25,6 +25,7 @@ extern const unsigned int D_002323B8[4];
 
 /* Moves a date on by one day, rolling into the next month and year when needed. The clock functions use it when a
    time change runs past midnight. In: `d`, the date, changed in place.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_3264D8.c adddate (its leap-year test written as subdate's, `% 4`)
@@ -50,6 +51,7 @@ void adddate(ScfClock* d)
 
 /* Moves a date back by one day, rolling into the previous month and year when needed. The clock functions use it
    when a time change runs back past midnight. In: `d`, the date, changed in place.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326590.c subdate
@@ -73,6 +75,8 @@ void subdate(ScfClock* d)  {
 }
 
 /* Moves a date and time on by one hour; past midnight the date moves on too. In: `t`, changed in place.
+   Called by AdjustTime.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326590.c addhour
@@ -84,6 +88,8 @@ void addhour(ScfClock* t)  {
 }
 
 /* Moves a date and time back by one hour; before midnight the date moves back too. In: `t`, changed in place.
+   Called by AdjustTime.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/lgaud/lgaud_326590.c subhour

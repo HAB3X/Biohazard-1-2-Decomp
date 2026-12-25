@@ -219,8 +219,28 @@ func_006C5530 = 0x006c5530; // type:func size:0x50
 func_006C5580 = 0x006c5580; // type:func
 func_006C55C0 = 0x006c55c0; // type:func size:0x2c
 func_006C55F0 = 0x006c55f0; // type:func
-func_006C7B70 = 0x006c7b70; // type:func size:0x78
-func_006C7BE8 = 0x006c7be8; // type:func size:0x20c
+// src: BEHAVIOUR phkmalloc's map_pages (FreeBSD's malloc.c): the same steps, moving malloc_brk up by whole pages and setting last_index, with a fixed area end in place of brk
+map_pages = 0x006c7b70; // type:func size:0x78
+// src: BEHAVIOUR phkmalloc's malloc_pages (FreeBSD's malloc.c): the same free_list walk, MALLOC_FIRST/MALLOC_FOLLOW (2/3) page marks, 0xD0 junk fill and px/ifree ending, with running totals added
+malloc_pages = 0x006c7be8; // type:func size:0x20c
+// phkmalloc's page allocator data (libraries/open_source/newlib/copy_in_netdnas/pagealloc.c)
+malloc_arena_end = 0x0078bb04;
+malloc_brk = 0x0078bb08;
+malloc_pagesize = 0x0078bb0c;
+malloc_pageshift = 0x0078bb10;
+malloc_pagemask = 0x0078bb14;
+malloc_addr_offset = 0x0078bb20;
+malloc_origo = 0x0078bb24;
+last_index = 0x0078bb28;
+page_dir = 0x0078bb2c;
+malloc_ninfo = 0x0078bb30;
+free_list = 0x0078bb38;
+malloc_junk = 0x0078bb64;
+spare_pgfree = 0x0078bb68;
+malloc_used_bytes = 0x0078bb7c;
+malloc_used_pages = 0x0078bb80;
+malloc_peak_bytes = 0x0078bb84;
+malloc_peak_pages = 0x0078bb88;
 func_006C7DF8 = 0x006c7df8; // type:func
 // DNAS: functions in C (src/online/disc_check, src/online/disc_check) and the starts after them
 func_006C6D80 = 0x006c6d80; // type:func size:0xd0

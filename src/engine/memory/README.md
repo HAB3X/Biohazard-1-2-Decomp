@@ -25,20 +25,20 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `plmemInit` | Sets up a block allocator over a memory range with a table of block records |
-| `plmemRegister` | Reserves a block of the given size at the allocator's default alignment and returns its handle |
-| `plmemRegisterAlign` | Allocates size bytes where the next block goes (heap->memnow): upward heaps place it at cur and move cur past it, aligned up to align; downward heaps place it ... |
-| `plmemRegisterS` | A block of size bytes in the first gap between blocks that holds it (upward heaps from the lowest address, downward ones from the highest), else after the last ... |
-| `plmemTemporaryUse` | Returns a scratch address for `size` bytes at the far end of the heap, without making a block; it compacts first when the free space is too small, and returns ... |
-| `plmemRetrieve` | Returns the address of the block with the given handle, or 0 when the handle is invalid |
-| `plmemRelease` | Frees the block with the given handle; returns 0 when the handle is invalid or the block is not in use |
-| `plmemCompact` | Moves the blocks together (towards the start or the end of the heap), in address order; returns where the next block goes |
-| `plmemGetFreeSpace` | Returns the bytes still free in the allocator, counting up or down depending on its direction |
-| `plmemPullHandle` | plmemPullHandle: memory allocator, take a free block record (Capcom's name; it returns a record index, and the callers hand out that index plus 1 as the handle) |
-| `plmemAppendBlockList` | Links block slot into the address-ordered list (in order, not at the end, whatever Capcom's name says): in front of the first block above it (upward heaps) or ... |
-| `Heap_Blocks` | Returns the heap's block record array |
-| `Heap_NextOf` | Returns the block that follows the given one |
-| `plmemDeleteBlockList` | Unlinks block slot from the address list; when the list becomes empty, heap->memnow goes back to base |
+| `plmemInit` | Sets up heap mem over size bytes from base, with count block records, every block aligned to align bytes (its address a multiple of it), growing up from base ... |
+| `plmemRegister` | Reserves a block of size bytes where the next block goes, at the heap's own alignment, and answers its handle (0 when it does not fit) |
+| `plmemRegisterAlign` | Reserves size bytes where the next block goes (heap->memnow): an upward heap puts it there and moves memnow past it, aligned up to align; a downward heap puts ... |
+| `plmemRegisterS` | Reserves size bytes in the first gap between blocks that holds it (an upward heap looks from its lowest address, a downward one from its highest), else where ... |
+| `plmemTemporaryUse` | Answers a scratch address for size bytes at the far end of the heap's free space, without making a block, for memory needed only for a moment |
+| `plmemRetrieve` | Answers the address of the block with this handle, or 0 when the handle is 0 or too big |
+| `plmemRelease` | Frees the block with this handle: its record becomes free and it leaves the address list |
+| `plmemCompact` | Slides the blocks together, in address order, to the heap's start (upward) or end (downward), closing the gaps between them; answers where the next block now ... |
+| `plmemGetFreeSpace` | Answers the bytes still free between where the next block goes and the heap's far end, less the space kept for scratch use (tmemsize) |
+| `plmemPullHandle` | Answers the number of the first free block record (size 0), cleared, or HEAP_NONE when every record is in use; the callers hand out that number plus 1 as the ... |
+| `plmemAppendBlockList` | Links block record slot into the address list in its place (not at the end, whatever its name says): in front of the first block above it (upward heaps) or ... |
+| `Heap_Blocks` | Answers the heap's table of block records |
+| `Heap_NextOf` | Answers the block after block in the address list |
+| `plmemDeleteBlockList` | Takes block record slot out of the address list; when the list becomes empty, the next block goes at the heap's start again |
 
 ### [frame_memory.c](frame_memory.c)
 

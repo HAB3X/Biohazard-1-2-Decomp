@@ -1,5 +1,13 @@
 /* FILE 2 ONLY | game > player > player_26_f2.c */
-/* Player. */
+/* File 2's pieces of characters and monsters, not yet sorted into their own folders: starting to aim, two-person waits
+   and struggles, action 0x30's motions, the monsters' per-frame step runners, idle and approach choices, fixed spots,
+   the animation events of several monsters, weapon bonus rolls, combining items, event-flag owners and the NPC pool.
+
+   A monster or character runs one action at a time (act[0]), a step of it (act[1]) and pieces of the step (act[2]).
+   Distances and places are in game units; frames at 60 a second, or 30 with the half rate on.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "world_state.h"
@@ -92,9 +100,11 @@ typedef struct {
     u8 data[0x6C];
 } NetMsg;
 
-/* Starts action 2 of a character: substate 9 with the gun raised or lowered for our own character or an NPC whose
-   gWeapons entry has flag 2, otherwise substate 1.
-   File 2 only. */
+/* Starts action 2 of a character: step 9 with the gun raised or lowered for our own character or an NPC whose gWeapons
+   entry has flag 2, otherwise step 1.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00557680(DrawObjFull *o) {
     if (o->kind == gGame.playerNo || o->type == ACTOR_TYPE_NPC) {
         if (!(gWeapons[(u16)o->weaponKind][0] & 2)) {
@@ -121,7 +131,10 @@ void func_00557680(DrawObjFull *o) {
 }
 
 /* Stops a player's movement when it is the local one, not frozen, holding button 1 and within 20 of its target.
-   File 2 only. */
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_StopAtTarget(DrawObjFull *o) {
     DrawObjFull *target;
     f32 dx;
@@ -139,9 +152,12 @@ void Char_StopAtTarget(DrawObjFull *o) {
     }
 }
 
-/* Decides how a wait in step 2 goes on: to step 3 once a character is in action 1, step 0xC4; no change while one is in
-   0xC5, 0xC8 or 0xC9; otherwise step 0xFF. Returns 1, or 0 outside step 2.
-   File 2 only. */
+/* Decides how a wait in step 2 goes on: to step 3 once a character is in action 1, step 0xC4; no change while one is
+   in 0xC5, 0xC8 or 0xC9; otherwise step 0xFF. Returns 1, or 0 outside step 2. Runs from table D_0071ED30[0xc3].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Char_WaitForPartner(DrawObjFull *o) {
     u8 i;
 
@@ -169,8 +185,12 @@ s32 Char_WaitForPartner(DrawObjFull *o) {
 }
 
 /* A character that mashes free: joins a character waiting in step 0xC3 (as 0xC4) and returns 1; otherwise step 0 sets
-   the count unkCDD to 0x14, then the presses take it down, and at 0 the character goes to step 0xC6. Returns 0.
-   File 2 only. */
+   the count unkCDD to 0x14, then the presses take it down, and at 0 the character goes to step 0xC6. Returns 0. Runs
+   from table D_0071ED30[0xc5].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Char_StepStruggle(DrawObjFull *o) {
     u8 i;
     u8 old;
@@ -210,8 +230,10 @@ s32 Char_StepStruggle(DrawObjFull *o) {
 }
 
 /* Plays one motion of action 0x30 once, runs func_00590380 and returns the actor to its standing action and motion
-   0x2050; a motion change on the way ends it early.
-   File 2 only. */
+   0x2050; a motion change on the way ends it early. Runs from table jtbl_006DED10[0xbf].
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void f2_func_0055C520(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
@@ -268,9 +290,11 @@ void f2_func_0055C520(DrawObjFull *o) {
     }
 }
 
-/* Plays another motion of action 0x30 once, runs func_00590380 and returns the actor to its standing action and
-   motion 0x2050; a motion change on the way ends it early.
-   File 2 only. */
+/* Plays another motion of action 0x30 once, runs func_00590380 and returns the actor to its standing action and motion
+   0x2050; a motion change on the way ends it early. Runs from table jtbl_006DED10[0xc1].
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0055C870(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
@@ -327,8 +351,10 @@ void func_0055C870(DrawObjFull *o) {
     }
 }
 
-/* Plays one motion of action 0x30 and ticks its animation.
-   File 2 only. */
+/* Plays one motion of action 0x30 and ticks its animation. Runs from table jtbl_006DED10[0xc5].
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0055D440(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
@@ -363,8 +389,10 @@ void func_0055D440(DrawObjFull *o) {
     }
 }
 
-/* Plays another motion of action 0x30 and ticks its animation.
-   File 2 only. */
+/* Plays another motion of action 0x30 and ticks its animation. Runs from table jtbl_006DED10[0xc8].
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0055D830(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
@@ -400,8 +428,11 @@ void func_0055D830(DrawObjFull *o) {
 }
 
 /* Runs an enemy's action for the frame: ticks its timer, answers a hit (func_00562600 for answer 1), runs the handler
-   for the action, queues its drawing and passes its event on.
-   File 2 only. */
+   for the action, queues its drawing and passes its event on. Runs from table D_00719220[0xa].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_Step(Thing *t) {
     u8 req;
 
@@ -430,16 +461,21 @@ void Enemy_Step(Thing *t) {
     Enemy_SendChangedMessage(t, t->tellOthers);
 }
 
-/* Updates the enemy's interest in the players and runs the handler for its current substate.
-   File 2 only. */
+/* Updates the enemy's interest in the players and runs the handler for its current step.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_StepDispatch(Thing *t) {
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0x13);
     D_249738[t->act[1]](t);
 }
 
-/* Sets up a thing's wait: in action 1 step 0 a random variant (1 to 3) and a long random wait, in step 1 a coin
-   toss.
-   File 2 only. */
+/* Sets up a thing's wait: in action 1 step 0 a random variant (1 to 3) and a long random wait, in step 1 a coin toss.
+   Called by func_0056A330.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0056A380(Thing *t) {
     t->timer1 = 0;
     *(s16 *)t->unkC = 0;
@@ -456,8 +492,12 @@ void func_0056A380(Thing *t) {
     }
 }
 
-/* Saves the actor's action and substate, enters a new action and substate and sets its control value to 24.
-   File 2 only. */
+/* Saves the actor's action and step, enters a new action and step and sets its control value to 24. Called by
+   func_00579C50, func_0057A140.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_SetAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -469,8 +509,12 @@ void Enemy_SetAction(Thing *t, s32 act, s32 step) {
     t->tellOthers = 24;
 }
 
-/* Steps the count at 0xC57 up to 10 (down 0) or down to 0 (down 1), and turns model bone 3 about Z by it.
-   File 2 only. */
+/* Steps the count at 0xC57 up to 10 (down 0) or down to 0 (down 1), and turns model bone 3 about Z by it. Called by
+   Enemy_UpdateStepA, Enemy_UpdateStepB, func_00579FA0.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_TiltBone(ActorF2 *t, s32 down) {
     FlBone *bone;
 
@@ -497,8 +541,11 @@ void Enemy_TiltBone(ActorF2 *t, s32 down) {
 
 /* Starts motion idx of the thing's kind on layer `layer`: points the layer at its bank with the entry's start frame,
    from frame `start`, blending in over `blend` frames. File 2's Enemy_StartMotionOnTrack; it does nothing when the
-   kind has no motion table.
-   File 2 only. */
+   kind has no motion table. Called by Zombie_SetMotion, Zombie_SetMotionBlend, Zombie_SetMotionFromFrame.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_StartMotionOnTrackF2(Thing *t, s16 idx, s8 layer, f32 start, f32 blend) {
     MotEntry *table = gEnemyMotionTables[t->kind];
     MotEntry *entry;
@@ -519,8 +566,12 @@ void Enemy_StartMotionOnTrackF2(Thing *t, s16 idx, s8 layer, f32 start, f32 blen
     }
 }
 
-/* Sets unk2E of the first enemy set entry of group `group` with number `sub` to v and tells the other players.
-   File 2 only. */
+/* Sets unk2E of the first enemy set entry of group `group` with number `sub` to v and tells the other players. Called
+   by SetAreaFlag, func_00673B40.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void set_first_matching_record2e(u8 group, u8 sub, s8 v) {
     s16 i;
     EnemySet *s = gEnemySets;
@@ -534,8 +585,12 @@ void set_first_matching_record2e(u8 group, u8 sub, s8 v) {
     }
 }
 
-/* Saves the enemy's action and sends it to action 1, substate 6 when unkBA3 is set, otherwise 1.
-   File 2 only. */
+/* Saves the enemy's action and sends it to action 1, step 6 when unkBA3 is set, otherwise 1. Called by func_0058BA50,
+   func_0058BB30.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_ResetToIdle(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
@@ -553,7 +608,9 @@ void Enemy_ResetToIdle(Thing *t) {
 
 /* Puts effect 0x89 where the point D_00718728 of model bone 12 is, unless the floor under that point moved on by
    D_00718738 is above the enemy's level (0x184).
-   File 2 only. */
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0058DBF0(Thing *t) {
     Vec3 a = D_00718728;
     Vec3 b = D_00718738;
@@ -567,9 +624,12 @@ void func_0058DBF0(Thing *t) {
     }
 }
 
-/* Updates the enemy's interest in the players, looks for a target in some phases, shows it on its first frame, runs the
-   handler for its current phase and hides it when its room differs from its set's entry in D_0071A052.
-   File 2 only. */
+/* Updates the enemy's interest in the players, looks for a target in some phases, shows it on its first frame, runs
+   the handler for its current phase and hides it when its room differs from its set's entry in D_0071A052. Runs from
+   table D_0071C3E0[0x1].
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005D4E30(Thing *t) {
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0xE);
     if ((t->act[1] >= 3 && t->act[1] <= 7) || t->act[1] == 9 || t->act[1] == 0xB) {
@@ -590,8 +650,10 @@ void func_005D4E30(Thing *t) {
     }
 }
 
-/* Keeps the enemy hidden with no motion and no movement while it waits.
-   File 2 only. */
+/* Keeps the enemy hidden with no motion and no movement while it waits. Runs from table D_0071C470[0x6].
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_005D8BC0(Thing *t) {
     t->visible = 0; /* not drawn */
     t->noFloor = 1; /* it is not put on the floor */
@@ -609,9 +671,12 @@ void func_005D8BC0(Thing *t) {
     }
 }
 
-/* Picks the enemy's next step by the distance to its target: within 450 units action 1, substate 2, or 3 when it was in
-   2; further away substate 9.
-   File 2 only. */
+/* Picks the enemy's next step by the distance to its target: within 450 units action 1, step 2, or 3 when it was in 2;
+   further away step 9.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_ChooseApproach(Thing *t) {
     if (t->targetDist < 450.0f) {
         if (t->act[0] == 1 && t->act[1] == 2) {
@@ -624,16 +689,23 @@ void Enemy_ChooseApproach(Thing *t) {
     }
 }
 
-/* Puts the actor at one of four fixed positions and facings.
-   File 2 only. */
+/* Puts the actor at one of four fixed positions and facings. Called by func_005D7F70,
+   hold_actor_hidden_until_scene_ready.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_SetSpawnSpot(Thing *t, s32 i) {
     i &= 3;
     *(Vec3 *)t->pos = D_0071C3B0[i];
     t->rot[1] = D_249AC8[i];
 }
 
-/* Copies one of twelve fixed positions into the output; returns 1 when the index is valid.
-   File 2 only. */
+/* Copies one of twelve fixed positions into the output; returns 1 when the index is valid. Called by func_005DA710.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Spots_Get(f32 *out, u8 i) {
     if (i >= 0 && i < 0xC) {
         *(Vec3 *)out = D_007530B4[i].v;
@@ -642,8 +714,10 @@ s32 Spots_Get(f32 *out, u8 i) {
     return 0;
 }
 
-/* Returns which of the six entries of D_007530B0 starts with a and b, or -1.
-   File 2 only. */
+/* Returns which of the six entries of D_007530B0 starts with a and b, or -1. Called by func_005DA710.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 func_005DA960(u8 a, u8 b) {
     s32 i;
 
@@ -656,8 +730,9 @@ s8 func_005DA960(u8 a, u8 b) {
 }
 
 /* The Regis Licker's animation events (type 20): the sounds tied to frames of each animation. The table D_00718320
-   lists it for its type.
-   In: t, the Regis Licker; speed, how fast its animation plays. Out: nothing.
+   lists it for its type. In: t, the Regis Licker; speed, how fast its animation plays. Out: nothing. Called by
+   Enemy_RunMotionEvents.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -710,8 +785,10 @@ void RegisLicker_PlayMotionEvents(MotionActor *t, f32 speed) {
 }
 
 /* Updates the enemy's interest in the players, looks for a target in phases 4 to 8, shows it on its first frame and
-   runs the handler for its current phase.
-   File 2 only. */
+   runs the handler for its current phase. Runs from table D_0071F660[0x1].
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0062A270(Thing *t) {
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0x19);
     if (gEnemySets[t->set].scriptStep == 0 && t->act[1] >= 4 && t->act[1] <= 8) {
@@ -728,7 +805,10 @@ void func_0062A270(Thing *t) {
 }
 
 /* Same test as Zombie_CanApproachSavedSpot for nine modes, only for a visible actor, with the near limit at 10 units.
-   File 2 only. */
+   Runs from table gEnemyPoseChecks[0x24].
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00630ED0(ActorD *a) {
     f32 dist;
     s32 ret = 0;
@@ -769,8 +849,11 @@ s32 func_00630ED0(ActorD *a) {
     return ret;
 }
 
-/* Motion events of things of kind 0x24: the sounds of each motion as its listed frames pass.
-   File 2 only. */
+/* The scissortail's animation events (enemy kind 0x24): the sounds of each motion as its listed frames pass.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_PlayMotionSounds2(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x65:
@@ -907,8 +990,11 @@ void Enemy_PlayMotionSounds2(MotionActor *t, f32 speed) {
     }
 }
 
-/* Knocks a character down (action 1, substate 0x60, status 8 in place of 0x60) and tells the others; returns 0.
-   File 2 only. */
+/* Knocks a character down (action 1, step 0x60, status 8 in place of 0x60) and tells the others; returns 0.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Char_StartDowned(DrawObjFull *t) {
     t->status &= ~0x68;
     t->status |= 8;
@@ -921,8 +1007,12 @@ s32 Char_StartDowned(DrawObjFull *t) {
     return 0;
 }
 
-/* Once every 30 frames, sends our character's state (message 2) to the others when func_00638BB0 asks for it.
-   File 2 only. */
+/* Once every 30 frames, sends our character's state (message 2) to the others when func_00638BB0 asks for it. Called
+   by Player_Step.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_PeriodicSync(DrawObjFull *t) {
     if (gGame.msgPlaying == 0) {
         if (gGame.timeF % 30 == 0) {
@@ -937,7 +1027,10 @@ void Char_PeriodicSync(DrawObjFull *t) {
 
 /* Returns the factor on an attack's damage, 1 or 2: offline by the attack's own chance, online by the next bit of the
    character's pattern unkBBF, which is turned by one each time. A 2 shakes our controller.
-   File 2 only. */
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 f32 Weapon_RollBonus(DrawObjFull *o, u8 *item) {
     f32 f;
     u8 b;
@@ -976,7 +1069,10 @@ f32 Weapon_RollBonus(DrawObjFull *o, u8 *item) {
 
 /* Combines two held items (File 1's combine_items): a recipe that applies at once is done on the spot, anything else
    starts the combine action on the actor. Returns 1 when nothing further is waiting, 0 when the action started.
-   File 2 only. */
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Char_StartCombineItems(DrawObjFull *o, u8 first, u8 second) {
     s32 kind;
     u8 pending;
@@ -1023,13 +1119,19 @@ s32 Char_StartCombineItems(DrawObjFull *o, u8 first, u8 second) {
 }
 
 /* Tells whether the item in the character's hand is item 0x13.
-   File 2 only. */
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Char_HoldingItem13(DrawObjFull *o) {
     return gRoomItems[o->handItem].itemId == 0x13;
 }
 
 /* In scene 0x14, case 0 gives a character flag 0x10000000 and 6 minutes of frames (by the frame rate) in unkC62.
-   File 2 only. */
+   Called by Players_Update.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0063E070(DrawObjFull *t, s32 a) {
     if (gOptions.scenario == SCENARIO_TRAINING_GROUND) {
         switch (a) {
@@ -1041,8 +1143,11 @@ void func_0063E070(DrawObjFull *t, s32 a) {
     }
 }
 
-/* Returns a bit for the side a direction points to on each axis: 1 +z, 2 +x, 4 -z, 8 -x.
-   File 2 only. */
+/* Returns a bit for the side a direction points to on each axis: 1 +z, 2 +x, 4 -z, 8 -x. Called by func_0063E600.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 Dir_ToBits(f32 *p) {
     s32 r = 0;
 
@@ -1059,8 +1164,11 @@ s32 Dir_ToBits(f32 *p) {
     return r;
 }
 
-/* Returns which of the sides in the actor's mask unk2B (bits as in Dir_ToBits) a direction points to.
-   File 2 only. */
+/* Returns which of the sides in the actor's mask unk2B (bits as in Dir_ToBits) a direction points to. Called by
+   nudge_actor_by_surface_offset.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_0063E600(ActorD *t, f32 *dir) {
     Vec3 v;
 
@@ -1069,9 +1177,11 @@ s32 func_0063E600(ActorD *t, f32 *dir) {
     return t->unk2B & Dir_ToBits(&v.x);
 }
 
-/* Holds motion 0x1011, turning the actor one way in substate 0x4E and the other in 0x4F; a motion change sends it to
-   substate 0x4A.
-   File 2 only. */
+/* Holds motion 0x1011, turning the actor one way in step 0x4E and the other in 0x4F; a motion change sends it to step
+   0x4A. Runs from table jtbl_006DED10[0x4d], jtbl_006DED10[0x4e], jtbl_006DED10[0x4f].
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0064BDD0(DrawObjFull *o) {
     o->moveFlags |= 0x10; /* for this frame: flag 0x10 (not known yet) */
     if (Char_TakeMotionChange(o)) {
@@ -1111,9 +1221,11 @@ void func_0064BDD0(DrawObjFull *o) {
     }
 }
 
-/* Holds motion 0x1015, turning the actor one way in substate 0x51 and the other in 0x52; a motion change sends it to
-   substate 0x4A.
-   File 2 only. */
+/* Holds motion 0x1015, turning the actor one way in step 0x51 and the other in 0x52; a motion change sends it to step
+   0x4A. Runs from table jtbl_006DED10[0x50], jtbl_006DED10[0x51], jtbl_006DED10[0x52].
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0064BF20(DrawObjFull *o) {
     o->moveFlags |= 0x10; /* for this frame: flag 0x10 (not known yet) */
     if (Char_TakeMotionChange(o)) {
@@ -1153,10 +1265,13 @@ void func_0064BF20(DrawObjFull *o) {
     }
 }
 
-/* Finishes a head-look request: when the flag at 0xB54 bit 2 is set it clears it and re-runs Char_UpdateHeadLook
-   (mode 0 while 0xB48 is 2, else mode 4 and the frame counter reset to -1); with no frames left it stores the head
-   angles from the 0x34 target's two floats.
-   File 2 only. */
+/* Finishes a head-look request: when the flag at 0xB54 bit 2 is set it clears it and re-runs Char_UpdateHeadLook (mode
+   0 while 0xB48 is 2, else mode 4 and the frame counter reset to -1); with no frames left it stores the head angles
+   from the 0x34 target's two floats. Called by Players_FinishFaces.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Char_UpdateHeadAim(DrawObjFull *o) {
     FlagView *v = (FlagView *)o;
     s32 flags = v->flags;
@@ -1194,7 +1309,9 @@ void Char_UpdateHeadAim(DrawObjFull *o) {
 
 /* In rooms 0x15 to 0x17, when the event flag numbered by the room variant is up, hides the actor and puts it in action
    1; in room 0xA variant 0x20 it only hides the actor while the byte at 0x3B31D5 is 3.
-   File 2 only. */
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00653F50(ActorF2 *a) {
     s32 area = gOptions.scenario;
     u32 id;
@@ -1216,8 +1333,11 @@ void func_00653F50(ActorF2 *a) {
     }
 }
 
-/* Hides the actor and keeps it flagged; its first phase also clears unk4E4.
-   File 2 only. */
+/* Hides the actor and keeps it flagged; its first phase also clears unk4E4. Runs from table D_007201D0[0x3].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_StepHidden(Thing *t) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, it moves as far as its animation
        does, flag 0x10 (not known yet) */
@@ -1232,8 +1352,11 @@ void Enemy_StepHidden(Thing *t) {
     }
 }
 
-/* Puts the actor in action 1 with substate 0 on one roll in four and substate 1 otherwise.
-   File 2 only. */
+/* Puts the actor in action 1 with step 0 on one roll in four and step 1 otherwise. Runs from table D_00720210[0xa].
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void Enemy_PickIdleStep(Thing *t) {
     t->act[0] = 1;
     if ((random_number(1) & 3) == 0) {
@@ -1243,8 +1366,10 @@ void Enemy_PickIdleStep(Thing *t) {
     }
 }
 
-/* Puts the actor in action 1 with substate 0 on one roll in four and substate 1 otherwise.
-   File 2 only. */
+/* Puts the actor in action 1 with step 0 on one roll in four and step 1 otherwise. Runs from table D_00720210[0xb].
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00658B50(Thing *t) {
     t->act[0] = 1;
     if ((random_number(1) & 3) == 0) {
@@ -1254,9 +1379,11 @@ void func_00658B50(Thing *t) {
     }
 }
 
-/* Sends the enemy to action 1, substate 0xD while it is more than 50 units short of x 0x2CE0, otherwise to substate 0
-   once Boss_PickLineAttack returns 0.
-   File 2 only. */
+/* Sends the enemy to action 1, step 0xD while it is more than 50 units short of x 0x2CE0, otherwise to step 0 once
+   Boss_PickLineAttack returns 0. Runs from table D_00720210[0xc].
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00658BA0(Thing *t) {
     if ((f32)0x2CE0 - t->pos[0] > 50.0f) {
         t->act[0] = 1;
@@ -1271,7 +1398,9 @@ void func_00658BA0(Thing *t) {
 
 /* Throws the actor up at speed v: sets that speed and the gravity (the frame rate's factor), and the timer to the
    frames until it is h below where it started.
-   File 2 only. */
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0065A050(Thing *t, f32 h, f32 v) {
     f32 gravity = gFrameStep;
 
@@ -1280,8 +1409,10 @@ void func_0065A050(Thing *t, f32 h, f32 v) {
     t->timer1 = (v + Math_SafeSqrt(v * v + 2.0f * gravity * h)) / gravity;
 }
 
-/* Motion events of things of kind 0x1D: the sounds and attacks of each motion as its listed frames pass.
-   File 2 only. */
+/* The G mutant's animation events (enemy kind 0x1D): the sounds and attacks of each motion as its listed frames pass.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0065B730(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x64:
@@ -1389,8 +1520,11 @@ void func_0065B730(MotionActor *t, f32 speed) {
     }
 }
 
-/* Motion events of things of kind 0x12: the sounds, attacks and effects of each motion as its listed frames pass.
-   File 2 only. */
+/* Animation events of enemy kind 0x12 (which monster is not known yet): the sounds, attacks and effects of each motion
+   as its listed frames pass.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0065BE00(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x64:
@@ -1489,9 +1623,11 @@ void func_0065BE00(MotionActor *t, f32 speed) {
     }
 }
 
-/* Motion events of a thing: the sounds, effects and camera shake of motions 0x64, 0x65, 0xAF to 0xB1, 0x107, 0x108
-   and 0x147. Nothing in GAME.BIN calls it.
-   File 2 only. */
+/* Animation events of a monster: the sounds, effects and camera shake of motions 0x64, 0x65, 0xAF to 0xB1, 0x107,
+   0x108 and 0x147. Nothing in GAME.BIN calls it.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_0065C450(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0x64:
@@ -1568,8 +1704,12 @@ void func_0065C450(MotionActor *t, f32 speed) {
     }
 }
 
-/* Records which player owns a scenario flag and, in a network game, tells the other players.
-   File 2 only. */
+/* Records which player owns a scenario flag and, in a network game, tells the other players. Called by
+   EvFlag_PutAsOurs, EvFlag_PutAsScenario, cancel_four_pending_commands.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void EventFlagOwner_Set(s32 id, u8 on, s32 player) {
     FlagMsg m;
 
@@ -1590,8 +1730,12 @@ void EventFlagOwner_Set(s32 id, u8 on, s32 player) {
     }
 }
 
-/* Empties the NPC pool and lists its ten entries as free.
-   File 2 only. */
+/* Empties the NPC pool and lists its ten entries as free. Called by Game_ClearAllSubsystems, Msg_ReleaseForNext,
+   Npcs_ReleaseModels.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void NpcPool_Clear(void) {
     u8 i;
     Npc *p;
@@ -1609,7 +1753,10 @@ void NpcPool_Clear(void) {
 }
 
 /* Clears bit 0 of byte 7 in the non-player character record with the given unk4 and unk3; returns 1 if there is one.
-   File 2 only. */
+   Called by Script_RemoveNpc.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00663960(s32 a, s32 b) {
     u8 i;
 
@@ -1623,8 +1770,9 @@ s32 func_00663960(s32 a, s32 b) {
 }
 
 /* The Queen Leech's animation events (type 19): the sounds, attacks and hit effects tied to frames of each animation.
-   The table D_00718320 lists it for its type.
-   In: t, the Queen Leech; speed, how fast its animation plays. Out: nothing.
+   The table D_00718320 lists it for its type. In: t, the Queen Leech; speed, how fast its animation plays. Out:
+   nothing. Called by Enemy_RunMotionEvents.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -1701,56 +1849,75 @@ void QueenLeech_PlayMotionEvents(MotionActor *t, f32 speed) {
     }
 }
 
-/* Clears the actor's "told the others" byte and runs the handler for its current substate.
-   File 2 only. */
+/* Clears the actor's "told the others" byte and runs the handler for its current step. Runs from table
+   D_0074FF30[0xb].
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_006FE5E0(Thing *t) {
     t->toldOthers = 0;
     jtbl_24A580[t->act[1]](t);
 }
 
-/* Sets flag 1 on the actor and runs the handler for its current substate.
-   File 2 only. */
+/* Sets flag 1 on the actor and runs the handler for its current step. Runs from table D_0074FF30[0x4].
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00701BC0(Thing *t) {
     t->enemyFlags |= 1;
     jtbl_24A578[t->act[1]](t);
 }
 
 /* Tells whether the check of the way 40 units ahead of the actor succeeds.
-   File 2 only. */
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00702650(Thing *t) {
     return func_00702680(t, 40.0f) != 0;
 }
 
-/* Gives an NPC flag 0x4000 and puts it into state 0.
-   File 2 only. */
+/* Gives an NPC flag 0x4000 and puts it into state 0. Called by func_007037C0.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00703A00(ActorF2 *n) {
     n->unkBB8 |= 0x4000;
     ActorF2_EnterState(n, 0);
 }
 
-/* Clears the actor's "told the others" byte and runs the handler for its current substate.
-   File 2 only. */
+/* Clears the actor's "told the others" byte and runs the handler for its current step. Runs from table
+   D_00750110[0x0].
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00703ED0(Thing *t) {
     t->toldOthers = 0;
     jtbl_24A5A8[t->act[1]](t);
 }
 
-/* Clears the actor's "told the others" byte and runs the handler for its current substate.
-   File 2 only. */
+/* Clears the actor's "told the others" byte and runs the handler for its current step. Runs from table
+   D_00750110[0xb].
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_007043D0(Thing *t) {
     t->toldOthers = 0;
     jtbl_24A5B8[t->act[1]](t);
 }
 
-/* Sets flags 0x201 on the actor and runs the handler for its current substate.
-   File 2 only. */
+/* Sets flags 0x201 on the actor and runs the handler for its current step. Runs from table D_00750110[0x4].
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_00708010(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     jtbl_24A5B0[t->act[1]](t);
 }
 
 /* Tells whether the check of the way 40 units ahead of the actor succeeds.
-   File 2 only. */
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 func_00708AF0(Thing *t) {
     return func_00708B20(t, 40.0f) != 0;
 }

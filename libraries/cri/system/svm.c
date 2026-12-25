@@ -21,14 +21,16 @@
 #define SVM_BDR_NUM 8
 #define SVM_ERRMSG_LEN 128
 
+/* The kinds of library lock. The names follow CRI's own function names (MH1's symbol list): SVM_LockSync takes kind 3,
+   SVM_LockRsc 4, SVM_LockThrd 5 and SVM_LockEtc 1000. Only the first lock taken sets the kind (svm_lock). */
 extern enum SvmLockType {
     SVM_LOCK_NONE = 0,
     SVM_LOCK = 1,
     SVM_LOCK_VAR = 2,
-    SVM_LOCK_RSC = 3,
-    SVM_LOCK_DEV = 4,
-    SVM_LOCK_ETC = 5,
-    SVM_LOCK_USR = 1000
+    SVM_LOCK_SYNC = 3,
+    SVM_LOCK_RSC = 4,
+    SVM_LOCK_THRD = 5,
+    SVM_LOCK_ETC = 1000
 };
 
 typedef struct SvmSvr {
@@ -132,45 +134,45 @@ void SVM_LockVar(void)  {
     svm_lock(SVM_LOCK_VAR);
 }
 
-/* Takes the library lock of the "resource" kind.
+/* Takes the library lock of the "sync" kind (kind 3).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_LockSync
 void SVM_LockSync(void)  {
-    svm_lock(SVM_LOCK_RSC);
+    svm_lock(SVM_LOCK_SYNC);
 }
 
-/* Gives back the library lock of the "resource" kind.
+/* Gives back the library lock of the "sync" kind (kind 3).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_UnlockSync
 void SVM_UnlockSync(void)  {
-    svm_unlock(SVM_LOCK_RSC);
+    svm_unlock(SVM_LOCK_SYNC);
 }
 
 
-/* Gives back the library lock taken for using a device.
+/* Gives back the library lock of the "resource" kind (kind 4).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_UnlockDev (the same bytes as this function, under the donor's name)
 void SVM_UnlockRsc(void)  {
-    svm_unlock(SVM_LOCK_DEV);
+    svm_unlock(SVM_LOCK_RSC);
 }
 
-/* Gives back the library lock of the "other" kind.
+/* Gives back the library lock of the "thread" kind (kind 5).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_UnlockThrd
 void SVM_UnlockThrd(void)  {
-    svm_unlock(SVM_LOCK_ETC);
+    svm_unlock(SVM_LOCK_THRD);
 }
 
-/* Gives back the library lock of the "user" kind.
+/* Gives back the library lock of the "other" kind (kind 1000).
    Games: Both games.
    Versions: Japanese. */
-// src: DW4 src/cri/svm.c SVM_UnlockUsr
-void SVM_UnlockUsr(void)  {
-    svm_unlock(SVM_LOCK_USR);
+// src: DW4 src/cri/svm.c SVM_UnlockUsr (the same bytes as this function, under the donor's name)
+void SVM_UnlockEtc(void)  {
+    svm_unlock(SVM_LOCK_ETC);
 }
 
 /* Says which kind of library lock is held now.
@@ -534,33 +536,33 @@ void SVM_DelCbTestAndSet(void)  {
    Versions: Japanese. */
 // src: DW4 src/cri/svm.c SVM_Lock
 void SVM_Lock(void) {
-    svm_lock(1);
+    svm_lock(SVM_LOCK);
 }
 
-/* Takes the library lock of the "resource" kind.
+/* Takes the library lock of the "resource" kind (kind 4).
    Games: Both games.
    Versions: Japanese. */
 void SVM_LockRsc(void) {
-    svm_lock(4);
+    svm_lock(SVM_LOCK_RSC);
 }
 
-/* Takes the library lock of the "thread" kind.
+/* Takes the library lock of the "thread" kind (kind 5).
    Games: Both games.
    Versions: Japanese. */
 void SVM_LockThrd(void) {
-    svm_lock(5);
+    svm_lock(SVM_LOCK_THRD);
 }
 
-/* Takes the library lock of the "other" kind.
+/* Takes the library lock of the "other" kind (kind 1000).
    Games: Both games.
    Versions: Japanese. */
 void SVM_LockEtc(void) {
-    svm_lock(1000);
+    svm_lock(SVM_LOCK_ETC);
 }
 
 /* Gives back the library lock taken for changing shared values.
    Games: Both games.
    Versions: Japanese. */
 void SVM_UnlockVar(void) {
-    svm_unlock(2);
+    svm_unlock(SVM_LOCK_VAR);
 }

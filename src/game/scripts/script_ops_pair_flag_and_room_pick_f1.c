@@ -1,6 +1,8 @@
 /* FILE 1 ONLY | game > scripts > script_ops_pair_flag_and_room_pick_f1.c */
-/* A room script op that sets an event flag when a character matches two given bytes, and a draft op that
-   moves an enemy set to a player. */
+/* GAME.BIN, File 1: a room script op that sets an event flag by what last hit a player, and a draft op that moves a
+   leech-man enemy set to a player's room.
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -19,9 +21,11 @@
 
 DrawObjFull *Char_Get(s32 kind, s32 id);
 
-/* script_op_set_flag_on_actor_pair_match: room script command, set flag on actor pair match.
-   Script command: sets an event flag when a character matching the two given bytes is found; returns 0.
-   File 1 only. */
+/* Room script op: sets event flag args[2] when some player's last hitter is an enemy of kind args[0] whose byte 4 is
+   args[1]. Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 script_op_set_flag_on_actor_pair_match(s32 *args) {
     s32 flag = args[2];
     u8 a = args[0];
@@ -39,15 +43,17 @@ s32 script_op_set_flag_on_actor_pair_match(s32 *args) {
     return 0;
 }
 
-/* In scenario 0x1C, moves the type 0x1B enemy set named by the script op to the room a living player is in, unless two
-   such sets already stand there, and marks the players that are out of game for that set to come back (flag 0x1000);
-   always returns 0.
-   File 1 only. */
-/* REG-ONLY, 124 words off, confidence high: asm read in full; 199 against 185 instructions, the original keeps the
-   player and record pointers in saved registers and reads the player count as a signed byte; next: use pointer walks
-   over the player pool and the set records
-   File 1 only. */
+/* REG-ONLY, 124 words off, confidence high: asm read in full; next: use pointer walks over the player pool and the set
+   records. */
 #ifdef NON_MATCHING
+/* Room script op, in The Hive only (scenario 0x1C): moves the leech-man enemy set the op names into the room of a
+   living player (in an area its set marks), unless two such sets already stand there; then marks the out-of-game
+   player whose character matches the set (flag 0x1000). Returns 0 (the script goes on).
+   Draft: does the same as the original, but does not rebuild it byte for byte (match: 199 against 185 instructions;
+   the original keeps the player and record pointers in saved registers and reads the player count as a signed byte).
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 ScriptOp_MoveEnemySetToPlayer(u8 *op) {
     s8 count[36];
     s16 i;
@@ -79,6 +85,7 @@ s32 ScriptOp_MoveEnemySetToPlayer(u8 *op) {
     if (room <= 0) {
         return 0;
     }
+    /* count the switched-on leech-man sets per room, leaving out this one */
     id = op[0];
     memset(count, 0, sizeof(count));
     for (j = 0; j < (u8)D_0048C01E[0]; j++) {
@@ -89,6 +96,7 @@ s32 ScriptOp_MoveEnemySetToPlayer(u8 *op) {
             count[rec->room]++;
         }
     }
+    /* two there already: leave it */
     if (count[room] >= 2) {
         return 0;
     }

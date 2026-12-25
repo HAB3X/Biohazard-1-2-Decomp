@@ -32,18 +32,20 @@ s32 sceDmaSync(DmaChan *chan, s32 mode, s32 timeout);
 #define GS_SET_DISPLAY(dx, dy, magh, dw, dh) \
     ((u64)(dx) | ((u64)(dy) << 12) | ((u64)(magh) << 23) | ((u64)(dw) << 32) | ((u64)(dh) << 44))
 
-/* Gs_SetupDisplay: graphics chip, setup display.
- * Sets the display up for a TV mode, frame mode and pixel depths: resets the GS, takes GS memory for the two frame
- * buffers and the Z buffer, builds the two draw environments and the packet that clears the screen, and installs
- * the VBlank callback. narrow: 512 pixels wide instead of 640.
- * match: built at level 4. The clear packet's stores follow the game's order: the store
- * order decides where the compiler schedules the two stores of 71
- * (GS_REG_TEST_1, also the VBlank callback's argument) and the two
- * stores of 1. flPs2State's fields must be
- * struct members (they are reloaded after the stores through the
- * environment pointer), and `case TV_MODE_NTSC: default:` keeps the default body from
- * reusing the compare constants.
- * Both games. */
+/* Sets the TV picture up: resets the GS (the PS2's drawing chip) for a TV mode (NTSC, PAL, or PAL at NTSC's height), a
+   frame mode (whole frames or interlaced fields: every other line each time) and pixel depths in bytes (fbDepth for the
+   two frame buffers, zDepth for the Z buffer, which keeps how far away each pixel is); takes GS memory for the buffers,
+   builds the two draw environments (the GS settings for drawing into each buffer) and the packet that clears the
+   screen, and sets the VBlank callback (run each time the TV starts a new picture). narrow 1: 512 pixels wide instead
+   of 640. Start-up runs it once (sys.c: 4-byte pixels, NTSC, 512 wide). Name: from Monster Hunter 2's decomp.
+
+   match: built at level 4. The clear packet's stores follow the game's order: the store order decides where the
+   compiler schedules the two stores of 71 (GS_REG_TEST_1, also the VBlank callback's argument) and the two stores of 1.
+   flPs2State's fields must be struct members (they are reloaded after the stores through the environment pointer), and
+   `case TV_MODE_NTSC: default:` keeps the default body from reusing the compare constants.
+
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00180B20
 void Gs_SetupDisplay(s32 fbDepth, s32 zDepth, s32 frameMode, s32 tvMode, s32 narrow) {
     s32 frameWidth;
@@ -60,6 +62,7 @@ void Gs_SetupDisplay(s32 fbDepth, s32 zDepth, s32 frameMode, s32 tvMode, s32 nar
     flPs2State.zDepth = zDepth;
     flPs2State.dispAdjX = 0;
     flPs2State.dispAdjY = 0;
+    /* Width: 640 pixels (each stretched 3 times), or 512 (4 times). */
     if (narrow != 1) {
         flPs2State.magH = 3;
         frameWidth = 640;
@@ -67,6 +70,8 @@ void Gs_SetupDisplay(s32 fbDepth, s32 zDepth, s32 frameMode, s32 tvMode, s32 nar
         flPs2State.magH = 4;
         frameWidth = 512;
     }
+    /* Height and where the picture sits on the TV, by mode: fields draw half the lines (224 or 256) each time; whole
+       frames draw 448 or 512. */
     if (frameMode == FRAME_MODE_FIELD) {
         switch (tvMode) {
         case TV_MODE_NTSC:
@@ -122,6 +127,7 @@ void Gs_SetupDisplay(s32 fbDepth, s32 zDepth, s32 frameMode, s32 tvMode, s32 nar
     flWidth = frameWidth;
     flHeight = frameHeight;
     flPs2State.fbWidth = frameWidth;
+    /* The frame buffers' pixel format and the size of the GS memory pages it uses. */
     switch (flPs2State.fbDepth) {
     case 2:
         flPs2State.fbPsm = GS_PSMCT16;
@@ -144,8 +150,10 @@ void Gs_SetupDisplay(s32 fbDepth, s32 zDepth, s32 frameMode, s32 tvMode, s32 nar
         fbDepth * (flPs2State.fbPageH * (((frameHeight + flPs2State.fbPageH - 1) / flPs2State.fbPageH) *
                                        (flPs2State.fbPageW *
                                         ((frameWidth + flPs2State.fbPageW - 1) / flPs2State.fbPageW))));
+    /* Two frame buffers in GS memory: one drawn while the other shows. */
     flPs2State.fbBlock[0] = Vram_AllocBlock(size) & 0xFFFF;
     flPs2State.fbBlock[1] = Vram_AllocBlock(size) & 0xFFFF;
+    /* The Z buffer's format, then its GS memory. */
     switch (flPs2State.zDepth) {
     case 2:
         if (flPs2State.fbDepth == 2) {
@@ -184,6 +192,7 @@ void Gs_SetupDisplay(s32 fbDepth, s32 zDepth, s32 frameMode, s32 tvMode, s32 nar
     flPs2State.offsetX = GS_COORD_RANGE / 2 - (frameWidth >> 1);
     gFrameImage.height = frameHeight;
     flPs2State.offsetY = GS_COORD_RANGE / 2 - (frameHeight >> 1);
+    /* Describe the frame buffer as an image (for screen grabs). */
     gFrameImage.pixels = 0;
     gFrameImage.flags = 0;
     gFrameImage.bpp = flPs2State.fbDepth;
@@ -205,6 +214,7 @@ void Gs_SetupDisplay(s32 fbDepth, s32 zDepth, s32 frameMode, s32 tvMode, s32 nar
     Gs_InitRenderState();
     flPs2State.curBuf = 0;
     flPs2State.field = 1;
+    /* The two draw environments, one for each buffer. */
     firstEnv = gDrawEnv[0];
     secondEnv = gDrawEnv[1];
     flPS2DmaAddEndTag((u128 *)firstEnv, 9, 0, 0);
@@ -249,6 +259,7 @@ void Gs_SetupDisplay(s32 fbDepth, s32 zDepth, s32 frameMode, s32 tvMode, s32 nar
     secondEnv[18] = 1;
     firstEnv[19] = GS_REG_COLCLAMP;
     secondEnv[19] = GS_REG_COLCLAMP;
+    /* The packet that starts each frame's drawing and clears the screen. */
     flPS2DmaAddEndTag((u128 *)&flPs2DrawStart, 19, 1, 0);
     flPs2DrawStart.fba.data = 0;
     flPs2DrawStart.vifFlush = VIF_FLUSHA;
@@ -290,26 +301,26 @@ void Gs_SetupDisplay(s32 fbDepth, s32 zDepth, s32 frameMode, s32 tvMode, s32 nar
     flPs2DrawStart.fba1.data = 0;
     flPs2DrawStart.fba2.data = 0;
     flPs2DrawStart.pabe.data = 0;
+    /* Then run flPS2VSyncCallback at each VBlank. */
     sceGsSyncVCallback(flPS2VSyncCallback, 71);
 }
 
 #pragma optimization_level reset
 
-/*
- * Gs_ShowFrame: graphics chip, show frame.
- * Shows frame buffer buf (0 or 1): sends its draw environment
- * (gDrawEnv[buf], with the field's drawing offset when the frames are
- * interlaced) and waits for the DMA, then sets the display registers
- * (PMODE, SMODE2, DISPFB, DISPLAY) for it. boot is 0 from the VBlank
- * handler (hence iFlushCache), 1 at boot.
- * Both games.
- */
+/* Gs_ShowFrame: Gs_ stands for graphics chip.
+   Shows frame buffer buf (0 or 1) on the TV: sends its draw environment (with the field's half-line offset when the
+   picture is interlaced) and waits for the copy, then sets the display registers (PMODE, SMODE2, DISPFB, DISPLAY) for
+   it. boot is 0 from the VBlank handler (so iFlushCache, the interrupt-safe call), 1 at start-up. Runs once a frame.
+   Name: from Monster Hunter 2's decomp.
+   Games: Both games.
+   Versions: Japanese. */
 // src: MH2 0x00181670
 void Gs_ShowFrame(s32 buf, s32 boot) {
     u64 *env = gDrawEnv[buf];
     s32 displayX;
     s32 displayY;
 
+    /* Interlaced: the second field draws half a line lower. */
     if (flPs2State.frameMode != FRAME_MODE_FULL) {
         if (flPs2State.field == 1) {
             env[12] = (u64)(flPs2State.offsetX << 4) | ((u64)(flPs2State.offsetY << 4) << 32);
@@ -319,6 +330,7 @@ void Gs_ShowFrame(s32 buf, s32 boot) {
             env[14] = (u64)(flPs2State.offsetX << 4) | ((u64)((flPs2State.offsetY << 4) + 8) << 32);
         }
     }
+    /* Write the cache out, wait for the DMA queue, send the environment and wait for it. */
     if (boot == 0) {
         iFlushCache(0);
     } else {
@@ -330,6 +342,8 @@ void Gs_ShowFrame(s32 buf, s32 boot) {
     }
     displayX = flPs2State.dispX + flPs2State.dispAdjX * flPs2State.magH;
     displayY = flPs2State.dispY + flPs2State.dispAdjY;
+    /* The display: fields use the second read circuit only; whole frames use both, one a line lower, unless only one is
+       set (oneCircuit). */
     if (flPs2State.frameMode == FRAME_MODE_FIELD) {
         HW_WR64(GS_SMODE2, 3);
         HW_WR64(GS_PMODE, 0x66);

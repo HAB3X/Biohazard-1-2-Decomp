@@ -182,13 +182,13 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `DlgBox_Update` | Picks the dialog box object's state and rectangle from the kind of box asked for (NetBrowserWork.dlgBoxKind, BDLG_KIND_\*): the loading mark, in the middle or ... |
-| `PulseWindow` | The dialog box's pulse: glow runs up to 255 and back down in steps of GLOW_STEP, glowDir giving the direction |
+| `DlgBox_Update` | Picks the dialog box's state and rectangle from the kind of box asked for (NetBrowserWork.dlgBoxKind, BDLG_KIND_\*): the loading mark, in the middle or small at ... |
+| `PulseWindow` | The dialog box's pulse: glow runs up to 255 and back down by GLOW_STEP a frame, glowDir giving the direction, so the box's edge brightens and dims |
 | `PulseWindowClamped` | The loading mark's pulse in File 2: as PulseWindow, but glow never passes 255 or 0 |
-| `DlgBox_Draw` | Draws the dialog box by its state (BDLG_BOX_\*): nothing when hidden; the pulsing loading mark (states 1 and 2, a texture strip, shown in 600-frame rounds); the ... |
-| `DlgVScroll_Draw` | Draws the vertical scroll bar: its two arrows, its track and, when the page can scroll, its thumb |
+| `DlgBox_Draw` | Draws the dialog box by its state (BDLG_BOX_\*): nothing when hidden; the pulsing loading mark (states 1 and 2, a strip of the page texture, shown in rounds of ... |
+| `DlgVScroll_Draw` | Draws the vertical scroll bar at the view's right edge: its two arrows (each drawn pressed while held), its track and, when the page can scroll, its thumb, ... |
 | `DlgStatus_Draw` | Draws the bar under the page (when the page has a status bar): the page item's title, or the word for "address" and the page's current address, or the item's ... |
-| `DlgHScroll_Draw` | Draws the horizontal scroll bar: its two arrows, its track and, when the page can scroll, its thumb |
+| `DlgHScroll_Draw` | Draws the horizontal scroll bar under the view: its two arrows (each drawn pressed while held), its 584-pixel track and, when the page can scroll sideways, its ... |
 
 ### [work_objects.c](work_objects.c)
 

@@ -17,6 +17,7 @@
 #include "uiscreen.h"
 #include "model.h"
 #include "char_slide_into_spot_decls.h"
+#include "enums/condition.h"
 
 
 /* A character walks to a spot, settles onto it while one animation plays, and at frame 130 of that animation goes on to
@@ -93,7 +94,8 @@ void Char_SlideIntoSpotThenEndAction(DrawObjFull *o) {
         o->act[2]++; /* on to the next piece */
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, 0.0f, VER(10.0f, *((u8 *)o + 0xBB2) == 2 ? -16.0f : -8.0f), (MotRef *)D_006D5950);
+        Char_StartMotionRef(o, 0.0f, VER(10.0f, o->condition == CONDITION_DANGER ? -16.0f : -8.0f),
+                            (MotRef *)D_006D5950);
         *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
         o->unk_C4E = o->rot[1];
         o->timer3 = gOptionsHalfRate[0] ? 10 : 20;

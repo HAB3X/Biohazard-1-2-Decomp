@@ -14,6 +14,8 @@ extern long long InitTLB32MB(void);
    memory really is) at start-up. An ordinary console has 32 MB of memory (0x02000000 bytes) and gets the map made
    for it; any other size, such as a developer's console with more, gets the general one. Out: the chosen set-up's
    result.
+   Called by TerminateLibrary.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/sdk/loadfile/InitTLB.c InitTLB

@@ -44,10 +44,11 @@
    The animations are rows 1 to 4 of the characters' shared animation list D_006D57D0 (1 and 3 for step 0xCE, 2 and 4
    for 0xCF). The first blends in by condition (a blend of -16 in danger, else -8); status mark 0x2000 is set
    meanwhile.
+   Name: worked out from what it does (it was Char_AlignToSavedGoalF2).
 
    Games: File 2 only.
    Versions: Japanese. */
-void Char_AlignToSavedGoalF2(DrawObjFull *o) {
+void Char_PlayQuarterTurnAtSpotF2(DrawObjFull *o) {
     /* for this frame: walls do not stop it, it keeps its floor, nothing can hit it, its animation moves it unscaled,
        and movement flag 0x10 (not known yet) */
     o->moveFlags |= 0x1F;

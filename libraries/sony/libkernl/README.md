@@ -78,7 +78,7 @@ Built into the main executable, NETWK.BIN. A file whose name ends in `_f1` or `_
 | [libkernl.c](libkernl.c) | Both games | `VSync`, `VSync2`, `printfloat`, `SetDebugHandler` |
 | [libkernl_f2.c](libkernl_f2.c) | File 2 only | `kCopy`, `GetSystemCallTableEntry` |
 | [libkernl_1.c](libkernl_1.c) | Both games | `SyncDCache` |
-| [libkernl_2.c](libkernl_2.c) | Both games | `SyncDCache` |
+| [libkernl_2.c](libkernl_2.c) | Both games | `InvalidDCache` |
 | [libkernl_3_f2.c](libkernl_3_f2.c) | File 2 only | `kCopy` |
 | [libkernl_4.c](libkernl_4.c) | Both games | `sceDeci2ExLock`, `sceDeci2ExUnLock` |
 | [libkernl_6_f2.c](libkernl_6_f2.c) | File 2 only | `Exit` |

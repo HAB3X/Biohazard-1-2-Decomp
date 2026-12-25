@@ -17,19 +17,19 @@ Built into the main executable, NETDNAS.BIN, the disc check installer (File 2). 
 
 | File | Game | Functions |
 |---|---|---|
-| [001915C8_f2.c](001915C8_f2.c) | File 2 only | `calloc` |
-| [001915C8_1_f2.c](001915C8_1_f2.c) | File 2 only | `calloc` |
+| [001915C8_f2.c](001915C8_f2.c) | File 2 only | `memalign` |
+| [001915C8_1_f2.c](001915C8_1_f2.c) | File 2 only | `realloc` |
 | [Libc_Fabs.c](Libc_Fabs.c) | Both games | `Libc_Fabs`, `Libc_Floor` |
-| [Libc_Sinf.c](Libc_Sinf.c) | Both games | `Libc_Sinf`, `Math_Acos`, `Libc_Asinf`, `Libc_Atan2f` |
-| [Libc_Sinf_f2.c](Libc_Sinf_f2.c) | File 2 only | `Libc_Sinf`, `Math_Acos`, `Libc_Asinf` |
+| [Libc_Sinf.c](Libc_Sinf.c) | Both games | `sinf`, `log`, `sqrt`, `acosf` |
+| [Libc_Sinf_f2.c](Libc_Sinf_f2.c) | File 2 only | `sinf`, `log`, `sqrt` |
 | [atof.c](atof.c) | Both games | `atof`, `atoi` |
 | [atol.c](atol.c) | Both games | `atol`, `Libc_Bsearch`, `Libc_Calloc`, `Newlib_CallocR`, `Newlib_CloseR` and 1 more |
-| [calloc.c](calloc.c) | Both games | `calloc` |
+| [calloc.c](calloc.c) | Both games | `memalign` |
 | [closer_f2.c](closer_f2.c) | File 2 only | `_close_r` |
 | [dtoa_r.c](dtoa_r.c) | Both games |  |
 | [e_atan2.c](e_atan2.c) | Both games | `__ieee754_atan2` |
 | [e_log.c](e_log.c) | Both games | `__ieee754_log` |
-| [e_sqrt.c](e_sqrt.c) | Both games | `Math_AsinfImpl` |
+| [e_sqrt.c](e_sqrt.c) | Both games | `__ieee754_sqrt` |
 | [fflush.c](fflush.c) | Both games |  |
 | [findfp_0___sfmoreglue.c](findfp_0___sfmoreglue.c) | Both games | `__sfmoreglue` |
 | [findfp_0___sfp.c](findfp_0___sfp.c) | Both games | `__sfp` |
@@ -67,11 +67,11 @@ Built into the main executable, NETDNAS.BIN, the disc check installer (File 2). 
 | [libc_125368_f2.c](libc_125368_f2.c) | File 2 only | `Libc_Malloc`, `Libc_Free` |
 | [libc_125660.c](libc_125660.c) | Both games | `_mbtowc_r` |
 | [libc_127158.c](libc_127158.c) | Both games | `Newlib_Ratio` |
-| [libc_127228.c](libc_127228.c) | Both games | `Newlib_OpenR` |
+| [libc_127228.c](libc_127228.c) | Both games | `_open_r` |
 | [locale.c](locale.c) | Both games | `_setlocale_r`, `_localeconv_r`, `setlocale`, `localeconv` |
 | [locale_f2.c](locale_f2.c) | File 2 only | `_findenv` |
 | [locale_1_f2.c](locale_1_f2.c) | File 2 only | `setlocale` |
-| [lseekr_f2.c](lseekr_f2.c) | File 2 only | `_lseek_r` |
+| [lseekr_f2.c](lseekr_f2.c) | File 2 only | `_open_r` |
 | [lseekr_1_f2.c](lseekr_1_f2.c) | File 2 only | `_lseek_r` |
 | [mallocr.c](mallocr.c) | Both games | `_malloc_r` |
 | [mallocr_2.c](mallocr_2.c) | Both games | `malloc_extend_top` |
@@ -101,7 +101,7 @@ Built into the main executable, NETDNAS.BIN, the disc check installer (File 2). 
 | [strtod_r.c](strtod_r.c) | Both games |  |
 | [strtok.c](strtok.c) | Both games | `strtok` |
 | [strtol.c](strtol.c) | Both games | `strtol` |
-| [strtol_1.c](strtol_1.c) | Both games | `strtol` |
+| [strtol_1.c](strtol_1.c) | Both games | `strtoul` |
 | [strtol_2.c](strtol_2.c) | Both games |  |
 | [strtoul.c](strtoul.c) | Both games |  |
 | [strupr.c](strupr.c) | Both games | `strupr` |

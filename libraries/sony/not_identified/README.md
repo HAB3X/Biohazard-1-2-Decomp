@@ -84,7 +84,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [func_002BA6C8_f1.c](func_002BA6C8_f1.c) | File 1 only | `func_00186288` |
 | [func_002BA950_f1.c](func_002BA950_f1.c) | File 1 only | `func_00186510` |
 | [func_002BACB8_f1.c](func_002BACB8_f1.c) | File 1 only | `scale_libmc2_cluster_read_to_pages` |
-| [func_002BACB8_1_f1.c](func_002BACB8_1_f1.c) | File 1 only | `scale_libmc2_cluster_read_to_pages` |
+| [func_002BACB8_1_f1.c](func_002BACB8_1_f1.c) | File 1 only | `scale_libmc2_cluster_write_to_pages` |
 | [func_002BAD48_f1.c](func_002BAD48_f1.c) | File 1 only | `flush_libmc2_cluster_cache` |
 | [func_002BB3B0_f1.c](func_002BB3B0_f1.c) | File 1 only | `func_00186F70` |
 | [func_002BB5F0_f1.c](func_002BB5F0_f1.c) | File 1 only | `SyncDmaForRead` |

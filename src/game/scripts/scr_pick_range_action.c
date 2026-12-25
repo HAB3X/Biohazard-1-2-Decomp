@@ -1,6 +1,8 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > scripts > scr_pick_range_action.c */
-/* An enemy picks a near or far action, and the room records which playable characters are absent. */
+/* GAME.BIN: an enemy picking a near or far action, and the characters nobody plays standing in for NPCs.
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -14,8 +16,14 @@
 #include "script_range_step.h"
 #include "game_scripts_decls.h"
 
-/* Picks a near or far (>120) action triple from D_007093F0 and sets a random wait from D_0023B3D0.
-   Both games. */
+/* Picks enemy e's next action, three numbers from D_007093F0, by its kind, whether its target is near or far (more than
+   120 game units) and a random row (0 to 15), and a random wait from D_0023B3D0 (frames, divided by the frame step).
+   An empty row makes it try again later. Returns 1 when an action was picked, 0 when not.
+   Name: worked out from what it does.
+   How the games differ: the wait before it tries again is 180 frames in File 1 and 60 in File 2 (each divided by the
+   frame step).
+   Games: Both games.
+   Versions: Japanese. */
 s32 Scr_PickRangeAction(Enemy *e) {
     RangeActionView *v = (RangeActionView *)e;
     u8 farBand;
@@ -49,8 +57,14 @@ s32 Scr_PickRangeAction(Enemy *e) {
 #define ABSENT_CHARS gScript.unkD8
 #endif
 
-/* Records absent playable character indices in ABSENT_CHARS and remaps placeholder NPC and spawn models.
-   Both games. */
+/* Lists the playable characters nobody plays (of the eight), then turns every stand-in model into one of them: NPC
+   models and the model numbers in D_0048A010's 128 rows of four that are 200 and up become absent character n's
+   (200 + n), and enemy sets of type 1 with variant 60 to 69 become variant 70 + n. This is how the characters you did
+   not pick can appear in a scenario. Returns 0 (the script goes on).
+   Name: worked out from what it does (first given by a fan's label list).
+   How the games differ: File 2 keeps the list 16 bytes further into the script state.
+   Games: Both games.
+   Versions: Japanese. */
 s32 Scr_RemapAbsentChars(void) {
     s32 j;
     s32 i;
@@ -70,6 +84,7 @@ s32 Scr_RemapAbsentChars(void) {
             out++;
         }
     }
+    /* the stand-ins: NPCs, then D_0048A010's rows, then enemy sets */
     for (i = 0; i < 64; i++) {
         if (gNpcRecords[i].active != 0 && gNpcRecords[i].model >= 200) {
             gNpcRecords[i].model = ABSENT_CHARS[gNpcRecords[i].model - 200] + 200;

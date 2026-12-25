@@ -13,7 +13,9 @@
 
 /* Shows the mark beside a row (one of two pictures by the row's flag) when the list has that row, otherwise hides
    it.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void update_unread_marker(s8 *w) {
     switch (w[4]) {
     case 0:
@@ -39,7 +41,9 @@ void update_unread_marker(s8 *w) {
 s32 find_empty_name_slot(ObSlot30 *, u8);
 
 /* Puts name and comment in a list of 50 rows: 0 if the name was there, 1 if a free row was taken, -1 if none.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 FriendList_PutName(NetFriendRow *list, char *name, char *comment) {
     s32 i;
     s32 isNew;
@@ -59,7 +63,9 @@ s32 FriendList_PutName(NetFriendRow *list, char *name, char *comment) {
 
 /* Adds one to the counter of the friend with this name unless it is at -1; returns 1 if the friend is in the list,
    else -1.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 FriendList_CountName(NetFriendRow *list, char *name) {
     s32 i = find_first_name_row((NetListName *)list, 0x32, name);
 
@@ -73,7 +79,9 @@ s32 FriendList_CountName(NetFriendRow *list, char *name) {
 }
 
 /* Returns 0 when the name is among the 50 pending names or is our own name, otherwise 1.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 FriendList_IsNewName(char *name) {
     s32 i;
 
@@ -89,7 +97,9 @@ s32 FriendList_IsNewName(char *name) {
 }
 
 /* Counts the rows in use from the start of a list; it stops at the first unused row.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 count_nonempty_names(ObSlot30 *p, u8 n) {
     s32 count = 0;
     s32 i;
@@ -104,7 +114,9 @@ s32 count_nonempty_names(ObSlot30 *p, u8 n) {
 }
 
 /* Returns the first row whose name matches the first 8 characters of the given name, or -1.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 find_first_name_row(NetListName *list, u8 count, char *name) {
     s32 i;
 
@@ -117,7 +129,9 @@ s32 find_first_name_row(NetListName *list, u8 count, char *name) {
 }
 
 /* Returns the first unused row of the list, or -1 when every row is in use.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 find_empty_name_slot(ObSlot30 *p, u8 n) {
     s32 i;
 
@@ -130,7 +144,9 @@ s32 find_empty_name_slot(ObSlot30 *p, u8 n) {
 }
 
 /* Returns 1 when any of the 50 pending names is in state 1, else 2 when any is in state 3, else 0.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does (first given by a fan's label list).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 s32 classify_pending_names(void) {
     s32 i;
     s32 found;
@@ -149,9 +165,16 @@ s32 classify_pending_names(void) {
 void show_friend_row();
 void draw_friend_list_heading();
 
-/* The friend list's widgets: its frame, a mark and a cursor for each of up to 7 friends (the front work's count,
-   0x8D5), the two scroll arrows and, with friends, the menu.
-   File 1 JP/US + File 2 only. */
+/* Builds the friend list screen's widgets (things drawn on the screen, each with its own small task run every frame):
+   its frame, a row picture and a name line for each friend shown (up to 7: the front work's count at 0x8D5), the two
+   caption widgets and, with friends, the menu; then the room header and the black backdrop. Runs when the friend list
+   opens. Name: worked out from what it does.
+
+   How the games differ: the pictures are numbered 4 higher in File 2 (0x6B to 0x6E and 0x64 for File 1's 0x67 to 0x6A
+   and 0x60), and the menu's work sits one byte later.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void spawn_friend_list_widgets(NetFrontWork *w) {
     NetWidget *o;
     s32 i;
@@ -170,6 +193,7 @@ void spawn_friend_list_widgets(NetFrontWork *w) {
     if (n > 7) {
         n = 7;
     }
+    /* Each friend shown: its row picture (x 40, y from D_005E9C30) and its line. */
     for (i = 0; i < n; i++) {
         o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == NULL) {
@@ -203,6 +227,8 @@ void spawn_friend_list_widgets(NetFrontWork *w) {
     o->pic = BY_GAME(0x69, 0x6D);
     o->unk30 = 1;
     o->channel = 0;
+    /* The captions (channel 0) and the shine over the chosen row (channel 1), both drawn by draw_friend_list_heading.
+       */
     o->task = (void *)draw_friend_list_heading;
     o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
@@ -222,10 +248,16 @@ void spawn_friend_list_widgets(NetFrontWork *w) {
 }
 
 
-/* The friend list's pulsing cursor beside the chosen row: hidden when that friend is busy, shown otherwise; its
-   brightness follows a sine wave. The original also tests for a full list, but that test can never hide the
-   cursor.
-   File 1 JP/US + File 2 only. */
+/* Widget task: the friend list's pulsing cursor beside the chosen row: hidden when that friend's state (unk18) is over
+   1, shown otherwise; its see-through amount follows a sine wave, a 0x400 step a frame of a 0x8000 half turn (so 32
+   frames from clear to full and back). Runs every frame while the friend list is up. Name: worked out from what it
+   does.
+
+   How the games differ: File 1 stops after setting up (step 0) and starts pulsing the next frame; File 2 goes straight
+   on to step 1.
+
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void animate_friend_cursor(NetWidget *w) {
     s32 n;
     s32 k;
@@ -243,6 +275,7 @@ void animate_friend_cursor(NetWidget *w) {
         break;
 #endif
     case 1:
+        /* Step 1: shown or hidden, placed on the chosen row, then the pulse. */
         n = find_empty_name_slot((ObSlot30 *)tmp_friend_data, 0x32);
         k = (s8)D_0062EB07[0] + D_0062EB06[0];
         if ((u32)D_006A7330[k].unk18 > 1) {
@@ -271,9 +304,12 @@ void animate_friend_cursor(NetWidget *w) {
     }
 }
 
-/* Draws the friend list's captions: the count of names shown, the page and the number of friends saved; its second
-   widget is the shine that pulses over the chosen row.
-   File 1 JP/US + File 2 only. */
+/* Widget task: draws the friend list's captions (channel 0): the count of names shown with the page when there is one,
+   the number of friends saved (of 50), and the fixed lines after them; its second widget (channel 1) is the shine that
+   pulses over the chosen row, fading in a loop of 64 steps. Runs every frame while the friend list is up. Name: worked
+   out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void draw_friend_list_heading(NetWidget *w) {
     char buf[128];
     NetListLine *line;
@@ -281,6 +317,7 @@ void draw_friend_list_heading(NetWidget *w) {
 
     switch (w->step) {
     case 0:
+        /* Step 0: shown only when there are names; the shine gets its colour. Then straight on to step 1. */
         w->step++;
         if ((s8)D_0062EB05[0] != 0) {
             w->drawn = 1;
@@ -331,7 +368,9 @@ void draw_friend_list_heading(NetWidget *w) {
 }
 
 /* Shows the row's picture.
-   File 1 JP/US + File 2 only. */
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void show_friend_row(u8 *o) {
     s8 k = o[4];
 

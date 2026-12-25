@@ -6,17 +6,16 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese. */
 
-#define scale_libmc2_cluster_read_to_pages scale_libmc2_cluster_write_to_pages
-
-extern char D_00211FC2[];
+extern char D_00211FC2[]; /* in each card's 0x184-byte record: the pages in one block (cluster) */
 
 extern int _sceMcCoreWritePage(int a, int b, int c, int d);
 
-/* Reads a run of blocks (clusters) from a card. A block is several of the card's pages; this turns block numbers into
-   page numbers. In: the card, where to put the data, the first block, how many. Out: the read's result.
+/* Writes a run of blocks (clusters) to a memory card. A block is several of the card's pages; this turns the block
+   numbers into page numbers and hands the write to _sceMcCoreWritePage. In: `a`, the card; `b`, the data to write;
+   `c`, the first block; `d`, how many blocks. Out: the write's result.
    Games: File 1 only.
    Versions: Japanese. */
-// src: SYPHON src/lib/scale_libmc2_cluster_read_to_pages.c scale_libmc2_cluster_read_to_pages
-int scale_libmc2_cluster_read_to_pages(int a, int b, int c, int d)  {
+// src: SYPHON src/lib/scale_libmc2_cluster_read_to_pages.c scale_libmc2_cluster_read_to_pages (the same bytes as this function, under the donor's name)
+int scale_libmc2_cluster_write_to_pages(int a, int b, int c, int d)  {
     int s = *(unsigned short*)(D_00211FC2 + a * 0x184); return _sceMcCoreWritePage(a, b, c * s, s * d);
 }
