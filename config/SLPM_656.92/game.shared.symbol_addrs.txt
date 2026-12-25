@@ -1372,7 +1372,8 @@ NormalClipFace = 0x005F2810; // type:func
 Coll_IsPointInTriangle = 0x005F2900; // type:func
 Char_FindFloor = 0x005F2B10; // type:func
 Coll_GetFloorHeight = 0x005F2B60; // type:func
-find_floor_with_local_scratch = 0x005F2BA0; // type:func
+// src: BEHAVIOUR the height of the floor under a point, like Coll_GetFloorHeight, with the floor's sub-kind (its room group) instead of its kind (rp-C20; first given by a fan's label list)
+Coll_GetFloorSubKind = 0x005F2BA0; // type:func
 Coll_PutOnFloor = 0x005F2BE0; // type:func
 Coll_FindFloor = 0x005F2C40; // type:func
 Coll_GetGrid1Triangles = 0x005F2F30; // type:func
@@ -1380,7 +1381,8 @@ Coll_GetGrid1Triangles = 0x005F2F30; // type:func
 Coll_TriangleCounts = 0x005F3070; // type:func
 // src: BEHAVIOUR a triangle info word as the wall tests compare it: flags with the kind as one bit (rp-C12)
 Coll_InfoAsWantBits = 0x005F31F0; // type:func
-probe_rotated_offset_against_grid = 0x005F3210; // type:func
+// src: BEHAVIOUR the 2-bit lock of the door triangle a line from an enemy to a turned offset hits, 0 when it hits none (rp-C20; first given by a fan's label list)
+Coll_DoorLockAhead = 0x005F3210; // type:func
 Coll_SweepSphereContacts = 0x005F33D0; // type:func
 // src: BEHAVIOUR tests the moving sphere against one triangle (blind reading round 2)
 Coll_SphereVsTriangle = 0x005F3A80; // type:func

@@ -85,7 +85,7 @@ void Light_SpawnWhiteAt(f32 *pos) {
 
     *(Vec3 *)l.pos = *(Vec3 *)pos;
     if ((task = create_callback_task(0, func_005A7B30)) != NULL) {
-        find_floor_with_local_scratch(pos, &sub, 0xFF);
+        Coll_GetFloorSubKind(pos, &sub, 0xFF);
         *(s32 *)(task + 0x28) = allocate_lighting_primary_record(&l, sub, 0);
         *(s32 *)(task + 0x24) = allocate_lighting_auxiliary_record(&l, sub);
     }
@@ -115,7 +115,7 @@ void Light_SpawnBlueAt(f32 *pos) {
 
     *(Vec3 *)l.pos = *(Vec3 *)pos;
     if ((task = create_callback_task(0, func_005A7B30)) != NULL) {
-        find_floor_with_local_scratch(pos, &sub, 0xFF);
+        Coll_GetFloorSubKind(pos, &sub, 0xFF);
         *(s32 *)(task + 0x28) = allocate_lighting_primary_record(&l, sub, 0);
         *(s32 *)(task + 0x24) = allocate_lighting_auxiliary_record(&l, sub);
     }
@@ -157,7 +157,7 @@ void LightKey_Bind(LightKey *m, s8 i) {
             start.pos = m->pos;
             start.unk20 = m->unk20;
             start.unk2C = m->unk2C;
-            find_floor_with_local_scratch(&start.pos.x, &floorClass, 0xFF);
+            Coll_GetFloorSubKind(&start.pos.x, &floorClass, 0xFF);
             slot = &D_007122A0[i & 0x1F];
             memcpy(*slot + 4, &start, 0x34);
             (*slot)[1] = floorClass;

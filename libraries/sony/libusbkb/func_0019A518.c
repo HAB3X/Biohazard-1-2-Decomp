@@ -45,7 +45,7 @@ extern char D_00219378[];
    `limit` times it prints "libdma: sync timeout" for developers (D_00219378 holds that text) and pauses the
    channel, and it goes on doing so on every later look while it keeps waiting. The body is Sony's sceDmaSyncN.
    In: `d`, the channel; `addr`, the address; `limit`, how many looks before the warning (0 gives 0x1000000, about
-   16.8 million).
+   16.8 million). Sony's copy-unit code calls it (libdma). Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/WatchDma.c WatchDma

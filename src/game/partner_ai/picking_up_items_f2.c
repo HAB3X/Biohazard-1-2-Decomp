@@ -1,9 +1,17 @@
 /* FILE 2 ONLY | game > partner ai > picking_up_items_f2.c */
-/* SINGLE.BIN, File 2 only, the computer-controlled partner: which of several items it would miss the least. */
+/* SINGLE.BIN, File 2 only, the computer-controlled partners offline: two of the rules a partner uses to choose which
+   items to keep when it has no room for a new one (plan_single_inventory_keep_or_replace in picking_up_items.c).
+
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "partner_ai_file2.h"
 
-/* Of list's items 0x1A2-0x1A4, the one with the least get_single_inventory_priority_byte; -1 without.
-   File 2 only. */
+/* File 2's item-choosing rule 5 (row 4 of D_0083A1D0): of the n items, the best-ranked of the characters' own things
+   (the Tourniquet, the Lucky Coin, the Charm; a lower rank is better). Answers its place in the list, or -1. Used when
+   the partner chooses which items to keep (picking_up_items.c).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 pick_lowest_priority_item(DrawObjFull *o, u8 *list, s32 n) {
     s32 i;
     s8 best = -1;
@@ -28,8 +36,11 @@ s8 pick_lowest_priority_item(DrawObjFull *o, u8 *list, s32 n) {
     return best;
 }
 
-/* Which of list's n room items with ids 0xF to 0x12 get_single_inventory_priority_byte rates lowest for obj (-1: none).
-   File 2 only. */
+/* File 2's item-choosing rule 7 (row 6 of D_0083A1D0): of the n items, the best-ranked capsule shooter (ids 0xF to
+   0x12: blue, red, green, white; a lower rank is better). Answers its place in the list, or -1.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s8 pick_lowest_priority_room_item(DrawObjFull *obj, u8 *list, s32 n) {
     s32 i;
     s8 best;

@@ -28,7 +28,7 @@ s32 Char_LookUpMotionVariantEntry(DrawObjFull *o, s32 id);
 extern u8 D_006DC270[];
 extern RoomGridObject gRoomObjects[];
 extern u8 D_0071DE98[];
-u8 func_0068C420(u8 id);
+u8 Grid_GetPushSoundF2(u8 id);
 extern char D_00752E00[];
 extern u8 D_0071DEA0[];
 extern s32 gGamePlayFrames[];

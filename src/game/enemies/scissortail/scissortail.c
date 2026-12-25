@@ -4,6 +4,10 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
 
+   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
+   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
+   pieces are numbered from 0.
+
    Games: Both games.
    Versions: Japanese. */
 
@@ -48,6 +52,7 @@ void Quat_FromDirections(f32 *a, f32 *b, f32 *q);
 void PointToPoint(f32 *out, f32 *a, f32 *b);
 
 /* Idles with the motion kept in act[3] for a number of loops, unless a target comes within 250.
+   Runs every frame it is in action 1 (Scissortail_RunMoveAction), steps 0 and 12 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -83,6 +88,7 @@ void Scissortail_PlayMotionLoops(Thing *t) {
 }
 
 /* Turns at a fixed rate to the side act[3] gives until the timer ends or a target comes within 250.
+   Runs every frame it is in action 1 (Scissortail_RunMoveAction), step 3 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -120,6 +126,7 @@ void Scissortail_TurnInPlace(Thing *t) {
 
 /* Holds the motion kept in act[3] and reacts again when the timer ends or the target is more than a quarter turn
    off.
+   Where it sits: action 1 (Scissortail_RunMoveAction), step 4 in File 1, and row 4 of D_0071F680 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -157,6 +164,7 @@ void Scissortail_HoldThenReact(Thing *t) {
 
 /* Turns on the spot (motion 0x10 or 0x11 by the side) until it nearly faces its target or the timer ends, then the
    step kept in act[3].
+   Where it sits: action 1 (Scissortail_RunMoveAction), step 8 in File 1, and row 8 of D_0071F680 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -189,6 +197,7 @@ void Scissortail_TurnToTarget(Thing *t) {
 
 /* Lies down with motion 0x2F, its 600 frame timer set, then goes to action 1 step 2; from piece 2 it plays motion
    6 and starts over.
+   Runs every frame it is in action 1 (Scissortail_RunMoveAction), step 13 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -224,6 +233,7 @@ void Scissortail_GoIntoHiding(Thing *t) {
 }
 
 /* Comes up from 150 below its floor height with full health and motion 0x2E, then picks the base state.
+   Runs every frame it is in action 1 (Scissortail_RunMoveAction), step 14 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -254,6 +264,7 @@ void Scissortail_ComeOutOfHiding(Thing *t) {
 
 /* Falls with motion 0x25 (turned by 0xE39 after motions 0x23 and 0x24), then goes to action 4, step 2 when dead and
    step 1 otherwise.
+   Runs every frame it is in action 4 (Scissortail_RunDownAction), step 0 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -289,6 +300,7 @@ void Scissortail_LandAfterFall(Thing *t) {
 }
 
 /* Gets up with motion 0x28, its health restored if it had run out, then flinches or falls again.
+   Runs every frame it is in action 4 (Scissortail_RunDownAction), step 1 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -317,6 +329,7 @@ void Scissortail_GetUp(Thing *t) {
 }
 
 /* Falls dead with motion 0x26, then goes on to step 4 or 3 of action 4 by its enemy set.
+   Runs every frame it is in action 4 (Scissortail_RunDownAction), step 2 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -344,6 +357,7 @@ void Scissortail_FallDead(Thing *t) {
 
 /* Lies down with motion 0x27 until the timer ends; with a timer below 0 it lies dead until its gEnemySetTimer entry is
    0xFF. Both lead to action 4 step 1.
+   Runs every frame it is in action 4 (Scissortail_RunDownAction), step 3 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -385,6 +399,7 @@ void Scissortail_LieUntilRespawn(Thing *t) {
 
 /* Waits hidden until it gets a target, then appears with motion 0x2A, tells the others and starts action 1 step
    0x10.
+   Runs every frame it is in action 5 (Scissortail_RunReturnAction), step 1 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -418,6 +433,7 @@ void Scissortail_AppearWhenTargeted(Thing *t) {
 
 /* Holds motion 0x2B until it gets a target, then gets up with motion 0x1A from frame 156 and reacts to a target or
    picks the base state.
+   Runs every frame it is in action 5 (Scissortail_RunReturnAction), step 2 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -460,8 +476,8 @@ void Scissortail_GetUpWhenTargeted(Thing *t) {
 }
 
 /* As Scissortail_AppearWhenTargeted, from 150 below its floor height with motion 0x2D; then it reacts to a target
-   within 250 or
-   picks the base state.
+   within 250 or picks the base state.
+   Runs every frame it is in action 5 (Scissortail_RunReturnAction), step 3 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -500,6 +516,7 @@ void Scissortail_RiseWhenTargeted(Thing *t) {
 
 /* Waits hidden until it gets a target, then holds motion 8 for 300 frames and reacts to a target within 250 or picks
    the base state.
+   Runs every frame it is in action 5 (Scissortail_RunReturnAction), step 5 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -538,6 +555,7 @@ void Scissortail_WaitHiddenThenHold(Thing *t) {
 
 /* Starts the motion that fits the current action: 0x27 in action 4, 0x29, 0x2B or 0 in action 5, otherwise the one
    kept in act[3].
+   Called by Scissortail_Init.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -566,6 +584,7 @@ void Scissortail_StartMotionForAction(Thing *t) {
 
 /* Returns the heading from the actor to a point: in the world in alignment mode 0, or in the frame turned by the
    actor's alignment in mode 1.
+   Called by Scissortail_ChooseTargetAction, Scissortail_ChooseTargetActionF2, Scissortail_GoToProbePoint and 2 others.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

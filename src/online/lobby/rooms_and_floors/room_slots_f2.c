@@ -1,5 +1,10 @@
 /* FILE 2 ONLY | online > lobby > rooms and floors > room_slots_f2.c */
-/* NETWK.BIN, File 2: the room screen's member line, slot widgets, their counts and the blinking cursor. */
+/* NETWK.BIN, File 2: pieces of the lobby's room screen (the screen of one game room, where players gather before a
+   game): the chosen member's line, the three slot pictures, the free place mark and the member count, and the blinking.
+   Each piece is a widget: a small record in the lobby's pool of on-screen helpers whose function (its task) the screen
+   runs every frame (30 a second) while it is up. Places are in screen dots.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
@@ -16,12 +21,17 @@
 void release_overlay_callback_record(void);
 void RoomSlots_Blink(NetWidget *w);
 
-/* Widget task: draws the heading and the chosen member's name (with its title), until
-   the screen closes it.
-   File 2 only. */
+/* Widget task: draws the heading and the chosen member's name at (0x11C, 0xC4): for kind 0 the name from
+   get_scenario_name, with a title from D_005DE358 after it when the member has one, else the name from
+   get_alternate_character_name. Ends itself (frees its record) once the screen clears its switch (w->unk10). The room
+   screen (Room_UiBuildTasks) opens it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomSlots_DrawMember(NetWidget *w) {
     char buf[128];
 
+    /* While the screen wants it: the heading, then the name by the member's kind. */
     if (*(u8 *)w->unk10 != 0) {
         ui_draw_set_size(0x12);
         ui_draw_set_color(0);
@@ -51,12 +61,17 @@ void RoomSlots_DrawMember(NetWidget *w) {
             }
         }
     } else {
+        /* The screen is done with it: free the widget. */
         release_overlay_callback_record();
     }
 }
 
-/* Widget task: a blinking mark whose transparency follows a sine wave, starting over when asked.
-   File 2 only. */
+/* Widget task: a mark that blinks, at (0x100, 0xC0) on channel 0 or (0x168, 0xC0) on the other. Its see-through level
+   follows a sine wave, from 0 up to 255 and back in 32 frames (about a second); w->unk9 set starts it again at full.
+   Ends itself once the screen clears its switch. Room_UiBuildTasks opens it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomSlots_DrawBlinkMark(NetWidget *w) {
     f32 a;
 
@@ -66,6 +81,7 @@ void RoomSlots_DrawBlinkMark(NetWidget *w) {
     }
     switch (w->step) {
     case 0:
+        /* Step 0: set the mark up, then run on into step 1. */
         w->step++;
         w->unk8 = 0x14;
         w->unk9 = 0;
@@ -80,6 +96,8 @@ void RoomSlots_DrawBlinkMark(NetWidget *w) {
         }
         w->y = 0xC0;
     case 1:
+        /* Step 1, every frame: move along the wave (0x400 of the 0x8000 that make half a turn) and set the colour's top
+           byte (its alpha) from it. */
         w->fadeSpeed = (u16)w->fadeSpeed + 0x400;
         w->fadeSpeed = (u16)w->fadeSpeed & 0x7FFF;
         if (w->unk9 != 0) {
@@ -96,10 +114,16 @@ void RoomSlots_DrawBlinkMark(NetWidget *w) {
 void RoomSlots_DrawSlot(NetWidget *w);
 void RoomSlots_DrawCount(NetWidget *w);
 
-/* Opens the room screen's three slot widgets and then its two count widgets, once per visit.
-   match: the picture's place in the list is worked out in its own step (`pic = i * 2`) and the same local then
-   takes the picture's number: the original keeps both in one register (a1) and the address in another.
-   File 2 only. */
+/* Opens the room screen's three slot widgets (their pictures from f2_D_0024AB18, their places from f2_D_005EBF90) and
+   then its two count widgets, once per visit (D_0062EE35 notes it is done). Stops early when the widget pool is full.
+   Room_StepStartChoice runs it when the room screen starts.
+   Name: worked out from what it does.
+
+   match: the picture's place in the list is worked out in its own step (`pic = i * 2`) and the same local then takes
+   the picture's number: the original keeps both in one register (a1) and the address in another.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomSlots_Build(void) {
     F2SlotPics pics = f2_D_0024AB18;
     s32 i;
@@ -110,6 +134,7 @@ void RoomSlots_Build(void) {
 
     if (D_0062EE35[0] == 0) {
         D_0062EE35[0] = 1;
+        /* The three slots. */
         for (i = 0; i < 3; i++) {
             w = (NetWidget *)allocate_first_free_overlay_callback();
             if (w == NULL) {
@@ -126,6 +151,7 @@ void RoomSlots_Build(void) {
             w->y = row[1];
             w->index = i;
         }
+        /* The two counts. */
         for (j = 0; j < 2; j++) {
             w = (NetWidget *)allocate_first_free_overlay_callback();
             if (w == NULL) {
@@ -139,8 +165,11 @@ void RoomSlots_Build(void) {
     }
 }
 
-/* Widget task of one of the three slots; the third slot blinks and moves to the chosen row.
-   File 2 only. */
+/* Widget task of one of the three slots. The third slot (index 2) blinks and moves to the row the cursor is on
+   (front->unk444F2). Ends itself once the screen closes (D_0062E235 set).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomSlots_DrawSlot(NetWidget *w) {
     NetFrontWork *front = (NetFrontWork *)gNetFront;
 
@@ -150,12 +179,14 @@ void RoomSlots_DrawSlot(NetWidget *w) {
     }
     switch (w->step) {
     case 0:
+        /* Step 0: show it (the third slot starts its blink), then run on into step 1. */
         w->drawn = 1;
         w->step++;
         if (w->index == 2) {
             ui_task_anim_reset(w);
         }
     case 1:
+        /* Step 1, every frame: the third slot blinks and follows the cursor's row. */
         if (w->index == 2) {
             RoomSlots_Blink(w);
             w->unk30 = 1;
@@ -166,8 +197,12 @@ void RoomSlots_DrawSlot(NetWidget *w) {
     }
 }
 
-/* Widget task of the slot counts: widget 0 marks the next free place, widget 1 prints the count.
-   File 2 only. */
+/* Widget task of the counts: widget 0 is a blinking mark on the next free place (hidden once 4 or more are in the
+   room); widget 1 prints the number of members (D_0062E682) under the slots. Ends itself, and lets RoomSlots_Build run
+   again, once the screen closes (D_0062E235 set).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomSlots_DrawCount(NetWidget *w) {
     char buf[128];
 
@@ -178,6 +213,7 @@ void RoomSlots_DrawCount(NetWidget *w) {
     }
     switch (w->step) {
     case 0:
+        /* Step 0: show it (the mark starts its blink, picture 0x123), then run on into step 1. */
         w->step++;
         w->drawn = 1;
         if (w->index == 0) {
@@ -185,6 +221,7 @@ void RoomSlots_DrawCount(NetWidget *w) {
             w->pic = 0x123;
         }
     case 1:
+        /* Step 1, every frame: the mark blinks at the next free place, 0x46 dots a place; or the count is printed. */
         if (w->index == 0) {
             RoomSlots_Blink(w);
             if (D_0062E682[0] >= 4) {
@@ -209,8 +246,11 @@ void RoomSlots_DrawCount(NetWidget *w) {
     }
 }
 
-/* Advances the blink: the mark's transparency follows a sine wave, from the top again when asked.
-   File 2 only. */
+/* Moves a widget's blink on one frame: its see-through level follows a sine wave from 0 up to 255 and back in 32
+   frames; w->unk9 set starts it again at full (a quarter turn in). The slot and count widgets use it every frame.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void RoomSlots_Blink(NetWidget *w) {
     f32 a;
 

@@ -14,6 +14,8 @@ extern unsigned int strlen(const char *);
 /* Checks that a file name is short enough for a memory card ("is the name size correct"): the part after the last "/"
    must be under 32 (0x20) characters, the most a card's folder entry holds. The card library checks every name it is
    given. Out: 1 when fine, 0 when too long.
+   Called by _sceMcFatRename, func_00183D48.
+   Name: from Syphon Filter's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6380.c isCorrNameSize

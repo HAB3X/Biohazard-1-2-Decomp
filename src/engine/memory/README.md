@@ -12,14 +12,20 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `flPS2_Mem_move` | Copies count words from src to dst; count must be at least 1 |
-| `flPS2_Mem_move16` | Copies count 16-byte blocks (count at least 1) from src to dst, one block per pass |
-| `flPS2_Mem_move16_8A` | Copies count 16-byte blocks (count is at least 1), moving each as two doublewords |
-| `flPS2_Mem_move32` | Copies count 32-byte blocks (count at least 1) from src to dst, one block per pass |
-| `flPS2_Mem_move32_16A` | Copies count blocks of two 16-byte units from src to dst; count must be at least 1 |
-| `flPS2_Fill_Mem` | Stores a 32-bit value into count consecutive words (count is at least 1) |
-| `flMemset` | Fills size bytes at p with value |
-| `flMemcpy` | Copies n bytes |
+| `flPS2_Mem_move` | Copies count words (4 bytes each) from src to dst; count must be at least 1 |
+| `flPS2_Mem_move16` | Copies count 16-byte blocks from src to dst, four words at a time; count must be at least 1 |
+| `flPS2_Mem_move16_8A` | Copies count 16-byte blocks, each as two doublewords (src and dst on 8-byte bounds); count must be at least 1 |
+| `flPS2_Mem_move16_16A` | Copies count 16-byte blocks, each as one quadword (src and dst on 16-byte bounds); count must be at least 1 |
+| `flPS2_Mem_move32` | Copies count 32-byte blocks from src to dst, eight words at a time; count must be at least 1 |
+| `flPS2_Mem_move32_8A` | Copies count 32-byte blocks, each as four doublewords; count must be at least 1 |
+| `flPS2_Mem_move32_16A` | Copies count 32-byte blocks, each as two quadwords; count must be at least 1 |
+| `flPS2_Mem_move64` | Copies count 64-byte blocks (a 4 by 4 matrix each), each as four quadwords; count must be at least 1 |
+| `flPS2_Clear_Mem` | Zeroes count words (4 bytes each) from dst on; count must be at least 1 |
+| `flPS2_Clear_Mem16_16A` | Zeroes count quadwords (16 bytes each) from dst on; count must be at least 1 |
+| `flPS2_Fill_Mem` | Stores the 32-bit value into count words in a row; count must be at least 1 |
+| `flPS2_Fill_Mem16_16A` | Stores the 16-byte value into count quadwords in a row; count must be at least 1 |
+| `flMemset` | Fills size bytes at p with value, one byte at a time |
+| `flMemcpy` | Copies n bytes from src to dst, one byte at a time |
 
 ### [block_heap.c](block_heap.c)
 

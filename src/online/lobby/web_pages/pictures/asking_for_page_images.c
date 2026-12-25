@@ -1,9 +1,9 @@
 /* FILE 1 JP/US + FILE 2 ONLY | online > lobby > web pages > pictures > asking_for_page_images.c */
-/* NETWK.BIN: taking a page's answer, then asking for its images and taking them as they come.
- *
- * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/page_frame.c.
- * MH2's names stay in the code; the game's symbol lists give the asm the same names and a #define
- * below maps a name to the one the asm uses. */
+/* NETWK.BIN: the lobby's web browser takes a page's answer from the server, then asks for the page's pictures and takes
+   them as they come. From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/page_frame.c. MH2's names stay in the
+   code; the game's symbol lists give the asm the same names, and a #define below maps a name to the one the asm uses.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #define Browser_SetUrl BsUrlSet
 #define BrowserReq_Poll BsRequestCheck
 
@@ -17,7 +17,7 @@
 #include "dialog_steps_decls.h"
 #include "waiting_for_requests_to_end_decls.h"
 
-/* The tries value that stops the page's reloads (return_to_start_address) */
+/* The tries value that stops the page's reloads (return_to_start_address). */
 #ifdef VERSION_F2
 #define LAST_TRY 2
 #else
@@ -28,10 +28,13 @@
 #define PAGE_OBJ(i) ((BrowserObj *)gBrowserWork->pageObj[i])
 
 
-/* Takes the page's answer once it came. Returns 0 while none came, 1 for the page (its HTML kept at pageData), 2 when
-   the browser went elsewhere (the start address again, or a redirect's address), -1 for an error, -2 for an error that
-   ends the browser (an empty page, too many session posts, or the session address failing). Callers see an s8.
-   File 1 JP/US + File 2 only. */
+/* Takes the page's answer from the server once it has come. Answers 0 while none has, 1 for the page (its HTML kept at
+   pageData), 2 when the browser went elsewhere (the start address again, or a redirect's address), -1 for an error, -2
+   for an error that ends the browser (an empty page, too many session posts, or the session address failing). Callers
+   see it as a signed byte. The lobby's browser runs it every frame while it waits for a page.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 Page_Load (mh2-decomp, CC0): src/lobby/page_frame.c
 s32 CheckHTMLSource(void) {
     BrowserResult *answer = BrowserReq_Poll((char **)gBrowserWork->urlWork);
@@ -43,9 +46,10 @@ s32 CheckHTMLSource(void) {
     gBrowserAwaitingAnswer = 0;
 #endif
     gBrowserState->forceStyle8 = 0;
-    /* Outbreak's result codes: 8 and 9 are MH2's BRES_NOT_CACHED and BRES_REDIRECTED */
+    /* By the answer's result (8 and 9 are MH2's BRES_NOT_CACHED and BRES_REDIRECTED). */
     switch (answer->result) {
     case 0:
+        /* 0: the page came. An empty page or too many session posts ends the browser. */
         gBrowserWork->pageData = answer->data;
         if (answer->errStep == 9) {
             gBrowserState->forceStyle8 = 1;
@@ -80,6 +84,7 @@ s32 CheckHTMLSource(void) {
 #endif
         return -1;
     case 2:
+        /* 2: go back to the start address if it can; failing at the session address ends the browser. */
         gBrowserWork->pageData = answer->data;
         if (return_to_start_address() != 0) {
             return 2;
@@ -102,6 +107,7 @@ s32 CheckHTMLSource(void) {
     case 7:
         return -1;
     case 4:
+        /* 4: as 2 (File 1 then reads what came as the page). */
         gBrowserWork->pageData = answer->data;
 #ifdef VERSION_F2
         return return_to_start_address() ? 2 : -2;
@@ -126,6 +132,7 @@ s32 CheckHTMLSource(void) {
         gBrowserWork->pageData = answer->data;
         return 1;
     case 9:
+        /* 9: a redirect: go to the new address. */
         gBrowserWork->tries = 0;
         SetNextURL(answer->data);
         Browser_ResetToModeOne();
@@ -139,14 +146,18 @@ s32 CheckHTMLSource(void) {
     }
 }
 
-/* Asks for the page's images, PAGE_IMG_MAX at most; the others fail, and an image without an address counts as loaded.
-   The page's state is PAGE_LOAD_IMAGES while some are coming, else PAGE_LOAD_DONE.
-   File 1 JP/US + File 2 only. */
+/* Asks the server for the page's pictures, PAGE_IMG_MAX at most (the others fail), one request each; a picture with no
+   address counts as loaded. The page's state becomes PAGE_LOAD_IMAGES while some are coming, else PAGE_LOAD_DONE. Runs
+   once after a page has been read.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 void request_page_images(void) {
     u16 i;
     u8 n = 0;
     char *url;
 
+    /* Each picture of the page, up to the first empty object. */
     for (i = 0; i < PAGE_OBJ_COUNT; i++) {
         BrowserObj *obj = PAGE_OBJ(i);
 
@@ -177,10 +188,13 @@ void request_page_images(void) {
 /* match: optimization level 4 from here, as MH2's page_frame.c */
 #pragma optimization_level 4
 
-/* Polls the page's image requests: each image answered gets its texture slot (PAGE_IMG_LOADED) or fails
-   (PAGE_IMG_FAILED). A size-16 image as tall as its texture gets one row more. Once all are in, PAGE_LOAD_DONE and 1,
+/* Looks at the page's picture requests: each picture that has come gets its texture place (PAGE_IMG_LOADED) or fails
+   (PAGE_IMG_FAILED); a size-16 picture as tall as its texture gets one row more. Once all are in, PAGE_LOAD_DONE and 1,
    or -1 once (texFailOnce) when one failed in Browser_Init's other mode (initMode); until then PAGE_LOAD_IMAGES and 0.
-   File 1 JP/US + File 2 only. */
+   The browser runs it every frame while the pictures come.
+   Name: from Monster Hunter 1's decomp (mh1-xbox).
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 Page_CheckImages (mh2-decomp, CC0): src/lobby/page_frame.c
 s32 CheckAllImages(void) {
     u16 i;
@@ -190,6 +204,7 @@ s32 CheckAllImages(void) {
     char *url;
 
     n = 0;
+    /* Take each picture that has come in. */
     for (i = 0; i < PAGE_OBJ_COUNT; i++) {
         BrowserObj *obj = PAGE_OBJ(i);
 
@@ -224,6 +239,7 @@ s32 CheckAllImages(void) {
         gBrowserState->page = PAGE_LOAD_DONE;
         return 1;
     }
+    /* Are they all in? Count the failed ones on the way. */
     failed = 0;
     for (i = 0; i < PAGE_OBJ_COUNT; i++) {
         if (PAGE_OBJ(i) == NULL || !PAGE_OBJ(i)->active) {

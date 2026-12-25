@@ -803,7 +803,7 @@ void validate_found_member_room(NetFrontWork *w, RoomEnterStep *s) {
             s->msg = 0xA6;
             break;
         }
-        /* All checks passed: wait up to 1,800 frames (30 seconds) to get in. */
+        /* All checks passed: wait up to 1,800 frames (a minute) to get in. */
         s->step++;
         w->unk974 = 0x708;
         break;

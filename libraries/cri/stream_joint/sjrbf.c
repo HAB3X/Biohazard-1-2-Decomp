@@ -39,7 +39,9 @@ struct SjRbfObj {
 
 extern char D_0021F708[];
 
-/* The error function a list pipe starts with: reports "SJUNI Error" through the library's error path.
+/* The error function a list pipe starts with: reports the text "SJUNI Error" (held in D_0021F708) through the pipe
+   library's error path. A pipe calls it when it is handed a bad line number.
+   Name: from Monster Hunter's symbol table; Digimon World 4's decomp calls the same bytes SJRBF_Error.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrbf.c SJRBF_Error (the same bytes as this function, under the donor's name)
@@ -47,7 +49,9 @@ void SJUNI_Error(void *obj, int code) {
     SJERR_CallErr(D_0021F708 /* "SJUNI Error" */);
 }
 
-/* Gives the size of a ring pipe's spare tail, the area after the ring that repeats its start.
+/* Gives the size in bytes of a ring pipe's spare tail, the area after the ring that repeats its start, so a stretch
+   that crosses the ring's end can be read in one piece.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrbf.c SJRBF_GetXtrSize
@@ -55,8 +59,10 @@ int SJRBF_GetXtrSize(SfdSj *sj) {
     return ((SjRbfObj *)sj)->xsize;
 }
 
-/* Sets one of a ring pipe's running counts of bytes that have passed through a line. In: `line`; `flow`, taken out or
-   put in; `cnt`, the value.
+/* Sets one of a ring pipe's four running counts of bytes, kept for checking how much has passed through. In: `line`,
+   0 for free room or 1 for waiting data; `flow`, 0 for bytes taken out or 1 for bytes put in; `cnt`, the value
+   (usually 0, to restart a count).
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrbf.c SJRBF_SetFlowCnt
@@ -64,7 +70,9 @@ void SJRBF_SetFlowCnt(SfdSj *sj, int line, int flow, int cnt) {
     ((SjRbfObj *)sj)->flowcnt[line][flow] = cnt;
 }
 
-/* Gives one of a ring pipe's running counts of bytes that have passed through a line.
+/* Gives one of a ring pipe's four running counts of bytes (`line` and `flow` as in SJRBF_SetFlowCnt), so other code
+   can see how much has passed through.
+   Name: from Monster Hunter's symbol table (CRI's own name).
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/cri/sjrbf.c SJRBF_GetFlowCnt

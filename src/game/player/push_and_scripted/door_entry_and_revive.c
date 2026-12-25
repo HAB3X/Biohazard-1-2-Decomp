@@ -666,7 +666,7 @@ void Char_PushBoxWithSoundF2(DrawObjFull *o) {
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
-        param = VER(Grid_GetParameter5, func_0068C420)(o->unkCB0);
+        param = VER(Grid_GetPushSound, Grid_GetPushSoundF2)(o->unkCB0);
         request_bank2_sound_unremapped(gRoomObjects[o->unkCB0].pos, 0x1C, (u8)param);
         /* runs on into piece 1 */
     case 1:

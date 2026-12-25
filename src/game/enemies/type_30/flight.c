@@ -5,6 +5,10 @@
    A jump is timed so that it lands on its landing height: its speed across the floor is fixed, gravity pulls it down
    each frame, and the animation plays at the speed that makes it last as long as the jump.
 
+   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
+   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
+   pieces are numbered from 0.
+
    Games: Both games.
    Versions: Japanese. */
 
@@ -57,6 +61,8 @@ static inline void set_category_scale(Enemy *t) {
 
    When the game runs it: once, on the enemy's first frame. In: t, the enemy. Out: nothing.
 
+   Runs every frame it is in action 0.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Enemy30_Init(Enemy *t) {
@@ -160,7 +166,7 @@ static inline void move_in_flight(Enemy *t, Type30Flight *v) {
 }
 
 /* Action 1, step 0: the enemy jumps into the room. It leaps (animation 6) with its jump timed to its height, lands
-   (animation 7), then stands idle (action 1, step 1).
+   (animation 7), then stands idle (action 1 step 1, Enemy30_Idle).
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
    The pieces, by the number in act[2]:
@@ -168,6 +174,8 @@ static inline void move_in_flight(Enemy *t, Type30Flight *v) {
         1  fly; when the jump's time runs out, put it on its landing height (unk170) and start the landing animation
         2  when the landing animation ends, go to step 1
 
+   Runs every frame it is in action 1 (Enemy30_RunMoveAction), step 0.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Enemy30_JumpIn(Enemy *t) {
@@ -215,6 +223,8 @@ s32 Enemy30_PickFreeSlot(Enemy *t);
            out, land: attack off
         2  when the landing animation ends, go to action 1, step 4
 
+   Runs every frame it is in action 2 (Enemy30_Attack), step 2.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Enemy30_JumpAndLatch(Enemy *t) {
@@ -262,10 +272,11 @@ void Enemy30_JumpAndLatch(Enemy *t) {
 void Enemy30_PlaceSlotsOnBones(Enemy *t);
 
 /* One frame of holding on to a character (piece 1 of Enemy30_HoldOn). The enemy lets go (on to the next piece) when the
-   character cannot be disturbed, is hit hard (hit reaction 0xA0, or 0x90 with hit strength 2), struggles free
-   (timer0, lowered by the player's button mashing: Player_MashReductionThisFrame) or timer1 runs out. A character in
-   action 3, step 0x41 (not named yet) kills it: it falls off (action 3, step 2). timer1 counts the holding
-   animation's loops; on every fifth loop its attack is on again (contact flag 1 off), with sound 0x14.
+   character cannot be disturbed, is hit hard (hit reaction 0xA0, or 0x90 with hit strength 2), struggles free (timer0,
+   lowered by the player's button mashing: Player_MashReductionThisFrame) or timer1 runs out. A character in action 3
+   step 0 (Enemy30_PlayHurtMotion)x41 (not named yet) kills it: it falls off (action 3 step 2, Enemy30_FallOffTarget).
+   timer1 counts the holding animation's loops; on every fifth loop its attack is on again (contact flag 1 off), with
+   sound 0x14.
    Games: Both games.
    Versions: Japanese. */
 static inline void update_attachment(Enemy *t, Enemy *target) {
@@ -303,10 +314,12 @@ static inline void update_attachment(Enemy *t, Enemy *target) {
    The pieces, by the number in act[2]:
         0  start the holding animation (8); timer1 10 loops, timer0 25 for the struggle
         1  hold on (update_attachment)
-        2  turn half round, step 10 units back and jump off (animation 6)
+        2  turn half round, step 10 game units back and jump off (animation 6)
         3  fly; land when the jump's time runs out (animation 7)
         4  when the landing ends: alive, go to action 1, step 4; dead, action 4, step 6 (fall the other way)
 
+   Runs every frame it is in action 2 (Enemy30_Attack), step 1.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Enemy30_HoldOn(Enemy *t) {
@@ -412,8 +425,10 @@ Attachment gType30AttachSlots[10] = {
    In: t, the enemy. Out: 1 when a place was found (its target and place are kept in Type30Flight); 0 when not.
    @bug (the original's): the record of places held is 8 bits, so places 8 and 9 never count as held.
 
+   Called by Enemy30_JumpAndLatch and Enemy30_LeapAtTarget.
    How the games differ: File 2 also needs the target to be a player, both on a floor without marks
    (Enemy_BothOnUnmarkedFloor), and the target not busy (Char_CannotBeDisturbed).
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -515,8 +530,10 @@ static inline void set_attachment_pitch(Enemy *t, Enemy *target, Vec3 *axis) {
 
    When the game runs it: each frame the enemy holds on. In: t, the enemy. Out: nothing.
 
+   Called by Enemy30_HoldOn.
    How the games differ: File 2 turns the offset with the bone's own turn (File 1 only with the target's heading) and
    tilts places 3 and 4 too.
+   Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
@@ -584,6 +601,8 @@ extern u8 D_0023AB30[8];
         anything else a light hit (hit strength 0) hurts it (action 3, step 0) or kills it (action 4, step 6); a
                       heavier one sends it to action 3, step 1 (recoil)
 
+   Called by Enemy30_Update and Enemy30_UpdateF2.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 Enemy30_OnHit(Enemy *t) {
@@ -635,8 +654,8 @@ s32 Enemy30_OnHit(Enemy *t) {
 }
 
 /* Action 2, step 0: the enemy crouches and leaps at its target; it latches on in the air when it touches a character
-   with a free place on its body, else it lands and goes to action 1, step 4. act[3] picks one of three leaps: 100, 200
-   or 300 units far and 100, 150 or 150 units high.
+   with a free place on its body, else it lands and goes to action 1 step 4 (Enemy30_StandAndWait). act[3] picks one of
+   three leaps: 100, 200 or 300 game units far and 100, 150 or 150 game units high.
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
    The pieces, by the number in act[2]:
@@ -644,10 +663,12 @@ s32 Enemy30_OnHit(Enemy *t) {
         1  when the crouch ends, on to piece 2
         2  work out the jump's speed and timing, start the leap (animation 6) and move it to its start place
         3  fly; from frame 14 of the animation its attack is on, with sound 21; on touching a character with a free
-           place, go to action 2, step 1 (hold on). Land when within 25 units of the floor
+           place, go to action 2, step 1 (hold on). Land when within 25 game units of the floor
         4  land (animation 7), attack off
         5  when the landing ends, go to action 1, step 4
 
+   Runs every frame it is in action 2 (Enemy30_Attack), step 0.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Enemy30_LeapAtTarget(Enemy *t) {
@@ -729,16 +750,18 @@ void Enemy30_LeapAtTarget(Enemy *t) {
 }
 
 /* Action 3, step 2: the enemy is thrown off the character it held and falls to the floor (animation 13), then lies down
-   (action 4, step 0) or, without health, dies (action 4, step 3).
+   (action 4 step 0, Enemy30_LieDown) or, without health, dies (action 4 step 3, Enemy30_ShrinkAway).
 
    When the game runs it: once a frame in that step. In: t, the enemy. Out: nothing.
    The pieces, by the number in act[2]:
         10  (killed by the shake-off move) no health; runs straight on into piece 0
-        0   start the fall: away from the character at 10 units a frame, or straight back without one; timed to its
+        0   start the fall: away from the character at 10 game units a frame, or straight back without one; timed to its
             height
         1   fall; when the fall's time runs out, put it on the floor
         2   when the animation ends, lie down or die
 
+   Runs every frame it is in action 3 (Enemy30_RunHurtAction), step 2.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Enemy30_FallOffTarget(Enemy *t) {

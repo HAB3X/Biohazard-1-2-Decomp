@@ -177,9 +177,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Net_ScreensStartStop` | Mode 0 resets the network screens and loads the web page program; modes 1 and 2 call the main program's load_overlay_4_or_6 with 0 or 1 |
-| `count_held_button` | Returns 1 once one button (bit 0x8000, not identified) has been held for 30 calls in a row; frames counts them |
-| `stub_return_zero` | Always returns 0: a stand-in the game keeps |
+| `Net_ScreensStartStop` | Mode 0 resets the network screens and loads the web page program; modes 1 and 2 call the main program's load_overlay_4_or_6 with 0 or 1 (1 loads the DNAS ... |
+| `count_held_button` | Answers 1 once pad bit 0x8000 has been held for 30 calls in a row (\*frames counts them, back to 0 when it is let go) |
+| `stub_return_zero` | Always answers 0: a stand-in the game keeps |
 | `start_net_screens` | Clears the network screens' work and loads their pictures: File 2's start_net_screens |
 | `NetSetup_DnasF2` | The DNAS check of the network start, one step a frame: File 2's copy of File 1's NetSetup_Dnas (Monster Hunter 2's NetSetup_Dnas) |
 
@@ -196,14 +196,14 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `ncm_char_length` | The bytes of the first character of s: 2 for a double-byte one, 1 for others, 0 at the end |
-| `ncm_get_char_size_num` | Counts the two-byte and the one-byte characters of s, looking at no more than 128 characters |
-| `ncm_center_x` | The x that centres s on the 640-dot screen, where a two-byte character is `width` dots wide and a one-byte one half of that |
-| `ncm_str_disp_sub` | Draws str at x, y in text colour col |
+| `ncm_char_length` | Answers how many bytes the first letter of s takes: 2 for a two-byte letter, 1 for others, 0 at the end |
+| `ncm_get_char_size_num` | Counts the two-byte and the one-byte letters of s, looking at no more than 128 letters |
+| `ncm_center_x` | Answers the x that centres s on the 640-dot screen, where a two-byte letter is `width` dots wide and a one-byte one half of that |
+| `ncm_str_disp_sub` | Draws str at (x, y) in text colour col |
 | `start_net_screens` | Clears the network screens' work and loads their pictures |
-| `run_net_screens` | One frame of the network screens: the first call sets them up for task a, the next ones run the network menus (ms_network_sub) until they end or are left, and ... |
-| `draw_help_page` | Draws help page n's lines |
-| `draw_short_help_page` | Draws the lines of short help page n (1 to 13), each at the page's x, or centred when the page gives no x |
+| `run_net_screens` | One frame of the network settings screens: the first call sets them up for task a, the next ones run the network menus (ms_network_sub) until they end or are ... |
+| `draw_help_page` | Draws help page n's lines (pages 1 to 152 in File 1, 153 in File 2), each at the page's place, colours, size and line spacing, or centred when the page's x is ... |
+| `draw_short_help_page` | Draws the lines of short help page n (1 to 13) in the same way |
 
 ### [print_text.c](print_text.c)
 
@@ -277,10 +277,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `yn_connect_font_sub` | Draws the two settings entries shown (greyed when not usable) and, once there are two or more, the device chosen |
-| `yn_dialog_font_setting` | The summary of the chosen connection settings: its name, kind, login or addresses |
-| `Yn_PrintSlotLine` | Draws a message line; a D_005FC9A8 mark in it is replaced by the card slot's number (converted unless gOptions.language is set) between two wrappers |
-| `Yn_CopyShortened` | Copies src to dst for display, doubling %, and ends it with ".." once it passes max - 3 characters |
+| `yn_connect_font_sub` | Draws two rows of the saved settings list from the first row shown, each "number name": in colour 0x80000080 when the entry is empty or its dial-up setting has ... |
+| `yn_dialog_font_setting` | Draws the summary of the chosen setting, one line under another from y 130: the adapter (name and maker), the kind of connection, then the login name (PPPoE), ... |
+| `Yn_PrintSlotLine` | Draws a message line at (x, y); a D_005FC9A8 mark in it is replaced by the memory card slot's number (in full-width digits when the language is Japanese), ... |
+| `Yn_CopyShortened` | Copies a name from src to dst for display, doubling each % (so the printer shows it), and ends it with ".." once it passes max - 3 letters (a 3-byte UTF-8 ... |
 
 ### [settings_files.c](settings_files.c)
 

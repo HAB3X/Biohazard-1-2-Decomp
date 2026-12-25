@@ -6,6 +6,10 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
 
+   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
+   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
+   pieces are numbered from 0.
+
    Games: File 1 only.
    Versions: Japanese. */
 
@@ -43,7 +47,7 @@ typedef struct {
     s8 exitDir;
 } SlopeDestView;
 
-s32 probe_rotated_offset_against_grid(Thing *t, f32 *off, s16 ang, f32 *hit, f32 *normal);
+s32 Coll_DoorLockAhead(Thing *t, f32 *off, s16 ang, f32 *hit, f32 *normal);
 s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 s8 Nav_NextPoint(f32 *out, f32 *a, f32 *b);
 void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode);
@@ -163,7 +167,7 @@ void Zombie_GoAroundObstacleStart(Thing *t) {
     off.v[0] = 0.0f;
     off.v[1] = 20.0f;
     ang = Geom_HeadingTo(from.v, to.v);
-    if (probe_rotated_offset_against_grid(t, off.v, ang, hit.v, normal.v) == 1 ||
+    if (Coll_DoorLockAhead(t, off.v, ang, hit.v, normal.v) == 1 ||
         Coll_IsBlockedOnGrid0(from.v, to.v, 0x20FFFF, 0, &blocked) != 1) {
         v->route = v->dest;
     } else {
@@ -177,6 +181,7 @@ void Zombie_GoAroundObstacleStart(Thing *t) {
 
 /* Action 4, lying down: starts the motion, counts its timers down (starting action 4 again once the room's owner
    allows it) and, at step 3, refills its health and goes back to its saved state.
+   Runs every frame it is in action 4 (Zombie_Downed), step 0.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -208,7 +213,7 @@ void Zombie_LieDowned(Thing *t) {
         }
         if (Enemy_IsRunByThisMachine(t) && t->timer1 < 0) {
             gEnemySets[t->set].dead = 0;
-            Enemy_EnterAction(t, 4, 1);
+            Enemy_EnterAction(t, 4, 1); /* to Zombie_GetUpPoseA */
         } else {
             if (--t->timer0 < 0) {
                 t->act[2] = 2;
@@ -223,7 +228,7 @@ void Zombie_LieDowned(Thing *t) {
         if (Enemy_IsRunByThisMachine(t)) {
             if (t->timer1 < 0) {
                 gEnemySets[t->set].dead = 0;
-                Enemy_EnterAction(t, 4, 1);
+                Enemy_EnterAction(t, 4, 1); /* to Zombie_GetUpPoseA */
                 break;
             }
         }
@@ -265,6 +270,7 @@ void Zombie_LieDowned(Thing *t) {
 
 /* Action 7: places the zombie at its saved place (plus a random sideways offset), then picks its step from the door
    request waiting for it.
+   Runs every frame it is in action 7 (Zombie_UseDoor), step 4 (Zombie_ComeInDoor), piece 0.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -355,6 +361,7 @@ void Zombie_ComeInDoorStart(Thing *t) {
 
 /* Action 7: like Zombie_ComeInDoorStart for a linked door: first resolves where the door leads and, for the first
    kind of link, tests a zone 60 game units ahead of the door pose.
+   Runs every frame it is in action 7 (Zombie_UseDoor), step 6 (Zombie_ComeInLinkedDoor), piece 0.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

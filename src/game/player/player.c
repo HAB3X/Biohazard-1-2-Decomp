@@ -619,8 +619,8 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
         tgt.y = 0.0f;
         tgt.x = 0.0f;
         tgt.z = 0.0f;
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: through the array,
-           or the compiler keeps the address of tgt.y */
+        /* The room's middle (0, 0, 0), 170 game units up. Code note (match): through the array, or the compiler
+           keeps the address of tgt.y. */
         ((f32 *)&tgt)[1] += 170.0f;
         Char_GetBonePos(o, 0x15, &from.x);
         Geom_PitchAndHeadingTo(ang, &from.x, &tgt.x);
@@ -1543,7 +1543,7 @@ void Char_StepMove(DrawObjFull *o) {
         } else {
             /* motion kind 0x14: the floor under bone 2 instead */
             b = (FlBone **)((Slot1468 *)o->model)->blockTable;
-            find_floor_with_local_scratch(b[2]->world[3], &o->floorSubKind, 0xFF);
+            Coll_GetFloorSubKind(b[2]->world[3], &o->floorSubKind, 0xFF);
             o->floorId = RoomSound_FindAtPoint(b[2]->world[3]);
         }
     }
@@ -2293,8 +2293,8 @@ void Char_GuardBlockFrontHit(DrawObjFull *o) {
 
     if (o->type == 0 && o->character == 1 && (o->motionKind == 0x41 || o->motion == 0x1049) &&
         o->hitStrength != 2) {
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: a switch, not an if;
-           it puts the call after the partner case. */
+        /* Who hit it: by the hitter's type. Code note (match): a switch, not an if; it puts the call after the
+           partner case. */
         switch (o->hitterType) {
         case 9:
             hitter = o->partner;
@@ -3237,9 +3237,19 @@ s32 Char_StepNetPush(DrawObjFull *o) {
     }
 }
 #endif
-/* Puts the item in o's hand on bone bone (15: the left hand, mirrored): its matrix from the
-   bone's, turned and moved as the weapon table says for the character.
-   File 1 only. */
+/* Puts the item in a character's hand: it takes the hand bone's matrix (its place and turn), then is turned and moved
+   by the weapon table's angles and offset for the character's motion set, scaled to the character's size. Bone 15 is
+   the left hand: the offset and turn are mirrored. A weapon held the 0xC way (gWeapons' hold) while motionKind is
+   0x80 sits instead at its own part 5 (steps 0 and 7) or at a fixed turn and offset (D_00239D84 to D_00239D98).
+   Runs once a frame for every player and computer character, when their skeletons are posed (Players_PoseSkeletons,
+   Npcs_PoseSkeletons); you see the gun or item in the hand. In: o; item, the room item slot (0: none); bone, the
+   bone's number. Out: nothing.
+   Name: worked out from what it does. Angles: 0x10000 is a full turn (D_00239D30 is two pi).
+   Code note: a draft (NON_MATCHING): close; the item slot's address operand order and the three angles' order
+   differ.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 #ifdef NON_MATCHING /* close: the item slot's address operand order; the three angles' evaluation order */
 void Char_PlaceHandItem(DrawObjFull *o, u8 item, s32 bone) {
     f32 m[16];
@@ -3261,6 +3271,7 @@ void Char_PlaceHandItem(DrawObjFull *o, u8 item, s32 bone) {
     if (o->model == NULL) {
         return;
     }
+    /* The bone's matrix (the model's bone list starts at byte 0x820); no bone, nothing to place. */
     b = (u8 **)((u8 *)o->model + bone * 4 + 0x820);
     if (*b == NULL) {
         return;
@@ -3270,6 +3281,7 @@ void Char_PlaceHandItem(DrawObjFull *o, u8 item, s32 bone) {
     flvecNormalize(&it->mat[0]);
     flvecNormalize(&it->mat[4]);
     flvecNormalize(&it->mat[8]);
+    /* The weapon's row: its turn and offset for this motion set, scaled to the character. */
     e = &gWeapons[Item_GetWeaponKind(item)];
     if (e == NULL) {
         return;
@@ -3284,6 +3296,8 @@ void Char_PlaceHandItem(DrawObjFull *o, u8 item, s32 bone) {
     if (bone == 15) {
         p[0] *= -1.0f;
     }
+    /* motionKind 0x80 (not named yet) with a weapon held the 0xC way: its own part 5 in steps 0 and 7, else the fixed
+       turn and offset. */
     if (o->motionKind == 0x80) {
         switch (o->act[1]) {
         case 0:
@@ -3312,6 +3326,7 @@ void Char_PlaceHandItem(DrawObjFull *o, u8 item, s32 bone) {
             break;
         }
     }
+    /* The usual way: the row's three angles and the offset. */
     flmatSetXYZ33(m, D_00239D30 * (s32)r[0] / 65536.0f, D_00239D30 * (s32)r[1] / 65536.0f,
                   D_00239D30 * (s32)r[2] / 65536.0f);
     m[12] = p[0];
@@ -3359,13 +3374,9 @@ void Char_StartReaction(DrawObjFull *o) {
     }
 }
 
-/* Turns the player's left stick into direction buttons (0xF80's low 4 bits: 1 forward, 2 back,
-   4 and 8 turning; 0x10 running), by the stick's angle against the camera and the heading:
-   8 ways for the motions that use them, otherwise by sectors (D_006DEBF0). */
-/* What Player_SetStickButtons reads where the games differ: the status bits (unkBA0) for the stick being out and for
-   (not known yet what it is for) the free turn on a held back button, the computer-partner flag, and the nearest-target
-   search (File 2's own, as Char_FindEnemyInView). File 2 also waits out a floor of kind 3, keeps the stick's heading
-   (unkBCE) turning with it across a camera cut, and leaves it in action 2, 0x32. */
+/* What Player_SetStickButtons reads where the games differ: the status bit for the stick being used (WALK_ST_STICK),
+   the status bit that lets a held back button turn instead (WALK_ST_FREE; what it is for is not known yet), the
+   computer-partner flag (WALK_NPC) and the nearest-enemy search (WALK_NEAR). */
 #ifdef VERSION_F2
 #define WALK_ST_STICK 0x800000
 
@@ -3386,13 +3397,33 @@ void Char_StartReaction(DrawObjFull *o) {
 #endif
 
 /* NOT USED BY FILE 2: its own is in game/player/player_38_f2.c. */
-/* File 2's copy of Player_SetStickButtons (src/game/player/player.c has both games in one function). Its File 2
-   branch reads the computer-partner flag through unkB9C, a different byte from the one File 2 reads (isNpc, 0xBB4), so
-   the shared function stays out of File 2. File 2's stick-out status is bit 0x800000 and its free turn on a held back
-   button is bit 0x20; the nearest-target search is File 2's own (Char_FindEnemyInView); the function also waits
-   out a floor of kind 3, keeps the stick's heading (unkBCE) turning with it across a camera cut, and leaves it
-   in action 2, 0x32.
-   File 1 only. */
+/* Turns the analogue stick into the direction buttons the steps read (ctrl.cur's low bits: CTRL_FORWARD 1, CTRL_BACK
+   2, CTRL_LEFT 4, CTRL_RIGHT 8, and CTRL_RUN 0x10), so pushing the stick works like the direction buttons.
+   Runs once a frame for each player character (Player_Step); you see the character walk the way the stick points.
+   In: o, the character. Out: nothing (ctrl.cur, ctrl.pressed and ctrl.released are set again).
+
+   Steps:
+     1. During scripted reaction 0x2E (unkBD0), or while D_0048C01D[0] is set and status bit 0x80, the controls are
+        cleared.
+     2. The stick barely pushed (rmag under 0x10): the stick bit is cleared and nothing else is changed, except that
+        with WALK_ST_FREE a held back button turns left or right instead.
+     3. Some animations (motionKinds 0x1A, 0xB0, 0x80, 0x27, 0x31, and 0x41 for Mark) take the stick as forward, back,
+        left or right by its own angle, a quarter turn each. (The code also lists the half-way directions, but its
+        mask only gives quarter turns, so they are never chosen.)
+     4. Otherwise the stick's angle is turned into a direction in the room (by the camera) and compared with the
+        character's heading. Sector 0 (straight ahead, D_006DEBF0; D_006DEC10 for motionKind 0x16) is forward; 1 and
+        2 are forward with a turn; 3 and 4 (behind) are a turn round while walking, or backing away when an enemy is
+        within 300 game units (320 in motionKind 2) and run is not held, or a quick turn (back with run) in
+        motionKind 2 after a camera cut. Computer partners and WALK_ST_FREE always turn round.
+     5. After a camera cut the stick keeps its old direction (keepDirection, cutStick) while it stays within 0x71C
+        (about 10 degrees) of where it was.
+   Name: worked out from what it does. Angles: 0x10000 is a full turn.
+
+   How the games differ: File 2's copy (player_38_f2.c) also waits out a floor of kind 3, keeps the stick's heading
+   turning with it across a camera cut, and leaves it alone in action 2, step 0x32.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void Player_SetStickButtons(DrawObjFull *o) {
     s32 dir;
     u8 eight;
@@ -3415,9 +3446,11 @@ void Player_SetStickButtons(DrawObjFull *o) {
 #endif
         memset(&o->ctrl, 0, sizeof(Ctrl));
     }
+    /* (walk is 1 already, so this changes nothing.) */
     if (is_locally_controlled_actor(o) == 1 && (D_0048BF7E[0] || func_006AC490())) {
         walk = 1;
     }
+    /* Step 2: the stick barely pushed. */
     if (o->ctrl.rmag < 0x10) {
         o->keepDirection = 0;
 #ifdef VERSION_F2
@@ -3438,6 +3471,7 @@ void Player_SetStickButtons(DrawObjFull *o) {
         }
         return;
     }
+    /* Step 3: animations that take the stick by its own angle; motionKinds 0x15 and 0x16 always walk. */
     o->status |= WALK_ST_STICK;
     switch (o->motionKind) {
 #ifdef VERSION_F2
@@ -3463,6 +3497,7 @@ void Player_SetStickButtons(DrawObjFull *o) {
 #endif
     case 0x15:
         hold = 1;
+        /* runs on into 0x16 */
     case 0x16:
         walk = 1;
         break;
@@ -3506,6 +3541,7 @@ void Player_SetStickButtons(DrawObjFull *o) {
         o->ctrl.released = o->ctrl.prev[0] & ~o->ctrl.cur;
         return;
     }
+    /* Step 5: on a camera cut, remember the stick so the character keeps walking the old way. */
     if (D_003AEF54[0] && !WALK_NPC(o)) {
 #ifdef VERSION_F2
         if (o->keepDirection) {
@@ -3516,6 +3552,8 @@ void Player_SetStickButtons(DrawObjFull *o) {
         o->cutStick = o->ctrl.rangle;
     }
     D_003AEF54[0] = 0;
+    /* Step 4: the stick's direction in the room (the camera's heading plus the stick's angle), against the
+       character's heading (d), and which sector it falls in. */
     a = (s16)((s16)Geom_HeadingTo(gCameraPos, gCameraTarget) & 0xFFF0);
     a = a + (s16)(o->ctrl.rangle & 0xFFF0);
     d = a - o->rot[1];
@@ -3539,6 +3577,7 @@ void Player_SetStickButtons(DrawObjFull *o) {
             }
         }
     }
+    /* Still near the stick's angle at the cut: keep walking the old way (motionKind 2: sector 4). */
     if (o->keepDirection) {
         if ((u16)(o->cutStick - o->ctrl.rangle + 0x71C) < 0xE39) {
             if (o->motionKind == 2) {
@@ -3548,6 +3587,7 @@ void Player_SetStickButtons(DrawObjFull *o) {
             }
         }
     }
+    /* The buttons for the sector: forward, forward with a turn to the stick's side, or (behind) as step 4 says. */
     switch (sect) {
     case 0:
         dir |= 1;
@@ -3600,6 +3640,7 @@ void Player_SetStickButtons(DrawObjFull *o) {
         }
         break;
     }
+    /* Put the direction buttons in, and work out again which were pressed or let go this frame. */
     o->ctrl.cur &= ~0xF;
     o->ctrl.cur |= dir;
     if (o->unkBD0) {
@@ -3609,11 +3650,21 @@ void Player_SetStickButtons(DrawObjFull *o) {
     o->ctrl.released = o->ctrl.prev[0] & ~o->ctrl.cur;
 }
 
-/* Whether the player may be interrupted (by act/step) in its current action. */
+/* Says whether a player's change of step is a small one that needs no whole-state message: 1 when its new step is
+   one of action 1's ways of moving about (turning, walking, running, backing away, steps 0x31 and 0xC to 0xE, the
+   shouldered pair 0x98 to 0xA0, the held-up partner 0xA3 to 0xAB, step sets 1 and 2, the wall steps 0x81 to 0x83 and
+   0xCD, 0xD0, 0xD1), or one of action 2's aiming steps 0, 1, 5, 6, 7 and 10, or action 2's step 2 with an empty
+   weapon (no rounds in the hand item). From aiming step 5 or 6 into step 9, and from step 1, 5 or 6 into step 2 with
+   an empty weapon, also counts. 0 otherwise.
+   Runs once a frame for each player character whose action or step has just changed (Player_Step); a 0 sends the
+   new step to the other machines. In: o, the character; act and step, the ones it had before. Out: 1 or 0.
+   Name: worked out from what it does.
 
-/* likely: Char_IsMinorStepChange (medium; Player_Step sends no message for these changes)
-   File 2 does not let action 1 steps 0xC to 0xE or 0x32 through, and in action 2 takes step 0x32 instead of 7.
-   Both games. */
+   How the games differ: File 2 leaves out action 1's steps 0xC to 0xE and 0x32, and takes action 2's step 0x32
+   instead of 7.
+
+   Games: Both games.
+   Versions: Japanese. */
 s32 Char_IsActionFree(DrawObjFull *o, u8 act, u8 step) {
     switch (o->act[0]) {
     case 1:
@@ -3734,11 +3785,16 @@ s32 Char_IsActionFree(DrawObjFull *o, u8 act, u8 step) {
     return 0;
 }
 
-/* Our player, every 30 ticks while standing or walking (action 1 and these steps): the
-   Char_SendUpdate 2 message. */
+/* Online: every 30 frames, while this machine's own player stands or moves about (the moving steps listed, as in
+   Char_IsActionFree, plus standing 0 and step 0x24), tells the other machines where it is (Char_SendUpdate kind 2),
+   so they keep it in the right place. Not while D_0048BF88[0] is set (what that is for is not known yet).
+   Runs once a frame for each player character (Player_Step). In: o, the character. Out: nothing.
+   Name: worked out from what it does.
 
-/* likely: Player_SendWalkUpdate (medium; every 30 frames Char_SendUpdate(o, 2) while walking)
-   File 1 only. */
+   How the games differ: File 2 uses Char_PeriodicSync instead.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 void send_own_actor_message_every_30_ticks(DrawObjFull *o) {
     if (D_0048BF88[0] == 0 && gGameTimeF[0] % 30 == 0 && o->kind == gGamePlayerNo[0]) {
         switch (o->act[0]) {
@@ -3803,12 +3859,32 @@ void send_own_actor_message_every_30_ticks(DrawObjFull *o) {
     }
 }
 
-/* A player's frame: the position and angles before the move kept, controls and the action's
-   step (for those we run), then the after-step, breathing and 0xBA0 & 0x80's set_head_node_height_by_mode.
-   Both games: File 2 calls its own versions of three helpers (still assembly) and first lets a joint request send
-   the character to its zone checks.
-   Both games. */
+/* A player character's whole frame: everything that happens to it once a frame, in order.
+   Runs once a frame for each player character (Players_RoomStart, reset_player_frame_and_step and others call it);
+   you see the character move, get hurt, bleed and act. In: o, the character. Out: nothing.
+
+   Steps:
+     1. Water and floor under it; last frame's place and turn kept; its two frame counts moved on.
+     2. For characters this machine runs (computer characters always; players unless D_0048BF88[0] is set or, online,
+        it is another machine's player): func_005C41A0 (not known yet), bleeding and poison, death, the hit taken
+        this frame, the virus, timed items, the dying infection.
+     3. For players: a waiting reaction, the stick into buttons, a joint request, then the control check of its
+        action (D_006DEC90; while this machine's player has the map open, only the zone checks).
+     4. When its action or step changed (or the step ended, piece 0xFF): a hurt, dead or held action sends a hit
+        message (kind 5); any other change that is not a small one (Char_IsActionFree) sends the whole state (kind
+        1). Then the every-30-frames place message.
+     5. Status bit 0x800000 (File 2 0x2000) and flags 0x10100 are cleared; the action's step runs (online, only in
+        our room or while D_0048BF88[0] is set); flag 0x400 cleared (and 0x100 during scripted reaction 0x2E).
+     6. Breathing; with status bit 0x80 (File 2 0x20), the head's height mode 3.
+   Name: worked out from what it does.
+
+   How the games differ: File 2 calls its own helpers (func_005C8A00, Char_PeriodicSync), and a joint request that
+   was taken sends the character to its zone checks instead of its control check.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Player_Step(DrawObjFull *o) {
+    /* Step 1. */
     Char_DetectWater(o);
     Char_UpdateFloor(o);
     *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
@@ -3816,6 +3892,7 @@ void Player_Step(DrawObjFull *o) {
     Player_CountFrameD2C(o);
     Player_CountFrameD28(o);
     if (o->type != 0 || (D_0048BF88[0] == 0 && (is_session_submode_1_or_2() != 1 || o->kind == gGamePlayerNo[0]))) {
+        /* Step 2: keep the action and step it starts the frame with. */
         D_0023BF14 = o->act[0];
         D_0023BF10 = o->act[1];
 #ifdef VERSION_F2
@@ -3829,6 +3906,7 @@ void Player_Step(DrawObjFull *o) {
         Player_UpdateVirus(o);
         Char_TickAuxiliary(o);
         Player_UpdateDyingInfection(o);
+        /* Step 3. */
         if (o->type == 0) {
             Char_StartReaction(o);
             Player_SetStickButtons(o);
@@ -3848,6 +3926,7 @@ void Player_Step(DrawObjFull *o) {
             } else {
                 D_006DEC90[o->act[0]](o);
             }
+            /* Step 4. */
             if (o->act[0] != D_0023BF14 || o->act[1] != D_0023BF10 || o->act[2] == 0xFF) {
                 if (o->act[2] == 0xFF) {
                     Char_SaveStart(o); /* remember where it stands as this begins */
@@ -3872,6 +3951,7 @@ void Player_Step(DrawObjFull *o) {
 #endif
         }
     }
+    /* Step 5. */
     o->status &= ~VER(0x800000, 0x2000);
     o->flags &= ~0x10100;
     if (is_session_submode_1_or_2() == 1) {
@@ -3885,14 +3965,21 @@ void Player_Step(DrawObjFull *o) {
     if (o->unkBD0) {
         o->flags &= ~0x100;
     }
+    /* Step 6. */
     Char_Breathe(o, 1.0f);
     if (o->status & VER(0x80, 0x20)) {
         set_head_node_height_by_mode(o, 3);
     }
 }
 
-/* The reduced per-frame step: the floor, a pending event, death and the action, breathing.
-   Both games. */
+/* A short frame for some computer characters: the floor under it, a joint request, its own run (Char_StepComputerRun:
+   death, a pending hit, its action), and breathing.
+   Runs once a frame for the computer characters of some models (Npc0C_Update, Npc26_Update, NpcCB_Update and others
+   in commands_f1.c, command_steps_f1.c and their File 2 copies). In: o, the character. Out: nothing.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Player_StepReduced(DrawObjFull *o) {
     Char_UpdateFloor(o);
     Char_HandleJointRequest(o);
@@ -3900,11 +3987,11 @@ void Player_StepReduced(DrawObjFull *o) {
     Char_Breathe(o, 1.0f);
 }
 
-/* A hit taken this frame (0x13F set): falls in a pit (kind-2 floor, 9), bleeds (status 0x80),
-   or takes the damage (0x138) and reacts with action 3 (or 5 for strong hits, 0x13D >= 0x80).
-   Written this way so it rebuilds the original exactly; the game plays the same. match: HitView names the fields the
-   function reads at many offsets (one address register per FIELD otherwise); the slot's owner is read into `cur`
-   before the compare so it joins the compare first. */
+/* The character's hit fields as Char_TakePendingHit reads them (actor_fields.h names): f115 contactFlags, f138
+   damage, f13D hurtStep, f13F hitPending, f140 hitStrength, f143 hitFlags, f148 and f149 hitterType and
+   hitterIndex, f14E the virus gauge change (staggerDamage in actor_fields.h), f150 unk150, fC5E deathWait.
+   Code note (match): HitView names the fields the function reads at many offsets (one address register per FIELD
+   otherwise); the slot's owner is read into `cur` before the compare so it joins the compare first. */
 typedef struct {
     u8 pad115[0x115];
     u8 f115;
@@ -3928,11 +4015,31 @@ typedef struct {
 } HitView;
 
 /* NOT USED BY FILE 2: its own is in game/player/player_46_f2.c. */
-/* Applies the hit this character took this frame: a fall into a pit kills it, a bleeding character loses reserve
-   health, otherwise it takes the damage and reacts with action 3 (action 5 for strong hits). File 2 adds the virus
-   gauge change and the extra effect bits.
-   Written this way so it rebuilds the original exactly; the game plays the same. match: the attacker tests are
-   switches and the early returns are separate ifs. File 1 only.
+/* Answers the hit a character took this frame (hitPending), so you see it flinch, fall or die.
+   Runs once a frame for each character (Player_Step, and Char_StepComputerRun for computer characters). In: o, the
+   character. Out: nothing.
+
+   Steps:
+     1. While a message plays, the hit is dropped. No hit: nothing.
+     2. A player whose hit is unk150 2 with hurt step 9 (a fall into a pit, as a good guess) dies at once (action 4)
+        and tells the others.
+     3. No answer while status bits 8 or 0x200000 are set, for a computer character this machine does not run, or
+        during scripted reaction 0x2E unless a player did it.
+     4. With status bit 0x80: the hit shortens deathWait (frames before a dying player falls) by D_0023AE70 for its
+        strength, and the hurt step starts (steps 0x10 and up become 1).
+     5. Otherwise: a log entry when a player in status 0x80 hit it, poison or bleeding from the hit's flags 2 and 4,
+        waiting door, joint and reaction requests dropped, the item menu closed, a pick-up (step 0x16), item use
+        (0x24) or step 2, 0xB given up, the virus gauge change, the guard against a hit from the front.
+     6. A strong hit (hurt step 0x80 and up) starts action 5 at that step less 0x80 (a hold), unless status bits
+        0x800000 or 0xB8 or override_hit_reaction stop it. Any other hit shakes the controller, takes the damage,
+        keeps 1 health point when the damage took it all but it had more than 1, and starts action 3 at the hurt
+        step.
+     7. Online, a computer character's hit is sent to the others.
+   Name: worked out from what it does.
+   Code note (match): the attacker tests are switches and the early returns are separate ifs.
+
+   How the games differ: File 2's copy (player_46_f2.c) adds its own virus gauge change and effect bits.
+
    Games: File 1 only.
    Versions: Japanese. */
 void Char_TakePendingHit(DrawObjFull *o) {
@@ -4136,9 +4243,23 @@ void Char_RunKindStep(DrawObjFull *o) {
     o->status &= ~VER(0x200, 0x400);
     jtbl_006DED10[o->act[1]](o);
 }
-/* How fast the character turns this frame (0x10000 a turn): by its action, condition and
-   weapon, doubled at 30 fps; while aiming (0xBA0 & 0x2000) scaled by how far it has to turn.
-   Both games. */
+/* How far the character turns this frame (0x10000 is a full turn). The amount comes from tables by the kind of
+   movement (motionKind), its condition (fine, caution, danger; row 3 with status bits 8 or 0x10, row 0 with 0x20)
+   and how heavy its weapon is: D_006E72E0 with the buttons, D_006E7690 with the stick (status bit 0x2000), one row
+   (D_006E76C0) with status bit 0x80, D_006E7210 for motionKind 0x80. A value with bit 0x8000 picks a row of a
+   per-character table instead. It is doubled at 30 frames a second and scaled by the animation's speed for some
+   motionKinds. With the stick it then fits the turn still to make: never more than is left; 4 times as much when
+   more than 0x6000 (three eighths of a turn) is left, twice as much when more than a quarter; doubled in the
+   turning-while-moving steps (4, 5, 7, 8) while unk1E4 is under the value at 0x1EC; when backing away (steps 9 to
+   11) it turns to face away from the stick. No turn while an online move is under way (pushTime).
+   Runs once a frame from the turning, walking, running and aiming steps (Char_StepTurn, Char_StepWalk,
+   Char_StepRun, Char_StepAimTurnPos and others); you see how quickly the character turns. In: o, the character.
+   Out: the turn this frame.
+   Name: worked out from what it does.
+   Code note: a draft (NON_MATCHING): close; delay slots in the action switch and the tail's returns differ.
+
+   Games: Both games.
+   Versions: Japanese. */
 #ifdef NON_MATCHING /* close: delay slots in the action switch and the tail's returns */
 s16 Char_GetTurnSpeed(DrawObjFull *o) {
     s16 sp;
@@ -4159,6 +4280,7 @@ s16 Char_GetTurnSpeed(DrawObjFull *o) {
     if (o->status & 0x20) {
         cond = 0;
     }
+    /* Which row of the tables (t) and whether the animation's speed scales the turn (f). */
     switch (o->motionKind) {
     case 0xA:
     case 0:
@@ -4213,6 +4335,7 @@ s16 Char_GetTurnSpeed(DrawObjFull *o) {
         f = 1.0f;
         break;
     }
+    /* The turn from the tables. */
     switch (o->motionKind) {
     default:
         w = D_006E5944[(u16)o->weaponKind].heavy;
@@ -4229,6 +4352,7 @@ s16 Char_GetTurnSpeed(DrawObjFull *o) {
         sp = D_006E7210[cond][D_006E5944[(u16)o->weaponKind].unk1];
         break;
     }
+    /* Bit 0x8000: the value is a row of the per-character tables. */
     if (sp & 0x8000) {
         if (o->status & 0x2000) {
             sp = D_006E7630[sp & 0x7FFF][o->character];
@@ -4236,10 +4360,12 @@ s16 Char_GetTurnSpeed(DrawObjFull *o) {
             sp = D_006E7280[sp & 0x7FFF][o->character];
         }
     }
+    /* Twice as much at 30 frames a second; scaled by the animation's speed. */
     sp *= (s16)(gOptions.halfRate ? 2 : 1);
     if (!(f <= 0.0f)) {
         sp = sp * f;
     }
+    /* With the buttons, or in motionKind 0x80, that is all. With the stick, fit the turn still to make. */
     if (!(o->status & 0x2000)) {
         return sp;
     }
@@ -4281,9 +4407,21 @@ s16 Char_GetTurnSpeed(DrawObjFull *o) {
 }
 #endif
 
-/* Kind 1/2 of action 1: turning on the spot (act[1] 1 one way, else the other).
-   Both games; File 2 tests other status bits.
-   Both games. */
+/* Turns the character on the spot: step 1 turns one way (heading down), step 2 the other, by Char_GetTurnSpeed each
+   frame, with the turning animation (0x2003, or 0x2004 when that is already playing); with the stick the animation
+   just plays on.
+   Runs every frame while the character is in action 1, step 1 or 2 (both games' step tables); the control checks
+   (Char_ChooseActionTurningOnSpot) end it. You see the character turn where it stands. In: o, the character. Out:
+   nothing.
+   Name: worked out from what it does.
+
+   Pieces (act[2]): 0 sets up (animation speed 1, or 1.2 with status bit 0x80), runs on into 1; 1 starts or carries
+   on the animation; 2 plays it; 0xFF or a pending animation change: stand (blend 12 or 10 frames).
+
+   How the games differ: File 2's status bits are 0x20 (for 0x80) and 0x800000 (the stick, for 0x2000).
+
+   Games: Both games.
+   Versions: Japanese. */
 void Char_StepTurn(DrawObjFull *o) {
     s16 m;
 
@@ -4319,6 +4457,7 @@ void Char_StepTurn(DrawObjFull *o) {
         if (o->status & VER(0x80, 0x20)) {
             o->motionSpeed = kOnePointTwo;
         }
+        /* runs on into piece 1 */
     case 1:
         o->act[2]++; /* on to the next piece */
         if (!(o->status & VER(0x2000, 0x800000))) {
@@ -4476,10 +4615,18 @@ u8 Char_IsFloorKind1Ahead(DrawObjFull *o, f32 *out) {
     return r;
 }
 
-/* Starts walk motion n (0-2) unless it already plays (act[2] = 1), carrying the frame over when
-   the walk kind is the same; on a floor of another kind (or while walk motion 0x2010-0x2015
-   plays) it uses the first condition's motion.
-   Both games. */
+/* Picks the walking animation for the floor ahead: on a floor of kind 1 ahead (a slope, as Char_IsFloorKind1Ahead's
+   callers sort it) the slope's own animation (D_006E7C10, by Char_ClassifyFloorSlope's class), else back to the
+   flat one when a slope animation (0x2010 to 0x2015) still plays. n is the way of moving: 0 walking (Char_StepWalk),
+   1 backing away (actor_action_one_states_09_0a_0b), 2 running (Char_StepRun); its motionKind is n + 1. When it
+   changes animation within the same way of moving, it carries the step's frame over and keeps the old animation as
+   the blend layer (the 0x20 bytes at 0x364 from 0x1E4), so the feet do not jump; the blend is 30 frames. It sets
+   act[2] to 1 when the right animation already plays, 2 when it started one. Nothing on piece 0xFF.
+   Runs every frame from those three steps. In: o, the character; n. Out: nothing.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Char_StartWalkMotion(DrawObjFull *o, u8 n) {
     f32 frame;
     u8 kind;
@@ -4487,8 +4634,7 @@ void Char_StartWalkMotion(DrawObjFull *o, u8 n) {
     u16 *id;
     f32 tmp[4];
 
-    /* Written this way so it rebuilds the original exactly; the game plays the same. match: a switch keeps the
-       original's empty delay slot */
+    /* The step is ending: leave it. Code note (match): a switch keeps the original's empty delay slot. */
     switch (o->act[2]) {
     case 0xFF:
         return;
@@ -4505,6 +4651,7 @@ void Char_StartWalkMotion(DrawObjFull *o, u8 n) {
         kind = 3;
         break;
     }
+    /* A slope ahead: its animation, unless it already plays. */
     if (r == 1) {
         id = &D_006E7C10[Char_ClassifyFloorSlope(o) & 3][n];
         if (o->motion == *id) {
@@ -4529,6 +4676,7 @@ void Char_StartWalkMotion(DrawObjFull *o, u8 n) {
         o->act[2] = 2;
         return;
     }
+    /* Off the slope while its animation plays: back to the flat one, frame carried over. */
     switch (o->motion) {
     case 0x2010:
     case 0x2011:
@@ -4552,10 +4700,23 @@ void Char_StartWalkMotion(DrawObjFull *o, u8 n) {
     }
 }
 
-/* Action 1, steps 3-5: walking (turning left 4, right 5), its motion 0x2003 at the walking speed.
-   Both games: File 2 works out the walking speed again every frame (step 2) and takes the stride from track kind 3
-   only.
-   Both games. */
+/* Walks the character forward with the walking animation (0x2003); step 4 also turns one way and step 5 the other,
+   by Char_GetTurnSpeed each frame. Slopes take their own animation (Char_StartWalkMotion). The animation speed is 1
+   (1.2 with status bit 0x80, File 2 0x20) times the character's walkScale; the animation's own move carries it
+   along (Char_TakeStepMove).
+   Runs every frame while the character is in action 1, steps 3 to 5 (both games' step tables;
+   Char_AlignWaitThenMoveF2 also calls it); the control checks end it. You see the character walk. In: o, the
+   character. Out: nothing.
+   Name: worked out from what it does.
+
+   Pieces (act[2]): 0 starts walking (from a run, at the matching stride frame); 1 sets the speed; 2 walks on; 0xFF or
+   a pending animation change: stand (blend 10 frames).
+
+   How the games differ: File 2 works out the speed again every frame (piece 2) and takes the stride from motionKind
+   3 (running) only, File 1 also from 4.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Char_StepWalk(DrawObjFull *o) {
     f32 start = 0.0f;
     u8 r;
@@ -4594,6 +4755,7 @@ void Char_StepWalk(DrawObjFull *o) {
     r = Char_IsFloorKind1Ahead(o, tmp);
     Char_StartWalkMotion(o, 0);
     switch (o->act[2]) {
+    /* Piece 0: start the walk; coming from a run on a flat floor, at the frame of the run's stride. */
     case 0:
         o->act[2]++; /* on to the next piece */
         if (r != 1) {
@@ -4634,6 +4796,7 @@ void Char_StepWalk(DrawObjFull *o) {
             break;
         }
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
+        /* runs on into piece 2 (File 2: piece 2 starts here) */
 #ifdef VERSION_F2
     case 2:
 #endif
@@ -4642,6 +4805,7 @@ void Char_StepWalk(DrawObjFull *o) {
             o->motionSpeed *= kOnePointTwo;
         }
         o->motionSpeed *= o->walkScale;
+        /* (File 1: piece 2 starts here) */
 #ifndef VERSION_F2
     case 2:
 #endif
@@ -4665,9 +4829,15 @@ void Char_StepWalk(DrawObjFull *o) {
     Char_TakeStepMove(o);
 }
 
-/* Action 1, step 0x15 (?): turning round on the spot (motion 0x200A, then 0x200B), then
-   standing.
-   Both games. */
+/* The quick turn: the character turns round on the spot (animation 0x200A, then half a turn added and 0x200B), then
+   stands (blend 12 frames).
+   Runs every frame while the character is in action 1, step 0x15 (both games' step tables); back and run held
+   together start it (the control checks). You see the character spin round to face the other way. In: o, the
+   character. Out: nothing.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Char_StepTurnRound(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0; /* what others see it doing: nothing special */
@@ -4716,9 +4886,21 @@ void Char_StepTurnRound(DrawObjFull *o) {
     }
 }
 
-/* The run steps of action 1: runs ahead with motion 0x2005 (turning left in step 7 and right in step 8 at the turn
-   speed), and goes back to standing when the motion changes.
-   Both games. */
+/* Runs the character forward with the running animation (0x2005); step 7 also turns one way and step 8 the other,
+   by Char_GetTurnSpeed each frame. Slopes take their own animation (Char_StartWalkMotion). The speed is as walking.
+   Runs every frame while the character is in action 1, steps 6 to 8 (both games' step tables); the control checks
+   end it. You see the character run. In: o, the character. Out: nothing.
+   Name: worked out from what it does.
+
+   Pieces (act[2]): 0 starts running (from a walk on a flat floor, at the matching stride frame; Kevin, character
+   0, starting from neither a walk nor a stride blends in -10); 1 sets the speed; 2 runs on; 0xFF or a pending
+   animation change: stand (blend 10 frames).
+
+   How the games differ: File 2 slows the run in water (D_00239D80) when it is below the water line, not on a slope
+   and not in danger.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Char_StepRun(DrawObjFull *o) {
     f32 start = 0.0f;
     u8 r;
@@ -4758,6 +4940,7 @@ void Char_StepRun(DrawObjFull *o) {
     r = Char_IsFloorKind1Ahead(o, tmp);
     Char_StartWalkMotion(o, 2);
     switch (o->act[2]) {
+    /* Piece 0: start the run; coming from a walk on a flat floor, at the frame of the walk's stride. */
     case 0:
         o->act[2]++; /* on to the next piece */
         if (r != 1) {
@@ -4797,6 +4980,7 @@ void Char_StepRun(DrawObjFull *o) {
             Char_ClearStart(o);
             break;
         }
+        /* runs on into piece 2 (File 2: piece 2 starts at the speed) */
 #ifdef VERSION_F2
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
     case 2:
@@ -4835,8 +5019,14 @@ void Char_StepRun(DrawObjFull *o) {
     Char_TakeStepMove(o);
 }
 
-/* Steps an extra motion layer along with the main one (twice as fast with gOptionsHalfRate set).
-   Both games. */
+/* On a slope (a floor of kind 1 ahead), moves the slope's extra animation layer on with the main one, at the same
+   share of its length (twice as far at 30 frames a second), poses it, and works out the move it gives the model's
+   root, with the root's own offset (bytes 0x70 to 0x78) cleared.
+   Runs every frame from the walking, running and backing-away steps. In: o, the character. Out: nothing.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Char_StepWalkTrack(DrawObjFull *o) {
     MotLayers *l = (MotLayers *)o;
     f32 tmp[4];
@@ -4883,8 +5073,19 @@ static inline s16 OffsetValS16(s16 v) {
     return v;
 }
 
-/* Steps a scripted motion's pending 0x23 request, chest bone interpolation, and local displacement vector.
-   Both games. */
+/* What a cutscene script asks of a character each frame:
+   - a request (bit 2 of reqFlags) to play its scripted animation: action 1, step 0x23 starts;
+   - scaleMove 0: its animation moves it by the animation's own distance (MOVE_UNSCALED);
+   - a chest pose blended in over inFrames, held for holdFrames, then blended out over outFrames
+     (Char_LerpBreathNodes, the breathing bones);
+   - a move: stepZ game units a frame along its pitch and yaw, and turnStep a frame added to its heading, for
+     moveSteps frames.
+   Runs every frame while the character is in action 6 (the scripted action, Char_StepAction6, from its piece 2).
+   You see it move as the cutscene says. In: o, the character. Out: nothing.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Char_StepScriptedOffset(Character *o) {
     ScriptedOffsetView *v = (ScriptedOffsetView *)o;
     f32 rotStep[3];
@@ -4946,13 +5147,33 @@ void Char_StepScriptedOffset(Character *o) {
 #define PICK_UP_ANSWERED(o) (pickup_confirmation_ui_service(o, 0) != 0)
 #endif
 
-/* Action 1/0x16: picking up item unkC7A (Char_StartPickUp): (0-2) the motion for its height (or a
-   carried one's), (3) until the frame it's taken, then asks for it (online: the server answers
-   in unkB34, 4), (5) partners wait and take it (apply_inventory_admission),
-           players until pickup_confirmation_ui_service says,
-   (6) the rest of the motion, (7) back to standing.
-   In File 2 a character whose virus is at its limit stops waiting for the answer in (5).
-   Both games. */
+/* Picks up an item (pickUpItem, from Char_StartPickUp): the character bends for it at its height (or takes it from
+   another character), asks for it (online, the server says yes or no), shows the pick-up screen to the player, and
+   stands again.
+   Runs every frame while the character is in action 1, step 0x16 (File 1's step table). You see the character reach
+   down and the "pick up?" screen. In: o, the character. Out: nothing.
+   Name: worked out from what it does.
+
+   Pieces (act[2]):
+     0-2  the wait for the answer set (timer1: 1800 frames, 30 seconds at 60 a second; half a second for an offline
+          computer partner) and the animation started: by height (D_006E77E0), or 0x2036 when another character holds
+          the item (act[3] keeps which); computer characters go straight to piece 6
+     3    plays until the frame it is taken (D_006E76F0 by motion set, condition and height); online this machine's
+          player then asks the server for it, with 20 seconds (timer0, 1200 frames) to answer
+     4    online: gives up (piece 6) when another character took it; the server's yes goes on to 5, a no or the time
+          running out to 6 (a time-out also lets go of the claim)
+     5    an offline computer partner waits out timer1 and takes it (apply_inventory_admission); this machine's
+          player sees the pick-up screen (pickup_confirmation_ui_service) until it is answered; the time running
+          out, or the giver leaving motionKind 0x15, presses button 0x10 to close it
+     6, 7 the rest of the animation from the take frame, then stands
+   A request from outside (flag 0x400) makes this machine's player give the item up: it stands at once in piece 0,
+   else goes to piece 6.
+
+   How the games differ: File 2's step table runs func_00641F50 at step 0x16; this code's File 2 lines also stop the
+   wait when the character's virus is at its limit.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Char_StepPickUp(DrawObjFull *o) {
     u8 cond = o->condition;
     u8 own;
@@ -4963,6 +5184,7 @@ void Char_StepPickUp(DrawObjFull *o) {
     }
     o->moveFlags |= 0xC; /* for this frame: nothing can hit it, it moves as far as its animation does */
     o->unk31[1] = 0xFF;
+    /* A request from outside to give up. */
     if (o->flags & 0x400) {
         if (o->kind == gGame.playerNo) {
             if (o->kind + 1 != (u16)gRoomItems[o->pickUpItem].owner) {
@@ -5140,11 +5362,24 @@ void Char_StepPickUp(DrawObjFull *o) {
     }
 }
 
-/* Action 1/0x2F: taking item unkC7F in hand (Char_StartUseItem): (0) the motion, the item into the
-   hand (or put away if it's the one held), its effect's frames; (1) until the motion ends, then
-   standing (or action 0x40 if asked).
-   File 2 can also go on to step 0x3E.
-   Both games. */
+/* Takes an item in hand (useItem, from Char_StartUseItem): it plays the take-in-hand animation and puts the item in
+   its hand (or, when it already holds that item, puts it away), then stands, or goes on to step 0x40 when act[3]
+   asks for it.
+   Runs every frame while the character is in action 1, step 0x2F (both games' step tables). You see the character
+   draw a weapon or item, or put it away. In: o, the character. Out: nothing.
+   Name: worked out from what it does.
+
+   Pieces (act[2]):
+     0  the animations 0x2051 and 0x2055; the item into the hand (owned by it, shown, its weapon kind), and a task
+        (Task_HideTakenItem) told 26 frames (34 in danger; halved at 30 a second); online, only this machine's own
+        player changes the item
+     1  when the animation reaches its end frame: standing (blend 20 frames), or step 0x40 (File 2 also 0x3E)
+   Code note (match): the put-away part sits after the case body (goto), and the end is a switch.
+
+   How the games differ: File 2 can also go on to step 0x3E.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Char_StepTakeInHand(DrawObjFull *o) {
     s16 *e;
     s32 n;
@@ -5180,8 +5415,7 @@ void Char_StepTakeInHand(DrawObjFull *o) {
         }
         if (o->handItem != 0) {
             if (o->handItem == o->useItem) {
-                /* Written this way so it rebuilds the original exactly; the game plays the same. match: the put-away
-                   block sits after the case body */
+                /* The same item: put it away instead. */
                 goto same_item;
             }
             ItemSlot_PutAway(o->handItem);
@@ -5211,7 +5445,7 @@ void Char_StepTakeInHand(DrawObjFull *o) {
             break;
         }
         Char_StartMotion(o, 0x2051, 0.0f, 20.0f);
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: written as a switch */
+        /* Where it goes next. */
         switch (o->act[3]) {
 #ifdef VERSION_F2
         case 0x3E: /* File 2 can also go on to step 0x3E */
@@ -5240,15 +5474,27 @@ void Char_StepTakeInHand(DrawObjFull *o) {
         break;
     }
 }
-/* Going through a door (Zone_StepDoor set it up): (0) stands where it should,
-   (1-3) Char_StepToDoorSpot until (4) the door motion (D_006E78F0 by unkAB9), (5) its root moves
-   start, (6) until the door opens (Actor_StartDoorModelProgram) and the motion's done (then it's moved by the
-   root moves, Char_StartColorFade), (7) the room change (online the partner waits,
-           Npc_TakePartnerThroughDoor),
-   then standing.
-   Both games. */
-/* first draft; File 1: 191 instructions differ (original: 376), File 2: 192 instructions differ (original: 376)
-   Both games. */
+/* Goes through a door: the character gets to the door's spot, plays the door's animation while the door opens, and
+   fades out for the room change.
+   Runs every frame while the character is in action 1, step 0x17 (both games' step tables; Zone_StepDoor sets it
+   up). You see the character open the door and step through. In: o, the character. Out: nothing.
+   Name: worked out from what it does.
+
+   Pieces (act[2]):
+     0     the spot and heading to reach (standPos, standHeading)
+     1-3   getting there (Char_StepToDoorSpot)
+     4     exactly there; the door's animation (D_006E78F0 by doorAction; blended in -10 after a side step, else 2
+           frames); a player leaving its room tells the others; status bit 0x10000
+     5, 6  the animation plays, its root moves gathered and given to the bones (DOOR_ROOT); at the door's frame (by
+           motion set) the door model's program starts (the door opens); at the "open" frame a player gets its stop
+           status; when it ends, the character is moved by the gathered move and fades over 30 frames (at 60 a
+           second)
+     7     offline, a player waits for the fade and takes its partner through (Npc_TakePartnerThroughDoor); else it
+           stands (blend 20 frames)
+   Code note: a first draft (NON_MATCHING): File 1 191 instructions differ (original: 376), File 2 192.
+
+   Games: Both games.
+   Versions: Japanese. */
 #ifdef NON_MATCHING
 void Char_StepDoor(DrawObjFull *o) {
     f32 m[16];
@@ -5357,10 +5603,19 @@ void Char_StepDoor(DrawObjFull *o) {
 #ifdef NON_MATCHING /* first draft; 184 instructions differ (original: 319) */
 
 /* NOT USED BY FILE 2: its own is not finished yet. */
-/* (Char_StepToDoorSpot's how 1, or when 0xBA0 & 0x80) Getting to a door's spot by sliding there: near
-   enough (40) in 8 / 16 frames with the door's motion (0xF0), else walking the start motion's
-   frames (0xF1); 1 once there.
-   File 1 only. */
+/* Gets the character to a door's spot by sliding it there smoothly while it turns to the door's heading. With status
+   bit 0x80 it walks there over 16 frames (at 60 a second). Within 40 game units it plays the door's animation and
+   slides there over 16 frames; further away it side-steps (animation 0x201B or 0x201C, by which side the spot is on;
+   some door actions the other way round) with the door's start animation, sliding over that animation's length.
+   Runs every frame from Char_StepToDoorSpot (its way 1) while a character goes to a door (Char_StepDoor). In: o, the
+   character. Out: 1 once it is there, else 0.
+   Name: worked out from what it does.
+
+   Pieces (act[2]): 0 chooses; 0xF0 the short slide; 0xF1 the slide over the animation.
+   Code note: a first draft (NON_MATCHING): 184 instructions differ (original: 319).
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 Char_SlideToDoorSpot(DrawObjFull *o) {
     f32 d[3];
     CmMotRef ref;

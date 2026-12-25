@@ -80,7 +80,7 @@ void LightKey_Interpolate(s8 i) {
         v->pos[0] = key->pos.x;
         v->pos[1] = key->pos.y;
         v->pos[2] = key->pos.z;
-        find_floor_with_local_scratch(v->pos, &work->floorClass, 0xFF);
+        Coll_GetFloorSubKind(v->pos, &work->floorClass, 0xFF);
         v->unk20 = key->unk20;
         v->colorA[0] = key->colorA[0] / 255.0f;
         v->colorA[1] = key->colorA[1] / 255.0f;
@@ -97,7 +97,7 @@ void LightKey_Interpolate(s8 i) {
             t = (f32)(gMsgWork.frames - key->time) / steps;
         }
         bezier_point_xyz(t, &key->pos.x, &key->unk14.x, &next->pos.x, v->pos);
-        find_floor_with_local_scratch(v->pos, &work->floorClass, 0xFF);
+        Coll_GetFloorSubKind(v->pos, &work->floorClass, 0xFF);
         if (gOptionsHalfRate[0] != 0) {
             steps /= 2.0f;
         }

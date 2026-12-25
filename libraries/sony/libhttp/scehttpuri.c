@@ -20,8 +20,11 @@ const char D_0071A308[] = "/";
 
 /* Splits a web address such as "http://user:password@host:8080/path?query" into its parts. The lobby's web pages call
    it on each address before making a request.
-   In: `uri`, the address; `flags`, bit 0x40 to keep the query and bit 0x20 to keep the path. Out: a record of the
+   (A web address has a scheme such as "http", a host (the server's name), a port (its door number), a path to the
+   page, and a query: the "?..." part with extra values.)
+   In: `uri`, the address; `flags`, switches: 0x40 to keep the query and 0x20 to keep the path. Out: a record of the
    parts (free it with sceHTTPFreeURI), or 0 when the address does not have that form or memory ran out.
+   Name: from Monster Hunter's decomp.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpuri.c sceHTTPParseURI
@@ -164,6 +167,7 @@ const char D_0071A330[] = "?";
 
 /* Joins the parts of a web address back into one text: scheme, "://", user and password, host, port, path, "?" and
    query. In: `uri`, the parts. Out: the text in newly got memory (the caller frees it), or 0 when memory ran out.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpuri.c sceHTTPUnparseURI
@@ -272,6 +276,7 @@ const char D_0071A338[] = "http";
    with the address of the page it was found on: a link starting with "/" replaces that page's whole path; any other
    link replaces only the last part of it.
    In: `uri`, the link; `base`, the page's address. Out: the full address in newly got memory, or 0 on failure.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpuri.c sceHTTPFindAbsoluteURI
@@ -297,6 +302,7 @@ char *sceHTTPFindAbsoluteURI(char *uri, char *base) {
         return 0;
     }
 
+    /* 32: keep the path (and not the query). */
     ru = sceHTTPParseURI(base, 32);
     if (ru == 0) {
         return 0;

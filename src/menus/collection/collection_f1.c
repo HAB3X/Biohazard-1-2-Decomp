@@ -5,7 +5,7 @@
    controller, sound, brightness, screen position, save and load, and where the game reads its files), the hard disk
    install screen (entry 5), and the records screen (entry 3: the play records kept on the memory card).
 
-   Words used below. A "frame" is one picture the game draws, 60 a second; the step functions run once a frame. The
+   Words used below. A "frame" is one picture the game draws, 30 a second; the step functions run once a frame. The
    "demo work" (gDemoWork) is the block of memory these screens keep their notes in. A "menu text" (MenuText) is one
    picture or box of a screen's layout: its place, size and, for a picture, its piece of a texture (a MenuFont). Buttons
    as these screens read them: 0x20 confirms (O on the Japanese disc), 0x10 goes back (X), 1 and 2 are up and down, 4
@@ -1082,7 +1082,7 @@ void Options_RunScreen(DemoTask *w) {
         w->sub++;
         break;
     case 1:
-        /* Sub 1: run the options. While the options' movie plays, restart it every 108,000 frames (30 minutes). */
+        /* Sub 1: run the options. While the options' movie plays, restart it every 108,000 frames (an hour). */
         step_options_menu(w, pressed, held);
         if (disabled_feature_query_zero(0x52) == 0) {
             if (OPT->unk15C != 0) {
@@ -4510,7 +4510,7 @@ void draw_collection_animated_modal_frame(MenuFade *f, u8 k);
 static s32 test_collection_entry_purchased_bit(s8 who, u16 bit);
 
 /* The COLLECTION, one frame: counts the cursor's timer down and runs the current screen. On screens 2 to 7 it restarts
-   the menu's movie every 0x1A5E0 frames (30 minutes).
+   the menu's movie every 0x1A5E0 frames (108,000: an hour).
 
    Screens (m->screen): 0 start; 1 fade in; 2 the grid; 3 "Obtain it?"; 4 picture viewer; 5 costume; 6 movie player; 7
    sound player; 8 "Return to top menu?"; 9 leave.

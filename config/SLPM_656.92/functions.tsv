@@ -1966,13 +1966,13 @@ game	005F2810	57	NormalClipFace	C
 game	005F2900	131	Coll_IsPointInTriangle	C	
 game	005F2B10	18	Char_FindFloor	C	5F2C40
 game	005F2B60	13	Coll_GetFloorHeight	C	5F2C40
-game	005F2BA0	13	find_floor_with_local_scratch	C	5F2C40
+game	005F2BA0	13	Coll_GetFloorSubKind	C	5F2C40
 game	005F2BE0	24	Coll_PutOnFloor	C	5F2C40
 game	005F2C40	188	Coll_FindFloor	C	5F2360 5F2F30
 game	005F2F30	77	Coll_GetGrid1Triangles	C	
 game	005F3070	96	Coll_TriangleCounts	left	
 game	005F31F0	7	Coll_InfoAsWantBits	C	
-game	005F3210	88	probe_rotated_offset_against_grid	C	549660
+game	005F3210	88	Coll_DoorLockAhead	C	549660
 game	005F3370	24	get_collision_header_two_bits	C	
 game	005F33D0	427	Coll_SweepSphereContacts	left	5F2210 5F2060 5F24B0 5F3070 5F3A80 5F4270
 game	005F3A80	507	Coll_SphereVsTriangle	C	5F25F0 5F2810
@@ -3697,7 +3697,7 @@ game	0068BE60	7	Grid_UpdatePositionRecord	C	688950
 game	0068BE80	59	world_position_to_grid_cell	C	
 game	0068BF70	157	func_0068BF70	left	6889F0
 game	0068C1F0	138	Grid_IsAtPushSide	C	68BE80 68B020
-game	0068C420	13	func_0068C420	C	
+game	0068C420	13	Grid_GetPushSoundF2	C	
 game	0068C460	33	Grid_ResetPush	C	688950 68A3B0
 game	0068C4F0	47	RoomObjects_UpdateStanders	C	
 game	0068C5B0	38	RoomObjects_ResetUnwatched	C	

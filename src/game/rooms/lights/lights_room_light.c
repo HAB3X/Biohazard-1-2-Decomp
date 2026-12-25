@@ -181,6 +181,6 @@ void clear_light_pairs(void) {
 void sample_position_sector(f32 *p) {
     u8 sub;
 
-    find_floor_with_local_scratch(p, &sub, 0xFF);
+    Coll_GetFloorSubKind(p, &sub, 0xFF);
     select_top_two_eligible_lights(p, sub);
 }

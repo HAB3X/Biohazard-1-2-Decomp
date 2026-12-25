@@ -67,7 +67,7 @@ void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 start);
 void Enemy_UpdateChaseGoal(Thing *t, s32 a);
 void Enemy_SetEventCode(Thing *t, s32 a);
 /* match: empty parameter list preserves C89 s16 sign-extension while agreeing with collision.c. */
-s32 probe_rotated_offset_against_grid();
+s32 Coll_DoorLockAhead();
 u16 random_number(s32 n);
 /* match: empty parameter list passes the third zero argument ignored by sebank.c while agreeing with its definition. */
 void request_spatial_actor_sound_bank12();

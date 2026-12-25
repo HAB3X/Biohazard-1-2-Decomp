@@ -14,6 +14,8 @@
    for a "stop here" mark in its data; `me0`, for a transfer whose label does not fit; `me1`, for a command it does
    not know. Out: the
    value written.
+   No C file in the tree calls it.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272728
@@ -26,6 +28,8 @@ u32 write_VIF0_ERR(u32 mii, u32 me0, u32 me1) {
 
 /* Sets which of VIF1's three kinds of fault it carries on past, as write_VIF0_ERR does for VIF0. (VIF1 is the unit
    that unpacks drawing data for VU1 and the graphics chip.) In: the same three switches. Out: the value written.
+   No C file in the tree calls it.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 // src: BOKURA src/Dk271AF8.cpp func_00272A58

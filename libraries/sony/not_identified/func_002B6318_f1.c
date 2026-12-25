@@ -11,6 +11,8 @@
 /* Finds a character in a text. The memory card library's name checks use it: isWildFit looks for "?" and "*" in a
    save-name pattern with it. In: `s`, the text; `c`, the character. Out: how far along it first appears (0 for the
    first letter), or -1 when it does not.
+   Called by isWildFit.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/find_char_offset_or_minus_one.c find_char_offset_or_minus_one

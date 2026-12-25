@@ -29,7 +29,7 @@
 
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: the angle is handed over as
    a signed 16-bit number, so that Leechman_StrikeDoor reads the heading as a signed number, as the original does. */
-s32 probe_rotated_offset_against_grid(u8 *o, f32 *off, s16 ang, f32 *hit, f32 *normal);
+s32 Coll_DoorLockAhead(u8 *o, f32 *off, s16 ang, f32 *hit, f32 *normal);
 
 
 /* Action 1, step 13: the Leech Man goes to the special door and uses it.
@@ -128,7 +128,7 @@ void Leechman_StrikeDoor(DrawObjFull *o) {
         /* Is a surface of kind 2 in the way, in the direction of the target? Then plan half a second (30 ticks) of
            sliding to the point found, and of turning to face the surface squarely. No sliding along the direction the
            surface faces. */
-        if (probe_rotated_offset_against_grid(
+        if (Coll_DoorLockAhead(
                 (u8 *)t, &off.x, (s16)Enemy_GetBearingToPlayer(t, target->kind), hit, normal) == 2) {
             f32 zero[3] = {0.0f, 0.0f, 0.0f};
 
@@ -161,7 +161,7 @@ void Leechman_StrikeDoor(DrawObjFull *o) {
             t->act[2]++; /* on to the next piece */
         }
         /* The surface is no longer in front of it: choose something else; contact flag back on. */
-        if (probe_rotated_offset_against_grid((u8 *)t, &off.x, t->rot[1], hit, normal) !=
+        if (Coll_DoorLockAhead((u8 *)t, &off.x, t->rot[1], hit, normal) !=
             2) {
             Leechman_ChooseAction(t);
             t->contactFlags |= 1;

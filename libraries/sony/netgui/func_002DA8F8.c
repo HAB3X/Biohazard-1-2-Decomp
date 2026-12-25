@@ -10,12 +10,14 @@
 extern s32 sceNetcnfifInit(void);
 s32 sce_call_rpc(s32 *, s32 *, s32);
 #include "sdk/libnetcnfif.h"
-extern char D_006B9780[]; /* the driver's connection record, filled in by sceNetcnfifSetup */
+extern char netcnfif_driver[]; /* the driver's connection record, filled in by sceNetcnfifSetup */
 extern char buf[];        /* the request area (NetcnfifRequest) */
 
 
 /* Gives the network settings driver memory to work in, before the online menus read the saved settings
    (sceNetcnfifFreeWorkarea takes it back). In: `arg0`, the number the driver is sent: the memory's size.
+   Called by load_netcnf_modules.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/sceNetcnfifAllocWorkarea.c sceNetcnfifAllocWorkarea
@@ -32,5 +34,5 @@ void sceNetcnfifAllocWorkarea(s32 arg0) {
     entry3 = entry2;
     *(entry = (s32 *)buf) = *entry3;
     ;
-    sce_call_rpc((void *)D_006B9780, (void *)buf, NETCNFIF_REQ_ALLOC_WORKAREA);
+    sce_call_rpc((void *)netcnfif_driver, (void *)buf, NETCNFIF_REQ_ALLOC_WORKAREA);
 }

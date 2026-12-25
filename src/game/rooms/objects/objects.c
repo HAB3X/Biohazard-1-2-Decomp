@@ -203,10 +203,10 @@ void Grid_UpdatePos(RoomExtraSlot *s) {
     *(SlotVec3 *)s->pos = *(SlotVec3 *)p;
     if (s->obj != NULL) {
         *(SlotVec3 *)s->obj->pos = *(SlotVec3 *)p;
-        find_floor_with_local_scratch(s->pos, s->obj->unk241, 0xFF);
+        Coll_GetFloorSubKind(s->pos, s->obj->unk241, 0xFF);
     }
-    if (s->unk2C != 0) {
-        Grid_GetFootprintCorners(s, (s32 (*)[2])s->unk2C);
+    if (s->area != 0) {
+        Grid_GetFootprintCorners(s, (s32 (*)[2])s->area);
     }
 }
 
@@ -235,26 +235,26 @@ void Grid_MakeAreas(RoomExtraSlot *s) {
     top = y + D_006EF480[shape].height * 50 - 1;
     if (gRoomObjTypes[s->kind].unk2 > 0 && (s->sides & 0xF)) {
         Grid_GetFootprintCorners(s, c);
-        if (s->unk2C != 0) {
-            Zone_Free(s->unk2C);
+        if (s->area != 0) {
+            Zone_Free(s->area);
         }
-        s->unk2C = create_active_type81_proxy(s->obj, c, y, top);
+        s->area = create_active_type81_proxy(s->obj, c, y, top);
     }
     if (gRoomObjTypes[s->kind].unk1 > 0) {
         Grid_GetSideAreaQuads(s, c, b);
-        if (s->unk30 != 0) {
-            Zone_Free(s->unk30);
+        if (s->sideAreaA != 0) {
+            Zone_Free(s->sideAreaA);
         }
-        if (s->unk34 != 0) {
-            Zone_Free(s->unk34);
+        if (s->sideAreaB != 0) {
+            Zone_Free(s->sideAreaB);
         }
-        s->unk30 = create_active_type82_proxy(s->obj, c, y, top, 0);
-        s->unk34 = create_active_type82_proxy(s->obj, b, y, top, 1);
+        s->sideAreaA = create_active_type82_proxy(s->obj, c, y, top, 0);
+        s->sideAreaB = create_active_type82_proxy(s->obj, b, y, top, 1);
         Grid_BuildFootprintQuad(s, c);
-        if (s->unk38 != 0) {
-            Zone_Free(s->unk38);
+        if (s->topArea != 0) {
+            Zone_Free(s->topArea);
         }
-        s->unk38 = create_active_type83_proxy(s->obj, c, top, top + 50);
+        s->topArea = create_active_type83_proxy(s->obj, c, top, top + 50);
     }
 }
 
@@ -574,8 +574,8 @@ void Grid_UpdateActor(ItemObj *o) {
     }
     if (gRoomObjTypes[s->kind].unk2 > 0) {
         if (s->flags & 2) {
-            if (s->unk2C != 0) {
-                Grid_GetFootprintCorners(s, (s32 (*)[2])s->unk2C);
+            if (s->area != 0) {
+                Grid_GetFootprintCorners(s, (s32 (*)[2])s->area);
                 *(SlotVec3 *)s->pos = *(SlotVec3 *)o->pos;
             }
         } else if (s->push >= gRoomObjTypes[s->kind].unk2) { /* pushed long enough: move one square */
@@ -594,12 +594,12 @@ void Grid_UpdateActor(ItemObj *o) {
                     s->x--;
                     break;
                 }
-                if (s->unk30 != 0 && s->unk34 != 0) {
-                    Grid_GetSideAreaQuads(s, (s32 (*)[2])s->unk30,
-                            (s32 (*)[2])s->unk34);
+                if (s->sideAreaA != 0 && s->sideAreaB != 0) {
+                    Grid_GetSideAreaQuads(s, (s32 (*)[2])s->sideAreaA,
+                            (s32 (*)[2])s->sideAreaB);
                 }
-                if (s->unk38 != 0) {
-                    Grid_BuildFootprintQuad(s, (s32 (*)[2])s->unk38);
+                if (s->topArea != 0) {
+                    Grid_BuildFootprintQuad(s, (s32 (*)[2])s->topArea);
                 }
                 s->flags |= 2;
                 s->move = 0;
@@ -824,7 +824,7 @@ static s32 Grid_IsPushAllowed(s32 id, s32 dir) {
     if (s->flags & 0x10) {
         return 0;
     }
-    if (s->unk1B > 0) {
+    if (s->standing > 0) {
         return 0;
     }
     if (gRoomObjTypes[s->kind].unk2 <= 0) {

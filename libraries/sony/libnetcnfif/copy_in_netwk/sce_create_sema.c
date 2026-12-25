@@ -15,6 +15,8 @@ extern volatile int g_sema_callrpc;
 /* Makes the lock (a "semaphore": a gate a job waits at) that a request to the network settings driver waits on. It
    starts shut (count 0) and lets at most one job through (most 1): sce_cbfunc opens it when the answer is in.
    Out: the lock's number, or -1 when one exists already or it could not be made.
+   Called by sce_call_rpc.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027D2F8.c sce_create_sema

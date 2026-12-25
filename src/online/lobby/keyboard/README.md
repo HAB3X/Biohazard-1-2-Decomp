@@ -48,9 +48,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `disp_keybase2` | Draws a box round the key that stands for the palette shown, unless the key cursor is on that key already |
+| `disp_keybase2` | Draws a see-through box (in color) round the key that picks the board shown, so the player sees which board is up; nothing when the key cursor is already on ... |
 | `key_mask_check` |  |
-| `DispSoftkeyboard` | DispSoftkeyboard: display the soft keyboard (Capcom's name, from Monster Hunter; ported from mh1-xbox src/main/sk/sk_nm.c, MIT licence: ... |
+| `DispSoftkeyboard` | Each frame the on-screen keyboard is open: draws it whole |
 
 ### [f_sk_p.c](f_sk_p.c)
 

@@ -1,6 +1,10 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > player > shoulder_partner.c */
-/* A character taking a partner on its shoulder: the two step together and turn, before they walk on as a pair. */
+/* A character taking a partner on its shoulder (action 1, step 0xA1): the two step together and turn, before they
+   walk on as a pair.
+
+   Games: Both games.
+   Versions: Japanese. */
 
 #include "grabbed.h"
 #include "shoulder_partner.h"
@@ -8,11 +12,31 @@
 #include "enums/condition.h"
 
 #define TWO_PI 6.2831855f
-#define TOGETHER_FRAMES (gOptions.halfRate ? 10 : 20)
+#define TOGETHER_FRAMES (gOptions.halfRate ? 10 : 20) /* the step together: 20 frames at 60 a second */
 
-/* Action 1, step 0x97: waits for the partner, steps beside it while both turn, plays the motions that put its arm over
-   the character's shoulder, and goes on to step 0x98.
-   Both games. */
+/* Takes a partner on the shoulder: waits for the partner, steps beside it while both turn, plays the animations that
+   put the partner's arm over the character's shoulder, and goes on to step 0x98 (the two walking as a pair).
+   Runs every frame while the character is in action 1, step 0xA1 (entry 0xA1 of both games' action 1 step tables;
+   Char_HandleJointRequest starts it for request 3); you see the character take the partner's arm over its shoulder.
+   In: o, the character. Out: nothing.
+   Name: worked out from what it does.
+
+   Pieces (act[2]):
+     0, 1  waits up to 5 seconds for the partner (piece 2 is set from outside this function)
+     2     starts the step together: the spot beside the partner (gShoulderOffset), both turn, the first animations
+     3     slides beside the partner over 20 frames while both turn
+     4, 5  plays the pair's animations to their end, the two bodies kept lined up
+     6     both start their walking-together animations (entry 0 of each list)
+     0xFF  goes on to step 0x98
+
+   Units: frames at 60 a second (halved at 30); 0x4000 is a quarter turn; gShoulderOffset is in game units.
+
+   How the games differ: the partner's step (PARTNER_STEP) is the partner's act[3] in File 1 and the character's
+   timer2 in File 2; File 1's carrier animation also goes by the partner's motion set; File 2's log entry adds the
+   NPC model.
+
+   Games: Both games.
+   Versions: Japanese. */
 void Char_ShoulderPartner(DrawObjFull *o) {
     DrawObjFull *partner = Char_GetLinked(o);
     Vec3 beside;
@@ -20,16 +44,20 @@ void Char_ShoulderPartner(DrawObjFull *o) {
     u16 own;
     u16 theirs;
 
-    /* for this frame: nothing can hit it, it moves as far as its animation does, flag 0x10 (not known yet) */
+    /* For this frame: nothing can hit it, its animation moves it its own distance, bit 0x10 (not known yet). */
     o->moveFlags |= 0x1C;
+    /* Something outside the step asked for a new animation: stand up at once, blending over 10 frames. */
     if (Char_TakeMotionChange(o)) {
         stand_again(o, 10.0f);
         return;
     }
+    /* The partner is gone after the wait: stand at once. */
     if (o->act[2] >= 2 && partner == NULL) {
         stand_again(o, 0.0f);
         return;
     }
+    /* A computer-run partner: when the character is gGamePlayerNo[0] and the partner's state is not 1 or 2, or when
+       the partner has no health left, the two stop being a pair and the character stands. */
     if (partner != NULL && partner->type == ACTOR_TYPE_NPC) {
         if (o->kind == gGamePlayerNo[0] && (u32)(((Npc *)partner)->state - 1) > 1) {
             o->status &= ~STATUS_PAIRED;
@@ -46,12 +74,15 @@ void Char_ShoulderPartner(DrawObjFull *o) {
             return;
         }
     }
-    o->moveFlags |= 0x4000;
+    o->moveFlags |= 0x4000; /* movement bit 0x4000: what it does is not known yet */
+    /* Mark the character as one of a pair; the partner too, once they move together. */
     o->status |= STATUS_PAIRED;
     if (o->act[2] >= 3) {
         partner->status |= STATUS_PAIRED;
     }
     switch (o->act[2]) {
+    /* Pieces 0 and 1: start waiting, up to 5 seconds (timer0: 300 frames at 60 a second); when the time is up,
+       stop being paired and stand. */
     case 0:
         o->act[2]++; /* on to the next piece */
         o->motionKind = 0x16; /* what others see it doing: number 0x16 (not named yet) */
@@ -66,6 +97,7 @@ void Char_ShoulderPartner(DrawObjFull *o) {
         or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x2051, 0.0f, 10.0f);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
+        /* runs on into piece 1 */
     case 1:
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (o->timer0 != 0) {
@@ -75,6 +107,11 @@ void Char_ShoulderPartner(DrawObjFull *o) {
             stand_again(o, 10.0f);
         }
         break;
+    /* Piece 2: two seconds in which it cannot be hit (120 frames at 60). When this machine runs the character and the
+       partner is a player, record event 5 with the partner in the game's event log. Work out the spot beside the
+       partner and the headings both turn to (the partner a quarter turn from the character), choose the partner's
+       step (2 when it is in danger, else 3), and start the first animations: the "partner is down" ones when its
+       status bit 8 is set. */
     case 2:
         partner->status |= STATUS_PAIRED;
         o->noHitTimer = gOptions.halfRate ? 60 : 120;
@@ -119,6 +156,8 @@ void Char_ShoulderPartner(DrawObjFull *o) {
         partner->rootMove[1] = 0.0f;
         partner->rootMove[2] = 0.0f;
         break;
+    /* Piece 3: slide smoothly to the spot and ease both headings over TOGETHER_FRAMES (both choices of the partner's
+       step take the same time); then stand exactly there and wait one second (timer0). */
     case 3:
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         Actor_AdvanceMotionTracks(partner, 1.0f); /* move the animation on by one frame */
@@ -148,6 +187,7 @@ void Char_ShoulderPartner(DrawObjFull *o) {
             partner->rot[1] = partner->moveHeading;
         }
         break;
+    /* Piece 4: take the partner's height and tilt, and line the two bodies up (bone 0xD). */
     case 4:
         o->act[2]++; /* on to the next piece */
         o->pos[1] = partner->pos[1];
@@ -155,6 +195,7 @@ void Char_ShoulderPartner(DrawObjFull *o) {
         o->rot[2] = partner->rot[2];
         compose_related_actor_pair_node0d_pose_correction_from_timer_candidate(o);
         break;
+    /* Piece 5: both animations play until the partner's ends. */
     case 5:
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         if (Actor_AdvanceMotionTracks(partner, 1.0f) > 0) {
@@ -170,6 +211,7 @@ void Char_ShoulderPartner(DrawObjFull *o) {
         partner->rootMove[2] = 0.0f;
         compose_related_actor_pair_node0d_pose_correction_from_timer_candidate(o);
         break;
+    /* Piece 6: both start the walking-together animation; the character turns back a quarter turn. */
     case 6:
         Char_StartMotionRef(o, 0.0f, 0.0f, &gShoulderCarrierMotions[0]);
         Char_StartMotionRef(partner, 0.0f, 0.0f, &gShoulderPartnerMotions[0]);
@@ -179,6 +221,7 @@ void Char_ShoulderPartner(DrawObjFull *o) {
         o->act[2] = 0xFF;
         compose_related_actor_pair_node0d_pose_correction_from_timer_candidate(o);
         break;
+    /* Piece 0xFF: step 0x98. For any character but gGamePlayerNo[0], the walking-together animation starts again. */
     case 0xFF:
         start_step(o, 1, 0x98);
         if (o->kind != gGamePlayerNo[0]) {

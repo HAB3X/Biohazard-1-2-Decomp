@@ -46,6 +46,7 @@ extern void SyncDCache(void *, void *);
    card ends up here.
    In: `i`, the card connection; `buf`, where to put the data; `sec`, the first page; `n`, how many; `x`, an option
    passed to the driver. Out: `n` when read, 0 on failure.
+   Name: Sony's, from Viewtiful Joe's symbol list.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BC0C8.c _sceMcCoreReadPage2

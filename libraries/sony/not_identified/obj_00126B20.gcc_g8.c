@@ -16,6 +16,8 @@ int fstat(int fd, struct stat *st);
    newlib's _fstat_r ("reentrant": safe for several jobs at once, as each keeps its own error number). In: `reent`, the
    asking job's own record, whose first word takes the error number; `fd`, the file; `st`, where to put the details.
    Out: 0, or -1.
+   Called by Newlib_Smakebuf, Libc_Fseek.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: DMC3 src/lib/sdk/obj_00126B20.gcc_g8.c Newlib_FstatR

@@ -13,6 +13,7 @@ typedef unsigned int u_int;
    hardware reads that memory, what the processor wrote must reach real memory. SyncDCache uses it, for example
    before a movie picture or controller data is copied by the hardware. In: `start`, `end`, the range's first and
    last places in memory, already rounded to 64-byte lines.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/cache.c _sceSDC
@@ -44,6 +45,7 @@ void _sceSDC(u_int start, u_int end)  {
    of a given range, without writing it out. After other hardware has written new data into memory (a file read, a
    movie picture), the processor must not go on reading its old copy. InvalidDCache uses it. In: `start`, `end`, the
    range's first and last places in memory, already rounded to 64-byte lines.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: SOCOM2 src/lib/sdk/cache.c _sceIDC

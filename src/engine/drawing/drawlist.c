@@ -1,9 +1,16 @@
 /* BOTH GAMES | engine > drawing > drawlist.c */
-/* Sending the frame's draw lists to the GS. There are two: the main list, which the font and the 2D primitives are
-   added to as the frame is drawn, and a second list that GAME.BIN fills. Each frame the main one is closed with an
-   end tag, queued on the VIF1 channel and flipped to its other buffer (DrawList_PublishMain); the second one, when it
-   is on, goes straight to the GIF through DMA channel 2. The function that sends the frame picks which of these
-   happens. */
+/* Sending each frame's draw lists to the GS (the Graphics Synthesizer, the PlayStation 2's drawing chip). A draw list
+   is a block of memory holding the drawing commands for one frame. There are two: the main list, which the text and the
+   flat 2D shapes are added to as the frame is drawn, and a second list that GAME.BIN fills. Each frame the main one is
+   closed with an end mark, queued on the VIF1 channel (the path that feeds the drawing chips) and flipped to its other
+   buffer, so the next frame can be written while this one is sent (DrawList_PublishMain); the second one, when it is
+   on, goes straight to the GIF (the GS's own input) through DMA channel 2 (DMA: hardware that copies memory while the
+   processor does other work). The function that sends the frame picks which of these happens.
+
+   Also one text helper: turning single-byte letters into their double-byte (full-width) forms.
+
+   Games: Both games.
+   Versions: Japanese. */
 #include "system.h"
 #include "capcom/render_state.h"
 #include "ps2mem.h"
@@ -21,11 +28,15 @@
 
 void Text_WidenToDoubleByte(u8 *src, u8 *dst);
 
-/* Chooses the list that text and primitives are added to: 0 the main list, anything else the second one.
-   Both games. */
-/* match: static and defined before DrawList_BuildSecond, as in the original unit: the compiler then knows this function
+/* Chooses the list that text and shapes are added to: 0 the main list, anything else the second one.
+   Name: worked out from what it does.
+
+   match: static and defined before DrawList_BuildSecond, as in the original unit: the compiler then knows this function
    only writes v1, so DrawList_BuildSecond keeps v0 free of its own temporaries (a call to an unknown function would
-   have taken v0 for them). */
+   have taken v0 for them).
+
+   Games: Both games.
+   Versions: Japanese. */
 static void select_draw_list(s32 alt) {
     if (alt == 0) {
         gTextDrawList = &gDrawList;
@@ -34,16 +45,20 @@ static void select_draw_list(s32 alt) {
     }
 }
 
-/* Closes the main draw list (the one the font and 2D primitives are added to) with an end tag, queues it on the VIF1
-   channel when it holds anything, and flips it to its other buffer. It does nothing until the font is ready (or
-   unk2A is set).
-   Both games. */
+/* Closes the main draw list with an end mark, queues it on the VIF1 channel when it holds anything, and flips it to its
+   other buffer. It does nothing until the font is loaded (or gOptions.unk2A is set). Runs once a frame from
+   DrawList_SendFrame.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void DrawList_PublishMain(void) {
     DrawList *dl;
     u32 *p;
 
     if (gOptions.fontReady != 0 || gOptions.unk2A != 0) {
         dl = &gDrawList;
+        /* A list with commands: drawing settings (see-through pixels left out, depth write as the list asks), the end
+           mark, then queue it. */
         if (dl->count != 0) {
             Render_ApplyState(RS_ALPHA_TEST, RS_CMP_NOTEQUAL);
             Render_ApplyState(RS_ALPHA_REF, 0);
@@ -59,6 +74,7 @@ void DrawList_PublishMain(void) {
             p[3] = 0;
             flPS2DmaAddQueue(dl->head[dl->cur] & 0x0FFFFFFF, &flPs2VIF1Control);
         }
+        /* Flip to the other buffer and start it empty. */
         dl->cur ^= 1;
         dl->ptr = dl->buf[dl->cur];
         dl->lastCount = dl->count;
@@ -66,8 +82,11 @@ void DrawList_PublishMain(void) {
     }
 }
 
-/* Builds the second list (GAME.BIN fills it) and closes it.
-   Both games. */
+/* Builds the second list: GAME.BIN's code (func_6AC010) adds its commands to it, then it is closed with an end mark.
+   Text goes back to the main list afterwards.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void DrawList_BuildSecond(void) {
     DrawList *gl = &gFontDrawList;
     u32 *p;
@@ -85,31 +104,40 @@ void DrawList_BuildSecond(void) {
     select_draw_list(0);
 }
 
-/* Sends the frame's draw lists. In the order the code tests:
-   - the main list's unk0 set: only its buffers flip (unk50 takes unk9C), nothing is sent;
+/* Sends the frame's draw lists, once a frame at the end of drawing (draw_frame, Frame_RunSystemFrames). In the order
+   the code tests:
+
+   - the main list's sendNow set: only its buffers flip (its room is reset), nothing is sent;
    - the main list's mode 7: only DrawList_PublishMain runs;
-   - otherwise the alpha test and depth write are set, and nothing more happens until the font is ready (or unk2A);
-   - unk88 above 0 (counts up from the first frame): with unk2A set, the second list is built and sent straight to the
-     GIF (File 2 first waits for the VIF1 queue to empty and then asks for the loading picture); without it, the main
-     list is closed, queued and flipped;
+   - otherwise the drawing settings are set, and nothing more happens until the font is loaded (or gOptions.unk2A);
+   - unk88 above 0 (it counts up from the first frame): with unk2A set, the second list is built and sent straight to
+     the GIF (File 2 first waits for the VIF1 queue to empty and then asks for the loading picture); without it, the
+     main list is closed, queued and flipped;
    - unk88 at 0: with unk2A set, the second list is built and sent the same way (File 2 waits for the VIF1 queue
      first); otherwise unk88 goes to 1.
-   Every path but the first two ends by asking for the loading picture. What unk0, unk88 and unk2A stand for is not
-   known yet.
-   Both games. */
+
+   Every path but the first two ends by asking for the loading picture (Loading_Request). What unk88 and unk2A stand for
+   is not known yet.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
 void DrawList_SendFrame(void) {
     DrawList *l;
     u32 *p;
 
     l = &gDrawList;
+    /* Send now: reset the list's room and only flip. */
     if (gDrawList.sendNow != 0) {
         l->bytesLeft = l->bufferBytes;
         goto flip;
     }
+    /* Mode 7: just the main list. */
     if (l->mode == 7) {
         DrawList_PublishMain();
         return;
     }
+    /* Drawing settings; nothing more before the font is loaded. */
     Render_ApplyState(RS_ALPHA_TEST, RS_CMP_NOTEQUAL);
     Render_ApplyState(RS_ALPHA_REF, 0);
     Render_ApplyState(RS_ZWRITE, 0);
@@ -117,6 +145,7 @@ void DrawList_SendFrame(void) {
         return;
     }
     if (l->unk88 > 0) {
+        /* The second list: wait for the VIF1 queue, build it, wait for channel 2 to be free, send it, flip it. */
         if (gOptions.unk2A != 0) {
             l = &gFontDrawList;
             if (flPs2VIF1Control.count[0] != 0 || flPs2VIF1Control.count[1] != 0) {
@@ -138,6 +167,7 @@ void DrawList_SendFrame(void) {
 #endif
             return;
         }
+        /* Else the main list: end mark, queue, then flip (below). */
         if (l->count != 0) {
             p = l->ptr;
             p[0] = 0xF0000000;
@@ -155,6 +185,7 @@ void DrawList_SendFrame(void) {
         Loading_Request();
         return;
     }
+    /* unk88 at 0: the second list, sent the same way. */
     if (gOptions.unk2A != 0) {
         l = &gFontDrawList;
 #ifdef VERSION_F2
@@ -179,9 +210,12 @@ void DrawList_SendFrame(void) {
     Loading_Request();
 }
 
-/* Copies Shift-JIS text to dst, turning each single-byte character into its double-byte form (gDoubleByteForms) and
-   copying double-byte characters as they are, and ends dst with 0.
-   Both games. */
+/* Copies Shift-JIS text (the Japanese text code: one byte for plain letters, two for kana and kanji) to dst, turning
+   each one-byte letter into its two-byte, full-width form (gDoubleByteForms), and ends dst with 0. The mail screens and
+   the message lines use it.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void Text_WidenToDoubleByte(u8 *src, u8 *dst) {
     u8 *p;
     s32 c;
@@ -190,12 +224,14 @@ void Text_WidenToDoubleByte(u8 *src, u8 *dst) {
         /* match: read again as a signed char and masked, as Shift-JIS code often does; through the u8 the compiler
            would reuse the test's read */
         c = *(s8 *)src & 0xFF;
+        /* A first byte from 0x80 to 0x9F or 0xE0 to 0xFF starts a two-byte letter: copy both. */
         if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFF)) {
             dst[0] = src[0];
             dst[1] = src[1];
             src += 2;
             dst += 2;
         } else {
+            /* A one-byte letter: its full-width form from the table. */
             p = &gDoubleByteForms[*src * 2];
             src++;
             dst[0] = p[0];

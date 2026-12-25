@@ -49,11 +49,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Layout_PenNewLine` | Moves the pen to the start of the next line |
-| `Html_MapKeyCode` | The key code (1-4 or 17) an access key gives a link, an input or a map area (the key a page comment set, HtmlState.accessKey), which it clears |
-| `Layout_Input` | Lays out and draws an &lt;INPUT> of w characters (w pixels for an image) at x, y; the pen moves past it |
-| `Layout_InputEnd` | &lt;INPUT ...>'s ">": the control's width (characters, or pixels for an image) and its layout |
-| `Layout_SelectEnd` | Layout_SelectEnd: finishes a drop-down list on a web page |
+| `Layout_PenNewLine` | Moves the page's pen (where the next thing goes) to the start of the next line, below the line just ended |
+| `Html_MapKeyCode` | Answers the key code (1 to 4, or 17) that the access key a page comment set (HtmlState.accessKey) gives a link, an input or a map area, and clears it: 9, 10 ... |
+| `Layout_Input` | Lays out and draws an &lt;INPUT> of w letters (w dots for an image) at (x, y); the pen moves past it |
+| `Layout_InputEnd` | The ">" that ends &lt;INPUT ...>: works out the control's width (its SIZE in letters, else 16 for a text box or the value's length for a button; the picture's ... |
+| `Layout_SelectEnd` | Finishes a drop-down list (the box the player opens to pick one choice) when the page reader reaches &lt;/SELECT>. The closed box is as wide as the longest choice ... |
 
 ### [line_of_text.c](line_of_text.c)
 

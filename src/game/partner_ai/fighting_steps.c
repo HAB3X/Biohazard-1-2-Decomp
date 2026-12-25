@@ -156,7 +156,7 @@ s32 start_single_actor_action_three_behavior(DrawObjFull *obj, s32 v) {
     return 0;
 }
 
-/* Thinking step 1 (needs single_target_within_descriptor_reach first, else step 2 for 200 frames)
+/* Thinking step 1 (needs single_target_within_descriptor_reach first, else task 200, moving reason 2)
    Both games. */
 s32 run_nested_cond1_0ef01004(DrawObjFull *obj) {
     switch (obj->thinkStep[2]) {
@@ -186,7 +186,7 @@ s32 run_nested_cond1_0ef01004(DrawObjFull *obj) {
     return 0;
 }
 
-/* Thinking step 2 (needs single_target_within_descriptor_reach first, else step 2 for 200 frames)
+/* Thinking step 2 (needs single_target_within_descriptor_reach first, else task 200, moving reason 2)
    Both games. */
 s32 run_nested_cond2_0ef3d004(DrawObjFull *obj) {
     switch (obj->thinkStep[2]) {
@@ -216,8 +216,8 @@ s32 run_nested_cond2_0ef3d004(DrawObjFull *obj) {
     return 0;
 }
 
-/* Thinking step 0x6: needs single_target_within_descriptor_reach (else step 2 for 200 frames); then on to its second
-   stage
+/* Thinking step 0x6: needs single_target_within_descriptor_reach (else task 200, moving reason 2); then on to
+   its second stage
    Both games. */
 s32 run_nested_cond6_0efbd004(DrawObjFull *obj) {
     switch (obj->thinkStep[2]) {
@@ -252,8 +252,8 @@ s32 run_nested_cond6_0efbd004(DrawObjFull *obj) {
     return 0;
 }
 
-/* Thinking step 0x6: needs single_target_within_descriptor_reach (else step 2 for 200 frames); then on to its second
-   stage
+/* Thinking step 0x6: needs single_target_within_descriptor_reach (else task 200, moving reason 2); then on to
+   its second stage
    Both games. */
 s32 run_nested_cond6_0ef3d004(DrawObjFull *obj) {
     switch (obj->thinkStep[2]) {
@@ -288,8 +288,8 @@ s32 run_nested_cond6_0ef3d004(DrawObjFull *obj) {
     return 0;
 }
 
-/* Thinking step 0x6: needs single_target_within_descriptor_reach (else step 2 for 200 frames); then on to its second
-   stage
+/* Thinking step 0x6: needs single_target_within_descriptor_reach (else task 200, moving reason 2); then on to
+   its second stage
    Both games. */
 s32 run_nested_cond6_0efff004(DrawObjFull *obj) {
     switch (obj->thinkStep[2]) {
@@ -883,7 +883,7 @@ s32 task_step_action4_target_units(DrawObjFull *obj) {
     return 0;
 }
 
-/* Sub-step: send_partner_near_enemy kind 2 (when it takes over: step 2 for 200 frames), then wait for
+/* Sub-step: send_partner_near_enemy kind 2 (when it takes over: task 200, moving reason 2), then wait for
    Partner_StepWalk.
    Both games. */
 s32 single_task_step_route_request_kind_two(DrawObjFull *obj) {

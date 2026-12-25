@@ -71,15 +71,15 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `decode_effect_movie_picture` | Decodes the next picture of the playing movie when one is loaded |
-| `decode_movie_next_picture` | Decodes the movie's next picture through the IPU (first feeding the whole stream), waits for the picture's DMA, hands it on (store_decoded_picture_in_texture) ... |
-| `load_effect_movie` | Loads picture id's file (gEffectMovieFileFmt) into the work area and lays out the movie's buffers after it |
-| `start_movie_ipu_input_chain` | Starts DMA channel 4 (to the IPU) in chain mode from the tag at addr |
-| `release_effect_movie` | Releases the effect movie: frees its texture asset and clears its work |
-| `build_movie_ipu_ref_dma_chain` | A DMA chain at tag (written uncached) that sends size bytes from addr, at most 0xFFFF0 a link |
-| `start_movie_ipu_output_dma` | Starts DMA channel 3 (from the IPU) into addr for size bytes (counted in 16-byte quadwords) |
-| `peek_movie_ipu_byte` | Peeks the next byte of the IPU's input (an FDEC of no bits), then takes its eight bits off (File 1 only) |
-| `store_decoded_picture_in_texture` | Writes the decoded picture to the movie's texture, then flips the flag the next picture waits on |
+| `decode_effect_movie_picture` | Decodes the next picture of the effect movie, when one is set up and has its texture |
+| `decode_movie_next_picture` | Decodes the movie's next picture into its texture |
+| `load_effect_movie` | Sets up effect movie number id: reads its file (the name from gEffectMovieFileFmt) into the work memory, reads its header (size, picture width and height in ... |
+| `start_movie_ipu_input_chain` | Starts DMA channel 4 (to the IPU) following the copy list at addr (chain mode: it reads each link's tag and copies what it names) |
+| `release_effect_movie` | Ends the effect movie: frees its texture (asset key 0xFF0) and clears its work |
+| `build_movie_ipu_ref_dma_chain` | Writes the copy list (a DMA chain) at tag that sends size bytes from addr: one link per 0xFFFF0 bytes at most, each naming its length in 16-byte units; the ... |
+| `start_movie_ipu_output_dma` | Starts DMA channel 3 (from the IPU) into addr for size 16-by-16 blocks (each 1,024 bytes, counted in 16-byte units) |
+| `peek_movie_ipu_byte` | Answers the next byte of the movie stream without moving on (the IPU's FDEC command with no bits), then skips it (FDEC of 8 bits) |
+| `store_decoded_picture_in_texture` | Copies the decoded picture into the movie's texture (write_movie_frame_to_texture) and flips m->flag |
 
 ### [packet_tim2.c](packet_tim2.c)
 
@@ -97,11 +97,11 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `Tex_Size` | Bytes of a texture of psm, width x height at the top level, over levels mip levels (each half the width and height of the one before) |
-| `Tex_Swizzle` | Swizzles width x height pixels at src into the GS memory layout at dst: is8Bit 0 for 4-bit pixels (Tex_Swizzle4), 1 for 8-bit (Tex_Swizzle8) |
-| `Tex_Swizzle4Block` | A 128 x 128 block of 4-bit pixels (rows of 64 bytes) into GS memory, as 32 swizzled 32 x 16 pieces |
-| `Tex_Swizzle4Kernel` | Swizzles one 32 x 16 piece of 4-bit pixels at src into dst: four column groups, each by its table of gTexSwizzle4Tbls giving the source nibble of every ... |
-| `Tex_Swizzle8Block` | A 128 x 64 block of 8-bit pixels into GS memory, as 32 swizzled 16 x 16 pieces |
+| `Tex_Size` | Answers how many bytes a picture takes: pixel kind psm (32, 24, 16, 8 or 4 bits a pixel), width by height pixels at its biggest, over levels sizes (each ... |
+| `Tex_Swizzle` | Swizzles width by height pixels at src into the GS's order at dst: is8Bit 0 for 4-bit pixels, 1 for 8-bit |
+| `Tex_Swizzle4Block` | Swizzles one 128 by 128 block of 4-bit pixels (rows of 64 bytes) into the GS's order, as 32 pieces of 32 by 16 in the order gSwizzle4BlockOrder gives |
+| `Tex_Swizzle4Kernel` | Swizzles one 32 by 16 piece of 4-bit pixels from src into dst: in four column groups, each with its table (gTexSwizzle4Tbls) giving, for every pixel of dst, ... |
+| `Tex_Swizzle8Block` | Swizzles one 128 by 64 block of 8-bit pixels into the GS's order, as 32 pieces of 16 by 16 in the order gSwizzle8BlockOrder gives |
 
 ### [texture.c](texture.c)
 

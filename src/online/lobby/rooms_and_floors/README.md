@@ -142,10 +142,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `hit_cap_pk` | Sets up dst for the tests from capsule src: its ends and radius, the direction, the middle, and len = half the length plus the radius (the radius of a sphere ... |
-| `hit_sphr_sphr` | 1 if spheres (a, ra) and (b, rb) touch |
-| `Capsule_TouchSphere` | Sphere (p, r) against capsule cap: 1 and the nearest point of the capsule's surface in out if they touch |
-| `Avatar_UpdateHangingBones` | The hanging bones of Cindy's avatar in her first costume (as the game's own copy of this code, Char_UpdateHangingBones): two pairs |
+| `hit_cap_pk` | Makes the working copy dst of capsule src for the touch tests: its two ends and radius, the line from one end to the other (dir), the middle point, and len, ... |
+| `hit_sphr_sphr` | Answers 1 when ball (centerA, radiusA) touches ball (centerB, radiusB): when the distance between the centres is no more than the two radii added (compared ... |
+| `Capsule_TouchSphere` | Answers 1 when the ball at center with radius sphereRadius touches capsule cap, and puts in out the point on the capsule's surface nearest the ball; 0 when ... |
+| `Avatar_UpdateHangingBones` | Moves the four hanging bones of Cindy's avatar when she wears her first costume (other avatars are left alone), in two pairs: each bone hangs from a point on ... |
 
 ### [joined_room_screens.c](joined_room_screens.c)
 
@@ -251,12 +251,12 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `Lobby_StepEnter` | Screen step: asks the server for the plaza, enters the lobby the floor order names, shows the server's message and waits for the confirm or cancel button |
-| `Notice_StepCountdown` | Notice step: shows message 1, then counts down 300 frames (ten seconds) printing the seconds left, then moves on |
-| `Notice_StepConfirm` | Notice step: waits for the confirm button, then sends cnLBS_AnswerAdminMessage(1) and moves on |
-| `Download_StepFiles` | Download step: asks for the files (Download_KeepFiles unpacks them); goes on when the player may read them |
-| `Notice_StepMessage` | Notice_StepMessage: shows a notice from the server and waits for the player to press the confirm button |
-| `Download_KeepFiles` | Download_KeepFiles: puts the files the lobby server sent somewhere they will last |
+| `Lobby_StepEnter` | The lobby entry screen's step: asks the server for the plaza list, enters the lobby the floor order names, shows the server's message, and after 16 frames ... |
+| `Notice_StepCountdown` | Notice step: closes any box and the keyboard, shows notice 1, and once it is up counts down 300 frames, printing the frames left divided by 30 as the seconds ... |
+| `Notice_StepConfirm` | Notice step: waits for the confirm button (pad bit 0x20) under a "press the button" line, then after 6 frames answers the server's notice ... |
+| `Download_StepFiles` | Download step: asks the server for the files (into the script block, at 0x2100 bytes in), waits for them, keeps them (Download_KeepFiles), then goes on to the ... |
+| `Notice_StepMessage` | Shows a notice from the server and waits for the player to press the confirm button |
+| `Download_KeepFiles` | Puts the files the lobby server sent somewhere they will last |
 
 ### [lobby_frame_f2.c](lobby_frame_f2.c)
 
@@ -341,8 +341,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `PlazaList_StepChoose` | Screen step of the floor list: moves the cursor over the ten floors (two columns of five), enters the chosen one (PlazaList_CheckEntry) and waits for the ... |
-| `PlazaList_CheckEntry` | Checks whether floor n may be entered: 1 yes (and sets the class), -1 no, 0 while it still asks the player (the class question, the two kind questions, or the ... |
+| `PlazaList_StepChoose` | The plaza list's choosing step, run every frame while the list is up: the player moves the cursor over the ten areas (two columns of five) and picks one; after ... |
+| `PlazaList_CheckEntry` | Checks whether area n may be entered, one step a frame |
 
 ### [plaza_list_f2.c](plaza_list_f2.c)
 
@@ -350,9 +350,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `PlazaList_StepEnterChosen` | Screen step: reads the floor list from the server, enters the chosen floor and shows the server's message |
-| `PlazaList_Build` | Builds the floor list screen's widgets |
-| `PlazaList_DrawRow` | Widget task of one floor row: its name, rank text and how many players are in it (greyed unless open) |
+| `PlazaList_StepEnterChosen` | The plaza list's entering step, run every frame once the player has picked an area: reads the area list from the server again, checks the player may enter the ... |
+| `PlazaList_Build` | Makes the plaza list screen's widgets: the scrolling backdrop, the bar behind the chosen row, the two cursor lines, a highlight and a row for each area, the ... |
+| `PlazaList_DrawRow` | Each frame: draws one area's row: its name, its rank text and how many players are in it (at most 9999) |
 
 ### [plaza_menu_f2.c](plaza_menu_f2.c)
 
@@ -360,11 +360,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `PlazaMenu_TakeChoice` | Takes the menu choice: row 0 asks the server to enter the first lobby; the other lobby rows go to LobbyListScreen_Open; the rows after them open the mailbox, ... |
-| `PlazaMenu_Build` | Builds the floor menu's widgets |
-| `PlazaMenu_DrawPlayerCounts` | Widget task: the first widget prints the plaza's two player counts, the second is shown on screens 2 and 14 |
-| `PlazaMenu_DrawLobbyTab` | Widget task of the menu's tabs |
-| `FriendMarks_Update` | Moves the friend marks to their friend's new place in the list and gives new friends a mark |
+| `PlazaMenu_TakeChoice` | Acts on the plaza menu's choice: row 0 asks the server to enter the first lobby (step 4); the other lobby rows open that lobby's list (LobbyListScreen_Open); ... |
+| `PlazaMenu_Build` | Makes the plaza menu's widgets: three for the player counts, the menu rows' cursor, two panels, two list cursors, the twelve tabs, the heading (5), the clock ... |
+| `PlazaMenu_DrawPlayerCounts` | Widget task: widget 0 draws the plaza's two player counts and the chat rows; widget 1 shows picture 0x37 on screens 2 and 14 while the chat line does not have ... |
+| `PlazaMenu_DrawLobbyTab` | Widget task of the menu's twelve tabs |
+| `FriendMarks_Update` | Moves the friend marks (50, each with its own frame count) to their friend's new place in the friend list, drops the marks of friends no longer there, and ... |
 
 ### [plaza_select_f2.c](plaza_select_f2.c)
 
@@ -547,12 +547,12 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `RoomSlots_DrawMember` | Widget task: draws the heading and the chosen member's name (with its title), until the screen closes it |
-| `RoomSlots_DrawBlinkMark` | Widget task: a blinking mark whose transparency follows a sine wave, starting over when asked |
-| `RoomSlots_Build` | Opens the room screen's three slot widgets and then its two count widgets, once per visit |
-| `RoomSlots_DrawSlot` | Widget task of one of the three slots; the third slot blinks and moves to the chosen row |
-| `RoomSlots_DrawCount` | Widget task of the slot counts: widget 0 marks the next free place, widget 1 prints the count |
-| `RoomSlots_Blink` | Advances the blink: the mark's transparency follows a sine wave, from the top again when asked |
+| `RoomSlots_DrawMember` | Widget task: draws the heading and the chosen member's name at (0x11C, 0xC4): for kind 0 the name from get_scenario_name, with a title from D_005DE358 after it ... |
+| `RoomSlots_DrawBlinkMark` | Widget task: a mark that blinks, at (0x100, 0xC0) on channel 0 or (0x168, 0xC0) on the other |
+| `RoomSlots_Build` | Opens the room screen's three slot widgets (their pictures from f2_D_0024AB18, their places from f2_D_005EBF90) and then its two count widgets, once per visit ... |
+| `RoomSlots_DrawSlot` | Widget task of one of the three slots |
+| `RoomSlots_DrawCount` | Widget task of the counts: widget 0 is a blinking mark on the next free place (hidden once 4 or more are in the room); widget 1 prints the number of members ... |
+| `RoomSlots_Blink` | Moves a widget's blink on one frame: its see-through level follows a sine wave from 0 up to 255 and back in 32 frames; w->unk9 set starts it again at full (a ... |
 
 ### [room_steps_f1.c](room_steps_f1.c)
 

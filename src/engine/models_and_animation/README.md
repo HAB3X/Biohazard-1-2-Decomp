@@ -332,13 +332,13 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `test_thing_def_flag_nonzero` | Tells whether byte 6 of the actor's resource definition is set |
-| `read_thing_variant_signed` | Returns the variant byte of the actor's resource definition |
-| `init_room_sound_records_and_cue` | Sets the room's up to four sounds up from the room data, and the reverb; hangs when a sound's kind has no function |
-| `service_active_room_sounds` | Once a frame: runs the function of each of the room's sounds |
-| `clear_one_room_sound_work_record` | Clears one 0x3C-byte room sound work record |
-| `RoomSounds_EndAndClear` | RoomSounds_EndAndClear: finishes the room's own sounds when the player leaves the room |
-| `copy_sound_source_position` | Where an object is, by its type: the position of types 0-3 and 9, type 5's at 0x70; 0 (and zeros) for the rest |
+| `test_thing_def_flag_nonzero` | Answers 1 when byte 6 of the thing's definition is set (its use is not known yet), else 0 |
+| `read_thing_variant_signed` | Answers the variant byte of the thing's definition (which look or kind of that enemy it is) |
+| `init_room_sound_records_and_cue` | Sets up the room's sounds (up to four, from the room's data) and its reverb, as the room finishes loading (Room_FinishLoading) |
+| `service_active_room_sounds` | Each frame while the game plays (Game_UpdateFrame): runs the function of each of the room's sounds that is going |
+| `clear_one_room_sound_work_record` | Clears one room sound's record (60 bytes) |
+| `RoomSounds_EndAndClear` | As the player leaves a room (a room change, a message scene, the game's end): each of the room's sounds that is going and does not loop gets its ending played, ... |
+| `copy_sound_source_position` | Copies where an object is into pos, for a sound that follows it: the position of object types 0 to 3 and 9, and type 5's own place (at byte 0x70) |
 
 ### [vu1_headers.c](vu1_headers.c)
 

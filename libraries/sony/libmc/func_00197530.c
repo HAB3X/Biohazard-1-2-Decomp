@@ -12,6 +12,7 @@ u8 frombcd(u8);
 
 /* Turns all six parts of a clock reading (year, month, day, hour, minute, second) from the clock's coded form into
    ordinary numbers, in place. In: `arg0`, the reading.
+   Name: Sony's, from Monster Hunter's symbol list. AdjustTime calls it before it adds the minutes.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libmc/convertfrombcd.c convertfrombcd

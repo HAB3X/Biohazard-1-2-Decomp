@@ -11,6 +11,7 @@ extern int _sceMcCoreDeleteSocket(int);
 
 /* Closes a memory card connection. In: `a`, its number. Out: 0 when closed. 0x81018001 library not started. 0x81010010
    a card job is running. 0x81018002 no such connection.
+   Name: Sony's, from Viewtiful Joe's symbol list. The game calls it when it closes its card connections.
    Games: Both games; File 2 also has its own copy in run6_lib_mc2_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B4FA8.c sceMc2DeleteSocket

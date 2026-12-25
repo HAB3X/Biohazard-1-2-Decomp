@@ -35,6 +35,7 @@ extern E2BB520 *SyncDma(int);
 /* Writes the data of the last write again, to other pages of the card (card command 11). Used when the same contents
    go to many pages, as in formatting. In: `i`, the card connection; `sec`, the first page; `n`, how many. Out: `n`
    when written, 0 on failure.
+   Name: from Syphon Filter's decomp. No code in the game calls it directly; it comes with the library.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BC4A0.c _sceMcCoreWriteSameData

@@ -150,7 +150,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Collection_RequestFile` | Starts a request for a slot, unless one is already running |
 | `Collection_FileStatus` | Returns the state of a slot's request: 0 loading, 1 loaded and -1 for none or unknown |
 | `Collection_CancelPressed` | Tells whether the cancel button (the one that leaves a Collection screen) was pressed |
-| `Collection_Close` | Closes the Collection menu: saves the shop's points, frees its memory, stops the music streams and resets its pointer |
+| `Collection_Close` | Closes the Collection menu: saves the shop's points, frees its memory, stops the music streams, resets its pointer and sets the game back to 30 frames a second ... |
 | `CollectionPicture_AddClutPacket` | The GS packet that sends the picture's 256-colour CLUT |
 | `CollectionPicture_AddPixelsPacket` | The GS packet that sends the picture's pixels (8 bits each) |
 | `CollectionPicture_AddDrawPacket` | Writes the picture's draw packet at p: the texture set-up and one textured sprite of the picture, scaled to the screen width, placed from the picture's own x ... |

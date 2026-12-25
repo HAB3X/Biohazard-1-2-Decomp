@@ -493,12 +493,14 @@ void func_00560980(void) {
 void func_00560990(void) {
 }
 
-/* Sends your typed chat line. The chat line calls it with where to send, the text and its length; this C copy names no
-   parameters, so they go on unchanged to __cnet_SendSet_ChatMessage. Name: worked out from what it does.
+/* Sends your typed chat line: the chat line (chat_line_f2.c) calls it with where to send (kind), the text and its
+   length in bytes, which go on unchanged to __cnet_SendSet_ChatMessage. Runs when the player sends a chat line. File
+   1's twin is cnLBS_Send_ChatMessage.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-void Chat_Send(void) {
-    __cnet_SendSet_ChatMessage();
+void Chat_Send(int kind, int text, int len) {
+    __cnet_SendSet_ChatMessage(kind, text, len);
 }
 
 /* Runs when its server notice comes: reads an 8-byte part and a text of up to 0x300 bytes, then signals event 0xC (a

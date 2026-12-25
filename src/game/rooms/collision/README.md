@@ -20,9 +20,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Coll_FindFloor` | Finds the floor under point p: the game runs it whenever a character, item or effect needs to stand on the floor |
 | `Char_FindFloor` | Finds the floor under point p for character o and stores it in the character: its height, facing, kind, sub-kind and number |
 | `Coll_GetFloorHeight` | The height of the floor under point p; kind gets the floor's kind |
-| `find_floor_with_local_scratch` | The height of the floor under point p, like Coll_GetFloorHeight, but sub gets the floor's sub-kind instead |
+| `Coll_GetFloorSubKind` | The height of the floor under point p, like Coll_GetFloorHeight, but sub gets the floor's sub-kind instead |
 | `Coll_AddObjectTriangle` | Adds a wall triangle for a room object, so characters bump into it |
-| `probe_rotated_offset_against_grid` | Looks ahead of an enemy for a locked door: zombies and leech men use it to decide whether a door in front of them can be opened |
+| `Coll_DoorLockAhead` | Looks ahead of an enemy for a locked door: zombies and leech men use it to decide whether a door in front of them can be opened |
 | `NormalClipFace` | Whether point p, on the flat of the triangle with corners v (nine numbers) facing n, is inside it: 1 yes, 0 no |
 | `Coll_SphereVsTriangle` | Whether moving ball s touches wall t from the wall's front: 1 yes (the touch is noted), 0 no |
 | `Coll_GrowPushBox` | Takes push v into the push box acc, which keeps the biggest push each way along each axis: acc[0] to [2] the biggest forwards (x, y, z), acc[3] to [5] the ... |

@@ -111,8 +111,8 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `prot_02` | Disconnects, a step a call; returns NET_STEP_STOPPED and goes back to the first protocol step when done, 0 before |
-| `InetDisconnectAll` | Takes the network down, a step a call (step and timer are the caller's): closes the session's socket, waits for the interface, lets DNS go, takes the route and ... |
+| `prot_02` | Connection handler 2, the disconnect: one step a call |
+| `InetDisconnectAll` | Takes the network down, one step a call (step and timer belong to the caller) |
 
 ### [connection_setup.c](connection_setup.c)
 
@@ -190,12 +190,12 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CpInetTcpInitialize` | Brings the network interface up for the device in use: its type (NET_DEV_\*) and driver pick the pair passed to Ave_TcpInitialize |
-| `CpInetPppInitialize` | Starts the PPP module and sets its initialised flag |
-| `CpInetTcpGetOption` | Reads a TCP socket's two options into buf; returns the first error |
-| `CpInetTcpSetOption` | Sets a TCP socket's options from buf; returns the first error |
-| `CpInetTcpGetStatus` | Asks the IOP for a socket's state and maps its code (-1, 0..10) to the game's 0..11 |
-| `CpInetPppGetStatus` | Reads the IOP's PPP status into o and maps its phase (0..9) and detail (0..13) codes to the game's numbering |
+| `CpInetTcpInitialize` | Brings the network up for the adapter in use: its type (NET_DEV_\*: a modem or another dial-up device, or an Ethernet adapter) and its driver pick the pair of ... |
+| `CpInetPppInitialize` | Starts the dial-up (PPP) module and notes that it is started |
+| `CpInetTcpGetOption` | Reads two options of connection sock (AVE options 0x2008 and 0x2001, 4 bytes each) into buf; answers the first error, else the second read's result |
+| `CpInetTcpSetOption` | Sets the same two options of connection sock from buf; answers the first error, else the second write's result |
+| `CpInetTcpGetStatus` | Asks the IOP for connection sock's state, with the room left to send and the bytes waiting (in st[2] and st[3]) |
+| `CpInetPppGetStatus` | Reads the dial-up link's state into o: its addresses, its phase (0 to 9; any other code becomes 8), its speed and its error (0 to 13; any other code becomes 11) |
 
 ### [cpinet_tcp_close.c](cpinet_tcp_close.c)
 
@@ -283,13 +283,13 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CCnNetMsgBob_CnReadU16` | Reads a 16-bit value from a byte-swapped message |
+| `CCnNetMsgBob_CnReadU16` | Reads a 16-bit value from a byte-swapped message (its bytes in the other order) |
 | `CCnNetMsgBob_CnReadU8` | Reads one byte from a byte-swapped message |
-| `mcsls_get_execute_state` | Returns 1 while the session is still starting up, and 0 once the game is running |
-| `mcsls_run_game_move` | Releases the session's start hold, which mcsls_r0_wait_start waits on |
+| `mcsls_get_execute_state` | Answers 1 while the session is still starting up, 0 once the game runs |
+| `mcsls_run_game_move` | Lets the session start: clears the hold that mcsls_r0_wait_start waits on |
 | `mcsls_preinit` | Readies the session before it starts; it does nothing |
-| `mcsls_move` | One frame of the session: the clock, receiving, the current state's step, sending, ageing the byte counters each second and watching for a stalled session or a ... |
-| `mcsls_init` | Sets up the mcs session over sock for num players (we are me): the state cleared, every player alive, the byte queues and the clocks |
+| `mcsls_move` | One frame of the session, run each frame of an online game (CngNetMcsP2PPoll): moves the clock on, takes in what came, runs the current state's step, sends, ... |
+| `mcsls_init` | Sets the mcs session up over the network link sock for num players (this console is me): every state cleared, every player marked as still in the game, the ... |
 
 ### [message_buffer_append.c](message_buffer_append.c)
 
@@ -531,36 +531,36 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `AQGetFreeNode` | The first free node of the list's pool, 0 when there is none |
-| `CngNetAQdataToObj` | Reads one received command from m into a free node of the list the mode's top bit picks; 0 when it is full |
-| `CngNetAQcommandExec` | Takes the next queued command that is due from list a or b (b when bit 7 of mode is set) and returns it, or 0 when none is due |
-| `AQListHasRoom` | 1 while the list that flag's top bit picks has room |
-| `CngNetAQcommandSort` | Sorts a command list by packet time |
-| `MakePointerList` | The list's nodes in order, into v |
-| `UpdateAQcommandList` | Relinks the list in v's order |
-| `AQQuickSort` | Quick-sorts an array of command nodes |
-| `AQQuickSortSub` | Sorts v[lo..hi] by packet time (quicksort around the middle element) |
+| `AQGetFreeNode` | Answers the first free node in the list's pool (0 when all are in use; bit 0x20 of a node's flag marks it in use) |
+| `CngNetAQdataToObj` | Reads one received command from the message m and puts it at the end of list a, or list b when bit 7 of mode is set |
+| `CngNetAQcommandExec` | Takes the next command that is due from list a, or list b when bit 7 of mode is set, and answers it (0 when none is due by now) |
+| `AQListHasRoom` | Answers 1 while the list that flag's bit 7 picks has room for another command, else 0 |
+| `CngNetAQcommandSort` | Puts a command list in order of time stamp, earliest first: makes a list of its nodes (at most 256), sorts that and links the nodes again in the new order |
+| `MakePointerList` | Copies the list's nodes, in chain order, into v, for the sort |
+| `UpdateAQcommandList` | Links the list's nodes again in v's order: the first is the head, the last the tail, each linked to its neighbours |
+| `AQQuickSort` | Sorts n command nodes by time stamp, earliest first (a quick sort: split the list around a middle value, then sort each side the same way) |
+| `AQQuickSortSub` | Sorts v[lo] to v[hi] by time stamp around the middle node's time: moves the earlier ones left and the later ones right, then sorts each side the same way |
 
 ### [packet_queue_send_receive.c](packet_queue_send_receive.c)
 
 | Function | What it does |
 |---|---|
-| `CngNetAQPacketSend` | Builds the queued data into a packet |
-| `CngNetAQImageTrans` | Copies the queued send data into the outgoing message |
-| `CngNetAQPacketReceive` | Receives one message and returns a code for what arrived (0 for none) |
-| `CngNetAQDataSearch` | Returns the unread part of the receive message, or 0 when it is all read |
-| `CngNetAQDataTrans2Work` | Reads one received command from the queue's message into a free node of one of w's two lists: the top bit of mode picks list b, else list a (CngNetAQdataToObj ... |
-| `CngReceiveBuffAdjust` | Moves the unread bytes of a receive message to the start of its buffer |
-| `CngNetAQIsHost` | Tells whether this machine is the session's host |
-| `CngNetAQConnectIdGet` | Returns this machine's connection id in the session |
-| `CngNetAQJoinNumGet` | Returns the number of players that have joined the session |
-| `CngNetAQBuffCheck` | Returns how empty the command buffer is, from 0 (full) to 5 (empty) |
-| `CngNetAQBuffInit` | Sets up the buffer of commands to send, with the size of one entry, and clears it |
-| `CngNetAQSendBuffInit` | Sets up the send buffer and clears it |
-| `CngNetAQHostIPSet` | Sets the host's address to connect to, when one is given |
-| `CngNetAQDropOutSet` | Sets how many polls may pass without a send before CngNetAQPacketReceive reports the link as dropped, and restarts that count |
-| `CngNetAQNetTimeGet` | Returns the session time in milliseconds |
-| `CngNetAQDisconnectUserIDGet` | Returns the id of the player who last disconnected |
+| `CngNetAQPacketSend` | Builds the queued commands into one packet |
+| `CngNetAQImageTrans` | Copies the packet just built (the send buffer, up to its end) into the outgoing message |
+| `CngNetAQPacketReceive` | Receives one message from the session and answers what came: 0 nothing; 1 game data (added to the receive message); 4 a player left (their id kept in ... |
+| `CngNetAQDataSearch` | Answers where the unread part of the receive message starts, or 0 when it is all read |
+| `CngNetAQDataTrans2Work` | Reads one received command from the queue's message into list b of w when mode's top bit is set, else list a |
+| `CngReceiveBuffAdjust` | Moves the unread bytes of a receive message to the start of its buffer, making room for the next message |
+| `CngNetAQIsHost` | Answers whether this console hosts the online game (CngIsHost) |
+| `CngNetAQConnectIdGet` | Answers this console's number in the session (CngGetConnectID) |
+| `CngNetAQJoinNumGet` | Answers how many players have joined the session |
+| `CngNetAQBuffCheck` | Answers how much room is left in the buffer of commands to send, from 0 (full) to 5 (empty) |
+| `CngNetAQBuffInit` | Sets up the buffer of commands to send (size bytes at buf, each command esize bytes) and clears it |
+| `CngNetAQSendBuffInit` | Sets up the send buffer (size bytes at buf, where packets are built) and clears it |
+| `CngNetAQHostIPSet` | Sets the host's address (its IP, as text) to connect to, when one is given |
+| `CngNetAQDropOutSet` | Sets how many polls may pass without a send before CngNetAQPacketReceive reports the link as dropped (n), and restarts that count |
+| `CngNetAQNetTimeGet` | Answers the session's clock in milliseconds (its seconds times 1,000) |
+| `CngNetAQDisconnectUserIDGet` | Answers the id of the player who last left the session |
 
 ### [packet_queue_session.c](packet_queue_session.c)
 
@@ -602,15 +602,15 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CngIsHost` | Tells whether this machine hosts the session |
-| `CngGetConnectID` | Returns this machine's connection id |
-| `CngGetSessionInfo` | Returns a pointer to the session's join count |
-| `CngHostIPSet` | Copies the host's IP address string into the session |
-| `CngSessionTimeGet` | Returns the session's current time |
-| `CngNetAQInit` | Sets up the receive and send messages and the peer-to-peer session of a command queue |
-| `CngNetAQDataPut` | Appends a command to the buffer of commands to send; 0 when it is empty or does not fit |
-| `CngNetAQPacketMake` | Builds the packet to send from the buffered commands: all of them when they fit, else the most urgent first; urgent ones that do not fit stay for next time |
-| `CngNetTimeGet` | Seconds since the first call, from hardware timer 1, which the first call starts counting horizontal blanks |
+| `CngIsHost` | Answers whether this console hosts the online game (s->isHost) |
+| `CngGetConnectID` | Answers this console's number in the session (s->me) |
+| `CngGetSessionInfo` | Answers where the session's join count is (s->num), for CngNetAQJoinNumGet |
+| `CngHostIPSet` | Copies the host's address (its IP, as text) into the session |
+| `CngSessionTimeGet` | Answers the session's clock in seconds (s->elapsed) |
+| `CngNetAQInit` | Sets the command queue q up: its receive and send messages (8,192 bytes each, in aq_receive_buff and aq_send_buff; the queue itself is its receive message, its ... |
+| `CngNetAQDataPut` | Adds one command (a message to the other players) to the queue of commands to send: copies pkt into the next slot (each slot is q->esize bytes) and marks it ... |
+| `CngNetAQPacketMake` | Builds the packet to send from the queued commands, each rounded up to 4 bytes |
+| `CngNetTimeGet` | Answers the seconds since its first call, from the console's timer 1 |
 
 ### [session_message_seek.c](session_message_seek.c)
 

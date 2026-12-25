@@ -13,6 +13,7 @@ extern void initialize_mc2_socket(void);
 
 /* Drops one user of the settings library's memory card connection, and closes it when nobody is left. my_close calls
    it when the driver is done with a settings file. Out: 0.
+   Name: from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_002BC910.c delete_mc2_socket

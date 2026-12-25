@@ -5,7 +5,6 @@
    Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
-#define copy_scratchpad_render_vectors sceVu0CameraMatrix
 #include "http/types_5.h"
 
 extern s32 sceVu0UnitMatrix(void *);
@@ -14,30 +13,32 @@ extern void sceVu0Normalize(s32, s32);
 extern void sceVu0TransMatrix(void *, void *, s32);
 extern void sceVu0InversMatrix(void *, void *);
 
-
 /* Builds a camera matrix: the grid of 16 numbers that turns positions in the world into positions as the camera sees
-   them. The body is Sony's sceVu0CameraMatrix; the name here is ours and is misleading.
-   In: `arg0`, the matrix to fill; `arg1`, where the camera is; `arg2`, the direction it looks in; `arg3`, which way is
-   up.
+   them. No C file calls it; it sits in this folder only because the donor kept it beside the keyboard files.
+   In: `m`, the matrix to fill; `pos`, where the camera is; `look`, the direction it looks in; `up`, which way is up
+   (each a row of four numbers). Name: from Monster Hunter's symbol table (the donor's name for it,
+   copy_scratchpad_render_vectors, is dropped); the body is Sony's libvu0 function.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/copy_scratchpad_render_vectors.c copy_scratchpad_render_vectors
-void copy_scratchpad_render_vectors(int arg0, int arg1, int arg2, int arg3) {
-    u8 buffer[16];
-    u8 buffer2[16];
-    u8 buffer3[32];
-    u8 buffer4[16];
+void sceVu0CameraMatrix(int m, int pos, int look, int up) {
+    /* The matrix is built in place across the first three: row 0 (`side`), row 1 (`trueUp`), rows 2 and 3
+       (`forward`, then the position). `cross` is a scratch row. */
+    u8 side[16];
+    u8 trueUp[16];
+    u8 forward[32];
+    u8 cross[16];
 
     /* Step 1. Start from the "no change" matrix. */
-    sceVu0UnitMatrix(buffer);
+    sceVu0UnitMatrix(side);
     /* Step 2. "Sideways" is at right angles to both up and the looking direction. Make it one unit long. */
-    sceVu0OuterProduct((int)buffer4, arg3, arg2);
-    sceVu0Normalize((int)buffer, (int)buffer4);
-    /* Step 3. Make the looking direction one unit long, and work out the true "up" at right angles to it and sideways. */
-    sceVu0Normalize((int)buffer3, arg2);
-    sceVu0OuterProduct((int)buffer2, (int)buffer3, (int)buffer);
+    sceVu0OuterProduct((int)cross, up, look);
+    sceVu0Normalize((int)side, (int)cross);
+    /* Step 3. Make the looking direction one unit long; the true "up" is at right angles to it and to sideways. */
+    sceVu0Normalize((int)forward, look);
+    sceVu0OuterProduct((int)trueUp, (int)forward, (int)side);
     /* Step 4. Put the camera's position in, then turn the whole thing into its opposite, which is what moves the world
        in front of the camera. */
-    sceVu0TransMatrix(buffer, buffer, arg1);
-    sceVu0InversMatrix((void *)arg0, buffer);
+    sceVu0TransMatrix(side, side, pos);
+    sceVu0InversMatrix((void *)m, side);
 }

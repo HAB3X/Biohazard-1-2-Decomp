@@ -5,26 +5,25 @@
    Everything else of the file is a declaration here.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
+#include "sdk/libusbkb.h"
 #include "usbkb_decls.h"
 
-/* The library's record: how many keyboards it handles (at 0), then where their records are (at 4; 0x38 bytes each). */
-extern char USBKB[];
-
-
-/* Sets one of a USB keyboard's three-way settings in the library's record of it. In: `no`, which keyboard; `value`,
-   0, 1 or 2. Out: 0 when set, -11 for no such keyboard, -12 for a bad value.
+/* Chooses a keyboard's key layout: which table sceUsbKbCnvRawCode turns its keys into characters with (0 the 101-key
+   table, 1 the Japanese 106-key table, 2 the 106-key table with kana). The game's keyboard set-up at start-up chooses
+   1. In: `no`, which keyboard; `value`, the layout. Out: 0 when set, -11 for no such keyboard, -12 for a bad value.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/func_00198030.c func_00198030
 s32 sceUsbKbSetArrangement(s32 no, s32 value) {
     /* Refuse a keyboard the library does not have, and a value other than 0, 1 or 2. */
-    if (no >= FIELD(USBKB, s32, 0)) {
-        return -0xB;
+    if (no >= USBKB.max) {
+        return -11;
     }
     if ((u32)value >= 3U) {
-        return -0xC;
+        return -12;
     }
-    /* Store it in that keyboard's record, 8 bytes in. */
-    FIELD((no * 0x38) + FIELD(USBKB, s32, 4), u32, 8) = value;
+    /* Store it in that keyboard's record. */
+    USBKB.dev[no].arrange = value;
     return 0;
 }

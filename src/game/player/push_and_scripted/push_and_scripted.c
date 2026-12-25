@@ -1835,7 +1835,7 @@ void Char_PlayMotionAtGrid(DrawObjFull *o) {
 /* Step 0xB0 of action 1 (File 1): the character shoves the object it pushes.
 
    What the player sees: the object's own push sound plays at the object (bank 2 sound 0x1C, its parameter from
-   Grid_GetParameter5), the character plays the shove D_006DC370, then stands.
+   Grid_GetPushSound), the character plays the shove D_006DC370, then stands.
    When the game runs it: once a frame in step 0xB0.
    In: o, the character (unkCB0, the object's slot). Out: nothing. It sends message 4 about the object (the push
    itself). When the object is gone, the character stops leading the push and stands at once.
@@ -1889,7 +1889,7 @@ void Char_PushGridWithSound(DrawObjFull *o) {
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
         o->rootMove[2] = 0;
-        param = Grid_GetParameter5(o->unkCB0);
+        param = Grid_GetPushSound(o->unkCB0);
         request_bank2_sound_unremapped(gRoomObjects[o->unkCB0].pos, 0x1C, (u8)param);
         /* runs on into piece 1 */
     case 1:

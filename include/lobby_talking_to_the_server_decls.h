@@ -6,7 +6,7 @@
 #include "netwk_front.h"
 #include "lobby_talking_to_the_server_types.h"
 
-void Chat_Send(void);
+void Chat_Send(int kind, int text, int len);
 s32 Cnet_GetLobbyExplanation(s32 room, char *dst);
 s32 Cnet_GetLobbyName(s32 room, char *dst);
 s32 Cnet_GetLobbyStatus(s32 room, u8 *out);

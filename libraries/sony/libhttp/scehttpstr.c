@@ -17,9 +17,10 @@ extern char _ctype_[];
 
 /* Gives the capital of a small letter; any other character comes back unchanged. Used for comparing texts without
    regard to capitals.
-   The PS2 library's upper case, through newlib's table (open-bn's Linux build uses glibc's).
-   match: a note for programmers: the code is spelled this way because only this spelling rebuilds the game's exact
-   machine code. as an inline function; a macro leaves the second conversion in a branch.
+   It looks the character up in the C library's table of character kinds (_ctype_); _L marks a small letter, and
+   taking 0x20 (32) off turns a small letter into its capital ("a" is 97, "A" is 65).
+   match: (for programmers) written as an inline function: as a macro the code differs.
+   Name: worked out from what it does (open-bn's source reads glibc's __ctype_toupper table here).
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static __inline__ int to_upper(int c) {
@@ -28,6 +29,7 @@ static __inline__ int to_upper(int c) {
 
 /* Makes a copy of a text in newly got memory. Out: the copy (the caller frees it), or 0 when no text was given or
    memory ran out.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrsave
@@ -47,6 +49,7 @@ char *sceHTTPLibStrsave(const char *s) {
 
 /* Makes a copy of the first `n` characters of a text (or all of it when it is shorter) in newly got memory, with an
    end mark. Out: the copy, or 0 when no text was given or memory ran out.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrnsave
@@ -79,6 +82,7 @@ char *sceHTTPLibStrnsave(const char *s, unsigned int n) {
 /* Adds one text onto the end of another, growing the first one's memory to fit. In: `s0`, the first text (0 to start
    with a copy of the second); `s1`, the text to add. Out: the joined text, which may have moved; `s0` unchanged when
    there is nothing to add; 0 when memory ran out.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrcatsave
@@ -109,6 +113,7 @@ char *sceHTTPLibStrcatsave(char *s0, const char *s1) {
 
 /* Joins any number of texts into one new text. In: `s`, the first text (may be 0; it is freed), then the others, ended
    by 0. Out: the new text, or 0 when memory ran out.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibVStrcat
@@ -143,13 +148,16 @@ char *sceHTTPLibVStrcat(char *s, ...) {
     va_end(ap);
     /* Step 3. Free the first text, now that it has been copied. */
     if (r != 0 && first != 0) {
-        xfree(first);  /* @bug: with no varargs this frees and returns s */
+        /* @bug: when no texts follow the first, `r` is the first text itself, so this frees it and the caller gets
+           back memory that was just handed back. */
+        xfree(first);
     }
     return r;
 }
 
 /* Compares two texts ignoring capitals. Out: 0 when equal, otherwise the difference between the first two characters
    that differ.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrcasecmp
@@ -176,6 +184,7 @@ int sceHTTPLibStrcasecmp(const char *s1, const char *s2) {
 
 /* Says whether one text starts with another, ignoring capitals. In: `s1`, the text; `s2`, the start to look for. Out:
    0 when it does, otherwise the difference at the first place they differ.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrcasesub
@@ -201,6 +210,7 @@ int sceHTTPLibStrcasesub(const char *s1, const char *s2) {
 
 /* Says whether one text starts with another, capitals counting. In: `s1`, the text; `s2`, the start to look for. Out:
    0 when it does, otherwise the difference at the first place they differ.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrsub
@@ -224,8 +234,9 @@ int sceHTTPLibStrsub(const char *s1, const char *s2) {
     return 0;
 }
 
-/* Reads a number written in decimal digits, of any size up to 64 bits. In: `p`, the text; `end`, where to put the
-   place the digits stopped. Out: the number, 0 when there are no digits.
+/* Reads a number written in ordinary digits, as large as about nine million million million (the most 8 bytes hold).
+   In: `p`, the text; `end`, where to put the place the digits stopped. Out: the number, 0 when there are no digits.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpstr.c sceHTTPLibStrtodi

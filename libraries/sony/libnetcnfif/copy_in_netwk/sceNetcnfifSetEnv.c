@@ -6,7 +6,7 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 typedef struct { char pad[0x24]; int serve; char pad2[0x18]; } RpcCd;
-extern RpcCd D_006B9780; /* the driver's connection record, filled in by sceNetcnfifSetup */
+extern RpcCd netcnfif_driver; /* the driver's connection record, filled in by sceNetcnfifSetup */
 #include "sdk/libnetcnfif.h"
 extern NetcnfifRequest buf;
 extern int _f_no_decode;
@@ -15,6 +15,8 @@ extern int sce_call_rpc(RpcCd *, NetcnfifRequest *, int);
 
 /* Asks the network settings driver to make the loaded settings the ones the network uses, so the console can go online
    with them. In: `type`, the kind of setting. Out: the request's result.
+   No C file in the tree calls it.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027CFE8.c sceNetcnfifSetEnv
@@ -23,5 +25,5 @@ int sceNetcnfifSetEnv(int type) {
     sceNetcnfifInit();
     buf.type = type;
     buf.noDecode = _f_no_decode;
-    return sce_call_rpc(&D_006B9780, &buf, NETCNFIF_REQ_SET_ENV);
+    return sce_call_rpc(&netcnfif_driver, &buf, NETCNFIF_REQ_SET_ENV);
 }

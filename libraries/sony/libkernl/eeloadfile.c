@@ -21,6 +21,9 @@
 #define LF_LOAD_ELF 1
 #define LF_PATH_MAX 252
 #define LF_ARG_MAX 252
+/* The loader errors (LF_ERR_ numbers): BIND, the loader on the second processor could not be reached; RPC, a
+   request could not be sent; TYPE, a wrong kind of value; LOAD, the file did not load; VERSION, the loader is another
+   version. */
 #define LF_ERR_BIND 0xFFFF0000
 #define LF_ERR_RPC 0xFFFEFFFF
 #define LF_ERR_TYPE 0xFFFEFFFE
@@ -70,12 +73,14 @@ int _lf_bind(void);
 
 /* Checks that the driver loader on the second processor is the version this library was built for. Out: 0 when they
    match or either side accepts any version; non-zero when they differ.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games; File 2 also has its own copy in eeloadfile_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c _lf_version
 int _lf_version(void)  {
     /* Compare the loader's four version letters with the library's own; a set "any version" marker on either side also
        passes. */
+    /* The library's version letters sit 12 bytes into the kernel library's information text (__ps2_klibinfo__). */
     char *expected = &__ps2_klibinfo__[12];
     char *version = _lfversion.text;
     int result = 0;
@@ -87,6 +92,7 @@ int _lf_version(void)  {
 
 /* Makes the driver loader forget its connection to the second processor. Needed after that processor has been
    restarted, so the next request connects afresh. Out: 0.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadFileReset
@@ -100,6 +106,7 @@ int _sceSifLoadModuleBuffer(void *addr, int arglen, const char *args, int *modre
 
 /* Removes a driver from the second processor. In: `modid`, the driver's number. Out: the driver loader's answer, or an
    LF_ERR_ number when the loader could not be reached.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games; File 2 also has its own copy in eeloadfile_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifUnloadModule
@@ -113,6 +120,7 @@ int sceSifUnloadModule(int modid)  {
     }
     /* Step 2. Send the request and wait for the answer. */
     _lf_senddata.module.result = modid;
+    /* 4 bytes go each way: the driver's number, then the answer. */
     if (sceSifCallRpc(&_lf_cd, LF_UNLOAD_MODULE, 0, &_lf_senddata, 4, &_lf_senddata, 4, 0, 0) < 0) {
         return LF_ERR_RPC;
     }
@@ -122,6 +130,7 @@ int sceSifUnloadModule(int modid)  {
 /* Asks whether a driver with a given name is loaded on the second processor. The game uses it to avoid loading a
    driver twice. In: `name`. Out: the driver's number, or a negative number when it is not loaded or the loader could
    not be reached.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games; File 2 also has its own copy in eeloadfile_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifSearchModuleByName
@@ -143,8 +152,9 @@ int sceSifSearchModuleByName(const char *name)  {
     return _lf_senddata.module.result;
 }
 
-/* Asks which driver on the second processor owns a memory address. In: `addr`. Out: the driver's number, or a negative
-   number.
+/* Asks which driver on the second processor owns a memory address (a place in its memory,
+   counted in bytes). In: `addr`. Out: the driver's number, or a negative number.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games; File 2 also has its own copy in eeloadfile_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifSearchModuleByAddress
@@ -166,6 +176,7 @@ int sceSifSearchModuleByAddress(const void *addr)  {
 
 /* Loads and starts a driver on the second processor from a copy already in that processor's memory. In: `addr`, where
    the copy is; `arglen`, `args`, text handed to the driver. Out: the driver's number, or a negative number on failure.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadModuleBuffer
@@ -175,6 +186,7 @@ int sceSifLoadModuleBuffer(void *addr, int arglen, const char *args)  {
 }
 
 /* As sceSifLoadModuleBuffer, and also reports what the driver's start-up returned, in `modres`.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadStartModuleBuffer
@@ -188,6 +200,7 @@ int _sceSifLoadModule(const char *path, int arglen, const char *args, int *modre
    needs: sound, controllers, memory cards, network.
    In: `path`, the file; `arglen`, `args`, text handed to the driver. Out: the driver's number, or a negative number on
    failure.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadModule
@@ -197,6 +210,7 @@ int sceSifLoadModule(const char *path, int arglen, const char *args)  {
 }
 
 /* As sceSifLoadModule, and also reports what the driver's start-up returned, in `modres`.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadStartModule
@@ -212,8 +226,9 @@ typedef struct {
 /* Asks the second processor to read part of a program file from the disc into main memory. The game's own program
    parts are loaded another way; this is the console's general loader.
    In: `path`, the file; `section`, which part ("all" for everything); `data`, where to report the program's start
-   address and data base register; `cmd`, which loader request to use.
+   address and data place ($gp); `cmd`, which loader request to use.
    Out: 0 when loaded, or an LF_ERR_ number.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games; File 2 also has its own copy in eeloadfile_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c _sceSifLoadElfPart
@@ -231,10 +246,11 @@ int _sceSifLoadElfPart(const char *path, const char *section, LfElfData *data, i
     strncpy(_lf_senddata.module.args, section, LF_ARG_MAX);
     _lf_senddata.module.args[LF_ARG_MAX - 1] = 0;
     /* Step 3. Send the request and wait. */
+    /* The answer is 16 bytes: four four-byte numbers. */
     if (sceSifCallRpc(&_lf_cd, cmd, 0, &_lf_senddata, sizeof(LfModuleRequest), &_lf_senddata, 16, 0, 0) < 0) {
         return LF_ERR_RPC;
     }
-    /* Step 4. A start address of 0 says the load failed. Otherwise report the start address and data base register. */
+    /* Step 4. A start address of 0 says the load failed. Otherwise report the start address and data place ($gp). */
     if (_lf_senddata.module.result == 0) {
         return LF_ERR_LOAD;
     }
@@ -245,6 +261,7 @@ int _sceSifLoadElfPart(const char *path, const char *section, LfElfData *data, i
 
 /* Loads one named part of a program file into main memory. In: `path`, the file; `section`, the part; `data`, where to
    report its start address. Out: 0, or an LF_ERR_ number.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games; File 2 also has its own copy in eeloadfile_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadElfPart
@@ -256,6 +273,7 @@ extern char D_0021A818[];
 
 /* Loads a whole program file into main memory. In: `path`, the file; `data`, where to report its start address. Out:
    0, or an LF_ERR_ number.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games; File 2 also has its own copy in eeloadfile_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifLoadElf
@@ -266,6 +284,7 @@ int sceSifLoadElf(const char *path, LfElfData *data)  {
 /* Reads one number from the second processor's memory, which the main processor cannot reach by itself.
    In: `addr`, where; `value`, where to put it; `type`, its size: 0 one byte, 1 two bytes, 2 four bytes. Out: 0, or an
    LF_ERR_ number.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifGetIopAddr
@@ -299,6 +318,7 @@ int sceSifGetIopAddr(unsigned int addr, void *value, unsigned int type)  {
 /* Writes one number into the second processor's memory.
    In: `addr`, where; `value`, the number; `type`, its size: 0 one byte, 1 two bytes, 2 four bytes. Out: 0, or an
    LF_ERR_ number.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/eeloadfile.c sceSifSetIopAddr
@@ -320,6 +340,7 @@ int sceSifSetIopAddr(unsigned int addr, void *value, int type)  {
         return LF_ERR_TYPE;
     }
     /* Step 3. Send the request and wait. */
+    /* The answer is 16 bytes: four four-byte numbers. */
     if (sceSifCallRpc(&_lf_cd, LF_SET_ADDR, 0, &_lf_senddata, sizeof(LfAddrRequest), &_lf_senddata, 16, 0, 0) < 0) {
         return LF_ERR_RPC;
     }

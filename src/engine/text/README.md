@@ -174,17 +174,17 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `create_resource_message_lines` | Draws the lines of entry id of the message pack gMsgPack; returns its table of lines |
-| `get_item_use_rejection_text_unchecked` | One of the two messages that say why an item cannot be used here (gItemUseRejectionTexts): 0 "no need to use it now", 1 "no more can be put in this room"; i is ... |
-| `get_card_message_group` | Returns the group of message lines with the given id for the card screens |
-| `get_hdd_status_msg_group` | Returns the status message lines with the given id, in the current language in File 2 |
-| `draw_color_tagged_text` | Draws a line of tagged text at (x, y); with max > 0 only its first max characters |
-| `draw_tagged_text_front` | The same in front of everything (z -2), for mode 4 |
-| `copy_angle_tag_contents` | Text with &lt;tags> ("&lt;Cn>" sets colour n) |
-| `copy_font_char_run` | Copies text up to the next tag (whole characters) and returns where it stopped |
-| `apply_color_tag_palette` | Reads a colour tag (C followed by a digit 0 to 7) in a message and switches the font to that palette colour |
-| `copy_three_digit_glyphs` | Writes n (0-999) as three full-width digits |
-| `draw_message_line_list` | Draws the lines of a message at x, y, replacing "%a" with the number SAVE_KB (in the full-width digits of language 0) and cutting each line at "%r" |
+| `create_resource_message_lines` | Shows the lines of entry id of the message pack gMsgPack as on-screen messages, one under another from (80, 380), 28 pixels apart, at size 24; answers the ... |
+| `get_item_use_rejection_text_unchecked` | Answers one of the two texts that say why an item cannot be used here (gItemUseRejectionTexts): 0 "no need to use it now", 1 "no more can be put in this room"; ... |
+| `get_card_message_group` | Answers the group of message lines with this id for the memory card screens (save_screens.c) |
+| `get_hdd_status_msg_group` | Answers the status message lines with this id, in the language the player chose |
+| `draw_color_tagged_text` | Draws a line of tagged text at (x, y), following its colour tags; with max above 0 only its first max letters, one at a time |
+| `draw_tagged_text_front` | As draw_color_tagged_text, but in front of everything (draw order -2) and without the shadow |
+| `copy_angle_tag_contents` | When s starts with a tag ("&lt;C3>"), copies the name inside it (C3) to tag and answers where the text goes on after the ">"; NULL when s does not start with "&lt;" ... |
+| `copy_font_char_run` | Copies text up to the next tag into out, whole letters at a time (one or two bytes), and answers where it stopped |
+| `apply_color_tag_palette` | Reads a colour tag (C and a digit 0 to 7) and switches the font to that colour of gTagColours; other tags change nothing |
+| `copy_three_digit_glyphs` | Writes n (0 to 999) as three full-width digits (two bytes each), with leading zeros |
+| `draw_message_line_list` | Draws the lines of a message at (x, y), 20 pixels apart, at size 20: "%a" becomes the save's size SAVE_KB (1,024 in File 1, 1,152 in File 2) in colour 2, in ... |
 
 ### [tagged_text_f2.c](tagged_text_f2.c)
 
@@ -198,28 +198,28 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `decode_ff_xor_message_string` | The event list's text is stored inverted: dst = each byte of src xor 0xFF, up to its end |
-| `get_mode_and_difficulty_label` | Returns the label for game mode or difficulty number n, in the current language |
-| `get_plain_yes_no_label_unchecked` | Returns the yes/no label n, in the current language; n is not range-checked |
-| `get_default_character_name_unchecked` | Returns the default name of playable character n, in the current language; n is not range-checked |
-| `get_scenario_description_lines` | Returns the list of description lines of scenario file number file, which the title screen shows |
-| `get_results_heading_group` | Returns heading group n of the results screen (a list of strings), in the current language |
-| `decode_event_list_text` | Returns the name of entry item of file file in the event list, converted for the font; NULL when the list is not loaded |
-| `decode_description_name` | Returns the name of description number n, read from the description list file and converted for the font; NULL when that file is not loaded |
-| `get_alternate_character_name` | Returns the alternate name of character n, or NULL when n is out of range (90 names, 93 in File 2) |
-| `get_interaction_prompt_string` | Returns the on-screen prompt for interaction id, in the current language |
-| `get_inventory_action_help_text_unchecked` | Returns the help text of inventory action n; n is not range-checked |
-| `get_scenario_name` | Returns the name of scenario n (the scenario names the lobby and the results screen show) |
-| `get_inventory_menu_label` | Returns the label of inventory menu entry n, in the current language |
-| `get_language_text` | Returns string n of the current language's text table at 0x21EB00 |
-| `func_001C17A0` | Returns string n of the current language's text table at 0x21EB80 |
-| `func_001C1A40` | Returns the description lines (NULL-terminated) of scenario n in the current language, from the table at 0x21EC00 |
-| `func_001C1AA0` | Returns string n of the current language's text table at 0x21ED20 |
-| `func_001C1EC0` | Returns string n of the current language's text table at 0x21F020 |
-| `func_001C1EF0` | Returns string n of the current language's text table at 0x21F040 |
-| `func_001C1F40` | Returns string n of the current language's text table at 0x21F080 |
-| `func_001C1850` | The same, for the 93 numbered entries; NULL for a number outside them |
-| `func_001C18D0` | The string for number: kind's own line when number is 0, else the numbered entry listed under number - 1 |
+| `decode_ff_xor_message_string` | Decodes an inverted text into dst (each byte XOR 0xFF), up to its end |
+| `get_mode_and_difficulty_label` | Answers the label of game mode or difficulty n, in the player's language |
+| `get_plain_yes_no_label_unchecked` | Answers yes/no label n, in the player's language; n is not checked |
+| `get_default_character_name_unchecked` | Answers playable character n's name, in the player's language; n is not checked |
+| `get_scenario_description_lines` | Answers the list of description lines of scenario file number file |
+| `get_results_heading_group` | Answers heading group n of the results screen (a list of texts), in the player's language |
+| `decode_event_list_text` | Answers the decoded name of entry item of file file in the event list (64 bytes an entry, 4 KiB a file); NULL when the list is not loaded |
+| `decode_description_name` | Answers the decoded name of description number n from the description list file; NULL when that file is not loaded |
+| `get_alternate_character_name` | Answers the other name of character n (a stand-in character's name), or NULL when n is out of range (90 names, 93 in File 2) |
+| `get_interaction_prompt_string` | Answers the on-screen prompt for interaction id, in the player's language |
+| `get_inventory_action_help_text_unchecked` | Answers the help text of item screen action n, in the player's language; n is not checked |
+| `get_scenario_name` | Answers the name of scenario n, in the player's language |
+| `get_inventory_menu_label` | Answers the label of item menu entry n, in the player's language |
+| `get_language_text` | Answers text n of the player's language's table at 0x21EB00 |
+| `func_001C17A0` | Answers text n of the player's language's table at 0x21EB80 |
+| `func_001C1A40` | Answers scenario n's description lines (a list ending in NULL) in the player's language, from the table at 0x21EC00 |
+| `func_001C1AA0` | Answers text n of the player's language's table at 0x21ED20 |
+| `func_001C1EC0` | Answers text n of the player's language's table at 0x21F020 |
+| `func_001C1EF0` | Answers text n of the player's language's table at 0x21F040 |
+| `func_001C1F40` | Answers text n of the player's language's table at 0x21F080 |
+| `func_001C1850` | Answers numbered entry n (of 93) of the player's language's table at 0x21ECE0; NULL for a number outside them |
+| `func_001C18D0` | Answers the name for a character: kind's own name when number is 0, else the numbered entry listed under number - 1 in D_0035A080 (the text at D_00249550 when ... |
 
 ### [textwidth_f2.c](textwidth_f2.c)
 

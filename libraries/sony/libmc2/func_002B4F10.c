@@ -12,6 +12,7 @@ extern int _sceMcCoreCreateSocket(M2B4F10 *, int);
 /* Opens a connection to a memory card slot. The game needs one before it can look at or use the card there.
    In: `req`, the port and slot wanted; `x`, memory for the card's data. Out: the connection's number. 0x81018001
    library not started. 0x81010016 bad port or slot. 0x81010017 the connection could not be opened.
+   Name: Sony's, from Viewtiful Joe's symbol list. The game's MemcardInit and create_mc2_socket call it.
    Games: Both games; File 2 also has its own copy in run6_lib_mc2_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B4F10.c sceMc2CreateSocket

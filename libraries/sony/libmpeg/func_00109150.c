@@ -17,6 +17,7 @@ void _getPtsDtsFlags(_sceMpegDecoder *m, _sceMpegPicture *pic, long *pts, long *
    presentation time stamp) and its decode time ("DTS", decode time stamp, passed on as the picture has it). The
    movie player runs it for each picture it hands out. In: `m`, the decoder; `pic`, the picture; `pts`, `dts`,
    `flags`, where to put the two stamps and the picture's details.
+   Name: Sony's, from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese. */
 // src: SYPHON src/lib/libmpeg/func_00109150.c _getPtsDtsFlags

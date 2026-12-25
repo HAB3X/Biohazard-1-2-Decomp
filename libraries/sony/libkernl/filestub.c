@@ -241,6 +241,7 @@ void _sceFsIobSemaMK(void);
 
 /* Finds a free record in the file library's table of 32 open files and marks it taken. Out: the record, or 0 when 32
    files are already open.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c new_iob
@@ -252,6 +253,7 @@ _sceFsIob *new_iob(void)  {
     /* Take the first record not in use, let go of the lock, and return it. */
     for (io = _iob; io < _iob + FS_MAX_IOB; io++) {
         if (io->mode == 0) {
+            /* 0x10000000: the "taken" mark, until the open fills in the real mode. */
             io->mode = 0x10000000;
             SignalSema(_fs_iob_semid);
             return io;
@@ -264,6 +266,7 @@ _sceFsIob *new_iob(void)  {
 
 /* Gives the open-file record for a file number. In: `fd`, the number. Out: the record, or 0 when the number is not 0
    to 31.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c get_iob
@@ -282,6 +285,7 @@ _sceFsIob *get_iob(unsigned int fd)  {
 }
 
 /* Makes the lock that keeps file requests one at a time, the first time it is needed.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c _sceFsSemInit
@@ -297,6 +301,7 @@ void _sceFsSemInit(void)  {
 
 /* Takes the file library's lock before a file request is built, so two requests cannot be built at once. In: `cmd` is
    not used. Out: 0.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c _sceFsWaitS
@@ -307,6 +312,7 @@ int _sceFsWaitS(int cmd)  {
 }
 
 /* Lets go of the file library's lock, so the next file request can start.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c _sceFsSigSema
@@ -320,10 +326,12 @@ extern char *_fswildcard;
 
 /* Checks that the file service on the second processor is the version this library was built for. Out: 0 when they
    match or either side accepts any version; non-zero when they differ.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games; File 2 also has its own copy in filestub_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c _fs_version
 int _fs_version(void)  {
+    /* The library's version letters sit 12 bytes into the kernel library's information text (__ps2_klibinfo__). */
     char *expected = &__ps2_klibinfo__[12];
     char *version = _fsversion;
     int result = 0;
@@ -335,6 +343,7 @@ int _fs_version(void)  {
 
 /* Makes the file library forget its connection to the second processor. Needed after that processor is restarted, so
    the next file request connects afresh. Out: 0.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceFsReset
@@ -348,6 +357,7 @@ int sceFsReset(void)  {
    ("host0:...").
    In: `name`; `flag`, how to open it (read, write, create, no-wait); after it, an optional mode for a new file.
    Out: a file number from 0 to 31 for the other file functions, or a negative error number.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games; File 2 also has its own copy in filestub_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceOpen
@@ -370,13 +380,14 @@ int sceOpen(const char *name, int flag, ...)  {
         _sceFsSigSema();
         return SCE_EVERSION;
     }
-    /* Step 2. Take a free open-file record. None free: give up. */
+    /* Step 2. Take a free open-file record. None free: give up (SCE_ENODEV, error -19). */
     io = new_iob();
     if (io == 0) {
         _sceFsSigSema();
         return SCE_ENODEV;
     }
     /* Step 3. Build the request: the name (cut to the room there is), how to open it, and which record it is for. */
+    /* The third input, the file's permission mode, is optional; FIRST_VARARG reads it from where it would be. */
     mode = FIRST_VARARG(flag, int);
     for (i = 0; i < FS_PATH_MAX; i++) {
         if ((req->name[i] = name[i]) == 0) {
@@ -386,6 +397,7 @@ int sceOpen(const char *name, int flag, ...)  {
     if (i == FS_PATH_MAX) {
         req->name[FS_PATH_MAX - 1] = 0;
     }
+    /* The top bit of `flag` is cleared before it goes to the second processor. */
     req->flag = flag & 0x7fffffff;
     req->mode = mode;
     index = io - _iob;
@@ -432,6 +444,7 @@ int sceOpen(const char *name, int flag, ...)  {
 }
 
 /* Closes an open file and frees its record. In: `fd`, the file number. Out: 0, or a negative error number.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceClose
@@ -464,6 +477,7 @@ int sceClose(int fd)  {
     req->result = &result;
     req->resultSize = 4;
     /* Step 3. Send the request. If sending fails, give up. */
+    /* 20 bytes: the request's first five four-byte numbers (lock, answer place, answer size, file, record). */
     if (sceSifCallRpc(&_cd, FS_CLOSE, 0, req, 20, _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
@@ -489,6 +503,7 @@ int sceClose(int fd)  {
 /* Reads bytes from an open file into memory. In: `fd`, the file number; `buf`, where to put them; `size`, how many.
    Out: how many were read, or a negative error number. For a file opened "no-wait" it returns 0 at once and the bytes
    arrive later.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceRead
@@ -524,8 +539,9 @@ int sceRead(int fd, void *buf, int size)  {
     req->sema = sema;
     req->result = &result;
     req->resultSize = 4;
-    /* Step 4. For a no-wait file, add the request to the list of open no-wait requests. Then write the destination and
-       the request out of the processor's fast copy, so the link works on the latest values. */
+    /* Step 4. For a no-wait file, add the request to the list of open no-wait requests. Then write the request, and
+       the destination unless the file is marked SCE_NOWBDC, out of the processor's fast copy (its cache), so the
+       second processor works on the latest values. */
     if (mode & SCE_NOWAIT) FS_QUEUE_NOWAIT(req)
     if (!(mode & SCE_NOWBDC)) {
         sceSifWriteBackDCache(buf, size);
@@ -544,8 +560,9 @@ int sceRead(int fd, void *buf, int size)  {
         DeleteSema(sema);
         return SCE_EAGAIN;
     }
-    /* matching construct: manual spelling search — keeps gcse from reusing the first test's result */
-    /* Step 7. No-wait file: return at once. */
+    /* Step 7. No-wait file: return at once. (The same test as step 4.)
+       match: (for programmers) the (short) makes the compiler test the mode again instead of reusing step 4's
+       answer, as the original does. */
     if ((short)mode & SCE_NOWAIT) {
         DeleteSema(sema);
         return 0;
@@ -556,9 +573,11 @@ int sceRead(int fd, void *buf, int size)  {
     return result;
 }
 
-/* Sends a special command to an open file, with one block of data going in and another coming back.
+/* Sends a special command (one only that kind of device knows) to an open file, with one block of data going in and
+   another coming back.
    In: `fd`, the file number; `cmd`, the command; `arg`, `arglen`, the data going in; `buf`, `buflen`, where the answer
    goes. Out: the device's answer, or a negative error number.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceIoctl2
@@ -584,6 +603,7 @@ int sceIoctl2(int fd, int cmd, void *arg, unsigned int arglen, void *buf, unsign
         return SCE_EINVAL;
     }
     /* Step 3. Build the request: the data going in, the file, the command, where the answer goes. */
+    /* No data: the length is cleared here, then set from `arglen` below either way. */
     if (arg == 0) {
         req->arglen = 0;
     } else {
@@ -625,6 +645,7 @@ int sceIoctl2(int fd, int cmd, void *arg, unsigned int arglen, void *buf, unsign
 /* Sends a file request that needs only a name, and waits for the answer. Deleting a file, removing a folder, opening a
    folder, changing folder and detaching a device all go through here.
    In: `name`; `cmd`, which request. Out: the answer, or a negative error number.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c _sceCallCode
@@ -659,6 +680,7 @@ int _sceCallCode(const char *name, int cmd)  {
     req->sema = sema;
     req->resultSize = 4;
     /* Step 4. Send the request. If sending fails, give up. */
+    /* i + 13 bytes: the three four-byte numbers before the name, the name, and its end mark. */
     if (sceSifCallRpc(&_cd, cmd, 0, &_send_data, i + 13, _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
@@ -678,6 +700,7 @@ int _sceCallCode(const char *name, int cmd)  {
 }
 
 /* Deletes a file. In: `name`. Out: 0, or a negative error number.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceRemove
@@ -686,6 +709,7 @@ int sceRemove(const char *name)  {
 }
 
 /* Makes a folder. In: `name`; `mode`, who may use it. Out: 0, or a negative error number.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceMkdir
@@ -721,6 +745,7 @@ int sceMkdir(const char *name, int mode)  {
     req->sema = sema;
     req->resultSize = 4;
     /* Step 4. Send the request. If sending fails, give up. */
+    /* i + 17 bytes: the four four-byte numbers before the name, the name, and its end mark. */
     if (sceSifCallRpc(&_cd, FS_MKDIR, 0, &_send_data, i + 17, _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
@@ -740,6 +765,7 @@ int sceMkdir(const char *name, int mode)  {
 }
 
 /* Removes an empty folder. In: `name`. Out: 0, or a negative error number.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games; File 2 also has its own copy in filestub_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceRmdir
@@ -749,8 +775,9 @@ int sceRmdir(const char *name)  {
 
 /* Formats a storage device, wiping it and laying down an empty file system. The network settings screens use it for
    the hard disk.
-   In: `device`, the file system's name; `blockdev`, the disk area under it (may be left out); `arg`, `arglen`,
-   options. Out: 0, or a negative error number.
+   In: `device`, the file system's name; `blockdev`, the part of the disk it lives on (may be left out);
+   `arg`, `arglen`, options. Out: 0, or a negative error number.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceFormat
@@ -825,8 +852,10 @@ int sceFormat(const char *device, const char *blockdev, const void *arg, int arg
     return result;
 }
 
-/* Adds a device driver to the file system on the second processor. In: `device`, the driver's record. Out: the answer,
+/* Adds a device driver (the code that runs one kind of device, such as the hard disk) to the second processor's file
+   system (the part that keeps files and folders). In: `device`, the driver's record. Out: the answer,
    or -1 when the request could not be sent.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceAddDrv
@@ -870,6 +899,7 @@ int sceAddDrv(void *device)  {
 }
 
 /* Removes a device driver from the file system. In: `name`. Out: 0, or a negative error number.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games; File 2 also has its own copy in filestub_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceDelDrv
@@ -879,6 +909,7 @@ int sceDelDrv(const char *name)  {
 
 /* Opens a folder so its entries can be read one at a time with sceDread. In: `name`. Out: a number from 0 to 31 for
    sceDread and sceDclose, or a negative error number.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceDopen
@@ -891,7 +922,7 @@ int sceDopen(const char *name)  {
         sceFsInit();
     }
     _sceFsSigSema();
-    /* Step 2. Take a free open-file record. None free: give up. */
+    /* Step 2. Take a free open-file record. None free: give up (SCE_ENODEV, error -19). */
     io = new_iob();
     if (io == 0) {
         return SCE_ENODEV;
@@ -914,6 +945,7 @@ int sceDopen(const char *name)  {
 
 /* Closes a folder opened with sceDopen and frees its record. In: `fd`, the folder's number. Out: 0, or a negative
    error number.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceDclose
@@ -945,6 +977,7 @@ int sceDclose(int fd)  {
     req->result = &result;
     req->resultSize = 4;
     /* Step 3. Send the request. If sending fails, give up. */
+    /* 20 bytes: the request's first five four-byte numbers. */
     if (sceSifCallRpc(&_cd, FS_DCLOSE, 0, req, 20, _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
@@ -970,6 +1003,7 @@ int sceDclose(int fd)  {
 /* Reads the next entry from an open folder: one file's name, size and dates. Called in a loop to list a folder.
    In: `fd`, the folder's number; `buf`, where to put the entry. Out: above 0 when an entry was read, 0 at the end of
    the folder, a negative error number on failure.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceDread
@@ -1025,6 +1059,7 @@ int sceDread(int fd, void *buf)  {
 
 /* Gets a file's details (size, dates, kind) by name, without opening it. In: `name`; `stat`, where to put them. Out:
    0, or a negative error number.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceGetstat
@@ -1060,6 +1095,7 @@ int sceGetstat(const char *name, void *stat)  {
     req->sema = sema;
     req->resultSize = 4;
     /* Step 4. Send the request. If sending fails, give up. */
+    /* i + 17 bytes: the four four-byte numbers before the name, the name, and its end mark. */
     if (sceSifCallRpc(&_cd, FS_GETSTAT, 0, &_send_data, i + 17, _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
@@ -1079,7 +1115,8 @@ int sceGetstat(const char *name, void *stat)  {
 }
 
 /* Changes some of a file's details, such as its dates or who may use it. In: `name`; `stat`, the new details; `mask`,
-   which of them to change. Out: 0, or a negative error number.
+   which of them to change, one bit for each. Out: 0, or a negative error number.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceChstat
@@ -1117,6 +1154,7 @@ int sceChstat(const char *name, const FsStatBlock *stat, unsigned int mask)  {
     req->resultSize = 4;
     /* Step 4. Write the request out of the processor's fast copy and send it. If sending fails, give up. */
     sceSifWriteBackDCache(&_send_data, sizeof(FsChstatRequest));
+    /* i + 81 bytes: four four-byte numbers, the 64-byte details, the name, and its end mark. */
     if (sceSifCallRpc(&_cd, FS_CHSTAT, 0, &_send_data, i + 81, _rcv_data_rpc, 4, 0, 0) < 0) {
         DeleteSema(sema);
         _sceFsSigSema();
@@ -1136,6 +1174,7 @@ int sceChstat(const char *name, const FsStatBlock *stat, unsigned int mask)  {
 }
 
 /* Renames or moves a file. In: `from`, the old name; `to`, the new one. Out: 0, or a negative error number.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceRename
@@ -1197,6 +1236,7 @@ int sceRename(const char *from, const char *to)  {
 }
 
 /* Changes the folder that names without a full path are looked up in. In: `name`. Out: 0, or a negative error number.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games; File 2 also has its own copy in filestub_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceChdir
@@ -1206,6 +1246,7 @@ int sceChdir(const char *name)  {
 
 /* Makes a device write out everything it is still holding in memory, so nothing is lost if the power goes. In:
    `device`, its name; `flag`, options. Out: 0, or a negative error number.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceSync
@@ -1260,8 +1301,9 @@ int sceSync(const char *device, int flag)  {
 
 /* Attaches a storage device under a name, so its files can be opened. The network settings screens use it for the hard
    disk.
-   In: `device`, the name to attach it under; `blockdev`, the disk area; `flag`, read-only or not; `arg`, `arglen`,
-   options. Out: 0, or a negative error number.
+   In: `device`, the name to attach it under; `blockdev`, the part of the disk; `flag`, read-only or not;
+   `arg`, `arglen`, options. Out: 0, or a negative error number.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceMount
@@ -1333,6 +1375,7 @@ int sceMount(const char *device, const char *blockdev, int flag, const void *arg
 }
 
 /* Detaches a storage device attached with sceMount. In: `device`, its name. Out: 0, or a negative error number.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games; File 2 also has its own copy in filestub_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceUmount
@@ -1344,6 +1387,7 @@ int sceUmount(const char *device)  {
    room is free.
    In: `name`, the device; `cmd`, the command; `arg`, `arglen`, data going in; `buf`, `buflen`, where the answer goes.
    Out: the device's answer, or a negative error number.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceDevctl
@@ -1410,6 +1454,7 @@ int sceDevctl(const char *name, int cmd, const void *arg, unsigned int arglen, v
 
 /* Makes a second name ("link") that leads to an existing file. In: `existing`, the file; `newname`, the link. Out: 0,
    or a negative error number.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceSymlink
@@ -1421,6 +1466,7 @@ int sceSymlink(const char *existing, const char *newname)  {
     int sent;
     int i;
     /* Step 1. Take the library's lock and start the library on first use. */
+    /* (The number given to the lock is not used; this copy passes FS_RENAME.) */
     _sceFsWaitS(FS_RENAME);
     if (_fs_init == 0) {
         sceFsInit();
@@ -1471,6 +1517,7 @@ int sceSymlink(const char *existing, const char *newname)  {
 
 /* Reads where a link (a second name for a file) leads. In: `name`, the link; `buf`, `buflen`, where to put the real
    name and how much room there is. Out: the answer, or a negative error number.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/filestub.c sceReadlink
@@ -1482,6 +1529,7 @@ int sceReadlink(const char *name, void *buf, unsigned int buflen)  {
     int sent;
     int i;
     /* Step 1. Take the library's lock and start the library on first use. */
+    /* (The number given to the lock is not used; this copy passes FS_RENAME.) */
     _sceFsWaitS(FS_RENAME);
     if (_fs_init == 0) {
         sceFsInit();
@@ -1501,6 +1549,7 @@ int sceReadlink(const char *name, void *buf, unsigned int buflen)  {
     }
     req->buf = buf;
     req->buflen = buflen;
+    /* Write the answer room out of the processor's fast copy, so old copied bytes do not land over the answer. */
     sceSifWriteBackDCache(buf, buflen);
     /* Step 4. Make a lock for the answer. */
     param.maxCount = 1;

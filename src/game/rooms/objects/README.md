@@ -20,7 +20,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Grid_ConstrainMove` | Holds a character's move from one place to another against the objects of the room, and gives where it ends |
+| `Grid_ConstrainMove` | Holds a player's move this frame against the room objects, so the player cannot walk through a box |
 
 ### [grid_counts_f1.c](grid_counts_f1.c)
 
@@ -48,10 +48,10 @@ Drafts that do not match the game yet: `Grid_IsPushPathFree`, `Grid_AddCollision
 
 | Function | What it does |
 |---|---|
-| `Grid_BuildFootprintQuad` | Builds the four corners of a grid object's footprint, turned by its heading, as map coordinates |
-| `Grid_Disable` | Switches a grid object off, frees its model and sounds, and rebuilds the room's collision |
-| `Grid_ClearPushes` | Clears two counters of every active room object |
-| `Grid_MarkFlag80` | Sets flag 0x80 on an active room slot |
+| `Grid_BuildFootprintQuad` | The four corners (x, z) of the floor room object obj covers, turned the way it faces, into out (as objects_f1.c's) |
+| `Grid_Disable` | Takes room object id out of the room (as objects_f1.c's): not placed, its model slot's pose put back, its model and three areas freed, and the room's walls ... |
+| `Grid_ClearPushes` | Clears two bytes of each of the 16 room objects in use: the side a second player claimed (helperSide) and byte 0x28 |
+| `Grid_MarkFlag80` | Sets flag 0x80 on room object i when it is in use (only the low 5 bits of i count) |
 
 ### [grid_load_f2.c](grid_load_f2.c)
 
@@ -68,12 +68,12 @@ Drafts that do not match the game yet: `Grid_IsPushPathFree`, `Grid_AddCollision
 
 | Function | What it does |
 |---|---|
-| `Grid_EnableById` | Marks the grid object with the given id as placed and, when it belongs to the current room and has no thing yet, makes its thing; then rebuilds the collision |
-| `Grid_RebuildOccupancy` | Each frame, starts the combined room grid from the room's own cells and adds the cells every player, NPC and thing stands on |
-| `Grid_ClaimSecondaryDirection` | Claims the object's secondary direction for the heading angle when the session mode allows it and the object is free (neither flag 0x10 nor 0x20): returns 1 ... |
-| `Grid_CountPush` | Counts one more frame of a push on the object's primary direction for the heading angle (quarter turns, rounded), latching the direction on the first frame |
-| `Grid_ClearSecondaryClaim` | Clears an active room grid slot's secondary direction claim |
-| `Grid_DecayPush` | Lets the object's push count run down by one frame; when it reaches zero (or flag 2 is set) clears flag 2 and the latched direction |
+| `Grid_EnableById` | Puts room object id back in the room: marks it placed (flag 1); when it is in the player's room and has no model yet, makes one; then rebuilds the room's walls ... |
+| `Grid_RebuildOccupancy` | Rebuilds which grid squares are taken: first the room's own (D_00711080), then every square a player, NPC or enemy stands on |
+| `Grid_ClaimSecondaryDirection` | A second player asks to help push room object id from the side it faces (angle: its facing, 0x10000 a full turn) |
+| `Grid_CountPush` | Counts one more frame of a player pushing room object id from the side it faces (angle, 0x10000 a full turn) |
+| `Grid_ClearSecondaryClaim` | Lets go of the second player's claim on room object slot (see Grid_ClaimSecondaryDirection) |
+| `Grid_DecayPush` | Takes one frame off room object id's push count; a push step runs it as the player's push ends |
 
 ### [grid_occupants_f2.c](grid_occupants_f2.c)
 
@@ -81,18 +81,18 @@ Drafts that do not match the game yet: `Grid_IsPushPathFree`, `Grid_AddCollision
 
 | Function | What it does |
 |---|---|
-| `CellBit` | The bit of cell z in its word of the grid |
-| `Rooms_ClearOccupants` | Empties the occupant mask of every room object record in use |
-| `Grid_EnableById` | Marks the grid object with the given id as placed and, when it belongs to the current room and has no thing yet, makes its thing; then rebuilds the collision |
-| `Grid_CanStartPush` | A character may start a push if the slot accepts another person and the cell is clear |
-| `Grid_GetStandHeight` | Half of byte 0x1E of the room object record at 0xCC0, when the record is in use and its byte 0x19 is set; otherwise 0 |
-| `Grid_FindOccupant` | Returns the number of the room object record of the current room that covers the grid cell (x, y), or -1 when there is none or the cell lies outside the grid |
-| `Grid_ReleasePusher` | Clears one player's bit in a room object record, then releases the object when flag 2 is set or no bits are left |
-| `func_0068C420` | Returns byte 5 of a room object's record, 0 when it is not in use |
-| `Grid_ResetPush` | Puts a room object in use back at rest: clears flags 0x82 and its counters, hands it to func_00688950 when it is in the room we see, and builds the collision ... |
-| `RoomObjects_UpdateStanders` | Rebuilds the room objects' mask of which actors stand in them: clears it on every used record, then sets one bit per flagged actor in the record named by the ... |
-| `RoomObjects_ResetUnwatched` | Clears flags 0x82 and the counters of every room object whose room no player is in |
-| `Grid_CanPushFromCell` | Checks the next grid cell against the padded wall mask, then against the things in the room |
+| `CellBit` | The bit of grid square z in its 32-bit word of a grid row |
+| `Rooms_ClearOccupants` | Forgets who stands on each of the 16 room objects (byte 0x19, one bit per player) |
+| `Grid_EnableById` | Puts room object id back in the room (as File 1's): marks it placed (flag 1); when it is in the player's room and has no model yet, makes one; then rebuilds ... |
+| `Grid_CanStartPush` | May player slot, standing at pos, start pushing room object id? Runs when a player walks into an object's push area (push_zone.c) |
+| `Grid_GetStandHeight` | How far player a climbs down from the room object it stands on (its number is at the player's 0xCC0): half the object's height (byte 0x1E, in steps of 50 game ... |
+| `Grid_FindOccupant` | Which room object covers grid square (x, y) in the player's room: its number, or -1 when none does or the square is off the grid |
+| `Grid_ReleasePusher` | Player msg lets go of room object id: its bit in the pushers (byte 0x27) is cleared |
+| `Grid_GetPushSoundF2` | The sound number room object i's push plays: byte 5 of its record (0 when it is not in use) |
+| `Grid_ResetPush` | Ends any push on room object i: clears flags 0x80 and 2 (moving) and its push bytes (0x1B, 0x1C, 0x27, 0x28), puts its model where it stands when it is in the ... |
+| `RoomObjects_UpdateStanders` | Works out who stands on each room object: clears every object's standers (byte 0x19), then gives each player in play with flag 0x01000000 (standing on an ... |
+| `RoomObjects_ResetUnwatched` | Ends the pushes on every room object in a room no player is in (as Grid_ResetPush, without moving the model) |
+| `Grid_CanPushFromCell` | Is the grid square next to pos, in push direction dir (1 +z, 2 +x, 4 -z, 8 -x), free? Out: 1 when the room does not block it and no room object covers it, else ... |
 
 Drafts that do not match the game yet: `Grid_GetSideAreaQuads`.
 
@@ -121,7 +121,7 @@ Drafts that do not match the game yet: `Grid_GetSideAreaQuads`.
 
 | Function | What it does |
 |---|---|
-| `Grid_ResetRequest` | Clears a room grid object's request and direction, updates its position when it is in the current room and rebuilds the collision |
+| `Grid_ResetRequest` | Ends any push on room object id: it forgets the push and its direction, moves its model to where it now stands when it is in the player's room, and rebuilds ... |
 
 ### [grid_setup_and_placement.c](grid_setup_and_placement.c)
 
@@ -149,10 +149,10 @@ Drafts that do not match the game yet: `Grid_GetSideAreaQuads`.
 
 | Function | What it does |
 |---|---|
-| `Grid_GetRequestThreshold` | Returns the request threshold of a room grid object's type |
-| `Grid_GetParameter4` | Returns the fourth parameter of a room grid object's type |
-| `Grid_GetParameter5` | Returns the fifth parameter of a room grid object's type |
-| `set_stand_position_beside_grid_slot` | Sets where an actor stands, and the heading it takes, to go through a room grid object, by the side it faces |
+| `Grid_GetFewestPushers` | The fewest players who must push room object id together for it to move |
+| `Grid_GetMostPushers` | The most players who may push room object id together (the same id rule as above); the push stops when more push |
+| `Grid_GetPushSound` | The sound number room object id's push plays (the same id rule as above); the push steps pass it to the sound call |
+| `set_stand_position_beside_grid_slot` | Where player o must stand to push room object id, and which way to face: one square (50 game units) out from the side o is facing, centred on that side |
 
 ### [objects.c](objects.c)
 
@@ -186,10 +186,10 @@ Drafts that do not match the game yet: `Grid_GetSideAreaQuads`.
 
 | Function | What it does |
 |---|---|
-| `Grid_BuildFootprintQuad` | Builds the four corners of a grid object's footprint, turned by its heading, as map coordinates |
-| `Grid_Disable` | Switches a grid object off, frees its model and sounds, and rebuilds the room's collision |
-| `Grid_EntryHalfHeight` | Returns half the difference between a grid object's base height and the actor's height above D_00395EA4, in units of 50, and offline counts the object's use; 0 ... |
-| `Grid_ExitHalfHeight` | Returns half the actor's height above D_00395EA4, in units of 50, and offline takes back one use of the grid object under it; 0 when the actor is not above ... |
+| `Grid_BuildFootprintQuad` | The four corners (x, z) of the floor room object obj covers, turned the way it faces, into out |
+| `Grid_Disable` | Takes room object id out of the room: clears its placed flag, puts its model slot's resting pose back, frees the model and the object's three areas (the places ... |
+| `Grid_EntryHalfHeight` | How far player t climbs to get onto room object id: half the steps (of 50 game units) from t's level up to the object's top (d) |
+| `Grid_ExitHalfHeight` | How far player t climbs down from the room object under it: half its level above the floor (in steps of 50 game units) |
 
 Drafts that do not match the game yet: `Grid_RebuildOccupancy`.
 

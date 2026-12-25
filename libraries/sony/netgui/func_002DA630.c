@@ -12,6 +12,7 @@
 /* Asks the network settings driver to delete one saved connection setting. The settings screens call it when the
    player deletes a connection. In: `fname`, the settings file; `type`, the kind; `name`, the setting's name. Out: the
    request's result.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/sceNetcnfifDeleteEntry.c sceNetcnfifDeleteEntry

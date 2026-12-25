@@ -302,8 +302,8 @@ void run_popup_item_if_chosen();
 void FrontEnd_RunFrame(void) {
     NetFrontWork *w = (NetFrontWork *)gNetFront;
 
-    /* 1. Take in what the server sent. When something came, restart the silence timer at 0xE10 (3600) frames: one
-       minute at 60 frames a second. */
+    /* 1. Take in what the server sent. When something came, restart the silence timer at 0xE10 (3600) frames: two
+       minutes at 30 frames a second. */
     if (cnLBS_RecvData(gConnSocket[0]) != 0) {
         w->unk53C = 0xE10;
     }

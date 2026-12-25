@@ -517,8 +517,8 @@ WeaponRank D_0083A180[8] = {
 s16 sum_compatible_item_quantities(DrawObjFull *obj, u8 slot);
 
 /* Picks the next thinking step by the character's odds (the facing row when mode is 1 and the watched character
-   looks our way): step 1 for 50 frames, or step 2 for 200 (1), or with D_00839530's odds and nothing usable in
-   hand step 6 for 60.
+   looks our way): task 50 (moving reason 1), or task 200 (reason 2) (1), or with D_00839530's odds and nothing
+   usable in hand task 60 (reason 6).
    Both games. */
 s32 select_policy_task_random(DrawObjFull *obj, s32 mode) {
     f32 *odds = D_00839500[obj->unk103E].unk0[0];
@@ -712,7 +712,7 @@ static s32 Partner_ClassifyHeldItem(DrawObjFull *obj) {
     return 2;
 }
 
-/* When Partner_ClassifyHeldItem gives 2: step 2 for 200 frames
+/* When Partner_ClassifyHeldItem gives 2: task 200, moving reason 2
    Both games. */
 s32 select_single_empty_record_fallback_task(DrawObjFull *obj) {
     if (Partner_ClassifyHeldItem(obj) == 2) {

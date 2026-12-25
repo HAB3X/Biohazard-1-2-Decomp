@@ -14,6 +14,7 @@ extern int CreateSema(P2BB690 *);
 
 /* Starts the lowest layer of the memory card library: makes its two locks and gives both card slots the standard card
    measurements (512-byte pages, 16 pages to an erase-block, 16,384 pages). Out: 1.
+   Name: Sony's, from Viewtiful Joe's symbol list. sceMc2Init calls it.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB690.c _sceMcCoreInit

@@ -25,6 +25,8 @@ extern int func_00186EC0(int, int);
    sizes (num and den); the block's number times num, divided by den, is the number of the erase block it lies in, which
    func_00186EC0 (func_002BB300_f1.c) looks up in the bad block list. In: `i`, the card; `x`, the block. Out: 1 when it
    does.
+   Called by _sceMcFatGetInfo.
+   Name: from Syphon Filter's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_00186F18.c func_00186F18

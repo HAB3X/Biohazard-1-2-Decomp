@@ -15,6 +15,7 @@ void DeleteThread(s32);
 
 /* Removes the card service (sce_callback_function): withdraws the service the driver calls, removes its waiting line
    for calls, then stops and deletes the job. sceNetcnfifDeleteCallbackThread calls it. In: `a`, the job's number.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/sce_delete_callback_thread.c sce_delete_callback_thread

@@ -6,20 +6,22 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 void func_001C48E8__as_memset(void *, int, int) __asm__("memset");
-extern char buf[];
+#include "sdk/libnetcnfif.h"
+extern NetcnfifRequest buf;
 int sceNetcnfifSetup(void);
 void func_001C48E8__as_memset(void *, int, int);
 
 
 /* Gets the network settings library ready for a new request: connects to the settings driver on the console's second
    processor (the IOP) if that is not done yet (sceNetcnfifSetup), then wipes the 0x310-byte (784-byte) request area
-   to zeros. Every request sender calls it first. Out: sceNetcnfifSetup's answer.
+   to zeros. Every request sender calls it first. Out: sceNetcnfifSetup's answer. Name: from Monster Hunter's symbol
+   table.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/sceNetcnfifInit.c sceNetcnfifInit
 int sceNetcnfifInit(void) {
     int result = sceNetcnfifSetup();
 
-    func_001C48E8__as_memset(buf, 0, 0x310);
+    func_001C48E8__as_memset(&buf, 0, sizeof(NetcnfifRequest));
     return result;
 }

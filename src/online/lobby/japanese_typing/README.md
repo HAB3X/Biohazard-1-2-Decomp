@@ -12,13 +12,13 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `sk_conv_init` | sk_conv_init: soft keyboard, conversion init |
-| `cmd_henkan` | Command, henkan (convert) |
-| `cmd_muhenkan` | Command, muhenkan (no conversion) |
-| `handle_convert_key` | handle_convert_key: handle the convert key |
-| `kbd_yn_kigou_kakutei` | kbd_yn_kigou_kakutei: keyboard, symbol settle (kakutei = settle) |
-| `kata_kouho_set` | Runs after every change to the clause (conversion start, revert to hiragana, clause move) |
-| `get_kouho_suu` | get_kouho_suu: get kouho (candidate) count |
+| `sk_conv_init` | Clears the keyboard's conversion state (candIdx to the end of clauseAfter) and its candidate lines, then starts the conversion dictionary (comkan_init) |
+| `cmd_henkan` | Starts converting the typed kana, when the player presses the convert key |
+| `cmd_muhenkan` | Steps the conversion back to plain hiragana, when the player presses the no-conversion key: when the clause has more than one candidate it asks the engine for ... |
+| `handle_convert_key` | What the convert key does |
+| `kbd_yn_kigou_kakutei` | Settles the chosen symbol (the clause) into the typed text: inserts it at the cursor, moves the cursor on and clears the kana and the converting mark |
+| `kata_kouho_set` | Puts the engine's cursor back on the candidate the clause had |
+| `get_kouho_suu` | Answers how many candidates the clause has, at least 1 |
 
 ### [kanji_candidates.c](kanji_candidates.c)
 

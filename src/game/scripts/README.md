@@ -101,103 +101,103 @@ Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
 
 | Function | What it does |
 |---|---|
-| `Scr_Nop` | 0x00, and the unused opcodes |
-| `Scr_LoopStart` | Op 0x01: marks the loop start (the next instruction) |
-| `Scr_LoopBack` | Op 0x02: back to the loop start |
-| `Scr_Skip` | Op 0x03: goes forward args[0] instructions |
-| `Scr_Sleep` | Op 0x04: sleeps args[0] frames |
-| `Scr_StartTimer` | Op 0x05: starts our timer args[0] (args[1] frames, args[2] what for) unless it runs |
-| `Scr_StopTimer` | Op 0x06: stops our timer args[0] |
-| `Scr_NextRoutine` | Op 0x07: on to the next routine |
-| `Scr_IfEventFlag` | Op 0x08: if event flag args[0] is (byte) args[1] |
-| `Scr_LoopBackAndYield` | Op 0x0A: back to the loop start |
-| `Scr_FlagOp` | Op 0x0B: args[0] 0: EvFlag_PutAsOurs, 1: sets/clears a scene bit, 2: EvFlag_PutAsScenario |
-| `Scr_SetFlag` | Op 0x0C: sets/clears (args[2]) bit args[1] of gGlobalFlags (args[0] 0) or D_0048ACD0 |
-| `Scr_NextRoutineAndYield` | Op 0x0D |
-| `Scr_CameraOn` | Op 0x10 |
-| `Scr_CameraOff` | Op 0x11 |
-| `Scr_AllCamerasOn` | Op 0x12 |
-| `Scr_ForceCamera` | Scr_ForceCamera: room script command, sequence parameter adapter |
-| `Scr_ReleaseCamera` | Op 0x15 |
-| `Scr_IfCameraKind4` | Scr_IfCameraKind4: room script command, condition sequence state four |
-| `Scr_CameraView` | Scr_CameraView: room script command, sequence percent parameter |
-| `Scr_IfCamera` | Op 0x17: if (gRoomCameras.unk3 == args[0]) is args[1] |
-| `Scr_SelectLightSet` | Op 0x20 |
-| `Scr_LightOn` | Op 0x23 |
-| `Scr_LightOff` | Op 0x24 |
-| `Scr_AllLightsOn` | Op 0x25 |
-| `Scr_RestoreItem` | Op 0x30 |
-| `Scr_TakeItem` | Op 0x31 |
-| `Scr_ShowItem` | Op 0x32 |
-| `Scr_PlaceItemAgain` | Scr_PlaceItemAgain: room script command make item area |
-| `Scr_IfItemTaken` | Op 0x34: if ItemPlace_IsTaken(args[0]) |
-| `Scr_ItemTakeFromHolder` | Scr_ItemTakeFromHolder: room script command, actor parameter adapter |
-| `Scr_IfItemCount` | Op 0x36: compares ItemSlot_FindOwned(args[0])->unk24 with args[1] (args[2]: ==, !=, >=, &lt;=, &lt;, >) |
-| `Scr_ItemPlaceGlint` | Scr_ItemPlaceGlint: room script command, actor signed byte parameter |
-| `Scr_GiveCharExtraItem` | Op 0x38: makes item args[1] for character args[0] and adds it to the character's extra items (unkC84, or unkC88 for items 400-420) |
-| `Scr_GiveKindExtraItem` | Op 0x39: as op 0x38, for every active character of kind args[0] |
-| `Scr_GiveEnemyExtraItem` | Op 0x3A: makes item args[1] for enemy args[0] and adds it to the enemy's extra items (unk4C) |
-| `Scr_Message` | Op 0x62: a message (args[0..4]); a stock one when our character is in no state to (status 0x80) |
-| `Scr_SetFlagByZone` | Op 0xE7: sets event flag args[0] once the kind 3 zone with that id holds every player (args[1] 0: players out of the game count as inside) or no player ... |
-| `Scr_SetFlagWhenInZone` | Op 0x157: arms the kind 12 zone args[0] and, when the player picked by slot (args[3] 0, 4: ours) or by character args[4] stands in it, raises the flag args[2] ... |
-| `Scr_IfKindInGame` | Op 0xEA: if character kind args[0] is (args[1] 1) or isn't (0) one of the players |
-| `Scr_Else` | Op 0xE4: else (reached from the true branch: skip to the endif) |
-| `Scr_IfOurKind` | Op 0x155: if our character is (args[1] != 0) or isn't kind args[0] |
-| `Scr_IfPlayerTest` | Op 0x156: if the player picked by slot (args[0] 0, 4: ours) or by character (args[0] 1) passes test args[2] with the value args[3] is (args[4] 1) or isn't (0) ... |
-| `Scr_IfPlayerInRoom` | Op 0x150: if character args[0] (4: ours) is (args[2] != 0) or isn't player args[1], and alive |
-| `Scr_EndIf` | Op 0xE5: endif |
-| `Scr_IfFlagB` | Op 0xE6: if bit args[0] of gGlobalFlags is args[1] |
-| `FlagTest` | Is event flag n set in flags? (The word is read into a local first: that is the original's operand order.) |
-| `Scr_IfFlagAB` | Op 0xEC: if event flag args[0] is set and its gGlobalFlags bit clear, is args[1] |
-| `Scr_IfDifficulty` | Op 0xEE: if gGame.unkBA compares with (byte) args[0] by (byte) args[1]: ==, !=, >=, &lt;=, >, &lt; |
-| `Scr_SetCounterByDifficulty` | Scr_SetCounterByDifficulty: room script command, set room timer |
-| `Scr_StartEvent` | Op 0xD0: start job args[1] (kind args[0]) running the room's function with args[2..6], unless it runs |
-| `Scr_SetupEvent` | Op 0xD1 |
-| `script_op_set_strided_halfword_bank` | Op 0xF4 |
-| `Scr_FlagWordSet` | Op 0x40: Flag word bits (gRoomState, column 0): set, clear, and set/clear telling the others |
-| `Scr_FlagWordClear` | Op 0x41 |
-| `Scr_FlagWordSetTold` | Op 0x42 |
-| `Scr_FlagWordClearTold` | Op 0x43 |
-| `script_op_condition_strided_halfword` | Op 0xB8: if flag word args[0]'s bit args[1] (column 0) is args[2] |
-| `Scr_SetOption` | Op 0x45: entry args[2] (of 8) of a table: args[1] (\| 0x8000 with args[0]) and args[3] |
-| `script_op_queue_actor_type_control` | Op 0x68: For the players playing character args[0]: their 3-byte state in the scene (0x280) = {0, args[1], args[2]}; when that's us, a flag for the script |
-| `Scr_GiveCindyExtraItems` | Scr_GiveCindyExtraItems: room script command, add resource to type 7 actor |
-| `Scr_AddRoomPair` | Scr_AddRoomPair: room script command, insert object halfword pair |
-| `script_op_raise_global_request_4bae30` | Op 0x6B |
-| `Scr_NpcAction` | Op 0x82 |
-| `Scr_SetNpcPosition` | Op 0x89: puts NPC args[0] (an id of 200 or more is a room NPC slot) at (args[2..4]) through Npc_SetUnplacedPosition, with args[1] and args[5] |
-| `Scr_NpcFindA` | Scr_NpcFindA: room script command, object flags 40000000 |
-| `Scr_NpcFindB` | Scr_NpcFindB: room script command, object flags 40000008 |
-| `Scr_NpcFindC` | Scr_NpcFindC: room script command, object flags select high bit |
-| `script_op_store_indexed_byte_4b9da0` | Op 0x83 |
-| `Scr_SetVar` | Op 0x110: Script variable args[0] (0-3, at 0xC8) = args[1] |
-| `Scr_ClearVars` | Op 0x114 |
-| `Scr_TimerOn` | Op 0x120 |
-| `Scr_TimerOff` | Op 0x121 |
-| `script_op_change_global_byte` | Op 0x122: Byte 0x295 = args[0]; when it changes, byte 0x294 = 0xFF |
-| `Scr_SetZoneFlags` | Op 0x4A: The zones of kind 0 and 2 with id args[0]: flag 0x73 (kind 0) or 0x72 (kind 2) set and 0x74 = args[1] &lt;&lt; 12 \| args[2] |
-| `Scr_SetDoorLock` | Op 0x5F: The zones of kind 0 and 2 with id args[0]: 0x68 (unk5A[7]) = args[1] |
-| `Scr_SetZoneSwitchValue` | Op 0xB5: The zones of kind 0 with id args[0], and of kind 2 (when unk50 is set): unk71 = args[1], and Switch_StartFromZone on their id |
-| `Scr_ArmZoneRandom` | Scr_ArmZoneRandom: room script command, random filtered type five |
-| `Scr_ArmZoneEffect` | Scr_ArmZoneEffect: room script command, restart type five three |
-| `Scr_ArmZoneA` | Op 0x136: The kind-5 zones with id args[0]: armed (unk3C) with args[1], byte 0x6E set |
-| `Scr_SetExamine` | Op 0x55: The kind-5 zones with id args[0]: armed (unk3C) afresh, with args[1] and args[2] |
-| `Scr_ArmZoneSlot` | Scr_ArmZoneSlot: room script command, set type five indexed halfword |
-| `Scr_PlaceNpc` | Op 0x88: The NPC of model args[0] placed at (args[1..3]) |
-| `Scr_SetEnemyGroupGone` | Op 0x164: Enemy group args[0] gone (its bit in gEnemyGroupsGone) |
-| `script_op_three_byte_adapter_5a8f40` | Op 0x166 |
-| `Scr_IfAllPlayersInRoom` | Op 0x151: if every player still in the game is in room args[0] (args[1] 1) / none is (args[1] 0); false when nobody is left |
-| `Scr_IfRoomOwner` | Scr_IfRoomOwner: room script command, condition selected actor room |
-| `Scr_IfOffline` | Scr_IfOffline: room script command, condition session mode zero |
-| `script_op_file1_return_only` | Op 0x190: 0x190 (does nothing in the release) |
-| `script_op_call_1b3c40` | Op 0x191: (does nothing in the release either) |
-| `script_op_set_global_mask_all` | likely: rsSofdecStop (low; automodellista exact match of a single store) |
-| `Scr_PlayMusic` | Op 0x70: plays music args[0] |
-| `Scr_HideRoomPart` | Op 0xB1: hides the room part of model args[0] |
-| `Hud_DrawTimerDigit` | Draws picture pic of D_006E3610 at column col (D_006E35F0), opaque white |
-| `script_op_condition_mapped_resource_type` | Op 0xC2 |
-| `Scr_ResetExamine` | Op 0x56: the doors' zones (kind 5) of switch args[0] are set off (Zone_ResetKind5) |
-| `Scr_ClearSceneSlots` | Op 0x6A: marks the four players' places empty (0xFF) |
+| `Scr_Nop` | Room script op 0x00, and every unused op code: does nothing |
+| `Scr_LoopStart` | Room script op 0x01: marks the next instruction as the place a loop goes back to |
+| `Scr_LoopBack` | Room script op 0x02: jumps back to the loop start op 0x01 marked |
+| `Scr_Skip` | Room script op 0x03: jumps forward args[0] instructions |
+| `Scr_Sleep` | Room script op 0x04: this script waits args[0] frames (30 a second) before its next instruction |
+| `Scr_StartTimer` | Room script op 0x05: starts our player's script timer args[0] to count args[1] frames (30 a second), with args[2] saying what it is for; a timer already ... |
+| `Scr_StopTimer` | Room script op 0x06: stops our player's script timer args[0] |
+| `Scr_NextRoutine` | Room script op 0x07: ends this routine (one of the script's numbered parts) and jumps to the start of the next |
+| `Scr_IfEventFlag` | Room script op 0x08, an if: passes when event flag args[0] (a story switch, such as "this door was opened") is set and args[1] is 1, or is clear and args[1] is ... |
+| `Scr_LoopBackAndYield` | Room script op 0x0A: jumps back to the loop start, as op 0x02 does; the interpreter stops this script for the frame |
+| `Scr_FlagOp` | Room script op 0x0B: sets (args[2] 1) or clears (0) flag args[1] |
+| `Scr_SetFlag` | Room script op 0x0C: sets (args[2] not 0) or clears (0) bit args[1] of the game-wide flags (args[0] 0) or of the scene's fourth flag bank (any other args[0]) |
+| `Scr_NextRoutineAndYield` | Room script op 0x0D: jumps to the start of the next routine, as op 0x07 does; the interpreter stops this script for the frame |
+| `Scr_CameraOn` | Room script op 0x10: lets room camera args[0] be used (its on byte, at 0x34, set to 1) |
+| `Scr_CameraOff` | Room script op 0x11: stops room camera args[0] being used |
+| `Scr_AllCamerasOn` | Room script op 0x12: lets every room camera be used |
+| `Scr_ForceCamera` | Room script op 0x13: switches the view to room camera args[0] (Camera_ForceRoomCamera, with args[1]) |
+| `Scr_ReleaseCamera` | Room script op 0x15: when room camera args[0] is the one in use, lets go of it (the hold at byte 6 cleared) and switches it off, so the normal camera choice ... |
+| `Scr_IfCameraKind4` | Room script op 0x14, an if: passes when the camera's kind (byte 0x25) is not 4 and args[0] is 1, or is 4 and args[0] is 0 |
+| `Scr_CameraView` | Room script op 0x16: asks for a set camera view (Camera_AskForKind5View) from args[0] to args[2], with args[3] a percentage turned into a scale (100 is 1.0) |
+| `Scr_IfCamera` | Room script op 0x17, an if: passes when room camera args[0] is the one in use and args[1] is 1, or is not and args[1] is 0 |
+| `Scr_SelectLightSet` | Room script op 0x20: switches the room to light set args[0] (RoomLightSet_Select) |
+| `Scr_LightOn` | Room script op 0x23: turns on light args[0] of the room's light set |
+| `Scr_LightOff` | Room script op 0x24: turns off light args[0] of the room's light set |
+| `Scr_AllLightsOn` | Room script op 0x25: turns on all 32 lights of the room's light set |
+| `Scr_RestoreItem` | Room script op 0x30: puts the item back at item place args[0] (ItemPlace_Restore) |
+| `Scr_TakeItem` | Room script op 0x31: takes away the item at item place args[0], as if picked up |
+| `Scr_ShowItem` | Room script op 0x32: makes the item at item place args[0] show |
+| `Scr_PlaceItemAgain` | Room script op 0x33: places the item at item place args[0] again; lying in this room, it gets its pick-up area back (ItemSlot_PlaceAgain) |
+| `Scr_IfItemTaken` | Room script op 0x34, an if: passes when the item at item place args[0] has been taken |
+| `Scr_ItemTakeFromHolder` | Room script op 0x35: takes item args[0] from whoever holds it (Item_TakeFromHolder) |
+| `Scr_IfItemCount` | Room script op 0x36, an if: compares the count of the carried item with id args[0] (byte 0x24 of its record, such as the bullets in a gun) with args[1] |
+| `Scr_ItemPlaceGlint` | Room script op 0x37: turns the glint (the sparkle on an item you can pick up) of item place args[0] on or off (args[1]) |
+| `Scr_GiveCharExtraItem` | Room script op 0x38: makes item args[1] (args[2] goes with it) for player args[0] and puts it in their first empty place: ids 400 to 420 go in the 32-place ... |
+| `Scr_GiveKindExtraItem` | Room script op 0x39: as op 0x38, for the first active player whose character is args[0]; when that player has no empty place it tries the next one of that ... |
+| `Scr_GiveEnemyExtraItem` | Room script op 0x3A: makes item args[1] (args[2] goes with it) for the NPC with number args[0] and puts it in the NPC's first empty item place (four, at byte ... |
+| `Scr_Message` | Room script op 0x62: shows a message (args[0] to args[4]: which text and how) |
+| `Scr_SetFlagByZone` | Room script op 0xE7: sets our event flag args[0] when the area (zone) of kind 3 with that id holds every player (args[1] 0; players out of the game count as ... |
+| `Scr_SetFlagWhenInZone` | Room script op 0x157: switches on the kind 12 zone args[0] and, when one player stands in it, sets flag args[2] (our event flag when args[1] is 0, else a scene ... |
+| `Scr_IfKindInGame` | Room script op 0xEA, an if: passes when some player plays character args[0] and args[1] is 1, or none does and args[1] is 0 |
+| `Scr_Else` | Room script op 0xE4, the else: reached at the end of a passed if's block, it skips to the matching endif |
+| `Scr_IfOurKind` | Room script op 0x155, an if: passes when our character is character args[0] and args[1] is not 0, or is not and args[1] is 0 |
+| `Scr_IfPlayerTest` | Room script op 0x156, an if that asks one question about one player |
+| `Scr_IfPlayerInRoom` | Room script op 0x150, an if: passes when player args[0] (4 is ours) is in the game and in room args[1] and args[2] is not 0, or is out of the game or elsewhere ... |
+| `Scr_EndIf` | Room script op 0xE5, the endif that closes an if block |
+| `Scr_IfFlagB` | Room script op 0xE6, an if: passes when bit args[0] of the game-wide flags (gGlobalFlags) is set and args[1] is 1, or is clear and args[1] is 0 |
+| `FlagTest` | Tests bit n of a flag list; not 0 when it is set |
+| `Scr_IfFlagAB` | Room script op 0xEC, an if: passes when event flag args[0] is set while the game-wide flag of the same number is clear, and args[1] is 1; with args[1] 0 it ... |
+| `Scr_IfDifficulty` | Room script op 0xEE, an if: compares the difficulty (gGame.difficulty) with args[0] |
+| `Scr_SetCounterByDifficulty` | Room script op 0xF2: sets room counter [args[0]][args[1]] (gRoomCounters, such as a time limit) to a value picked by the difficulty: args[2] under 100 picks ... |
+| `Scr_StartEvent` | Room script op 0xD0: starts job args[1] (a small task that runs every frame beside the script) of kind args[0], running this scenario's event function ... |
+| `Scr_SetupEvent` | Room script op 0xD1: as op 0xD0, but the job's function comes from the kind args[0]: from D_006D67A0 for the first player's list, D_006D67D0 for the other ... |
+| `script_op_set_strided_halfword_bank` | Room script op 0xF4: sets bit args[1] of word 5 of room state row args[0] (gRoomState) |
+| `Scr_FlagWordSet` | Room script op 0x40: sets bit args[1] of flag word args[0] (column 0 of gRoomState, per room) |
+| `Scr_FlagWordClear` | Room script op 0x41: clears bit args[1] of flag word args[0] |
+| `Scr_FlagWordSetTold` | Room script op 0x42: sets bit args[1] of flag word args[0] and tells the other players' games |
+| `Scr_FlagWordClearTold` | Room script op 0x43: clears bit args[1] of flag word args[0] and tells the other players' games |
+| `script_op_condition_strided_halfword` | Room script op 0xB8, an if: passes when bit args[1] of flag word args[0] is set and args[2] is not 0, or is clear and args[2] is 0 |
+| `Scr_SetOption` | Room script op 0x45: fills place args[2] of the script's eight option places: D_0048BF28 gets args[1] (with bit 0x8000 added when args[0] is not 0) and ... |
+| `script_op_queue_actor_type_control` | Room script op 0x68: for each player playing character args[0], sets where they go next in the scene record: room args[1], entry point args[2], not placed yet |
+| `Scr_GiveCindyExtraItems` | Room script op 0x173: gives Cindy's player args[1] herbs of kind args[0] (green, blue or red: ids 0x12C to 0x12E) for her herb case |
+| `Scr_AddRoomPair` | Room script op 0x85: puts the pair of numbers args[1], args[2] in the first empty one of room args[0]'s four pair places (D_0048A010; an empty place holds ... |
+| `script_op_raise_global_request_4bae30` | Room script op 0x6B: sets gGame.unk60 to 1 (what reads it is not known yet) |
+| `Scr_NpcAction` | Room script op 0x82: runs func_00652820 on the NPC with id args[0] |
+| `Scr_SetNpcPosition` | Room script op 0x89: puts NPC args[0] (200 and up: one of the room's own) at the point args[2], args[3], args[4] (game units) through Npc_SetUnplacedPosition, ... |
+| `Scr_NpcFindA` | Room script op 0x8A: calls Npc_FindRecord on NPC args[0] (200 and up: one of the room's own) with args[1] and flags 0x40000000 |
+| `Scr_NpcFindB` | Room script op 0x8B: as op 0x8A, with -1 and flags 0x40000008 |
+| `Scr_NpcFindC` | Room script op 0x8C: as op 0x8A, with -1 and flags 0x10 plus 0x80000000 (args[1] not 0) or 0x40000000 (0) |
+| `script_op_store_indexed_byte_4b9da0` | Room script op 0x83: stores args[1] in byte args[0] of D_0048AF30 |
+| `Scr_SetVar` | Room script op 0x110: sets script variable args[0] (at gScript byte 0xC8) to args[1]; a number past the last variable is ignored |
+| `Scr_ClearVars` | Room script op 0x114: sets every script variable to 0 |
+| `Scr_TimerOn` | Room script op 0x120: sets bit args[0] of the running timers (set_or_clear_auxiliary_spk_bit) |
+| `Scr_TimerOff` | Room script op 0x121: clears bit args[0] of the running timers |
+| `script_op_change_global_byte` | Room script op 0x122: sets the scene's byte 0x295 to args[0]; when that changes it, byte 0x294 becomes 0xFF (so whatever reads it starts again) |
+| `Scr_SetZoneFlags` | Room script op 0x4A: for every zone (an invisible area of the room) of kind 0 or 2 with id args[0], sets its mark (byte 0x73 for kind 0, 0x72 for kind 2) and ... |
+| `Scr_SetDoorLock` | Room script op 0x5F: sets the lock word (the eighth of the words at 0x5A) of every zone of kind 0 or 2 with id args[0] to args[1] |
+| `Scr_SetZoneSwitchValue` | Room script op 0xB5: sets byte 0x71 of every zone of kind 0 with id args[0] to args[1] and starts its switch (Switch_StartFromZone); zones of kind 2 get the ... |
+| `Scr_ArmZoneRandom` | Room script op 0x135: switches on the kind 5 zone with id args[0], giving it one of args[1] to args[4] picked at random through the difficulty's table ... |
+| `Scr_ArmZoneEffect` | Room script op 0x131: resets and switches on every kind 5 zone with id args[0], gives it args[1] to args[3] (words 0x50 to 0x54), and starts its repeating ... |
+| `Scr_ArmZoneA` | Room script op 0x136: resets and switches on every kind 5 zone with id args[0], gives it args[1] (word 0x50), and sets byte 0x6E. Returns 0 (the script goes on) |
+| `Scr_SetExamine` | Room script op 0x55: resets and switches on every kind 5 zone (a spot the player can check) with id args[0], with args[1] (word 0x50) and args[2]; word 0x74 ... |
+| `Scr_ArmZoneSlot` | Room script op 0x130: resets and switches on every kind 5 zone with id args[0], gives it args[1] (word 0x50), and puts args[1] in its place args[2] (one of 8), ... |
+| `Scr_PlaceNpc` | Room script op 0x88: places the NPC of model args[0] (200 and up: one of the room's own) at args[1], args[2], args[3] |
+| `Scr_SetEnemyGroupGone` | Room script op 0x164: marks enemy group args[0] gone, so it does not come back |
+| `script_op_three_byte_adapter_5a8f40` | Room script op 0x166: passes args[0] to args[2] to set_first_matching_record2e_and_emit |
+| `Scr_IfAllPlayersInRoom` | Room script op 0x151, an if: passes when every player still in the game is in room args[0] (args[1] 1), or none of them is (args[1] 0) |
+| `Scr_IfRoomOwner` | Room script op 0x158, an if: passes when we are the room's first owner (the player whose game runs this room; get_first_room_owner) and args[0] is not 0, or we ... |
+| `Scr_IfOffline` | Room script op 0x180, an if: passes when the game is offline (args[0] 0) or online (args[0] 1) |
+| `script_op_file1_return_only` | Room script op 0x190: calls func_001B2C70, which does nothing in this release |
+| `script_op_call_1b3c40` | Room script op 0x191: calls func_001B2C80, which does nothing in this release either |
+| `script_op_set_global_mask_all` | Room script op 0xA2: sets gScriptGlobalMask back to -1 (every bit on), as lights.c does on some frames |
+| `Scr_PlayMusic` | Room script op 0x70: starts music track args[0] |
+| `Scr_HideRoomPart` | Room script op 0xB1: hides the room part (a piece of the room's scenery) of model args[0], by setting its hide bit 0x80 |
+| `Hud_DrawTimerDigit` | Draws one digit picture of the on-screen timer: picture pic (of the set D_006E3610) at column col (x from D_006E35F0), 24 pixels from the top, full white |
+| `script_op_condition_mapped_resource_type` | Room script op 0xC2, an if: passes when room object args[0] (looked up in D_003967B0) exists, is in state args[1] and is not moving |
+| `Scr_ResetExamine` | Room script op 0x56: resets every kind 5 zone with id args[0] (Zone_ResetKind5), switching it off |
+| `Scr_ClearSceneSlots` | Room script op 0x6A: marks the four players' places in the scene empty (0xFF) |
 
 ### [scripts_f1.c](scripts_f1.c)
 

@@ -22,6 +22,7 @@ extern char D_005FE160[]; /* the text "mc1" */
    In: `name`, the device ("mc0" or "mc1"); `a1`, the file; `a2` and `a3`, the driver's open options, not used here;
    `out`, where to report the file's size. Out: how many files now use the card connection (1 or more) when the card
    could be reached, -1 on failure.
+   Name: from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_002BC960.c my_open

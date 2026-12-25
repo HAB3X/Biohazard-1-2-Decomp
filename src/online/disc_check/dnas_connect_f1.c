@@ -1,6 +1,11 @@
 /* FILE 1 JP/US ONLY | online > disc check > dnas_connect_f1.c */
-/* NETDNAS.BIN (File 1): the wrapper that runs DNAS authentication for the game, one step per call (an older form than
-   File 2's func_006AF0B0). */
+/* NETDNAS.BIN (File 1): runs the DNAS check for the game, one step per call. DNAS is Sony's online disc check: before
+   the game may go online (or install to the hard disk), Sony's server checks that the disc is a real one. The caller
+   runs a step every frame and shows *progress (0 to 100 percent) while it waits. An older form of File 2's
+   func_006AF0B0.
+
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release (it has no online play). */
 #include "dnas2.h"
 #include "collection_f2.h"
 #include "online_connection_decls.h"
@@ -12,16 +17,22 @@
 #include "dnas_connect_f1_decls.h"
 #include "sony_dnas_decls.h"
 
-/* What sceDNAS2InitNoHDD is given: 0x14 bytes. */
-
-
 int memcmp(const void *a, const void *b, u32 n);
 u32 strlen(const char *s);
 s32 sceDNAS2InitNoHDD(DnasInitArg *arg, s32 arg1, void *arg2, void *arg3, s32 arg4);
 
-/* One step of the connection: 1 when done, -1 once it has failed and cleaned up, 0 otherwise. `step` is the state,
-   `time` the seconds spent so far and `progress` the 0 to 100 shown to the player.
-   File 1 JP/US only. */
+/* One step of the DNAS check: answers 1 when it passed, -1 once it has failed and cleaned up, 0 while it goes on.
+   install 1 is the check before an install to the hard disk, 0 the one before going online. *time is the caller's timer
+   (this function only reads it: past 60, the wait gives up); each step sets *progress (percent) for the screen. The
+   online start (NetSetup_Dnas) and the install screen (ms_net_patch_set) run it every frame until it answers.
+
+   Step map: 0 start (a special network setup, D_0023C240, uses its own name server); 15 wait 60 calls, moving the bar
+   on; 16 and 17 wait for the disc drive; 1 start the name lookup and the web code; 2 start Sony's DNAS library; 3 set
+   the web proxy when the settings have one; 4 ask the server (online or install); 10 wait for the answer; 90 an abort;
+   99 a failure; 98 and 101 put the name servers back; 100 shut the library down after a pass; 127 done.
+
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
 s32 func_007437E0(s8 *step, s16 *time, s16 *progress, s8 install) {
     DnasInitArg arg;
     DnasStatus status;
@@ -29,6 +40,7 @@ s32 func_007437E0(s8 *step, s16 *time, s16 *progress, s8 install) {
 
     switch (*step) {
     case 0:
+        /* Step 0: start; turn off the network problem checks while the check runs. */
         D_0023C244 = 0;
         D_0023C240 = 0;
         if (*CurDevice == 2 && gPadInputPorts->unk8 == 0x4300) {
@@ -43,6 +55,7 @@ s32 func_007437E0(s8 *step, s16 *time, s16 *progress, s8 install) {
         D_0023C238 = 0;
         break;
     case 15:
+        /* Step 15: wait 60 calls (2 seconds at one a frame), the bar moving on one every 15. */
         if (D_0023C238 % 15 == 0) {
             (*progress)++;
         }
@@ -52,16 +65,20 @@ s32 func_007437E0(s8 *step, s16 *time, s16 *progress, s8 install) {
         }
         break;
     case 16:
+        /* Step 16: wait for the disc drive to stand by. */
         if (sceCdStandby() == 1) {
             *step = 17;
         }
         break;
     case 17:
+        /* Step 17: wait for the drive's last command to finish. */
         if (sceCdSync(1) == 0) {
             *step = 1;
         }
         break;
     case 1:
+        /* Step 1: the name lookup (special setup only) and, when going online, the web code; copy the library's 64 KB
+           work data. */
         if (D_0023C240 != 0) {
             CpInetDnsInitialize(MyDomain, 0x79F3D5CA, 0);
         }
@@ -75,6 +92,7 @@ s32 func_007437E0(s8 *step, s16 *time, s16 *progress, s8 install) {
         *progress = 5;
         break;
     case 2:
+        /* Step 2: start Sony's DNAS library with its work area (64 KB); 10 percent. */
         memset(D_0080C830, 0, 0x10);
         memset(&arg, 0, sizeof(arg));
         arg.unk0 = 1;
@@ -91,6 +109,7 @@ s32 func_007437E0(s8 *step, s16 *time, s16 *progress, s8 install) {
         *progress = 10;
         break;
     case 3:
+        /* Step 3: the proxy from the settings ("host:port"), when one is set (bit 2 picks which); 20 percent. */
         if (D_0023C0B8 != 0) {
             /* match: the cast repeats the sign extension */
             if ((s8)(s32)D_0023C0B8 & 2) {
@@ -118,6 +137,7 @@ s32 func_007437E0(s8 *step, s16 *time, s16 *progress, s8 install) {
         *progress = 20;
         break;
     case 4:
+        /* Step 4: ask Sony's server: the online check or the install check; 30 percent. */
         if (install == 0) {
             D_0023C244 = sceDNAS2AuthNetStart();
         } else {
@@ -131,6 +151,8 @@ s32 func_007437E0(s8 *step, s16 *time, s16 *progress, s8 install) {
         *progress = 30;
         break;
     case 10:
+        /* Step 10: wait for the answer: status 5 passed, 6 or 7 failed; each change moves the bar on 10 percent (to 80
+           at most). Past 60 on the caller's timer, give up. */
         memset(&status, 0, sizeof(status));
         D_0023C244 = sceDNAS2GetStatus(&status);
         if (D_0023C244 < 0) {
@@ -159,6 +181,7 @@ s32 func_007437E0(s8 *step, s16 *time, s16 *progress, s8 install) {
         }
         break;
     case 90:
+        /* Step 90: wait for the abort to finish, then fail with 127. */
         memset(&status, 0, sizeof(status));
         D_0023C244 = sceDNAS2GetStatus(&status);
         if (status.code == 2) {
@@ -167,6 +190,7 @@ s32 func_007437E0(s8 *step, s16 *time, s16 *progress, s8 install) {
         }
         break;
     case 99:
+        /* Step 99: a failure: shut the library down and turn the problem checks back on. */
         *step = 0;
         sceDNAS2Shutdown();
         CpInetInterfaceProblemEnable(1);
@@ -178,10 +202,12 @@ s32 func_007437E0(s8 *step, s16 *time, s16 *progress, s8 install) {
         }
         break;
     case 98:
+        /* Step 98: put the name servers back, then answer -1. */
         *step = 0;
         InetDnsSetAll();
         return -1;
     case 100:
+        /* Step 100: passed: shut the library down; 90 percent. */
         *step = 127;
         D_0023C244 = sceDNAS2Shutdown();
         CpInetInterfaceProblemEnable(1);
@@ -194,10 +220,12 @@ s32 func_007437E0(s8 *step, s16 *time, s16 *progress, s8 install) {
         }
         break;
     case 101:
+        /* Step 101: put the name servers back. */
         *step = 127;
         InetDnsSetAll();
         break;
     case 127:
+        /* Step 127: done, 100 percent. */
         *step = 0;
         if (*progress < 100) {
             *progress = 100;

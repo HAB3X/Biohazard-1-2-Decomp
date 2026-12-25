@@ -19,7 +19,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [func_001995A0.c](func_001995A0.c) | Both games | `sceVu0LightColorMatrix` |
 | [func_00198030.c](func_00198030.c) | Both games | `sceUsbKbSetArrangement` |
 | [func_00198768.c](func_00198768.c) | Both games | `SetResult_GetLocation` |
-| [func_00199430.c](func_00199430.c) | Both games | `copy_scratchpad_render_vectors` |
+| [func_00199430.c](func_00199430.c) | Both games | `sceVu0CameraMatrix` |
 | [libusbkb.c](libusbkb.c) | Both games | `sceUsbKbEnd`, `sceUsbKbGetInfo`, `sceUsbKbRead`, `sceUsbKbGetLocation`, `sceUsbKbSetLEDStatus` and 1 more |
 | [libusbkb_f2.c](libusbkb_f2.c) | File 2 only | `sceUsbKbSetCodeType` |
 | [libusbkb_1.c](libusbkb_1.c) | Both games | `sceUsbKbInit` |

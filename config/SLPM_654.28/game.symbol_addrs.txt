@@ -3512,14 +3512,14 @@ initialize_and_relocate_collision_grid = 0x005E4E00; // type:func guess
 initialize_and_relocate_floor_grid_b = 0x005E4F30; // type:func guess
 // src: BEHAVIOUR 1 or 2 when a moving ball goes through a wall plane (which way), and where (rp-C12)
 Coll_SweepCrossesPlane = 0x005E55D0; // type:func
-// src: COMMUNITY unverified community label (probable)
-find_floor_with_local_scratch = 0x005E5B80; // type:func
+// src: BEHAVIOUR the height of the floor under a point, like Coll_GetFloorHeight, with the floor's sub-kind (its room group) instead of its kind (rp-C20; first given by a fan's label list)
+Coll_GetFloorSubKind = 0x005E5B80; // type:func
 // src: BEHAVIOUR 1 when a wall triangle counts for a test: its kind and flags against the want and skip words, and a door only while shut (rp-C12)
 Coll_TriangleCounts = 0x005E6050; // type:func
 // src: BEHAVIOUR a triangle info word as the wall tests compare it: flags with the kind as one bit (rp-C12)
 Coll_InfoAsWantBits = 0x005E61E0; // type:func
-// src: COMMUNITY unverified community label (probable)
-probe_rotated_offset_against_grid = 0x005E6200; // type:func
+// src: BEHAVIOUR the 2-bit lock of the door triangle a line from an enemy to a turned offset hits, 0 when it hits none (rp-C20; first given by a fan's label list)
+Coll_DoorLockAhead = 0x005E6200; // type:func
 // src: COMMUNITY unverified community label (probable)
 get_collision_header_two_bits = 0x005E6370; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -5642,12 +5642,12 @@ Grid_ClassifyPush = 0x0067E360; // type:func
 Grid_UpdatePositionRecord = 0x0067E460; // type:func guess
 // src: COMMUNITY unverified community label (high)
 set_stand_position_beside_grid_slot = 0x0067E850; // type:func
-// src: COMMUNITY unverified community label (high)
-Grid_GetRequestThreshold = 0x0067EBF0; // type:func
-// src: COMMUNITY unverified community label (high)
-Grid_GetParameter4 = 0x0067EC40; // type:func
-// src: COMMUNITY unverified community label (high)
-Grid_GetParameter5 = 0x0067EC90; // type:func guess
+// src: BEHAVIOUR the fewest players who must push a room object together for it to move: byte 2 of its kind (rp-C16)
+Grid_GetFewestPushers = 0x0067EBF0; // type:func
+// src: BEHAVIOUR the most players who may push a room object together: byte 4 of its kind (rp-C16)
+Grid_GetMostPushers = 0x0067EC40; // type:func
+// src: BEHAVIOUR the sound number a room object's push plays: byte 5 of its kind (rp-C16)
+Grid_GetPushSound = 0x0067EC90; // type:func
 // src: COMMUNITY unverified community label (high)
 Grid_ResetRequest = 0x0067ECE0; // type:func guess
 // src: BEHAVIOUR sets the lighting mode 0-2 unless already set

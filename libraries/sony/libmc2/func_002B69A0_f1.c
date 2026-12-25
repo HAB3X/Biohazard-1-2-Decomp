@@ -12,6 +12,7 @@ extern char D_00223448[2];
 
 /* Resets what the library remembers about both memory cards: nothing held in memory, the card still to be looked at,
    and the current folder back at the top ("/"). Runs when the library starts. Out: 1.
+   Name: Sony's, from Viewtiful Joe's symbol list. sceMc2Init calls it.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B69A0.c _sceMcFatInit

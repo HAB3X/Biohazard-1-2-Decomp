@@ -4327,7 +4327,8 @@ f2_D_006A8170 = 0x006A8170;
 netcnfif_card_link = 0x006A86C0;
 netcnfif_card_socket = 0x006A86E0;
 netcnfif_card_buffer = 0x006A8700;
-D_006B9780 = 0x006A8800;
+// src: BEHAVIOUR the connection record to the network settings driver: sceNetcnfifSetup binds it and every request is sent through it
+netcnfif_driver = 0x006A8800;
 buf = 0x006A8840;
 D_006BA840 = 0x006A98C0;
 gcallback = 0x006AA8C0;

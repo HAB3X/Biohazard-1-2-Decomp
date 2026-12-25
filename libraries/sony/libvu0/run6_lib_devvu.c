@@ -35,6 +35,8 @@ s32 is_VU0_running(void);
    (the status word) has four bits for VU0 at the bottom: 1 running, 2 stopped at a "D" mark, 4 stopped at a "T" mark,
    8 forced to stop. The answer is yes only when the running bit is on and none of the stop bits are (low four bits
    = 1). Out: 1 when it is running, 0 otherwise.
+   Called by save_VU0_state, restore_VU0_state.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 is_VU0_running(void) {
@@ -46,6 +48,8 @@ s32 is_VU0_running(void) {
 
 /* Resets the first vector unit (VU0, a maths co-processor), stopping whatever it was doing. It sets bit 0x2 (VU0's
    reset switch) in control slot vi28, the switch word for both vector units.
+   Called by init_boot_graphics_and_image.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void sceDevVu0Reset(void) {
@@ -58,6 +62,7 @@ void sceDevVu0Reset(void) {
 
 /* Resets the second vector unit (VU1, the co-processor that prepares 3D shapes for drawing), stopping whatever it was
    doing. It sets bit 0x200 (VU1's reset switch) in control slot vi28.
+   Name: Sony's, from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese. */
 void sceDevVu1Reset(void) {
@@ -71,6 +76,8 @@ void sceDevVu1Reset(void) {
 /* Says whether the first vector unit's "D" debugging stop is switched on. A VU program can carry "D" and "T" marks on
    its instructions; with the matching stop switched on, VU0 halts there so a debugger can look. The D switch is bit 2
    of control slot vi28. Out: 1 when on, 0 when off.
+   No C file in the tree calls it.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 sceDevVu0GetDBit(void) {
@@ -82,6 +89,8 @@ u32 sceDevVu0GetDBit(void) {
 
 /* Says whether the first vector unit's "T" debugging stop is switched on (see the D stop above). The T switch is bit 3
    of control slot vi28. Out: 1 when on, 0 when off.
+   No C file in the tree calls it.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 sceDevVu0GetTBit(void) {
@@ -93,6 +102,8 @@ u32 sceDevVu0GetTBit(void) {
 
 /* Says whether the second vector unit's "D" debugging stop is switched on (see VU0's above). VU1's D switch is bit 10
    of control slot vi28, so the word is shifted down 10 places. Out: 1 when on, 0 when off.
+   No C file in the tree calls it.
+   Name: Sony's, from Shadow of Rome's symbol list.
    Games: Both games.
    Versions: Japanese. */
 u32 sceDevVu1GetDBit(void) {
@@ -104,6 +115,8 @@ u32 sceDevVu1GetDBit(void) {
 
 /* Says whether the second vector unit's "T" debugging stop is switched on. VU1's T switch is bit 11 of control slot
    vi28. Out: 1 when on, 0 when off.
+   No C file in the tree calls it.
+   Name: Sony's, from Shadow of Rome's symbol list.
    Games: Both games.
    Versions: Japanese. */
 u32 sceDevVu1GetTBit(void) {
@@ -116,6 +129,8 @@ u32 sceDevVu1GetTBit(void) {
 /* Starts the first vector unit running its program from a given place. The place goes in control slot vi27 (only its
    low 16 bits count, hence & 0xFFFF), then the vcallmsr instruction starts VU0 from the place held there.
    In: `address`, the place.
+   Called by resume_VU0_on_status_1_to_3.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void sceDevVu0Exec(u32 address) {
@@ -125,6 +140,8 @@ void sceDevVu0Exec(u32 address) {
 }
 
 /* Gives the place in its program the first vector unit will run next: control slot vi26, the low 16 bits only.
+   Called by resume_VU0_on_status_1_to_3.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 u32 sceDevVu0GetTpc(void) {
@@ -136,6 +153,8 @@ u32 sceDevVu0GetTpc(void) {
 
 /* Starts the second vector unit running its program from a given place. Writing the place (low 16 bits) into control
    slot vi31 starts VU1 there. In: `address`, the place.
+   Called by resume_VU1_on_status_1_to_3.
+   Name: Sony's, from Shadow of Rome's symbol list.
    Games: Both games.
    Versions: Japanese. */
 void sceDevVu1Exec(u32 address) {
@@ -145,6 +164,8 @@ void sceDevVu1Exec(u32 address) {
 
 /* Reads the fault settings of VIF0, the unit that unpacks data for the first vector unit. 0x10003820 is VIF0's
    fault-settings word in the console's hardware addresses.
+   No C file in the tree calls it.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 u32 read_VIF0_ERR(void) {
@@ -153,6 +174,8 @@ u32 read_VIF0_ERR(void) {
 
 /* Reads the fault settings of VIF1, the unit that unpacks drawing data for the second vector unit. 0x10003C20 is
    VIF1's fault-settings word.
+   No C file in the tree calls it.
+   Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
 u32 read_VIF1_ERR(void) {
@@ -164,6 +187,7 @@ u32 read_VIF1_ERR(void) {
    sign-and-zero flags (mac), vi18 the off-screen flags (clip), vi20 R, vi21 I and vi22 Q (three single-number
    slots). A debugger uses it. In: `context`, where to save it. Out: 1 when saved, 0 when VU0 is running a
    program.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 save_VU0_state(Vu0Context *context) {
@@ -265,6 +289,8 @@ s32 save_VU0_state(Vu0Context *context) {
    - lw/ctc2 pairs: put back vi16 (0x200 bytes in), vi18 (0x208), vi20 (0x20C), vi21 (0x210) and vi22 (0x214); 0x204,
      the saved vi17, is skipped.
    - lhu/ctc2 pairs: put back the 16 counters vi0 to vi15 from 0x218 on, 2 bytes each.
+   No C file in the tree calls it.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 restore_VU0_state(Vu0Context *context) {
@@ -358,6 +384,8 @@ s32 restore_VU0_state(Vu0Context *context) {
    In: `address`, which 16-byte slot; `value`, the bytes.
    What each instruction does, in order: save vi1 (in $5) and vf1 (in $3); put the bytes in vf1 and the place in vi1;
    vsqi stores vf1 at that place; put vi1 and vf1 back.
+   Called by sceDevVu1PutCnd.
+   Name: from Pro Evolution Soccer 6's decomp.
    Games: Both games.
    Versions: Japanese. */
 void sceVu0MemWriteQ(u16 address, QuadPair *value) {
@@ -380,6 +408,8 @@ void sceVu0MemWriteQ(u16 address, QuadPair *value) {
    In: `address`, which 16-byte slot. Out: the 16 bytes.
    What each instruction does, in order: save vi1 (in $6) and vf1 (in $3); put the place in vi1; vlqi loads that slot
    into vf1; copy vf1 into the answer; put vi1 and vf1 back.
+   Called by sceDevVu1GetCnd, read_VU_resume_address.
+   Name: from Pro Evolution Soccer 6's decomp.
    Games: Both games.
    Versions: Japanese. */
 QuadPair sceVu0MemReadQ(u16 address) {
@@ -416,6 +446,8 @@ QuadPair sceVu0MemReadQ(u16 address) {
    - cfc2/andi 0xc0: read the flags; 0xc0 picks the two "some result was zero" and "some result was below zero"
      marks. None set: this point is inside, so the answer is 0 at once. Otherwise go round for the next point;
      after the last one the answer is 1.
+   No C file in the tree calls it.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese. */
 s32 sceVu0ClipAll(f32 *minimum, f32 *maximum, f32 (*matrix)[4], f32 (*points)[4], s32 count) {

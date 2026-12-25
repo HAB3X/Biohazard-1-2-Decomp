@@ -34,13 +34,13 @@ Built into GAME.BIN, NETAQ.BIN. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `func_007D3170` | Moves player a into room `row` (File 1's copy in aq_msg.c does the same) |
-| `get_room_first_player` | The first player listed for the current room (gOptionsRoom) in the room table gRoomPlayers |
-| `repeat_room_announcement` | While gGame is 2, gGame+0x28 is clear and the current room has no player listed, announces this console's room (the call to func_007D3170 with `on` clear) once ... |
-| `MatchPlayer_HasCode` | 1 when the code's low 12 bits are not zero and a used coded match player slot holds the code's low byte; the result text then reads the slot's values |
-| `MatchPlayer_GetNamesByCode` | Copies the user id and handle from the used match player slot found by code (by player id when code is 0); 1 when found |
-| `MatchPlayer_SetStateByCode` | Writes the state of every used match player slot found by code (by player id when code is 0) |
-| `MatchPlayer_GetStateByCode` | The state of the used match player slot found by code (by player id when code is 0), or 0 |
+| `func_007D3170` | Moves player a into room `row` of the map |
+| `get_room_first_player` | Answers the first player listed in the room table (gRoomPlayers) for the room this console's player is in (gOptionsRoom) |
+| `repeat_room_announcement` | Each frame of an online game, on the host while the game runs (gGame 2, gGame byte 0x28 clear): when the room table lists no player for the room this console's ... |
+| `MatchPlayer_HasCode` | Answers 1 when a match player slot in use holds the code (the code's low 12 bits not zero, and the slot's code equals their low byte); the results text then ... |
+| `MatchPlayer_GetNamesByCode` | Copies the user id (8 bytes) and handle (16 bytes) of the match player slot in use found by code (by player number id when code is 0) into name and second |
+| `MatchPlayer_SetStateByCode` | Writes state into every match player slot in use found by code (by player number id when code is 0) |
+| `MatchPlayer_GetStateByCode` | Answers the state of the match player slot in use found by code (by player number id when code is 0), or 0 when there is none |
 
 ### [aq_labels.c](aq_labels.c)
 

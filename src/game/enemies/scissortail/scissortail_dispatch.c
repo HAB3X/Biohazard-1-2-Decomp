@@ -4,6 +4,10 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
 
+   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
+   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
+   pieces are numbered from 0.
+
    Games: Both games.
    Versions: Japanese. */
 
@@ -68,6 +72,8 @@ s32 Grid_ShortenSegment(const f32 *from,
 
 /* Updates the actor's contact, looks for a target in phases 4 to 8, shows it on its first frame, and runs the
    handler for its current phase.
+   Runs every frame it is in action 1 in File 1.
+   File 1: Steps: the 20 in D_006DE5E0 (step_tables_f1.c, numbered there).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -90,6 +96,7 @@ void Scissortail_RunMoveAction(Thing *t) {
 }
 
 /* Starts motion 7, then picks the actor's base state when the animation ends, or reacts to a target.
+   Runs every frame it is in action 1 (Scissortail_RunMoveAction), step 1 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -115,6 +122,8 @@ void Scissortail_PlayMotion7ThenIdle(Thing *t) {
 }
 
 /* On the first step shows the actor at full colour, then runs the handler for its sub-action from jtbl_006DE630.
+   Where it sits: action 2 in File 1, and row 2 of D_0071F660 in File 2.
+   Steps: None, listed at Scissortail_RunMoveAction above.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -131,6 +140,7 @@ void Scissortail_RunAttackAction(Thing *t) {
 
 /* NOT USED BY FILE 2: its own is in game/player/player_36_f2.c. */
 /* While the actor has a target, plays attack motion 0x12 with its contact descriptor, then picks its response.
+   Where it sits: action 2 (Scissortail_RunAttackAction), step 0 in File 1, and row 2 of D_0071F660, step 0 in File 2.
    Name: worked out from what it does.
 
    How the games differ: File 2 has its own, in player_36_f2.c.
@@ -157,6 +167,8 @@ void Scissortail_AttackTarget(Thing *t) {
 
 /* Sets bit 0x10 of the actor's set record, on the first step shows it at full colour, then runs the reaction handler
    for its sub-action.
+   Runs every frame it is in action 3 in File 1.
+   Steps: None, listed at Scissortail_RunMoveAction above.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -173,6 +185,7 @@ void Scissortail_RunHurtAction(Thing *t) {
 }
 
 /* Plays a reaction motion (0x1C + act[3]), then picks the next action by health.
+   Runs every frame it is in action 3 (Scissortail_RunHurtAction), step 0 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -192,6 +205,8 @@ void Scissortail_Flinch(Thing *t) {
 
 /* On the first step shows the actor at full colour and clears its alignment mode (0xBA3), then runs the recovery
    handler for its sub-action.
+   Runs every frame it is in action 4 in File 1.
+   Steps: None, listed at Scissortail_RunMoveAction above.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -209,6 +224,8 @@ void Scissortail_RunDownAction(Thing *t) {
 
 /* Sets the actor's 0x301 flags, on the first step restores its full colour, then runs the handler for its sub-action
    from jtbl_006DE680.
+   Runs every frame it is in action 5 in File 1.
+   Steps: None, listed at Scissortail_RunMoveAction above.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -227,6 +244,7 @@ void Scissortail_RunReturnAction(Thing *t) {
 
 /* Waits in motion 0x29 until the actor has a target and a surface ahead to attach to, then plays motion 0xA, tells the
    other consoles and moves to action 1, sub-action 2.
+   Runs every frame it is in action 5 (Scissortail_RunReturnAction), step 0 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -278,6 +296,7 @@ void Scissortail_WaitToPounce(Thing *t) {
 
 /* Sets the timers an enemy starts its action and step with: actions 1 and 2 by step, action 4 steps 0 and 3 (-1 when
    dead) and action 5 step 6 by the difficulty; then picks the motion variant.
+   Called by Scissortail_Init, Scissortail_ReactToTarget, Scissortail_SetAction and 2 others.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -339,9 +358,9 @@ void Scissortail_SetStepTimers(Thing *t) {
 }
 
 /* Puts an actor on the surface under it: traces from its position along its support direction (100 game units sideways,
-   1
-   up or down) and, when the hit surface is solid, moves the actor to the hit plus its support direction and makes
+   1 up or down) and, when the hit surface is solid, moves the actor to the hit plus its support direction and makes
    that its previous position too.
+   Called by Scissortail_FollowSurfaceEdge and Scissortail_StepSurfaceTurn.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -365,7 +384,8 @@ void snap_actor_to_support(DrawObjFull *o) {
 }
 
 /* Starts action 1, step 19 without saving where it starts.
-   Name: from a community label, not checked against the game.
+   Held in row 36 of gEnemySlideStarts, which Enemy_StartSlideToSavedPose runs.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Scissortail_StartAction1Step13(DrawObjFull *o) {
@@ -373,6 +393,7 @@ void Scissortail_StartAction1Step13(DrawObjFull *o) {
 }
 
 /* Plays the sounds of the 65dcb0 actor's primary motions as their listed frames pass.
+   Called by Enemy_RunMotionEvents.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

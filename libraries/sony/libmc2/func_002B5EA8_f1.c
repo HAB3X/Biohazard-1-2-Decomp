@@ -14,6 +14,7 @@ extern int PollSema(int);
 /* Waits for the card job that was started, or checks whether it has finished. In: `poll`, 0 to wait, anything else to
    check; `op`, where to put the job's number; `res`, where to put its result. Out: 1 when the job has finished, 0 when
    it is still running, -1 when no job was started.
+   Name: Sony's, from Viewtiful Joe's symbol list. sceMc2CheckAsync and every waiting call use it.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5EA8.c sceMc2Sync2

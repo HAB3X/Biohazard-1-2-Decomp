@@ -19,6 +19,7 @@ extern char D_00223280[];
 
 /* Shuts the memory card library down. Out: 0 when done. 0x81018001 when it was not started. 0x81010010 when a card job
    is still running.
+   Name: Sony's, from Viewtiful Joe's symbol list. The game's close_card_sockets and sceMc2Init call it.
    Games: Both games; File 2 also has its own copy in run6_lib_mc2_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B4E50.c sceMc2End

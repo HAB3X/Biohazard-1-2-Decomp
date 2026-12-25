@@ -12,6 +12,7 @@ extern int sceDbcDeleteSocket(int);
 
 /* Closes one of the memory card library's two connections and frees its record. In: `i`, which record. Out: 1 when
    closed, 0 when the record was not in use.
+   Name: Sony's, from Viewtiful Joe's symbol list. sceMc2DeleteSocket calls it.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB8C8.c _sceMcCoreDeleteSocket

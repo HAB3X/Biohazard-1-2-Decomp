@@ -7,7 +7,7 @@
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 char * Libc_Strcpy__as_strcpy(char *, const char *) __asm__("strcpy");
 typedef struct { char pad[0x24]; int serve; char pad2[0x18]; } RpcCd;
-extern RpcCd D_006B9780; /* the driver's connection record, filled in by sceNetcnfifSetup */
+extern RpcCd netcnfif_driver; /* the driver's connection record, filled in by sceNetcnfifSetup */
 #include "sdk/libnetcnfif.h"
 extern NetcnfifRequest buf;
 extern int _f_no_decode;
@@ -18,6 +18,7 @@ extern char *Libc_Strcpy__as_strcpy(char *, const char *);
 /* Asks the network settings driver to load one saved connection setting. The settings screens call it when the player
    picks a connection. In: `fname`, the settings file; `type`, the kind; `entry`, the setting's name; `dest`, where
    the loaded setting goes. Out: the request's result.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027C720.c sceNetcnfifLoadEntry
@@ -31,5 +32,5 @@ int sceNetcnfifLoadEntry(const char *fname, int type, const char *entry, int des
     Libc_Strcpy__as_strcpy(p->name, entry);
     p->addr = dest;
     p->noDecode = _f_no_decode;
-    return sce_call_rpc(&D_006B9780, p, NETCNFIF_REQ_LOAD_ENTRY);
+    return sce_call_rpc(&netcnfif_driver, p, NETCNFIF_REQ_LOAD_ENTRY);
 }

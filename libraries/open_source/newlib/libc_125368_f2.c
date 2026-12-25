@@ -15,13 +15,13 @@ extern void Newlib_MallocUnlock(int);
 extern int _malloc_r(int, int);
 extern void _free_r(int, int);
 
-/* malloc in Outbreak: allocates memory from newlib's heap, under its lock. */
 // src: SYPHON src/lib/libc/libc_125368.c Libc_Malloc
 int Libc_Malloc(int a) __asm__("malloc");
 
 /* Gets a block of memory from the C library's pool (malloc), holding the pool's lock while it does. The game's own
    code gets most of its working memory through this. In: `a`, the size in bytes. Out: the block, or 0 when there is
    none.
+   Name: the C library's malloc (the symbol it is linked under); Libc_Malloc is our C name for it.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/libc/libc_125368.c Libc_Malloc
@@ -33,12 +33,12 @@ int Libc_Malloc(int a)  {
     return r;
 }
 
-/* free in Outbreak: gives memory back to newlib's heap, under its lock. */
 // src: SYPHON src/lib/libc/libc_125368.c Libc_Free
 void Libc_Free(int a) __asm__("free");
 
 /* Gives a block of memory back to the C library's pool (free), holding the pool's lock while it does. In: `a`, the
-   block.
+   block. The game calls it when it is done with memory it got from Libc_Malloc.
+   Name: the C library's free (the symbol it is linked under); Libc_Free is our C name for it.
    Games: File 2 only.
    Versions: Japanese. */
 void Libc_Free(int a)  {

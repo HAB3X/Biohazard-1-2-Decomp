@@ -6,19 +6,21 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 #include "http/m2c.h"
+#include "sdk/libnetcnfif.h"
 
 M2C_UNK func_001C7F58__as_strcpy(void *, s32) __asm__("strcpy");
 M2C_UNK func_001C7F58__as_strcpy(void *, s32);
 extern s32 sceNetcnfifInit(void);
 M2C_UNK sce_call_rpc(M2C_UNK *, M2C_UNK *, M2C_UNK);
 extern char _f_no_decode[];
-extern char D_006B9780[];
+extern char netcnfif_driver[];
 extern char buf[];
 
 
 /* Asks the network settings driver to change a saved connection setting (request 4). In: `fname`, the settings file;
    `type`, the kind; `name`, the entry's name; `newName`, its new name. Out: nothing; the answer is collected later
-   with sceNetcnfifSync and sceNetcnfifGetResult.
+   with sceNetcnfifSync and sceNetcnfifGetResult. No C file in the tree calls it.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/sceNetcnfifEditEntry.c sceNetcnfifEditEntry
@@ -26,9 +28,11 @@ void sceNetcnfifEditEntry(s32 fname, s32 type, s32 name, s32 newName) {
     s32 *newNamePtr;
     s8 *typeField;
     char *request;
-    /* Fill in the request area: the kind 8 bytes in, the file 0x10 in, the entry's name 0x110 in, the new name 0x210
-       in (`- -0x210` is +0x210, written that way because it gives the game's exact code), and the no-unscramble switch (_f_no_decode: 1 when saved
-       settings are not encoded) 4 bytes in. Then send it as request 4. */
+    /* Fill in the request area (NetcnfifRequest in include/sdk/libnetcnfif.h): the kind 8 bytes in (type), the file
+       0x10 in (fname), the entry's name 0x110 in (name), the new name 0x210 in (name2), and the no-unscramble switch 4
+       bytes in (noDecode: a copy of _f_no_decode, 1 when saved settings are not scrambled). Then send it as request 4.
+       match: the raw byte counts, `- -0x210` (the same as + 0x210) and reading `newName` through its address are the
+       only spelling found that gives the game's exact code; the member names do not. */
     sceNetcnfifInit();
     request = buf;
     func_001C7F58__as_strcpy(((void *)request) + 0x10, fname);
@@ -38,5 +42,5 @@ void sceNetcnfifEditEntry(s32 fname, s32 type, s32 name, s32 newName) {
     newNamePtr = &newName;
     func_001C7F58__as_strcpy(((void *)request) - -0x210, *newNamePtr);
     *((s32 *)(((s8 *)((void *)buf)) + 4)) = (s32)(*((s32 *)_f_no_decode));
-    sce_call_rpc((void *)D_006B9780, (void *)request, 4);
+    sce_call_rpc((void *)netcnfif_driver, (void *)request, NETCNFIF_REQ_EDIT_ENTRY);
 }

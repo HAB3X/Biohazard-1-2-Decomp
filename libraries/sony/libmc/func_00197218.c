@@ -12,6 +12,7 @@ extern char gRomName[];
 
 /* Says whether the program is running on a developer's test console (a "T10K") and not on a console from a shop. It
    does what Sony's IsT10K does. Out: 1 on a test console.
+   Name: Sony's, from Monster Hunter's symbol list. The console-settings readers call it first.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libmc/IsT10K.c IsT10K

@@ -15,6 +15,7 @@ extern void mc2_WakeWorker(void);
    much room is free. The save screens show this. It returns at once; sceMc2CheckAsync says when the answer is in.
    In: `a`, the connection; `c`, where to put the answer. Out: 0 when the job was started. 0x81018001 library not
    started. 0x81018002 no such connection. 0x81010010 another job is running.
+   Name: Sony's, from Viewtiful Joe's symbol list. The game's mc_check_card calls it.
    Games: Both games; File 2 also has its own copy in run6_lib_mc2_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B51E0.c sceMc2GetInfoAsync

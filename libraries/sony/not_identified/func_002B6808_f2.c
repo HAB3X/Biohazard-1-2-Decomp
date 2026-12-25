@@ -22,6 +22,8 @@ extern MC2Port D_00277AD0[]; /* one record per card port (0x898 bytes each); it 
 /* Turns a file name into a full path on the card, starting from the current folder and working out "." (here) and ".."
    (up one). In: `idx`, the card; `path`, the name as given; `out`, where the full path goes. Out: 1, or 0 when the
    name is 128 characters or more or climbs above the top folder.
+   Called by _sceMcFatGetDir, _sceMcFatRename, func_00183D48.
+   Name: from Syphon Filter's decomp.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6808.c _make_path

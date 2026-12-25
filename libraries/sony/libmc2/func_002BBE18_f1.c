@@ -26,6 +26,7 @@ extern char D_002234A8[];
 /* Tells the card driver the card's measurements (card command 6), so it lays the card out the same way the library
    does. In: `i`, the card connection. Out: the driver's answer, or 0 when no card answers or the measurements are not
    known.
+   Name: Sony's, from Viewtiful Joe's symbol list. Reading a card's details calls it.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BBE18.c _sceMcCoreWriteBack

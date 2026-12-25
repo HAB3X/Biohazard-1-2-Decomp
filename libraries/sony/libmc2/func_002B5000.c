@@ -13,6 +13,7 @@ extern int _sceMcCoreChangeSocketTypeDbc2Mc(int);
 /* Finds the connection already open on a port and slot, and makes it usable for memory card work. In: `port`,
    `slot`, where to look. Out: the connection's number. 0x81018001 library not started. 0x81010010 a card job is running.
    0x81018002 nothing open there.
+   Name: from Syphon Filter's decomp. The game's create_mc2_socket calls it.
    Games: Both games; File 2 also has its own copy in run6_lib_mc2_f2.c.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B5000.c sceMc2SearchSocket

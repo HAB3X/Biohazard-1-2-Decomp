@@ -10,6 +10,7 @@ extern SBB928 D_0026DDC8[];
 
 /* Finds which of the memory card library's two connection records belongs to a controller-port connection. In: `id`,
    the controller-port connection's number. Out: 0 or 1, or -1 when neither matches.
+   Name: Sony's, from Viewtiful Joe's symbol list. sceMc2SearchSocket calls it.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB928.c _sceMcCoreChangeSocketTypeDbc2Mc

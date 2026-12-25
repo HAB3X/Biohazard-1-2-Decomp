@@ -1,7 +1,10 @@
 /* FILE 2 ONLY | engine > starting up > boot_f2.c */
-/* The main program, File 2: the boot sequence's step. File 1's run_boot_sequence (boottask.c) has other states; File 2
-   first asks check_first_pad_ready for the first screen and waits in state 11 when no DualShock 2 is in the first port.
-   File 2's run_boot_step reaches this through Boot_RunStep (not_sorted_yet/stubs_f2.c). */
+/* The main program, File 2: the start-up sequence (the notices and checks the player sees after switching on) and the
+   drawing of its notices. File 1's run_boot_sequence (boottask.c) has other states; File 2 first asks
+   check_first_pad_ready for the first screen and waits in state 11 when no DualShock 2 is in the first port. File 2's
+   run_boot_step reaches it through Boot_RunStep (not_sorted_yet/stubs_f2.c).
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "task.h"
 #include "capcom/render_state.h"
 #include "actor_step.h"
@@ -30,7 +33,7 @@ s32 flReloadTexture(s32 n, s32 *handles);
 char **get_violence_warning_text(void);
 s32 measure_text_width(char *text);
 
-/* Boot_DrawNotice: draws the notice that is up while the game starts.
+/* Draws the notice that is up while the game starts.
 
    What the player sees: after switching the console on, a few full-screen notices appear one after the other. This
    draws the one that is up now: its picture and, for the violence warning, its lines of text centred on the screen.
@@ -43,6 +46,7 @@ s32 measure_text_width(char *text);
      3  the violence warning: a picture with the warning's text on top
      4  the plain panel behind the memory card check
    In: nothing. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -116,13 +120,22 @@ void Boot_DrawNotice(void) {
     }
 }
 
-/* Steps the boot sequence through its screens and fades.
-   File 2 only. */
+/* File 2's start-up sequence, one step a frame (60 a second): the pad check, the hard disk check, the memory card
+   check, the violence warning, the two notice pictures (128 frames each, about 2 seconds, with a fade out 20 frames
+   before the end), then the front end. Boot_RunStep runs it every frame from power-on until the title starts.
+   Step map (t->sub): 0 the pad check; 11 waiting for a DualShock 2; 1 the hard disk check; 2 a 20-frame pause; 3 the
+   memory card check; 4 a 20-frame pause; 5 the warning; 6 the data check; 7 to 9 the notices; 10 hand over to the
+   front end.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void Boot_SequenceStep(Task *t) {
     s8 r;
 
     switch (t->sub) {
     case 0:
+        /* Step 0: is a pad ready in the first port? Not a DualShock 2 (-2): wait in step 11 with a text; else start the
+           vibration task and the notice drawing. */
         r = (s8)check_first_pad_ready(t);
         if (r != -1) {
             if (r == -2) {
@@ -140,6 +153,7 @@ void Boot_SequenceStep(Task *t) {
         }
         break;
     case 1:
+        /* Step 1: the hard disk check screen; then fade and show the plain panel. */
         if (run_hdd_check_screen(t) == 0) {
             t->sub++;
             t->count = 0x14;
@@ -148,6 +162,7 @@ void Boot_SequenceStep(Task *t) {
         }
         break;
     case 2:
+        /* Step 2: wait 20 frames, then set the memory card screen up. */
         if (t->count != 0) {
             t->count--;
         } else {
@@ -156,6 +171,7 @@ void Boot_SequenceStep(Task *t) {
         }
         break;
     case 3:
+        /* Step 3: the memory card check (SaveScreen_RunF2); then a 20-frame fade. */
         if (SaveScreen_RunF2(t) == 0) {
             t->count = 0x14;
             AreaFade_Start(7);
@@ -170,6 +186,7 @@ void Boot_SequenceStep(Task *t) {
         }
         break;
     case 5:
+        /* Step 5: reset the data check and show the violence warning. */
         DataCheck_Reset();
         D_0024ADC0 = 0;
         t->sub++;
@@ -177,6 +194,7 @@ void Boot_SequenceStep(Task *t) {
         AreaFade_Start(8);
         break;
     case 6:
+        /* Step 6: the data check (func_001DBDC0); the warning stays up 128 frames after it. */
         if (func_001DBDC0(t) == 0) {
             t->sub++;
         }
@@ -184,6 +202,7 @@ void Boot_SequenceStep(Task *t) {
         t->count = 0x80;
         break;
     case 7:
+        /* Step 7: the warning's time; then the first notice picture. */
         if (--t->count != 0) {
             if (t->count == 20) {
                 AreaFade_Start(7);
@@ -196,6 +215,7 @@ void Boot_SequenceStep(Task *t) {
         }
         break;
     case 8:
+        /* Step 8: the first notice's time; then the second. */
         if (--t->count != 0) {
             if (t->count == 20) {
                 AreaFade_Start(7);
@@ -208,6 +228,7 @@ void Boot_SequenceStep(Task *t) {
         }
         break;
     case 9:
+        /* Step 9: the second notice's time; then nothing. */
         if (--t->count != 0) {
             if (t->count == 20) {
                 AreaFade_Start(7);
@@ -218,6 +239,7 @@ void Boot_SequenceStep(Task *t) {
         }
         break;
     case 10:
+        /* Step 10: once the update buffers are built (D_0024ADC0), stop the notice drawing and start the front end. */
         if (D_0024ADC0 == 0) {
             build_update_patch_buffers_once();
             return;
@@ -230,6 +252,8 @@ void Boot_SequenceStep(Task *t) {
         remove_resident_callback_slot(0);
         break;
     case 11:
+        /* Step 11: wait until the first port holds a DualShock 2 and its confirm button (0x20) is pressed, then go on
+           as step 0 would. */
         if (t->count == 0) {
             if (pad0_is_dualshock2() != 0) {
                 t->count = 1;
@@ -248,6 +272,7 @@ void Boot_SequenceStep(Task *t) {
         }
         break;
     }
+    /* While the notices show, build the update buffers (once). */
     if (t->sub >= 7 && t->sub < 10) {
         build_update_patch_buffers_once();
     }

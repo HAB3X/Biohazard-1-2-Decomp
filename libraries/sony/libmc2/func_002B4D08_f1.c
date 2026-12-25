@@ -26,6 +26,7 @@ extern int StartThread(int th, void* arg);
    worker job, which does the slow card work so the game can keep drawing.
    In: `mode`, which must be 0. Out: 0 when started (or already started). 0x81010016 for a bad mode. 0x81018003 when a
    lock could not be made. 0x81018004 when the worker job could not be made.
+   Name: Sony's, from Viewtiful Joe's symbol list. The game's MemcardInit calls it.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B4D08.c sceMc2Init

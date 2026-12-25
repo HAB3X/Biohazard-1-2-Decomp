@@ -13,6 +13,8 @@ extern unsigned int _sceMcFatGetNextClust(int, unsigned int, int *);
    the card; `cl`, the folder's first block; `n`, how many entries the folder has; `err`, where to put an error code.
    Out: the count, or -1 on a card error. When the folder's last entry is the first of its block, the empty second place
    is counted too.
+   Called by _sceMcFatCreateFile, func_00186510.
+   Name: from Syphon Filter's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B8AE8.c _GetFreeEntrySize

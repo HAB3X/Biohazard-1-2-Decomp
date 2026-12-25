@@ -20,8 +20,8 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `Boot_DrawNotice` | Boot_DrawNotice: draws the notice that is up while the game starts |
-| `Boot_SequenceStep` | Steps the boot sequence through its screens and fades |
+| `Boot_DrawNotice` | Draws the notice that is up while the game starts |
+| `Boot_SequenceStep` | File 2's start-up sequence, one step a frame (60 a second): the pad check, the hard disk check, the memory card check, the violence warning, the two notice ... |
 
 ### [bootinit.c](bootinit.c)
 
@@ -443,18 +443,18 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `start_embedded_iop_module` | Loads and starts an IOP module held in the boot archive, retrying until the load succeeds, and returns its result |
-| `reset_iop_and_init_usb` | Resets the IOP, loads its modules from the boot archive and starts the USB driver |
-| `flPS2VramInit` | Clears the video memory block table and the texture block records |
-| `system_work_init` | Clears the engine's work area and takes its memory: a 22 MiB heap from malloc, 14 MiB of it managed by the block allocator |
-| `flPS2SystemTmpBuffInit` | Allocates the packet buffers: two 512 KiB blocks, one filled while the other is drawn |
-| `flPS2SystemTmpBuffFlush` | Points the packet buffer at the one of the current frame and rewinds it |
-| `init_iop_and_graphics_hardware` | Resets the IOP, the system work, the GS paths and DMA, notes the ten DMA channels and starts the DMA queue; returns 0 on failure |
-| `flInitialize` | Starts the graphics system for a screen of the given size; returns 0 on failure |
-| `flInitPhaseStarted` | Marks the start of the loading phase of the graphics system |
-| `flInitPhaseFinished` | Marks the end of the loading phase of the graphics system |
-| `flSetFPS` | Sets how many v-blanks each frame lasts, from the next frame on |
-| `set_clay_buffer_address` | Stores a value in a graphics state word |
+| `start_embedded_iop_module` | Loads and starts IOP module index from the boot archive DRIVE.DAT (already copied to IOP memory), trying again until the load works, and answers the module's ... |
+| `reset_iop_and_init_usb` | Restarts the IOP, loads its modules from the boot archive DRIVE.DAT and starts the hard disk and USB drivers |
+| `flPS2VramInit` | Clears the graphics memory's table of blocks (6) and the texture records (512) |
+| `system_work_init` | Clears the engine's work area and takes its memory: a 22 MiB heap from malloc, 14 MiB of it run by the block allocator; sets the engine's malloc and free and ... |
+| `flPS2SystemTmpBuffInit` | Takes the two drawing-order buffers of 512 KiB (one filled while the other is drawn) and points at the first |
+| `flPS2SystemTmpBuffFlush` | Points the drawing-order buffer at this frame's block and rewinds it to its start |
+| `init_iop_and_graphics_hardware` | Restarts the IOP with its modules, sets up the engine's memory, resets the GS's paths and the DMA, notes the ten DMA channels and starts the DMA queue to the ... |
+| `flInitialize` | Starts the whole system for a screen of width by height (640 by 448): the IOP and hardware, the drawing buffers, the graphics memory, the display, the pads, ... |
+| `flInitPhaseStarted` | Marks the start of the loading phase of the graphics system (buffer state 0) |
+| `flInitPhaseFinished` | Marks the end of the loading phase of the graphics system (buffer state 2) |
+| `flSetFPS` | Sets how many screen refreshes (v-blanks, 60 a second) each frame lasts, from the next frame on: 1 is 60 frames a second, 2 is 30 |
+| `set_clay_buffer_address` | Stores the start of the 0x3C000-byte area taken at start-up in gClays |
 
 ### [sys_f2.c](sys_f2.c)
 
@@ -468,20 +468,20 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `Tsk_Execute` | Starts a task in the given slot, running the function |
-| `replace_resident_callback_slot` | Replaces the task in a slot, calling the old one's cleanup first |
-| `remove_resident_callback_slot` | Ends the task in a slot, calling its cleanup function, and clears the slot |
-| `clear_resident_callback_slots` | Clears slots 0-11, calling the cleanup function of the tasks that are running or waiting |
-| `set_callback_slot_cleanup` | Sets the function called when the task in a slot is ended |
-| `request_overlays` | Requests the next two overlays to load, unless they are already the current ones |
-| `go_to_front_end` | Goes to the front end: its task takes over slot 4 once DEMO is loaded |
-| `start_front_end_task` | Goes to the front end as go_to_front_end does, without ending the task that was in slot 4 |
-| `go_to_game` | Goes to the game: its task takes over slot 4 once GAME and NETAQ (online) or SINGLE (offline) are loaded |
-| `go_to_network_screens` | Goes to the network screens: their task takes over slot 4 once NETWK and NETAQ are loaded |
-| `go_to_network_screens_second_task` | Goes to the network screens through their other task, with overlays 3 and 7 |
-| `get_callback_scheduler_gate` | Returns the flag that holds back all tasks but those in slots 13-15 |
-| `run_frame_tasks` | Once a frame: loads the overlays asked for, then runs the tasks, the per-frame callbacks and the screen fades |
-| `func_001B69B0` | Empty function |
+| `Tsk_Execute` | Starts the task fn in slot slot, the slot cleared first; it runs from the next frame |
+| `replace_resident_callback_slot` | Replaces the task in slot slot with fn: runs the old task's cleanup first, clears the slot, and starts fn from the next frame |
+| `remove_resident_callback_slot` | Ends the task in slot slot: marks it free, runs its cleanup and clears the slot |
+| `clear_resident_callback_slots` | Clears slots 0 to 11, running the cleanup of each task that is running, held (state 1) or waiting; slots 12 to 15 are kept |
+| `set_callback_slot_cleanup` | Sets the function run when the task in slot slot is ended (onKill) |
+| `request_overlays` | Asks for overlays ovl and ovl2 to be loaded at the start of the next frame (run_frame_tasks loads them), unless that one is in use or already asked for; ovl2 ... |
+| `go_to_front_end` | Goes to the front end (the title screen and its menus): the front end's task (in DEMO.BIN) replaces the one in slot 4, and DEMO.BIN (overlay 1) is loaded |
+| `start_front_end_task` | Goes to the front end as go_to_front_end does, but without running the old slot 4 task's cleanup |
+| `go_to_game` | Starts a game: the game's task (D_5CD580, in GAME.BIN) replaces the one in slot 4, and GAME.BIN is loaded with NETAQ.BIN when playing online ... |
+| `go_to_network_screens` | Goes to the network screens (connecting and the lobby): their task (D_599570, in NETWK.BIN) replaces the one in slot 4, and NETWK.BIN and NETAQ.BIN are loaded |
+| `go_to_network_screens_second_task` | Goes back to the network screens through their other task (D_599730), with NETWK.BIN and NETAQ.BIN (overlays 3 and 7) |
+| `get_callback_scheduler_gate` | Answers D_003063A0: while it is not 0, only the tasks in slots 13 to 15 run, and the per-frame drawing callbacks and the screen fades stop (run_frame_tasks) |
+| `run_frame_tasks` | Runs every frame (30 a second) from the main loop (run_system_frame_step): loads the overlays asked for, then runs the tasks, the per-frame drawing callbacks ... |
+| `func_001B69B0` | Does nothing (an empty function) |
 
 ### [task_f2.c](task_f2.c)
 

@@ -16,6 +16,7 @@ extern int _sceMcFatGetNextClust(int idx, int n, int *err);
    says which block follows which. In: `idx`, the card; `out`, where to put the entry; `cl`, the folder's first block;
    `n`, which entry, counting from 0. Out: 0 when read. 0x81010002 when the folder is shorter than that. 0x8101006F on a
    card error.
+   Name: from Syphon Filter's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B70C8.c _GetEntryByPos

@@ -15,6 +15,7 @@ extern void *memset(void *, int, unsigned int);
 /* Opens a connection to a memory card slot through the controller-port layer (cards and controllers share the same
    wiring). In: `in`, the port and slot, and the caller's options. Out: which of the library's two connection records was used, or -1 when both
    are taken or the port would not open.
+   Name: Sony's, from Viewtiful Joe's symbol list. sceMc2CreateSocket calls it.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002BB7C8.c _sceMcCoreCreateSocket

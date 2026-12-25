@@ -16,6 +16,8 @@ extern int _sceMcCoreReadPage2(int, int *, int, int, int);
    and is not used. A blank block reads as all ones: every word -1 (0xFFFFFFFF). Its own name is still its place in
    memory (Sony's name is not known). Formatting uses the list as the card's bad blocks. In: `idx`, the card; `g`, its
    measurements; `out`, where the list goes. Out: 1, or 0 when a read failed.
+   No C file in the tree calls it.
+   Name: from Syphon Filter's decomp.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_00186F70.c func_00186F70

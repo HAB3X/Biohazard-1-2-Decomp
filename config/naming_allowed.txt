@@ -928,7 +928,6 @@ find_enemy_motion_slot_by_type
 find_first_name_row
 find_fixed_interaction_pose
 find_floor_of_room
-find_floor_with_local_scratch
 find_free_extra_item_slot
 find_group_zero_node_with_segment_filter
 find_logical_resource
@@ -1690,7 +1689,6 @@ prepare_stream_channel_afs_start
 presence_list_reset
 print_message_lines
 printf_at_in_color
-probe_rotated_offset_against_grid
 probe_variant_e_forward
 process_received_messages
 progress_gauge_advance

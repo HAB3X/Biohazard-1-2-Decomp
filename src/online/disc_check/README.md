@@ -14,7 +14,7 @@ Built into NETDNAS.BIN, the disc check installer (File 2). A file whose name end
 
 | Function | What it does |
 |---|---|
-| `func_007437E0` | One step of the connection: 1 when done, -1 once it has failed and cleaned up, 0 otherwise |
+| `func_007437E0` | One step of the DNAS check: answers 1 when it passed, -1 once it has failed and cleaned up, 0 while it goes on |
 
 ### [inetdnas_f2.c](inetdnas_f2.c)
 
@@ -32,10 +32,10 @@ Built into NETDNAS.BIN, the disc check installer (File 2). A file whose name end
 
 | Function | What it does |
 |---|---|
-| `InetDNAS2ConnectGetError` | The last error code of the authentication, 0 when there was none |
-| `InetDNAS2ConnectNetStart` | Steps the authentication for going online |
-| `InetDNAS2ConnectInstall` | Steps the authentication for an installation |
-| `func_006AF0B0` | One step of the connection: 1 when done, -1 once it has failed and cleaned up, 0 otherwise |
+| `InetDNAS2ConnectGetError` | Answers the last error code of the check, 0 when there was none (0x7F when the disc or the server took too long) |
+| `InetDNAS2ConnectNetStart` | One step of the check before going online (func_006AF0B0 with install 0) |
+| `InetDNAS2ConnectInstall` | One step of the check before an install to the hard disk (func_006AF0B0 with install 1) |
+| `func_006AF0B0` | One step of the DNAS check: answers 1 when it passed, -1 once it has failed and cleaned up, 0 while it goes on |
 
 ### [installer_steps_f1.c](installer_steps_f1.c)
 

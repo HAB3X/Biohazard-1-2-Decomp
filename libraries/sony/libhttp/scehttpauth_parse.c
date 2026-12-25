@@ -3,6 +3,7 @@
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpauth.c).
    Reading authentication replies: the challenges of WWW-Authenticate and Proxy-Authenticate, and the check of the
    server's Authentication-Info.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games. Versions: Japanese; File 1's USA release also has it. */
 
 #include <stdio.h>
@@ -36,6 +37,7 @@ extern char D_0071A890[];
 /* Reads the login requests in a server's reply (the WWW-Authenticate and Proxy-Authenticate headers) into a list, one
    entry for each. The lobby would use the list to decide how to log in. In: `resp`, the reply. Out: the list (0 when
    the reply asks for no login), or 0 on a header it cannot read.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPParseAuth
@@ -71,6 +73,7 @@ struct sceHTTPAuthList *sceHTTPParseAuth(struct sceHTTPResponse *resp) {
                 memset(&auth, 0, sizeof(auth));
                 auth.type = 0;
                 auth.proxy = proxy;
+                /* + 5: past the word "Basic". */
                 if (parseb(h->value + 5, &auth.realm) != 0) {
                     goto fail;
                 }
@@ -81,6 +84,7 @@ struct sceHTTPAuthList *sceHTTPParseAuth(struct sceHTTPResponse *resp) {
                 list = newlist;
             /* A "Digest" request carries the realm, the one-time value and the other details. */
             } else if (sceHTTPLibStrcasesub(h->value, D_0071A890 /* "Digest" */) == 0) {
+                /* + 6: past the word "Digest". */
                 if (parse(h->value + 6, &realm, &nonce, &opaque, &domain, &stale, &algorithm, &qop) !=
                     0) {
                     goto fail;
@@ -120,6 +124,7 @@ int parsei(char *p, char **nextnonce_out, char **rspauth_out, char **cnonce_out,
 
 /* Reads what a server sent back after a login (the first Authentication-Info header, or the proxy's version of it)
    into a record. In: `resp`, the reply. Out: the record, or 0 when there is none or it cannot be read.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPParseAuthInfo
@@ -135,9 +140,12 @@ struct sceHTTPAuthInfo *sceHTTPParseAuthInfo(struct sceHTTPResponse *resp) {
     if (resp == 0) {
         return 0;
     }
+    /* Step 1. Find the first Authentication-Info or Proxy-Authenticate-Info header. */
     h = resp->headers;
     while (h != 0) {
         if (sceHTTPLibStrcasecmp(h->name, D_0071A940) == 0 || sceHTTPLibStrcasecmp(h->name, D_0071A958) == 0) {
+            /* Step 2. Read its parts into a new record. (The record is used without checking that the memory was
+               got.) */
             info = xcalloc(1, sizeof(struct sceHTTPAuthInfo));
             if (parsei(h->value, &nextnonce, &rspauth, &cnonce, &nc, &qop) != 0) {
                 goto fail;
@@ -147,6 +155,7 @@ struct sceHTTPAuthInfo *sceHTTPParseAuthInfo(struct sceHTTPResponse *resp) {
             info->cnonce = cnonce;
             info->rspauth = rspauth;
             info->qop = qop;
+            /* Step 3. Note whether it came from a proxy. */
             if (sceHTTPLibStrcasecmp(h->name, D_0071A958) == 0) {
                 info->proxy = 1;
             } else {
@@ -175,6 +184,7 @@ fail:
    Either difference alone passes.
    @bug: with no connection given (`conn` 0), the failure path still writes the error into the connection, so it
    writes into memory near address 0.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttpauth.c sceHTTPVerifyAuthInfo

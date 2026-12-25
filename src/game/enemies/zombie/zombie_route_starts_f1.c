@@ -56,7 +56,7 @@ typedef struct {
     s16 motion;
 } RouteMotionView;
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
-s32 probe_rotated_offset_against_grid(Thing *t, Vec3 *a, s16 ang, Vec3 *c, Vec3 *b);
+s32 Coll_DoorLockAhead(Thing *t, Vec3 *a, s16 ang, Vec3 *c, Vec3 *b);
 extern u8 gFrameStep;
 void Actor_StartDoorModelProgram(void *t, u8 model);
 typedef struct {
@@ -113,7 +113,7 @@ void Zombie_ApproachObstacleStart(Thing *t) {
     a.y = 110.0f;
     a.z = 150.0f;
     a.x = 0.0f;
-    if (probe_rotated_offset_against_grid(t, &a, t->rot[1], &c, &b) == 1) {
+    if (Coll_DoorLockAhead(t, &a, t->rot[1], &c, &b) == 1) {
         Vec3_Scale(&b.x, &b.x, 20.0f);
         Vec3_Add(t->goalPos, &c.x, &b.x);
         t->turnStep = Geom_HeadingTo(t->pos, &c.x);

@@ -10,6 +10,7 @@ extern int sceMc2ChmodAsync(int a, int b, unsigned short c, int d);
 
 /* Changes a file's mode bits (such as "may not be copied") on the memory card and waits until it is done. Out: 0, or
    an error code.
+   Name: from Syphon Filter's decomp. No code in the game calls it; it comes with the library.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6258.c sceMc2Chmod

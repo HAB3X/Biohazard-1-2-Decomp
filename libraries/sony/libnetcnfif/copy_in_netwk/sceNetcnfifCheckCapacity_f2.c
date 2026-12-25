@@ -7,25 +7,25 @@
    Games: File 2 only. Versions: Japanese. */
 void Libc_Strcpy__as_strcpy(char *, const char *) __asm__("strcpy");
 typedef struct { char pad[0x24]; int serve; char pad2[0x18]; } RpcCd;
-extern RpcCd D_006B9780; /* the driver's connection record, filled in by sceNetcnfifSetup */
-/* The request area: the settings file's path goes 0x10 bytes in. */
-typedef struct { int x0; int x4; int x8; int xC; char name[0x400]; } McArg;
-extern McArg buf;
+extern RpcCd netcnfif_driver; /* the driver's connection record, filled in by sceNetcnfifSetup */
+#include "sdk/libnetcnfif.h"
+extern NetcnfifRequest buf; /* the request area; the path goes in its fname, 0x10 bytes in */
 extern int sceNetcnfifInit(void);
-extern int sce_call_rpc(RpcCd *, McArg *, int);
+extern int sce_call_rpc(RpcCd *, NetcnfifRequest *, int);
 
 /* Asks the network settings driver (a helper program on the console's second processor, the IOP) whether there is
    room for a network settings file at `name` on the memory card (request 8). The online menus ask before they save
    a connection. The driver is first made ready if it is not. In: `name`, the path the request works on. Out: the
    driver's answer.
+   Name: from Monster Hunter's symbol table, by File 1's copy (the same request).
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_0027CE58.c sceNetcnfifCheckAdditionalAT (with another request number)
 int sceNetcnfifCheckCapacity(const char *name) {
-    McArg *p;
+    NetcnfifRequest *p;
     /* Wipe the request area, put the path in and send the request. */
     sceNetcnfifInit();
     p = &buf;
-    Libc_Strcpy__as_strcpy(p->name, name);
-    return sce_call_rpc(&D_006B9780, p, 8);  /* the donor's copy sends 9 */
+    Libc_Strcpy__as_strcpy(p->fname, name);
+    return sce_call_rpc(&netcnfif_driver, p, NETCNFIF_REQ_CHECK_CAPACITY);  /* the donor's copy sends 9 */
 }

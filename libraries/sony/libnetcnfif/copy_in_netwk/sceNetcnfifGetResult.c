@@ -12,6 +12,8 @@ extern BlkC548 buf;
 
 /* Copies out the answer to the last request made of the network settings driver: the whole 0x310-byte (784-byte)
    request area, where the driver writes its answer. In: `dst`, where to put it. Out: 0.
+   Called by load_netcnf_modules, yn_netcnf_get_num, yn_netcnf_get_list, yn_netcnf_magicno_check_sub and others.
+   Name: from Monster Hunter 2's decomp.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027C548.c sceNetcnfifGetResult

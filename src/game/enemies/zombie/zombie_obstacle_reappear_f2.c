@@ -4,6 +4,10 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
 
+   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
+   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
+   pieces are numbered from 0.
+
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -28,7 +32,7 @@ static inline s32 EvFlag_IsSet(s32 id) {
 #include "game_enemies_zombie_types.h"
 #include "avatar_scene_f1_decls.h"
 
-s32 probe_rotated_offset_against_grid(Thing *t, Vec3 *a, s16 ang, Vec3 *c, Vec3 *b);
+s32 Coll_DoorLockAhead(Thing *t, Vec3 *a, s16 ang, Vec3 *c, Vec3 *b);
 void Enemy_EndAction(Thing *t);
 
 /* The members of a File 2 thing that thing.h places elsewhere. */
@@ -47,6 +51,7 @@ extern Row60S D_0071A06E[];
 
 /* Probes ahead of the actor; on a hit it records the target point and turns toward it, otherwise it routes to the
    category's default state.
+   Runs every frame it is in action 1 (Zombie_Move), step 18 (Zombie_ApproachObstacle), piece 0.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -59,7 +64,7 @@ void Zombie_ApproachObstacleStart(Thing *t) {
     a.y = 110.0f;
     a.z = 150.0f;
     a.x = 0.0f;
-    if (probe_rotated_offset_against_grid(t, &a, t->rot[1], &c, &b) == 1) {
+    if (Coll_DoorLockAhead(t, &a, t->rot[1], &c, &b) == 1) {
         Vec3_Scale(&b.x, &b.x, 20.0f);
         Vec3_Add(((ObstacleEnemyF2Route *)t)->route, &c.x, &b.x);
         t->turnStep = Geom_HeadingTo(t->pos, &c.x);
@@ -74,6 +79,7 @@ void Zombie_ApproachObstacleStart(Thing *t) {
 
 /* Reappearance tick (act[2] 0, 1, 5): parks the actor at its row's stored position, then, when the room owner
    allows and the slot is free, refills hp, shows it and enters state 1 with the saved action 0x18.
+   Runs every frame it is in action 4 (Zombie_Downed), step 8.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -113,6 +119,7 @@ void Zombie_Reappear(Thing *t) {
 
 /* Fade-out tick (act[2] 0 to 3 and 5): starts motion 0x13, counts 20 frames, then lowers the colour bytes by 8 per
    frame until zero and hides the actor.
+   Runs every frame it is in action 4 (Zombie_Downed), step 9.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -164,6 +171,9 @@ void Zombie_FadeOutBody(Thing *t) {
 }
 
 /* The zombie waits out of play for a new place in its first waiting step, running the part of the wait it is in.
+   Runs every frame it is in action 4 (Zombie_Downed), step 10.
+   Pieces (jtbl_00726C20): 0 Zombie_LieDownA, 1 Zombie_FadeWait, 2 Zombie_FadeOut, 3 Zombie_RespawnAtRoomPoint, 4
+   Zombie_LieDownA, 5 Zombie_HideAndPlayWaitMotion.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -177,6 +187,7 @@ void Zombie_RunWaitStepA(Thing *t) {
 }
 
 /* The zombie forgets everyone and lies down for 20 frames in its first lying motion.
+   Runs every frame it is in action 4 (Zombie_Downed), step 10 (Zombie_RunWaitStepA), pieces 0 and 4.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -193,6 +204,9 @@ void Zombie_LieDownA(Thing *t) {
 
 /* The zombie waits out of play for a new place in its second waiting step, the same as the first with its second
    lying motion.
+   Runs every frame it is in action 4 (Zombie_Downed), step 11.
+   Pieces (jtbl_00726C40): 0 Zombie_LieDownB, 1 Zombie_FadeWait, 2 Zombie_FadeOut, 3 Zombie_RespawnAtRoomPoint, 4
+   Zombie_LieDownB, 5 Zombie_HideAndPlayWaitMotion.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -206,6 +220,7 @@ void Zombie_RunWaitStepB(Thing *t) {
 }
 
 /* The zombie forgets everyone and lies down for 20 frames in its second lying motion.
+   Runs every frame it is in action 4 (Zombie_Downed), step 11 (Zombie_RunWaitStepB), pieces 0 and 4.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -222,6 +237,7 @@ void Zombie_LieDownB(Thing *t) {
 
 /* Hidden-actor wait (act[2] 0 to 2): copies the record's row values, keeps the actor hidden until its row is set,
    waits the row's seconds, then saves the state and enters state 7/6.
+   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 2.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -255,7 +271,7 @@ void Zombie_WaitThenEnterByDoor(Thing *t) {
     case 2:
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
-            Enemy_EnterAction(t, 7, 4);
+            Enemy_EnterAction(t, 7, 4); /* to Zombie_ComeInByDoor */
         }
         break;
     }
@@ -263,6 +279,7 @@ void Zombie_WaitThenEnterByDoor(Thing *t) {
 
 /* The zombie waits hidden at its set's place until the set releases it, then plays the motion of the door it stands
    at, or starts its first action.
+   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 3.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -335,6 +352,7 @@ void Zombie_WaitForRelease(Thing *t) {
 
 /* The zombie plays its two leaving motions, waits for its set to release it, sets the event flag its parameters name
    and goes on to its next action.
+   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 11.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -405,6 +423,7 @@ void Zombie_SetFlagAndLeave(Thing *t) {
 
 /* Hides the actor until its record row is set and the row's seconds pass, then plays motion 0x14 and motion 0x37
    and enters state 4/0xC.
+   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 20.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -451,6 +470,7 @@ void Zombie_HideThenGetUp(Thing *t) {
 
 /* The zombie waits hidden for its set's delay, plays four motions in turn, sets the event flag its parameters name
    and goes on to its next action.
+   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 21.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -528,6 +548,7 @@ void Zombie_RunMotionChain(Thing *t) {
 
 /* The zombie waits hidden until its set releases it, then walks to the route point its parameters name with one of
    four motions and hides again; a flag already set skips the walk.
+   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 27.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -570,6 +591,7 @@ void Zombie_WalkToRoutePoint(Thing *t) {
 
 /* The zombie waits hidden until its set releases it, then appears and waits for an event flag, which starts its
    fall; a flag already set skips all of it.
+   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 28.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -638,6 +660,7 @@ void Zombie_DropOnFlag(Thing *t) {
 
 
 /* The zombie waits hidden for a scene flag, plays three motions with a visual effect, then fades out and hides.
+   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 30.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -709,6 +732,7 @@ void Zombie_FadeOutAfterMotions(Thing *t) {
 
 /* The zombie waits hidden for an event flag and a delay, then drops to the floor and plays its landing motions; a
    flag already set skips all of it.
+   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 32.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -794,6 +818,7 @@ void Zombie_DropToFloor(Thing *t) {
 
 /* Wait step (act[2] 0 to 2): keeps the actor hidden until its record row is set, waits the row's number of seconds,
    then enters state 2/0xB.
+   Runs every frame it is in action 5 (Zombie_WaitToAppear), step 35.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

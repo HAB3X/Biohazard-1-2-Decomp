@@ -37,6 +37,7 @@ extern IhLoadRequest _lih_data;
 /* Asks the second processor for a block of its own memory. The game uses such blocks for data that side needs, such as
    sound. In: `size`, in bytes. Out: the block's address on that side, or 0 when there is none or the memory service is
    not connected.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifAllocIopHeap
@@ -55,6 +56,7 @@ void *sceSifAllocIopHeap(unsigned int size)  {
 
 /* Asks the second processor for a block of its memory at a chosen kind of place. In: `type`, lowest free place,
    highest, or a given address; `size`; `addr`, the address for the third kind. Out: the block's address, or 0.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifAllocSysMemory
@@ -75,6 +77,7 @@ void *sceSifAllocSysMemory(int type, unsigned int size, void *addr)  {
 
 /* Gives a block of the second processor's memory back. In: `addr`, the block. Out: that side's answer; 0 when the
    memory service is not connected; -1 when the request could not be sent.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifFreeSysMemory
@@ -90,6 +93,7 @@ int sceSifFreeSysMemory(void *addr)  {
 }
 
 /* Gives a block of the second processor's memory back. The same as sceSifFreeSysMemory.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifFreeIopHeap
@@ -101,6 +105,7 @@ int sceSifFreeIopHeap(void *addr)  {
    main processor. In: `path`, the file; `addr`, the block. Out: that side's answer (0 is success); -1 when the request
    could not be sent; also 0 when the memory service is not connected yet, so 0 alone does not prove the file was
    read.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifLoadIopHeap
@@ -131,6 +136,7 @@ int sceSifLoadIopHeap(const char *path, void *addr)  {
 
 /* Asks how much memory the second processor has in all. Out: the size in bytes; 0 when the memory service is not
    connected; 0xFFFFFFFF when the request could not be sent.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games; File 2 also has its own copy in iopheap_2_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryMemSize
@@ -146,6 +152,7 @@ unsigned int sceSifQueryMemSize(void)  {
 
 /* Asks for the size of the biggest free block of the second processor's memory. The game checks it before loading
    sound data. Out: the size in bytes; 0 when not connected; 0xFFFFFFFF when the request could not be sent.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games; File 2 also has its own copy in iopheap_2_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryMaxFreeMemSize
@@ -161,6 +168,7 @@ unsigned int sceSifQueryMaxFreeMemSize(void)  {
 
 /* Asks how much of the second processor's memory is free in all. Out: the size in bytes; 0 when not connected;
    0xFFFFFFFF when the request could not be sent.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games; File 2 also has its own copy in iopheap_2_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryTotalFreeMemSize
@@ -176,6 +184,7 @@ unsigned int sceSifQueryTotalFreeMemSize(void)  {
 
 /* Asks where the block of the second processor's memory that holds a given address starts. In: `addr`. Out: the start
    address; 0 when not connected; 0xFFFFFFFF when the request could not be sent.
+   Name: Sony's, from Capcom Fighting Evolution's symbol list.
    Games: Both games; File 2 also has its own copy in iopheap_2_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/iopheap.c sceSifQueryBlockTopAddress

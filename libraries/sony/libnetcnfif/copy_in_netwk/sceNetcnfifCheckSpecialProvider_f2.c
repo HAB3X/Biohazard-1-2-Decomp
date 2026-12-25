@@ -7,7 +7,7 @@
    Games: File 2 only. Versions: Japanese. */
 char * Libc_Strcpy__as_strcpy(char *, const char *) __asm__("strcpy");
 typedef struct { char pad[0x24]; int serve; char pad2[0x18]; } RpcCd;
-extern RpcCd D_006B9780; /* the driver's connection record, filled in by sceNetcnfifSetup */
+extern RpcCd netcnfif_driver; /* the driver's connection record, filled in by sceNetcnfifSetup */
 #include "sdk/libnetcnfif.h"
 extern NetcnfifRequest buf;
 extern int _f_no_decode;
@@ -16,6 +16,8 @@ extern int sce_call_rpc(RpcCd *, NetcnfifRequest *, int);
 
 /* Asks the network settings driver whether a saved setting is for one of the internet providers that need special
    handling. In: `fname`, the settings file; `type`, the kind; `entry`, the setting's name. Out: the request's result.
+   No C file in the tree calls it.
+   Name: from Monster Hunter's symbol table.
    Games: File 2 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_0027CEB0.c sceNetcnfifCheckSpecialProvider
@@ -28,5 +30,5 @@ int sceNetcnfifCheckSpecialProvider(const char *fname, int type, const char *ent
     p->type = type;
     Libc_Strcpy__as_strcpy(p->name, entry);
     p->noDecode = _f_no_decode;
-    return sce_call_rpc(&D_006B9780, p, NETCNFIF_REQ_CHECK_SPECIAL_PROVIDER);
+    return sce_call_rpc(&netcnfif_driver, p, NETCNFIF_REQ_CHECK_SPECIAL_PROVIDER);
 }

@@ -15,6 +15,7 @@ void converttobcd(struct Time *);
 
 /* Adds a number of minutes, which may be negative, to a clock reading, carrying into the hours and the date. In: `t`,
    the reading, changed in place; `d`, the minutes.
+   Name: Sony's, from Monster Hunter's symbol list. sceScfGetLocalTimefromRTC and sceScfGetGMTfromRTC call it.
    Games: Both games.
    Versions: Japanese. */
 // src: PES6 src/overlays/ntgui2eu/sdk/libmc/AdjustTime.c AdjustTime

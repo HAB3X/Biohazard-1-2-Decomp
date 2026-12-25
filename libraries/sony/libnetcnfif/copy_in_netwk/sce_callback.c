@@ -19,6 +19,7 @@ static inline void *offset(void *base,int off) { return (char*)base+off; }
 
 /* Calls the registered "open" step (my_open), if there is one; otherwise gives -1. The step's last input is the
    request's second word (e + 1), where the open step reports the file's size.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static inline int callC(void *a, void *b, int c, int d, int *e) {
@@ -28,6 +29,7 @@ static inline int callC(void *a, void *b, int c, int d, int *e) {
 
 /* Calls the registered "read" step (my_read), if there is one; otherwise gives -1. The fourth input is moved on one
    word (d + 1), past the word the answer goes in.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static inline int callD(int a, void *b, void *c, int *d, int e, int f) {
@@ -36,6 +38,7 @@ static inline int callD(int a, void *b, void *c, int *d, int e, int f) {
 }
 
 /* Calls the registered "close" step (my_close), if there is one; otherwise gives -1.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static inline int callE(int a) {
@@ -46,6 +49,8 @@ static inline int callE(int a) {
 /* Handles a request from the network settings driver to open, read or close a memory card file. In: `fno`, which of
    the three; `buf`, the request, which is also where the answer goes. Out: `buf`, with the step's result in its first
    number.
+   No C code calls it by name: the card service job runs it for each request the driver sends.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_0027D078.c sce_callback

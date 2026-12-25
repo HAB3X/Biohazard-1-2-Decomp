@@ -7,6 +7,10 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
 
+   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
+   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
+   pieces are numbered from 0.
+
    Games: Both games.
    Versions: Japanese. */
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
@@ -225,9 +229,8 @@ void TentacleTip_ClingAndBite(Thing *t) {
 }
 
 /* Action 4, step 2: the tentacle tip, killed, is thrown. It flies (animation 0xC) at 10 game units a frame along the
-   line
-   between it and the one who killed it (partner), lands, then splashes (animation 0xD, three effects and sound 0xC) and
-   fades out (step 3).
+   line between it and the one who killed it (partner), lands, then splashes (animation 0xD, three effects and sound
+   0xC) and fades out (step 3).
 
    When the game runs it: once a frame in that step. In: t, the tentacle tip. Out: nothing.
 
@@ -309,6 +312,7 @@ extern s8 gCharacterCount;                   /* how many players */
 
    When the game runs it: when the tentacle tip looks for a target. In: t, the tentacle tip.
    Out: 1 when it found a player, 0 when not.
+   Called by TentacleTip_PickTarget.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -343,10 +347,11 @@ u8 TentacleTip_PickNearestPlayer(Thing *t) {
 }
 
 /* Action 5, steps 7 and 9: the tentacle tip drops into the room (animation 0xF) from 14.8 game units above the floor,
-   lands
-   (animation 0x10) and starts to idle. It comes back with full health.
+   lands (animation 0x10) and starts to idle. It comes back with full health.
 
    When the game runs it: once a frame in those steps. In: t, the tentacle tip. Out: nothing.
+   Runs every frame it is in action 5 (TentacleTip_RunHiddenAction), steps 7 and 9 in File 1, and action 5
+   (TentacleTip_RunHiddenAction), step 1 in File 2.
    Name: worked out from what it does.
 
    How the games differ: File 2 also tells the other machines (message 8) and stands it up.

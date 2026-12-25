@@ -679,7 +679,7 @@ void *ItemSlot_MakeActor(ItemSlot *e) {
         e->itemId == 0x3200
 #endif
     ) {
-        find_floor_with_local_scratch(o->pos, o->unk241, 0xFF);
+        Coll_GetFloorSubKind(o->pos, o->unk241, 0xFF);
     } else if ((u16)e->owner == 0) {
         /* An unheld item: its matrix follows its turn (0x80000); a dropped one may lie posed. */
         o->flags |= 0x80000;
@@ -713,7 +713,7 @@ void *ItemSlot_MakeActor(ItemSlot *e) {
             o->unkE = (s16)(random_number(1) & 0x1F) + 0x3C;
             o->unk12 = 0;
         }
-        find_floor_with_local_scratch(o->pos, o->unk241, 0xFF);
+        Coll_GetFloorSubKind(o->pos, o->unk241, 0xFF);
     }
     return o;
 }

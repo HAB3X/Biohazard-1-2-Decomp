@@ -32,7 +32,7 @@ stateDiagram-v2
     any --> a2 : AlphaHunter_TryStartAttack
     any --> a3 : a hit, AlphaHunter_StartHurt
     any --> a4 : AlphaHunter_StartDown
-    a2 --> a1 : AlphaHunter_AttackStep0, step 2
+    a2 --> a1 : AlphaHunter_AttackWeakTarget, step 2
     a3 --> a4 : AlphaHunter_FallAfterHit
     a4 --> a1 : AlphaHunter_GetUpPosture1, AlphaHunter_GetUpPosture2
     a4 --> a10 : AlphaHunter_FadeOutAndRelocate
@@ -68,25 +68,25 @@ These tables are made from the enemy's step tables in the code; each row number 
 
 ### The actions
 
-Source: File 1: `D_006DAE20` in `src/game/enemies/alpha_hunter/step_tables_f1.c`; File 2: `D_0071CE80` in `src/game/enemies/alpha_hunter/step_tables_f2.c`.
+Source: File 1: `gAlphaHunterActions` in `src/game/enemies/alpha_hunter/step_tables_f1.c`; File 2: `gAlphaHunterActions` in `src/game/enemies/alpha_hunter/step_tables_f2.c`.
 
 | Action (act[0]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|
 | 0 (0x0) | `AlphaHunter_Init` | `AlphaHunter_InitF2` | File 1: Written this way so it rebuilds the original exactly; the game plays the same. File 2: Sets the alpha hunter up in File 2: as File 1's AlphaHunter_Init, but it starts off the floor and settles on it only when it starts idling, sets two more bytes of its work block (3 at 0x71, 0xC at 0x83), and a hidden hunter skips its root motion. |
 | 1 (0x1) | `AlphaHunter_RunMoveAction` | `AlphaHunter_RunMoveActionF2` | File 1: Action 1: looks for its target and runs the step. File 2: Action 1: looks for its target and runs the step. |
-| 2 (0x2) | `AlphaHunter_RunAttackAction` | `AlphaHunter_RunAttackActionF2` | File 1: Action 2, attacking: runs its current step (jtbl_006DAE90). File 2: Action 2 (attack), File 2: sets the unknown state byte to 1 (unknowns.tsv) and runs the current step. |
-| 3 (0x3) | `AlphaHunter_RunHurtAction` | `AlphaHunter_RunHurtActionF2` | File 1: Action 3, hurt: marks its enemy set as hit (bit 0x10 of the set's dead byte) and runs its current step (jtbl_006DAEB0). File 2: Marks its enemy set as hit, clears the state byte and runs the current step. |
-| 4 (0x4) | `AlphaHunter_RunDownAction` | `AlphaHunter_RunDownActionF2` | File 1: Action 4, down: runs its current step (jtbl_006DAEE0). File 2: Action 4 (down): clears its state byte and runs the step. |
-| 5 (0x5) | `AlphaHunter_RunHiddenAction` | `AlphaHunter_RunHiddenActionF2` | File 1: Action 5, hidden: runs its current step (jtbl_006DAF00). File 2: Clears the state byte and runs the current step. |
+| 2 (0x2) | `AlphaHunter_RunAttackAction` | `AlphaHunter_RunAttackActionF2` | File 1: Action 2, attacking: runs its current step (gAlphaHunterAttackSteps). File 2: Action 2 (attack), File 2: sets the unknown state byte to 1 (unknowns.tsv) and runs the current step. |
+| 3 (0x3) | `AlphaHunter_RunHurtAction` | `AlphaHunter_RunHurtActionF2` | File 1: Action 3, hurt: marks its enemy set as hit (bit 0x10 of the set's dead byte) and runs its current step (gAlphaHunterHurtSteps). File 2: Marks its enemy set as hit, clears the state byte and runs the current step. |
+| 4 (0x4) | `AlphaHunter_RunDownAction` | `AlphaHunter_RunDownActionF2` | File 1: Action 4, down: runs its current step (gAlphaHunterDownSteps). File 2: Action 4 (down): clears its state byte and runs the step. |
+| 5 (0x5) | `AlphaHunter_RunHiddenAction` | `AlphaHunter_RunHiddenActionF2` | File 1: Action 5, hidden: runs its current step (gAlphaHunterHiddenSteps). File 2: Clears the state byte and runs the current step. |
 | 6 (0x6) | `AlphaHunter_UnusedAction` | `AlphaHunter_UnusedActionF2` | File 1: Actions 6, 8 and 9. File 2: Actions 6, 8 and 9. |
-| 7 (0x7) | `AlphaHunter_RunEntranceAction` | `func_005EEB50` | Action 7, coming into the room: runs its current step (jtbl_006DAF30). (File 2: no C yet) |
+| 7 (0x7) | `AlphaHunter_RunEntranceAction` | `func_005EEB50` | Action 7, coming into the room: runs its current step (gAlphaHunterEntranceSteps). (File 2: no C yet) |
 | 8 (0x8) | `AlphaHunter_UnusedAction` | `AlphaHunter_UnusedActionF2` | File 1: Actions 6, 8 and 9. File 2: Actions 6, 8 and 9. |
 | 9 (0x9) | `AlphaHunter_UnusedAction` | `AlphaHunter_UnusedActionF2` | File 1: Actions 6, 8 and 9. File 2: Actions 6, 8 and 9. |
 | 10 (0xA) | `AlphaHunter_RunResetAction` | `AlphaHunter_RunResetActionF2` | File 1: Action 10, reset: runs its current step. File 2: Action 10 (reset): clears the actor's state byte (what it records is unknown, see unknowns.tsv) and runs the current step. |
 
 ### The steps of action 1
 
-Source: File 1: `D_006DAE50` in `src/game/enemies/alpha_hunter/step_tables_f1.c`; File 2: `D_0071CEB0` in `src/game/enemies/alpha_hunter/step_tables_f2.c`.
+Source: File 1: `gAlphaHunterMoveSteps` in `src/game/enemies/alpha_hunter/step_tables_f1.c`; File 2: `gAlphaHunterMoveSteps` in `src/game/enemies/alpha_hunter/step_tables_f2.c`.
 
 | Step (act[1]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|
@@ -106,20 +106,20 @@ Source: File 1: `D_006DAE50` in `src/game/enemies/alpha_hunter/step_tables_f1.c`
 
 ### The steps of action 2
 
-Source: File 1: `jtbl_006DAE90` in `src/game/enemies/alpha_hunter/step_tables_f1.c`; File 2: `jtbl_0071CEE0` in `src/game/enemies/alpha_hunter/step_tables_f2.c`.
+Source: File 1: `gAlphaHunterAttackSteps` in `src/game/enemies/alpha_hunter/step_tables_f1.c`; File 2: `gAlphaHunterAttackSteps` in `src/game/enemies/alpha_hunter/step_tables_f2.c`.
 
 | Step (act[1]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|
-| 0 (0x0) | `AlphaHunter_AttackStep0` | `AlphaHunter_AttackStep0F2` | File 1: Action 2, step 0: the close attack at a target on a quarter of its health or less. File 2: Action 2 (attack), step 0: step 0 picks the heading to the target and starts attack motion 0x12, step 1 turns toward it between frames 6 and 15, step 2 waits for the animation and starts action 1 step 2. |
-| 1 (0x1) | `AlphaHunter_AttackStep1` | same | Action 2 (attack), step 1, one of the 150-range attacks AlphaHunter_TryStartAttack picks: turns to its target, with a half turn (motion 0x1C) first when the target is far behind, then attacks in motion 0x13 and chooses what to do next. |
-| 2 (0x2) | `AlphaHunter_AttackStep2` | `AlphaHunter_AttackStep2F2` | File 1: Action 2 (attack), step 2: the 200-range attack, used when the hunter or its target is low on health. File 2: Action 2 (attack), step 2: as step 1 with attack motion 0x14, turning between frames 154 and 172. |
-| 3 (0x3) | `AlphaHunter_AttackStep3` | same | Action 2 (attack), step 3: the 150-range attack at a target with nothing in its hands (or picked at random). |
+| 0 (0x0) | `AlphaHunter_AttackWeakTarget` | `AlphaHunter_AttackWeakTargetF2` | File 1: Action 2, step 0: the close attack at a target on a quarter of its health or less. File 2: Action 2 (attack), step 0: step 0 picks the heading to the target and starts attack motion 0x12, step 1 turns toward it between frames 6 and 15, step 2 waits for the animation and starts action 1 step 2. |
+| 1 (0x1) | `AlphaHunter_MidRangeAttack` | same | Action 2 (attack), step 1, one of the 150-range attacks AlphaHunter_TryStartAttack picks: turns to its target, with a half turn (motion 0x1C) first when the target is far behind, then attacks in motion 0x13 and chooses what to do next. |
+| 2 (0x2) | `AlphaHunter_TrackingAttack` | `AlphaHunter_TrackingAttackF2` | File 1: Action 2 (attack), step 2: the 200-range attack, used when the hunter or its target is low on health. File 2: Action 2 (attack), step 2: as step 1 with attack motion 0x14, turning between frames 154 and 172. |
+| 3 (0x3) | `AlphaHunter_AttackUnarmedTarget` | same | Action 2 (attack), step 3: the 150-range attack at a target with nothing in its hands (or picked at random). |
 | 4 (0x4) | `AlphaHunter_TurnAndPounce` | `func_005EBF50` | Turns toward its target during motion 0x16, leaps forward at frame 18, lands once the jump arc and motion finish, plays recovery motion 0x17, and picks its next action. (File 2: no C yet) |
-| 5 (0x5) | `AlphaHunter_AttackStep5` | same | Action 2 (attack), step 5: the close attack (target within 100, above a quarter health). |
+| 5 (0x5) | `AlphaHunter_CloseAttack` | same | Action 2 (attack), step 5: the close attack (target within 100, above a quarter health). |
 
 ### The steps of action 3
 
-Source: File 1: `jtbl_006DAEB0` in `src/game/enemies/alpha_hunter/step_tables_f1.c`; File 2: `jtbl_0071CF00` in `src/game/enemies/alpha_hunter/step_tables_f2.c`.
+Source: File 1: `gAlphaHunterHurtSteps` in `src/game/enemies/alpha_hunter/step_tables_f1.c`; File 2: `gAlphaHunterHurtSteps` in `src/game/enemies/alpha_hunter/step_tables_f2.c`.
 
 | Step (act[1]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|
@@ -136,7 +136,7 @@ Source: File 1: `jtbl_006DAEB0` in `src/game/enemies/alpha_hunter/step_tables_f1
 
 ### The steps of action 4
 
-Source: File 1: `jtbl_006DAEE0` in `src/game/enemies/alpha_hunter/step_tables_f1.c`; File 2: `jtbl_0071CF50` in `src/game/enemies/alpha_hunter/step_tables_f2.c`.
+Source: File 1: `gAlphaHunterDownSteps` in `src/game/enemies/alpha_hunter/step_tables_f1.c`; File 2: `gAlphaHunterDownSteps` in `src/game/enemies/alpha_hunter/step_tables_f2.c`.
 
 | Step (act[1]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|
@@ -148,7 +148,7 @@ Source: File 1: `jtbl_006DAEE0` in `src/game/enemies/alpha_hunter/step_tables_f1
 
 ### The steps of action 5
 
-Source: File 1: `jtbl_006DAF00` in `src/game/enemies/alpha_hunter/step_tables_f1.c`; File 2: `jtbl_0071CF70` in `src/game/enemies/alpha_hunter/step_tables_f2.c`.
+Source: File 1: `gAlphaHunterHiddenSteps` in `src/game/enemies/alpha_hunter/step_tables_f1.c`; File 2: `gAlphaHunterHiddenSteps` in `src/game/enemies/alpha_hunter/step_tables_f2.c`.
 
 | Step (act[1]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|
@@ -162,7 +162,7 @@ Source: File 1: `jtbl_006DAF00` in `src/game/enemies/alpha_hunter/step_tables_f1
 
 ### The steps of action 7
 
-Source: File 1: `jtbl_006DAF30` in `src/game/enemies/alpha_hunter/step_tables_f1.c`.
+Source: File 1: `gAlphaHunterEntranceSteps` in `src/game/enemies/alpha_hunter/step_tables_f1.c`.
 
 | Step (act[1]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|

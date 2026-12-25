@@ -1,8 +1,11 @@
 /* FILE 2 ONLY | online > game session > aq_items_f2.c */
-/* NETAQ.BIN (File 2 only): File 2's own copies and extras for the AQ session's room player table (up to four players
-   for each of 128 rooms) and for its match player slots (aq_shop.h). A match player slot is found by an item code: the
-   code's low 12 bits name a coded slot, and when they are zero the slot is found by the player in the code's top 4
-   bits. */
+/* NETAQ.BIN (File 2 only), during an online game: File 2's own copies and extras for two tables. The room player table
+   lists, for each of the map's 128 rooms, the players in it (up to four; 0xFF is an empty place). The match player
+   slots (aq_shop.h) hold the four players of the match, with their user ids, handles (on-screen names) and states, for
+   the results screen. A slot is found by a code: when the code's low 12 bits are not zero they are the slot's own code;
+   when they are zero, the slot is found by the player number in the code's top 4 bits.
+   Games: File 2 only.
+   Versions: Japanese. */
 #include "common.h"
 #include "aq_shop.h"
 #include "netwk_lobby_screens.h"
@@ -16,11 +19,13 @@
 
 
 
-/* Moves player a into room `row` (File 1's copy in aq_msg.c does the same). With `on` clear it tells the other
-   consoles: when a is this console's player and its room value is under 0x80, it sends message 4 (8 bytes) with
-   that value. With `on` set, on the host only, it puts a in the room's first free place of the room table D_00825410
-   and takes a out of every other room, closing the gap.
-   File 2 only. */
+/* Moves player a into room `row` of the map. With `on` 0 it only tells the other consoles: when a is this console's
+   player and is in a room (its room number is under 0x80), it sends message 4 (8 bytes: "this player is in this room").
+   With `on` set, on the host only (D_00825CF5), it puts a in the room's first empty place in the room table
+   (D_00825410) and takes a out of every other room, closing the gap. Runs when a room message comes from another
+   console (dispatch_received_gameplay_message) and from repeat_room_announcement. File 1's copy is in aq_msg.c.
+   Games: File 2 only.
+   Versions: Japanese. */
 void func_007D3170(int a, int row, int on) {
     u8 m[16];
     s32 i;
@@ -31,6 +36,7 @@ void func_007D3170(int a, int row, int on) {
     u8 id;
 
     if (a < 4) {
+        /* Tell the others which room this console's player is in. */
         if (on == 0) {
             u16 v = *(u16 *)D_00476FB2[a];
 
@@ -46,18 +52,21 @@ void func_007D3170(int a, int row, int on) {
                 enqueue_outgoing_net_message(7, m, 0, 4);
             }
         } else if (D_00825CF5[0] != 0) {
+            /* The host: already listed in that room, nothing to do. */
             /* match: i is cleared before id and p are set; any other order moves registers */
             for (i = 0, id = a, p = D_00825410[row], q = p; i < 4; i++, q++) {
                 if (*q == id) {
                     return;
                 }
             }
+            /* Put the player in the room's first empty place. */
             for (i = 0; i < 4; i++, p++) {
                 if (*p == 0xFF) {
                     *p = a;
                     break;
                 }
             }
+            /* Every other room (128 rooms of 4 places) that lists the player: take it out and move the rest up. */
             for (q = D_00825410[0], i = 0; i < 512; i++, q++) {
                 if (i / 4 != row && *q == id) {
                     s = D_00825410[i / 4];
@@ -76,9 +85,11 @@ void func_007D3170(int a, int row, int on) {
     }
 }
 
-/* The first player listed for the current room (gOptionsRoom) in the room table gRoomPlayers. 0 when there is none,
-   which is also what player 0 gives.
-   File 2 only. */
+/* Answers the first player listed in the room table (gRoomPlayers) for the room this console's player is in
+   (gOptionsRoom). 0 when the room has none or the player is in no room; player 0 also answers 0.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 get_room_first_player(void) {
     u16 id = gOptionsRoom[0];
     u8 r;
@@ -93,9 +104,13 @@ s32 get_room_first_player(void) {
     return r;
 }
 
-/* While gGame is 2, gGame+0x28 is clear and the current room has no player listed, announces this console's room
-   (the call to func_007D3170 with `on` clear) once every 0x3C calls.
-   File 2 only. */
+/* Each frame of an online game, on the host while the game runs (gGame 2, gGame byte 0x28 clear): when the room table
+   lists no player for the room this console's player is in, tells the others which room that is (func_007D3170) once
+   every 60 frames (2 seconds). In any other case the count is reset. The online session's frame code (func_00821D60)
+   runs it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void repeat_room_announcement(void) {
     if (D_00825CF5[0] != 0 && gGame[0x28] == 0) {
         if (gGame[0] != 2) {
@@ -116,12 +131,16 @@ void repeat_room_announcement(void) {
     }
 }
 
-/* 1 when the code's low 12 bits are not zero and a used coded match player slot holds the code's low byte; the result
-   text then reads the slot's values. 0 otherwise. For a code whose low bits are zero it searches the used uncoded slots
-   for the player in the top 4 bits but gives 0 whether it finds one or not: the loop changes nothing, and the code
-   matches only this way. Its sibling MatchPlayer_GetNamesByCode returns 1 for the same test, so the original may have
-   meant 1 here; that is not proven, so it is not marked as a bug.
-   File 2 only. */
+/* Answers 1 when a match player slot in use holds the code (the code's low 12 bits not zero, and the slot's code equals
+   their low byte); the results text then reads that slot's values. Else 0.
+
+   For a code whose low 12 bits are zero it looks for the player in the top 4 bits but answers 0 whether it finds one or
+   not (the original code is built this way). Its sibling MatchPlayer_GetNamesByCode answers 1 for the same test, so the
+   original may have wanted 1 here; that is not proven, so it is not marked as a bug.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 MatchPlayer_HasCode(u16 code) {
     s8 player = (code & 0xF000) >> 12;
     u16 item = code & 0xFFF;
@@ -143,9 +162,12 @@ s32 MatchPlayer_HasCode(u16 code) {
     return 0;
 }
 
-/* Copies the user id and handle from the used match player slot found by code (by player id when code is 0);
-   1 when found.
-   File 2 only. */
+/* Copies the user id (8 bytes) and handle (16 bytes) of the match player slot in use found by code (by player number id
+   when code is 0) into name and second. Answers 1 when it found one, else 0. The online results screen
+   (ResultScreen_RunOnline) uses it to show each player's names.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 MatchPlayer_GetNamesByCode(s32 id, s32 code, void *name, void *second) {
     s32 i;
 
@@ -169,8 +191,11 @@ s32 MatchPlayer_GetNamesByCode(s32 id, s32 code, void *name, void *second) {
     return 0;
 }
 
-/* Writes the state of every used match player slot found by code (by player id when code is 0).
-   File 2 only. */
+/* Writes state into every match player slot in use found by code (by player number id when code is 0). The results code
+   (Results_AddToSystemSave) runs it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 void MatchPlayer_SetStateByCode(s32 state, u16 code, s32 id) {
     s32 i;
 
@@ -195,8 +220,11 @@ void MatchPlayer_SetStateByCode(s32 state, u16 code, s32 id) {
     }
 }
 
-/* The state of the used match player slot found by code (by player id when code is 0), or 0.
-   File 2 only. */
+/* Answers the state of the match player slot in use found by code (by player number id when code is 0), or 0 when there
+   is none. The battle result code (BattleResult_RecordF2) asks it.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
 s32 MatchPlayer_GetStateByCode(s32 id, s32 code) {
     s32 i;
 

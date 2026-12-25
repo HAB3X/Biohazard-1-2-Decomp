@@ -10164,14 +10164,14 @@ D_0026DE00 = 0x0026DE00;
 D_0026FE80 = 0x0026FE80;
 // src: SYPHON
 D_0026FF00 = 0x0026FF00;
-// src: SYPHON
-D_00322784 = 0x00322784;
-// src: PES6
-D_00322818 = 0x00322818;
-// src: SYPHON
-D_00322881 = 0x00322881;
-// src: SYPHON
-D_003228C1 = 0x003228C1;
+// src: BEHAVIOUR USBKB's second word, the keyboards' records (sceUsbKbInit stores KeybdAtrb there); its own name, as the asm reads it
+USBKB_dev = 0x00322784;
+// src: BEHAVIOUR USBKB's word 0x98 bytes in: where the last request's answer goes (sceUsbKbGetInfo/Read/GetLocation store it)
+USBKB_result = 0x00322818;
+// src: BEHAVIOUR byte 1 of SDATA, the request sent to the keyboard driver (the light setting or mode)
+SDATA_byte1 = 0x00322881;
+// src: BEHAVIOUR byte 1 of RDATA, the driver's answer (the echoed light setting or mode)
+RDATA_byte1 = 0x003228C1;
 // src: DW4
 sceSifStopModule = 0x0011BE88; // type:func
 // src: DW4

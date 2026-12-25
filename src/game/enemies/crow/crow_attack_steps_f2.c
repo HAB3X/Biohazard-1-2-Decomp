@@ -5,6 +5,10 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
 
+   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
+   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
+   pieces are numbered from 0.
+
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -44,6 +48,7 @@
 #include "game_enemies_crow_decls.h"
 
 /* Attack step 0 of the crow: runs the function of its current piece (there are six).
+   Where it sits: row 2 of D_0071A160, step 0.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -71,6 +76,7 @@ void Crow_AttackStep0(Thing *t) {
 }
 
 /* Attack piece 0 of the crow: clears its tilt, sets a half-second countdown and a speed, and starts motion 9.
+   Called by Crow_AttackStep0 and Crow_AttackStep1.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -87,6 +93,7 @@ void Crow_AttackSetUp(Thing *t) {
 /* Attack piece 1 of the crow: rises by its speed (no root motion), kept 20 below the room's ceiling for variants
    other than 0, and turns toward its target; when the countdown runs out it goes on to piece 2 with motion 0xA and
    a cry.
+   Called by Crow_AttackStep0 and Crow_AttackStep1.
    Games: File 2 only.
    Versions: Japanese. */
 void func_005B7A30(Thing *t) {
@@ -107,6 +114,7 @@ void func_005B7A30(Thing *t) {
 
 /* Moves to the next action step, sets a blend length from the frame rate and spreads its velocity and the return to
    level pitch over that time (the same function as Actor_BeginSlide).
+   Called only from code still in assembly.
    Games: File 2 only.
    Versions: Japanese. */
 void func_005B7DE0(ActorF2 *a) {
@@ -118,6 +126,7 @@ void func_005B7DE0(ActorF2 *a) {
 }
 
 /* Attack step 1 of the crow: runs the function of its current piece, the same six as step 0.
+   Where it sits: row 2 of D_0071A160, step 1.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -148,7 +157,8 @@ void Crow_AttackStep1(Thing *t) {
    and 9), releases with grabAnswer 0x63 in motion 15, and flies back to action 1, step 8.
    File 2 marks the peck in enemyFlags (0x2000) while it runs and clears it when the crow gives up, and has no
    empty-target test.
-   Name: from a community label, not checked against the game.
+   Where it sits: row 2 of D_0071A160, step 2.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Crow_PeckGrabbedPlayer(Thing *t) {
@@ -221,6 +231,7 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
 }
 
 /* Chooses the crow's next step in action 1 by cycling through its table at random, and tells the other players.
+   Called by Crow_IdlePeckOrLook, Crow_MoveStep0, Crow_MoveStep0F2 and 12 others.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -259,6 +270,7 @@ void Crow_ChooseNextMoveStep(Thing *t) {
 
 /* With a target, takes off (action 1, step 7), or goes on to the next move step when its interest in the target is
    under 250 and its timer is clear.
+   Called by Crow_MoveStep0F2, Crow_MoveStep1F2, Crow_MoveStep2F2 and 3 others.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -283,6 +295,7 @@ void Crow_TakeOffOrChooseNextStepF2(Thing *t) {
 
 /* Starts an action at a step, keeps the old pair and tells the other players. Action 10 tells them with 0x20, the
    others with 1.
+   Called by Crow_AttackTurnAway, Crow_HurtAndTakeOffStepF2, Crow_PeckGrabbedPlayer and 4 others.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -302,6 +315,7 @@ void Crow_StartActionF2(Thing *t, s32 act, s32 step) {
 }
 
 /* Puts the crow in step 13 of action 1.
+   Held in row 5 of gEnemySlideStarts, which Enemy_StartSlideToSavedPose runs.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -315,6 +329,7 @@ void Crow_StartSlideToSavedPose(ActorF2 *a) {
 /* The tentacle tip's frame: keeps its old position and angles, looks at its target, answers a hit, runs the function of
    its current action, moves it and tells the others what it did.
    File 2 does not check the pool floor, hide it or ask the session mode, and uses its own action table and root motion.
+   Where it sits: row 36 of D_00719220.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -356,6 +371,7 @@ void TentacleTip_Update(Thing *t) {
 
 /* Sets up the tentacle tip's matrix, collision spheres, scale, visibility, and starting action (hidden in action 5 or
    active in action 1).
+   Runs every frame it is in action 0.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

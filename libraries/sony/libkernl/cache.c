@@ -11,13 +11,17 @@
 
 typedef unsigned int u_int;
 
+/* The cache works in lines of 64 bytes; this mask rounds an address down to the start of its line. _sceSDC and
+   _sceIDC are the console's own calls that write lines out and throw lines away. */
 #define DCACHE_LINE_MASK 0xffffffc0
 
 void _sceSDC(u_int start, u_int end);
 
 /* Writes a stretch of the processor's fast copy of memory (its cache) out to real memory, so that hardware reading
-   that memory directly sees the latest values. Form for signal handlers.
+   that memory directly sees the latest values. The form for use inside an
+   interruption handler.
    In: `start`, `end`, the stretch.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games; File 2 also has its own copy in libkernl_10DA58_f2.c.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/cache.c iSyncDCache
@@ -29,8 +33,10 @@ void iSyncDCache(void *start, void *end)  {
 void _sceIDC(u_int start, u_int end);
 
 /* Throws away the processor's fast copy (cache) of a stretch of memory, so the next read fetches what hardware has
-   just written there. Form for signal handlers.
+   just written there. The form for use inside an
+   interruption handler.
    In: `start`, `end`, the stretch.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/cache.c iInvalidDCache

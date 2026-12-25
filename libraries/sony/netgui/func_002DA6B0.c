@@ -12,6 +12,8 @@
 /* Asks the network settings driver to mark one saved connection setting as the last one used, so it comes first
    next time. In: `fname`, the settings file; `type`, the kind; `name`, the setting's name. Out: the request's
    result.
+   No C file in the tree calls it.
+   Name: from Monster Hunter's symbol table.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: PES6 src/sdk/netcnfif/sceNetcnfifSetLatestEntry.c sceNetcnfifSetLatestEntry

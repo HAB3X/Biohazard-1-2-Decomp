@@ -24,6 +24,7 @@ extern int _SearchEntry(int, MC2Dirent *, int *, char *, int, int);
    Out: 0x81010011 when found. 0x81010002 when the last name does not exist (`st` then gets the folder it would be in).
    0x81019FFF when a folder on the way does not exist. 0x8101000D when a name on the way is a protected entry.
    0x81019002 when the card's top folder is damaged.
+   Name: Sony's, from Viewtiful Joe's symbol list. The card worker and the file jobs call it.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B84E0.c _sceMcFatSearchFile

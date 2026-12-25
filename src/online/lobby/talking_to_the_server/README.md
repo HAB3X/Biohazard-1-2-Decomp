@@ -231,9 +231,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `_cnet_CallBack_Result_Rule_NumOfRule` | Burst job 5's callback for a count, and for the name and password permission answers: moves the job on |
-| `_cnet_CallBack_Result_RoomRuleCaption` | Reports one more answered room rule request to the caller |
-| `__cnet_bgProg_ReadRoomRule` | Burst job 5: reads one room's rules, rule by rule and choice by choice (their count, caption, choices and the choice made), then reports the result |
+| `_cnet_CallBack_Result_Rule_NumOfRule` | The server's answer to one of burst job 5's single requests (the rule count, the name and password permissions): marks the job's answer 1 when it worked ... |
+| `_cnet_CallBack_Result_RoomRuleCaption` | The server's answer to one of burst job 5's rule requests: tells the job's caller (its callback) that one more answer came (val 2, id 0xB), so the room screen ... |
+| `__cnet_bgProg_ReadRoomRule` | Burst job 5, one step each frame: reads all of one room's rules (b->x14 is the room) into CnetSys_w.ruletbl, then tells the caller (b->cb) it is done (val 0) ... |
 
 ### [cnlbse.c](cnlbse.c)
 
@@ -427,19 +427,19 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `_cnet_RecvFromLbs_RequestBattleResult` | The server's request 0x6138: sends the record of the match just played, during the login only |
-| `cnLBS_Read_PersonalRecord` | Asks for up to 48 entries (File 2: 11) of the player's record by their numbers, reporting to cb; -1 while this is already going on |
-| `__cnet_SendReq_PersonalRecord` | Asks for one entry of a part of the player's record (request 0x6145) |
-| `reset_net_session_state` | Clears the start of the lobby work, the request slots and the jobs |
-| `_cnet_RecvFromLbs_AnswerPlazaEntry` | The answer to request 0x6207: the player is in the plaza asked for |
-| `_cnet_RecvFromLbs_AnswerPlazaExit` | The answer to request 0x6306: the player has left the plaza |
-| `_cnet_RecvFromLbs_AnswerLobbyEntry` | The answer to request 0x6305: the player is in the lobby asked for |
-| `_cnet_RecvFromLbs_AnswerRoomCreate` | The answer to request 0x6407: the player is in the room made |
-| `create_slot_sm_arm` | Keeps the settings of the room to make and starts the job that sends them, reporting to cb; -1 while it is already going on |
-| `_cnet_RecvFromLbs_AnswerRoomEntry` | The answer to request 0x6406: the player is in the room asked for |
-| `_cnet_RecvFromLbs_AnswerRoomNamePermission` | The answer to request 0x6601: keeps its byte as the permission for a room's name |
-| `_cnet_RecvFromLbs_AnswerRoomPasswordPermission` | The answer to request 0x6602: keeps its byte as the permission for a room's password |
-| `__cnet_bgProg_ReadPersonalRecord` | The job cnLBS_Read_PersonalRecord starts |
+| `_cnet_RecvFromLbs_RequestBattleResult` | The server's message 0x6138 asks for the record of the game just played: the game sends it (Lbs_AnswerMatchRecord), but only while the login job (burst job 0) ... |
+| `cnLBS_Read_PersonalRecord` | Starts burst job 8 (a burst job is one of the lobby client's background jobs, run one step a frame), which asks the server for the player's personal records |
+| `__cnet_SendReq_PersonalRecord` | Sends the server request 0x6145: one part (part) of one personal record (entry) |
+| `reset_net_session_state` | Clears the lobby client's state: not connected, its words at bytes 4 to 0x13 and 0x1469 (not named yet), and every request slot and burst job |
+| `_cnet_RecvFromLbs_AnswerPlazaEntry` | The server's answer to request 0x6207 (enter a plaza): when it worked (result 0) the plaza becomes the one the player is in |
+| `_cnet_RecvFromLbs_AnswerPlazaExit` | The server's answer to request 0x6306 (leave the plaza): when it worked, the player is in no plaza now |
+| `_cnet_RecvFromLbs_AnswerLobbyEntry` | The server's answer to request 0x6305 (enter a lobby): when it worked, the lobby becomes the one the player is in |
+| `_cnet_RecvFromLbs_AnswerRoomCreate` | The server's answer to request 0x6407 (make a room): when it worked, the new room becomes the one the player is in |
+| `create_slot_sm_arm` | Makes a room: keeps the room's settings (name, password and rules) and starts burst job 6 (__cnet_bgProg_RoomSetRule), which sends them to the server, telling ... |
+| `_cnet_RecvFromLbs_AnswerRoomEntry` | The server's answer to request 0x6406 (enter a room): when it worked, the room becomes the one the player is in |
+| `_cnet_RecvFromLbs_AnswerRoomNamePermission` | The server's answer to request 0x6601: when it worked, keeps its one byte, the permission for a room's name, in the rule table |
+| `_cnet_RecvFromLbs_AnswerRoomPasswordPermission` | The server's answer to request 0x6602: when it worked, keeps its one byte, the permission for a room's password, in the rule table |
+| `__cnet_bgProg_ReadPersonalRecord` | Burst job 8, one step each frame: asks for each personal record in turn, waits for every answer, then tells the caller |
 
 ### [lobby_client_cnet_small.c](lobby_client_cnet_small.c)
 
@@ -593,7 +593,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `func_00560970` | Does nothing: an empty place in the lobby server's message table |
 | `func_00560980` | Runs when its server message comes: calls func_703A40 in the network library (what it does is not known yet) |
 | `func_00560990` | Does nothing: an empty place in the lobby server's message table |
-| `Chat_Send` | Sends your typed chat line |
+| `Chat_Send` | Sends your typed chat line: the chat line (chat_line_f2.c) calls it with where to send (kind), the text and its length in bytes, which go on unchanged to ... |
 | `func_00560B80` | Runs when its server notice comes: reads an 8-byte part and a text of up to 0x300 bytes, then signals event 0xC (a notice has come) |
 | `func_00560DE0` | As func_00560B80, for the second kind of notice in the table (the same code) |
 | `func_00561B20` | Does nothing: an empty place in the lobby server's message table |

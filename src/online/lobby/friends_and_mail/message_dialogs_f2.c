@@ -2,8 +2,8 @@
 /* NETWK.BIN, File 2 (the online part of the game): the friends page in the lobby, where you keep a list of up to 50
    friends (other players by their ids). It asks the server where a friend is, lets you pick a friend, delete one,
    search for one or write them mail. Also the user search's steps (finding which lobby each of up to three ids is in)
-   and the widgets (the boxes and lines drawn on screen) of their lists. Waits are in frames (60 a second here: 5,400
-   frames is 90 seconds).
+   and the widgets (the boxes and lines drawn on screen) of their lists. Waits are in frames (30 a second: 5,400
+   frames is 3 minutes).
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
@@ -48,7 +48,7 @@ void FriendCheck_Run(void) {
         break;
     case 2:
         /* Step 2: the answer. 1: not found (mark 2). 2: found; mark 1 when not in a lobby (kind 0), else 3. Either way
-           the row is not asked again for 5,400 frames (90 seconds). */
+           the row is not asked again for 5,400 frames (3 minutes). */
         if (gNetFront.unk1044 == 1) {
             D_006AE41A[0] = 2;
             gFriendTimers[gFriendCheckSlot[0]].frames = 0x1518;

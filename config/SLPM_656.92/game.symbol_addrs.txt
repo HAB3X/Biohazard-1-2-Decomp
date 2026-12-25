@@ -2408,3 +2408,5 @@ Dog_RoamStepF2 = 0x005DB170; // type:func
 Dog_ChaseStepF2 = 0x005DB3C0; // type:func
 // src: BEHAVIOUR File 2 step 3 of gDogHiddenStepsF2: drops in (gDogDropInReach, jump timer), as File 1 Dog_DropInStep
 Dog_DropInStepF2 = 0x005DDB90; // type:func
+// src: BEHAVIOUR the sound number a room object's push plays: byte 5 of its record; File 1 reads it from the kind (rp-C16)
+Grid_GetPushSoundF2 = 0x0068C420; // type:func

@@ -11,6 +11,7 @@ extern int _sceMcFatReadFatData(int idx, int n, int *err);
 /* Gives the block that follows a given block in a file's chain on the card. In: `idx`, the card; `cl`, the block;
    `err`, where to put an error code. Out: the next block. A block marked "free" should never be in a chain, so that
    gives error 0x81019002.
+   Name: Sony's, from Viewtiful Joe's symbol list. The card's file code calls it to follow a file.
    Games: File 1 only.
    Versions: Japanese. */
 // src: SYPHON src/lib/func_002B6D20.c _sceMcFatGetNextClust

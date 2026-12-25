@@ -121,7 +121,10 @@ void release_room_resources(void) {
     Fade_ResetAll();
 }
 
-/* Sets how many vertical blanks each frame waits for, and keeps the number in the options.
+/* Sets the game's frame rate and keeps it in the options (gOptions.halfRate): 0 is 60 frames a second, 1 is 30.
+   Start-up sets 1, so the game runs at 30; only the COLLECTION menu sets 0 while it is open. The TV shows 60 pictures
+   a second (a v-blank each); the picture on screen swaps only after more v-blanks than this number have gone by
+   (flPS2VSyncCallback), so 1 shows each frame for two of them. Name: worked out from what it does.
    File 2 only. */
 void Options_SetFrameWait(s32 frames) {
     set_frame_wait(frames);

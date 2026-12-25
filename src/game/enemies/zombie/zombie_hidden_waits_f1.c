@@ -7,6 +7,10 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
 
+   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
+   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
+   pieces are numbered from 0.
+
    Games: File 1 only.
    Versions: Japanese. */
 
@@ -60,6 +64,7 @@ extern Row60 D_0071A073[];
 extern Row60S D_0071A06E[];
 
 /* Moves the zombie five units toward a point on the ground plane, unless it is already close enough.
+   Called by Zombie_GoToTargetNodeLoop, Zombie_GoToTargetNodeProbe and Zombie_GoToTargetNodeTurn.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -99,11 +104,11 @@ void Zombie_ChaseGoalThenChooseStep(Thing *t) {
         }
     }
     if (!(t->enemyFlags & 0x800)) {
-        Enemy_EnterAction(t, 1, 0);
+        Enemy_EnterAction(t, 1, 0); /* to Zombie_Idle */
     } else if (t->unkD45 == 1) {
-        Enemy_EnterAction(t, 1, 7);
+        Enemy_EnterAction(t, 1, 7); /* to Zombie_ChaseSlopePlus */
     } else if (t->unkD45 == -1) {
-        Enemy_EnterAction(t, 1, 8);
+        Enemy_EnterAction(t, 1, 8); /* to Zombie_ChaseSlopeMinus */
     } else {
         if (--t->timer1 <= 0) {
             Enemy_EndAction(t);
@@ -112,6 +117,7 @@ void Zombie_ChaseGoalThenChooseStep(Thing *t) {
 }
 
 /* The zombie shrinks out of sight, reappears at one of four places at full health and starts its first action.
+   Runs every frame it is in action 4 (Zombie_Downed), step 7.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -154,14 +160,16 @@ void Zombie_ShrinkAndRelocate(Thing *t) {
         if (--t->timer0 < 0) {
             t->visible = 1; /* drawn */
             t->posture = 0;
-            Enemy_EnterAction(t, 1, 0);
+            Enemy_EnterAction(t, 1, 0); /* to Zombie_Idle */
         }
         break;
     }
 }
 
 /* Action 4, step 8 (gZombieDownSteps), reappearing: waits at the stored place of its enemy set; when the room's owner
-   allows it and its slot is free, it refills its health, shows itself and goes back to walking (action 1, step 24).
+   allows it and its slot is free, it refills its health, shows itself and goes back to walking (action 1 step 24,
+   Zombie_StandAtPlacement).
+   Runs every frame it is in action 4 (Zombie_Downed), step 8.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -201,6 +209,7 @@ void Zombie_Reappear(Thing *t) {
 
 /* Action 4, step 9 (gZombieDownSteps), fading out: starts its lying motion, counts 20 frames, then lowers its colour by
    8 a frame until it is gone and hides it.
+   Runs every frame it is in action 4 (Zombie_Downed), step 9.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -253,6 +262,7 @@ void Zombie_FadeOutBody(Thing *t) {
 
 /* Action 5, hidden wait: copies the values of its enemy set, stays hidden until the set is ready, waits the set's
    seconds, then saves its state and starts action 7, step 6 (the door).
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 2.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -286,7 +296,7 @@ void Zombie_WaitThenEnterByDoor(Thing *t) {
     case 2:
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
-            Enemy_EnterAction(t, 7, 6);
+            Enemy_EnterAction(t, 7, 6); /* to Zombie_ComeInLinkedDoor */
         }
         break;
     }
@@ -294,6 +304,7 @@ void Zombie_WaitThenEnterByDoor(Thing *t) {
 
 /* The zombie waits hidden at its set's place until the set releases it, then plays the motion of the door it stands
    at, or starts its first action.
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 3.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -363,6 +374,7 @@ void Zombie_WaitForRelease(Thing *t) {
 
 
 /* The zombie holds the first frame of its motion until its enemy set is released, then plays it out and turns round.
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 8.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -409,7 +421,8 @@ void Zombie_HoldUntilReleased(Thing *t) {
 }
 
 /* Action 5, hidden wait: waits for its enemy set and the set's seconds, then plays two motions in view of the
-   players and goes to action 4, step 12.
+   players and goes to action 4 step 12 (Zombie_GetUpBlend).
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 10.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -462,6 +475,7 @@ void Zombie_WaitThenFallIn(Thing *t) {
 
 /* The zombie plays its two leaving motions, waits for its set to release it, sets the event flag its parameters
    name and goes on to its next action.
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 11.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -532,6 +546,7 @@ void Zombie_SetFlagAndLeave(Thing *t) {
 
 /* Action 5, hidden wait: stays hidden until its enemy set is released, shows itself and waits the set's seconds,
    then plays motion 8 for params[5] x 10 frames and ends the action (Enemy_EndAction picks what its kind does next).
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 14.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -576,7 +591,8 @@ void Zombie_AppearAfterDelay(Thing *t) {
 }
 
 /* Action 5, hidden wait: stays hidden until its enemy set is ready and the set's seconds pass, then plays its
-   walking motion four cycles and goes to action 4, step 12.
+   walking motion four cycles and goes to action 4 step 12 (Zombie_GetUpBlend).
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 18.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -618,6 +634,7 @@ void Zombie_HideThenWalkIn(Thing *t) {
 
 /* Action 5, hidden wait: keeps it hidden until its enemy set is ready and the set's seconds pass, then shows it and
    picks its first step for its kind.
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 19.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -649,7 +666,8 @@ void Zombie_HideThenShowAndChoose(Thing *t) {
 }
 
 /* Action 5, hidden wait: stays hidden until its enemy set is ready and the set's seconds pass, then plays its get-
-   up motion and the one after it and goes to action 4, step 12.
+   up motion and the one after it and goes to action 4 step 12 (Zombie_GetUpBlend).
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 20.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -696,6 +714,7 @@ void Zombie_HideThenGetUp(Thing *t) {
 
 /* The zombie waits hidden for its set's delay, plays four motions in turn, sets the event flag its parameters name
    and goes on to its next action.
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 21.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -773,6 +792,7 @@ void Zombie_RunMotionChain(Thing *t) {
 
 /* Action 5, hidden wait: stays hidden until its enemy set is ready, waits the set's seconds, shows it walking for a
    number of tenths of a second its parameters name, then saves its state and picks its first step for its kind.
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 25.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -820,6 +840,7 @@ void Zombie_HideThenWalkForAWhile(Thing *t) {
 
 /* The zombie waits hidden until its set releases it, then walks to the route point its parameters name with one of
    four motions and hides again; a flag already set skips the walk.
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 27.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -866,6 +887,7 @@ void Zombie_WalkToRoutePoint(Thing *t) {
 
 /* The zombie waits hidden until its set releases it, then appears and waits for an event flag, which starts its
    fall; a flag already set skips all of it.
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 28.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -935,6 +957,7 @@ void Zombie_DropOnFlag(Thing *t) {
 
 /* The zombie waits hidden for an event flag and a delay, then drops to the floor and plays its landing motions; a
    flag already set skips all of it.
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 32.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1019,7 +1042,8 @@ void Zombie_DropToFloor(Thing *t) {
 
 
 /* Action 5, hidden wait: stays hidden until its enemy set is ready, waits the set's seconds, then starts its swipe
-   (action 2, step 11).
+   (action 2 step 11, Zombie_Swipe).
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 35.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

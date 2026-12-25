@@ -18,6 +18,8 @@ extern char netcnfif_card_service_stack[]; /* 0x1000 (4,096) bytes of working me
    processor. It hands the job the open, read and close steps (my_open and my_read in their own files, my_close in
    netcnfif_glue.c). The online menus start it before the saved settings are read.
    In: `arg`, the job's priority (which jobs run first). Out: the job's number, or a negative number.
+   Called by load_netcnf_modules.
+   Name: from Syphon Filter's decomp.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: SYPHON src/lib/func_002BCA88.c sceNetcnfifCreateMc2Thread

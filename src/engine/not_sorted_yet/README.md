@@ -73,7 +73,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `open_archive_member_by_name` | Opens an archive member by name in one of two archives and returns its handle, or 0 when it is not found |
 | `reset_session_state` | Clears the options and session state (0x100 bytes from gOptions) and the heap checkpoints |
 | `release_room_resources` | Releases the room's models, motions and cached resources, including overlay 2's groups when it is loaded |
-| `Options_SetFrameWait` | Sets how many vertical blanks each frame waits for, and keeps the number in the options |
+| `Options_SetFrameWait` | Sets the game's frame rate and keeps it in the options (gOptions.halfRate): 0 is 60 frames a second, 1 is 30 |
 | `set_starting_flag_bits` | Sets the flag bits listed in three byte lists |
 | `pad0_is_dualshock2` | Whether pad 0 is a DualShock 2 (analog with pressure: flags 0x73) |
 | `func_001B2A80` | Forgets the area each enemy group's kinds were collected for and the first two models, and fills gRoomEnemyKinds with 0xFF |
@@ -212,7 +212,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `set_frame_wait` | Stores how many vertical blanks each frame waits for |
+| `set_frame_wait` | Stores how many v-blanks (the TV's 60 pictures a second) each frame lasts beyond one, D_00281E08 (the swap code's nextSwapWait): 0 for 60 frames a second, 1 ... |
 | `func_001A0990` | Stores a value in a graphics state word |
 | `func_001A8A90` | Returns 1 |
 | `func_001AC0A0` | Returns 0 |

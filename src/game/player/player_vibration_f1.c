@@ -1,6 +1,11 @@
 // cc: mwcps2-3.0.3-020716 -O3 -str readonly
 /* FILE 1 ONLY | game > player > player_vibration_f1.c */
-/* Player. */
+/* Shaking this player's controller (File 1), and which online state messages may change a pair's step. The file
+   builds with the older compiler mwcps2-3.0.3-020716 (its switch tables use `addi`, an add that stops the program on
+   overflow), as the original does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 
 #include "common.h"
 #include "ver.h"
@@ -11,14 +16,21 @@
 #include "game_player_f1_decls.h"
 #include "player_vibration_f1_decls.h"
 
-/* Selector 5 takes the vibration pattern from the held weapon's category. */
+/* The shake for each weapon shake class (byte 0 of the weapon's row of D_006E5948), for selector 5. */
 u8 D_006DEC68[] = { 6, 6, 6, 7, 6, 7, 8, 6, 8 };
 
-/* Authority actor's controller vibration: selector 3 by a value of the actor's (0xC8 and 0x2BC thresholds), 4 and 6
-   to 8 fixed patterns, 5 from the held weapon's table.
-   File 1 only. */
-/* Written this way so it rebuilds the original exactly; the game plays the same. match: the three-way pattern is one
-   ternary chain feeding a single call, as the original does.
+/* Shakes the controller (pad 0) when the character is this machine's own player, by what happened (a):
+     3     a hit: shake 1 for damage under 201, 2 under 700, else 3
+     4     shake 4
+     5     the held weapon's shake (D_006DEC68 by the weapon's class; class 0: none)
+     6-8   shakes 1, 2 and 3
+   Runs when the character is hurt, bleeds or is poisoned, mashes or breaks free in a hold, takes a health item's
+   effect, and the like; you feel the controller shake. In: o, the character; a, as above. Out: nothing.
+   Name: worked out from what it does.
+   Code note (match): the three-way choice for selector 3 is one chain of ?: feeding one call, as the original does.
+
+   How the games differ: File 2's is in player_vibration_f2.c (its weapon row gives the shake directly).
+
    Games: File 1 only.
    Versions: Japanese. */
 void Player_StartVibration(DrawObjFull *o, s32 a) {
@@ -57,9 +69,17 @@ void Player_StartVibration(DrawObjFull *o, s32 a) {
     }
 }
 
-/* An action request (kind 1) for action 0xA2 or 0xAD: 3 when the actor's byte 0x54F is not 0x16 (0x3B) or it already
-   runs that action, else 1; 0 for every other request.
-   File 1 only. */
+/* Online: says how much of another machine's whole-state message to take for a character in a pair. req is the
+   message's step (req[0] the action, req[1] the step). For action 1, step 0xA2 (the shouldered pair) or 0xAD (held up),
+   answers 3 (keep its own place and step) when this copy is not in the matching motionKind (0x16 or 0x3B) or is in
+   that step already, else 1 (keep its place, take the step); any other message: 0 (take both).
+   Runs when a whole-state or place message arrives (Char_ReceiveUpdate: bit 1 keeps the place, bit 2 the step).
+   In: t, the character; req. Out: 0, 1 or 3.
+   Name: worked out from what it does.
+   Code note (match): the unused step numbers are listed so the compiler makes the jump table.
+
+   Games: File 1 only.
+   Versions: Japanese. */
 s32 classify_actor_action_A2(Thing *t, u8 *req) {
     s32 r = 1;
 
@@ -76,8 +96,7 @@ s32 classify_actor_action_A2(Thing *t, u8 *req) {
                 return 3;
             }
             return r;
-        /* Written this way so it rebuilds the original exactly; the game plays the same. match: the unused table
-           values are listed so the compiler emits the jump table */
+        /* Every other step: take both. */
         case 0x98: case 0x99: case 0x9A: case 0x9B: case 0x9C: case 0x9D: case 0x9E: case 0x9F:
         case 0xA0: case 0xA1: case 0xA3: case 0xA4: case 0xA5: case 0xA6: case 0xA7: case 0xA8:
         case 0xA9: case 0xAA: case 0xAB: case 0xAC:

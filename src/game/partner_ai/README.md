@@ -12,54 +12,54 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `Partner_RunMoveStep` | Runs step k of the table at 0x839CA0 |
-| `Partner_StepWalk` | Looks for the way on (advance_single_actor_navigation into unk105A): 3 when there is none; 4 when, waiting (unkFF6 3-5), the place it heads for is a room link; ... |
-| `AngleRad` | A 16-bit angle in radians |
-| `send_partner_near_enemy` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `Partner_RunMoveReason` | The moving step: runs the table entry for the thinking step's next state (moveReason), then ends it (flag 4) |
-| `control_primitive0_stub` | Not done |
-| `Partner_HoldButton400UntilAction` | Sub-step: holds button 0x400 until action 0x80, then until the second action step or a weapon without flag 2 |
-| `Partner_WaitForAction0` | Sub-step: waits for action 0 |
-| `Partner_StepWalkWaitFinish` | Sub-step: table entries 1, then 2 countdown times, then 3 |
-| `approach_target_until_near` | Sub-step: walks up to the watched character (backing off when it is behind); 2 when it is within reach |
-| `Partner_StepWalkFirstThenWait` | Sub-step: table entry 5 (2: give up the whole step), entry 1, entry 2 countdown times, entry 3 |
-| `Partner_StepAimAndUse` | Sub-step: entry 1, hold the aim until in reach (single_target_within_descriptor_reach) or the time limit (unk1046) ends, entry 2 countdown times, entry 3 |
-| `reason3_behavior_stub` | Not done |
-| `move_single_actor_away_from_target` | Sub-step: runs away from the watched thing while it is within 1000 |
-| `Partner_StepDone2` | Nothing to do: done |
-| `Partner_StepDone3` | Nothing to do: done |
-| `Partner_StepDone4` | Nothing to do: done |
-| `single_reason_two_behavior_pending_stub` | Not done |
-| `reason2_behavior1_arrival_thunk` | wait_within_waypoint_radius |
-| `wait_within_waypoint_radius` | Sub-step: until within 50 of unk101C |
-| `dispatch_reason2_behavior` | Runs entry k of the table at 0x839CC0 |
-| `dispatch_reason3_behavior` | Runs entry k of the table at 0x839CF0 |
-| `single_actor_special_reason_or_slot_flag` | 1 for type other than 0, or with nothing in hand while the next state is 6 |
+| `Partner_RunMoveStep` | Runs row k of the fight's moving rows (jtbl_00839CA0, listed at the file top) for one frame; answers what the row answers (1 when it has finished) |
+| `Partner_StepWalk` | One frame of the partner's walk along its way (advance_single_actor_navigation) |
+| `AngleRad` | Turns a game angle (0x10000 is a full turn) into radians, for send_partner_near_enemy |
+| `send_partner_near_enemy` | Sets the partner walking to a spot near its watched enemy, for the fight actions that walk (fighting_steps.c) |
+| `Partner_RunMoveReason` | Moving step 3, the fight's moving step: runs one moving row every frame, from the table for the moving reason the task chose (moveReason 1, 4, 5, 6: ... |
+| `control_primitive0_stub` | Moving row 0: does nothing and never finishes (answers 0) |
+| `Partner_HoldButton400UntilAction` | Moving row 1, raise the weapon: holds the aim button until the partner stands aiming (motion kind 0x80), then until it is in step 1 of its action, or at once ... |
+| `Partner_WaitForAction0` | Moving row 3, stand: holds no buttons and waits until the partner is in motion kind 0; then answers 1 |
+| `Partner_StepWalkWaitFinish` | Moving row 4, aim and fire: row 1 (raise the weapon), row 2 (fire) once for each shot left in countdown, then row 3 (stand) |
+| `approach_target_until_near` | Moving row 5, walk up: runs the partner toward the watched enemy (stepping backward when the enemy is behind it) until the enemy is in the weapon's reach, ... |
+| `Partner_StepWalkFirstThenWait` | Moving row 6, walk up and fire: row 5 (walk up; its answer 2 ends the whole moving step), then as row 4: raise the weapon, fire for each shot in countdown, ... |
+| `Partner_StepAimAndUse` | Moving row 7, aim and wait for reach: row 1 (raise the weapon), then holds the aim button and presses button 0x800 (CTRL_USE_ITEM) until the enemy is in reach, ... |
+| `reason3_behavior_stub` | Rows 0 and 5 to 9 of the moving-reason-3 table: do nothing and never finish (answer 0) |
+| `move_single_actor_away_from_target` | Moving-reason-3 row 1, run away: the partner turns its back on the watched enemy and runs until it is more than 1000 game units away; then answers 1 |
+| `Partner_StepDone2` | Moving-reason-3 row 2: nothing to do; answers 1 (finished) at once |
+| `Partner_StepDone3` | Moving-reason-3 row 3: nothing to do; answers 1 (finished) at once |
+| `Partner_StepDone4` | Moving-reason-3 row 4: nothing to do; answers 1 (finished) at once |
+| `single_reason_two_behavior_pending_stub` | Rows 0 and 3 to 9 of the moving-reason-2 table: do nothing and never finish (answer 0) |
+| `reason2_behavior1_arrival_thunk` | Moving-reason-2 row 1: wait_within_waypoint_radius |
+| `wait_within_waypoint_radius` | Waits until the partner is within 50 game units of the next place on its way (nextPos); then answers 1 |
+| `dispatch_reason2_behavior` | Runs row k of the moving-reason-2 table (jtbl_00839CC0) for one frame |
+| `dispatch_reason3_behavior` | Runs row k of the moving-reason-3 table (jtbl_00839CF0) for one frame |
+| `single_actor_special_reason_or_slot_flag` | Whether a computer-controlled character keeps its gun level when it aims (the aiming code then sets aimPitch to 0): 1 for anything that is not a player ... |
 
 ### [choosing_a_goal.c](choosing_a_goal.c)
 
 | Function | What it does |
 |---|---|
-| `HelpChanceRow` | The row of the chance table D_007F1EB0 for how the player needs help: the dying row for 1, else the other |
-| `Partner_ChooseGoal` | The partner picks what to think about (Partner_SetGoal's step) when it may: the urgent cases first, then its strongest wish (weights) |
-| `test_single_actor_goal_interruption_mask` | Whether something in `mask` happened that should stop the partner's thinking step (0: it is busy and can't be stopped) |
-| `Partner_RunGoal` | A partner's thinking: its steps until one says stop |
-| `dispatch_single_actor_off_room_action` | The partner's moves for this frame (unk105B set) |
-| `dispatch_actor_action_unless_paused` | The partner's moves for this frame |
-| `Partner_StepFrame` | A partner's frame: its controls cleared, then (unless paused or held) its AI drives them |
-| `func_00822520` | A partner's look at the scene each frame (File 2's version of func_00822520: it adds reaction 18 and 19, a third queued reminder and more timers, and passes ... |
-| `Partner_ResetBrain` | A partner's AI from the start (players that are partners only) |
-| `Partner_SetProfile` | Its mode (one of 0x14) |
-| `Partner_SetGoal` | Sets the partner's goal to v and clears its thinking-step state and timers; the old goal is kept in unkFF6 when v is 0 |
-| `Partner_SetAction` | Remembers the actor's current action as its previous one, sets the new action, and clears its steps |
-| `Partner_ClearSubSteps` | Clears the actor's four move steps and its extra step counter |
-| `Partner_IsBusy` | Whether the partner is busy (in an action outside the free ones, held, or 0xBA0 & 0x200) |
-| `Partner_SendRoomMessage` | Queues a room message for the actor carrying one control byte |
-| `single_actor_goal_support_no_op` | Empty |
-| `Partner_OtherIsBusy` | 1 while the other character is in one of the listed actions or states (unk54F, status bits) |
-| `Partner_GoalReset` | Thinking step: back to step 0 |
-| `single_actor_goal_zero_returns_zero` | Not done |
-| `Partner_IsNotIdle` | 1 in actions above 5, with flags 0x30000 or status 0x200 |
+| `HelpChanceRow` | Which row of D_007F1EB0 (the chance to go and help) to use: row 1 when the player is dying (how 1), row 0 when the player is in danger |
+| `Partner_ChooseGoal` | The partner picks its next goal (the goal list is at the file top) |
+| `test_single_actor_goal_interruption_mask` | Asks whether the partner's current goal should stop because something it cares about happened |
+| `Partner_RunGoal` | The partner's thinking for this frame: chooses a goal when the old one has ended, runs that goal's thinking step, and repeats while the step asks for it ... |
+| `dispatch_single_actor_off_room_action` | The partner's moves for this frame while it is in a room off screen (unk105B set): sets its motion kind for its moving step, then runs the step from the ... |
+| `dispatch_actor_action_unless_paused` | The partner's moves for this frame in the room on screen: runs its moving step (table D_00839460, by aiStep), except while the game's option byte unk10[2] is ... |
+| `Partner_StepFrame` | One frame of a computer partner's brain |
+| `func_00822520` | A partner's look round, every frame before it thinks (Partner_StepFrame / update_partner_frame) |
+| `Partner_ResetBrain` | Starts a computer partner's brain afresh: no goal, no moving step, mode 0, the idle remark in 60 frames, no queued ad-lib, no item kept for later |
+| `Partner_SetProfile` | Gives the partner mode `mode` (0 to 19, D_00838860): the mode's wishes become its own, and the "now" and danger parts are cleared |
+| `Partner_SetGoal` | Gives the partner goal v (the list is at the file top) and starts its thinking step from the beginning |
+| `Partner_SetAction` | Gives the partner moving step v (D_00839460's list) and starts it from the beginning; the old one is kept in prevAiStep |
+| `Partner_ClearSubSteps` | Starts the partner's moving step from the beginning: its four step counters and wayBusy back to 0 |
+| `Partner_IsBusy` | Whether the partner is busy: 1 in any move but the free ones listed (no special move, walking, running, turning round, at a door, down and some others), with ... |
+| `Partner_SendRoomMessage` | Sends the room a message about this partner carrying one byte, v (Room_QueueActorMessage) |
+| `single_actor_goal_support_no_op` | Does nothing |
+| `Partner_OtherIsBusy` | Whether the player is too busy to be handed an item: 1 in the moves listed (at doors, walking to a spot, picking up and others), with flag 0x10000, 0x20000 or ... |
+| `Partner_GoalReset` | Goal 6's thinking step: ends the goal at once, so the partner chooses again next frame |
+| `single_actor_goal_zero_returns_zero` | Goal 0's thinking step: does nothing, returns 0 |
+| `Partner_IsNotIdle` | Whether the partner is doing something: 1 in any move but motion kinds 0 to 5 (File 2: 0 to 3 and 5), with flag 0x10000 or 0x20000, or with status bit 0x200 ... |
 
 ### [choosing_a_goal_f2.c](choosing_a_goal_f2.c)
 
@@ -67,11 +67,11 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `Partner_Restart` | Starts a computer partner over: its AI's fields, the timers (random, half at 30 frames a second) and mode 0 |
-| `func_007E97D0` | (File 2's 0x10D8-0x10F3; object.h has no fields there.) |
-| `Partner_SetModesForRoom` | Gives the three players the area's mode (D_008391A0) |
-| `update_partner_frame` | A partner's frame: its controls cleared, then (unless paused or held) its AI drives them (File 2's copy of Partner_StepFrame) |
-| `run_partner_step_0b` | The partner's thinking step 0xB: waits for unkFF8 to clear, then picks by 0xCBE |
+| `Partner_Restart` | Starts a computer partner's brain afresh when the scenario starts: no goal, no moving step, no queued ad-lib, the idle remark in 60 frames, its level with the ... |
+| `func_007E97D0` | Gives partner o the scenario's mode set n: the mode number comes from the scenario's table (D_007F23C0) by n, o's character and the lead player's character; ... |
+| `Partner_SetModesForRoom` | When a room starts, gives players 0 to 2 the mode set for this room in this scenario (D_008391A0, by room and D_003137BE[0]; 0 when the room is not listed) |
+| `update_partner_frame` | One frame of a computer partner's brain, File 2's copy of Partner_StepFrame |
+| `run_partner_step_0b` | Goal 16's thinking step: starts moving step 11 (func_007DB970, using weapon 0x3F) and waits for it to end; then sorts the partner's items if an item event ... |
 
 ### [danger_f1.c](danger_f1.c)
 
@@ -93,39 +93,39 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `select_single_reference_state_five_task` | Picks task 5 for the actor with a 30% chance when the first player is in action 5 and the danger table or the held-item test allows it; returns 1 if it did |
-| `Partner_IsReadyToAct` | 0 in actions 0x1A, 0xA, 0x27, 6, 0x31 or with flag 0x10000; 1 when poisoned (8), in action 0x3B, when unk1080 is 1, unk108A is set or status 0x200; else 0 ... |
-| `Partner_ShouldEndFightStep` | Whether any of the conditions mask asks about holds, so the partner's step should stop; 1 too when it watches no character |
-| `select_flag_policy_task` | Picks the partner's next step by its character's odds, when the character it watches allows it |
-| `select_vertical_fallback_task` | Unless it holds a loaded weapon that needs loading and the watched character is within reach: when the partner stands more than 50 above that character, ... |
-| `Partner_RunFightThink` | Moving step: in our room, goes to the nearest enemy-watching place (choose_weighted_admitted_room_node), draws (movement 0xE), then picks the thinking step ... |
-| `run_policy_cat0_bucket0` | As run_policy_cat0_bucket1, but by the weapon in hand (unkCA8): step 0xC8 unless it is one of the weapons flagged 0x10 whose item still has some left |
-| `run_policy_cat0_bucket1` | Thinking step: idle until something starts it; when free and empty handed, step 0xC8 |
-| `run_policy_cat0_bucket2` | The same as run_policy_cat0_bucket1 |
-| `run_policy_cat1_bucket0` | Thinking step: idle (select_policy_task_random mode 1), then the sub-steps by state |
-| `run_policy_cat1_bucket1` | The same with another state 0x32 |
-| `run_policy_cat1_random` | The same, timed: states 0x32/0x96/0xA0 pick 0x33 or 0x34 at random |
-| `run_policy_fallback_bucket3` | Thinking step: timed; goes straight to step 0xC8 when select_single_reference_state_five_task lets it |
-| `run_policy_cat2_bucket1` | Thinking step: when Enemy_IsInterestedInPlayerTarget lets it at the watched character, step 0xC8 |
-| `run_policy_cat3_bucket0` | Thinking step: idle (mode 0), state 0x32 by run_nested_random_cond12_16 |
-| `run_policy_cat5_bucket0` | Thinking step: idle (mode 0), the attack states by run_nested_target_relation_conds |
-| `run_policy_cat5_bucket1` | The same as run_policy_cat5_bucket0 |
-| `run_policy_cat5_bucket2` | Thinking step: timed; picks the attack state by unk104C[4], reach and chance |
-| `run_policy_cat6_bucket0` | Thinking step: idle, else select_vertical_fallback_task; the attack states by run_nested_desc_random_tasks |
-| `run_policy_cat6_bucket1` | The same with run_nested_desc_random_tasks_alt |
-| `run_policy_cat6_bucket2` | run_policy_cat6_bucket0, timed |
-| `snapshot_single_actor_policy_item_status` | Clears the step's flags (1 with an item in hand) and keeps get_item_priority_no_actor of it |
-| `mark_policy_target_changed` | Sets flag 2 when the watched thing isn't the one it chose (unk106E) |
-| `Partner_ScoreRisk` | The partner's score: by Player_GetHealthLevel and Player_GetVirusLevel, its status bits 1 and 2 and the item in hand |
-| `Partner_RiskClass` | Which of the character's three thresholds n reaches (3, 0, 1; else 2) |
-| `goal5_target_policy_adapter` | Moving step 0x82C8C0 |
-| `policy_cat2_bucket0_thunk` | Thinking step 0x82D030 |
-| `policy_cat2_bucket2_thunk` | Thinking step 0x82D350 |
-| `policy_cat3_bucket1_thunk` | Thinking step 0x82D860 |
-| `policy_cat3_bucket2_thunk` | The same |
-| `policy_cat4_bucket0_thunk` | Thinking step 0x82D030 |
-| `policy_cat4_bucket1_thunk` | Thinking step 0x82D690 |
-| `policy_cat4_bucket2_thunk` | Thinking step 0x82D850 |
+| `select_single_reference_state_five_task` | A fight plan's task chooser: while the player is in action 5, picks task 100 (moving reason 5) by a 30% chance, when D_007F1EB9's byte for the partner's ... |
+| `Partner_IsReadyToAct` | Whether a fight task may stop now |
+| `Partner_ShouldEndFightStep` | Whether a fight task should stop: 1 when any event the mask asks about has happened, or when the partner watches no enemy |
+| `select_flag_policy_task` | A fight plan's task chooser, only while the watched enemy's set has bit 2: by the plan's percent chances (D_00839500), task 210 (reason 2), else task 150 or ... |
+| `select_vertical_fallback_task` | A fight plan's last task chooser (class 6 plans): when the partner stands more than 50 game units above the enemy, task 200 (reason 2, move about) |
+| `Partner_RunFightThink` | Goal 5's thinking step: the fight |
+| `run_policy_cat0_bucket0` | A fight plan (D_00839BA0: enemy class 0, strong) |
+| `run_policy_cat0_bucket1` | A fight plan (D_00839BA0: enemy class 0, middle) |
+| `run_policy_cat0_bucket2` | A fight plan (D_00839BA0: enemy class 0, weak) |
+| `run_policy_cat1_bucket0` | A fight plan (D_00839BA0: enemy classes 1, 2 and 4, strong) |
+| `run_policy_cat1_bucket1` | A fight plan (D_00839BA0: enemy class 1, middle) |
+| `run_policy_cat1_random` | A fight plan (D_00839BA0: enemy classes 1, 2 and 4, weak) |
+| `run_policy_fallback_bucket3` | The fallback fight plan, column 3 of every enemy class (risk score 200 or more, or below 0) |
+| `run_policy_cat2_bucket1` | A fight plan (D_00839BA0: enemy classes 2 and 4, middle) |
+| `run_policy_cat3_bucket0` | A fight plan (D_00839BA0: enemy class 3, strong, middle and weak) |
+| `run_policy_cat5_bucket0` | A fight plan (D_00839BA0: enemy class 5, strong) |
+| `run_policy_cat5_bucket1` | A fight plan (D_00839BA0: enemy class 5, middle) |
+| `run_policy_cat5_bucket2` | A fight plan (D_00839BA0: enemy class 5, weak) |
+| `run_policy_cat6_bucket0` | A fight plan (D_00839BA0: enemy class 6, strong) |
+| `run_policy_cat6_bucket1` | A fight plan (D_00839BA0: enemy class 6, middle) |
+| `run_policy_cat6_bucket2` | A fight plan (D_00839BA0: enemy class 6, weak) |
+| `snapshot_single_actor_policy_item_status` | Before a fight plan starts: clears the fight's flags, sets flag 1 when the partner holds an item, and keeps the item's rank (get_item_priority_no_actor) so a ... |
+| `mark_policy_target_changed` | Every frame of a fight plan: sets flag 2 when the most dangerous enemy is no longer the one the partner watches, or there is none |
+| `Partner_ScoreRisk` | The partner's risk score for choosing a fight plan: health level 50, 30, 0 or -30 points (levels 0 to 3), virus level 10, 0, -10 or -20, bleeding (status bit ... |
+| `Partner_RiskClass` | The partner's risk class from its score n, by its character's three thresholds (D_00839B20, D_00839B24, D_00839B28; character 0: 200, 61, 31): 3 at the first ... |
+| `goal5_target_policy_adapter` | Goal 5 (fight) in the goal table: runs Partner_RunFightThink |
+| `policy_cat2_bucket0_thunk` | Fight plan for enemy class 2, strong: the same as run_policy_cat1_bucket0 |
+| `policy_cat2_bucket2_thunk` | Fight plan for enemy class 2, weak: the same as run_policy_cat1_random |
+| `policy_cat3_bucket1_thunk` | Fight plan for enemy class 3, middle: the same as run_policy_cat3_bucket0 |
+| `policy_cat3_bucket2_thunk` | Fight plan for enemy class 3, weak: the same as run_policy_cat3_bucket0 |
+| `policy_cat4_bucket0_thunk` | Fight plan for enemy class 4, strong: the same as run_policy_cat1_bucket0 |
+| `policy_cat4_bucket1_thunk` | Fight plan for enemy class 4, middle: the same as run_policy_cat2_bucket1 |
+| `policy_cat4_bucket2_thunk` | Fight plan for enemy class 4, weak: the same as run_policy_cat1_random |
 
 ### [fighting_plans_f2.c](fighting_plans_f2.c)
 
@@ -150,11 +150,11 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 | `dispatch_single_policy_condition_by_id` | Runs step k of the table at 0x839C10 |
 | `dispatch_alt_task_with_status` | Runs step k of the table at 0x839C70; with flag 0x10, sets status bit 0x2000000 first |
 | `start_single_actor_action_three_behavior` | Ends the current step: clears flag 4, keeps v, and switches to step 3 |
-| `run_nested_cond1_0ef01004` | Thinking step 1 (needs single_target_within_descriptor_reach first, else step 2 for 200 frames) |
-| `run_nested_cond2_0ef3d004` | Thinking step 2 (needs single_target_within_descriptor_reach first, else step 2 for 200 frames) |
-| `run_nested_cond6_0efbd004` | Thinking step 0x6: needs single_target_within_descriptor_reach (else step 2 for 200 frames); then on to its second stage |
-| `run_nested_cond6_0ef3d004` | Thinking step 0x6: needs single_target_within_descriptor_reach (else step 2 for 200 frames); then on to its second stage |
-| `run_nested_cond6_0efff004` | Thinking step 0x6: needs single_target_within_descriptor_reach (else step 2 for 200 frames); then on to its second stage |
+| `run_nested_cond1_0ef01004` | Thinking step 1 (needs single_target_within_descriptor_reach first, else task 200, moving reason 2) |
+| `run_nested_cond2_0ef3d004` | Thinking step 2 (needs single_target_within_descriptor_reach first, else task 200, moving reason 2) |
+| `run_nested_cond6_0efbd004` | Thinking step 0x6: needs single_target_within_descriptor_reach (else task 200, moving reason 2); then on to its second stage |
+| `run_nested_cond6_0ef3d004` | Thinking step 0x6: needs single_target_within_descriptor_reach (else task 200, moving reason 2); then on to its second stage |
+| `run_nested_cond6_0efff004` | Thinking step 0x6: needs single_target_within_descriptor_reach (else task 200, moving reason 2); then on to its second stage |
 | `run_nested_cond10_0ef31004` | Thinking step 0xa |
 | `run_nested_cond10_0ef31004_alt` | Thinking step 0xa: set up, then once set up (stage 1) looks for its chance |
 | `run_nested_cond21_0ef0d004` | Thinking step 0x15: set up, then once set up (stage 1) looks for its chance |
@@ -169,7 +169,7 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 | `task_step_action4_random_units` | The same with one to three attacks (times five with flag 8) |
 | `task_step_action4_3_or_15_units` | The same with three |
 | `task_step_action4_target_units` | Sub-step: attacks the watched thing 0x14 times (enemy type 0x2B with def 0), else 0x100 |
-| `single_task_step_route_request_kind_two` | Sub-step: send_partner_near_enemy kind 2 (when it takes over: step 2 for 200 frames), then wait for Partner_StepWalk |
+| `single_task_step_route_request_kind_two` | Sub-step: send_partner_near_enemy kind 2 (when it takes over: task 200, moving reason 2), then wait for Partner_StepWalk |
 | `eft01_set` | The same with the caller's kind |
 | `single_task_step_route_kind_zero_thunk` | eft01_set kind 0 |
 | `single_task_step_route_kind_one_thunk` | eft01_set kind 1 |
@@ -194,28 +194,28 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `collect_sorted_room_links` | The links out of room id's variant that obj can take and a way reaches (dispatch_single_room_route_policy, from place to the link's place, or back with ... |
-| `Partner_ListReachableLinks8` | collect_sorted_room_links with the listed indices kept as bytes |
-| `select_actor_room_route` | The partner's next two places (and points) toward unk100D in room `room` (another room: select_single_cross_room_route) |
-| `select_single_cross_room_route` | The partner's way from place `from` of room id to place `to` of another room: through a link of id's that leads into room and is a link's pair there, else ... |
-| `Partner_SearchLinkChain` | The way from link from's room on to link to: a link out of it that obj can take whose other end is to, or else, through links the table joins to `to` ... |
-| `dispatch_single_room_route_policy` | The way from place `from` to place `to` of room id (mode 0, 1 or 2 picks the search): the next places and their points; \*link gets the room link at `to` the ... |
-| `find_single_cross_room_link_by_triplet` | The room link at place `place` of room/variant, or NULL |
-| `find_admitted_single_cross_room_link` | The room link at place `place` of room/variant that obj can take (admit_single_cross_room_link_condition), or NULL |
-| `admit_single_cross_room_link_condition` | Tells whether the room condition recorded for a cross-room link holds for the actor |
-| `follow_first_ranked_room_route_recursive` | The depth-first part of select_room_route_from_four_rankeds: from place `at` on to `to` by each place's first-ranked route step; \*next gets the second step (at ... |
-| `Route_PickCheapestHop` | Search 3 for the shortest way from `from` to `to`: each place `from` leads to, then search_neighbor_room_costs on |
-| `search_neighbor_room_costs` | The search's walk from place at toward to (four links a place): the length of the shortest way found (10000: none), its first step in \*next at depth 1 |
-| `select_room_route_from_four_rankeds` | The way from `from` to `to` by up to four ranked route steps, skipping places this partner has already seen, then follow_first_ranked_room_route_recursive on; ... |
-| `follow_ranked_room_route` | The depth-first part of search 1: from place `at` on to `to`; \*next gets the second step (at depth 1), \*dist adds up |
-| `select_room_route_from_first_ranked` | Search 1 for the way from `from` to `to`: the first route step, then follow_ranked_room_route on |
-| `BitOf` | Bit b of w |
-| `resolve_actor_applicable_room_condition` | Switch n of room id if it concerns the partner (kind 1: by who), else -1 |
+| `collect_sorted_room_links` | Lists the doors (links) out of a room that the partner can use and walk to, nearest first |
+| `Partner_ListReachableLinks8` | The same as collect_sorted_room_links, but the links' numbers go into a list of bytes |
+| `select_actor_room_route` | The partner's next two places on its way to its goal place (goalPlace in goalRoom) |
+| `select_single_cross_room_route` | Plans the partner's way from place `from` of room id to place `to` of another room |
+| `Partner_SearchLinkChain` | Follows doors from room to room: from the far end of door `from`, looks for a door out of that room whose other end is door `to`; else goes on through each ... |
+| `dispatch_single_room_route_policy` | The way from place `from` to place `to` inside room id |
+| `find_single_cross_room_link_by_triplet` | The door at a place of a room in a layout (room, variant, place), or none (NULL) |
+| `find_admitted_single_cross_room_link` | The same as find_single_cross_room_link_by_triplet, but only a door whose switch lets the partner through |
+| `admit_single_cross_room_link_condition` | Whether a door's switch lets the partner through (admit_single_room_condition_record with the door's switch) |
+| `follow_first_ranked_room_route_recursive` | The rest of search 0's walk: from place `at` it follows each place's best way (rank 0 of the room's ranked ways) until it reaches `to`, without going back over ... |
+| `Route_PickCheapestHop` | Search 2: the shortest way from place `from` to `to` in room id, trying every way from each place (search_neighbor_room_costs) |
+| `search_neighbor_room_costs` | The rest of search 2: from place `at` it tries all four ways out, and on from each, without going back over a place |
+| `select_room_route_from_four_rankeds` | Search 0: the way from place `from` to `to` in room id by the room's table of ranked ways (up to four per place and goal), skipping places the partner has ... |
+| `follow_ranked_room_route` | The rest of search 1's walk |
+| `select_room_route_from_first_ranked` | Search 1: as search 0 (select_room_route_from_four_rankeds), but it tries only the best first step |
+| `BitOf` | Whether bit b of w is set (not 0: set) |
+| `resolve_actor_applicable_room_condition` | Whether switch n of room id concerns this partner |
 | `admit_single_room_condition_record` | Whether switch n of room id lets the partner through |
-| `admit_single_room_node_edge` | Whether the partner may go from place `from` to `to` (-1: just whether it may leave `from`) in room id: the way's kind, its conditions, and the place's switch |
-| `get_single_actor_cross_room_visit_mask` | Player n's buffer |
-| `clear_link_visits_and_occupancy` | Clears player n's buffer and its bit in every room's places |
-| `Links_ReachableBy` | A player's byte for link i (the link buffers) |
+| `admit_single_room_node_edge` | Whether the partner may take the way from place `from` to `to` in room id (`to` -1: whether it may leave `from` at all) |
+| `get_single_actor_cross_room_visit_mask` | Player n's list of doors it has tried (one byte per door, in gPartnerBufs.buf) |
+| `clear_link_visits_and_occupancy` | Forgets the way player n has walked: clears its list of tried doors and its seen bit on every place of every room (128 rooms, 128 places each) |
+| `Links_ReachableBy` | Whether the door table joins door i to a second door through other rooms (1 yes): a byte of gPartnerBufs.unk8, one per pair of doors |
 
 ### [following_and_waiting.c](following_and_waiting.c)
 
@@ -300,27 +300,27 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `classify_item_capacity_or_combine` | Whether the partner can take item: 1 when it has room (Char_GetItemRoom, two for 0x20000 items), 3 when character 6's extra slots have room, 4 when it combines ... |
-| `plan_single_inventory_keep_or_replace` | With no room for item: which of the partner's items to give up for it |
-| `Partner_FindItemInZones` | Picks the first item zone in the list whose item lies free in our room, may go to this partner and fits its inventory (classify_item_capacity_or_combine); ... |
-| `Partner_TakeItem` | Takes item into a free slot (Char_AddItem), or character 6's extra slots; with none free first gives up one of its own it need not keep (the last usable one) |
-| `classify_single_item_combine_or_consume` | Whether the partner wants item: for an item with flag 2, 2 (and \*at) when it has a stack of it that isn't full; for flag 4 (a cure), 1 when it helps what ails ... |
-| `does_cure_help_partner` | 1 when a cure (item flag 4) helps what ails the partner (bleeding, status 1, the virus level, or health under its character's share) |
-| `find_weapon_taking_ammo` | For ammunition (item flags 0xC02): when the weapon picked from what the partner holds takes it (Item_GetCombineKind 1, 7, 0xC or 0x16), 2 with the weapon in ... |
-| `Identity_U16` | Returns its argument unchanged; keeps the compiler from folding the value away |
-| `acquire_or_replace_single_inventory_item` | Written this way so it rebuilds the original exactly; the game plays the same |
-| `apply_inventory_admission` | The partner does what it picked up item for (how: 1 take it, 2 with at, 3, 4 ...), then the reservations go; single_inventory_refresh_main_thunk if it did |
-| `select_item_partner_action` | Whether the partner should load the weapon in hand (the ammunition Partner_FindReloadItem finds into at): with no enemy, or with few rounds left and its enemy ... |
-| `Partner_ServiceInventoryEvents` | The partner's requests (inventoryEvents: 1 pick up an item, 2 ..., 4, 8 items, 0x10, and 0x20 for an item the player asks about), each taken once: 1 when one ... |
-| `Partner_GoalUseItemA` | Thinking step 0 (idle): on first entry Partner_SetAction 4; when it isn't moving, Partner_ServiceInventoryEvents on unk1096 (1 if that acted), else back to ... |
-| `run_single_actor_goal_eight_action_five` | The same with Partner_SetAction 5 |
-| `run_single_actor_goal_nine_action_six` | The same with Partner_SetAction 6 |
-| `run_single_actor_request_669340` | Thinking step: (0) until Char_StartPickUp says no for item unk1090 (then step 0), and on to 1 at motion 9; (1) step 0 once out of motion 9; each frame ... |
-| `run_single_off_room_request_824120` | Moving step: apply_inventory_admission with the found item, then step 0 |
-| `select_nearby_unclaimed_room_record` | Looks for a free item of the room lying where the partner stands (within 50 across, from 20 above the item's height to 180 below it) and notes it with where it ... |
-| `admit_single_inventory_item` | Whether the partner can take room item `item` (ours or free, in reach of Item_CanTake): classify_item_capacity_or_combine's result (2: then ... |
-| `acquire_char6_extra_item` | The one with two hands for items (unkB98 6) takes item into its second set; its owner (if any) gives it up |
-| `func_007E74C0` | What the partner does with its item when the player asks about it: 0 nothing, 1 it used or combined it itself, 2 it takes it in hand, 3 or 6 it combines it ... |
+| `classify_item_capacity_or_combine` | Whether the partner has room for a room item, and how it would take it |
+| `plan_single_inventory_keep_or_replace` | With no room for an item it wants: which of its own items the partner gives up for it |
+| `Partner_FindItemInZones` | Looks through the room's item spots for an item the partner wants |
+| `Partner_TakeItem` | Puts an item into the partner's hands: a free item slot (Char_AddItem), or Yoko's extra slots |
+| `classify_single_item_combine_or_consume` | Whether a room item helps the partner right now |
+| `does_cure_help_partner` | File 2's medicine half of File 1's classify_single_item_combine_or_consume: answers 1 when a medicine (item flag 4) cures what ails the partner (the Hemostat ... |
+| `find_weapon_taking_ammo` | File 2's ammunition half of File 1's classify_single_item_combine_or_consume |
+| `Identity_U16` | Gives back the number it is given; it only makes the compiler read the value at that point, as the original does |
+| `acquire_or_replace_single_inventory_item` | The partner takes an item: picks it up (at 0), or swaps it for its own item at |
+| `apply_inventory_admission` | Carries out the way of taking an item that was chosen before |
+| `select_item_partner_action` | Whether the partner should load the weapon in its hand now |
+| `Partner_ServiceInventoryEvents` | The partner's item requests: whether to pick up, change weapon, reload or look over its items now |
+| `Partner_GoalUseItemA` | Goal 7: pick up an item |
+| `run_single_actor_goal_eight_action_five` | Goal 8: change to the weapon Partner_ChooseWeapon picked |
+| `run_single_actor_goal_nine_action_six` | Goal 9: load the weapon in hand |
+| `run_single_actor_request_669340` | Moving step 4 in the room on screen: pick up the item |
+| `run_single_off_room_request_824120` | Moving step 4 while the partner is in a room off screen: it takes the item at once (apply_inventory_admission), and the step ends on the next frame |
+| `select_nearby_unclaimed_room_record` | Finds an item lying where the partner waits, for a partner in a room off screen (it has no real position there, so it uses its waiting place, waitPlace) |
+| `admit_single_inventory_item` | Whether the partner can take one room item, and how |
+| `acquire_char6_extra_item` | Yoko takes an item into her extra slots (her backpack) |
+| `func_007E74C0` | What the partner does with one of its own items (f2_unk10B6) when request 0x20 asks about it |
 
 ### [picking_up_items_f2.c](picking_up_items_f2.c)
 
@@ -328,8 +328,8 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `pick_lowest_priority_item` | Of list's items 0x1A2-0x1A4, the one with the least get_single_inventory_priority_byte; -1 without |
-| `pick_lowest_priority_room_item` | Which of list's n room items with ids 0xF to 0x12 get_single_inventory_priority_byte rates lowest for obj (-1: none) |
+| `pick_lowest_priority_item` | File 2's item-choosing rule 5 (row 4 of D_0083A1D0): of the n items, the best-ranked of the characters' own things (the Tourniquet, the Lucky Coin, the Charm; ... |
+| `pick_lowest_priority_room_item` | File 2's item-choosing rule 7 (row 6 of D_0083A1D0): of the n items, the best-ranked capsule shooter (ids 0xF to 0x12: blue, red, green, white; a lower rank is ... |
 
 ### [places_and_zones.c](places_and_zones.c)
 
@@ -415,35 +415,35 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 
 | Function | What it does |
 |---|---|
-| `advance_single_actor_navigation` | Each step of the partner's walk: on to the next place when it reaches the one it heads for (within 50, 100 when running); 1 when it has arrived, -1 when there ... |
-| `refresh_single_actor_route_and_action` | The partner's next steps toward unk100D (select_actor_room_route), its place marked seen, and how it moves on the way (unk1056) |
-| `set_single_actor_navigation_destination` | Sets the partner off to pos in room `room`: its target place and the first steps (-1: no way) |
-| `dispatch_single_waypoint_action` | Moving step: unk1054 follows unk1056 (when the step's state allows, clearing it), then the movement it says |
-| `run_waypoint_region_actions_3_4` | Thinking step: going through the zone obj->moveWay >> 8 names (a door or the like): (0, 1) until Partner_PickHeading gets it there, (2) by what ... |
-| `test_near_selected_waypoint_collision` | Whether something (of the kinds that can be opened or pushed) stands in the way to the next point, near enough (55) and check_yaw_opposite_heading says so |
-| `Partner_PickHeading` | The heading the partner should take (unk1038): toward its next point (sw -1), or at the zone of switch sw (its own heading for kinds 0/1/2/6, else toward it); ... |
-| `apply_actor_steering_flags` | Turns the partner's wanted heading (unk1038) into controller input for this frame, by steering mode how, then adds the buttons its action asks for |
-| `steer_single_waypoint_default_action` | Movement 0: stop (or wait for the way) |
-| `run_waypoint_actions_1_2_8_9` | A thinking step through a switch: walk to it (unk1054 >> 8), wait to reach the start, note a free switch zone in the way and turn to climb, then go |
-| `single_actor_idle_action_noop` | An empty thinking step |
-| `run_waypoint_condition_action_5` | Moving step: takes the zone of way unk1054's high byte and moves by it; gives up when there is none |
-| `run_single_waypoint_actions_six_seven` | Moving step through a zone with action 0x27 (turning to face unk101C once in it) |
-| `run_single_waypoint_action_ten` | Moving step through a zone, ending when the way is direct |
-| `run_waypoint_actions_11_12` | Moving step through a zone |
-| `run_single_waypoint_action_thirteen` | run_single_waypoint_actions_six_seven with action 0x31 |
-| `clear_substates_and_snap_to_node` | Ends the moving step: clears its state and, unless flag 0x20, puts the partner at its place |
-| `reset_single_actor_action_to_zero` | Back to moving step 0 |
-| `Partner_WalkToNearestPlace` | Sends the partner to the nearest other place without a switch that it can reach, and starts it walking there; not from a place whose own mark (unk3C) holds it |
+| `advance_single_actor_navigation` | One frame of the partner's walk to its goal |
+| `refresh_single_actor_route_and_action` | Plans the partner's next two places toward its goal (select_actor_room_route) and how it takes the way to the next one (unk1056: the way's kind, from the room ... |
+| `set_single_actor_navigation_destination` | Sends the partner off to a position in a room |
+| `dispatch_single_waypoint_action` | Moving step 2: takes the way to the next place |
+| `run_waypoint_region_actions_3_4` | Ways of kinds 3 and 4: through a door or the like (the zone the way names) |
+| `test_near_selected_waypoint_collision` | Whether something the partner can open or push stands in its way to the next place: a wall hit (Grid_ShortenSegment) of kinds 4, 8, 0x10, 0x20, 0x40, 0x80 or ... |
+| `Partner_PickHeading` | Which way the partner should face (wantHeading) and how to steer |
+| `apply_actor_steering_flags` | Turns the partner's wanted heading into its pad for this frame, as a player's thumbs would |
+| `steer_single_waypoint_default_action` | Way kind 0: walk to the next place |
+| `run_waypoint_actions_1_2_8_9` | Ways of kinds 1, 2, 8 and 9: climbing (motion kind 0x1A) |
+| `single_actor_idle_action_noop` | Does nothing: an empty entry of the moving steps |
+| `run_waypoint_condition_action_5` | Way kind 5: through a zone (the one the way names) |
+| `run_single_waypoint_actions_six_seven` | Ways of kinds 6 and 7, taken in motion kind 0x27 |
+| `run_single_waypoint_action_ten` | Way kind 10: walk through the way's zone, pressing the action button when Partner_PickHeading answers -1; the step ends at the goal |
+| `run_waypoint_actions_11_12` | Ways of kinds 11 and 12: the same as kind 10 but it never ends the step itself |
+| `run_single_waypoint_action_thirteen` | Way kind 13: the same as kinds 6 and 7 (run_single_waypoint_actions_six_seven) with motion kind 0x31 |
+| `clear_substates_and_snap_to_node` | Stops the partner's way: clears the moving step's parts and lets go of the way, then puts the partner at its place (waitPlace), unless status bit 0x20 is set ... |
+| `reset_single_actor_action_to_zero` | Ends the moving step (back to step 0, standing) |
+| `Partner_WalkToNearestPlace` | Moves the partner at once to the nearest other place it can reach that has no switch, and ends its goal and moving step |
 
 ### [weapons.c](weapons.c)
 
 | Function | What it does |
 |---|---|
-| `select_policy_task_random` | Picks the next thinking step by the character's odds (the facing row when mode is 1 and the watched character looks our way): step 1 for 50 frames, or step 2 ... |
+| `select_policy_task_random` | Picks the next thinking step by the character's odds (the facing row when mode is 1 and the watched character looks our way): task 50 (moving reason 1), or ... |
 | `Partner_StepFireWeapon` | The attack step (sub-step unk1008[2]): holds button 0x400, presses 0x800 when ready, then by what is in hand (Partner_ClassifyHeldItem) 0x20 or 0x10, and keeps ... |
 | `single_target_within_descriptor_reach` | Whether the watched character (unk1068) is within reach: 100 for Partner_ClassifyHeldItem's 1, else the weapon's reach (at least 200 for character kind 0x13; ... |
 | `Partner_ClassifyHeldItem` | What the partner can do with the item in hand: 0 nothing in hand, or one with a count (unk24) left; else 1 for characters 0 and 3, 2 for the others |
-| `select_single_empty_record_fallback_task` | When Partner_ClassifyHeldItem gives 2: step 2 for 200 frames |
+| `select_single_empty_record_fallback_task` | When Partner_ClassifyHeldItem gives 2: task 200, moving reason 2 |
 | `Partner_FindReloadItem` | Which carried item reloads weapon w: the fullest ammunition that holds more than the weapon does, else the fullest box that combines with it; File 2 lets ... |
 | `get_single_inventory_priority_byte` | How good the item in slot is to the partner in hand (lower better, 0xFF never): breakable ones by what's left of them, others by D_00839D50's tables of id and ... |
 | `Partner_PickWeaponToReload` | With its enemy out of gPartnerKeepRange's range: the best (get_single_inventory_priority_byte) of the partner's other weapons that can be loaded ... |

@@ -11,7 +11,8 @@ extern s32 gClays;
 s32 f2_func_001AD420();
 s32 Boot_SequenceStep();
 
-/* Stores how many vertical blanks each frame waits for.
+/* Stores how many v-blanks (the TV's 60 pictures a second) each frame lasts beyond one, D_00281E08 (the swap code's
+   nextSwapWait): 0 for 60 frames a second, 1 for 30. File 2's flSetFPS; Options_SetFrameWait calls it.
    File 2 only. */
 void set_frame_wait(s32 x) {
     D_00281E08[0] = x;

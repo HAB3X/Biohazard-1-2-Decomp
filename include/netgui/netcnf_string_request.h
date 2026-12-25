@@ -8,7 +8,7 @@
 #include "sdk/libnetcnfif.h"
 
 extern NetcnfifRequest buf;
-extern u8 D_006B9780[]; /* the driver's connection record, filled in by sceNetcnfifSetup */
+extern u8 netcnfif_driver[]; /* the driver's connection record, filled in by sceNetcnfifSetup */
 extern char *strcpy(char *to, const char *from);
 extern s32 sceNetcnfifInit(void), sce_call_rpc(void *client, void *request, s32 command);
 
@@ -20,6 +20,6 @@ static inline s32 sendNetcnfStringRequest(const char *fname, s32 type, const cha
     strcpy(request->fname, fname);
     request->type = type;
     strcpy(request->name, name);
-    return sce_call_rpc(D_006B9780, &buf, command);
+    return sce_call_rpc(netcnfif_driver, &buf, command);
 }
 #endif

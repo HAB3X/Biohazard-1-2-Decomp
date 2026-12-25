@@ -127,7 +127,7 @@ void Char_PushTogether(DrawObjFull *o) {
             Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
             o->moveSum[2] = o->rootMove[2];
             Char_SendUpdate(o, 9); /* (online) tell the other players' machines (update kind 9) */
-            request_bank2_sound_unremapped(gRoomObjects[o->pushObject].pos, 0x1B, Grid_GetParameter5(o->pushObject));
+            request_bank2_sound_unremapped(gRoomObjects[o->pushObject].pos, 0x1B, Grid_GetPushSound(o->pushObject));
             MOVE_LOAD(gRoomObjects[o->pushObject]);
         } else {
             for (i = 0; i < gCharacterCount; i++) {

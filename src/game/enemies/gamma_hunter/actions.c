@@ -4,6 +4,10 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
 
+   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
+   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
+   pieces are numbered from 0.
+
    Games: Both games.
    Versions: Japanese. */
 
@@ -16,6 +20,7 @@
 
 /* When the gamma hunter touches a wall while following a route, probes the floor ahead and at its route goal and
    switches to step 6 (in File 1, step 7 at node 0xC in scenario 0x29, room 0xA) to cross into or out of water.
+   Called by GammaHunter_ChaseTarget and GammaHunter_WalkRoute.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -105,6 +110,7 @@ void GammaHunter_UpdateWaterFloor(Thing *t) {
 
    How the games differ: File 2 has its own, not turned into C yet.
 
+   Called by GammaHunter_CollapseStep, GammaHunter_DieStep, GammaHunter_FinishFall and 6 others.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -316,7 +322,8 @@ void GammaHunter_GrabSwallowJump(Thing *t) {
 
    How the games differ: File 2 has its own, not turned into C yet.
 
-   Name: from a community label, not checked against the game.
+   Where it sits: action 2 (GammaHunter_Attack), step 2 in File 1, and row 2 of D_00718440, step 2 in File 2.
+   Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void GammaHunter_StepSwallowPull(Thing *t) {
@@ -393,6 +400,7 @@ void GammaHunter_StepSwallowPull(Thing *t) {
 
 /* Applies incoming hit damage, hit-quadrant flag, sound, target rebind, and recoil or knockback slot state to the
    gamma hunter.
+   Called by GammaHunter_Update.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */

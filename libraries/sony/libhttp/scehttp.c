@@ -46,6 +46,8 @@ void sceHTTPLibReleaseDateTimer(void);
 
 int sceHTTPLibAbortIO(struct sceHTTPClient *conn);
 
+/* A mark for each of the 256 character codes: 1 for a space, tab or separator (such as : ; , ( ) < > @ = ?), 2 for a
+   character allowed in a header name (a header is one "name: value" line of a web message's opening part). */
 unsigned char cattr[256] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -69,6 +71,7 @@ long laptime(struct sceHTTPClient *conn);
 
 /* Says whether a text is a proper web header name: not empty, and made only of the characters allowed in one. Out: 1
    when it is.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c http_is_token
@@ -82,6 +85,7 @@ int istoken(const char *p) {
     if (c == 0) {
         return 0;
     }
+    /* Every character must carry mark 2 in the table above. */
     while (c != 0) {
         if (!(cattr[c] & 2)) {
             return 0;
@@ -94,6 +98,7 @@ int istoken(const char *p) {
 
 /* Moves past a word in a web header: steps over the characters allowed in a header word and stops at the first that is
    not. In: `p`, the text. Out: where it stopped.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c sceHTTPLibSkipToken
@@ -115,6 +120,7 @@ char *sceHTTPLibSkipToken(char *p) {
 }
 
 /* Moves past spaces and tabs. In: `p`, the text. Out: the first character that is neither.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c sceHTTPLibSkipWS
@@ -158,6 +164,7 @@ extern char D_0071A158[];
 /* Removes from a request the headers the library added by itself, so that the next request starts clean. In: `conn`;
    `mask`, one bit for each header that was added: Host, Accept, Accept-Charset, Accept-Encoding, Pragma with
    Cache-Control, User-Agent, Content-Type, Content-Length.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c http_del_std_headers
@@ -191,6 +198,7 @@ void delete_auto_headers(struct sceHTTPClient *conn, unsigned int mask) {
 
 /* Sends the text of a web request (its first line and headers) to the server, within what is left of the connection's
    time limit. In: `conn`; `buf`, the text. Out: 0 when all of it went, -1 on error or time-out.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c http_send_string
@@ -227,6 +235,7 @@ int hashed_send(struct sceHTTPClient *conn, const void *buf, int len);
 
 /* Sends the body of a web request, such as a filled-in login form, to the server. In: `conn`; `buf`, `len`, the body.
    Out: 0 when all of it went, -1 on error or time-out.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c http_send_block
@@ -274,9 +283,10 @@ extern char D_0071A1D0[];
 extern char D_0071A1E8[];
 
 /* Takes in one line of the server's reply. The first line gives the protocol version and the status number (200 for
-   "OK", 404 for "not found"); each later line is a "Name: value" header.
+   "OK", 404 for "not found"); each later line is a "name: value" header.
    In: `conn`; `line`, `len`, the line; `status_line`, 1 for the first line. Out: 0 when taken in; a negative number
    for a line that does not have the right form, or when memory ran out.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c http_parse_resp_line
@@ -365,6 +375,7 @@ int getline(char **pbuf, int len, const char *data, int datalen, int *consumed, 
    In: `conn`; `buf`, `bufsize`, the receive area; `avail`, how much unread data it already holds; `pdata`, `pline`,
    `plinelen`, where to report what is left over after the headers; `status_line`, 1 when the first line has not been
    read yet. Out: the size of the last receive, or -1 on failure.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c http_read_header_lines
@@ -464,7 +475,8 @@ int read_headers(struct sceHTTPClient *conn, char *buf, int bufsize, int avail, 
             data += consumed;
             break;
         }
-        /* A line cut off by the end of the data: keep the piece and receive more. */
+        /* getline answers 1 for a whole line, 2 for the empty line, 3 for a line cut off by the end of the data. Any
+           other answer is a lack of memory. A cut-off line: keep the piece and receive more. */
         if (r != 3) {
             HTTP_SET_ERROR(conn, SCE_HTTP_ERR_NOMEM);
             goto free_line;
@@ -503,6 +515,7 @@ extern char D_0071A268[];
    and for how many more requests (`max`). In: `value`, the header's text, such as "timeout=5, max=100"; `out_timeout`,
    `out_max`, where to put the two numbers (0 for one that is not given). Out: 0 when read, -1 when the text does not
    have the right form.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c http_parse_keepalive
@@ -605,6 +618,7 @@ bad:
 /* Tells the game how much of the reply has arrived, once for each block boundary the total has passed. The lobby can
    use it to draw a loading bar. Uploads report their own progress elsewhere. In: `conn`; `pnext`, the next boundary to
    report, moved on here.
+   Name: from open-bn, the published source of Sony's BB Navigator, which has the same function.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c http_notify_progress (with the global pointer switch of the PS2 library)
@@ -635,6 +649,7 @@ static __inline__ void http_notify_progress(struct sceHTTPClient *conn, long lon
    game after each block. In: `conn`; `buf`, `len`, where to put the data and how much; `flags`, options for the
    receive; `pnext`, the next progress boundary. Out: the bytes received (fewer when the server closed the connection
    or time ran out), or a negative number on error.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c http_recv_progress
@@ -721,7 +736,8 @@ long long sceHTTPLibGetTime(void);
         SET_GP(gp); \
     }
 
-/* Says whether a character is a hexadecimal digit (0-9, A-F or a-f).
+/* Says whether a character is a hexadecimal digit (counting in sixteens: 0-9, then A-F or a-f for 10 to 15).
+   Name: from open-bn, the published source of Sony's BB Navigator, which has the same function.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static __inline__ int http_is_xdigit(unsigned char c) {
@@ -729,6 +745,7 @@ static __inline__ int http_is_xdigit(unsigned char c) {
 }
 
 /* Gives the value, 0 to 15, of a hexadecimal digit, or -1 when the character is not one.
+   Name: from open-bn, the published source of Sony's BB Navigator, which has the same function.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 static __inline__ int http_xdigit_val(unsigned char c) {
@@ -763,6 +780,7 @@ static __inline__ int http_xdigit_val(unsigned char c) {
    differ. Other pairs of failure sites written out give the same code (9 of the 33 pairs that reach 485); these
    two are the ones that stand beside exits already written out. Proof: api-run/rewrite/reports/nm-3.md and
    fb-net.md.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c http_read_response
@@ -1195,6 +1213,7 @@ fail:
 
 /* Sets the memory size and the priority that every new web connection's helper jobs will get. In: `stack_size`;
    `prio`, 1 to 127. Out: 0, or -1 for a priority out of range.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c sceHTTPSetDefaultThreadValue
@@ -1202,6 +1221,7 @@ int sceHTTPSetDefaultThreadValue(int stack_size, int prio) {
     if ((unsigned int)(prio - 1) >= 127) {
         return -1;
     }
+    /* The table holds three pairs, one for each kind of helper job; all three get the same values. */
     sceHTTPLibIDV[0] = stack_size;
     sceHTTPLibIDV[1] = prio;
     sceHTTPLibIDV[2] = stack_size;
@@ -1213,11 +1233,13 @@ int sceHTTPSetDefaultThreadValue(int stack_size, int prio) {
 
 /* Cancels a request that was started on a job of its own. In: `conn`. Out: 0, or -1 when the connection is set to wait
    for its requests.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c sceHTTPAbortRequest
 int sceHTTPAbortRequest(struct sceHTTPClient *conn) {
     if (conn->request_async == 0) {
+        /* -1004: the error for a connection that does not run its requests on a job of their own. */
         HTTP_SET_ERROR(conn, -1004);
         return -1;
     }
@@ -1231,6 +1253,7 @@ int sceHTTPAbortRequest(struct sceHTTPClient *conn) {
 
 /* Says how many bytes have moved so far, for a progress display: bytes sent for an upload (PUT), bytes of the reply
    received otherwise.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c sceHTTPGetTransferedBytes
@@ -1244,6 +1267,7 @@ long long sceHTTPGetTransferedBytes(struct sceHTTPClient *conn) {
 /* Says how many bytes of a POST request's body have been sent so far, for a progress display. Out: the count, or
    4294967295 (0xFFFFFFFF, the largest 32-bit number; not -1, as the code turns -1 into an unsigned 32-bit number
    first) when the request is not a POST.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 // src: OPENBN src/http/scehttp.c sceHTTPGetPostedBytes
@@ -1255,6 +1279,7 @@ long long sceHTTPGetPostedBytes(struct sceHTTPClient *conn) {
 }
 
 /* Starts the web library. The game calls it once before the lobby's first web request. Out: 0, or -1 on failure.
+   Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPInit(void) {
@@ -1263,7 +1288,7 @@ int sceHTTPInit(void) {
     /* Make the lock that guards the library's list of connections: free, one holder at a time. */
     sema.initCount = 1;
     sema.maxCount = 1;
-    sema.option = (unsigned int)D_0071A2E0;
+    sema.option = (unsigned int)D_0071A2E0; /* the lock's label, "libhttp list semaphore" */
     sceHTTPLibCListSema = CreateSema(&sema);
     if (sceHTTPLibCListSema == -1) {
         return -1;
@@ -1274,6 +1299,7 @@ int sceHTTPInit(void) {
 
 /* Shuts the whole web library down: cancels its clock alarm, deletes its lock, and closes its network and memory
    layers. Out: 0, or -1 when deleting the lock or closing a layer fails (the alarm's answer is not checked).
+   Name: from Monster Hunter's decomp.
    Games: Both games.
    Versions: Japanese; File 1's USA release also has it. */
 int sceHTTPTerminate(void) {

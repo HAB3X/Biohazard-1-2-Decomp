@@ -7,6 +7,10 @@
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
 
+   The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
+   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
+   pieces are numbered from 0.
+
    Games: Both games.
    Versions: Japanese. */
 
@@ -99,6 +103,7 @@ void Enemy_SetEventCode(Thing *t, s32 a);
 
 
 /* Action 1, step 6, piece 0: starts a motion (picking it again unless its last step was 6) and a one-second wait.
+   Held in row 0 of D_00249D68.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -115,6 +120,7 @@ void Zombie_PauseStart(Thing *t) {
 
 /* Action 1, step 9, piece 1: turns toward its target and, when the target is close, grabs at it (action 2, step
    5).
+   Held in row 1 of D_00249D70.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -123,7 +129,7 @@ void Zombie_ReachForTargetLoop(Thing *t) {
 
     if (t->targetDist < 150.0f && (t->enemyFlags & 0x800) && target != NULL && target->motionKind
  != 0x90) {
-        Enemy_EnterAction(t, 2, 5);
+        Enemy_EnterAction(t, 2, 5); /* to Zombie_ReachGrab */
     } else {
         t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed);
     }
@@ -132,6 +138,7 @@ void Zombie_ReachForTargetLoop(Thing *t) {
 
 /* Action 1, step 11, piece 0: goes on to the next piece, sets its wait to its enemy set's seconds and plays
    the motion its action argument names.
+   Runs every frame it is in action 1 (Zombie_Move), step 11 (Zombie_HoldPose), piece 0.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -145,6 +152,7 @@ void Zombie_HoldPoseStart(Thing *t) {
 
 /* Action 1, step 11, piece 1: steps its motion and counts its wait down, then picks what to do next; goes on to
    piece 2 when a target is within 300 game units.
+   Runs every frame it is in action 1 (Zombie_Move), step 11 (Zombie_HoldPose), piece 1.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -162,6 +170,7 @@ void Zombie_HoldPoseLoop(Thing *t) {
 
 /* Action 1, step 12, piece 0: goes on to the next piece, sets a wait of 30 frames for each unit of its
    parameter and starts its lying motion at a random frame.
+   Runs every frame it is in action 1 (Zombie_Move), step 12 (Zombie_LieStill), piece 0.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -175,6 +184,7 @@ void Zombie_LieStillStart(Thing *t) {
 
 /* Action 1, step 14, piece 0: checks whether the way to its goal is blocked, picks its next point and starts
    walking.
+   Held in row 0 of D_00249D78.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -200,6 +210,7 @@ void Zombie_GoToPointStart(Thing *t) {
 }
 
 /* Action 1, step 20, piece 0: takes the home point of its enemy set as its goal and starts walking.
+   Held in row 0 of D_00249D88.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -213,6 +224,7 @@ void Zombie_ReturnHomeStart(Thing *t) {
 }
 
 /* Action 1, step 23, piece 1: heads for the current point of its route, turning toward it.
+   Held in row 1 of D_00249D90.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -223,6 +235,7 @@ void Zombie_FollowRouteLoop(Thing *t) {
 }
 
 /* Action 1, step 24, piece 0: shows the zombie where its enemy set places it and starts its idle motion.
+   Held in row 0 of D_00249D98.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -238,6 +251,7 @@ void Zombie_StandAtPlacementStart(Thing *t) {
 
 /* Action 1, step 24, piece 1: steps its motion and counts its wait down; at zero it goes on to its attack
    (action 2, step 7) when a target is within 230 game units.
+   Held in row 1 of D_00249D98.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -252,6 +266,7 @@ void Zombie_StandAtPlacementWait(Thing *t) {
 }
 
 /* Action 1, step 25, piece 0: goes on to the next piece and starts its lying motion.
+   Runs every frame it is in action 1 (Zombie_Move), step 25 (Zombie_LieWait), piece 0.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -263,6 +278,7 @@ void Zombie_LieWaitStart(Thing *t) {
 
 /* Action 1, step 25, piece 1: steps its motion and counts its wait down at each loop of it, then goes on when
    the wait runs out.
+   Runs every frame it is in action 1 (Zombie_Move), step 25 (Zombie_LieWait), piece 1.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -279,6 +295,7 @@ void Zombie_LieWaitLoop(Thing *t) {
 
 /* Action 1, step 25, piece 2: counts its wait down and, when it ends, picks what to do next or goes back to
    the previous piece.
+   Runs every frame it is in action 1 (Zombie_Move), step 25 (Zombie_LieWait), piece 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -295,6 +312,7 @@ void Zombie_LieWaitRecheck(Thing *t) {
 
 /* Action 1, step 26, piece 0: goes on to the next piece, starts walking and heads for the current point of
    its route.
+   Runs every frame it is in action 1 (Zombie_Move), step 26 (Zombie_SlowRouteWalk), piece 0.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -307,6 +325,7 @@ void Zombie_SlowRouteWalkStart(Thing *t) {
 
 /* Action 1, step 26, piece 1: steps its motion while turning slowly toward its route goal, then picks what to
    do next when its wait ends.
+   Runs every frame it is in action 1 (Zombie_Move), step 26 (Zombie_SlowRouteWalk), piece 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -327,6 +346,7 @@ void Zombie_SlowRouteWalkLoop(Thing *t) {
 
 /* Action 1, step 29, piece 0: makes the route node nearest its target its goal and starts its motion, or picks
    what to do next when it has no target.
+   Runs every frame it is in action 1 (Zombie_Move), step 29 (Zombie_GoToTargetNode), piece 0.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -345,6 +365,7 @@ void Zombie_GoToTargetNodeStart(Thing *t) {
 }
 
 /* Action 1, step 29: when its motion ends, picks what to do next.
+   Runs every frame it is in action 1 (Zombie_Move), step 29 (Zombie_GoToTargetNode), piece 4.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -354,7 +375,8 @@ void Zombie_GoToTargetNodeFinish(Thing *t) {
     }
 }
 
-/* Starts its idle motion, then starts the half-turn grab (action 2, step 6) once its flag is set.
+/* Starts its idle motion, then starts the half-turn grab (action 2 step 6, Zombie_HalfTurnGrab) once its flag is set.
+   Runs every frame it is in action 1 (Zombie_Move), step 33.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -369,13 +391,14 @@ void Zombie_IdleThenHalfTurnGrab(Thing *t) {
     case 1:
         Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
         if (t->enemyFlags & 0x800) {
-            Enemy_EnterAction(t, 2, 6);
+            Enemy_EnterAction(t, 2, 6); /* to Zombie_HalfTurnGrab */
         }
         break;
     }
 }
 
 /* Action 1, step 36, piece 1: steps its motion and counts its wait down, then goes on.
+   Held in row 1 of D_00249DC0.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -392,6 +415,8 @@ void Zombie_LieForAWhileCountdown(Thing *t) {
 
 /* Action 2 (grab): waits while it holds its target; when the target breaks free the zombie loses 10 health (but
    never its last), and when its wait runs out it lets go itself.
+   Runs every frame it is in action 2 (Zombie_RunGrab), step 2 (Zombie_GrabC), piece 3 in File 1, and action 2
+   (Zombie_RunGrab), step 2 (Zombie_ThirdGrab), piece 3 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -427,6 +452,7 @@ void Zombie_WaitWhileHolding(Thing *t) {
 }
 
 /* Action 2, step 3, piece 0: goes on to the next piece, starts its turning motion and remembers its facing.
+   Runs every frame it is in action 2 (Zombie_RunGrab), step 3 (Zombie_TurnGrab), piece 0.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -440,6 +466,7 @@ void Zombie_TurnGrabStart(Thing *t) {
 
 /* Action 2, step 3: turns toward the heading it noted in fixed steps and, when it is there, goes on to the next
    piece.
+   Runs every frame it is in action 2 (Zombie_RunGrab), step 3 (Zombie_TurnGrab), piece 1.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -451,6 +478,7 @@ void Zombie_TurnGrabTurn(Thing *t) {
 }
 
 /* Action 2, step 3: steps its motion at a speed that depends on the zombie and, when it ends, picks what to do next.
+   Runs every frame it is in action 2 (Zombie_RunGrab), step 3 (Zombie_TurnGrab), piece 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -461,6 +489,7 @@ void Zombie_TurnGrabEnd(Thing *t) {
 }
 
 /* Action 2, step 6, piece 0: starts one of two turning motions, by whether its target is behind it.
+   Runs every frame it is in action 2 (Zombie_RunGrab), step 6 (Zombie_HalfTurnGrab), piece 0.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -485,6 +514,8 @@ void Zombie_HalfTurnGrabStart(Thing *t) {
 /* Action 2, step 7, piece 0: starts its approach to the place of its enemy set: arms a six second timer, raises
    its event flag if it is still down and sets the speeds that bring it to that place, shifted by a fixed offset
    turned to its heading, in 16 steps.
+   Runs every frame it is in action 2 (Zombie_RunGrab), step 7 (Zombie_HopToSetPlace), piece 0 in File 1, and action 2
+   (Zombie_RunGrab), step 7 (func_0067B130), piece 0 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -518,6 +549,7 @@ void Zombie_HopToSetPlaceStart(Thing *t) {
 
 /* Action 2, step 10, piece 0: starts a fall: goes on to the next piece with a downward speed of 12, plays
    its motion from frame 50 and shows the landing effect.
+   Runs every frame it is in action 2 (Zombie_RunGrab), step 10 (Zombie_Drop), piece 0.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -531,6 +563,7 @@ void Zombie_DropStart(Thing *t) {
 
 /* Action 2, step 10, piece 1: falls with its motion held, gaining 4.5 of speed each frame up to 300; when it
    reaches the floor it goes on to the next piece.
+   Runs every frame it is in action 2 (Zombie_RunGrab), step 10 (Zombie_Drop), piece 1.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -557,18 +590,26 @@ void Zombie_FallToFloor(Thing *t) {
     }
 }
 
-/* Action 2, step 10, piece 2: stops falling and steps its motion; when it ends it gets up (action 4, step 3).
+/* Action 2, step 10, piece 2: stops falling and steps its motion; when it ends it gets up (action 4 step 3,
+   Zombie_GetUpNoBlend).
+   Runs every frame it is in action 2 (Zombie_RunGrab), step 10 (Zombie_Drop), piece 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Zombie_LandThenGetUp(Thing *t) {
     t->noFloor = 0;
     if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-        Enemy_EnterAction(t, 4, 3);
+        Enemy_EnterAction(t, 4, 3); /* to Zombie_GetUpNoBlend */
     }
 }
 
 /* Marks its enemy set as in trouble (one status bit) and runs the function of its current piece.
+   Runs every frame it is in action 3 in File 1, and action 3 in File 2.
+   File 1: Steps (gZombieHurtSteps): 0 Zombie_Flinch, 1 Zombie_PlayFallBySide, 2 Zombie_RecoverFromHit, 3
+   Zombie_ReactByHitSide, 4 Zombie_StandUp, 5 Zombie_PlayHitMotion, 6 Zombie_StartDownMotion, 7 Zombie_LieForTenUpdates,
+   8 Zombie_StartDownMotionLate. File 2: Steps (gZombieHurtSteps): 0 Zombie_Flinch, 1 Zombie_PlayFallBySide, 2
+   Zombie_FallAction, 3 Zombie_FallActionFromStart, 4 func_0067C850, 5 Zombie_ThrownOff, 6 Zombie_PlayMotion3FThenEnd, 7
+   Zombie_StartDownMotion, 8 Zombie_LieForTenUpdates, 9 Zombie_StartDownMotionLate.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -579,6 +620,7 @@ void Zombie_MarkSetAndRunStep(Thing *t) {
 
 /* Action 3 (hit reaction), step 0: binds the zombie's cached target and plays the motion its action argument names,
    then picks what to do next when the motion ends.
+   Runs every frame it is in action 3 (Zombie_MarkSetAndRunStep), step 0.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -602,6 +644,7 @@ void Zombie_Flinch(Thing *t) {
 
 /* Action 3 (hit reaction): binds the zombie's cached target and plays the fall motion for the side it was hit on,
    then picks what to do next.
+   Runs every frame it is in action 3 (Zombie_MarkSetAndRunStep), step 1.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -624,7 +667,9 @@ void Zombie_PlayFallBySide(Thing *t) {
     }
 }
 
-/* Action 3: sets its recovery flags, plays its first falling motion, then goes down (action 4, step 8).
+/* Action 3: sets its recovery flags, plays its first falling motion, then goes down (action 4 step 8, Zombie_Reappear).
+   Runs every frame it is in action 3 (Zombie_MarkSetAndRunStep), step 6 in File 1, and action 3
+   (Zombie_MarkSetAndRunStep), step 7 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -641,13 +686,15 @@ void Zombie_StartDownMotion(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            Enemy_EnterAction(t, 4, 8);
+            Enemy_EnterAction(t, 4, 8); /* to Zombie_Reappear */
         }
         break;
     }
 }
 
-/* Action 3: plays its second falling motion from frame 46, then goes down (action 4, step 9).
+/* Action 3: plays its second falling motion from frame 46, then goes down (action 4 step 9, Zombie_FadeOutBody).
+   Runs every frame it is in action 3 (Zombie_MarkSetAndRunStep), step 8 in File 1, and action 3
+   (Zombie_MarkSetAndRunStep), step 9 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -662,7 +709,7 @@ void Zombie_StartDownMotionLate(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            Enemy_EnterAction(t, 4, 9);
+            Enemy_EnterAction(t, 4, 9); /* to Zombie_FadeOutBody */
         }
         break;
     }
@@ -670,6 +717,7 @@ void Zombie_StartDownMotionLate(Thing *t) {
 
 /* Action 4, step 1: gets up from its first lying pose: plays the motion, marks its enemy set ready to respawn and
    goes back to idling when the motion ends.
+   Runs every frame it is in action 4 (Zombie_Downed), step 1.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -686,7 +734,7 @@ void Zombie_GetUpPoseA(Thing *t) {
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->posture = 0;
-            Enemy_EnterAction(t, 1, 0);
+            Enemy_EnterAction(t, 1, 0); /* to Zombie_Idle */
             break;
         }
         if (t->unkD45 != 0 && !(t->layers[0].frame <= VER(50.0f, 90.0f))) {
@@ -698,6 +746,7 @@ void Zombie_GetUpPoseA(Thing *t) {
 
 /* Action 4, step 4: gets up from its second lying pose: plays the motion, marks its enemy set ready to respawn and goes
    back to idling when the motion ends.
+   Runs every frame it is in action 4 (Zombie_Downed), step 4.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -711,7 +760,7 @@ void Zombie_GetUpPoseB(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            Enemy_EnterAction(t, 1, 0);
+            Enemy_EnterAction(t, 1, 0); /* to Zombie_Idle */
         }
         break;
     }
@@ -719,6 +768,7 @@ void Zombie_GetUpPoseB(Thing *t) {
 
 /* Action 4, step 5: gets up from its third lying pose: plays the motion, marks its enemy set ready to respawn and goes
    back to idling when the motion ends.
+   Runs every frame it is in action 4 (Zombie_Downed), step 5.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -733,7 +783,7 @@ void Zombie_GetUpPoseC(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            Enemy_EnterAction(t, 1, 0);
+            Enemy_EnterAction(t, 1, 0); /* to Zombie_Idle */
         }
         break;
     }
@@ -741,6 +791,7 @@ void Zombie_GetUpPoseC(Thing *t) {
 
 /* Action 4, step 6: gets up from the pose its parameter names: plays the motion, marks its enemy set ready to respawn
    and goes back to idling when the motion ends.
+   Runs every frame it is in action 4 (Zombie_Downed), step 6.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -755,13 +806,16 @@ void Zombie_GetUpPoseD(Thing *t) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            Enemy_EnterAction(t, 1, 0);
+            Enemy_EnterAction(t, 1, 0); /* to Zombie_Idle */
         }
         break;
     }
 }
 
 /* Hides the zombie, moves it to piece 2 and starts its waiting motion.
+   Runs every frame it is in action 4 (Zombie_Downed), step 10 (Zombie_Relocate), piece 5; action 4 (Zombie_Downed),
+   step 11 (Zombie_RelocateOtherPose), piece 5 in File 1, and action 4 (Zombie_Downed), step 10 (Zombie_RunWaitStepA),
+   piece 5; action 4 (Zombie_Downed), step 11 (Zombie_RunWaitStepB), piece 5 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -773,6 +827,8 @@ void Zombie_HideAndPlayWaitMotion(Thing *t) {
 
 /* Waits in its lying motion until its enemy set may start, then, after the set's seconds, gets up (action 4, step
    0xC).
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 4 in File 1, and action 5 (Zombie_WaitToAppear),
+   step 4 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -810,6 +866,8 @@ void Zombie_WaitForSetThenGetUp(Thing *t) {
 
 /* Waits in its other lying motion until its enemy set may start, then, after the set's seconds, starts action 4,
    step 1.
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 5 in File 1, and action 5 (Zombie_WaitToAppear),
+   step 5 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -839,14 +897,16 @@ void Zombie_WaitForSetThenDown(Thing *t) {
     case 2:
         Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         if (--t->timer1 <= 0) {
-            Enemy_EnterAction(t, 4, 1);
+            Enemy_EnterAction(t, 4, 1); /* to Zombie_GetUpPoseA */
         }
         break;
     }
 }
 
 /* Waits in one of two lying motions (its parameter picks) until its enemy set may start, then, after the set's
-   seconds, starts action 4, step 6.
+   seconds, starts action 4 step 6 (Zombie_GetUpPoseD).
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 7 in File 1, and action 5 (Zombie_WaitToAppear),
+   step 7 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -881,7 +941,7 @@ void Zombie_WaitForSetThenDownVariant(Thing *t) {
     case 2:
         Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         if (--t->timer1 <= 0) {
-            Enemy_EnterAction(t, 4, 6);
+            Enemy_EnterAction(t, 4, 6); /* to Zombie_GetUpPoseD */
         }
         break;
     }
@@ -889,6 +949,8 @@ void Zombie_WaitForSetThenDownVariant(Thing *t) {
 
 /* Waits in its other lying motion until its enemy set may start, then, after the set's seconds, goes to action 1,
    step 9; it also tells the other players.
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 12 in File 1, and action 5 (Zombie_WaitToAppear),
+   step 12 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -919,14 +981,16 @@ void Zombie_WaitForSetThenWalk(Thing *t) {
     case 2:
         Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         if (--t->timer1 <= 0) {
-            Enemy_EnterAction(t, 1, 9);
+            Enemy_EnterAction(t, 1, 9); /* to Zombie_ReachForTarget */
         }
         break;
     }
 }
 
-/* Starts its lying motion and goes straight to lying in wait (action 1, step 30); its later pieces wait for
-   its enemy set and the set's seconds, then start the reaching grab (action 2, step 5).
+/* Starts its lying motion and goes straight to lying in wait (action 1 step 30, Zombie_LieInWait); its later pieces
+   wait for its enemy set and the set's seconds, then start the reaching grab (action 2 step 5, Zombie_ReachGrab).
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 13 in File 1, and action 5 (Zombie_WaitToAppear),
+   step 13 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -961,13 +1025,15 @@ void Zombie_WaitForSetThenReach(Thing *t) {
     case 2:
         Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
         if (--t->timer1 <= 0) {
-            Enemy_EnterAction(t, 2, 5);
+            Enemy_EnterAction(t, 2, 5); /* to Zombie_ReachGrab */
         }
         break;
     }
 }
 
-/* Starts holding a pose (action 1, step 11): sets its movement flags and tells the other players.
+/* Starts holding a pose (action 1 step 11, Zombie_HoldPose): sets its movement flags and tells the other players.
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 22 in File 1, and action 5 (Zombie_WaitToAppear),
+   step 22 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -984,6 +1050,8 @@ void Zombie_EnterHoldPose(Thing *t) {
 }
 
 /* Shows the zombie, starts its walking motion and then holds it.
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 23 in File 1, and action 5 (Zombie_WaitToAppear),
+   step 23 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1010,7 +1078,9 @@ void Zombie_ShowAndWalk(Thing *t) {
 }
 
 /* Action 5, waiting step of a zombie that drops in: stays hidden until its enemy set may start, waits the set's
-   seconds, then shows it dropping (action 2, step 10).
+   seconds, then shows it dropping (action 2 step 10, Zombie_Drop).
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 34 in File 1, and action 5 (Zombie_WaitToAppear),
+   step 34 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1045,7 +1115,9 @@ void Zombie_WaitThenDropIn(Thing *t) {
 }
 
 /* Action 5, waiting step of a zombie that stands in view: plays its idle motion until its enemy set may start,
-   waits the set's seconds, then starts action 1, step 33.
+   waits the set's seconds, then starts action 1 step 33 (Zombie_IdleThenHalfTurnGrab).
+   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 37 in File 1, and action 5 (Zombie_WaitToAppear),
+   step 37 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1085,6 +1157,9 @@ void Zombie_StandThenStart(Thing *t) {
 }
 
 /* Runs the function of its current piece while the zombie goes through a door.
+   Runs every frame it is in action 7 (Zombie_UseDoor), step 0 in File 1, and action 7 (Zombie_UseDoor), steps 0 and 3
+   in File 2.
+   Steps: None, listed at Zombie_MarkSetAndRunStep above.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1094,6 +1169,9 @@ void Zombie_GoThroughDoor(Thing *t) {
 
 /* Piece 0 of going through a door: goes on to the next piece, sets a flag, starts a motion and clears a state
    byte.
+   Runs every frame it is in action 7 (Zombie_UseDoor), step 0 (Zombie_GoThroughDoor), piece 0 in File 1, and action 7
+   (Zombie_UseDoor), step 0 (Zombie_GoThroughDoor), piece 0; action 7 (Zombie_UseDoor), step 3 (Zombie_GoThroughDoor),
+   piece 0 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1106,6 +1184,9 @@ void Zombie_GoThroughDoorStart(Thing *t) {
 }
 
 /* Action 7: when its motion ends, starts its next motion and sets its sideways speed.
+   Runs every frame it is in action 7 (Zombie_UseDoor), step 0 (Zombie_GoThroughDoor), piece 6 in File 1, and action 7
+   (Zombie_UseDoor), step 0 (Zombie_GoThroughDoor), piece 10; action 7 (Zombie_UseDoor), step 3 (Zombie_GoThroughDoor),
+   piece 10 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1121,6 +1202,9 @@ void Zombie_StartSidestepWhenDone(Thing *t) {
 }
 
 /* Action 7: steps its motion and, when it ends, goes on to the next piece and starts its idle motion.
+   Runs every frame it is in action 7 (Zombie_UseDoor), step 0 (Zombie_GoThroughDoor), piece 8 in File 1, and action 7
+   (Zombie_UseDoor), step 0 (Zombie_GoThroughDoor), piece 12; action 7 (Zombie_UseDoor), step 3 (Zombie_GoThroughDoor),
+   piece 12 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1133,6 +1217,7 @@ void Zombie_IdleWhenDone(Thing *t) {
 }
 
 /* Steps its motion and hides the zombie when its countdown runs out.
+   Held in row 1 of D_00249DE0.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1145,18 +1230,24 @@ void Zombie_HideWhenTimerEnds(Thing *t) {
     }
 }
 
-/* Steps its motion and, when a countdown ends, starts walking its route (action 1, step 1).
+/* Steps its motion and, when a countdown ends, starts walking its route (action 1 step 1, Zombie_WalkRoute).
+   Runs every frame it is in action 7 (Zombie_UseDoor), step 4 (Zombie_ComeInDoor), piece 1; action 7 (Zombie_UseDoor),
+   step 6 (Zombie_ComeInLinkedDoor), piece 1 in File 1, and action 7 (Zombie_UseDoor), step 4 (Zombie_ComeInByDoor),
+   piece 2 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Zombie_WaitThenFollowRoute(Thing *t) {
     Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 <= 0) {
-        Enemy_EnterAction(t, 1, 1);
+        Enemy_EnterAction(t, 1, 1); /* to Zombie_WalkRoute */
     }
 }
 
 /* Action 7: goes on to the next piece, clears its stop flag and starts a motion with a wait.
+   Runs every frame it is in action 7 (Zombie_UseDoor), step 4 (Zombie_ComeInDoor), piece 4; action 7 (Zombie_UseDoor),
+   step 6 (Zombie_ComeInLinkedDoor), piece 4 in File 1, and action 7 (Zombie_UseDoor), step 4 (Zombie_ComeInByDoor),
+   piece 8 in File 2.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1169,8 +1260,9 @@ void Zombie_StartTimedMotion(Thing *t) {
     t->timer2 = 0x3C;
 }
 
-/* Picks at random between lying and waiting (action 1, step 25) and walking its route slowly (step 26), and
-   tells the other players.
+/* Picks at random between lying and waiting (action 1 step 25, Zombie_LieWait) and walking its route slowly (step 26),
+   and tells the other players.
+   Held in row 9 of gZombieChoosersAfterMove, which Enemy_SaveOldActionAndEnd runs.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1187,6 +1279,7 @@ void Zombie_ChooseLieOrSlowWalk(Thing *t) {
 }
 
 /* Action 1, step 13, piece 0: gives a zombie that has a target a random wait of 0 to 7.
+   Called by Zombie_SetWait.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1201,6 +1294,7 @@ void Zombie_RandomiseChaseWait(Thing *t) {
 }
 
 /* Picks one motion at random from a short list, or none.
+   Called by Zombie_WalkRouteTurnTimer.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1214,7 +1308,9 @@ s32 Zombie_PickRandomMotion(Thing *t) {
     return r;
 }
 
-/* Tells whether the zombie is answering a hit (action 3, step 0 or 1) that is stronger than the number given.
+/* Tells whether the zombie is answering a hit (action 3 step 0 (Zombie_Flinch) or 1) that is stronger than the number
+   given.
+   Called by Zombie_ReactToHit.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -1241,6 +1337,7 @@ s32 Zombie_IsHitStrongerThan(Thing *t) {
 }
 
 /* Tells whether the zombie is in a down step (action 4, step 0, 2, 0xA or 11).
+   Called by Zombie_ReactToHit.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
