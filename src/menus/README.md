@@ -25,7 +25,7 @@ See also:
 | [character_select/](character_select) | Character select: the lookups behind the select screen and the record pages | 27 |
 | [collection/](collection) | The Collection menu, its list screens and unlock flags | 282 |
 | [in_game/](in_game) | The map screen's code and File 2's code entry, from GAME.BIN, not yet sorted by screen | 6 |
-| [inventory_map_and_files/](inventory_map_and_files) | The file, map, message and inventory screens | 247 |
+| [inventory_map_and_files/](inventory_map_and_files) | The file, map, message and inventory screens | 268 |
 | [results/](results) | The results and stats screens, and the collected text pages (offline) | 20 |
 | [title_screen/](title_screen) | The title screen, the menus before a game, the demos | 188 |
 

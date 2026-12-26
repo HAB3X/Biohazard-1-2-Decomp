@@ -33,7 +33,7 @@ s32 is_session_up();
 s32 Char_IsAheadClear();
 s32 Motion_PassesFrame(DrawObjFull *, u8, f32, f32);
 f32 func_0068B270();
-void func_0068BF70();
+void Grid_SetClimbStart();
 s32 printf(const char *fmt, ...);
 void Char_ClearStart();
 void Grid_StartPush();

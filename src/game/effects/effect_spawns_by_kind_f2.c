@@ -7,7 +7,7 @@
 
 /* Starts the effect of number n for its owner, at its place from a bone; effects 10 and 14 are left out online under
    rule 1.
-   Runs when MotEvent_Effect and func_00631EE0 call it.
+   Runs when MotEvent_Effect and Char_FireHeldWeapon call it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -34,7 +34,7 @@ void Effect_SpawnAtBoneByKind(void *owner, Mat44 *m, s32 kindIn) {
         e->id = *id;
         e->unk1F4 = D_00363950;
         e->kind = 7;
-        e->update = func_00561240;
+        e->update = Effect_UpdateThrownCasing;
         e->unk4 = kind;
         e->draw = Actor_DrawByKind;
         e->target = owner;

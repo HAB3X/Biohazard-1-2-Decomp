@@ -2641,7 +2641,7 @@ void Char_PlayMotionAndUseUpItem(DrawObjFull *o) {
         break;
     case 2:
         if (Motion_PassesFrame(o, 0, 16.0f, 1.0f)) { /* frame 16: use up what he carries (the helper's long label) */
-            consume_actor_content_one_nine_eight_with_parameterized_instance_paths_candidate(o, 0);
+            Char_ThrowItem198(o, 0);
             o->act[2] = 0xA;
         }
         /* runs on into piece 0xA */

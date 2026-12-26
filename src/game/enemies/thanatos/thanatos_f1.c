@@ -235,7 +235,7 @@ void Thanatos_BurstIntoRoom(Thing *t) {
     switch (t->act[2]) {
     /* Piece 0: play the burst; at frame 26, the room's flag and the camera. */
     case 0:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 26.0f)) {
             t->act[2]++; /* on to the next piece */
             switch (t->room) {
@@ -252,7 +252,7 @@ void Thanatos_BurstIntoRoom(Thing *t) {
         break;
     /* Piece 1: at the motion's 0x40 event mark (where it may end), stand (motion 3) for 2 seconds. */
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if ((s8)t->layers[0].unk4[9] & 0x40) {
             t->act[2]++; /* on to the next piece */
             t->timer0 = 120 / gFrameStep;
@@ -261,7 +261,7 @@ void Thanatos_BurstIntoRoom(Thing *t) {
         break;
     /* Piece 2: then choose again, forgetting everyone so it looks afresh. */
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
             Thanatos_ChooseNext(t);
             Enemy_ForgetTargets(t);
@@ -392,7 +392,7 @@ void Thanatos_SlideToSavedSpot(Thing *t) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->slideStep, t->pos);
         t->rot[1] += t->slideTurn;
         n = t->slideTime - 1;

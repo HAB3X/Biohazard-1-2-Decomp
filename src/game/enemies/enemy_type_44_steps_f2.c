@@ -33,7 +33,7 @@ void Enemy44_StepRouteWalk(ActorF2 *o) {
         o->timer1--;
         if ((s8)func_0070F8F0(o) != 0) {
             if (o->timer1 < 0) {
-                func_0070D990(o);
+                Enemy44_ChooseNextStep(o);
             } else if (Enemy_PickTarget(o, 0xFA) != 0) {
                 Enemy44_ChooseStep(o);
             }

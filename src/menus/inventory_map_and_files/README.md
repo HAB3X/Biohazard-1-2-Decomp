@@ -16,6 +16,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [append_item_icon_sprite_f2.c](append_item_icon_sprite_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `append_item_icon_sprite` | Adds the picture of an item to the drawing list: loads it, then draws it at its place, half as wide for shift 1 |
+
 ### [cell_kind_and_room_parts_f2.c](cell_kind_and_room_parts_f2.c)
 
 **File 2 only.**
@@ -111,7 +119,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `count_found_files` | Counts how many of the scenario's files the player has found |
 | `draw_menu_backdrop` | Draws the menu's backdrop: a full-screen colour and the scrolling background, then calls Loading_Request, which does nothing here (an empty function left in ... |
 
-Drafts that do not match the game yet: `load_files_screen_data`, `init_files_background`, `initialize_map_texture_three_palettes`, `find_floor_of_room`, `gameplay_ui_update_dispatch`.
+Drafts that do not match the game yet: `load_files_screen_data`, `init_files_background`, `initialize_map_texture_three_palettes`, `gameplay_ui_update_dispatch`.
 
 ### [files_and_map_f1.c](files_and_map_f1.c)
 
@@ -150,7 +158,6 @@ Drafts that do not match the game yet: `Menu_DrawVirusPicture`.
 | `start_files_background` | Sets up the files page's moving background: clears the background's notes (1,428 bytes, at a place the scenario's loaded data gives), remembers them, and ... |
 | `scenario_silences_map_close` | Tells whether the map closes without its sound in this scenario: 1 for every scenario except scenario 0, Wild Things, End of the Road, Desperate Times, ... |
 | `MapView_DiffersFromCurrent` | Says whether the map's floor id cannot be chosen now: 1 for floor 11 in the Underbelly scenario (always), when the floor belongs to another group of floors ... |
-| `is_jim_in_underbelly_room_4` | Returns 1 in the Underbelly scenario's room 4 when the local player is Jim (character 2), else 0 |
 | `append_item_icon_clut_upload_reference` | Adds copy orders that send an item icon's colour lists (palettes) to the graphics chip, one block of 16 by 16 colours each, and gives where the next order goes |
 | `append_file_clut_upload_reference` | Adds copy orders that send a file picture's colour lists (palettes) to the graphics chip, one block of 16 by 16 colours each, and gives where the next order ... |
 | `get_first_screen_pack` | Returns the start of the loaded scenario screen data: the first of its ten parts (which part is what is not known yet) |
@@ -184,7 +191,7 @@ Drafts that do not match the game yet: `Menu_DrawVirusPicture`.
 | `reset_files_background_tint` | Sets the menu's backdrop tint for your virus level (as update_files_background_tint does, but always recolours) and starts the sparks' frame count again |
 | `load_door_records` | Loads the scenario's door file (door%03d.dat, numbered by gOptions.scenario) into gOptions.door when a scenario starts (Scenario_LoadAllResources) |
 | `reset_item_screen_marks` | Puts the item screen's page back at its start: clears the menu's step and the two counters after it, and three of the item screen's numbers (from unk3044, not ... |
-| `show_obtained_file` | Opens the menu on its files page for your player (through the menu's opener, func_006AE420, in mode 3), with a (the file's number, as a guess) passed along in ... |
+| `show_obtained_file` | Opens the menu on its files page for your player (through the menu's opener, Menu_Open, in mode 3), with a (the file's number, as a guess) passed along in the ... |
 | `reset_item_screen_state` | Resets the item page's cursor, choices and pop-ups to their start, and plays a menu sound |
 | `draw_local_extra_storage_icon` | Draws the icon of the first extra storage cell (the spare place for an item beside the inventory) at its place on screen, when o is your character and no ... |
 | `is_item_page_ready` | Answers 1 when four of the item page's state bytes hold 1, 1, 1 and 16 (what each is not known yet), else 0 |
@@ -226,9 +233,34 @@ Drafts that do not match the game yet: `mark_room_seen`.
 | `append_background_sprite` | Appends one sprite of the background to its packet: how it blends, its texture and its corners, scaled to the screen's width |
 | `write_background_scroll_uv` | Writes the scrolling texture coordinates of the open tab |
 | `draw_screen_tab_strip` | Draws the strip of three tabs across the top of the screen, then the open one over it with its scrolling picture |
+| `Menu_DrawItemPagePanels` | Draws the panels of the item page: the moving stripes in the colour of the health, a panel for each player, the frame round the chosen cell, and the list of ... |
 | `bounce_spark_in_box` | Keeps spark i of the files screen's background inside its box (x 522 to 580, y 334 to 392 on screen): a spark that reaches an edge is put back on it and turns ... |
 | `Menu_MoveVirusSparks` | Lets the 32 sparks of the virus picture drift for a frame: each sways across its way, takes another way every 64 frames, and stays in the box |
 | `Menu_DrawVirusPicture` | Draws the virus picture: its background, the colour of the virus level, as many sparks as the level has, and its frame |
+
+### [find_floor_of_room.c](find_floor_of_room.c)
+
+| Function | What it does |
+|---|---|
+| `is_jim_in_underbelly_room_4` | Returns 1 in the Underbelly scenario's room 4 when the local player is Jim (character 2), else 0 |
+| `is_room` | Whether a room of the map is the given one |
+| `find_floor_of_room` | Finds which floor of the map a room is on, given a height y (game units): it looks only at floors lower than the floor above y, and gives the first of them ... |
+
+### [gameplay_ui_update_dispatch_f2.c](gameplay_ui_update_dispatch_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `gameplay_ui_update_dispatch` | Runs the page that is open: items, files, map, options or the suspend screen |
+
+### [init_files_background_f2.c](init_files_background_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `init_files_background` | Sets up the moving background of the file screen in the memory at `img`: its colours, the lists that load its pictures, and 32 sparks that drift |
 
 ### [inventory_drawing_f2.c](inventory_drawing_f2.c)
 
@@ -256,7 +288,7 @@ Drafts that do not match the game yet: `combine_selected_items`.
 
 **File 1 only.**
 
-Drafts that do not match the game yet: `place_inventory_cursor`, `draw_screen_tab_strip`.
+Drafts that do not match the game yet: `draw_screen_tab_strip`.
 
 ### [item_icon_packets.c](item_icon_packets.c)
 
@@ -301,6 +333,14 @@ Drafts that do not match the game yet: `append_item_icon_sprite`.
 | `reset_selected_player_if_unlisted` | Puts the item screen back on your own player, unless the player chosen now is still one of the four listed (the others in the room) |
 | `takes_two_cells` | Says whether an item is a wide one, drawn across two cells side by side: the top bit (0x80) of a cell's first byte (present) |
 | `ItemMenu_Run` | Runs the item page of the in-game menu for one frame: the cursor over the carried items and over the bag, and the box of actions of the item chosen ... |
+
+### [item_menu_fill_cells_f2.c](item_menu_fill_cells_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `ItemMenu_FillCells` | Fills the cells of a player's side of the menu with what the player carries, and our own box with what is in it |
 
 ### [item_message_files_f1.c](item_message_files_f1.c)
 
@@ -373,8 +413,6 @@ Drafts that do not match the game yet: `store_position_record`.
 | `draw_item_action_buttons` | Draws the item screen's action buttons: a box for each action of the item (a list ended by 0xFF), a highlight on the chosen one and the action's label centred ... |
 | `draw_yes_no_question` | Draws a two-line question with Yes and No, the picked answer in red |
 
-Drafts that do not match the game yet: `place_inventory_cursor`.
-
 ### [item_screen_actions_f2.c](item_screen_actions_f2.c)
 
 **File 2 only.**
@@ -430,11 +468,25 @@ Drafts that do not match the game yet: `place_inventory_cursor`.
 |---|---|
 | `draw_menu_page` | Draws the in-game menu, once a frame while it is open (register_menu_draw adds it to the frame's list of drawing jobs; unregister_menu_draw takes it off) |
 
+### [map_add_room_sprite.c](map_add_room_sprite.c)
+
+| Function | What it does |
+|---|---|
+| `Map_AddRoomSprite` | Adds the drawing commands (a packet) for one room's picture on the map: the sprite set up in map (its place, size, depth and colour, and where the picture lies ... |
+
 ### [map_doors_draw.c](map_doors_draw.c)
 
 | Function | What it does |
 |---|---|
 | `Map_DrawDoors` | Draws the doors of the rooms you have seen on floor floor of the map screen |
+
+### [map_init_texture_f2.c](map_init_texture_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Map_InitTexture` | Makes the two lists that send the map's picture and its three palettes to the screen's memory |
 
 ### [map_screen_control.c](map_screen_control.c)
 
@@ -472,6 +524,14 @@ Drafts that do not match the game yet: `place_inventory_cursor`.
 | `center_map_view_on_player` | center_map_view_on_player: opens the map with the player's own position in the middle of the screen |
 | `MapView_ProjectPlayer` | MapView_ProjectPlayer: works out where a player's marker goes on the map |
 
+### [mark_room_seen_f2.c](mark_room_seen_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `mark_room_seen` | Marks a room as seen on the map, with everything that belongs to its parts |
+
 ### [menu_border_f1.c](menu_border_f1.c)
 
 **File 1 only.**
@@ -480,6 +540,55 @@ Drafts that do not match the game yet: `place_inventory_cursor`.
 |---|---|
 | `draw_menu_border` | draw_menu_border: draws the black frame round the in-game menu: four solid black bars 16 dots thick along the top, bottom, left and right of the 640 by 448 ... |
 | `show_item_use_message` | After an item has been given to or used on someone, shows a line with that character's name followed by one of two of the menu's help texts, centred near the ... |
+
+### [menu_draw_item_page_text_f2.c](menu_draw_item_page_text_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `write_item_name` | Writes the name of an item of the page |
+| `Menu_DrawItemPageText` | Draws the words of the item page: the name and number of the chosen item, what is offered, and the question about it |
+
+### [menu_draw_player_items_f2.c](menu_draw_player_items_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Menu_DrawPlayerItems` | Draws the items of one player: the frame, the name, the state of health and the picture of each item |
+
+### [menu_load_player_items_f2.c](menu_load_player_items_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Menu_LoadPlayerItems` | Fills the cells of a player's page with the items carried: the name of the character, each item with its picture, and where the cursor starts |
+
+### [menu_open_f2.c](menu_open_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Menu_Open` | Opens the menu on a page for a player: 0 the items, 1 the map, 2 a page that stays 150 frames, 3 the files, 4 and 5 the options |
+
+### [menu_run_combine_step_f2.c](menu_run_combine_step_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Menu_RunCombineStep` | Combines the item with the one under the cursor: finds what the two make, lets the character do it, and puts the result back in its place |
+
+### [menu_run_pick_up_question_f2.c](menu_run_pick_up_question_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Menu_RunPickUpQuestion` | Runs the question whether an item is taken: yes takes it into the chosen place or a free one of the bag, no leaves it |
 
 ### [menu_setup_and_item_actions.c](menu_setup_and_item_actions.c)
 
@@ -529,6 +638,13 @@ Drafts that do not match the game yet: `append_sprite_blend_state`, `append_spri
 | `get_open_file_page` | get_open_file_page: says which file (document) the player is reading in the in-game menu, and which page of it |
 | `show_local_player_obtained_item_text` | Puts the line "Obtained &lt;item>" on screen for 3 seconds when this console's player gets an item |
 
+### [place_inventory_cursor.c](place_inventory_cursor.c)
+
+| Function | What it does |
+|---|---|
+| `row_of` | Counts the players before a player in this room: the place of its list on the screen (0 for this machine's own) |
+| `place_inventory_cursor` | Works out where the item cursor sits on the item screen, for an entry of a player's list, and stores it with the entry's double-width mark (an item that takes ... |
+
 ### [player_status_bytes.c](player_status_bytes.c)
 
 | Function | What it does |
@@ -536,11 +652,27 @@ Drafts that do not match the game yet: `append_sprite_blend_state`, `append_spri
 | `refresh_player_ui_status_bytes` | refresh_player_ui_status_bytes: works out what the menu shows beside one player |
 | `rebuild_menu_player_list` | rebuild_menu_player_list: decides which players the menu lists, and in what order |
 
+### [position_record_store_f2.c](position_record_store_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `store_position_record` | Keeps a mark of the map: in the place of the one with its number, in a free one, or as the last after the oldest has gone |
+
 ### [special_item_list_page.c](special_item_list_page.c)
 
 | Function | What it does |
 |---|---|
 | `update_special_item_list_page` | update_special_item_list_page: the special item list, one frame at a time |
+
+### [timer_draw_f2.c](timer_draw_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Timer_Draw` | Draws the clock of the scenario: minutes, seconds and hundredths, or a sign that fades in and out when it has stopped |
 
 ### [virus_meter.c](virus_meter.c)
 

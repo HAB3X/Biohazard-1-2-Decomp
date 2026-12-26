@@ -48,7 +48,7 @@ typedef struct {
     BurstTail t;
 } BurstJob;
 
-void spawn_table_counted_directional_type19_effect_burst_candidate(f32 *pos, s32 yaw, s32 n);
+void Effect_SpawnBurstForward();
 
 /* Counts a room counter down to zero: a burst of effects at each drop and an event flag at 0x50 and at 0. */
 
@@ -212,7 +212,7 @@ void Job_WatchRoomCounterWithBurstsA(BurstJob_11F0 *j) {
             j->step++;
             request_bank2_sound_remapped(0, 5);
             request_bank2_sound_remapped(0, 0x93);
-            spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 2);
+            Effect_SpawnBurstForward(&pos.x, 0, 2);
             return;
         }
         if (value <= 0x50) {
@@ -224,12 +224,12 @@ void Job_WatchRoomCounterWithBurstsA(BurstJob_11F0 *j) {
             a->flag = 0x10;
             EvFlag_PutAsOurs(a->flag, 1);
             j->step++;
-            spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 1);
+            Effect_SpawnBurstForward(&pos.x, 0, 1);
             j->last = value;
             return;
         }
         if (value < j->last) {
-            spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 0);
+            Effect_SpawnBurstForward(&pos.x, 0, 0);
             j->last = value;
             request_bank2_sound_remapped(0, 0x93);
         }
@@ -242,11 +242,11 @@ void Job_WatchRoomCounterWithBurstsA(BurstJob_11F0 *j) {
             j->step++;
             request_bank2_sound_remapped(0, 5);
             request_bank2_sound_remapped(0, 0x93);
-            spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 2);
+            Effect_SpawnBurstForward(&pos.x, 0, 2);
             return;
         }
         if (value < j->last) {
-            spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 0);
+            Effect_SpawnBurstForward(&pos.x, 0, 0);
             j->last = value;
             request_bank2_sound_remapped(0, 0x93);
         }
@@ -288,7 +288,7 @@ void Job_WatchRoomCounterWithBurstsB(BurstJob *j) {
             request_bank2_sound_remapped(0, 0x64);
             j->step++;
             j->step++;
-            spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 4);
+            Effect_SpawnBurstForward(&pos.x, 0, 4);
             return;
         }
         if (value <= 0x50) {
@@ -299,7 +299,7 @@ void Job_WatchRoomCounterWithBurstsB(BurstJob *j) {
             a->args[0] = 0x105;
             EvFlag_PutAsOurs(a->args[0], 1);
             j->step++;
-            spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 3);
+            Effect_SpawnBurstForward(&pos.x, 0, 3);
             j->last = value;
             return;
         }
@@ -315,7 +315,7 @@ void Job_WatchRoomCounterWithBurstsB(BurstJob *j) {
             EvFlag_PutAsOurs(a->args[0], 1);
             j->step++;
             request_bank2_sound_remapped(0, 0x64);
-            spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 4);
+            Effect_SpawnBurstForward(&pos.x, 0, 4);
             return;
         }
         if (value < j->last) {

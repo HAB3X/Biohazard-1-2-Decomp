@@ -24,6 +24,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 Drafts that do not match the game yet: `resolve_body_overlap`.
 
+### [ball_in_cone.c](ball_in_cone.c)
+
+| Function | What it does |
+|---|---|
+| `Hit_FindBallInCone` | Finds where a cone touches a ball |
+
 ### [hit_shape_building.c](hit_shape_building.c)
 
 | Function | What it does |
@@ -56,6 +62,14 @@ Drafts that do not match the game yet: `resolve_body_overlap`.
 | `find_closest_point_on_segment` | Gives the point of the segment from `start` to `end` (along `dir`, `length` long) that lies closest to `point` |
 | `Vec3_PushPastSphere` | Vec3_PushPastSphere: collision, push out of sphere along |
 
+### [push_players_behind_wall_f2.c](push_players_behind_wall_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `push_players_behind_wall` | Keeps the players behind the moving wall: who stands too far ahead in its room is put back |
+
 ### [push_walls.c](push_walls.c)
 
 | Function | What it does |
@@ -66,6 +80,14 @@ Drafts that do not match the game yet: `resolve_body_overlap`.
 | `run_push_wall` | Runs the wall once a frame: keeps the players behind it while it is on |
 
 Drafts that do not match the game yet: `push_players_behind_wall`.
+
+### [resolve_body_overlap_f2.c](resolve_body_overlap_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `resolve_body_overlap` | Finds the body that is deepest inside this one, and pushes the two apart, or puts this one back where it was |
 
 ### [segment_and_ball.c](segment_and_ball.c)
 

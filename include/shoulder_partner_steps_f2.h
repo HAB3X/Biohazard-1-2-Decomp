@@ -3,6 +3,8 @@
 #define SHOULDER_PARTNER_STEPS_F2_H
 
 #include "char_step_helpers_f2.h"
+#include "motion_ref.h"
+#include "npc.h"
 
 extern u16 D_0038AE0C[];
 
@@ -16,5 +18,14 @@ void Log_EventRecordWithValues(u16 id, u16 a, u16 b);
 
 void Char_TurnWithPartner(DrawObjFull *o);
 void Char_StepLeanOnPartner(DrawObjFull *o);
+
+extern MotRef gShoulderCarrierMotions[];
+extern MotRef gShoulderPartnerMotions[];
+extern f32 D_00239DDC;      /* how fast the slow ways of walking play */
+
+void Char_ClearStart();
+void Pair_TurnBoneByTimer();
+
+void Char_StepSupportPartner(DrawObjFull *o);
 
 #endif

@@ -38,7 +38,7 @@ s32 is_locally_controlled_actor();
 void Char_TidyItems();
 s32 Item_CanUse();
 s32 Char_IsBusyForItem();
-s32 func_0061FFC0();
+s32 Char_StartItemStep();
 void ItemMenu_CloseStatus();
 
 s32 Item_UsePickedSlot(ActorF2 *o, u8 *slot);

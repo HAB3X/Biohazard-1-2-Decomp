@@ -93,7 +93,7 @@ static inline void tick_drop(Enemy *t, s32 landingMotion) {
         t->pos[1] = v->surfaceOfs;
         GiantSpider_PlayMotion(t, landingMotion, 0.0f);
     }
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
 }
 
 /* Would end a drop: when the landing animation ends, a living spider gets up (action 4, step 1); a dead one dies (step
@@ -104,7 +104,7 @@ static inline void tick_drop(Enemy *t, s32 landingMotion) {
    Games: Both games.
    Versions: Japanese. */
 static inline void finish_drop(Enemy *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         if (t->hp > 0) {
             GiantSpider_StartAction(t, 4, 1);
         } else {

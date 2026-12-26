@@ -23,7 +23,7 @@ void Effect_HitOnRandomBodyPart(ActorF2 *o) {
     s32 kind;
 
     if (o->hitKind == 10) {
-        func_005B22E0(o, 0);
+        Effect_SpawnShockSparks(o, 0);
         return;
     }
     n = random_number(1) & 3;
@@ -150,7 +150,7 @@ void Effect_UpdateStepSplashes(Obj250L *e) {
 }
 
 /* Keeps a spray at the muzzle of what a character holds, in four turns, and ends when the character stops.
-   func_00544E90 hands it on to be run.
+   Effect_SpawnHeldSpray hands it on to be run.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -199,7 +199,7 @@ void Effect_UpdateHeldSpray(Obj250L *e) {
                         Effect_Free(e);
                         return;
                     }
-                    func_00544E90(who, e->mtx, e->ofs, e->unk4, e->timer0 | 0x80000000);
+                    Effect_SpawnHeldSpray(who, e->mtx, e->ofs, e->unk4, e->timer0 | 0x80000000);
                 }
             } else if (--e->timer1 < 0) {
                 e->act[0]++;

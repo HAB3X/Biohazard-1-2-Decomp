@@ -290,7 +290,7 @@ void List_BuildSearchRows(u8 *owner, s8 kind) {
 
     clear_overlay_callback_pool();
     for (d = D_0024AB0C[kind]; d->kind >= 0; d++) {
-        o = allocate_first_free_overlay_callback();
+        o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == 0) {
             return;
         }

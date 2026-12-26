@@ -92,13 +92,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `func_006A4650` | State 5 of func_006A44C0: puts the character back in its saved pose (Npc_StepRestoreSavedPose) |
-| `func_006A4660` | File 2: state 6 of func_006A44C0: walks the character along its route into the next room (func_00600A70, still in assembly: File 2's walk, as File 1's ... |
+| `func_006A4660` | File 2: state 6 of func_006A44C0: walks the character along its route into the next room (Npc_WalkRouteToNextRoom: File 2's walk, as File 1's ... |
 | `func_006A4670` | State 3 of func_006A44C0: waits while a hurt character's health settles (Npc_WaitForLifeToSettle) |
 | `f2_func_006A4680` | State 7 of func_006A44C0: steps the character's turn in a conversation (Npc_StepConversationTurn) |
 | `func_006A4690` | State 4 of func_006A44C0 (dead): does nothing |
 | `func_006A4720` | File 2: the scene of func_006A44C0's character, every frame while it lives: runs the step for its phase: 0 stand, then move on ... |
 | `func_006A4BA0` | State 5 of func_006A4A10: puts the character back in its saved pose (Npc_StepRestoreSavedPose) |
-| `func_006A4BB0` | File 2: state 6 of func_006A4A10: walks the character along its route into the next room (func_00600A70, still in assembly: File 2's walk, as File 1's ... |
+| `func_006A4BB0` | File 2: state 6 of func_006A4A10: walks the character along its route into the next room (Npc_WalkRouteToNextRoom: File 2's walk, as File 1's ... |
 | `func_006A4BC0` | State 3 of func_006A4A10: waits while a hurt character's health settles (Npc_WaitForLifeToSettle) |
 | `func_006A4BE0` | State 4 of func_006A4A10 (dead): does nothing |
 | `f2_func_006A4C70` | The scene of func_006A4A10's character, every frame while it lives: runs the step for its phase: 0 wait for event flag 0x2E (func_006A4CE0), 1 walk to a fixed ... |
@@ -115,12 +115,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 **File 1 only.**
 
 Drafts that do not match the game yet: `Npc67_WalkToSpot`.
-
-### [npc_model_0x67_walk_f2.c](npc_model_0x67_walk_f2.c)
-
-**File 2 only.**
-
-Drafts that do not match the game yet: `set_resting_mode`, `Npc67_WalkToSpot`.
 
 ### [npc_models_0x65_0x67.c](npc_models_0x65_0x67.c)
 
@@ -169,17 +163,20 @@ Drafts that do not match the game yet: `set_resting_mode`, `Npc67_WalkToSpot`.
 | `Npc67_UpdateNormal` | State 2 of Npc67_Update, every frame: while the character lives it runs its room script (Npc67_RunRoomScript) and its conversation turn |
 | `Npc67_Hurt` | State 3 of Npc67_Update: waits while a hurt character's health settles (Npc_WaitForLifeToSettle) |
 | `Npc67_RestoreSavedPose` | State 5 of Npc67_Update: puts the character back in its saved pose (Npc_StepRestoreSavedPose) |
-| `Npc67_EndRoute` | File 2: state 6 of Npc67_Update: walks the character along its route into the next room (func_00600A70, still in assembly: File 2's walk, as File 1's ... |
+| `Npc67_EndRoute` | File 2: state 6 of Npc67_Update: walks the character along its route into the next room (Npc_WalkRouteToNextRoom: File 2's walk, as File 1's ... |
 | `Npc67_ConversationTurn` | State 7 of Npc67_Update: steps the character's turn in a conversation (Npc_StepConversationTurn) |
 | `Npc67_Dead` | State 4 of Npc67_Update: dead: does nothing |
 | `Npc67_RunRoomScript` | File 2: every frame while an NPC model 0x67 character lives: in room 0x16 (room 22) it runs the step of its scene for its phase (0 wait for event flag 0x79, ... |
+| `Npc67_AdvancePhase` | File 2: moves NPC model 0x67's room 0x16 scene on to its next phase and clears the phase's steps |
 | `Npc67_WaitForEventFlag` | File 2: phase 0 of NPC model 0x67's room 0x16 scene: the character stands (way 0), then waits each frame until event flag 0x79 is set (the room's script sets ... |
+| `Npc67_WalkToSpot` | File 2: phase 1 of NPC model 0x67's room 0x16 scene, every frame: the character walks to a set place |
+| `Npc67_FinishRoomScript` | File 2: phase 2 of NPC model 0x67's room 0x16 scene: once its turn has ended (the way has set byte 0xFE8 back to 0), sets event flag 0x7A, moves the scene on ... |
 | `Npc65_Update` | File 2: runs every frame for a computer-run character of NPC model 0x65 (101; which person it is is not known yet; the NPC code gives it this update by its ... |
 | `Npc65_Start` | State 1 of Npc65_Update: goes to state 2, shows the character and steps its conversation turn |
 | `Npc65_UpdateNormal` | State 2 of Npc65_Update, every frame: while the character lives it runs its scenario scene (Npc65_RunScenarioScript) and its conversation turn |
 | `Npc65_Hurt` | State 3 of Npc65_Update: waits while a hurt character's health settles (Npc_WaitForLifeToSettle) |
 | `Npc65_RestoreSavedPose` | State 5 of Npc65_Update: puts the character back in its saved pose (Npc_StepRestoreSavedPose) |
-| `Npc65_EndRoute` | File 2: state 6 of Npc65_Update: walks the character along its route into the next room (func_00600A70, still in assembly: File 2's walk, as File 1's ... |
+| `Npc65_EndRoute` | File 2: state 6 of Npc65_Update: walks the character along its route into the next room (Npc_WalkRouteToNextRoom: File 2's walk, as File 1's ... |
 | `Npc65_ConversationTurn` | State 7 of Npc65_Update: steps the character's turn in a conversation (Npc_StepConversationTurn) |
 | `Npc65_Dead` | State 4 of Npc65_Update: dead: does nothing |
 | `Npc65_RunScenarioScript` | File 2: every frame while an NPC model 0x65 character lives: runs its scene only in Flashback (scenario 26) |

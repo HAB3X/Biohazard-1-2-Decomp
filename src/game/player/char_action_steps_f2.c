@@ -23,7 +23,7 @@ static inline void stand_again(DrawObjFull *o, f32 blend) {
 }
 
 /* Motion kind 0x90: hit, the character turns its back to who hit it and staggers.
-   Runs when func_0059CC00 calls it.
+   Runs when Char_RunHurtStep calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

@@ -42,9 +42,7 @@
 #include "game_types.h"
 #include "sliding_model.h"
 #include "enemy_set_route_work.h"
-
-s8 Route_FindNearestPoint(f32 *pos, s8 to, s8 a, s8 b);
-s8 Route_PickPointNearby(f32 *pos, s8 to, s8 a, s8 b, s32 c);
+#include "route_points.h"
 
 s16 EnemySet_RouteWaitValue(void *e);
 s8 Enemy_PickRoutePoint(f32 *pos, s8 to, s8 from);
@@ -102,7 +100,7 @@ extern SwitchKey *D_006ED8D0[]; /* per curve: its keys */
 extern SwitchEv *D_006EDD70[];  /* per curve: its timed sounds (NULL: none) */
 void *Zone_FindDoor(u8 id);
 void set_door_slot_pose_from_first_key();
-void Switch_RunAnimation(u8 i);
+void Switch_RunMotion(u8 i);
 
 /* Puts a wandering enemy on the route points of the room it is in, when that room has any.
 
@@ -420,7 +418,7 @@ void Play_DoNothingEachFrame(void) {
    Games: Both games.
    Versions: Japanese. */
 #ifdef NON_MATCHING   /* s-register numbering and add.s operand order */
-void Switch_RunAnimation(u8 i) {
+void Switch_RunMotion(u8 i) {
     u8 *r = D_00470090;
     RoomSwitch *e = SWITCH(i);
     SwitchKey *k;

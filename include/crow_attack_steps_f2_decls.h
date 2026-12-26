@@ -35,7 +35,7 @@ void Vec3_Sub(f32 *out, const f32 *a, const f32 *b);
 
 void Effect_SpawnFallingSpinners();
 
-s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
+s8 Actor_AdvanceMotionTracks(DrawObjFull *, f32);
 
 f32 Enemy_MeasureTargetDistance();
 

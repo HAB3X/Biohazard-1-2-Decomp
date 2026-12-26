@@ -157,7 +157,7 @@ void Scissortail_StartMotion(Thing *t, s32 motion) {
         Enemy_StartMotion(t, motion, start, blend);
 #endif
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -173,7 +173,7 @@ void Scissortail_PlayMotion6(Thing *t) {
         Scissortail_StartMotion(t, 6);
         break;
     case 11:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2] = 0;
         }
         break;

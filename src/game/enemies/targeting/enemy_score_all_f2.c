@@ -72,3 +72,26 @@ void Enemy_ScoreAll(Thing *t, f32 near, s32 on, f32 far, s32 part) {
         break;
     }
 }
+
+/* Lets an enemy's interest in one player, partner or enemy fade.
+
+   In: t, the enemy's interest numbers; dist, how far away it is, which is not used: its place holds the 2500 that is
+   divided; kind picks one of eight speeds (the table D_0073C200); row and col say which number. Out: nothing; the
+   interest drops by 2500 (0x9C4) divided by the speed number, plus 1, and is put back to 0 when it goes below 0 or
+   reaches 8192 (0x2000).
+
+   When the game runs it: as an enemy updates its interest, for each one it does not sense.
+   Name: worked out from what it does.
+
+   Games: File 2 only.
+   Versions: Japanese. */
+void Enemy_DecayInterest(Thing *t, u32 dist, u8 kind, u8 row, u8 col) {
+    ScoreTable *s = (ScoreTable *)t;
+
+    dist = 0x9C4;
+    dist /= D_0073C200[kind & 7];
+    s->value[row][col] -= (s16)(dist + 1);
+    if (s->value[row][col] < 0 || s->value[row][col] > 0x1FFF) {
+        s->value[row][col] = 0;
+    }
+}

@@ -945,14 +945,14 @@ void Npc_ApplyBoneAngles(ActorF2 *a) {
     }
 }
 
-/* An NPC's conversation, once a frame from Npc_RunTalk: runs the conversation's phase (unk1168): 0 starts it
+/* An NPC's conversation, once a frame from Npc_RunTalk: runs the conversation's phase (scriptPhase): 0 starts it
    (Npc_StartConversation), 1 to 3 run func_007038F0, func_007039B0 and func_00703A00 (not named yet).
    In: t, the NPC. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
 void func_007037C0(ActorF2 *t) {
-    switch (t->unk1168) {
+    switch (t->scriptPhase) {
     case 0:
         Npc_StartConversation(t);
         break;
@@ -1212,7 +1212,8 @@ s32 func_0070F8F0(ActorLinksF2 *a) {
 }
 
 /* Sends a monster to its action 4 when it should be: with no health left to step 2 (its death), or when
-   Enemy44_HurtSecondPart says it was hit to step 0. Called by func_0070C2B0 and func_0070D990, two of its steps.
+   Enemy44_HurtSecondPart says it was hit to step 0. Called by func_0070C2B0 and Enemy44_ChooseNextStep, two of its
+   steps.
    In: a, the monster. Out: 1 when it changed action, else 0.
    Name: worked out from what it does.
 

@@ -51,14 +51,14 @@ void Zombie_LieDowned(Thing *t) {
                 t->act[2] = 2;
             }
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         return;
     case 2: /* piece 2: twitch (play the lying motion once), then back to piece 1 for 1 to 3 seconds */
         if (t->timer1 >= 0) {
             t->timer1--;
         }
 #ifdef VERSION_F2
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->act[2] = 1;
             t->timer0 = (random_number(1) % 120 + 0x3C) / gFrameStep;
         }
@@ -76,7 +76,7 @@ void Zombie_LieDowned(Thing *t) {
                 break;
             }
         }
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->act[2] = 1;
             t->timer0 = (random_number(1) % 120 + 0x3C) / gFrameStep;
         }
@@ -96,14 +96,14 @@ void Zombie_LieDowned(Thing *t) {
                 Enemy_SetEventCode(t, 3); /* tell the others: it gets up */
             }
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 5: /* piece 5 (set by other code): lie dead (piece 3) */
         t->act[2] = 3;
         Zombie_SetMotionBlend(t, VER(0x32, 0x12), 0);
         t->posture = 2;
 #ifdef VERSION_F2
-        func_00687210(t, 0, 1);
+        Zombie_TiltBodyToFloor(t, 0, 1);
         t->unkD45 = 2;
 #endif
         break;
@@ -114,7 +114,7 @@ void Zombie_LieDowned(Thing *t) {
         Zombie_SetMotionBlend(t, VER(0x32, 0x12), 0);
         t->posture = 2;
 #ifdef VERSION_F2
-        func_00687210(t, 0, 1);
+        Zombie_TiltBodyToFloor(t, 0, 1);
         t->unkD45 = 2;
 #endif
         break;

@@ -132,13 +132,10 @@ void interpret_context_filtered_room_script(s32 t) {
     }
 }
 
-#ifdef NON_MATCHING   /* the case tests' order, one and's operands */
 /* Runs room script thread t (Script_RunThread calls it). Thread 1 runs once for each of the first three characters
    in play, as that character (from its room, with the event flags as they were before the first run), and afterwards
    the flags each run set and cleared are merged into one result. Threads 4, 5 and the others run once, for the room.
    Offline this is how your computer-run partners' scripts run too (Script_RunThread calls it every frame offline).
-   Code note: a draft (written but not yet rebuilding the original exactly; the normal build uses the original
-   code): the order of two of the switch's tests, and of the two numbers in one "and", differ from the original.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -150,12 +147,15 @@ void Script_RunForAllPlayers(s32 t) {
     DrawObjFull *o;
 
     switch ((u8)t) {
+    /* match: t is set to itself so that each case keeps its own test. */
+    case 4:
+        t = (s32)t;
+        goto one;
+    case 5:
+        t = (s32)t;
+        goto one;
     case 1:
         goto all;
-    case 5:
-        goto one;
-    case 4:
-        goto one;
     }
 one:
     gScriptOwner = 0;
@@ -186,10 +186,14 @@ all:
         interpret_context_filtered_room_script(gPlayerScriptThreads[o->kind][0]);
         /* Note, for each character's run, which event and game-wide flags it turned on and which it turned off. */
         for (i = 0; i < 16; i++) {
-            D_00724530[p][i] = gWorldState.flagBanks[6][i] & ~D_007246B0[i];
-            D_00724530[p][i + 0x10] = gWorldState.flagBanks[7][i] & ~D_007246B0[i + 0x10];
-            D_007243B0[p][i] = ~gWorldState.flagBanks[6][i] & D_007246B0[i];
-            D_007243B0[p][i + 0x10] = D_007246B0[i + 0x10] & ~gWorldState.flagBanks[7][i];
+            ((ScriptRunFlags *)D_00724530)[p].event[i] =
+                gWorldState.flagBanks[6][i] & ~((ScriptRunFlags *)D_007246B0)->event[i];
+            ((ScriptRunFlags *)D_00724530)[p].global[i] =
+                gWorldState.flagBanks[7][i] & ~((ScriptRunFlags *)D_007246B0)->global[i];
+            ((ScriptRunFlags *)D_007243B0)[p].event[i] =
+                ((ScriptRunFlags *)D_007246B0)->event[i] & ~gWorldState.flagBanks[6][i];
+            ((ScriptRunFlags *)D_007243B0)[p].global[i] =
+                ((ScriptRunFlags *)D_007246B0)->global[i] & ~gWorldState.flagBanks[7][i];
         }
     }
     for (p = 0; p < 3; p++) {
@@ -204,7 +208,6 @@ all:
     memcpy(gGlobalFlags, D_007246F0, 0x40);
     gGame.playerNo = 0;
 }
-#endif
 
 /* Answers whether story flag n of the first set is on for the character the script is running as (gScriptPlayerNo;
    0 the room itself): for the room, the first character's (gWorldState.flags, bank 0); otherwise that character's

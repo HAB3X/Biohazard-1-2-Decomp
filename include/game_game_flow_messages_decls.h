@@ -5,6 +5,7 @@
 #include "common.h"
 #include "message.h"
 #include "message_cue.h"
+#include "effect.h"
 
 void Msg_AttachActor(MsgThing *t, s32 to, MsgThingMove *m, s32 n);
 s32 Msg_LoadEventFile(void);
@@ -14,11 +15,11 @@ extern MsgLightMove *D_003612A0[][2];
 extern MsgCut *D_0023BE8C;
 void Msg_ApplyActorCommand(CueActor *id, CueCommand *m);
 void Room_StartEffectSet(s32 n);
-void instantiate_table_driven_render_effect_or_delayed_effect_spawner(s32 id, s32 on, f32 *pos, s16 *rot);
+Obj250L *Effect_StartFromTable();
 void RoomCamera_ClearOverrides(void);
 void CutWork_Clear(void);
 void func_0064A670(void);
-void func_005BF950(void);
+void Msg_PlaceCast(void);
 void load_room_lighting(void);
 void Char_LoadFaceMotion(DrawObjFull *o, u16 a, u16 b, u16 c);
 void load_effect_texture_list_2(void);

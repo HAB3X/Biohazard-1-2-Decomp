@@ -278,3 +278,95 @@ void Job_AskToResetSetCounter(Job *j) {
         break;
     }
 }
+
+/* Has the player stand at a zone that no one else has claimed; Mark says no, as he is too big for it.
+   File 2 only. */
+void Job_RunStandAtSpot(Job *j) {
+    DrawObjFull *me;
+    ClimbZone *zone;
+    Vec3 ofs;
+    Vec3 at;
+    Mat44 m;
+
+    if (j->step < 4) {
+        if (func_0058EBD0() != 0) {
+            j->step = 5;
+        } else {
+            D_00491359[0] = 3;
+        }
+    }
+    me = &gPlayers[gGame.playerNo];
+    zone = (ClimbZone *)j->args[1];
+    switch (j->step) {
+    case 0:
+        Claim_RequestOrRelease(j->args[0], 1, 300);
+        j->step++;
+        j->unk3 = 6;
+        Actor_QueueReaction(me, 5);
+        break;
+    case 1:
+        if (((ActorF2 *)me)->unkBB8 & 0x4000000) {
+            j->step = 5;
+            Actor_QueueReaction(me, 0);
+        } else {
+            switch (classify_timed_claim_slot_against_local(j->args[0])) {
+            case 0:
+                j->step = 2;
+                break;
+            case 1:
+                Actor_QueueReaction(me, 0);
+                j->step = 5;
+                break;
+            case 2:
+                break;
+            }
+        }
+        break;
+    case 2:
+        if (((ActorF2 *)me)->unkBB8 & 0x4000000) {
+            j->step = 5;
+            Actor_QueueReaction(me, 0);
+        } else {
+            j->step = 3;
+            if (me->character == CHARACTER_MARK && j->step == 3) {
+                if (((ActorF2 *)me)->unkBB4 == 0) {
+                    str_play_vol(D_00755920, 60, 1);
+                }
+                j->step = 5;
+            }
+            if (j->step == 5) {
+                Actor_QueueReaction(me, 0);
+            }
+        }
+        break;
+    case 3:
+        if (((ActorF2 *)me)->unkBB8 & 0x4000000) {
+            j->step = 5;
+            Actor_QueueReaction(me, 0);
+        } else {
+            Mtx_SetAngles(0, zone->heading, 0, &m);
+            flmatGetTrans(&at, &D_00470090.at[zone->model]);
+            ((ClimbSpot *)me)->heading = zone->heading;
+            ((ClimbSpot *)me)->model = zone->model;
+            flvecApplyMat33(&ofs, &D_00719748, &m);
+            Vec3_Add(&((ClimbSpot *)me)->at, &at, &ofs);
+            Actor_QueueReaction(me, 3);
+            j->step = 4;
+        }
+        break;
+    case 4:
+        break;
+    case 6:
+        if (D_00491290[0] == 0 && (me->flags & 0x40)) {
+            j->step = j->unk3;
+            j->unk3 = 6;
+            break;
+        }
+        Actor_QueueReaction(me, 0);
+    case 5:
+        Claim_RequestOrRelease(j->args[0], 0, 0);
+        j->interaction.hasClaim = 0;
+        Job_Clear(j);
+        break;
+    }
+}

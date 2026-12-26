@@ -496,7 +496,7 @@ s32 ItemMenu_UseSelected(DrawObjFull *o, s32 a) {
     return handle_selected_resource_self_or_near_actor_use_with_slot_cleanup_candidate(o, a);
 }
 
-/* An empty function: does nothing. Both games' item prompts (update_item_prompt, pickup_confirmation_ui_service) call
+/* An empty function: does nothing. Both games' item prompts (update_item_prompt, Menu_RunPickUpQuestion) call
    it with a character and 0; the original program has it, so it stays to rebuild the original exactly.
 
    Games: Both games.

@@ -128,7 +128,7 @@ void Enemy_PickNpcTarget(Thing *t, s16 range) {
 
    Games: File 1 only.
    Versions: Japanese. */
-void Enemy_DecayInterest(Thing *t, s32 unused, u8 divisorIdx, u8 group, u8 slot) {
+void Enemy_DecayInterest(Thing *t, u32 unused, u8 divisorIdx, u8 group, u8 slot) {
     t->interest[group][slot] = t->interest[group][slot] - (s16)(0x9C4 / D_006FB4C0[divisorIdx] + 1);
     if (t->interest[group][slot] < 0 || t->interest[group][slot] >= 0x2000) {
         t->interest[group][slot] = 0;

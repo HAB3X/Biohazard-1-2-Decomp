@@ -105,7 +105,7 @@ extern const ShortList D_00750FE0;
 
 s32 func_006AC490();
 u8 Char_FindItemSlot();
-void func_005B2C80(f32 *pos, f32 scale, s32 turn, s32 kind, s32 on);
+void Door_SpawnSplinters(f32 *pos, f32 scale, s32 turn, s32 kind, s32 on);
 void request_bank2_sound_remapped(f32 *pos, s32 id);
 void EvFlag_PutAsOurs(s32 id, s32 on);
 void Job_Clear(Job *j);

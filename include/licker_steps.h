@@ -88,7 +88,7 @@ void Licker_HideStep(Thing *t);
 #else
 
 /* Actions. */
-void func_005F8440(Thing *t);
+void Licker_InitF2();
 void Licker_RunAttackAction(ActorD *a);
 void Licker_RunHurtAction(ActorD *a);
 void Licker_RunDownAction(ActorD *a);

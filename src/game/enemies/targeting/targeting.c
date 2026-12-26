@@ -345,6 +345,88 @@ void Enemy_ForgetTargets(Thing *t) {
     t->targetHoldFrames = 0;
 }
 
+#ifdef NON_MATCHING /* 2 instructions change places at the start: the original saves target before it divides the
+                       distance and mult after; this draft saves mult first. Everything else is the same. */
+/* Makes an enemy want a player or partner more: the nearer the target, the bigger the step.
+
+   In: t, the enemy; target; dist, how far away it is; row, which of the eight distance numbers (D_006FB4A0) to use;
+   group and slot, which interest number to raise; mult, the weight of this sighting (1 in view, 2 sensed outside it).
+   Out: nothing; the interest number changes and stays between 0 and 0x1FFF (8191).
+
+   How it scores: 400 less twice the distance divided by the row's number, and at least 1. That is scaled by the
+   average of two factors. For a player: 0.1, 1.5 or 1 by his number (Enemy_TableRowHasBits with the enemy's unkC22),
+   and a byte of the enemy in tenths. For anyone else: 1, and the enemy's next byte in tenths. If a factor is 0 nothing
+   happens. Then unkC23 decides for each of the two values of the target's unkB99: times 1.5, or, with mark 4,
+   turned into a loss when the value is the other one.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
+void Enemy_RaiseInterest(Thing *t, DrawObjFull *target, s32 dist, u8 row, u8 group, u8 slot, f32 mult) {
+    s32 score;
+    f32 a;
+    f32 b;
+    s32 flags;
+    s32 v;
+
+    dist *= 2;
+    dist /= D_006FB4A0[row];
+    score = 400 - dist;
+    if (score < 0) {
+        score = 1;
+    }
+    if (((Thing *)target)->type == ACTOR_TYPE_PLAYER) {
+        if (((Thing *)target)->set == 2) {
+            a = kOneTenth;
+        } else if (Enemy_TableRowHasBits(((Thing *)target)->set, t->unkC22) != 0) {
+            a = 1.5f;
+        } else {
+            a = 1.0f;
+        }
+        b = (u32)(u8)VER(t->unkC20, t->f2_unkC28[0x14]);
+        b /= 10.0f;
+        if (a == 0.0f || b == 0.0f) {
+            return;
+        }
+        v = (f32)score * ((a + b) / 2.0f);
+    } else {
+        b = (u32)(u8)VER(t->unkC21, t->unkC20);
+        b /= 10.0f;
+        if (b == 0.0f) {
+            return;
+        }
+        a = score;
+        a *= (1.0f + b) / 2.0f;
+        v = a;
+    }
+    flags = (u8)t->unkC23;
+    if (flags & 1) {
+        if (((Thing *)target)->unkB99 == 0) {
+            v *= 1.5;
+        } else if (flags & 4) {
+            v = -v;
+        }
+    }
+    if (flags & 2) {
+        if (((Thing *)target)->unkB99 == 1) {
+            v *= 1.5;
+        } else if (flags & 4) {
+            v = -v;
+        }
+    }
+    v *= mult;
+    D_0070F540[group][slot] = v;
+    t->interest[group][slot] += (s16)v;
+    if (v >= 0) {
+        if (t->interest[group][slot] > 0x1FFF) {
+            t->interest[group][slot] = 0x1FFF;
+        }
+    } else if (t->interest[group][slot] < 0) {
+        t->interest[group][slot] = 0;
+    }
+}
+#endif
+
 /* Tells whether a point is inside an actor's view.
 
    In: t, the actor; to, the point; range, how wide the view is (0x10000 is all round). Out: File 1: 1 inside, 0

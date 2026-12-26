@@ -258,6 +258,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `AlphaHunter_ApplyAimTurns` | Puts the hunter's two extra joint turns on its model: the hunter's work record (gHunterWork) holds two of them (three angles and the joint each turns), and ... |
 | `AlphaHunter_EaseAimBack` | Brings the first angle of both extra joint turns back toward 0, by 0x200 (about 3 degrees) a frame, so the player sees the hunter's body swing back straight as ... |
 
+### [alpha_hunter_thrown_f2.c](alpha_hunter_thrown_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `AlphaHunter_StepThrown` | Is thrown to the front or the back by a hit, lands, and gets up or stays down |
+
 ### [glide.c](glide.c)
 
 | Function | What it does |

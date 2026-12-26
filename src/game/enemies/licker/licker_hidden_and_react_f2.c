@@ -62,7 +62,7 @@ void Licker_HiddenSignalStep(Thing *t) {
             gEnemySets[t->set].hiddenStep = 6; /* its set records hidden step 5 (stored as step + 1) */
             Enemy_SendChangedMessage(t, 0x32); /* online: message 0x32 sends its hidden step to the others */
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 3:
         t->visible = 0; /* not drawn */

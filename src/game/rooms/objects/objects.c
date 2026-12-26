@@ -165,7 +165,7 @@ static s8 *Grid_ResolveRotatedCells(RoomExtraSlot *s) {
     return D_006EF480[gRoomObjTypes[s->kind].shape].rect[s->dir & 3];
 }
 
-/* NOT USED BY FILE 2: its own is in game/rooms/objects/grid_get_pos_f2.c. */
+#ifdef VERSION_F1 /* File 2 has its own, in grid_get_pos_f2.c */
 /* Where room object s stands, into out: the grid's corner plus its squares (50 game units each), at the middle of the
    squares it takes up. Nothing when s or out is missing.
    When the game runs it: whenever the object's place is needed: its model, its areas, its corners.
@@ -193,6 +193,7 @@ void Grid_GetPos(f32 *out, RoomExtraSlot *s) {
         out[2] += 0.5f * (50.0f * (r[1] + r[3]));
     }
 }
+#endif
 
 /* Moves room object s, and its model, to where its squares say it stands; finds the floor under it, and moves its
    own area along.

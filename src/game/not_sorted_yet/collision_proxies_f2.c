@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > not sorted yet > collision_proxies_f2.c */
 /* File 2's collision stand-ins (zones the room data places): the loader that builds one for each record of the
    room's list, and three touch handlers (clear the zone, a shutter or a lock, start a job).
@@ -57,8 +58,6 @@ extern void (*D_00718824[])(void *job);
 s32 is_locally_controlled_actor(DrawObjFull *o);
 void install_job(
     s32 slot, s32 kind, void (*fn)(void *job), u8 player);
-extern u8 D_00470090[];
-#ifdef NON_MATCHING
 extern u8 D_00718E30[];
 Aot *Zone_Alloc(s32 at);
 Aot *create_type84_proxy(Aot *p);
@@ -74,55 +73,67 @@ void reproject_only_proxy_corners_one(Aot *p);
    height a flying giant bee keeps to (the number at 0x47507C, which File 1's code calls D_0047092C). What each kind is
    in the game is not worked out yet. It runs when a room's data is loaded; no caller or table naming it was found in
    File 2's code.
-   Not finished: this C is a first draft that does not rebuild the original, so the build uses the original's machine
-   code. It still reads the room data's model table through a bare address (0x313814).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-void CollisionProxy_LoadRoomRecords(u8 *list) {
-    u32 count = *(u32 *)(list + 4);
-    u8 *table = *(u8 **)(*(u8 **)0x313814 + 0x8000);
+void CollisionProxy_LoadRoomRecords(void *data) {
+    Aot *proxy;
+    s32 where;
+    u32 count;
     u32 i;
+    RoomZoneRecord *rec;
+    u8 *table;
+    s32 *at;
+    RoomZoneList *list = data;
 
-    for (i = 0; i < count; i++) {
-        u8 *rec = list + ((u32 *)(list + 8))[i];
-        Aot *proxy = Zone_Alloc(0);
-        s32 kind = *(s32 *)rec;
-
-        proxy->type = kind;
-        proxy->unk31 = *(s32 *)(rec + 4);
+    /* match: the room data's model table is reached through a plain number. */
+    at = (s32 *)list;
+    count = list->count;
+    where = (s32)(D_00313814[0] + 0x8000);
+    table = *(u8 **)where;
+    at += 2;
+    i = 0;
+    for (; i < count; i++, at++) {
+        rec = (RoomZoneRecord *)((u32)list + *at);
+        proxy = Zone_Alloc(0);
+        proxy->type = rec->kind;
+        proxy->unk31 = rec->unk4;
         proxy->unk3D = 0;
-        proxy->num = i + 1;
-        proxy->unk32 = D_00718E30[kind];
-        memcpy(proxy, rec + 8, 0x20);
-        memcpy((u8 *)proxy + 0x20, rec + 0x28, 8);
-        memcpy((u8 *)proxy + 0x40, rec + 0x30, 0x80);
-        switch (kind) {
+        proxy->num = (u8)(i + 1);
+        proxy->unk32 = D_00718E30[rec->kind];
+        memcpy(proxy, rec->shape, 0x20);
+        memcpy(proxy->unk20, rec->size, 8);
+        memcpy(&proxy->p, rec->settings, 0x80);
+        switch (rec->kind) {
         case 0:
             proxy->p.w[3] = table[proxy->p.w[0]];
-            D_00470090[proxy->p.w[3] + 0x2E80] = proxy->p.w[7];
+            D_00470090.model[proxy->p.w[3]] = proxy->p.w[7];
             proxy->p.h[20] = 0xFFFF;
             proxy->on = 1;
             proxy->p.w[11] = -1;
-            D_00470090[proxy->p.w[0] * 0x60 + 0x4F54] = *(s32 *)rec;
+            D_00470090.door[proxy->p.w[0]].kind = rec->kind;
             create_type84_proxy(proxy);
             break;
         case 1:
             proxy->on = 1;
             proxy->p.h[0x23] = 0xFFFF;
-            if (proxy->p.w[11] == 8 || proxy->p.w[11] == 7 || proxy->p.w[11] == 0) {
-                proxy->p.w[10] = (proxy->p.w[6] - 0x8000) & 0xFFFF;
+            switch (proxy->p.w[11]) {
+            case 0:
+            case 7:
+            case 8:
+                proxy->p.w[10] = (u16)(proxy->p.w[6] - 0x8000);
+                break;
             }
             break;
         case 2:
             proxy->p.w[1] = table[proxy->p.w[0]];
             proxy->p.h[20] = 0xFFFF;
-            D_00470090[proxy->p.w[1] + 0x2E80] = proxy->p.w[5];
+            D_00470090.model[proxy->p.w[1]] = proxy->p.w[5];
             proxy->p.w[11] = -1;
-            D_00470090[proxy->p.w[0] * 0x60 + 0x4F54] = *(s32 *)rec;
+            D_00470090.door[proxy->p.w[0]].kind = rec->kind;
             create_inactive_type85_proxy(proxy);
             proxy->on = 1;
-            if (*(u16 *)0x3137BA == 1 && *(u16 *)0x3137BC == 1) {
+            if (D_003137BA[0] == 1 && D_003137BC[0] == 1) {
                 proxy->on = 0;
             }
             break;
@@ -149,25 +160,31 @@ void CollisionProxy_LoadRoomRecords(u8 *list) {
             } else {
                 proxy->p.w[14] = table[proxy->p.w[0] + 0x20];
             }
-            if (proxy->p.w[3] == 0xD || proxy->p.w[3] == 0xE || proxy->p.w[3] == 4 || proxy->p.w[3] == 3
-                    || proxy->p.w[3] == 2) {
-                D_00470090[proxy->p.w[14] + 0x2E80] = proxy->p.w[13];
+            switch (proxy->p.w[3]) {
+            case 2:
+            case 3:
+            case 4:
+            case 0xE:
+            case 0xD:
+                D_00470090.model[proxy->p.w[14]] = proxy->p.w[13];
+                break;
             }
             break;
         case 8:
+            proxy->on = 0;
+            break;
+        case 10:
+            D_0047507C[0] = ((s32 *)proxy->unk20)[1];
+            proxy->on = 0;
+            break;
         case 11:
         case 12:
         case 13:
             proxy->on = 0;
             break;
-        case 10:
-            *(f32 *)0x47507C = proxy->unk20[1];
-            proxy->on = 0;
-            break;
         }
     }
 }
-#endif
 
 /* Switches the touched zone off (clears its "on" mark), so it does not act again until
    something switches it back on. It is the touch handler of collision

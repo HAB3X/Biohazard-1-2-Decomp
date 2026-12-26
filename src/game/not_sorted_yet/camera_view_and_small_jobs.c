@@ -46,7 +46,7 @@ extern struct {
 } gRoomCameraUse[];
 extern FlagPair D_0023A7B4;
 extern s32 gJobHooks[];
-void spawn_table_counted_directional_type19_effect_burst_candidate(f32 *pos, s32 yaw, s32 n);
+void Effect_SpawnBurstForward();
 void Mtx_RotAngles(s16 rx, s16 ry, s16 rz, Mat44 *m);
 
 typedef struct Obj250L Obj250L;
@@ -164,7 +164,7 @@ void Effect_SpawnTurned5CAndBurst(f32 *pos, s32 yaw) {
     flmatInit((f32 *)&m);
     Mtx_RotAngles(0, yaw, 0, &m);
     Effect_SpawnStandard(&m, pos, D_006DE4DC[0], 0x5C, 0, 0x1A193);
-    spawn_table_counted_directional_type19_effect_burst_candidate(pos, yaw, 5);
+    Effect_SpawnBurstForward(pos, yaw, 5);
 }
 
 #ifndef VERSION_F2

@@ -2476,7 +2476,6 @@ set_object_pad
 set_or_clear_auxiliary_spk_bit
 set_push_wall
 set_remapped_model_slot_style_word
-set_resting_mode
 set_room_offset_from_camera
 set_screen_adjust
 set_screen_page_1

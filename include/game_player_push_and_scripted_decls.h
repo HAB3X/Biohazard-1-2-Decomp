@@ -57,7 +57,7 @@ void Actor_QueueDoorReaction(DrawObjFull *o);
 void Door_EndInteractionAdapter(void *o);
 void clear_answer_and_send_item_message(DrawObjFull *o, u8 kind, u8 item);
 void Job_SendKind3ToStep7(void *o);
-void consume_actor_content_one_nine_eight_with_parameterized_instance_paths_candidate(DrawObjFull *o, s32 a);
+s32 Char_ThrowItem198();
 void Player_StartZModelTask(DrawObjFull *o, u8 a, s32 b);
 void Switch_SetUpFromZone(s32 unused, u8 n);
 extern u8 D_006DC2D8[];

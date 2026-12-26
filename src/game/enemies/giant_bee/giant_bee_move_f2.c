@@ -19,7 +19,6 @@
 #include "bee_tail.h"
 #include "enums/act_giant_bee.h"
 
-extern u8 gFrameStep; /* how many 60ths of a second one game frame lasts (1 or 2) */
 
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 s32 Grid_ShortenSegment(
@@ -49,55 +48,7 @@ void GiantBee_Move(Thing *t) {
 
    Games: File 2 only.
    Versions: Japanese. */
-#ifdef NON_MATCHING /* 148 instructions, not 174: the step is compared in another order, and 15 and 16 share a block */
-void GiantBee_SetStepTimers(Thing *t) {
-    t->timer1 = 0;
-    t->timer0 = 0;
-    if (t->act[0] == GIANT_BEE_ACT_MOVE) {
-        switch (t->act[1]) {
-        case 0:
-            t->timer1 = Enemy_RandomWaitFrames();
-            break;
-        case 1:
-            t->timer1 = (random_number(1) % 600 + 300) / gFrameStep;
-            break;
-        case 4:
-            if (t->prevAct[0] == 1 && (t->prevAct[1] == 0xB || t->prevAct[1] == 4 || t->prevAct[1] == 0xF)) {
-                t->timer0 = t->turnStep;
-            } else {
-                t->timer0 = t->rot[1];
-            }
-            t->timer1 = 30;
-            break;
-        case 8:
-            t->timer0 = random_number(1) & 1;
-            t->timer1 = (random_number(1) & 1) * 30 + 30;
-            break;
-        case 14:
-            if (t->prevAct[0] == 1 && t->prevAct[1] == 0xF) {
-                t->timer0 = t->turnStep;
-            } else {
-                t->timer0 = t->rot[1];
-            }
-            t->timer1 = ((random_number(1) % 6 + 3) * 30) / gFrameStep;
-            break;
-        case 11:
-            if (t->prevAct[0] == 1 && t->prevAct[1] == 4) {
-                t->timer0 = t->turnStep;
-            } else {
-                t->timer0 = t->rot[1];
-            }
-            break;
-        case 15:
-        case 16:
-            t->timer0 = t->turnStep;
-            t->timer1 = (random_number(1) % 3 + 1) * 10;
-            break;
-        }
-    }
-    GiantBee_ReadStepOnly(t);
-}
-#endif
+
 
 /* Settles the bee's move for this frame. It builds its turn matrix (a grid of numbers that holds its rotation and
    place) from its heading and, off the floor, the surface it clings to. Then it moves the bee by this frame's pushes

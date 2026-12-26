@@ -18,7 +18,7 @@ void Switch_RestartCurve(u8 i);
 void Switch_StartCurveNumber(u8 v, u8 i);
 void start_switch_motion_1d(u8 n);
 void start_switch_motion_c(u8 n);
-void Switch_RunAnimation(u8 i);
+void Switch_RunMotion(u8 i);
 void write_record2a_and_optionally_send(EnemySet *rec, u8 value);
 extern s8 D_006D71B0[];
 extern s8 D_006D71C0[];

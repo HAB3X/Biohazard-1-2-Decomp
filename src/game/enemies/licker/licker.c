@@ -174,7 +174,8 @@ void Licker_BackAwayStep(Thing *t) {
             t->rot[1] = t->rot[1] + S16_ClampAbs(t->targetAngle + 0x8000, t->turnSpeed2);
             Licker_SteerOffSurface(t);
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow].x); /* move the animation on by one frame */
+        /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn1[t->speedRow].x);
         break;
     }
 }
@@ -206,7 +207,8 @@ void Licker_WalkOntoCeilingStep(Thing *t) {
         if (t->posture == 2) {
             Licker_PickIdleStep(t);
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow].x); /* move the animation on by one frame */
+        /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn1[t->speedRow].x);
         break;
     case 0xA:
     case 0xB: /* it was resting: leave that pose first */
@@ -233,7 +235,7 @@ void Licker_RecoilStep(Thing *t) {
         Licker_SetMotion(t, 0x22, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Licker_AfterHitStep(t);
         }
         break;
@@ -258,7 +260,7 @@ void Licker_RecoilFallStep(Thing *t) {
         Licker_SetMotion(t, 0x23, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Licker_ChangeAction(t, 4, 0);
         }
         break;
@@ -308,13 +310,13 @@ void Licker_LieStep(Thing *t) {
         if (n < 0) {
             Licker_ChangeAction(t, 4, 1);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 2: /* dead: wait for its enemy set's timer to read 0xFF */
         if (gEnemySetTimer[t->set] == 0xFF) {
             Licker_ChangeAction(t, 4, 1);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 5: /* start lying at once, as a dead licker */
         t->act[2] = 2;
@@ -342,7 +344,7 @@ void Licker_LieDownStep(Thing *t) {
         Licker_SetMotion(t, 0x2D, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Licker_ChooseLieStepByHealth(t);
         }
         break;
@@ -389,13 +391,13 @@ void Licker_LieOtherSideStep(Thing *t) {
         if (n < 0) {
             Licker_ChangeAction(t, 4, 5);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 2: /* dead: wait for its enemy set's timer to read 0xFF */
         if (gEnemySetTimer[t->set] == 0xFF) {
             Licker_ChangeAction(t, 4, 5);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 5: /* start lying at once, as a dead licker */
         t->act[2] = 2;
@@ -451,7 +453,7 @@ void Licker_ChooseLieStepByHealth(Thing *t) {
 }
 
 /* Picks how the licker answers its target. It runs while the licker is moving about and has a target.
-   It asks the game's shared reaction test (select_interaction_response_code_from_actor_policy_and_contact_candidate)
+   It asks the game's shared reaction test (Enemy_ChooseAnswerToTarget)
    for an answer code, looking 300 game units all round from the ceiling, or 600 game units within an angle of 0x2AA8
    (about 60 degrees) elsewhere. Then:
    - 1: chase (step 5 or 6, a coin toss).
@@ -488,7 +490,7 @@ s32 Licker_PickResponseAction(Thing *t) {
         far = 600.0f;
         range = 0x2AA8;
     }
-    code = (s8)select_interaction_response_code_from_actor_policy_and_contact_candidate(t, range, 0x10, far);
+    code = (s8)Enemy_ChooseAnswerToTarget(t, range, 0x10, far);
     switch (code) {
     case 1: /* chase: step 5 or 6 */
         t->act[0] = LICKER_ACT_RUN_MOVING_ACTION;
@@ -768,7 +770,7 @@ u8 Licker_TickBlendedMotion(DrawObjFull *o, f32 speed) {
 /* Starts the first motion of a licker that has just been set up: a licker set up lying down (action 4) lies in its
    lying motion 0x2C (step 3) or 0x30 (other steps); any other starts in motion 0.
 
-   Called by Licker_Init (still assembly; File 2's set-up, func_005F8440, calls its own copy) when the licker is set up
+   Called by Licker_Init (still assembly; File 2's set-up, Licker_InitF2, calls its own copy) when the licker is set up
    as you enter the room.
    How the games differ: File 2 has its own copy in licker_start_and_recoil_f2.c.
    Name: worked out from what it does.

@@ -49,6 +49,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `TentacleTip_Init` | Action 0: set up a tentacle tip as it is placed in the room |
 | `TentacleTip_ApplyRootMotion` | Move the tentacle tip by what its animation moves it this frame (rootMove) |
 
+### [motion_events_f2.c](motion_events_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `TentacleTip_PlayMotionEvents` | Plays the sounds and effects of the motion that runs, at their frames |
+
 ### [shared_actions.c](shared_actions.c)
 
 | Function | What it does |

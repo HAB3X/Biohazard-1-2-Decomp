@@ -67,7 +67,7 @@ void GiantSpider_StandStep(Thing *t) {
         if (--t->timer1 < 0) {
             GiantSpider_ChooseAction(t);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -98,7 +98,7 @@ void GiantSpider_TurnToTargetStep(Thing *t) {
         } else {
             t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnStep);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -150,7 +150,7 @@ void GiantSpider_FallDownStep(Thing *t) {
         GiantSpider_PlayMotion(t, 0xF, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 GiantSpider_StartAction(t, 4, 1);
             } else {
@@ -177,7 +177,7 @@ void GiantSpider_GetUpStep(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp <= 0) {
                 GiantSpider_StartAction(t, 4, 0);
             } else {
@@ -203,7 +203,7 @@ void GiantSpider_GetUpOtherSideStep(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp <= 0) {
                 GiantSpider_StartAction(t, 4, 0);
             } else {
@@ -347,7 +347,7 @@ void GiantSpider_PlayMotion(Thing *t, s32 motion, f32 start) {
         }
         Enemy_StartMotionF2(t, motion, start, blend);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     }
 }
 

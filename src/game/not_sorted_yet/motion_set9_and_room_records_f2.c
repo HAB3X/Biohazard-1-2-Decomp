@@ -27,7 +27,7 @@
 void Actor_SoundAtFrame(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
 void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed);
 void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
-void func_00663560(void);
+void Crowd_DebugMoveFigure(void);
 void start_door_slot_program_from_zone(u8 i);
 
 /* Answers 1 when a condition's result is not the one its record expects (`expect`). Script_CheckCharacterCondition
@@ -136,7 +136,7 @@ s32 Script_CheckCharacterCondition(DrawObjFull *o, CheckRec *rec) {
    Game_UpdateFrame and GamePhase_PlayMessage call it every frame.
    Steps:
    - when a drawing style for all models is set (the word at 0x894 is not -1), it gives it to all 128 models;
-   - in the scenario "Outbreak", room 0x19, it would run func_00663560, but only while a debug switch is on
+   - in the scenario "Outbreak", room 0x19, it would run Crowd_DebugMoveFigure, but only while a debug switch is on
      (disabled_feature_query_zero(0x64), which always answers 0), so this never runs;
    - for each record that is waiting to start (its byte 0x4F4B set) and idle (byte 0x4F43 clear), it starts the
      record's program (start_door_slot_program_from_zone) and clears the wait; when the record's state (byte 0x4F55)
@@ -160,7 +160,7 @@ void Room_UpdateDoorsAndSwitches(void) {
         }
     }
     if (disabled_feature_query_zero(0x64) != 0 && gOptions.scenario == SCENARIO_OUTBREAK && gOptions.room == 0x19) {
-        func_00663560();
+        Crowd_DebugMoveFigure();
     }
     for (i = 0; i < 16; i++) {
         rec = records + i * 0x60;

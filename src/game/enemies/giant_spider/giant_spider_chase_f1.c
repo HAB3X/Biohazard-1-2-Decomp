@@ -37,7 +37,7 @@ void GiantSpider_StandStep(Thing *t) {
         if (--t->timer1 < 0) {
             GiantSpider_ChooseAction(t);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -68,7 +68,8 @@ void GiantSpider_ChaseStep(Thing *t) {
         } else if (!(s8)GiantSpider_SteerOffSurface(t)) {
             t->rot[1] += S16_ClampAbs(t->targetAngle, 0x16C);
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* the animation at its row's walking speed */
+        /* the animation at its row's walking speed */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
         break;
     }
 }
@@ -99,7 +100,7 @@ void GiantSpider_TurnToTargetStep(Thing *t) {
         } else {
             t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnStep);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }

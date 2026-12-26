@@ -16,6 +16,7 @@
 #include "shared_decls.h"
 #include "game_items_room_items_decls.h"
 #include "game_scripts_decls.h"
+#include "char_swap_item.h"
 #include "enums/character.h"
 #include "enums/actor_type.h"
 
@@ -27,11 +28,8 @@ s32 Item_PickUpFromRoom(DrawObjFull *o, u8 mode, s32 owner,
                                                                         s32 item);
 void remove_resource_position_marker(DrawObjFull *o, s32 slot);
 s16 Item_GetCombineKind(u8 a, u8 b);
-s8 Item_CombineRoomAndHeld(DrawObjFull *o, u8 mode, s32 owner,
-                                                                              u8 held, u8 item);
+s8 Item_CombineRoomAndHeld(DrawObjFull *o, u8 mode, s32 owner, u8 held, u8 item);
 s8 Item_SwapRoomItemAndLog(DrawObjFull *o, u8 kind, u8 item, u8 held);
-s8 swap_owned_resource_contents_with_peer_claims_and_authority_reporting_candidate(DrawObjFull *o, u8 kind, u8 owner,
-                                                                                 u8 item, u8 held);
 void ItemPosition_Record(void *unused, u8 slot);
 void Char_AddItem(DrawObjFull *o, u8 slot);
 s8 get_resource_template_signed_byte(u8 item);
@@ -128,8 +126,7 @@ s32 Item_TakeConfirmed(DrawObjFull *o, u8 held) {
             play_bank_sound_default(8, 0);
         }
     } else {
-        if (swap_owned_resource_contents_with_peer_claims_and_authority_reporting_candidate(o, 0, slot->owner,
-                                                                                          slot->index, held) != 1) {
+        if (Char_SwapItemWithPlayer(o, 0, slot->owner, slot->index, held) != 1) {
             return 1;
         }
         if (is_locally_controlled_actor(o) == 1) {
@@ -151,14 +148,12 @@ swapped:
     return 1;
 }
 
-/* Not finished: this C plays the same but does not rebuild the original byte for byte yet, so the build uses the
-   original's machine code. 8 of its machine words differ: the original turns the combine answer into a signed number
-   once for the choice and again in each case, and this compiler copies that only with an odd double conversion. */
-#ifdef NON_MATCHING
-
 void Char_TidyItems(DrawObjFull *o);
 s32 Char_LetGoOfItem(DrawObjFull *o, u8 slot);
-void report_item_transfer(DrawObjFull *o, s32 owner, s32 item);
+#ifdef VERSION_F2
+#define report_item_transfer Item_ReportTransferF2  /* File 2's own */
+#endif
+void report_item_transfer(DrawObjFull *o, s32 owner, u8 item);
 void show_local_player_obtained_item_text(s32 item, u8 slot);
 
 /* Takes the item away from the player who had it (owner: their number + 1): out of a downed player's left-behind list,
@@ -171,9 +166,9 @@ void show_local_player_obtained_item_text(s32 item, u8 slot);
 static inline void take_from_owner(DrawObjFull *o, s32 owner, u8 item) {
     DrawObjFull *other;
 
-    if (gPlayers[(u8)owner - 1].status & 0x5E4) {
-        Item_RemoveFromBankList((u8)owner - 1, item);
-        Item_RegroupBankList((u8)owner - 1);
+    if (gPlayers[(u8)owner - 1].status & VER(0x5E4, 0x3F0)) {
+        Item_RemoveFromBankList((s8)((u8)owner - 1), item);
+        Item_RegroupBankList((s8)((u8)owner - 1));
     } else {
         o->motionKind = 0x3E; /* what others see it doing: motion 62 (0x3E), not named yet */
         other = &gPlayers[(u8)owner - 1];
@@ -192,10 +187,9 @@ static inline void take_from_owner(DrawObjFull *o, s32 owner, u8 item) {
 
    Games: Both games.
    Versions: Japanese. */
-s8 Item_CombineRoomAndHeld(DrawObjFull *o, u8 mode, s32 owner,
-                                                                              u8 held, u8 item) {
+s8 Item_CombineRoomAndHeld(DrawObjFull *o, u8 mode, s32 owner, u8 held, u8 item) {
     s8 result = 0;
-    s32 kind;
+    s8 kind;
 
     if (o->type != ACTOR_TYPE_PLAYER) {
         return -1;
@@ -213,17 +207,17 @@ s8 Item_CombineRoomAndHeld(DrawObjFull *o, u8 mode, s32 owner,
         break;
     }
     kind = ItemSlot_CombinePair(held, item);
-    switch ((s8)(u8)kind) {
+    switch (kind) {
     case 0:
         return 0;
     case 1:
-        result = (s8)kind;
         o->motionKind = 0x3E; /* what others see it doing: motion 62 (0x3E), not named yet */
+        result = 1;
         if (Char_GetItemRoom(o) == 0) {
             if (owner != 0) {
                 ItemSlot_RemoveActor(item);
             }
-        } else if (ItemSlot_PickUp(item, o->kind) == 1) {
+        } else if ((s8)ItemSlot_PickUp(item, o->kind) == 1) {
             Char_AddItem(o, item);
             Char_TidyItems(o);
             if (owner != 0) {
@@ -233,7 +227,7 @@ s8 Item_CombineRoomAndHeld(DrawObjFull *o, u8 mode, s32 owner,
         }
         break;
     case 2:
-        result = (s8)kind;
+        result = 2;
         if (owner != 0) {
             take_from_owner(o, owner, item);
         }
@@ -250,4 +244,3 @@ s8 Item_CombineRoomAndHeld(DrawObjFull *o, u8 mode, s32 owner,
     o->itemHolder = owner;
     return result;
 }
-#endif

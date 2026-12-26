@@ -57,7 +57,7 @@ void GiantSpider_IdleStep(Thing *t) {
         break;
     case 1:
         /* The idle motion looped (answer 2): one loop used up. */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             if (--t->timer1 <= 0) {
                 GiantSpider_StartRandomIdle(t);
             }
@@ -99,7 +99,7 @@ void GiantSpider_TurnInPlaceStep(Thing *t) {
         } else if (t->timer3 == 0 && Enemy_PickTarget(t, 0xFA) != 0) {
             GiantSpider_ChooseAction(t);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -125,7 +125,7 @@ void GiantSpider_DropToFloor(Thing *t) {
         GiantSpider_PlayMotion(t, 4, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             t->noFloor = 1; /* it is not put on the floor */
             /* How far it falls: to 166 game units above the floor (0.001 when that is nothing, D_00239E14, so the sum
@@ -146,7 +146,7 @@ void GiantSpider_DropToFloor(Thing *t) {
         /* Fall faster each frame; the falling motion is spread over the fall's time. */
         t->forward[1] -= t->accel[1];
         t->pos[1] += t->forward[1];
-        if (Actor_AdvanceMotionTracks(t, 20.0f / t->timer1) > 0 || t->pos[1] < 166.0f + v->lowerHeight) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 20.0f / t->timer1) > 0 || t->pos[1] < 166.0f + v->lowerHeight) {
             /* Down: on the floor, turned away from the surface it left, in its landing motion. */
             t->act[2]++; /* on to the next piece */
             t->noFloor = 0;
@@ -158,7 +158,7 @@ void GiantSpider_DropToFloor(Thing *t) {
         }
         break;
     case 3:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 GiantSpider_ChooseAction(t);
             } else {
@@ -233,7 +233,7 @@ void GiantSpider_TurnOntoSurface(Thing *t) {
         GiantSpider_PlayMotion(t, 2, 0.0f);
         break;
     case 4:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             restore_surface_action(t);
             Quat_AlignToAxis(v->alignQuat, &v->refVec.x, (s8)t->posture);
             GiantSpider_SnapToWall(t);
@@ -241,7 +241,7 @@ void GiantSpider_TurnOntoSurface(Thing *t) {
         }
         break;
     case 5:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             restore_surface_action(t);
             if (t->posture == 1) {
                 t->posture = 0;
@@ -253,7 +253,7 @@ void GiantSpider_TurnOntoSurface(Thing *t) {
         }
         break;
     case 6:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             restore_surface_action(t);
             if (t->posture == 1) {
                 t->posture = 2;
@@ -295,7 +295,7 @@ void GiantSpider_SlideBackStep(Thing *t) {
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->slideStep, t->pos);
         t->rot[1] += t->slideTurn;
         if (--t->slideTime <= 0) {
@@ -344,7 +344,7 @@ void GiantSpider_SpitStep(Thing *t) {
             t->parts[33] &= 0xFE;
             break;
         case 1:
-            if (Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn2[t->speedRow].speed) > 0) {
+            if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn2[t->speedRow].speed) > 0) {
                 GiantSpider_ChooseAction(t);
                 /* A 5-second rest before it may act again. */
                 t->timer3 = 0x12C / gFrameStep;
@@ -396,7 +396,7 @@ void GiantSpider_LeapAtTargetStep(Thing *t) {
         /* fall through */
     case 1:
         floor = t->floorY;
-        if (Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn2[t->speedRow].speed) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn2[t->speedRow].speed) > 0) {
             t->noFloor = 0;
             t->pos[1] = floor;
             GiantSpider_ChooseAction(t);
@@ -436,7 +436,7 @@ void GiantSpider_SpitSlowStep(Thing *t) {
             t->parts[33] &= 0xFE;
             break;
         case 1:
-            if (Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn2[t->speedRow].speed) > 0) {
+            if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn2[t->speedRow].speed) > 0) {
                 GiantSpider_ChooseAction(t);
                 /* A 5-second rest before it may act again. */
                 t->timer3 = 0x12C / gFrameStep;
@@ -493,7 +493,7 @@ static inline void tick_drop(Thing *t, s32 landingMotion) {
         t->pos[1] = v->lowerHeight;
         GiantSpider_PlayMotion(t, landingMotion, 0.0f);
     }
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
 }
 
 /* The end of a drop: when the landing motion ends it goes to action 4, step 1 (get up) alive, else step 2 (die).
@@ -502,7 +502,7 @@ static inline void tick_drop(Thing *t, s32 landingMotion) {
    Games: Both games.
    Versions: Japanese. */
 static inline void finish_drop(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         if (t->hp > 0) {
             GiantSpider_StartAction(t, 4, 1);
         } else {
@@ -552,7 +552,7 @@ void GiantSpider_JumpOffSurfaceStep(Thing *t) {
             Quat_AlignToAxis(v->alignQuat, &v->refVec.x, 1);
         }
         /* The jump motion has ended: the fall. */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             prepare_drop(t);
             GiantSpider_SetFallTimer(t, t->unkC40, t->forward[1]);
             GiantSpider_PlayMotion(t, 26, 0.0f);
@@ -582,7 +582,7 @@ void GiantSpider_Drop(Thing *t) {
         break;
     case 1:
         /* The let-go motion has ended: the fall, from 10 game units a frame downward. */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             prepare_drop(t);
             GiantSpider_SetFallTimer(t, t->unkC40, -10.0f);
             GiantSpider_PlayMotion(t, 23, 0.0f);
@@ -628,7 +628,7 @@ void GiantSpider_StartRandomIdle(Thing *t) {
    With too little interest in the target (under 250 of 8191) or its rest after an attack still running (timer3), it
    picks an idle step instead. Its view and reach depend on where it is: floor and wall a view of 0x3FFC (about a
    quarter turn) and reach 600 or 250 game units, ceiling a full turn and 100. The game's shared reaction test
-   (select_interaction_response_code_from_actor_policy_and_contact_candidate, rule set 3) answers:
+   (Enemy_ChooseAnswerToTarget, rule set 3) answers:
      1 chase (step 4); 2 stand (step 3);
      3 on the floor, a target within 200 behind or to its side (a quarter turn or more away), not leaving it alone and
        not straight after an attack: bite (action 2, step 3); else within reach: stand; else on the ceiling, within 200,
@@ -673,7 +673,7 @@ void GiantSpider_ChooseAction(Thing *t) {
         t->chaseRange = 100.0f;
         break;
     }
-    switch ((s8)select_interaction_response_code_from_actor_policy_and_contact_candidate(t, angle, 3, t->chaseRange)) {
+    switch ((s8)Enemy_ChooseAnswerToTarget(t, angle, 3, t->chaseRange)) {
     case 1:
         t->act[0] = GIANT_SPIDER_ACT_MOVE;
         t->act[1] = 4;

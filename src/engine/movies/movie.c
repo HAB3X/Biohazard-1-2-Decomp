@@ -1007,7 +1007,7 @@ void update_movie(void) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
-u8 Movie_GetState(void) {
+s32 Movie_GetState(void) {
     if (disabled_feature_query_zero(0xE) != 0) {
         return 2;
     }

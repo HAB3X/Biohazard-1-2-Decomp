@@ -94,7 +94,7 @@ void func_00701FE0(ActorF2 *a);
 void Enemy_ResetShapesAndDecide(Thing *t);
 void Enemy44_PickMotion();
 s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);
-void func_0070D990(Thing *t);
+void Enemy44_ChooseNextStep();
 
 void func_0058D5F0(Thing *t, s32 a, s32 b);
 void reroll_actor_step(Thing *t);
@@ -143,7 +143,7 @@ void func_00561D90(Thing *t) {
         t->hasGoal = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 func_005625B0(t, 1, 0);
             } else {
@@ -174,7 +174,7 @@ void Enemy_StepHitReact1(Thing *t) {
         Actor_StartMotionIfNew(t, 0x12F);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 func_005625B0(t, 1, 0);
             } else {
@@ -198,7 +198,7 @@ void func_00562040(Thing *t) {
         Actor_StartMotionIfNew(t, 0x130);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 func_005625B0(t, 1, 0);
             } else {
@@ -241,7 +241,7 @@ void func_00562110(Thing *t) {
         t->timer1 += (s16)((s16)((MotionTrack *)&t->layers[0])->endFrame / gFrameStep);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
         }
         break;
@@ -249,7 +249,7 @@ void func_00562110(Thing *t) {
         if (--t->timer1 < 0) {
             func_005625B0(t, 4, 1);
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 5:
         t->act[2] = 2;
@@ -274,7 +274,7 @@ void func_00562250(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             func_005625B0(t, 1, 0);
         }
         break;
@@ -314,7 +314,7 @@ void func_00569B70(Thing *t) {
         Enemy12_ReachForHead((ActorF2 *)t, 0, 100.0f, 4.0f + t->motionTracks[0].endFrame);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             func_0056A330(t, 1, 0);
         }
         Enemy12_ReachForHead((ActorF2 *)t, 1, 100.0f, 4.0f + t->motionTracks[0].endFrame);
@@ -351,7 +351,7 @@ void func_00579C50(Thing *t) {
         Sound_StartFromBank(t, 0xF, 1);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Enemy_SetAction(t, 1, 0);
         } else if (t->grabAnswer == 1) {
             if (Enemy_TakeCachedTarget(t)) {
@@ -393,7 +393,7 @@ void func_0057A140(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Enemy_SetAction(t, 1, 0);
         }
         break;
@@ -518,7 +518,7 @@ void func_0058BA50(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Enemy_ResetToIdle(t);
         } else if (Enemy_PickTarget(t, 0xFA)) {
             Enemy16_ChooseStep(t);
@@ -547,7 +547,7 @@ void func_0058BCD0(Thing *t) {
         if (--t->timer1 <= 0) {
             Enemy16_ChooseStep(t);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -572,7 +572,7 @@ void Enemy_StepSubmerge(Thing *t) {
         t->posture = 1;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Enemy16_ChooseStep(t);
         }
         break;
@@ -597,7 +597,7 @@ void func_0058C310(Thing *t) {
         t->posture = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Enemy16_ChooseStep(t);
         }
         break;
@@ -633,7 +633,7 @@ void func_0058D000(Thing *t) {
         t->posture = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Enemy16_ChooseStep(t);
         }
         break;
@@ -674,7 +674,7 @@ void func_0058C590(Thing *t) {
         t->posture = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             t->parts[33] |= 1;
         }
@@ -691,7 +691,8 @@ void func_0058C590(Thing *t) {
         if (--t->timer1 < 0) {
             Enemy16_ChooseStep(t);
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][1]); /* move the animation on by one frame */
+        /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][1]);
         break;
     }
 }
@@ -714,7 +715,7 @@ void func_0058D080(Thing *t) {
         t->posture = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             func_0058D5F0(t, 4, 0);
         }
         break;
@@ -756,7 +757,7 @@ void func_0058D150(Thing *t) {
         t->posture = 0;
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 1;
@@ -794,7 +795,7 @@ void func_005D6720(Thing *t) {
         Actor_ChangeMotionSlow(t, 0xF, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Actor_SetAction(t, 1, 5);
         }
         break;
@@ -813,7 +814,7 @@ void func_005D67B0(Thing *t) {
         Actor_ChangeMotionSlow(t, 0x10, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Actor_SetAction(t, 1, 5);
         }
         break;
@@ -842,7 +843,7 @@ void func_005D6F60(Thing *t) {
         }
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->parts[33] |= 1;
             Enemy32_ChooseNextAction(t);
         }
@@ -873,7 +874,7 @@ void func_005D7060(Thing *t) {
         }
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->parts[33] |= 1;
             Enemy32_ChooseNextAction(t);
         }
@@ -895,7 +896,7 @@ void func_005D7900(Thing *t) {
         Actor_ChangeMotionSlow(t, 0x14, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->parts[33] |= 1;
             Enemy32_ChooseNextAction(t);
         }
@@ -921,7 +922,7 @@ void func_005D7B00(Thing *t) {
         t->timer1 = 0x3C / gFrameStep;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Actor_SetAction(t, 4, 0);
         }
         if (t->room == 0x1B) {
@@ -1033,7 +1034,7 @@ void func_0062A330(Thing *t) {
         }
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             if (--t->timer1 <= 0) {
                 reroll_actor_step(t);
             }
@@ -1062,7 +1063,7 @@ void func_0062A430(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             reroll_actor_step(t);
         } else if (Enemy_LookForTarget(t)) {
             Scissortail_ReactToTarget(t);
@@ -1093,7 +1094,7 @@ void func_0062D0A0(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 Scissortail_ReactToHit((ActorD *)t);
             } else {
@@ -1159,7 +1160,7 @@ void update_held_item(ActorD *a) {
     }
     if (a->type == ACTOR_TYPE_PLAYER && a->kind == gGamePlayerNo[0]) {
         if (Char_UseHandItem(a, item) != 0) {
-            func_00631EE0(a, item);
+            Char_FireHeldWeapon((DrawObjFull *)a, item);
         }
     } else {
         if (a->type == ACTOR_TYPE_PLAYER && (gRoomItems[item].flags & 0x40) != 0) {
@@ -1178,7 +1179,7 @@ void update_held_item(ActorD *a) {
                 break;
             }
         }
-        func_00631EE0(a, item);
+        Char_FireHeldWeapon((DrawObjFull *)a, item);
     }
 }
 
@@ -1308,7 +1309,7 @@ void func_00654A80(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             if (--t->timer1 <= 0) {
                 Enemy_PickNextAction(t);
             }
@@ -1336,7 +1337,7 @@ void func_00654FD0(Thing *t) {
         if (--t->timer1 <= 0) {
             hand_actor_over_to_target(t);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -1356,7 +1357,7 @@ void func_00656BF0(Thing *t) {
         Sound_StartFromBank(t, 0xB, 1);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->parts[33] |= 1;
             hand_actor_over_to_target(t);
         }
@@ -1380,7 +1381,7 @@ void func_00656E00(Thing *t) {
         Sound_StartFromBank(t, 0xCB, 1);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->parts[33] |= 1;
             Enemy_ChangeAction(t, 1, 0xD);
         }
@@ -1400,7 +1401,7 @@ void func_00657120(Thing *t) {
         Actor_ChangeMotion(t, 0xE, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Enemy_ChangeAction(t, 4, 0);
         }
         break;
@@ -1420,7 +1421,7 @@ void func_00657410(Thing *t) {
         Actor_ChangeMotion(t, 0xC, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 hand_actor_over_to_target(t);
             } else {
@@ -1443,7 +1444,7 @@ void func_006574B0(Thing *t) {
         Actor_ChangeMotion(t, 0xD, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 hand_actor_over_to_target(t);
             } else {
@@ -1467,7 +1468,7 @@ void f2_func_00657550(Thing *t) {
         Actor_ChangeMotion(t, 0xE, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Enemy_ChangeAction(t, 4, 0);
         }
         break;
@@ -1487,7 +1488,7 @@ void func_006575E0(Thing *t) {
         Actor_ChangeMotion(t, 0x10, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 hand_actor_over_to_target(t);
             } else {
@@ -1518,7 +1519,7 @@ void func_006577B0(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 Enemy_ChangeAction(t, 4, 1);
             } else {
@@ -1553,7 +1554,7 @@ void func_006F20D0(Thing *t) {
         }
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             t->act[2]++; /* on to the next piece */
         }
         break;
@@ -1588,7 +1589,7 @@ void func_006F3A70(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 20.0f)) {
             t->skipRootMotion = 0;
             Enemy_EnterActionStep(t, 1, 8);
@@ -1628,7 +1629,7 @@ void func_006F4E50(Thing *t) {
         t->pos[1] = D_0047092C[0] - 20.0f;
     }
     t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed2);
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 < 0) {
         t->act[2]++; /* on to the next piece */
         Enemy_SetMotion(t, 0xA, 0.0f);
@@ -1650,7 +1651,7 @@ void func_006F5A60(Thing *t) {
         Enemy_SetMotion(t, 0x10, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Enemy_SetMotion(t, 7, 20.0f);
             Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             Enemy_EnterActionStep(t, 1, 8);
@@ -1681,7 +1682,7 @@ void func_006F6C00(Thing *t) {
         Enemy_SetFullColour(t);
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             Enemy_EnterActionStep(t, 1, 8);
         }
@@ -1710,7 +1711,7 @@ void func_006FE7E0(Thing *t) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
 }
 
 /* Step 2 of the same monster's table D_0074FF80: it plays animation 0x1B (blended over 10 animation frames) with its
@@ -1733,7 +1734,7 @@ void func_007000E0(Thing *t) {
         Actor_ClearTrackRestartMarks(t);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             func_00701FE0((ActorF2 *)t);
         }
         break;
@@ -1767,7 +1768,7 @@ void func_00701AC0(Thing *t) {
         func_00701F10(t, D_24A590[t->hitWhere], 0, 0.0f, 15.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             func_00701FE0((ActorF2 *)t);
         }
         break;
@@ -1796,7 +1797,7 @@ void func_00704610(Thing *t) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
 }
 
 /* Step 5 of the second monster's table D_00750170: it plays animation 0x1B (blended over 10 animation frames) to its
@@ -1819,7 +1820,7 @@ void func_00705370(Thing *t) {
         t->act[2] = 1;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             Enemy_ResetShapesAndDecide(t);
         }
         break;
@@ -1884,7 +1885,7 @@ void func_00707F10(Thing *t) {
         func_00708360(t, D_24A5C8[t->hitWhere], 0, 0.0f, 10.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             Enemy_ResetShapesAndDecide(t);
         }
         break;
@@ -1971,8 +1972,8 @@ s32 func_00709D40(Thing *t, s32 motion, s32 layer) {
 }
 
 /* Step 0 of the table D_007507F0 (a File 2 monster not worked out yet): it plays its first animation; when that ends,
-   func_0070D990 picks its next move; if it sees a target, or its setting params[6] is above 0, Enemy44_ChooseStep (not
-   named yet) starts its next move at once.
+   Enemy44_ChooseNextStep picks its next move; if it sees a target, or its setting params[6] is above 0,
+   Enemy44_ChooseStep (not named yet) starts its next move at once.
    In: t, the monster. Out: nothing.
 
    Games: File 2 only.
@@ -1985,7 +1986,7 @@ void func_0070BA50(Thing *t) {
         break;
     case 1:
         if (Enemy44_AdvanceMotions(t, 1.0f) > 0) {
-            func_0070D990(t);
+            Enemy44_ChooseNextStep(t);
         } else if (Enemy_PickTarget(t, 0xFA)) {
             Enemy44_ChooseStep(t);
         } else if (t->params[6] > 0) {

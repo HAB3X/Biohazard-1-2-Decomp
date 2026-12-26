@@ -61,7 +61,7 @@ void GammaHunter_GrabAttackStep(Thing *o) {
             Sound_StartFromBank(o, 0x68, 1);
             break;
         case 1:
-            if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
+            if (Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f) > 0) {
                 GammaHunter_StartAction(o, 1, 3);
             /* Its hand touched a player (answer 1): take them if it can. */
             } else if (o->grabAnswer == 1) {
@@ -129,7 +129,7 @@ void GammaHunter_GrabSwallowFront(Thing *t) {
             GammaHunter_PlayMotion(t, 0x16, 0.0f);
         /* Each loop of the hold motion (answer 2) uses one up; after the last it tells the player they are swallowed
            (99). */
-        } else if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 2 && --t->timer1 <= 0) {
+        } else if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2 && --t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
             target->grabAnswer = 99;
         }
@@ -139,12 +139,12 @@ void GammaHunter_GrabSwallowFront(Thing *t) {
         GammaHunter_PlayMotion(t, 0x15, 0.0f);
         break;
     case 3:
-        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GammaHunter_StartAction(t, 1, 3);
         }
         break;
     case 4:
-        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GammaHunter_StartAction(t, 4, 1);
         }
         break;
@@ -180,7 +180,7 @@ void GammaHunter_GrabAttackOtherStep(Thing *o) {
             Sound_StartFromBank(o, 0x69, 1);
             break;
         case 1:
-            if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
+            if (Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f) > 0) {
                 GammaHunter_StartAction(o, 1, 3);
             /* Its hand touched a player (answer 1): take them if it can. */
             } else if (o->grabAnswer == 1) {
@@ -249,7 +249,7 @@ void GammaHunter_GrabSwallowJump(Thing *t) {
             GammaHunter_PlayMotion(t, 0x1B, 0.0f);
         /* Each loop of the hold motion (answer 2) uses one up; after the last it tells the player they are swallowed
            (99). */
-        } else if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 2 && --t->timer1 <= 0) {
+        } else if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2 && --t->timer1 <= 0) {
             t->act[2] = 2;
             target->grabAnswer = 99;
         }
@@ -259,12 +259,12 @@ void GammaHunter_GrabSwallowJump(Thing *t) {
         GammaHunter_PlayMotion(t, 0x1A, 0.0f);
         break;
     case 3:
-        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GammaHunter_StartAction(t, 1, 3);
         }
         break;
     case 4:
-        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GammaHunter_StartAction(t, 4, 7);
         }
         break;

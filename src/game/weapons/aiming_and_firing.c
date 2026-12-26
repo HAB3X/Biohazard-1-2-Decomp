@@ -27,7 +27,7 @@
 
 #ifdef VERSION_F2
 #define evaluate_curve_matrix Curve_SetOwnerMatrixF2
-#define select_actor_resource_pose_motion_and_secondary_channel_pair_candidate func_005A7050
+#define select_actor_resource_pose_motion_and_secondary_channel_pair_candidate Char_StartAimPose
 #define Player_PutAwayHandItem func_00631C50
 #define Char_EndItemUse func_00557680
 #endif
@@ -56,7 +56,7 @@ u8 Char_StepDirectionalPose(DrawObjFull *o, f32 speed);
 void select_actor_resource_pose_motion_and_secondary_channel_pair_candidate(DrawObjFull *o, s32 a);
 u8 evaluate_curve_matrix(void *model, void *curves, f32 time);
 void Player_PutAwayHandItem(DrawObjFull *o);
-void Char_ThrowHeldItem(DrawObjFull *o, s32 a);
+s32 Char_ThrowHeldItem();
 void Char_SendUpdate(DrawObjFull *o, u8 kind);
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 void Char_EndItemUse(DrawObjFull *o);

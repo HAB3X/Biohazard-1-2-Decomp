@@ -43,7 +43,9 @@ typedef struct {
     u16 shadows;        /* 0x32E: 2 bits per kind (own player, other players, NPCs, enemies): 0 the
                            model's shadow (when it has character data), 2 a blob */
     s8 offset0[4];      /* 0x330: added to ambient[] */
-} Scene;                /* 0x334 */
+    s8 unk334[4];       /* 0x334: -1 none */
+    u8 unk338[4];
+} Scene;                /* 0x33C */
 
 extern Scene gSceneLights;
 

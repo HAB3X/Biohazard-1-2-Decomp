@@ -84,7 +84,7 @@ void Enemy_StartMotion1(Thing *t) {
         Actor_ChangeMotionSlow(t, 1, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Actor_SetAction(t, 1, 9);
         }
         break;
@@ -110,7 +110,7 @@ void Enemy_WaitThenFinish(Thing *t) {
         if (--t->timer1 < 0) {
             Enemy32_ChooseNextAction(t);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -131,7 +131,7 @@ void Enemy_StartMotionC(Thing *t) {
         Actor_ChangeMotionSlow(t, 0xC, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Actor_SetAction(t, 1, 6);
         }
         break;
@@ -154,7 +154,7 @@ void Enemy_GetUpFromKnockdown(Thing *t) {
         Actor_ChangeMotionSlow(t, 0x15, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Enemy32_ChooseNextAction(t);
         }
         break;
@@ -263,7 +263,8 @@ void Enemy_FlyChaseA(Thing *t) {
             }
             Scissortail_SteerOffSurface(t);
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
+        /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
         break;
     case 0xA:
     case 0xB:
@@ -312,7 +313,8 @@ void Enemy_FlyChaseB(Thing *t) {
             }
             Scissortail_SteerOffSurface(t);
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow].speed); /* move the animation on by one frame */
+        /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn1[t->speedRow].speed);
         break;
     case 0xA:
     case 0xB:
@@ -528,7 +530,7 @@ void Zombie_WaitUntilNear(Thing *t) {
         Zombie_SetMotionBlend(t, 0x13, 0);
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         if (t->enemyFlags & 0x800) {
             reach = 100.0f * (f32)(u32)t->params[5];
             if (reach < 100.0f) {
@@ -542,7 +544,7 @@ void Zombie_WaitUntilNear(Thing *t) {
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         if (--t->timer1 <= 0) {
             Enemy_EnterAction(t, 4, 3);
         }
@@ -568,7 +570,7 @@ void Zombie_WaitUntilNear2(Thing *t) {
         Zombie_SetMotionBlend(t, 0x12, 0);
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         if (t->enemyFlags & 0x800) {
             reach = 100.0f * (f32)(u32)t->params[5];
             if (reach < 100.0f) {
@@ -582,7 +584,7 @@ void Zombie_WaitUntilNear2(Thing *t) {
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         if (--t->timer1 <= 0) {
             Enemy_EnterAction(t, 4, 1);
         }
@@ -611,7 +613,7 @@ void Zombie_StartMotion13B(Thing *t) {
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_ThenMotion29(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
         t->timer1 = 4;
         Zombie_SetMotionBlend(t, 0x29, 0);
@@ -637,13 +639,13 @@ void Enemy_StartMotionBlended(Thing *t, s32 motion) {
         Enemy_StartMotionLayers(t, motion, 0.0f, blend);
         return;
     }
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
 }
 
 /* Wild Things' own enemy-group operation (EnemySet_RunScenarioOp calls it for that scenario): runs one of two kinds of
    route for a group of monsters. Kind x 0 or 1; y 0 starts the route (EnemySet_InitRouteWorkPhase or
    EnemySet_StartOnFixedRoute), y
-   1 moves it on (func_006B2460 or EnemySet_WalkFixedRoute). Other kinds do nothing.
+   1 moves it on (EnemySet_RunRouteSteps or EnemySet_WalkFixedRoute). Other kinds do nothing.
    In: a, b, the group's records; x, the route kind; y, start (0) or move on (1). Out: the route step's answer, or 0.
    Code note: y is read as one byte, as the original does.
 
@@ -665,7 +667,7 @@ s32 func_006F2740(void *a, void *b, u8 x, s32 y) {
     if ((u8)y == 1) {
         switch (x) {
         case 0:
-            r = func_006B2460(a, b);
+            r = EnemySet_RunRouteSteps(a, b);
             break;
         case 1:
             r = EnemySet_WalkFixedRoute(a, b);
@@ -699,7 +701,7 @@ void Enemy_IdleLookout(Thing *t) {
             Enemy_GoAfterTarget(t);
             break;
         }
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             n = t->timer1 - 1;
             t->timer1 = n;
             if (n < 0) {
@@ -726,7 +728,7 @@ void Enemy_IdleLookout(Thing *t) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -751,7 +753,7 @@ void Enemy_IdleLookout2(Thing *t) {
             Enemy_GoAfterTarget(t);
             break;
         }
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             Enemy_PickNextIdleStep(t);
             break;
         }
@@ -774,7 +776,7 @@ void Enemy_IdleLookout2(Thing *t) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -800,7 +802,7 @@ void Enemy_IdleLookout3(Thing *t) {
             Enemy_GoAfterTarget(t);
             break;
         }
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             n = t->timer1 - 1;
             t->timer1 = n;
             if (n < 0) {
@@ -827,7 +829,7 @@ void Enemy_IdleLookout3(Thing *t) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -897,7 +899,7 @@ void Enemy_FloatUp(Thing *t) {
                 t->rot[2] = 0;
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -917,7 +919,7 @@ void Enemy_LoopMotion15(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 1;
@@ -951,7 +953,7 @@ void Enemy_AppearAndSpin(Thing *t) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         t->rot[1] += (s16)((s8)t->params[5] << 8);
         break;
     }

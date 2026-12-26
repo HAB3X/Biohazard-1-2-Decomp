@@ -81,7 +81,7 @@ typedef struct {
 extern WeaponInfo gWeapons[];
 void Char_SaveStart(DrawObjFull *o);
 s32 Char_StartOwnSpecialStep(DrawObjFull *o);
-s32 Item_SelectUseAction(DrawObjFull *o);
+s32 Item_SelectUseAction();
 
 #define START_ACTION(o, step) \
     do { \

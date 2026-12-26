@@ -112,7 +112,7 @@ void Char_UpdateMatrix(ActorD *a);
 void Char_RotatedDisplacement(ActorD *a);
 void Scissortail_SetStepTimersF2();
 s32 is_locally_controlled_actor(ActorD *a);
-s32 select_interaction_response_code_from_actor_policy_and_contact_candidate(ActorD *t, s32 range, s32 a, f32 far);
+s32 Enemy_ChooseAnswerToTarget(ActorD *t, s32 range, s32 a, f32 far);
 void Char_SendOwnUpdate(DrawObjFull *o, u8 kind);
 s32 Char_ItemActionBlocked(ActorD *a, u8 what);
 void start_motion_on_all_tracks_set_two(ActorD *a, s32 motion, f32 start, f32 blend);
@@ -936,7 +936,7 @@ void reroll_actor_step(ActorD *a) {
 }
 
 /* The File 2 scissortail chooses what to do about its target (Scissortail_ReactToTarget asks), from the answer of
-   select_interaction_response_code_from_actor_policy_and_contact_candidate (how it sees the target):
+   Enemy_ChooseAnswerToTarget (how it sees the target):
      1   step 6 ten times in 16, else step 7
      3   attack (Scissortail_ChooseTargetActionF2) ten times in 16 when the target is not down or dying (status bits
          0x8DC8) and it was not just attacking; else step 5 when the target is within its reach (unkBD4), or step 4
@@ -957,7 +957,7 @@ s32 choose_response_action(ActorD *a) {
     }
     a->act[2] = 0;
     a->act[3] = 0;
-    code = (s8)select_interaction_response_code_from_actor_policy_and_contact_candidate(a, 0x2AA8, 0x19, a->unkBD8);
+    code = (s8)Enemy_ChooseAnswerToTarget(a, 0x2AA8, 0x19, a->unkBD8);
     switch (code) {
     case 1:
         a->act[0] = 1;
@@ -1445,58 +1445,6 @@ void *func_0063E290(ActorD *a) {
         return NULL;
     }
     return gRoomObjects[row];
-}
-
-/* Works out where a room object stands: the grid's corner plus 50 game units a square and 25 a half square. It leaves
-   out alone when the object is not in use.
-   In: out, the place to fill; r, the object. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-static void GridRecord_GetPosition(Vec3 *out, DirRecord *r) {
-    if (r == NULL || r->active == 0) {
-        return;
-    }
-    if (out != NULL) {
-        *out = *(Vec3 *)gRoomGrid;
-        out->x += 50.0f * r->dx;
-        out->z += 50.0f * r->dz;
-        out->x += 0.5f * (50.0f * r->hx);
-        out->z += 0.5f * (50.0f * r->hz);
-    }
-}
-
-/* How far a room object's item (the thing it carries) must move to stand 51 game units from the object's place, on the
-   ground only. nudge_actor_by_surface_offset uses it to push a character standing there.
-   In: r, the object; out, the move to fill. Out: 0 with out filled, or 1 when they are less than a game unit apart.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 func_0063E440(DirRecord *r, Vec3 *out) {
-    Vec3 pos;
-    Vec3 delta;
-    Vec3 dir;
-
-    GridRecord_GetPosition(&pos, r);
-    delta.x = pos.x - r->obj->pos[0];
-    delta.y = pos.y - r->obj->pos[1];
-    delta.z = pos.z - r->obj->pos[2];
-    /* on the ground only: no height (match: written as a store into the array, as the original has it) */
-    ((f32 *)&delta)[1] = 0.0f;
-    if (flvecCalcLength(&delta.x) < 1.0f) {
-        return 1;
-    }
-    dir = delta;
-    flvecNormalize(&dir.x);
-    dir.x *= 51.0f;
-    dir.y *= 51.0f;
-    dir.z *= 51.0f;
-    dir.x -= delta.x;
-    dir.y -= delta.y;
-    dir.z -= delta.z;
-    *out = dir;
-    return 0;
 }
 
 /* Runs one frame of a character while a message (cutscene) plays (MsgPlay_UpdateActors) or a helper character is made

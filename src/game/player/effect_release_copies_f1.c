@@ -41,7 +41,7 @@ typedef struct {
    Code note: a draft (NON_MATCHING): it does the same work, but 3 of the original's machine words come out in
    another order, so it does not rebuild the original yet.
 
-   How the games differ: File 2 uses its own copy, func_0055F9D0 (assembly, not yet in C).
+   How the games differ: File 2 uses its own version, MotionSet_FindMotion.
 
    Games: File 1 only.
    Versions: Japanese. */

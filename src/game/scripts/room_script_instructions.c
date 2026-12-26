@@ -64,7 +64,7 @@ extern PlayerStatusView D_00477970[];
 extern JobHook gJobHooks[];
 u8 resolve_resource_byte_id_table32(u8 model);
 void Job_Clear(Job *j);
-void render_registered_timer_digits_or_pulsing_status_glyph_candidate(Job *j);
+void Timer_Draw();
 void Job_Hook(s32 a, Job *j, void (*fn)(Job *j));
 void register_unique_render_callback_up(void (*fn)(Job *j));
 void unregister_render_callback(void (*fn)(Job *j));
@@ -320,7 +320,7 @@ void admit_flag68_timer_callback(Job *j) {
             break;
         }
         gJobHooks[1].unk0 = 1;
-        Job_Hook(1, j, render_registered_timer_digits_or_pulsing_status_glyph_candidate);
+        Job_Hook(1, j, Timer_Draw);
     case 2:
         j->step = 1;
         break;

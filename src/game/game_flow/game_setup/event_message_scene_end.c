@@ -28,7 +28,7 @@
 
 extern s8 D_0048C02A[];
 #ifdef VERSION_F2
-void func_005C10C0(void);   /* File 2's version of func_005BC7D0 */
+void Msg_ReleaseRoomAndListChars(void);   /* File 2's version of func_005BC7D0 */
 #endif
 extern u32 D_00360004[];
 
@@ -78,7 +78,7 @@ void MsgPlay_End(void) {
     D_0048BF88[0] = 0;
     D_0048C02A[0] = 0;
     gMsgPlayerAcks[0] = 0;
-    VER(func_005BC7D0, func_005C10C0)();
+    VER(func_005BC7D0, Msg_ReleaseRoomAndListChars)();
     Letterbox_Start(1, 1);
     for (i = 0; i < 16; i++) {
         if (gMsgWork.sets[i].type == 0 && gMsgWork.sets[i].loaded != 0) {

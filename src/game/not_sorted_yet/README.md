@@ -272,11 +272,10 @@ Drafts that do not match the game yet: `Zone_Trigger`.
 
 | Function | What it does |
 |---|---|
+| `CollisionProxy_LoadRoomRecords` | Builds one collision stand-in for each record in the room's list of them |
 | `CollisionProxy_ClearTouch` | Switches the touched zone off (clears its "on" mark), so it does not act again until something switches it back on |
 | `Zone_StepShutterHitF2` | What a player does at a shutter or a lock zone they touch (entry 13 of the touch table D_006D6D00): at a shutter (kind 2) the player starts door action 42 ... |
 | `CollisionProxy_StartJobOnTouch` | When a player this machine controls touches the zone (entry 6 of the touch table D_006D6D40), it starts a job (a small task the game runs each frame) of kind 9 ... |
-
-Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
 
 ### [contact_effect_spawners.c](contact_effect_spawners.c)
 
@@ -317,7 +316,7 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
 |---|---|
 | `Pose_FallForward` | Per-frame task of a falling pose effect: the first step starts the fall (speed -2, the floor height under it); the second moves it forward by 1.5 times its ... |
 | `Effect_SpawnAtTargetBone` | Starts effect 100 on the effect's target at a fixed offset turned by the target's yaw and carried by one of its bones (bone 14, or bone 21 when the target's ... |
-| `func_00547E10` | Plays the effect's start sound once, then casts a segment 30 units down from the given position; on the first hit it marks the effect and starts the splash ... |
+| `Effect_StartSplashOnFloorHit` | Plays the effect's start sound once, then casts a segment 30 units down from the given position; on the first hit it marks the effect and starts the splash ... |
 | `Effect_FollowHeldItemMuzzle` | Per-frame task: copies the held item's muzzle position and matrix each frame until the item is gone or its owner's flag 1 is set, then marks the effect done ... |
 | `Effect_UpdateOnJoint` | Refreshes the matrix an effect follows from a bone of its target, samples each of its parts into the part flags, then steps its two render counters by 2 |
 | `Char_PickFollowUpOrInterrupt` | Tells whether the character's action may move on: in step 2 or 5 a press of control 0x20 picks the next step (3 or 6 inside the motion's frame window, 10 or 11 ... |
@@ -358,7 +357,7 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
 | `Char_PlayShortMotionThenStandF2` | Plays a short motion of a character (the one named in the program's data at D_0023A7D0) with no blend, and starts a count of half a second on the character (15 ... |
 | `Char_WalkToDoorSpotThenPlayMotionF2` | Walks a character to its standing spot in front of a door (Char_StepToDoorSpot), then plays a short motion there (the one named in the program's data at ... |
 | `Effect_StartTurnedDelayed` | Starts effect 0x62 at a point, turned a random way about the up-down line, after life frames (30 a second), and scales it unless scale is 1 (full size) |
-| `Effect_SpawnFromRequest` | Starts the effects a request names at its point: kind 0 the group of effects that func_005B2C80 (not turned into C yet) starts, for life frames; kind 1 effects ... |
+| `Effect_SpawnFromRequest` | Starts the effects a request names at its point: kind 0 the group of effects that Door_SpawnSplinters (not turned into C yet) starts, for life frames; kind 1 ... |
 | `Effect_StartNearMatrixTowardCamera` | Starts effect 0x62 at a random point near a matrix's place (42 to 57 game units across, 109 to 140 up, turned with it), moved 30 game units toward the camera ... |
 | `Effect_StartThreeGroundEffects` | Starts three effects 1 game unit above the floor below a point near a character (0x28 with a random spin, 0x29 and 0x2A), all lying flat on the floor (turned a ... |
 | `ModelSlot_RaiseAlongCurve` | A task that lifts one of the room's models (a model slot) along a curve (D_0024A5F0 in the program's data: a list of keys, each a height in game units at a ... |
@@ -372,7 +371,7 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
 | `Identity_U32` | Gives back v unchanged |
 | `Identity_S32` | Gives back v unchanged |
 | `Identity_F32` | Gives back v unchanged, for the same reason as Identity_S32 above |
-| `Effect_StartSplashOnFloorHit` | Part of an effect that falls (a File 2 routine not yet turned into C, func_00547AA0, calls it each frame): on its first frame it plays its start sound once ... |
+| `Effect_StartSplashOnFloorHit` | Part of an effect that falls (Effect_StepSplashPieces calls it each frame): on its first frame it plays its start sound once (the sound number the effect keeps ... |
 | `Effect_UpdateSpinParticle` | Moves a spinning particle one frame: it turns, its offset from its base point turns with the spin angle, moves by its speed and speeds up |
 | `update_camera_adjusted_effect` | The every-frame update of an effect whose parts lean toward the camera: on its first frame it shows at its offset; each frame it places its parts (the pieces ... |
 | `Enemy_RaiseEventFlagWhenTimeUp` | An enemy step (the fourth entry of a File 2 enemy's step table, D_007173F0; which enemy is not worked out yet) run every frame: nothing can hit the enemy, and ... |
@@ -580,6 +579,7 @@ Drafts that do not match the game yet: `Enemy_RunKnockbacks`.
 | `Enemy_PlayMotion2Step` | An enemy step: on its first frame it starts animation 2 (Enemy_PlayOrContinueMotion), then moves it on one frame each frame |
 | `Enemy_PlayOrContinueMotion` | Starts an animation for an enemy, blended in over 10 times gFrameStep (the game's frame step: 2 in normal play at 30 frames a second, so 20; 1 at 60 a second), ... |
 | `Enemy_RunFrameSavingPlace` | The every-frame update of enemy type 62 (not named yet; File 2's enemy update table gives it this function): nothing can hit it and it is not put on the floor; ... |
+| `Crowd_DebugMoveFigure` | Moves one figure of the crowd with the second controller, ten game units at a time, and shows where it is |
 
 ### [floor_effects_and_bone_points.c](floor_effects_and_bone_points.c)
 
@@ -837,7 +837,7 @@ Drafts that do not match the game yet: `Char_ApplyMotionRef`.
 | `Room_StartColourEffects` | When a room loads: makes a hidden worker for each of the room's colour records (D_003632F0) that runs its colour program (a list of colour changes over time, ... |
 | `RoomLight_UpdateEffect` | Each frame of a room light's effect (a glow, a beam, a lamp's halo), from RoomLight_StartEffect |
 | `func_00547F30` | Each frame of a burst piece from Effect_SpawnBurst72To75 (effects 0x72 to 0x75): runs the step it is in (its first step number) from its step table ... |
-| `func_005488B0` | The every-frame update of a room effect (func_00548520 makes them; what they look like is not known yet): runs the step it is in from the room-effect step ... |
+| `func_005488B0` | The every-frame update of a room effect (Effect_SpawnThrownLiquid makes them; what they look like is not known yet): runs the step it is in from the ... |
 | `func_005488D0` | Step 0 of a room effect (row 0 of the room-effect step table D_006D5480): moves it to step 1, hides it, slows its forward speed by a fifth for each count in ... |
 | `Player_StartGrabbed` | Reaction 0xC (Char_StartReaction runs it when an enemy grab queues it): sets the struggle count to 127 (the presses it takes to break free), turns on status ... |
 | `Player_GrabbedMash` | Every frame while an enemy holds the player: shakes the pad every 2 seconds (60 frames) and takes this frame's button presses off the struggle count; once a ... |
@@ -853,7 +853,7 @@ Drafts that do not match the game yet: `Char_ApplyMotionRef`.
 | `Char_StartAction2Step1OnControl` | A control check (each frame of a step, it may start another action from the player's buttons): answers 1 when the player's character steps into a zone or ... |
 | `Char_CanBreakOffAction` | The same check as Char_MayBreakOffAction, kept as a second copy in the game: answers 1 when the player's character steps into a zone or stops, or after the ... |
 | `Char_HasItem198` | Answers 1 when the character carries the wrench (item 0x198, ITEM_WRENCH) and that item still exists |
-| `func_0055F560` | Each frame of a burst piece made by spawn_table_counted_directional_type19_effect_burst_candidate: runs the step it is in from its step table jtbl_006D5BD8 |
+| `func_0055F560` | Each frame of a burst piece made by Effect_SpawnBurstForward: runs the step it is in from its step table jtbl_006D5BD8 |
 | `InteractionJob_ClaimItemSlot` | Step 1 of an interaction job (a job is a small piece of work the game runs for a character, step by step): asks to hold room thing `args[2]` for this character ... |
 | `Job_DigitsMatchCode` | Answers 1 when the four digits entered on a code lock (the task's bytes 0x14, 0x16, 0x18 and 0x1A) match the four of `code`, else 0 |
 | `display_at_most_two_indexed_resource` | Shows message `msg` of the loaded set of messages (the message pack, gMsgPack) as up to two lines at the bottom of the screen (x 0x50, y 0x17C and 0x198 ... |

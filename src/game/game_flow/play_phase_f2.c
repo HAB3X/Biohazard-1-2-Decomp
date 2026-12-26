@@ -25,7 +25,7 @@ void GamePhase_RunPlay(void) {
         for (p = gPlayers, i = 0; i < 8; i++, p++) {
             copy_mapped_input_to_actor(p);
         }
-        func_006AE420(4, gGamePlayerNo[0]);
+        Menu_Open(4, gGamePlayerNo[0]);
         gameplay_ui_update_dispatch();
         if (get_session_mode_byte() != 1 && D_0024ADA8 == 0 && D_491371[0] != D_491364[0]) {
             return;

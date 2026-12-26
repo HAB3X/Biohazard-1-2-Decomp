@@ -69,13 +69,13 @@ extern u8 D_00720B80[];
 extern u8 gItemModelShown[];
 extern s16 D_0023B208;
 
-s32 item_shows_count(s32 flags, u16 content);
+s32 item_shows_count(u32 flags, u16 content);
 void draw_held_item_marker(s32 n);
 s32 count_sprites(UiSprite *s);
-void func_006B5B60(s32 player, s32 slot);
+void Menu_DrawPlayerItems(s32 player, s32 slot);
 void draw_item_action_buttons(void);
 void send_item_icon_packets(void);
-void func_006B4C70(void);
+void Menu_DrawItemPageText(void);
 void draw_item_message(void);
 void append_consecutive_item_icon_uploads(s32 id, s32 b, s32 n, s32 x, s32 y, s32 mode);
 void reset_ui_state_for_previous_subpage(void);
@@ -617,14 +617,14 @@ void draw_inventory_screen(void) {
         /* Each player's item list. */
         for (i = 0; i < 4; i++) {
             if (gUiScreen->players[i] != 0xFF) {
-                func_006B5B60(gUiScreen->players[i], i);
+                Menu_DrawPlayerItems(gUiScreen->players[i], i);
             }
         }
         /* Then the buttons, icons, counts, message, virus meter and item model. */
         draw_item_action_buttons();
         send_item_icon_packets();
         draw_item_counts(gGamePlayerNo[0]);
-        func_006B4C70();
+        Menu_DrawItemPageText();
         draw_item_message();
         Inventory_DrawVirusPercent();
         if (gItemModelShown[0] != 0) {
@@ -686,7 +686,7 @@ void open_found_file(s32 n) {
 /* Opens file n of the scenario's file texts for reading: walks to its entry (each entry says where the next one
    starts) and hands its text to decode_message_text_range to unscramble; returns 0 when no file texts are loaded.
    Name: worked out from what it does.
-   Runs when the menu opens straight on a file (func_006AE420, the menu's opener, not named yet).
+   Runs when the menu opens straight on a file (Menu_Open, the menu's opener).
    Games: File 1 only.
    Versions: Japanese. */
 s32 open_file_by_number(s32 n) {

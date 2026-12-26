@@ -62,7 +62,7 @@ void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start) {
         }
         Enemy_StartMotion(t, motion, start, blend);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -143,7 +143,7 @@ void RegisLicker_TripleSlash(Thing *t) {
         t->timer1 = 2;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2 && --t->timer1 <= 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2 && --t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
         }
         break;
@@ -158,7 +158,7 @@ void RegisLicker_TripleSlash(Thing *t) {
         t->timer1 = 2;
         break;
     case 3:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2 && --t->timer1 <= 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2 && --t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
             t->contactFlags |= 1;
         }
@@ -171,7 +171,7 @@ void RegisLicker_TripleSlash(Thing *t) {
         Sound_StartFromBank(t, 0x85, 1);
         return;
     case 5:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             RegisLicker_ChooseNextAction(t);
         }
         break;

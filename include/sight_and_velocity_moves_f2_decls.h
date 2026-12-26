@@ -6,7 +6,7 @@
 #include "actor_f2.h"
 
 void Actor_CheckSpecialFloor(ActorF2 *a);
-void func_0070D990(ActorF2 *a);
+void Enemy44_ChooseNextStep(ActorF2 *a);
 void func_0070DE40(ActorF2 *a, u8 act, u8 step);
 
 #endif

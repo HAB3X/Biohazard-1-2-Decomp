@@ -229,7 +229,7 @@ s32 Enemy18_TakeHitVariantB(ActorF2 *o, ActorF2 *by) {
 
 /* Takes a hit: who did it, from which side, its effect, sound and damage. Goes to its death or a hurt step (returns 1),
    or is only pushed (returns 2).
-   Runs when func_006ACB10 calls it.
+   Runs when GiantSpider_UpdateF2 calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

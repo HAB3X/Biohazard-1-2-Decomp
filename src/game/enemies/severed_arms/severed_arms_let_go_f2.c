@@ -29,7 +29,7 @@ void SeveredArms_SetStepTimers(Thing *t);
    Versions: Japanese. */
 void SeveredArms_LetGoStep(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         SeveredArms_StartAction(t, 3, 0);
         t->enemyFlags &= ~0x2000;
     }

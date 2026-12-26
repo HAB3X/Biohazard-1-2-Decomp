@@ -23,7 +23,7 @@ extern Vec3 D_006D59C0[];
 extern Npc *gNpcList;
 void Session_SendMessage(s32 to, void *m, s32 kind, s32 a3);
 /* match: send_descriptor_type_8_message passes its loop counter unmasked, as if the callee took an int. */
-void queue_actor_message_with_zero_payload(s32 slot);
+void queue_actor_message_with_zero_payload();
 s32 is_player_in_session(s32 i);
 void Char_SendUpdate(DrawObjFull *o, u8 kind);
 void initialize_scene_record_request(DrawObjFull*);
@@ -52,6 +52,14 @@ typedef struct {
     s16 unk16;
     u8 unk18[4];
 } Mark;
+
+/* The queued changes of the marks, and the marks after them. */
+typedef struct {
+    s32 n;              /* 0x00: queued */
+    s32 changes;        /* 0x04 */
+    u8 msg[0x40][5];    /* 0x08 */
+    Mark marks[0x40];   /* 0x148 */
+} MarkQueue;
 typedef struct {
     u8 unk0[VER(0x4700, 0x4F00)];
     s16 sw[VER(0x18, 0x20)];

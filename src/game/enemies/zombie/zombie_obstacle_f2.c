@@ -155,7 +155,7 @@ void Zombie_StayBesideTarget(Thing *t) {
     flvecRotY(kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f, &off.x, &off.x);
     t->pos[0] = other->pos[0] + off.x;
     t->pos[2] = other->pos[2] + off.z;
-    if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
         t->act[2] = 6;
         Zombie_SetMotionBlend(t, 0x2E, 0);
     }
@@ -174,7 +174,7 @@ void Zombie_StayBesideTargetB(Thing *t) {
     flvecRotY(kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f, &off.x, &off.x);
     t->pos[0] = other->pos[0] + off.x;
     t->pos[2] = other->pos[2] + off.z;
-    if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
         t->act[2] = 6;
         Zombie_SetMotionBlend(t, 0x2E, 0);
     }
@@ -187,7 +187,7 @@ void Zombie_StayBesideTargetB(Thing *t) {
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_TurnGrabSettle(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (!(t->layers[0].frame < 12.0f)) {
         t->act[2]++; /* on to the next piece */
         Zombie_SetMotionBlend(t, 0x1C, 0);
@@ -201,7 +201,7 @@ void Zombie_TurnGrabSettle(Thing *t) {
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_TurnAttackSettle(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (!(t->layers[0].frame < 12.0f)) {
         t->act[2]++; /* on to the next piece */
         Zombie_SetMotionBlend(t, 0x1A, 0);
@@ -215,7 +215,7 @@ void Zombie_TurnAttackSettle(Thing *t) {
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_TurnAttackFace(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (Enemy_TurnYawLimited(&t->actor, (s16)(t->timer2 - t->rot[1]), 0x800) != 0) {
         t->act[2]++; /* on to the next piece */
     }
@@ -228,7 +228,7 @@ void Zombie_TurnAttackFace(Thing *t) {
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_TurnAttackEnd(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->parts[33] |= 1; /* contact off */
         Enemy_StartAction1ByOnline(t);
     }
@@ -241,7 +241,7 @@ void Zombie_TurnAttackEnd(Thing *t) {
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_TurnToSavedFacingFast(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.5f); /* 1.5 times normal speed */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.5f); /* 1.5 times normal speed */
     if (Enemy_TurnYawLimited(&t->actor, (s16)(t->timer2 - t->rot[1]), 0x800) != 0) {
         t->act[2]++; /* on to the next piece */
     }
@@ -254,7 +254,7 @@ void Zombie_TurnToSavedFacingFast(Thing *t) {
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_FinishMotionFast(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.5f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.5f) > 0) {
         t->parts[33] |= 1; /* contact off */
         Enemy_StartAction1ByOnline(t);
     }
@@ -275,12 +275,12 @@ void Zombie_GetUpNoBlendF2(Thing *t) {
         t->act[2]++; /* on to the next piece */
         t->posture = 1;
         Zombie_SetMotion(t, 0x14, 0);
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         gEnemySetTimer[t->set] = 0xFF;
         t->knockDown = 0;
         break;
     case 1: /* piece 1: rise; on a slope ease the tilt from frame 90 */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->posture = 0;
             Enemy_EnterAction(t, 1, 0);
         } else if (t->unkD45 != 0 && !(t->layers[0].frame <= 90.0f)) {
@@ -338,12 +338,12 @@ void Zombie_GetUpBlendF2(Thing *t) {
         t->act[2]++; /* on to the next piece */
         t->posture = 1;
         Zombie_SetMotionBlend(t, 0x14, 0);
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         gEnemySetTimer[t->set] = 0xFF;
         t->knockDown = 0;
         break;
     case 1: /* piece 1: rise; on a slope ease the tilt from frame 90 */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->posture = 0;
             Enemy_EnterAction(t, 1, 0);
         } else if (t->unkD45 != 0 && !(t->layers[0].frame <= 90.0f)) {
@@ -368,7 +368,7 @@ void Zombie_WaitInDoorway(Thing *t) {
     s16 left;
 
     actor->unkC82 = 1; /* the byte at 0xC82 (not known yet) */
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     actor->unkAB8 = 0; /* no door request (0xAB8 whether there is one, 0xAB9 its kind) */
     actor->unkAB9 = 0;
     Char_StartDoorOrPose(1, *(u8 *)&D_0071A054[actor->slot], t); /* its set's door: may set a door request */

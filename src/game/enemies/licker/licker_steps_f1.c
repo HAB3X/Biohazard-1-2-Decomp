@@ -155,7 +155,7 @@ void Licker_ChangeSurfaceStep(Thing *t) {
         }
         break;
     case 4: /* the motion has ended: go back to the step it came from (kept in act[3]), stuck to the new surface */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->skipRootMotion = 1; /* its animation does not move it this frame */
             t->prevAct[0] = t->act[0];
             t->prevAct[1] = t->act[1];
@@ -170,7 +170,7 @@ void Licker_ChangeSurfaceStep(Thing *t) {
         }
         break;
     case 5: /* the motion has ended: swap floor and wall, then back to the step it came from */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->skipRootMotion = 1; /* its animation does not move it this frame */
             t->prevAct[0] = t->act[0];
             t->prevAct[1] = t->act[1];
@@ -189,7 +189,7 @@ void Licker_ChangeSurfaceStep(Thing *t) {
         }
         break;
     case 6: /* the motion has ended: swap wall and ceiling, then back to the step it came from */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->skipRootMotion = 1; /* its animation does not move it this frame */
             t->prevAct[0] = t->act[0];
             t->prevAct[1] = t->act[1];
@@ -247,7 +247,7 @@ void Licker_WalkToGoalStep(Thing *t) {
         break;
     case 1:
         /* Play the animation on at its walking speed (its row of gEnemySpeeds); the animation moves it. */
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
         dx = D_006DB674[t->pickup].x - t->pos[0];
         dz = D_006DB67C[t->pickup][0] - t->pos[2];
         dist = Math_SafeSqrt(dx * dx + dz * dz);
@@ -333,7 +333,7 @@ void Licker_RestWhileFlagStep(Thing *t) {
                 Licker_PickIdleStep(t);
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         return;
     case 10: /* piece 10 (asked for from the resting crouch): start the step again at piece 0 */
         t->act[2] = 0;
@@ -430,7 +430,7 @@ void Licker_DropInStep(Thing *t) {
         t->noFloor = 1; /* it is not put on the floor */
         licker->fall[1] -= t->unkD0; /* gravity (unkD0): faster each frame */
         t->pos[1] += licker->fall[1];
-        if (Actor_AdvanceMotionTracks(t, 20.0f / (f32)t->timer1) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 20.0f / (f32)t->timer1) > 0) {
             t->act[2]++; /* on to the next piece */
             t->posture = 0;
             Char_BounceHeadingOffWall(&t->actor, licker->normal);
@@ -442,7 +442,7 @@ void Licker_DropInStep(Thing *t) {
         }
         break;
     case 2: /* landed: no longer hidden (tell the other players), then move about (action 1) */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->unkC2B = 0;
             gEnemySets[t->set].hiddenStep = 0;
             Enemy_SendChangedMessage(t, 0x32);

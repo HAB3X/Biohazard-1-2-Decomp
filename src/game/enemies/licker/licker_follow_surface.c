@@ -65,7 +65,7 @@ static inline void face_along(Thing *t, f32 *from, f32 *to) {
    it; 4 three line tests round the edge: along the face (an inside corner ahead), down into the surface (the same
    surface bending), back along the inner line (an outside corner); 5 nothing found: go back, forget its targets, idle;
    6 line up with what it found.
-   Called every frame from the licker's update (Licker_Update in File 1, func_005F8070 in File 2, both still in
+   Called every frame from the licker's update (Licker_Update in File 1, Licker_UpdateF2 in File 2, both still in
    assembly) while it crawls; you see it go round corners.
    Name: worked out from what it does.
    Games: Both games.

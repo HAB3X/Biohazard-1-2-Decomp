@@ -60,7 +60,7 @@ void Enemy44_StartGlowChange();
 void Enemy44_StartTrackMotion(DrawObjFull *, s32, u16, f32);
 u16 random_number();
 s8 Enemy44_AnswerNearestPlayer();
-void func_0070D990();
+void Enemy44_ChooseNextStep();
 void Enemy_ChooseApproachStep();
 s32 Npc_MayInteractWith(Thing *, DrawObjFull *, u32, s32, f32);
 f32 flvecCalcDistance(const void *a, const void *b);

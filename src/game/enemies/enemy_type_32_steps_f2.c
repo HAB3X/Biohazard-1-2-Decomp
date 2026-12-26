@@ -14,7 +14,7 @@
    Games: File 2 only.
    Versions: Japanese. */
 /* match: Coll_IsBlockedOnGrid0 is not declared here, so that the call gives an int, which the original tests whole. */
-s8 Enemy32_CheckWallAhead(ActorF2 *o, f32 far) {
+s8 Enemy32_CheckWallAhead(ActorF2 *o, s32 unused, f32 far) {
     s32 hit;
     Vec3 ahead = D_0071C4C8;
     Vec3 back;

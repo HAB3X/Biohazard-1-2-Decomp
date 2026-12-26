@@ -8,7 +8,7 @@
 /* Draws a player's items in a column of the item screen, under that player's name: the icons two by two, and the item
    carried apart. While the local player chooses an item for a container, that one's cells are drawn instead. Notes the
    cells the cursor is on and was on.
-   Runs when func_006B5B60 calls it.
+   Runs when Menu_DrawPlayerItems calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

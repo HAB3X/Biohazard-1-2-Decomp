@@ -92,7 +92,7 @@ s32 is_session_offline(void);
 s32 func_7D63E0(s32 room, s32 variant);
 void select_single_resource_variant(s32 room, s32 variant, s32 before);
 void *create_callback_task();
-void func_005B0DC0(Vec3 *at, s32 dir, s32 how);
+void Effect_SpawnBurstAround(Vec3 *at, s32 dir, s32 how);
 
 void ModelTask_MoveWhenSwitched(SwitchedModelTask *t);
 void Job_SetLampPattern(Job *j, s32 k);

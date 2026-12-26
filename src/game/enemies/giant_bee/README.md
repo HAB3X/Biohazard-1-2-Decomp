@@ -111,6 +111,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GiantBee_PickAttackOrMove` | A bee of kind 0 picks its next move at the end of a chase |
 | `GiantBee_ReadStepOnly` | Does nothing in the game |
 | `GiantBee_ApplyTiltAndMove` | Lines the bee's body up with the surface it holds on to and settles its move for this frame |
+| `GiantBee_SetStepTimers` | Sets the two timers of the bee's step: how long it lasts, by its step and the frame rate, and for a flight the way it goes, which it keeps when it comes from a ... |
 
 ### [giant_bee_actions.c](giant_bee_actions.c)
 
@@ -155,8 +156,6 @@ Drafts that do not match the game yet: `GiantBee_SetStepTimers`.
 | `GiantBee_Move` | Action 1, moving about: brings up to date how interested the bee is in each player (sight range, view, the near range in unkBD0 where it senses players outside ... |
 | `GiantBee_CommitMovement` | Settles the bee's move for this frame |
 | `GiantBee_FindWallAhead` | Looks for a wall the bee could hold on to, along a line ahead of it: len game units long, turned yawOffset from its heading (0x10000 is a full turn) and tilted ... |
-
-Drafts that do not match the game yet: `GiantBee_SetStepTimers`.
 
 ### [giant_bee_steering_f1.c](giant_bee_steering_f1.c)
 

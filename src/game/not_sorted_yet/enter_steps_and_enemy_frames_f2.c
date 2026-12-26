@@ -83,7 +83,7 @@ extern void (*jtbl_0074E9E0[])(Thing *t);
 
 void Enemy_ResetTimersForAction(ActorF2 *a);
 
-void Effect_SpawnWithFloorMark(f32 *pos, s32 turn, s32 sound, f32 size);
+void Effect_SpawnWithFloorMark(f32 *pos, s32 turn, f32 size, s32 sound);
 s32 func_0058EBD0(void);
 
 /* Starts animation `motion` on every animation layer of the character (each layer plays its own animation on the same
@@ -712,7 +712,7 @@ void Enemy_RunFrameFlagged(Thing *t) {
 void Task_StartTableEffect(ActorF2 *a) {
     s32 off = a->unk4 * 0x10;
 
-    Effect_SpawnWithFloorMark((f32 *)(D_0074FEE0 + off), *(s16 *)(D_0074FEEC + off), 0x27, 2.0f);
+    Effect_SpawnWithFloorMark((f32 *)(D_0074FEE0 + off), *(s16 *)(D_0074FEEC + off), 2.0f, 0x27);
     Task_Free(a);
 }
 

@@ -941,7 +941,8 @@ s8 Actor_AdvanceTrackAndEvaluate(DrawObjFull *o, u16 layer, f32 speed, s32 which
 }
 
 /* Looks up the first animation entry that is not 0 for x in the character's own animation table (at 0x518), for the
-   hurt and edge steps: File 1 through lookup_first_nonzero_motion_entry, File 2 through func_0055F9D0 (not named yet).
+   hurt and edge steps: File 1 through lookup_first_nonzero_motion_entry, File 2 through
+   MotionSet_FindMotion.
    In: o, the character; x, the entry asked for. Out: the animation found.
    Name: worked out from what it does.
 
@@ -949,7 +950,7 @@ s8 Actor_AdvanceTrackAndEvaluate(DrawObjFull *o, u16 layer, f32 speed, s32 which
    Versions: Japanese. */
 s32 Char_LookUpMotionVariantEntry(DrawObjFull *o, s32 x) {
 #ifdef VERSION_F2
-    return func_0055F9D0(o, FIELD(o, s32, 0x518), x);
+    return MotionSet_FindMotion(o, FIELD(o, s32, 0x518), x);
 #else
     return lookup_first_nonzero_motion_entry(o, FIELD(o, s32, 0x518), x);
 #endif

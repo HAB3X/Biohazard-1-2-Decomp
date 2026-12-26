@@ -89,7 +89,7 @@ void PlazaMenu_Build(NetF2Work *w) {
     NetWidget *t;
 
     for (i = 0; i < 3; i++) {
-        t = allocate_first_free_overlay_callback();
+        t = (NetWidget *)allocate_first_free_overlay_callback();
         if (t == NULL) {
             return;
         }
@@ -103,7 +103,7 @@ void PlazaMenu_Build(NetF2Work *w) {
     }
     Panel_StartRow(0xE, 0xF, &w->menuCursor);
     for (i = 0; i < 2; i++) {
-        t = allocate_first_free_overlay_callback();
+        t = (NetWidget *)allocate_first_free_overlay_callback();
         if (t == NULL) {
             return;
         }
@@ -111,21 +111,21 @@ void PlazaMenu_Build(NetF2Work *w) {
         t->task = Panel_Setup;
         t->index = i;
     }
-    t = allocate_first_free_overlay_callback();
+    t = (NetWidget *)allocate_first_free_overlay_callback();
     if (t == NULL) {
         return;
     }
     t->inUse = 1;
     t->index = 1;
     t->task = LobbyList_DrawCursor;
-    t = allocate_first_free_overlay_callback();
+    t = (NetWidget *)allocate_first_free_overlay_callback();
     if (t == NULL) {
         return;
     }
     t->inUse = 1;
     t->task = LobbyList_DrawCursor;
     for (i = 0; i < 12; i++) {
-        t = allocate_first_free_overlay_callback();
+        t = (NetWidget *)allocate_first_free_overlay_callback();
         if (t == NULL) {
             return;
         }

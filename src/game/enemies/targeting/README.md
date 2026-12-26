@@ -17,6 +17,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ### [distance_score.c](distance_score.c)
 
+### [enemy_pack_interest_f2.c](enemy_pack_interest_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `get_sent_interest` | The part of an interest that is sent |
+| `Enemy_PackTopInterests` | Picks the four targets the enemy wants most, players and computer characters, writes them to `out` as (interest, kind, number) in one number each, and forgets ... |
+
 ### [enemy_score_all_f2.c](enemy_score_all_f2.c)
 
 **File 2 only.**
@@ -24,6 +33,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Enemy_ScoreAll` | Weighs players, NPCs and other enemies as targets, as its kind asks for, from where part `part` of it is; while its mind is made up it wants one player only |
+| `Enemy_DecayInterest` | Lets an enemy's interest in one player, partner or enemy fade |
 
 ### [enemy_score_players_f2.c](enemy_score_players_f2.c)
 
@@ -117,6 +127,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_TableRowHasBits` | Tells whether mark number i is on in a set of eight on-off marks |
 | `Vec_StepForward10` | Makes a step of 10 game units in a direction on the flat (ang: 0x10000 a full turn) |
 
+Drafts that do not match the game yet: `Enemy_RaiseInterest`.
+
 ### [targeting_f1.c](targeting_f1.c)
 
 **File 1 only.**
@@ -144,8 +156,6 @@ Drafts that do not match the game yet: `Enemy_DecayInterest`.
 | `Enemy_IsPointInHeadingRange` | Tells whether the direction from an actor to a point lies within a slice "range" wide, centred on heading 0 of the room |
 | `Enemy_GetViewSide` | Tells where a point lies in an actor's view |
 
-Drafts that do not match the game yet: `Enemy_DecayInterest`.
-
 ### [targeting_angles.c](targeting_angles.c)
 
 | Function | What it does |
@@ -168,11 +178,10 @@ Drafts that do not match the game yet: `Angle_TurnStepToward`.
 | Function | What it does |
 |---|---|
 | `Enemy_UpdatePlayerInterest` | Brings an enemy's interest in each player up to date |
+| `Enemy_RollWaitByDifficulty` | Returns a random wait, such as how long an enemy lies down after a hit, in frames (at least 1) |
 | `Enemy_RollWaitFrames` | Returns a random short count from one row of the table D_006F7840 (1 to 4 in its rows), divided by gFrameStep (at least 1) |
 | `Enemy_RandomWaitFrames` | Returns a random short count from the table D_006F78D0 (2 to 6), divided by gFrameStep (at least 1) |
 | `start_motion_on_unmarked_tracks` | Starts an animation on every layer of an enemy (a layer is one animation playing on the model; several may play at once) that is not marked to keep what it is ... |
-
-Drafts that do not match the game yet: `Enemy_RollWaitByDifficulty`.
 
 ### [targeting_notices_f2.c](targeting_notices_f2.c)
 

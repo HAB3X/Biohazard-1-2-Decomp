@@ -113,7 +113,7 @@ void AlphaHunter_KnockBackStepF2();
 void AlphaHunter_HopFromHit();
 void AlphaHunter_KnockedDownF2(ActorD *a);
 void AlphaHunter_StepFallAndLie();
-void func_005ED090(ActorD *a);
+void AlphaHunter_StepThrown();
 void AlphaHunter_ResumeChaseF2(Thing *t);
 
 /* Down. */

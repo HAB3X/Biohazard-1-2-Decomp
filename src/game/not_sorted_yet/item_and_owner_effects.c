@@ -118,7 +118,7 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
         e = Effect_Spawn(
             &m, ofs, 0, 0x27, 0, 0x1A193,
             VER(update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate,
-                func_00628FB0));
+                Weapon_UpdateHeldFlame));
         kind = 0;
         n = 1;
         break;
@@ -127,7 +127,7 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
         e = Effect_Spawn(
             &m, ofs, 0xFFFF, 0x7F, 0, 0x1A193,
             VER(update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate,
-                func_00628FB0));
+                Weapon_UpdateHeldFlame));
         kind = 6;
         n = 1;
         if (quiet == 0) { /* start it at once: its wait becomes 2 frames */
@@ -141,7 +141,7 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
         e = Effect_Spawn(
             &m, ofs, 0, 0x44, 0, 0x1A193,
             VER(update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate,
-                func_00628FB0));
+                Weapon_UpdateHeldFlame));
         kind = 3;
         n = 0xE;
         break;
@@ -151,7 +151,7 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
         e2 = Effect_Spawn(
             &m, ofs, 0, 0x40, 0, 0x1A193,
             VER(update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate,
-                func_00628FB0));
+                Weapon_UpdateHeldFlame));
         if (e2 != NULL) {
             e2->target = o;
             e2->unk1FF = 4;
@@ -163,7 +163,7 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
         e = Effect_Spawn(
             &m, ofs, 0x20, 0x3F, 0, 0x1A193,
             VER(update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate,
-                func_00628FB0));
+                Weapon_UpdateHeldFlame));
         kind = 3;
         n = 0x4E;
         break;
@@ -173,7 +173,7 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
         e = Effect_Spawn(
             &m, ofs, 0, 0x43, 0, 0x1A193,
             VER(update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate,
-                func_00628FB0));
+                Weapon_UpdateHeldFlame));
         kind = 3;
         n = 0xE;
         break;
@@ -183,7 +183,7 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
         e = Effect_Spawn(
             &m, ofs, 0, 0x91, 0, 0x1A193,
             VER(update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate,
-                func_00628FB0));
+                Weapon_UpdateHeldFlame));
         kind = 5;
         if (e != NULL) {
             e->unkEC = 10.0f;
@@ -196,7 +196,7 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
         e = Effect_Spawn(
             &m, ofs, 0, 0x91, 0, 0x1A193,
             VER(update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate,
-                func_00628FB0));
+                Weapon_UpdateHeldFlame));
         kind = 7;
         if (e != NULL) {
             e->unkEC = 10.0f;
@@ -207,7 +207,7 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
         e = Effect_Spawn(
             &m, ofs, D_0071F599[0], 0x59, 0, 0x1A193,
             VER(update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate,
-                func_00628FB0));
+                Weapon_UpdateHeldFlame));
         kind = 1;
         n = 1;
         break;
@@ -216,7 +216,7 @@ void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
             e = Effect_Spawn(
                 &m, ofs, D_0071F5A0[0], 0x60, 0, 0x1A193,
                 VER(update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate,
-                    func_00628FB0));
+                    Weapon_UpdateHeldFlame));
             if (e != NULL) {
                 e->pos.y = 5.0f;
             }

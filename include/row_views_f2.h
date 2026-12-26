@@ -22,6 +22,11 @@ typedef struct {
     s16 v[4];
 } ShortVec4;
 
+/* Four numbers, as they are copied together. */
+typedef struct {
+    f32 v[4];
+} Row4;
+
 /* A bone, as far as its place. */
 typedef struct {
     u8 unk0[0x30];

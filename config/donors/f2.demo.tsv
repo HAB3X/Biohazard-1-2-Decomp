@@ -52,7 +52,7 @@ f2	demo	func_00546870	335	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_0032F
 f2	demo	func_00546870	335	twin	1	f1:game:build_file_icon_packet	0.16	shape 0.12 (172 instructions); consts 1.00
 f2	demo	func_00546870	335	twin	2	f2:game:build_file_icon_packet	0.16	shape 0.12 (172 instructions); consts 1.00
 f2	demo	func_00546870	335	twin	3	f1:main:append_font_texture_glyph_packet	0.15	shape 0.12 (190 instructions); consts 0.88
-f2	demo	func_00546870	335	other game	1	f1:game:append_map_tile_sprite_packet_from_cached_uv_and_draw_state_candidate (not C)	0.18	shape 0.19 (220 instructions); consts 0.87
+f2	demo	func_00546870	335	other game	1	f1:game:Map_AddRoomSprite (not C)	0.18	shape 0.19 (220 instructions); consts 0.87
 f2	demo	func_00549650	222	MH	1	MH2 mh2-decomp/src/plsel/gallery_scene.c:Galex_Task	0.18	shape 0.17 (305/323 instructions); calls 0.42; consts 0.08
 f2	demo	func_00549650	222	MH	2	MH2 mh2-decomp/src/sub_main/net_settings.c:NetCfg_Reset	0.17	shape 0.18 (102/147 instructions); calls 0.42
 f2	demo	func_00549650	222	MH	3	MH1 mh1-xbox/src/main/font/fontst_nm.c:InitRenderState	0.17	shape 0.08 (66/68 instructions); calls 0.58; consts 0.08

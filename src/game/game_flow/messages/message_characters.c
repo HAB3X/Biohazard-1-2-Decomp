@@ -40,22 +40,23 @@ DrawObjFull *Players_FindFreeSlot(void) {
     return NULL;
 }
 
-/* Adds character id v to the list of characters a message has taken (D_0070E4F0, 32 places); it does not check for
-   room, so a 33rd would be written past the list's end. Msg_ReserveCharacters and ReserveListedCharacter
+#ifndef VERSION_F2
+/* Adds character id v to the list of characters a message has taken (gMsgTakenCharacters, 32 places); it does not
+   check for room, so a 33rd would be written past the list's end. Msg_ReserveCharacters and ReserveListedCharacter
    (message_actors_f1.c and message_actors_f2.c) use it as a message (cutscene) is set up.
    Name: worked out from what it does.
-   Games: Both games.
+   Games: File 1 only.
    Versions: Japanese. */
 void Msg_AddReservedCharacter(u8 v) {
-    D_0070E4F0[D_0023BE80] = v;
-    D_0023BE80++;
+    gMsgTakenCharacters[gMsgTakenCount] = v;
+    gMsgTakenCount++;
 }
 
-/* Says whether character id v is taken: 1 for 0xFF (no character) or an id in either list (the ones the message
-   names, D_0070E510, then the ones it added, D_0070E4F0), else 0. Msg_ReserveCharacters and ReserveListedCharacter
-   (message_actors_f1.c and message_actors_f2.c) use it as a message (cutscene) is set up.
+/* Says whether character id v is taken: 1 for 0xFF (no character) or an id in either list (the ones the message names,
+   gMsgNamedCharacters, then the ones it added, gMsgTakenCharacters), else 0. Msg_ReserveCharacters and
+   ReserveListedCharacter (message_actors_f1.c and message_actors_f2.c) use it as a message (cutscene) is set up.
    Name: worked out from what it does.
-   Games: Both games.
+   Games: File 1 only.
    Versions: Japanese. */
 s32 Msg_IsCharacterReserved(s32 v) {
     s32 i;
@@ -63,18 +64,19 @@ s32 Msg_IsCharacterReserved(s32 v) {
     if (v == 0xFF) {
         return 1;
     }
-    for (i = 0; i < D_0023BE84; i++) {
-        if (D_0070E510[i] == v) {
+    for (i = 0; i < gMsgNamedCount; i++) {
+        if (gMsgNamedCharacters[i] == v) {
             return 1;
         }
     }
-    for (i = 0; i < D_0023BE80; i++) {
-        if (D_0070E4F0[i] == v) {
+    for (i = 0; i < gMsgTakenCount; i++) {
+        if (gMsgTakenCharacters[i] == v) {
             return 1;
         }
     }
     return 0;
 }
+#endif
 
 /* Starts a message's character lists afresh: fills both with 0x88 (the empty mark) and copies the n character ids
    (n numbers) the message names into the first. Msg_ReserveCharacters calls it as a message (cutscene) is set up.
@@ -82,12 +84,12 @@ s32 Msg_IsCharacterReserved(s32 v) {
    Games: Both games.
    Versions: Japanese. */
 void Msg_SetCharacterLists(void *src, s8 n) {
-    memset(D_0070E510, 0x88, 0x20);
-    memset(D_0070E4F0, 0x88, 0x20);
-    D_0023BE84 = 0;
-    D_0023BE80 = 0;
-    memcpy(D_0070E510, src, n);
-    D_0023BE84 = n;
+    memset(gMsgNamedCharacters, 0x88, 0x20);
+    memset(gMsgTakenCharacters, 0x88, 0x20);
+    gMsgNamedCount = 0;
+    gMsgTakenCount = 0;
+    memcpy(gMsgNamedCharacters, src, n);
+    gMsgNamedCount = n;
 }
 
 /* Says whether we have answered ("acknowledged") the message now playing (1 yes, 0 no): the first mark of our

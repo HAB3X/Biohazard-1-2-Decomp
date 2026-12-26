@@ -162,7 +162,7 @@ void Licker_ChaseWalkStep(Thing *t) {
             }
         }
         /* Play the animation on at its walking speed (its row of gEnemySpeeds); the animation moves it. */
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
         break;
     case 0xA:
     case 0xB:
@@ -205,7 +205,7 @@ void Licker_ChaseRunStep(Thing *t) {
             }
         }
         /* Play the animation on at its running speed (the second number of its gEnemySpeeds row). */
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].unk4);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].unk4);
         break;
     case 0xA:
     case 0xB:
@@ -226,7 +226,7 @@ void Licker_RecoilStep(Thing *t) {
         Licker_SetMotionF2(t, 0x22, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Licker_AfterHitStep(t);
         }
         break;

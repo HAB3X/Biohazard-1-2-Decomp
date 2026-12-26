@@ -13,6 +13,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [char_swap_item_with_player_f2.c](char_swap_item_with_player_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_SwapItemWithPlayer` | Swaps an item with another player's, tells the game who holds which now, tidies both bags, and shows the words |
+
 ### [item_actions.c](item_actions.c)
 
 | Function | What it does |
@@ -99,8 +107,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Item_TakeConfirmed` | Character o takes the room item it chose to pick up (o->pickUpItem), after the player confirmed |
-
-Drafts that do not match the game yet: `take_from_owner`, `Item_CombineRoomAndHeld`.
+| `take_from_owner` | Takes the item away from the player who had it (owner: their number + 1): out of a downed player's left-behind list, or out of their slots |
+| `Item_CombineRoomAndHeld` | Combines the room item item with the carried item held (owner: the player who had the room item, number + 1) |
 
 ### [item_actions_use_and_drop.c](item_actions_use_and_drop.c)
 
@@ -110,6 +118,14 @@ Drafts that do not match the game yet: `take_from_owner`, `Item_CombineRoomAndHe
 | `ItemMenu_CloseStatus` | Closes the status screen and clears the "player busy with a screen" mark (gGame.unk1E[0]: while it holds a player's number + 1, room scripts treat that player ... |
 | `Char_UseItem` | Character o uses item with other (as when ammunition fills a weapon): the count moves between them |
 | `func_005C41A0` | Lets player o move again once the map screen closes |
+
+### [item_select_use_action_f2.c](item_select_use_action_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Item_SelectUseAction` | Starts the action that goes with the item in the hand: a shot, a throw, a blow, loading, or something special to the character |
 
 ### [item_use_prompt.c](item_use_prompt.c)
 

@@ -81,5 +81,7 @@ s32 sprintf(char *, const char *, ...);
 void Job_RunClimb(Job *j);
 void Job_RunPressAlong(Job *j);
 void Job_AskToResetSetCounter(Job *j);
+extern Vec3 D_00719748;      /* where one stands, from the model of the zone */
+void Job_RunStandAtSpot(Job *j);
 
 #endif

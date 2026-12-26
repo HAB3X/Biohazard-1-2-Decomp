@@ -347,8 +347,8 @@ void Char_StepAimWhileWalking(DrawObjFull *o) {
     case 10:
         or_primary_motion_track_flags_82(o);
         if (tracked) {
-            func_005A7750(o, 2);
-            if (func_005A8320(o)) {
+            Char_StartAimPoseWhileWalking(o, 2);
+            if (Char_StepWalkWhileAiming(o)) {
                 advance_track_and_extract_motion(o, 0, 1.0f);
             }
         } else {
@@ -366,7 +366,7 @@ void Char_StepAimWhileWalking(DrawObjFull *o) {
             Actor_AdvanceMotionTracks(o, 1.0f);
         }
         Char_TurnRootMoveToStick(o);
-        func_005A8320(o);
+        Char_StepWalkWhileAiming(o);
         Char_StopAtTarget(o);
         Room_ClearUnusedScratch(o);
         if (o->aimHeight != height) {
@@ -381,7 +381,7 @@ void Char_StepAimWhileWalking(DrawObjFull *o) {
         }
         o->unkD10[0] = 4;
         if (tracked) {
-            func_005A7750(o, 1);
+            Char_StartAimPoseWhileWalking(o, 1);
             if (flags & 8) {
                 Actor_SetTrackRestartMarks(o);
             }
@@ -404,7 +404,7 @@ void Char_StepAimWhileWalking(DrawObjFull *o) {
             ended = Actor_AdvanceMotionTracks(o, speed);
         }
         Char_TurnRootMoveToStick(o);
-        func_005A8320(o);
+        Char_StepWalkWhileAiming(o);
         Char_StopAtTarget(o);
         Room_ClearUnusedScratch(o);
         goto fire;
@@ -431,7 +431,7 @@ fire:
         if (ended == 1) {
             switch (D_006E5945[(u16)o->weaponKind].kind) {
             case 8:
-                func_005A7750(o, 1);
+                Char_StartAimPoseWhileWalking(o, 1);
                 break;
             default:
                 break;

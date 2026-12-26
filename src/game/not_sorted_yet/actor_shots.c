@@ -71,7 +71,7 @@ void Shot_CreateFromItem(DrawObjFull *owner, f32 *matrix, f32 *pos, s32 item) {
 /* Makes a shot (type 9, run by Shot_Update every frame) of the given kind for an owner, from an optional position
    and position-and-turn, living life frames (30 a second), and passes item and mode to Sound_StartFromBank to start
    its sound. Answers the shot, or nothing (NULL) when none is free. One routine of each game not yet turned into C
-   calls it (File 1's func_005539F0, File 2's func_00553460), so what the player sees is not worked out yet.
+   calls it (File 1's func_005539F0, File 2's Shot_UpdateThrownItem), so what the player sees is not worked out yet.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

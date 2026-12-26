@@ -97,7 +97,7 @@ void Thanatos_WalkToDoorStep(Thing *t) {
         break;
     /* Piece 1: walk; watch the four players (the 0x14 is File 2's extra value, which Enemy_Notices does not read). */
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         for (gSharedLoopCounter = 0; gSharedLoopCounter < 4; gSharedLoopCounter++) {
             if (Enemy_NoticesIfRunHere(t, &gPlayers[gSharedLoopCounter],
                     0x4718, VER(0, 0x14),
@@ -112,7 +112,7 @@ void Thanatos_WalkToDoorStep(Thing *t) {
         break;
     /* Piece 2: when the turning motion ends, walk again and wait 4 sixtieths (2 frames). */
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             t->act[2]++; /* on to the next piece */
             t->timer0 = 4 / gFrameStep;
             Thanatos_SetMotion(t, 3, 0, 0.0f, 10.0f);
@@ -120,7 +120,7 @@ void Thanatos_WalkToDoorStep(Thing *t) {
         return;
     /* Piece 3: then face the other way (half a turn) and walk on. */
     case 3:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
             t->act[2] = 1;
             t->rot[1] ^= 0x8000;

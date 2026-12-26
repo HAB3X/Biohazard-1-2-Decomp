@@ -124,7 +124,7 @@ void ChatLog_SpawnLineObjs(s32 side) {
         break;
     }
     for (i = 0; i < n; i++) {
-        w = allocate_first_free_overlay_callback();
+        w = (NetWidget *)allocate_first_free_overlay_callback();
         if (w == 0) {
             break;
         }

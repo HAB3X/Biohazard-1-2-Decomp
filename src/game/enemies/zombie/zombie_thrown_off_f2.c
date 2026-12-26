@@ -58,10 +58,7 @@ static inline s32 EvFlagIsSet(s32 id) {
     u32 word = gWorldState.flagBanks[6][b >> 5];
     return (word & (1 << (b & 0x1F))) != 0;
 }
-extern u8 D_007267C8[];
-void func_00615DB0(ActorF2 *a, f32 x, f32 *pos, void *table);
 void Zombie_PickStagger();
-void Zone_Trigger(f32 radius, f32 *pos, ActorF2 *o, s32 kind);
 
 /* The zombie is pushed off the character it held: a grab enters this when the character answers 5 (GRAB_KICKED_OFF,
    "I pushed you off"). Piece 0 starts one of two thrown-off motions (0x2C when its timer1 is set, else 0x21). Piece 1
@@ -527,61 +524,7 @@ void Zombie_StandThenRaiseFlag(ActorF2 *a) {
         break;
     }
 }
-#ifdef NON_MATCHING
 
-/* A zombie at a door checks what is in its way. When its door's switch status (Switch_GetStatus) is 1 (locked from
-   this side), 5 or 6 (the door's open byte is 1 or 2), it goes on to the next piece, marks its contact flag 1 and
-   starts motion 0x34. Otherwise it feels 25 game units ahead (a zone check of kind 4 with a 50-unit radius); when that
-   finds a door whose door action is 7 (the enemies' "locked from this side" action in door_zones.c), it does the same,
-   and when it finds nothing it ends the action to pick its next one. Last it runs func_00615DB0 (not named yet) on its
-   unkD60 place moved on by its speed, with the table D_007267C8.
-   Code note: an unfinished draft that does not yet rebuild the original exactly (it keeps its two test points in
-   other places of memory).
-   Runs every frame it is in action 7 (Zombie_UseDoor), step 0 (Zombie_GoThroughDoor), piece 11; action 7
-   (Zombie_UseDoor), step 3 (Zombie_GoThroughDoor), piece 11; you see it bump against a door it cannot open.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Zombie_ProbeAhead(ActorF2 *a) {
-    Vec3 probe;
-    Vec3 hit;
-    s32 status;
-
-    a->moveFlags = 5;
-    a->unkC9E = 1;
-    Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
-    status = Switch_GetStatus(a->doorId);
-    if (status == 1 || status == 6 || status == 5) {
-        a->act[2]++; /* on to the next piece */
-        a->contactFlags |= 1;
-        Zombie_SetMotionBlend(a, 0x34, 0);
-        return;
-    }
-    probe.x = 0.0f;
-    probe.y = 0.0f;
-    probe.z = 25.0f;
-    Actor_RotateVector((Enemy *)a, &probe.x, &hit.x);
-    Vec3_Add(&probe.x, (f32 *)a->pos, &hit.x);
-    a->doorPending = 0;
-    a->doorAction = 0;
-    Zone_Trigger(50.0f, &probe.x, a, 4);
-    if (a->doorPending != 0) {
-        if (a->doorAction == 7) {
-            a->act[2]++; /* on to the next piece */
-            a->contactFlags |= 1;
-            Zombie_SetMotionBlend(a, 0x34, 0);
-        }
-    } else {
-        Enemy_EndAction(a);
-    }
-    probe.x = ((ActorAltF2 *)a)->unkD60[0];
-    probe.y = ((ActorAltF2 *)a)->unkD60[1];
-    probe.z = ((ActorAltF2 *)a)->unkD60[2];
-    probe.x += ((ActorAltF2 *)a)->accel[0];
-    probe.z += ((ActorAltF2 *)a)->accel[2];
-    func_00615DB0(a, 5.0f, &probe.x, D_007267C8);
-}
-#endif
 
 /* A zombie walks back into the room. Piece 0 shows it, starts the effect that follows it (effect 3), tells the other
    players and starts motion 3. It clears its mark unkC55 (not known yet) and sets the four bytes of its target list

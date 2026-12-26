@@ -31,10 +31,12 @@
 #include "game_not_sorted_yet_types.h"
 #include "game_types.h"
 #include "game_not_sorted_yet_f2_decls.h"
+#include "hit_sweep_f1.h"
 #include "alpha_hunter_actions.h"
 #include "game_not_sorted_yet_decls.h"
 #include "enums/scenario.h"
 #include "enums/actor_type.h"
+#include "coll_find_ball_hit_decl.h"
 
 /* The effect's child records: their ids, then their parts. */
 
@@ -93,7 +95,7 @@ void play_bank_12_sound_when_tagged(Thing *t, s32 a, f32 *pos);
 Obj250L *Effect_SpawnSurfaceEffect(Thing *t, s32 kind, f32 *pos);
 void build_matrix_from_rotation_and_position(SpinFx *e);
 void Sound_StartFromBank(Thing *t, s32 id, u8 flag);
-void func_00548520(void *owner, void *fx, s32 a, s32 b, s32 c);
+void Effect_SpawnThrownLiquid();
 void Actor_AddRotatedVelocity(Obj250L *t);
 void Shot_HideAndFree(void *w);
 
@@ -187,8 +189,6 @@ void set_missing_session_flag(s32 a, s32 b);
 
 
 
-s32 query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate(f32 r, f32 *prev, f32 *cur, f32 *hit,
-    f32 *nrm, u32 mask, s32 b, u32 *flags);
 
 extern u8 gDoorOpen[];
 extern s16 D_004776E0[][32];
@@ -210,7 +210,7 @@ static inline f32 Identity_F32(f32 v) {
     return v;
 }
 
-/* Part of an effect that falls (a File 2 routine not yet turned into C, func_00547AA0, calls it each frame): on its
+/* Part of an effect that falls (Effect_StepSplashPieces calls it each frame): on its
    first frame it plays its start sound once (the sound number the effect keeps in its third timer, a sound of sound
    bank 12 for its owner); until it lands it looks
    30 game units below pos, and on the first floor it finds it marks itself landed and starts splash effect 0x6A 3
@@ -373,9 +373,9 @@ void Enemy_ResetKindBAndEDelays(void) {
 /* A thing thrown in an arc at a target point (a shot step: Shot_Update runs it each frame; the point is kept in the
    game's memory at D_00476E08, and who sets it is not traced yet): on its first frame it faces the target, starts
    upward at 15 game units a frame, plays sound 27 (0x1B) of its sound set and starts two trails behind it
-   (func_00548520, not turned into C yet). It then flies and falls; when it reaches the floor it plays sound 7 of
-   sound bank 12 for its owner, makes four shots of kind 3 there (Shot_Create; what they are in the game is not worked
-   out yet) and ends. File 1's copy is in pose_launch_arc_f1.c.
+   (Effect_SpawnThrownLiquid). It then flies and falls; when it reaches the floor it plays sound
+   7 of sound bank 12 for its owner, makes four shots of kind 3 there (Shot_Create; what they are in the game is not
+   worked out yet) and ends. File 1's copy is in pose_launch_arc_f1.c.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
@@ -401,8 +401,8 @@ void Pose_LaunchArc(PoseFx *e) {
         e->rot[0] = 0;
         e->rot[2] = 0;
         Sound_StartFromBank((Thing *)e, 0x1B, 1);
-        func_00548520(e->owner, e, 0, 0, 0);
-        func_00548520(e->owner, e, 1, 0, 0);
+        Effect_SpawnThrownLiquid(e->owner, e, 0, 0, 0);
+        Effect_SpawnThrownLiquid(e->owner, e, 1, 0, 0);
         break;
     /* flying: fall until the floor, then burst into four shots */
     case 1:
@@ -653,13 +653,13 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
         prev = *(Vec3 *)rec->last;
     }
     *(Vec3 *)rec->last = cur;
-    if (Hit_SweepBall((f32)(u32)p->radius, rec, &prev.x, &cur.x) == 0) {
+    if (Hit_SweepBall((f32)(u32)p->radius, (HitSweep *)rec, &prev, &cur) == 0) {
         if (rec->flags & 0x50) {
             found = 0;
             if (!(rec->info[22] & 8)) {
-                if (query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate((f32)(u32)p->radius,
+                if (Coll_FindBallHit((f32)(u32)p->radius,
                         &prev.x, &cur.x, rec->hitPos, nrm, (u16)(rec->flags & 0x40 ? 0x4000 : 0x4002) + 0x20000, 0,
-                        &flags) == 1) {
+                        (s32 *)&flags) == 1) {
                     *out = ((flags & 0xFFFF0000) >> 16 & 0xF00) >> 8;
                     if (flags & 2) {
                         if (gDoorOpen[*out * 0x60] == 0) {
@@ -688,8 +688,8 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
                 }
             }
             if (!(found & 0xFF)) {
-                if (query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate((f32)(u32)p->radius,
-                    &prev.x, &cur.x, rec->hitPos, nrm, 0x2FFFF, 0x4002, &flags) == 1) {
+                if (Coll_FindBallHit((f32)(u32)p->radius,
+                    &prev.x, &cur.x, rec->hitPos, nrm, 0x2FFFF, 0x4002, (s32 *)&flags) == 1) {
                     rec->hit = 1;
                     *hit = 1;
                     if (a != NULL) {

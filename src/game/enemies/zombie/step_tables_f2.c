@@ -106,7 +106,7 @@ ZombieStep D_007266B0[50] = {
     /* 37 */ Zombie_StandThenStart,
     /* 38 */ Zombie_LieThenStart,
     /* 39 */ Zombie_LieThenStartOtherPose,
-    /* 40 */ func_006825F0,
+    /* 40 */ Zombie_StepHideThenBurstUp,
     /* 41 */ func_006829C0,
     /* 42 */ Zombie_EndActionStep,
     /* 43 */ Zombie_EndActionStep,

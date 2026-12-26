@@ -63,7 +63,7 @@ void Effect_SpawnContactByKind(ActorF2 *o, Mat44 *m, f32 *pos, s32 kind) {
         break;
     case 6:
         if (o != NULL) {
-            spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate(o, m, pos,
+            Effect_SpawnWeaponHit(o, m, pos,
                                                                                                    o->hitWeapon);
         }
         break;
@@ -82,7 +82,7 @@ void Effect_SpawnContactByKind(ActorF2 *o, Mat44 *m, f32 *pos, s32 kind) {
         Effect_Spawn(m, pos, D_0071F585[0], 0x45, 0, 0x1A193, Effect_UpdateWithRandomPartAngle);
         break;
     case 10:
-        func_005B22E0(o, pos);
+        Effect_SpawnShockSparks(o, pos);
         break;
     case 12:
         n = 3;
@@ -103,11 +103,11 @@ void Effect_SpawnContactByKind(ActorF2 *o, Mat44 *m, f32 *pos, s32 kind) {
 }
 
 /* Makes two effects at a spot and one that fades out on the floor before it, all as big as `size` says, with a sound.
-   Runs when Task_StartTableEffect, func_005B14E0 and func_006E4290 call it.
+   Runs when Task_StartTableEffect, func_005B14E0 and Job_MakeFiveSplashes call it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-void Effect_SpawnWithFloorMark(f32 *pos, s32 turn, s32 sound, f32 size) {
+void Effect_SpawnWithFloorMark(f32 *pos, s32 turn, f32 size, s32 sound) {
     Vec3 at = D_00719D20;
     Mat44 m;
     u8 kind;

@@ -18,7 +18,7 @@
 #include "enemy.h"
 
 void Npc_StepRestoreSavedPose(Npc *n);
-void func_00600A70(Npc *n);
+void Npc_WalkRouteToNextRoom(Npc *n);
 void Npc_WaitForLifeToSettle(Npc *n);
 void Npc_StepConversationTurn(Thing *n, void *turn);
 void func_006A4CE0(ActorF2 *t);
@@ -37,12 +37,12 @@ void func_006A4650(Npc *n) {
     Npc_StepRestoreSavedPose(n);
 }
 
-/* File 2: state 6 of func_006A44C0: walks the character along its route into the next room (func_00600A70, still in
-   assembly: File 2's walk, as File 1's Npc_WalkRouteToNextRoom). Runs every frame while the character is in that state.
+/* File 2: state 6 of func_006A44C0: walks the character along its route into the next room (Npc_WalkRouteToNextRoom:
+   File 2's walk, as File 1's Npc_WalkRouteToNextRoom). Runs every frame while the character is in that state.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A4660(Npc *n) {
-    func_00600A70(n);
+    Npc_WalkRouteToNextRoom(n);
 }
 
 /* State 3 of func_006A44C0: waits while a hurt character's health settles (Npc_WaitForLifeToSettle).
@@ -72,7 +72,7 @@ void func_006A4690(void) {
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A4720(ActorF2 *t) {
-    switch (t->unk1168) {
+    switch (t->scriptPhase) {
     case 0:
         idle_then_advance_script_phase(&t->actor);
         break;
@@ -92,12 +92,12 @@ void func_006A4BA0(Npc *n) {
     Npc_StepRestoreSavedPose(n);
 }
 
-/* File 2: state 6 of func_006A4A10: walks the character along its route into the next room (func_00600A70, still in
-   assembly: File 2's walk, as File 1's Npc_WalkRouteToNextRoom). Runs every frame while the character is in that state.
+/* File 2: state 6 of func_006A4A10: walks the character along its route into the next room (Npc_WalkRouteToNextRoom:
+   File 2's walk, as File 1's Npc_WalkRouteToNextRoom). Runs every frame while the character is in that state.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A4BB0(Npc *n) {
-    func_00600A70(n);
+    Npc_WalkRouteToNextRoom(n);
 }
 
 /* State 3 of func_006A4A10: waits while a hurt character's health settles (Npc_WaitForLifeToSettle).
@@ -118,7 +118,7 @@ void func_006A4BE0(void) {
    Games: File 2 only.
    Versions: Japanese. */
 void f2_func_006A4C70(ActorF2 *t) {
-    switch (t->unk1168) {
+    switch (t->scriptPhase) {
     case 0:
         func_006A4CE0(t);
         break;

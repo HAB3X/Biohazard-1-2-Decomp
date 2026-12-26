@@ -15,6 +15,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [configure_scene_actor_f2.c](configure_scene_actor_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `configure_scene_actor` | Sets up a character of a scene: takes over the player who plays that character when there is one, and clears the player's own model |
+
 ### [event_message_cues.c](event_message_cues.c)
 
 | Function | What it does |
@@ -43,8 +51,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Msg_MarkPlayerAcknowledged` | Marks that a player has answered ("acknowledged") a message, when an item is handed over |
-
-Drafts that do not match the game yet: `MsgSet_LoadMoves`, `configure_scene_actor`.
 
 ### [event_message_scene_end.c](event_message_scene_end.c)
 

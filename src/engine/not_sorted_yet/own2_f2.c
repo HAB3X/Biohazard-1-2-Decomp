@@ -1141,8 +1141,8 @@ void load_character_voice_bank(u8 *obj) {
 void *flFindGroupRoot(void *g);
 
 /* Blends one animation layer of a model's bones between its current pose (weight t) and the pose kept before (1 minus
-   t). Always 1. Two GAME.BIN functions not identified yet call it (func_005A7050, Char_StepDirectionalPose); you see a
-   character's motion change smoothly instead of jumping.
+   t). Always 1. Char_StartAimPose and Char_StepDirectionalPose call it; you
+   see a character's motion change smoothly instead of jumping.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

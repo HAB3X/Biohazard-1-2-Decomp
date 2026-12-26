@@ -146,7 +146,7 @@ void Char_AlignAndHoldForPickUpConfirm(DrawObjFull *o) {
             break;
         }
         /* File 2 asks its own copy */
-        if (VER_LABEL(pickup_confirmation_ui_service(o, 0), pickup_confirmation_ui_service(o))) {
+        if (VER_LABEL(Menu_RunPickUpQuestion(o, 0), Menu_RunPickUpQuestion(o))) {
             o->act[2]++; /* on to the next piece */
             o->motionKind = 0xD; /* what others see it doing: number 0xD (not named yet) */
             Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */

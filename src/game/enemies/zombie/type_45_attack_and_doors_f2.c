@@ -70,7 +70,7 @@ s32 Enemy45_TryAttack(ActorF2 *o) {
     } else {
         return 0;
     }
-    if (Enemy_Notices((Thing *)o, (DrawObjFull *)who, 0x10000, 0x1B, far) != 0) {
+    if (Enemy_Notices((Enemy *)o, (DrawObjFull *)who, 0x10000, 0x1B, far) != 0) {
         if (step == 5) {
             *(s16 *)&o->unkD54[1] = 450;
         }

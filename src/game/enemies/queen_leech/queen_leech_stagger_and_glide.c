@@ -44,7 +44,8 @@ void QueenLeech_StaggerStep(Thing *t) {
         t->act[2] = 1;
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
+        /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
         /* Piece 1: at the stagger's mark (a frame the animation's maker flagged: bit 0x40 of its event byte), rear up
            if its count of hits towards a knock-down has reached 1000; else choose the next step. */
         if ((s8)t->layers[0].unk4[9] & 0x40) {
@@ -58,7 +59,8 @@ void QueenLeech_StaggerStep(Thing *t) {
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
+        /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
         /* Piece 2: at the rearing-up's mark (the same flag), choose the next step. */
         if ((s8)t->layers[0].unk4[9] & 0x40) {
             QueenLeech_ChooseNext(t, 0);
@@ -103,7 +105,7 @@ void QueenLeech_GlideToSavedSpotStep(Thing *t) {
     case 1:
         /* Piece 1: one part of the move and turn each frame; after the last, snap to the saved place and take up the
            saved action and its first two timers (timer0, timer1) again. */
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->slideStep, t->pos);
         t->rot[1] += t->slideTurn;
         if (--t->slideTime <= 0) {

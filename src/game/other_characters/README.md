@@ -18,8 +18,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Folder | What it is | Functions in C |
 |---|---|---|
 | [command_steps/](command_steps) | The steps a computer-run character goes through to carry out each command | 40 |
-| [commands/](commands) | What the computer-run characters are told to do, and the state each command is in | 99 |
-| [scripted_jobs/](scripted_jobs) | Jobs a room's script gives the computer-run characters | 54 |
+| [commands/](commands) | What the computer-run characters are told to do, and the state each command is in | 102 |
+| [scripted_jobs/](scripted_jobs) | Jobs a room's script gives the computer-run characters | 55 |
 
 ## Files here
 
@@ -100,6 +100,32 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Npc_UpdateTalkAndLife` | Runs a character's conversation turn while it lives, starting the line its record gives it; when it is dying or dead, notes that and tells the others |
 | `Talk_AnswerOrStart` | Answers who spoke to the character, or for a player starts the first line whose conditions are met |
 
+### [npc_turn_then_act_f2.c](npc_turn_then_act_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `set_step` | Starts a step of an action |
+| `Npc_TurnThenAct` | Turns an NPC to a heading, waits for the action button, then lets it do its action |
+
+### [npc_wait_for_flag_f2.c](npc_wait_for_flag_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `set_way` | Starts a way to go, from its first step |
+| `Npc_WaitForFlagThenWalk` | Waits until the NPC's event flag is set, then walks to a spot, or does what its record says |
+
+### [npc_walk_route_f2.c](npc_walk_route_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Npc_WalkRouteToNextRoom` | Walks an NPC to the end of its way and on through the door to the next room |
+
 ### [npc_way_to_player_f2.c](npc_way_to_player_f2.c)
 
 **File 2 only.**
@@ -132,7 +158,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `func_007135B0` | File 2: a step of the second kind of NPC's scene (run every frame by Npc_RunPhaseHandler, still in assembly): it runs (way 2) to its last, set place (8160, ... |
 | `Npc_EnterIdle` | Makes an NPC stand still (its pose state 0) |
 | `func_00713C90` | File 2: state 1 of the third kind of NPC: it is shown, goes to state 2 (alive), and takes its turn in the conversation |
-| `func_00713CC0` | File 2: state 6 of the third kind of NPC: walks the character along its route into the next room (func_00600A70, still in assembly: File 2's walk, as File 1's ... |
+| `func_00713CC0` | File 2: state 6 of the third kind of NPC: walks the character along its route into the next room (Npc_WalkRouteToNextRoom: File 2's walk, as File 1's ... |
 | `func_00713CE0` | State 7 of the third kind of NPC: it only takes its turn in the conversation |
 | `func_00714160` | File 2: a job step for the Elimination scenarios (row 1 of the list jtbl_00750F80, which ScenarioTask_RunTypeHandlerB runs for Elimination 1 to 3): runs the ... |
 

@@ -75,7 +75,7 @@ s32 remap_item_content(DrawObjFull *o, s32 mode, s8 slot) {
 
    Games: File 1 only.
    Versions: Japanese. */
-void report_item_transfer(DrawObjFull *o, s32 owner, s32 item) {
+void report_item_transfer(DrawObjFull *o, s32 owner, u8 item) {
     s32 index;
 
     if (owner != 0) {

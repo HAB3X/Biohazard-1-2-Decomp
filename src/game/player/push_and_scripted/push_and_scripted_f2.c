@@ -831,5 +831,5 @@ void func_0060F7C0(ActorD *a) {
     if (e == NULL || e->active == 0 || e->visible == 0) {
         return;
     }
-    func_007101B0(e, id, slot * 0x60, slot);
+    Enemy44_HurtWithBody(e, id, slot * 0x60, slot);
 }

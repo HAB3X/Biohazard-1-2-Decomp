@@ -40,7 +40,7 @@ void GiantBee_FallFromWallStep(Thing *t) {
         break;
     case 1:
         /* Start falling; note any water below. */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->act[2]++; /* on to the next piece */
             GiantBee_PlayMotion(t, 0x10, 18.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
@@ -49,7 +49,7 @@ void GiantBee_FallFromWallStep(Thing *t) {
         break;
     case 2:
         /* About 45 units above the floor: it stands on it and lands. Never below the floor. */
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(D_2492F8 + bee->lowerHeight < t->pos[1])) {
             t->act[2]++; /* on to the next piece */
             t->pos[1] = D_2492F8 + bee->lowerHeight;
@@ -65,7 +65,7 @@ void GiantBee_FallFromWallStep(Thing *t) {
     case 3:
         /* Landed: get up, respawn or fade away. */
         t->noFloor = 0;
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 GiantBee_StartAction(t, 4, 1);
             } else if (gEnemySets[t->set].respawn == 1) {
@@ -95,7 +95,7 @@ void GiantBee_FallFromCeilingStep(Thing *t) {
         break;
     case 1:
         /* Let-go done: in the air, sinking 5 a frame (accel[1]), and falling. */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             t->noFloor = 1; /* it is not put on the floor */
             t->posture = 3;
@@ -108,7 +108,7 @@ void GiantBee_FallFromCeilingStep(Thing *t) {
         break;
     case 2:
         /* At the floor: stand on it and land. */
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (t->pos[1] <= t->floorY) {
             t->act[2]++; /* on to the next piece */
             t->pos[1] = t->floorY;
@@ -119,7 +119,7 @@ void GiantBee_FallFromCeilingStep(Thing *t) {
         break;
     case 3:
         /* Landed: get up, respawn or fade away. */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 GiantBee_StartAction(t, 4, 1);
             } else if (gEnemySets[t->set].respawn == 1) {

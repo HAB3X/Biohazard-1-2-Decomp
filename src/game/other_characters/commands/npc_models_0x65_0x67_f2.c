@@ -23,6 +23,8 @@
 #include "thing.h"
 #include "ver.h"
 #include "game_player_commands_decls.h"
+#include "commands_f2_decls.h"
+#include "npc_models_0x65_0x67_f2.h"
 
 /* An NPC's conversation turn (NpcCycle), at 0x10C0. */
 typedef struct NpcCycle NpcCycle;
@@ -30,22 +32,19 @@ typedef struct NpcCycle NpcCycle;
 
 void Npc67_Init(Npc *n);
 void Npc65_Init(Npc *n);
-/* match: (kept this way to rebuild the original exactly) the original hands Npc67_AdvancePhase the flags it has just
-   read as a second number, which Npc67_AdvancePhase does not use. */
-void Npc67_AdvancePhase(ActorF2 *a, s32 flags);
 void Npc67_FinishRoomScript(ActorF2 *a);
 void Npc67_WalkToSpot(ActorF2 *a);
 s32 Npc_GetLifeStatus(Npc *n);
 void Npc_StepConversationTurn(Npc *n, NpcCycle *cycle);
 void Npc_StepRestoreSavedPose(Npc *n);
-void func_00600A70(Npc *n);
+void Npc_WalkRouteToNextRoom(Npc *n);
 void Npc_WaitForLifeToSettle(Npc *n);
 void queue_actor_message_with_zero_payload(u8 slot);
 void Npc_SendActionToOthers(Npc *n, u8 kind);
 void Player_StepReduced(Npc *n);
 void send_periodic_actions_to_others(Npc *n);
 void actor_command_post_update_original_noop(Npc *n);
-void func_006CA7A0(Npc *t);
+void Npc_WaitForFlagThenWalk();
 void Npc67_Start(Npc *n);
 void Npc67_UpdateNormal(Npc *n);
 void Npc67_Hurt(Npc *n);
@@ -156,13 +155,13 @@ void Npc67_RestoreSavedPose(Npc *n) {
     Npc_StepRestoreSavedPose(n);
 }
 
-/* File 2: state 6 of Npc67_Update: walks the character along its route into the next room (func_00600A70, still in
-   assembly: File 2's walk, as File 1's Npc_WalkRouteToNextRoom). Runs every frame while the character is in that state.
+/* File 2: state 6 of Npc67_Update: walks the character along its route into the next room (Npc_WalkRouteToNextRoom:
+   File 2's walk, as File 1's Npc_WalkRouteToNextRoom). Runs every frame while the character is in that state.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Npc67_EndRoute(Npc *n) {
-    func_00600A70(n);
+    Npc_WalkRouteToNextRoom(n);
 }
 
 /* State 7 of Npc67_Update: steps the character's turn in a conversation (Npc_StepConversationTurn).
@@ -188,7 +187,7 @@ void Npc67_Dead(Npc *n) {
    Versions: Japanese. */
 void Npc67_RunRoomScript(ActorF2 *a) {
     if (a->room == 0x16) {
-        switch (a->unk1168) {
+        switch (a->scriptPhase) {
         case 0:
             Npc67_WaitForEventFlag(a);
             break;
@@ -207,6 +206,17 @@ void Npc67_RunRoomScript(ActorF2 *a) {
     }
 }
 
+/* File 2: moves NPC model 0x67's room 0x16 scene on to its next phase and clears the phase's steps.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+static void Npc67_AdvancePhase(ActorF2 *a) {
+    a->unkFEC = 0;
+    a->scriptPhase++;
+    a->unkFEE = 0;
+    a->unkFEF = 0;
+}
+
 /* File 2: phase 0 of NPC model 0x67's room 0x16 scene: the character stands (way 0), then waits each frame until event
    flag 0x79 is set (the room's script sets it; what story moment that is is not known yet) and moves the scene on to
    phase 1.
@@ -223,9 +233,46 @@ void Npc67_WaitForEventFlag(ActorF2 *a) {
     case 1:
         flags = gWorldState.flagBanks[6][3];
         if (flags & 0x02000000) {
-            Npc67_AdvancePhase(a, flags);
+            Npc67_AdvancePhase(a);
         }
         return;
+    }
+}
+
+/* File 2: phase 1 of NPC model 0x67's room 0x16 scene, every frame: the character walks to a set place. Within 20 game
+   units it turns to face 0x5780 (about 123 degrees; 0x10000 is a full turn), marks that a scripted move is under way
+   (byte 0xFE8 set to 1; the way sets it back to 0 when the turn is done) and the scene moves on to phase 2.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+void Npc67_WalkToSpot(ActorF2 *a) {
+    Vec3 goal;
+
+    goal = D_006FD8E0;
+    a->unk113C[0] = goal.x;
+    a->unk113C[1] = goal.y;
+    a->unk113C[2] = goal.z;
+    Npc_WalkTo((Npc *)a, &goal.x);
+    ActorF2_EnterState(a, 1);
+    if (!(20.0f <= Char_GetDistance((DrawObjFull *)a, a->unk113C))) {
+        a->unk1014 = 0x5780;
+        a->unkFE8 = 1;
+        ActorF2_EnterState(a, 0xD);
+        Npc67_AdvancePhase(a);
+    }
+}
+
+/* File 2: phase 2 of NPC model 0x67's room 0x16 scene: once its turn has ended (the way has set byte 0xFE8 back to 0),
+   sets event flag 0x7A, moves the scene on and saves where it stands to its record. It calls Npc67_SaveToRecord
+   without handing over the character; the character is still in the processor's first argument place.
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+void Npc67_FinishRoomScript(ActorF2 *a) {
+    if (a->unkFE8 == 0) {
+        EvFlag_PutAsOurs(0x7A, 1);
+        Npc67_AdvancePhase(a);
+        Npc67_SaveToRecord();
     }
 }
 
@@ -319,13 +366,13 @@ void Npc65_RestoreSavedPose(Npc *n) {
     Npc_StepRestoreSavedPose(n);
 }
 
-/* File 2: state 6 of Npc65_Update: walks the character along its route into the next room (func_00600A70, still in
-   assembly: File 2's walk, as File 1's Npc_WalkRouteToNextRoom). Runs every frame while the character is in that state.
+/* File 2: state 6 of Npc65_Update: walks the character along its route into the next room (Npc_WalkRouteToNextRoom:
+   File 2's walk, as File 1's Npc_WalkRouteToNextRoom). Runs every frame while the character is in that state.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Npc65_EndRoute(Npc *n) {
-    func_00600A70(n);
+    Npc_WalkRouteToNextRoom(n);
 }
 
 /* State 7 of Npc65_Update: steps the character's turn in a conversation (Npc_StepConversationTurn).
@@ -344,7 +391,7 @@ void Npc65_Dead(Npc *n) {
 }
 
 /* File 2: every frame while an NPC model 0x65 character lives: runs its scene only in Flashback (scenario 26). The
-   scene is func_006CA7A0, still in assembly; it walks the character to places (it calls Npc_WalkTo and
+   scene is Npc_WaitForFlagThenWalk; it walks the character to places (it calls Npc_WalkTo and
    Char_GetDistance), and what it shows the player is not known yet.
    Name: worked out from what it does.
 
@@ -355,7 +402,7 @@ void Npc65_Dead(Npc *n) {
 void Npc65_RunScenarioScript(Npc *t) {
     switch (gOptionsScenario[0]) {
     case SCENARIO_FLASHBACK:
-        func_006CA7A0(t);
+        Npc_WaitForFlagThenWalk(t);
         break;
     }
 }

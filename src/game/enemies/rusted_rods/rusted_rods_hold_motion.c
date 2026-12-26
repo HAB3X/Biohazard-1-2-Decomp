@@ -55,7 +55,8 @@ void RustedRods_HoldMotion(Thing *t) {
             Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             break;
         default:
-            Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
+            /* move the animation on by one frame */
+            Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
             break;
         }
     }

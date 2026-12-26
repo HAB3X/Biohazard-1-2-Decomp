@@ -62,6 +62,12 @@ void Render_SetUpperMaskBit(s32 n);
 void Partner_SetAction(DrawObjFull *o, u16 a);
 void copy_single_room_node_xyz(f32 *out, s32 room, s32 place);
 extern s32 gScriptPlayerNo; /* the player it runs as, 1-based (0: the scene) */
+/* The flags a run of the script changed: the event flags and the game-wide ones. */
+typedef struct {
+    u32 event[16];
+    u32 global[16];
+} ScriptRunFlags;
+
 extern u32 D_007246B0[0x20]; /* the flags before */
 extern u32 D_007246F0[0x10];
 extern u32 D_00724530[3][0x20]; /* what each player's run set */

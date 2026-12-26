@@ -36,7 +36,7 @@ u8 *plBMPGetPixelAddressFromImage(u8 *bmp) {
 
 /* Fills m with a turn that faces along dir, with up as the rough "up": row 0 is dir, row 1 up made square to dir, row 2
    the side direction, each of length 1. The last column becomes (0, 0, 0, 1); the move part (m[12] to m[14]) is left as
-   it was. Its one caller is not in C yet (blend_six_face_matrix_banks_and_rebuild_basis_candidate).
+   it was. Its one caller is FaceBone_BlendSix.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

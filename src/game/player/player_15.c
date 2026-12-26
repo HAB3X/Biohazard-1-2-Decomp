@@ -73,7 +73,7 @@ void Actor_StartRequestedMotion(TimelineActor *o) {
         o->phase = 0;
     }
     o->flags ^= 2;
-    evaluate_timeline_pose_as_single_key_or_quadratic_position_and_degree_angles(o);
+    Timeline_PosePart(o);
 #ifdef VERSION_F2
     flmatCopy(mtx, o->mtx);
 #else

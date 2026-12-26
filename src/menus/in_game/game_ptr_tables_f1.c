@@ -167,7 +167,7 @@ u32 D_006D6D00[16] = {
     (u32)Zone_StartDoorWalkFromKind1,
     (u32)Zone_OnDoorTouched,
     (u32)Zone_SetFlagOnEntry,
-    (u32)collision_proxy_consume_query_or_destroy_inventory_content_and_publish_flag_candidate,
+    (u32)Zone_SetFlagForItem,
     (u32)Zone_ShowMessageOnEntry,
     (u32)Zone_StartReactionOnTouch,
     (u32)Zone_StartInteractionForCharacter,

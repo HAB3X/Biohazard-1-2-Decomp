@@ -53,7 +53,7 @@ void Items_RunTimers(void) {
 
 /* Updates an item's thing: in someone's hand it is shown as they are, and put away when they are out; else it glints,
    is let go or turned.
-   Runs when func_006900C0 calls it.
+   Runs when Item_StepWeaponParts calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

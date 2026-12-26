@@ -138,7 +138,8 @@ void Zombie_ReachForTargetLoop(Thing *t) {
     } else {
         t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed);
     }
-    Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
+    /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
 }
 
 /* Action 1, step 11, piece 0: goes on to the next piece, sets its wait to its enemy set's seconds and plays
@@ -164,7 +165,7 @@ void Zombie_HoldPoseStart(Thing *t) {
    Games: Both games.
    Versions: Japanese. */
 void Zombie_HoldPoseLoop(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 <= 0) {
         Enemy_SaveOldActionAndEnd(t);
         return;
@@ -244,7 +245,7 @@ void Zombie_ReturnHomeStart(Thing *t) {
 void Zombie_FollowRouteLoop(Thing *t) {
     Enemy_UpdateRouteGoal(t, 1, (s8)t->unkB9D);
     Enemy_TurnTowardPoint(t, (f32 *)((u8 *)t + VER(0xC44, 0xC60)), t->turnSpeed);
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
 }
 
 /* Action 1, step 24, piece 0: shows the zombie where its enemy set places it and starts its idle motion.
@@ -271,7 +272,7 @@ void Zombie_StandAtPlacementStart(Thing *t) {
    Games: Both games.
    Versions: Japanese. */
 void Zombie_StandAtPlacementWait(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 <= 0) {
         t->timer1 = 0;
         if ((t->enemyFlags & 0x800) && t->target != NULL && t->targetDist <= 230.0f) {
@@ -299,7 +300,7 @@ void Zombie_LieWaitStart(Thing *t) {
    Games: Both games.
    Versions: Japanese. */
 void Zombie_LieWaitLoop(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
         if (--t->timer1 <= 0) {
             Enemy_SaveOldActionAndEnd(t);
         }
@@ -323,7 +324,7 @@ void Zombie_LieWaitRecheck(Thing *t) {
             t->act[2] = 1;
         }
     }
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
 }
 
 /* Action 1, step 26, piece 0: goes on to the next piece, starts walking and heads for the current point of
@@ -350,7 +351,8 @@ void Zombie_SlowRouteWalkStart(Thing *t) {
 void Zombie_SlowRouteWalkLoop(Thing *t) {
     StepsTimerView *v = (StepsTimerView *)t;
 
-    Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
+    /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
     Enemy_UpdateRouteGoal(t, 1, (s8)t->unkB9D);
     Enemy_TurnTowardPoint(t, (f32 *)((u8 *)t + VER(0xC44, 0xC60)), 0x40);
     if (--v->timer <= 0) {
@@ -390,7 +392,7 @@ void Zombie_GoToTargetNodeStart(Thing *t) {
    Games: Both games.
    Versions: Japanese. */
 void Zombie_GoToTargetNodeFinish(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         Enemy_EndAction(t);
     }
 }
@@ -410,7 +412,7 @@ void Zombie_IdleThenHalfTurnGrab(Thing *t) {
         t->unkC37 = 0;
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (t->enemyFlags & 0x800) {
             Enemy_EnterAction(t, 2, 6); /* to Zombie_HalfTurnGrab */
         }
@@ -426,7 +428,7 @@ void Zombie_IdleThenHalfTurnGrab(Thing *t) {
    Games: Both games.
    Versions: Japanese. */
 void Zombie_LieForAWhileCountdown(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 <= 0) {
         if (t->enemyFlags & 0x800) {
             Enemy_EndAction(t);
@@ -467,7 +469,7 @@ void Zombie_WaitWhileHolding(Thing *t) {
         Zombie_SetMotionBlend(t, VER(0x4A, 0x26), 0);
         return;
     }
-    if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
         if (--t->timer1 < 0) {
             t->act[2] = 5;
             partner->grabAnswer = 0x63;
@@ -511,7 +513,7 @@ void Zombie_TurnGrabTurn(Thing *t) {
    Games: Both games.
    Versions: Japanese. */
 void Zombie_TurnGrabEnd(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
         Enemy_StartAction1ByOnline(t);
     }
 }
@@ -605,7 +607,7 @@ void Zombie_FallToFloor(Thing *t) {
     f32 y;
     f32 vy;
 
-    Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
     floor = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
     vy = t->unkD0;
     y = t->pos[1] + vy;
@@ -630,7 +632,7 @@ void Zombie_FallToFloor(Thing *t) {
    Versions: Japanese. */
 void Zombie_LandThenGetUp(Thing *t) {
     t->noFloor = 0;
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         Enemy_EnterAction(t, 4, 3); /* to Zombie_GetUpNoBlend */
     }
 }
@@ -670,7 +672,7 @@ void Zombie_Flinch(Thing *t) {
         Zombie_SetMotionBlend(t, (t->act[3] & 0xF) + VER(0x13, 7), t->act[3] >> 4);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Zombie_ChooseAfterGetUp(t);
         }
         break;
@@ -695,7 +697,7 @@ void Zombie_PlayFallBySide(Thing *t) {
         Zombie_SetMotionBlend(t, VER(0x22, 0xC), 0);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Zombie_ChooseAfterGetUp(t);
         }
         break;
@@ -722,7 +724,7 @@ void Zombie_StartDownMotion(Thing *t) {
         Zombie_SetMotionBlend(t, VER(0x25, 0x3E), 0);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Enemy_EnterAction(t, 4, 8); /* to Zombie_Reappear */
         }
         break;
@@ -746,7 +748,7 @@ void Zombie_StartDownMotionLate(Thing *t) {
         Zombie_SetMotionFromFrame(t, VER(0x4B, 0x27), 0, 46.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Enemy_EnterAction(t, 4, 9); /* to Zombie_FadeOutBody */
         }
         break;
@@ -771,7 +773,7 @@ void Zombie_GetUpPoseA(Thing *t) {
         t->knockDown = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->posture = 0;
             Enemy_EnterAction(t, 1, 0); /* to Zombie_Idle */
             break;
@@ -798,7 +800,7 @@ void Zombie_GetUpPoseB(Thing *t) {
         gEnemySetTimer[t->set] = 0xFF;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Enemy_EnterAction(t, 1, 0); /* to Zombie_Idle */
         }
         break;
@@ -821,7 +823,7 @@ void Zombie_GetUpPoseC(Thing *t) {
         gEnemySetTimer[t->set] = 0xFF;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Enemy_EnterAction(t, 1, 0); /* to Zombie_Idle */
         }
         break;
@@ -844,7 +846,7 @@ void Zombie_GetUpPoseD(Thing *t) {
         gEnemySetTimer[t->set] = 0xFF;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Enemy_EnterAction(t, 1, 0); /* to Zombie_Idle */
         }
         break;
@@ -894,10 +896,10 @@ void Zombie_WaitForSetThenGetUp(Thing *t) {
             t->timer1 = (delay * 0x3C) / gFrameStep;
             Enemy_ClearAndSendEvent(t, 0);
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         if (--t->timer1 <= 0) {
             Enemy_EnterAction(t, 4, 0xC);
         }
@@ -934,10 +936,10 @@ void Zombie_WaitForSetThenDown(Thing *t) {
             t->timer1 = (delay * 0x3C) / gFrameStep;
             Enemy_ClearAndSendEvent(t, 0);
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         if (--t->timer1 <= 0) {
             Enemy_EnterAction(t, 4, 1); /* to Zombie_GetUpPoseA */
         }
@@ -979,10 +981,10 @@ void Zombie_WaitForSetThenDownVariant(Thing *t) {
             t->timer1 = (delay * 0x3C) / gFrameStep;
             Enemy_ClearAndSendEvent(t, 0);
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         if (--t->timer1 <= 0) {
             Enemy_EnterAction(t, 4, 6); /* to Zombie_GetUpPoseD */
         }
@@ -1021,10 +1023,10 @@ void Zombie_WaitForSetThenWalk(Thing *t) {
             FIELD(t, s8, VER(0xC2B, 0xC48)) = 0xC;
             Enemy_SendChangedMessage(t, 0x32);
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         if (--t->timer1 <= 0) {
             Enemy_EnterAction(t, 1, 9); /* to Zombie_ReachForTarget */
         }
@@ -1066,10 +1068,10 @@ void Zombie_WaitForSetThenReach(Thing *t) {
             FIELD(t, s8, VER(0xC2B, 0xC48)) = 0xC;
             Enemy_SendChangedMessage(t, 0x32);
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         if (--t->timer1 <= 0) {
             Enemy_EnterAction(t, 2, 5); /* to Zombie_ReachGrab */
         }
@@ -1120,7 +1122,7 @@ void Zombie_ShowAndWalk(Thing *t) {
         return;
     case 1:
         t->skipRootMotion = 1; /* its animation does not move it this frame */
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         return;
     }
 }
@@ -1188,7 +1190,7 @@ void Zombie_StandThenStart(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (gEnemySets[t->set].released != 0) {
             t->act[2]++; /* on to the next piece */
             delay = gEnemySets[t->set].startDelay;
@@ -1196,7 +1198,7 @@ void Zombie_StandThenStart(Thing *t) {
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             Enemy_ClearAndSendEvent(t, 0);
             t->act[0] = ZOMBIE_ACT_MOVE;
@@ -1248,7 +1250,7 @@ void Zombie_GoThroughDoorStart(Thing *t) {
    Versions: Japanese. */
 void Zombie_StartSidestepWhenDone(Thing *t) {
     t->moveFlags = 5;
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
         t->parts[33] &= 0xFE;
         Zombie_SetMotionBlend(t, VER(0x58, 0x33), 0);
@@ -1267,7 +1269,7 @@ void Zombie_StartSidestepWhenDone(Thing *t) {
    Versions: Japanese. */
 void Zombie_IdleWhenDone(Thing *t) {
     t->moveFlags = 5;
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
         Zombie_SetMotionBlend(t, 0, 0);
     }
@@ -1280,7 +1282,7 @@ void Zombie_IdleWhenDone(Thing *t) {
    Games: Both games.
    Versions: Japanese. */
 void Zombie_HideWhenTimerEnds(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (t->timer1 > 0) {
         if (--t->timer1 <= 0) {
             t->visible = 0; /* not drawn */
@@ -1297,7 +1299,7 @@ void Zombie_HideWhenTimerEnds(Thing *t) {
    Games: Both games.
    Versions: Japanese. */
 void Zombie_WaitThenFollowRoute(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 <= 0) {
         Enemy_EnterAction(t, 1, 1); /* to Zombie_WalkRoute */
     }

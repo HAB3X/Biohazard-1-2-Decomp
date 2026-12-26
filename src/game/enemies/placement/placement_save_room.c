@@ -66,7 +66,7 @@ void Enemy_SaveRoomToSets(void) {
 
    Games: Both games.
    Versions: Japanese. */
-Thing *Enemy_AllocModelNode(u8 slot, u8 kind, s32 def,
+Thing *Enemy_AllocModelNode(u8 slot, u8 kind, u8 def,
         u8 form) {
     Thing *t;
     s32 i;

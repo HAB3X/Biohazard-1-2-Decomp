@@ -76,7 +76,7 @@ void RegisLicker_TongueSnare(Thing *t) {
         Sound_StartFromBank(t, 0x3F, 1);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
             RegisLicker_ChooseNextAction(t);
         } else if (t->grabAnswer == 1 && Enemy_TakeTouchedAsTarget(t) != 0) {
             RegisLicker_SetAction(t, 2, 2);
@@ -163,7 +163,7 @@ void RegisLicker_PullHeldVictim(Thing *t) {
         if (t->grabAnswer == 4 || ((RegisView *)target)->grabMotion != 0xB0) {
             t->act[2]++; /* on to the next piece */
             RegisLicker_StartMotion(t, 7, 0.0f);
-        } else if (Actor_AdvanceMotionTracks(t, 1.0f) == 2 && --t->timer1 <= 0) {
+        } else if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2 && --t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
             target->grabAnswer = 0x63;
             RegisLicker_StartMotion(t, 7, 0.0f);
@@ -181,7 +181,7 @@ void RegisLicker_PullHeldVictim(Thing *t) {
         flmatScaleFactor33((Mat44 *)((RegisBones *)t->model)->scaleBone->local, 1.0f, 1.0f, t->unkC40);
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 RegisLicker_ChooseNextAction(t);
             } else {

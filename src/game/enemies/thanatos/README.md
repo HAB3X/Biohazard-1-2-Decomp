@@ -98,6 +98,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Thanatos_StepDoorBreakthroughF2` | Thanatos comes into the room |
 
+### [thanatos_door_floor_f2.c](thanatos_door_floor_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Thanatos_CompareDoorFloor` | Whether his next door is on another floor of the room: 0 there is no way, 1 the same floor, 2 above, 3 below |
+
 ### [thanatos_get_room_floor_band.c](thanatos_get_room_floor_band.c)
 
 | Function | What it does |

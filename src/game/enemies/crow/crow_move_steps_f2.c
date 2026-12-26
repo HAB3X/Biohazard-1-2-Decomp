@@ -58,7 +58,7 @@ void Crow_MoveStep3F2(DrawObjFull *o) {
     case 0:
         /* Piece 0: start animation 3 from its first frame (nothing changes if it is already playing). */
         o->act[2]++;
-        Crow_SetMotion(o, 3, 0.0f);
+        Crow_SetMotion((Thing *)o, 3, 0.0f);
         Actor_SetTrackRestartMarks(o);
         break;
     case 1:
@@ -115,7 +115,7 @@ void Crow_MoveStep4F2(DrawObjFull *o) {
     case 0:
         /* Piece 0: start animation 4. */
         o->act[2]++;
-        Crow_SetMotion(o, 4, 0.0f);
+        Crow_SetMotion((Thing *)o, 4, 0.0f);
         Actor_SetTrackRestartMarks(o);
         break;
     case 1:

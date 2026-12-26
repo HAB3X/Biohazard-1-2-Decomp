@@ -22,7 +22,7 @@ void func_005426E0(Obj250L *e);
 void GiantSpider_AlignAndMove(Thing *a);
 void align_actor_up_and_build_matrix(Thing *a);
 void Scissortail_AlignToSurfaceAndMove(Thing *a);
-void func_005B9E50(void);
+void Effect_UpdateBigBodySplashes();
 s32 Task_Free(void *p);
 s32 Char_CheckReload(DrawObjFull *o);
 void Char_RunAction(DrawObjFull *o);
@@ -58,8 +58,7 @@ s32 Char_HasItem198(DrawObjFull *o);
 extern s16 gFreeShotCount;
 extern Vec3 gPoseShotPosition;
 extern Vec3 D_006D66D0;
-void spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate(Character *o, f32 *m,
-Vec3 *pos, s32 a);
+void Effect_SpawnWeaponHit();
 extern u8 D_0071A005[];
 extern u8 D_0071A001[];
 extern u8 D_0071A003[];

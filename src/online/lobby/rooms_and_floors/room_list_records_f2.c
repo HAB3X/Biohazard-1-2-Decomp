@@ -167,7 +167,7 @@ void RoomScreen_ReadJoinCount(void) {
 void Panel_StartRow(s8 unk3, s8 unk38, s32 unk10) {
     NetWidget *widget;
 
-    widget = allocate_first_free_overlay_callback();
+    widget = (NetWidget *)allocate_first_free_overlay_callback();
     if (widget != NULL) {
         widget->drawn = 0;
         widget->task = RoomScreen_DrawCaption;

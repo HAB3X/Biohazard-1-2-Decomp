@@ -27,7 +27,7 @@ void Char_UnpackMotionRef(DrawObjFull *o, MotInfoCopy *info, MotRefCopy *m);
 void *Char_GetMotionSet(DrawObjFull *o, s8 set);
 
 #ifdef VERSION_F2
-void func_005A5000(DrawObjFull *o, MotRef *ref, f32 b, f32 c, s32 a);
+void Char_ApplyMotionRefToLayers(DrawObjFull *o, MotRef *ref, f32 b, f32 c, s32 a);
 #endif
 
 /* Plays two motions on a character at once, mixed. ref1 and ref2 each name a motion (which motion set, and the frames
@@ -37,8 +37,8 @@ void func_005A5000(DrawObjFull *o, MotRef *ref, f32 b, f32 c, s32 a);
    character is held by an enemy, so the player sees a pose between the two; so do Char_StepPairedGrab18 (File 1) and
    a File 2 routine not yet turned into C (Char_HeldAtBoneThenThrown).
    Name: worked out from what it does.
-   How the games differ: File 2 starts ref1 with its own copy of Char_ApplyMotionRef (func_005A5000, not turned into C
-   yet), which takes one more value (0xFF here).
+   How the games differ: File 2 starts ref1 with its own copy of Char_ApplyMotionRef (Char_ApplyMotionRefToLayers),
+   which takes one more value (0xFF here).
    Games: Both games.
    Versions: Japanese. */
 void Char_BlendTwoMotions(DrawObjFull *o, void *ref1, void *ref2, f32 w) {
@@ -47,7 +47,7 @@ void Char_BlendTwoMotions(DrawObjFull *o, void *ref1, void *ref2, f32 w) {
     f32 inv;
 
 #ifdef VERSION_F2
-    func_005A5000(o, ref1, 0.0f, 0.0f, 0xFF);   /* File 2's version takes one more argument */
+    Char_ApplyMotionRefToLayers(o, ref1, 0.0f, 0.0f, 0xFF);   /* File 2's version takes one more argument */
 #else
     Char_ApplyMotionRef(o, ref1, 0.0f, 0.0f);
 #endif

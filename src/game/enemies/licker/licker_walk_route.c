@@ -81,7 +81,7 @@ void Licker_WalkRouteStep(Thing *t) {
             }
         }
         /* Play the animation on at its walking speed (its gEnemySpeeds row); the animation moves it. */
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
         break;
     case 10:
     case 11:

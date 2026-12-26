@@ -98,7 +98,7 @@ void Enemy30_Idle(Thing *t) {
         break;
     case 1:
         /* each time the animation reports it went round and started over (it answers 2), one time fewer */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             s16 n = t->timer1 - 1;
 
             t->timer1 = n;
@@ -129,7 +129,7 @@ void Enemy30_IdleTwoPart(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             if (--t->timer1 < 0) {
                 t->act[2]++; /* on to the next piece */
                 switch_motion_with_action_blend(t, 2);
@@ -139,7 +139,7 @@ void Enemy30_IdleTwoPart(Thing *t) {
         }
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) { /* when animation 2 ends */
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) { /* when animation 2 ends */
             Enemy30_PickRandomStep(t);
         }
         break;
@@ -174,7 +174,7 @@ void Enemy30_ApproachStep(Thing *t) {
             t->rot[1] = t->rot[1] + S16_ClampAbs(t->targetAngle, t->turnSpeed); /* turn, at most turnSpeed a frame */
         }
         /* at 1.2 times normal speed */
-        Actor_AdvanceMotionTracks(t, kOnePointTwo); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, kOnePointTwo); /* move the animation on by one frame */
         break;
     }
     }
@@ -206,7 +206,7 @@ void Enemy30_TurnToTargetStep(Thing *t) {
             t->rot[1] = t->rot[1] + S16_ClampAbs(t->targetAngle, t->turnSpeed);
         }
         /* at 1.2 times normal speed */
-        Actor_AdvanceMotionTracks(t, kOnePointTwo); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, kOnePointTwo); /* move the animation on by one frame */
         break;
     }
     }
@@ -265,7 +265,7 @@ void Enemy30_PlayHurtMotion(Thing *t) {
         switch_motion_with_action_blend(t, t->act[3] + 9);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             select_action_4_by_hp_or_knockdown(t);
         }
         break;
@@ -293,7 +293,7 @@ void Enemy30_Recoil(Thing *t) {
         }
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 set_action_and_step_keeping_previous(t, 4, 0);
             } else {
@@ -344,7 +344,7 @@ void Enemy30_GetUp(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             set_action_and_step_keeping_previous(t, 1, 4);
         }
         break;
@@ -366,7 +366,7 @@ void Enemy30_FallDown(Thing *t) {
         switch_motion_with_action_blend(t, 0x11);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Enemy30_GetUpOrDie(t);
         }
         break;
@@ -393,7 +393,7 @@ void Enemy30_Recover(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             choose_approach_or_contact_step(t);
         }
         break;

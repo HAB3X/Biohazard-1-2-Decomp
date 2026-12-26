@@ -150,7 +150,7 @@ void func_00713AC0(Npc *n) {
    Versions: Japanese. */
 void func_00713EA0(ActorF2 *a) {
     a->unkFEC = 0;
-    a->unk1168++;
+    a->scriptPhase++;
     a->unkFEE = 0;
     a->unkFEF = 0;
 }

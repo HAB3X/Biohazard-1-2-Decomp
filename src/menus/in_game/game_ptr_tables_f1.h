@@ -332,7 +332,7 @@ void Job_ClearPlayerFlag();
 void Zone_OnDoorTouched();
 void Zone_StepDoor();
 void Zone_StartReactionOnTouch();
-void collision_proxy_consume_query_or_destroy_inventory_content_and_publish_flag_candidate();
+void Zone_SetFlagForItem();
 void Zone_StartInteractionForCharacter();
 void Zone_MarkUsedAndFlagPlayer();
 void Zone_MarkTouchingCharacter();

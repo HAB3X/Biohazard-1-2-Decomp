@@ -63,12 +63,6 @@ typedef struct {
     u8 data[0x24];
 } OwnerMsg;
 
-typedef struct {
-    s32 n;              /* 0x00: queued */
-    s32 changes;        /* 0x04 */
-    u8 msg[0x40][5];    /* 0x08 */
-} MarkQueue;
-
 
 /* A switch move message: up to 10 switch changes (room, switch number, how far it moved), sent by
    RoomSwitches_BroadcastChanges and Switch_HoldCounter below. */
@@ -996,87 +990,6 @@ u8 derive_actor_registry_owner(Mark *m) {
         return 0;
     }
 }
-
-/* Once a frame: keeps the room marks in step with the other players' machines. Online it first runs the update of
-   each mark no machine owns (Mark_Update); a new mark waits one frame first. Then it sends the queued short messages
-   about the marks (each 5 bytes: the mark and four numbers; message 0xA). Online it last works out each mark's owner
-   again and sends the marks whose owner changed, as (mark, new owner) pairs; a mark left with no owner has its timers
-   started again here (initialize_scene_record_request). Called by GamePhase_PlayMessage and Game_UpdateFrame.
-   Name: worked out from what it does.
-   Code note: a draft. It does what the original does, but 7 of its 129 machine instructions differ, because the
-   original keeps two of its working values in other places.
-
-   Games: Both games.
-   Versions: Japanese. */
-#ifdef NON_MATCHING
-void Claim_SendChanges(void) {
-    MarkQueue *q = (MarkQueue *)D_0070F8B0;
-    u8 msg[16];
-    NetMsg *pm = (NetMsg *)msg;
-    u8 *src;
-    u8 *out;
-    Mark *m;
-    s32 i;
-    u8 s;
-    s32 up = is_session_up();
-
-    src = q->msg[0];
-    if (up != 0) {
-        for (i = 0, m = gRoomEntityRegistry; i < 64; i++, m++) {
-            if (m->used != 0) {
-                /* a new mark waits one frame; after that, a mark with no owner runs its own update here */
-                if (m->unk2 == 0) {
-                    m->unk2 = 1;
-                } else if (m->owner == 0xFF) {
-                    Mark_Update(m);
-                }
-            }
-        }
-        src = q->msg[0];
-    }
-    while (q->n != 0) {
-        pm->type = 0;
-        pm->len = 9;
-        pm->unk3 = 0;
-        pm->idx = gGame.playerNo | 0x80;
-        memcpy(pm->data, src, 5);
-        Session_SendMessage(0xA, pm, 0, 4);
-        src += 5;
-        q->n--;
-    }
-    if (up == 0) {
-        return;
-    }
-    out = (u8 *)q + 0xC + q->changes * 2;
-    if ((u32)(q->changes * 2 + 4) >= 0x141) {
-        return;
-    }
-    for (i = 0, m = gRoomEntityRegistry; i < 64; i++, m++) {
-        if (m->used == 0) {
-            continue;
-        }
-        s = derive_actor_registry_owner(m);
-        if (m->owner != s) {
-            m->owner = s;
-            out[0] = i;
-            out[1] = s;
-            out += 2;
-            q->changes++;
-            if (s == 0xFF) {
-                /* nobody runs it now: start its timers again on this machine */
-                initialize_scene_record_request((Character *)m);
-            }
-        }
-    }
-    if (q->changes > 0) {
-        ((u8 *)q)[8] = 1;
-        ((u8 *)q)[9] = q->changes * 2 + 4;
-        ((u8 *)q)[0xB] = 0;
-        ((u8 *)q)[0xA] = 0xFF;
-        Session_SendMessage(0xA, (NetMsg *)((u8 *)q + 8), 0, 4);
-    }
-}
-#endif
 
 /* Finds the room mark of one person or monster group (type and id, as for Room_RegisterActor) that the given player's
    machine owns (player -1: one that nobody owns). Answers the mark's number (0 to 63), or -1 when there is none.

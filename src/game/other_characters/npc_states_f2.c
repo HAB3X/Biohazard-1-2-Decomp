@@ -22,7 +22,7 @@
 
 extern NpcRecord gNpcRecords[];
 
-void func_00600A70(Npc *n);
+void Npc_WalkRouteToNextRoom(Npc *n);
 /* match: (kept this way to rebuild the original exactly) a function the original calls without handing it anything is
    declared with no list of what it takes. */
 
@@ -52,13 +52,13 @@ void func_006A08C0(ActorF2 *a) {
     switch (a->unk105C) {
     case 3:
     default:
-        a->unk1168 = 0;
+        a->scriptPhase = 0;
         break;
     case 6:
-        a->unk1168 = 20;
+        a->scriptPhase = 20;
         break;
     case 9:
-        a->unk1168 = 40;
+        a->scriptPhase = 40;
         break;
     }
 }
@@ -76,7 +76,7 @@ void func_006A09C0(Npc *n) {
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A09D0(Npc *n) {
-    func_00600A70(n);
+    Npc_WalkRouteToNextRoom(n);
 }
 
 /* State 3 of the first kind of NPC (dying): waits to see whether it recovers or dies.
@@ -99,7 +99,7 @@ void func_006A0A00(void) {
    Games: File 2 only.
    Versions: Japanese. */
 void func_00712FB0(Npc *n) {
-    func_00600A70(n);
+    Npc_WalkRouteToNextRoom(n);
 }
 
 /* State 3 of the second kind of NPC (dying): waits to see whether it recovers or dies.

@@ -18,8 +18,8 @@
 
 extern f32 D_00239E3C;          /* the pull of gravity on a hop */
 void AlphaHunter_ChangeMotion(Thing *t, s32 motion);
-f32 Angle_Sin16(s32 angle);
-f32 Angle_Cos16(s32 angle);
+f32 Angle_Sin16();
+f32 Angle_Cos16();
 #ifdef VERSION_F2
 void AlphaHunter_ChangeMotionF2(Thing *t, s32 motion);
 #endif

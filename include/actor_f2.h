@@ -419,7 +419,7 @@ typedef struct ActorF2 {
     s8 unk1154; /* 0x1154 */
     u8 pad1155[0x1167 - 0x1155];
     s8 unk1167; /* 0x1167 */
-    s32 unk1168; /* 0x1168 */
+    s32 scriptPhase; /* 0x1168: how far the room script of an NPC is */
     u8 pad116C[0x1178 - 0x116C];
     s32 unk1178; /* 0x1178 */
         };

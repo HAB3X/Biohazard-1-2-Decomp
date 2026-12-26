@@ -5,6 +5,7 @@
 #include "common.h"
 #include "thing.h"
 #include "actor_f2.h"
+#include "enemy_pack_interest_f2.h"
 
 /* Messages 43 and 44: an enemy's step and who it is interested in. */
 typedef struct {
@@ -113,7 +114,6 @@ u8 *encode_float_xyz();
 u8 *append_low_order_integer_bits();
 u8 *Enemy_PackInterest();
 void EnemySet_ClearFollowFlag();
-void func_006F04C0();
 
 ActorF2 *Enemy_ApplyPlaceStepMsg16(NetRecord *rec, PlaceStepMsg *msg);
 ActorF2 *Enemy_ApplyPlaceStepMsg32(NetRecord *rec, PlaceStepMsg *msg);

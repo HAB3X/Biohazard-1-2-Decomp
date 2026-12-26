@@ -25,7 +25,8 @@ u32 D_006D5300[12] = {
 
 u32 D_006D5390[20] = {
     0x0000001EU, 0x00190004U, 0x00040000U, 0x00000006U, 0x00160004U, 0x00050001U, 0x00000009U, 0x00220006U,
-    0x00020000U, 0x00000000U, (u32)Effect_StartWithNoMotion, (u32)func_00547AA0, (u32)Effect_FreePartsAndSlotA,
+    0x00020000U, 0x00000000U, (u32)Effect_StartWithNoMotion, (u32)Effect_StepSplashPieces,
+    (u32)Effect_FreePartsAndSlotA,
             0x00000000U,
     (u32)Eff_StepSpinShrinkFade, (u32)Effect_UpdateSpinParticle, (u32)Effect_FreePartsAndSlotC,
     0x00000000U, 0x00000000U, 0x00000000U,
@@ -139,7 +140,7 @@ u32 D_006DED10[228] = {
     (u32)Char_StepScriptedMotion,
     (u32)Char_StepUseHandItem,
     (u32)actor_action_one_step25_completion, (u32)Char_StepDoorMotion, (u32)Char_StepDoorMotion,
-    (u32)Char_StepDoorMotion, (u32)Char_StepDoorMotion, (u32)func_0063F060, (u32)func_0063F5D0,
+    (u32)Char_StepDoorMotion, (u32)Char_StepDoorMotion, (u32)Char_StepWalkThroughExit, (u32)func_0063F5D0,
     (u32)Char_WalkOnThroughDoorway, (u32)Player_LiftRecover,
     (u32)Char_StepHoldMotionUntilTold, (u32)Char_StepTakeInHand,
     (u32)Char_HideAtAction1Step30, (u32)actor_action_one_step31_motion2017,
@@ -169,7 +170,7 @@ u32 D_006DED10[228] = {
     (u32)actor_action_one_step58_vertical, (u32)actor_action_one_step59_motion101a,
     (u32)actor_action_one_step5a_halfturn, (u32)Char_GoThroughDoor, (u32)actor_action_one_states45_5c_consume,
     (u32)Char_StepDoorAlign, (u32)Char_ClimbToDoorLevelThenPlayAction,
-    (u32)actor_action_one_state5f_anchor_motion_and_model_root_compensation_candidate,
+    (u32)Char_StepOpenDoorFromSpot,
     (u32)Char_FallDownLieAndGetUp,
     (u32)align_scripted_target_wait_then_move, (u32)Player_ConditionChangeMotion,
     (u32)Char_ClimbToDoorLevelThenPlayAction,

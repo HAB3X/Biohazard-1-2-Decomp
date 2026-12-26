@@ -71,7 +71,7 @@ void Scissortail_WakeUp(DrawObjFull *o);
 #else
 
 /* Actions. */
-void func_00629DC0(Thing *t);
+void Scissortail_InitF2();
 void func_0062A270(Thing *t);
 void Boss_UpdateTable2(ActorD *a);
 void Boss_UpdateTable3(ActorD *a);
@@ -90,7 +90,7 @@ void Enemy_SlideToSavedPos(ActorF2 *o);
 
 /* Attacks. */
 void Scissortail_AttackTarget(ActorD *a);
-void func_0062B8A0(Thing *t);
+void Scissortail_StepLeap();
 void Scissortail_LeapDownAttack(Thing *t);
 void Scissortail_GrabTarget(Thing *t);
 

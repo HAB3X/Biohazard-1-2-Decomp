@@ -13,7 +13,7 @@ extern NpcRecord gNpcRecords[];
 
 void Npc_StepFollowPlayer();
 void func_006F8750();
-void func_006F89F0();
+void Npc_WalkToRoomSpot();
 void func_006F8AF0();
 void func_006F8730();
 void Npc_SendActionToOthers();

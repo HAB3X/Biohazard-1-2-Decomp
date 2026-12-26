@@ -29,7 +29,7 @@ void Enemy_InitStepTimer(Thing *t);
 extern u8 D_00491192[];
 void Job_Clear(Job *t);
 void Enemy_PickRoutePoint(void *out, s32 node, s32 scen);
-void EnemySet_MoveThroughLinkAndTell(Thing *t, void *b, s32 c, s16 d);
+void EnemySet_MoveThroughLinkAndTell();
 extern f32 D_249238;
 extern f32 D_2492C8;
 extern f32 D_2491B0;

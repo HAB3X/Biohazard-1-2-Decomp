@@ -715,7 +715,7 @@ void ItemMenu_Run(void) {
             D_0048C015[0] = 0;
             D_00723F96[0] = 0;
             D_00723F97[0] = 0;
-            cell = &gUiScreen->unk1CA0;
+            cell = &gUiScreen->offeredCell;
             cell->present = 0;
             cell->content = c->pickUpItem;
             info = ItemSlot_GetInfo(cell->content);
@@ -759,7 +759,7 @@ void ItemMenu_Run(void) {
         if (menu->partStep != PARTSTEP_ROWS) {
             CHOOSE_CARRIED();
         } else {
-            gUiScreen->unk1CA0.present = 1;
+            gUiScreen->offeredCell.present = 1;
         }
         switch (menu->partStep) {
         case PARTSTEP_CURSOR:

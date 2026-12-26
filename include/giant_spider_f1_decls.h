@@ -2,6 +2,7 @@
 #ifndef GIANT_SPIDER_F1_DECLS_H
 #define GIANT_SPIDER_F1_DECLS_H
 
+#include "object.h"
 #include "common.h"
 #include "thing.h"
 #include "enemy.h"
@@ -44,7 +45,7 @@ void Enemy_StartReactionTimer(Thing *t);
 void GiantSpider_StartDownAfterHit(Thing *t);
 #endif
 #ifdef VERSION_F1
-s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed); /* > 0: the motion has ended */
+s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed); /* > 0: the motion has ended */
 #endif
 
 #endif

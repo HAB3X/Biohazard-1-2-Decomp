@@ -42,7 +42,7 @@ void Enemy45_Hurt(Thing *t);
 void Enemy45_HurtSecondSlot(Thing *t);
 
 /* Down. */
-void func_005E68C0(ActorD *a);
+void Enemy45_StepWalkToSpot();
 void Zombie_RunUnhittablePhase(Thing *t);
 void Enemy45_StepWalkUpToDoor();
 void Enemy45_StepLieAtSpot();

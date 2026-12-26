@@ -21,7 +21,7 @@ extern Thing *gEnemyList;           /* the things */
 void Model_AdjustRootY(void *o);
 void Char_PoseSkeletonWithFootIk(void *o);
 void Actor_PoseSkeleton(void *o);
-void Char_PlaceHandItem(void *o, u8 item, s32 bone);
+void Char_PlaceHandItem();
 #ifdef VERSION_F2
 void func_005A39E0(void *o);        /* (File 2, GAME.BIN) */
 void Effect_FollowTargetBone();         /* (File 2, GAME.BIN) */

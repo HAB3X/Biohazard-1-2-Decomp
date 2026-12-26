@@ -89,6 +89,22 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_FallToFloorAction` | An enemy drops down to the floor |
 | `Enemy_ReappearAction` | An enemy that was killed comes back |
 
+### [enemy_run_knockbacks_f2.c](enemy_run_knockbacks_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_RunKnockbacks` | Runs the two knockbacks of an enemy: after a short wait the part tips away from the blow, then comes back over some frames |
+
+### [enemy_update_all_f2.c](enemy_update_all_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_UpdateAll` | Runs every enemy that is there for a frame, keeps what is marked of its set, and turns it back when its time is over |
+
 ### [fall_fade_wait_f2.c](fall_fade_wait_f2.c)
 
 **File 2 only.**

@@ -136,6 +136,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `GiantSpider_Update` | Runs the giant spider for one frame |
 
+### [giant_spider_update_f2.c](giant_spider_update_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `GiantSpider_UpdateF2` | Runs it for a frame: its target, a hit, its action, how it moves and changes to another surface, and what it tells the others |
+
 ### [giant_spider_walk_and_die_f2.c](giant_spider_walk_and_die_f2.c)
 
 **File 2 only.**

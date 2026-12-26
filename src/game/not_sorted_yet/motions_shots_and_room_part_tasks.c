@@ -155,8 +155,8 @@ void Effect_WalkOnFloorWithFollower(Shot *s);
 
 #ifdef VERSION_F2
 s32 Char_StartMotionGroup20();
-void func_005A5000(DrawObjFull *o, MotRef *m, f32 a, f32 b, s32 slot); /* File 2's Char_ApplyMotionRef */
-#define APPLY_MOTION(o, m, a, b) func_005A5000(o, m, a, b, 0xFF)
+void Char_ApplyMotionRefToLayers(DrawObjFull *o, MotRef *m, f32 a, f32 b, s32 slot); /* File 2's Char_ApplyMotionRef */
+#define APPLY_MOTION(o, m, a, b) Char_ApplyMotionRefToLayers(o, m, a, b, 0xFF)
 #else
 #define APPLY_MOTION(o, m, a, b) Char_ApplyMotionRef(o, m, a, b)
 #endif
@@ -323,7 +323,7 @@ void CharRequest_ClearQueue(void);
 
 /* Finds where a character must stand, and which way it must face, to use door or stand place number `id` (a "pose"
    here is a fixed place and heading a character takes up, such as in front of a door): numbers from 0x10 on are
-   fixed places (find_fixed_interaction_pose), lower ones are the room's doors (func_005510C0, not named yet).
+   fixed places (find_fixed_interaction_pose), lower ones are the room's doors (Char_FindDoorPose).
    Answers 0 when there is no such place. Enemies call it when they walk to a door or come through one
    (Thanatos_WalkToDoorStep, AlphaHunter_ComeThroughDoor and others).
    Name: worked out from what it does (first given by a fan's label list).
@@ -333,7 +333,7 @@ s32 Char_FindPosePlace(u8 id, DrawObjFull *o, f32 *pos, s32 *angle) {
     if (id >= 0x10) {
         return find_fixed_interaction_pose(id - 0x10, o, pos, angle);
     }
-    return func_005510C0(id, o, pos, angle);
+    return Char_FindDoorPose(id, o, pos, angle);
 }
 
 /* Starts a character at a door or a stand place, by `mode`: 1 and 5 walk it through door `id` (Char_StartThroughDoor,
@@ -539,7 +539,7 @@ void Char_ShowAtActionStart(Shot *s);
 
 void Effect_FollowHeldItemMuzzleF2(Shot *s);
 
-void func_00553460(Shot *s);
+void Shot_UpdateThrownItem();
 
 void Shot_LinkEffectUntilHit();
 
@@ -563,7 +563,7 @@ void func_005542A0(Shot *s);
    arc; 14 hold, then end; 15 fly straight, then become another shot; 18 drop below the floor; 19 move back, then count
    down; 20 the orange light; 7, 8 and 100 do nothing.
    Name: worked out from what it does.
-   How the games differ: File 2's kinds 0 and 3 to 5 use Char_ShowAtActionStart and kind 9 func_00553460; File 2
+   How the games differ: File 2's kinds 0 and 3 to 5 use Char_ShowAtActionStart and kind 9 Shot_UpdateThrownItem; File 2
    drops kind 10 and adds 21, 22 and 101 to 104. File 1's copy is the next definition.
    Games: File 2 only.
    Versions: Japanese. */
@@ -599,7 +599,7 @@ void Shot_Update(Shot *s) {
     case 8:
         break;
     case 9:
-        func_00553460(s);
+        Shot_UpdateThrownItem(s);
         break;
     case 11:
         tick_rising_pose_work(s);
@@ -620,7 +620,7 @@ void Shot_Update(Shot *s) {
         tick_upward_falling_pose_work(s);
         break;
     case 17:
-        func_005534E0(s);
+        Shot_UpdateThrownBottle(s);
         break;
     case 18:
         Shot_StepDropBelowFloor(s);
@@ -750,7 +750,7 @@ void Shot_Update(Shot *s) {
         break;
 
     case 17:
-        func_005534E0(s);
+        Shot_UpdateThrownBottle(s);
 
         break;
 

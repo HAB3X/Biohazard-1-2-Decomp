@@ -49,7 +49,7 @@ void func_005AF620(NetF2Work *w) {
     clear_overlay_callback_pool();
     /* The table's widgets. */
     for (i = 0; i < 10; i++) {
-        t = allocate_first_free_overlay_callback();
+        t = (NetWidget *)allocate_first_free_overlay_callback();
         if (t != NULL) {
             F2MenuDef *d = &D_005E8520[i];
 
@@ -66,7 +66,7 @@ void func_005AF620(NetF2Work *w) {
         }
     }
     /* The caption and the cursor's menu, by unk976. */
-    if ((t = allocate_first_free_overlay_callback()) != NULL) {
+    if ((t = (NetWidget *)allocate_first_free_overlay_callback()) != NULL) {
         t->inUse = 1;
         t->drawn = 1;
         if (w->unk976 != 0) {
@@ -101,7 +101,7 @@ void func_005AF780(NetF2Work *w) {
     w->menuCursor = w->unk901;
     clear_overlay_callback_pool();
     for (i = 0; i < 12; i++) {
-        t = allocate_first_free_overlay_callback();
+        t = (NetWidget *)allocate_first_free_overlay_callback();
         if (t != NULL) {
             F2MenuDef2 *d = &D_005E8610[i];
 
@@ -118,7 +118,7 @@ void func_005AF780(NetF2Work *w) {
             t->y = d->y;
         }
     }
-    if ((t = allocate_first_free_overlay_callback()) != NULL) {
+    if ((t = (NetWidget *)allocate_first_free_overlay_callback()) != NULL) {
         t->inUse = 1;
         t->drawn = 1;
         if (w->unk976 != 0) {
@@ -192,7 +192,7 @@ void func_005B00C0(NetF2Work *w) {
     w->menuCursor = w->unk901;
     clear_overlay_callback_pool();
     for (i = 0; i < 12; i++) {
-        t = allocate_first_free_overlay_callback();
+        t = (NetWidget *)allocate_first_free_overlay_callback();
         if (t != NULL) {
             F2MenuDef2 *d = &D_005E8760[i];
 

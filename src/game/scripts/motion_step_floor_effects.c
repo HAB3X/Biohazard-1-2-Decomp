@@ -43,13 +43,13 @@ void Scr_MotionStepSpawningFloorEffects(Thing *t) {
         }
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             t->act[2]++; /* on to the next piece */
             Enemy_StartMotionForSet(t, 0x17, 0, 0.0f, 10.0f);
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 110.0f)) {
             t->act[2]++; /* on to the next piece */
             VER(t->unkD6D[0], ((LeapsView *)t)->landed) = 1;
@@ -63,7 +63,7 @@ void Scr_MotionStepSpawningFloorEffects(Thing *t) {
         }
         break;
     case 3:
-        if (!disabled_feature_query_zero(0x27) && Actor_AdvanceMotionTracks(t, 1.0f)) {
+        if (!disabled_feature_query_zero(0x27) && Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             Enemy_RecoverFromHit(t);
             return;
         }

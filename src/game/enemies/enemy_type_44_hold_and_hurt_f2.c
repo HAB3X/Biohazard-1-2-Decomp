@@ -174,7 +174,7 @@ void Enemy44_ChooseStep(ActorF2 *o) {
     }
     if (((InterestRow *)&((ActorAltF2 *)o)->unkC00)[o->unkC42][o->targetIndex] < 250) {
         if (o->unkBFC == 2 && o->unkBFD == 3) {
-            func_0070D990(o);
+            Enemy44_ChooseNextStep(o);
         } else {
             Enemy_ChooseApproachStep(o);
         }

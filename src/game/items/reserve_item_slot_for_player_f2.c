@@ -19,7 +19,7 @@
 
    How the games differ: File 1's is ItemSlot_Reserve.
    When it runs: when a player swaps items with another player (called only from File 2 code not yet turned into C,
-   swap_owned_resource_contents_with_peer_claims_and_authority_reporting_candidate).
+   Char_SwapItemWithPlayer).
    Name: worked out from what it does.
 
    Games: File 2 only.

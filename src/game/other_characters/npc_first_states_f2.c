@@ -43,13 +43,13 @@ void func_00713BB0(ActorF2 *a) {
     switch (a->unk105C) {
     case 3:
     default:
-        a->unk1168 = 0;
+        a->scriptPhase = 0;
         break;
     case 6:
-        a->unk1168 = 0x14;
+        a->scriptPhase = 0x14;
         break;
     case 9:
-        a->unk1168 = 0x28;
+        a->scriptPhase = 0x28;
         break;
     }
 }
@@ -69,7 +69,7 @@ void func_00713D80(ActorF2 *a) {
     a->unkBB8 |= 0x4000;
     a->unkBB8 |= 0x10000000;
     a->moveFlags = (u16)a->moveFlags | 2;
-    switch (a->unk1168) {
+    switch (a->scriptPhase) {
     case 0:
         flags = D_0048FE78[0];
         if (flags & 0x10) {

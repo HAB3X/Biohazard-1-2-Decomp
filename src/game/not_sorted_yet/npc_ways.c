@@ -47,7 +47,7 @@
 #include "npc_ways_decls.h"
 
 void Char_RunSecondaryAction(DrawObjFull *o);
-s32 Item_SelectUseAction(DrawObjFull *o);
+s32 Item_SelectUseAction();
 s32 Npc_ClassifyTargetYaw(DrawObjFull *o, s16 ang, s16 w);
 u8 Char_GetStepToward(DrawObjFull *o, f32 *to, s16 tol);
 void Char_TurnToward(DrawObjFull *o, s32 a);

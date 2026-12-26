@@ -3,6 +3,7 @@
 #define GAME_PLAYER_F2_DECLS_H
 
 #include "common.h"
+#include "object.h"
 #include "actord.h"
 #include "enemy.h"
 #include "npc.h"
@@ -45,7 +46,7 @@ extern u8 D_24A5C8[8];
 s8 EnemySet_NextRouteRoom(EnemySet *set);
 s8 func_005DA960(u8 a, u8 b);
 s32 Char_UseHandItem();
-void func_00631EE0(ActorD *a, u8 item);
+void Char_FireHeldWeapon(DrawObjFull *o, u8 item);
 extern f32 D_0071C4A0[];
 s16 S16_ClampAbs(s16 v, s16 limit);
 void Enemy32_ChooseNearStep();
@@ -109,7 +110,7 @@ extern s8 D_24B2F4;
 extern f32 D_00720200[];
 s32 func_00708D00();
 extern u8 *gScenarioSoundBanks[];
-void func_00600A70(Npc *n);
+void Npc_WalkRouteToNextRoom(Npc *n);
 extern u8 D_0071A069[][0x60];
 extern f32 D_2491B0;
 extern f32 D_00750850[];

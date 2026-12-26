@@ -42,5 +42,5 @@ void Zombie_FadeOut(Thing *t) {
     t->color[2] = level;
     t->color[1] = level;
     t->color[3] = level;
-    Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
 }

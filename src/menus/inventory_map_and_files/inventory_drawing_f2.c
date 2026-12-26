@@ -42,12 +42,12 @@ extern AtlasEntry gMenuIcons[];
 extern u8 D_00720B80[];
 extern u8 gItemModelShown[];
 extern s16 D_0023B208;
-s32 item_shows_count(s32 flags, u16 content);
+s32 item_shows_count(u32 flags, u16 content);
 void draw_held_item_marker(s32 n);
 s32 count_sprites(UiSprite *s);
-void func_006B5B60(s32 player, s32 slot);
+void Menu_DrawPlayerItems(s32 player, s32 slot);
 void send_item_icon_packets(void);
-void func_006B4C70(void);
+void Menu_DrawItemPageText(void);
 void draw_item_message(void);
 s32 sprintf(u8 *buf, u8 *fmt, ...);
 void draw_ui_sprites(UiSprite *s, s32 n, u32 color);
@@ -237,13 +237,13 @@ void draw_inventory_screen(void) {
         /* Each listed player's tab, then the rest of the screen. */
         for (i = 0; i < 4; i++) {
             if (gUiScreen->players[i] != 0xFF) {
-                func_006B5B60(gUiScreen->players[i], i);
+                Menu_DrawPlayerItems(gUiScreen->players[i], i);
             }
         }
         draw_item_action_buttons();
         send_item_icon_packets();
         draw_item_counts(gGamePlayerNo[0]);
-        func_006B4C70();
+        Menu_DrawItemPageText();
         draw_item_message();
         Inventory_DrawVirusPercent();
         if (gItemModelShown[0] != 0) {

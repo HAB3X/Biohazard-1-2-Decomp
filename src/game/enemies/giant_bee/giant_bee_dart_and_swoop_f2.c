@@ -56,7 +56,7 @@ void GiantBee_DartAttackStep(Thing *t) {
             break;
         case 1:
             /* Rise and turn toward the target (at most 0x800 a frame); then take aim. */
-            Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+            Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
             t->pos[1] += t->accel[1];
             t->rot[1] += S16_ClampAbs(t->targetAngle, 0x800);
             if (--t->timer1 <= 0) {
@@ -67,7 +67,7 @@ void GiantBee_DartAttackStep(Thing *t) {
             break;
         case 2:
             /* At frame 24: dart along its heading (gGiantBeeDartMove: down 25, forward 25) for 10 frames. */
-            Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+            Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
             if (!(t->layers[0].frame < 24.0f)) {
                 t->act[2]++; /* on to the next piece */
                 v = gGiantBeeDartMove;
@@ -80,7 +80,7 @@ void GiantBee_DartAttackStep(Thing *t) {
             break;
         case 3:
             /* Dart; never below the floor. */
-            Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+            Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
             Vec3_Add(t->pos, t->pos, t->accel);
             if (t->floorKind != FLOOR_KIND_NONE) {
                 if (!(t->floorY < t->pos[1])) {
@@ -102,7 +102,7 @@ void GiantBee_DartAttackStep(Thing *t) {
             break;
         case 4:
             /* Pulled out: turn half way round, fly and go on. */
-            if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+            if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
                 t->rot[1] += (s16)0x8000;
                 GiantBee_PlayMotionNoBlend(t, 2, 48.0f);
                 GiantBee_FlyOn(t);

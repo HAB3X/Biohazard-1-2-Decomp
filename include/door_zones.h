@@ -71,7 +71,7 @@ extern Vec3 gDoorEnemyOffsets[];        /* for an enemy */
 extern Vec3 gDoorEnemyOffsetsLocked[];  /* for an enemy, for actions 0x27 and 0x28 */
 
 void RoomCamera_SetOverride(s8 s);
-s32 is_locally_controlled_actor(void *o);
+s32 is_locally_controlled_actor();
 void Char_UseItemById(DrawObjFull *o, u16 item);
 void route_eight_byte_type_seven_three(s32 room, s32 door, s32 on);
 void set_missing_session_flag(s32 kind, s32 number);

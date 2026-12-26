@@ -209,7 +209,7 @@ void Mailbox_BuildWidgets(u8 *owner, s8 kind) {
     clear_overlay_callback_pool();
     /* One widget per table entry, until the entry with kind below 0; each gets its picture, task and place. */
     for (d = D_005EBDA0[kind]; d->kind >= 0; d++) {
-        o = allocate_first_free_overlay_callback();
+        o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == 0) {
             return;
         }

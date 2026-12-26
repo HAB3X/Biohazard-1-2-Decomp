@@ -31,7 +31,7 @@ void func_1AC0F0(void);
 void GamePhase_RunPlay(void);
 void GamePhase_PlayMessage(void);
 void GamePhase_ResumeSuspendedGame(void);
-void func_005CFFF0(void);
+void GamePhase_RunEnding(void);
 void GamePhase_ShowResults(void);
 void GamePhase_ScenarioIntro(void);
 #endif
@@ -43,8 +43,8 @@ void GamePhase_ScenarioIntro(void);
    Name: worked out from what it does.
    How the games differ: File 2 skips the phase on a frame where func_1AC0A0() is not 0, calls func_1AC0F0 after it,
    and several of its phases are still unnamed (GamePhase_RunPlay is play, GamePhase_ResumeSuspendedGame back in the
-   room, func_005CFFF0 the scenario's end, GamePhase_ShowResults the results, GamePhase_ScenarioIntro the scenario's
-   opening).
+   room, GamePhase_RunEnding the scenario's end, GamePhase_ShowResults the results, GamePhase_ScenarioIntro the
+   scenario's opening).
    Games: Both games.
    Versions: Japanese. */
 void GameTask_RunPhase(void) {
@@ -99,7 +99,7 @@ void GameTask_RunPhase(void) {
         break;
     case GAME_PHASE_SCENARIO_END:
 #ifdef VERSION_F2
-            func_005CFFF0();
+            GamePhase_RunEnding();
 #else
         func_005CECA0();
 #endif

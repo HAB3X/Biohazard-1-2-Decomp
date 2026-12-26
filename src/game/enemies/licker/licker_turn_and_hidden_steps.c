@@ -69,7 +69,7 @@ void Licker_WalkInStep(Thing *t) {
             Enemy_SendChangedMessage(t, 0x32);
             Licker_ChangeAction(t, 1, 0);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -103,7 +103,7 @@ void Licker_SideStepTurnRepeatStep(Thing *t) {
             t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed); /* turn toward it, at most turnSpeed a frame */
         }
         /* Play the animation on at its walking speed (its gEnemySpeeds row); the animation moves it. */
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][0]);
         break;
     case 0xA:
     case 0xB:
@@ -138,7 +138,7 @@ void Licker_TurnAwayStep(Thing *t) {
         } else {
             t->rot[1] += S16_ClampAbs((s16)(u16)(t->targetAngle + 0x8000), t->turnStep);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -179,7 +179,7 @@ void tick_spin_in_place(Thing *t) {
                 Licker_ReactToTarget(t);
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -228,7 +228,7 @@ void Licker_FadeOutStep(Thing *t) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_hidden_and_react_f2.c. */
@@ -269,7 +269,7 @@ void Licker_HiddenSignalStep(Thing *t) {
             gEnemySets[t->set].hiddenStep = 6;
             Enemy_SendChangedMessage(t, 0x32);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 3:
         t->visible = 0; /* not drawn */
