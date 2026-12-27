@@ -15,6 +15,22 @@ speaks the Japanese online service, so they are the versions people can still pl
 > [!IMPORTANT]
 > This repository holds no game code or data. You need your own discs. The build reads them on your machine. Our ground rules are in [docs/LEGAL.md](docs/LEGAL.md).
 
+## Versions
+
+Biohazard Outbreak came out in Japan, the USA and Europe (PAL). File 1 in the USA came on two disc revisions, 1.01 and
+2.00. That is seven releases. We keep **one source tree and one build** for all of them, and one switch names the
+release to build ([docs/VERSIONS.md](docs/VERSIONS.md)).
+
+| Release | Japan | USA | PAL |
+| --- | --- | --- | --- |
+| Biohazard / Resident Evil Outbreak | 1.04 (`SLPM_654.28`) | 1.01 and 2.00 (`SLUS_207.65`) | 1.01 |
+| Biohazard / Resident Evil Outbreak File #2 | 1.03 (`SLPM_656.92`) | 1.05 (`SLUS_209.84`) | 1.02 |
+
+- **Japan:** both games rebuild byte for byte from this tree. The progress tables below count these.
+- **USA and PAL:** the code for them comes from [zm2283145's fork](https://github.com/zm2283145/Biohazard-1-2-Decomp),
+  whose ByteMatch reports measure them against the retail discs. We have only Japanese discs, so we have not checked
+  the USA and PAL parts ourselves yet. Until we have, they are his results, not ours.
+
 ## How far along we are
 
 A function is one small named piece of the program. Each one counts as matching once its C rebuilds the original
@@ -89,8 +105,9 @@ reviewers will read the fixed code again to check it.
 
 ## What comes next
 
-After that: the remaining gameplay functions, then every other release of both games: the US and European versions
-and the prototypes. Each will be its own byte-identical build sharing its C with the Japanese one. The goal is a game
+After that: checking the US and European releases against their discs (their code is already in the tree, see
+[Versions](#versions)), then the prototypes. Each release is its own byte-identical build sharing its C with the
+Japanese one. The goal is a game
 that runs from any disc and plays online with every other version, in each player's own language. The
 [roadmap](docs/ROADMAP.md) has the plan. The PC port, [OpenOutbreak](https://github.com/HAB3X/OpenOutbreak) (macOS,
 Windows and Linux), builds from the same work.
