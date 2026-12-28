@@ -84,7 +84,7 @@ Drafts that do not match the game yet: `Grid_IsPushPathFree`, `Grid_AddCollision
 
 | Function | What it does |
 |---|---|
-| `Grid_GetPos` | Where slot s's thing stands: the room's origin plus its cells (50 units each), centred on what it takes up |
+| `Grid_SetClimbStart` | Sets where a character has to stand to climb onto an object: before its side, not too near a corner |
 
 ### [grid_load_f2.c](grid_load_f2.c)
 
@@ -289,6 +289,28 @@ Drafts that do not match the game yet: `Grid_RebuildOccupancy`.
 | `RoomModel_UpdatePushed` | Updates the model of a thing: starts it moving when a push begins, with its place in the grid and the message for the others, and keeps the thing where the ... |
 | `RoomModel_StepPushed` | Moves a thing by 50 units the way it is pushed: faster for a strong character, and faster still for two |
 | `ModelTask_MoveByKeys` | Moves a model of the room up and down by a table of keys, two keys' frames at a time at the half frame rate, with a sound at both ends |
+
+### [room_model_start_f2.c](room_model_start_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Flags_HasBit` | Whether a bit of a half-word is set |
+| `RoomModel_StartDoorProgram` | Starts the movement of a door's model that goes with what the character does at it |
+
+### [room_object_push_f2.c](room_object_push_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Turn` | Turns a direction round, or makes it longer |
+| `GridRecord_GetPosition` | Works out where a room object stands: the grid's corner plus 50 game units a square and 25 a half square |
+| `func_0063E440` | How far a room object's item (the thing it carries) must move to stand 51 game units from the object's place, on the ground only |
+| `Dir_ToBits` | Returns a bit for the side a direction points to on each axis: 1 +z, 2 +x, 4 -z, 8 -x |
+| `func_0063E600` | Returns which of the sides a direction points to, of those the object allows (a set of side marks it keeps, sides, with the bits of Dir_ToBits) |
+| `func_0063E650` | How far a character must move to stand clear of a room object: off the nearest side that the object allows, 11 game units beyond its edge |
 
 ### [test_grid_slot_edge_free_f2.c](test_grid_slot_edge_free_f2.c)
 

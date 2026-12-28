@@ -37,6 +37,6 @@ extern Vec3 gShoulderOffset;         /* where the two stand from each other */
 s16 Geom_HeadingTo(const f32 *a, const f32 *b);
 DrawObjFull *Char_GetLinked(DrawObjFull *o);
 s32 is_locally_controlled_actor(DrawObjFull *o);
-void compose_related_actor_pair_node0d_pose_correction_from_timer_candidate(DrawObjFull *o);
+void Pair_TurnBoneByTimer(DrawObjFull *o);
 
 #endif

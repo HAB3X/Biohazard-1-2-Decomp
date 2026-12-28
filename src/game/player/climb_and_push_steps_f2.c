@@ -238,7 +238,7 @@ void Char_StepClimbOntoRoomModel(DrawObjFull *o) {
         o->standPos[0] = o->pos[0];
         o->standPos[2] = o->pos[2];
         o->actionAskedArg = o->act[3];
-        func_0068BF70(o, o->unkCB0);
+        Grid_SetClimbStart(o, o->unkCB0);
         goal_from_spot(o);
         if (flvecCalcDistance(o->moveStart, o->pos) <= 40.0f) {
             o->act[2] = 1;

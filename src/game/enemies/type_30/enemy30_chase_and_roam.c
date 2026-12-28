@@ -64,7 +64,7 @@ void Enemy30_ChaseTurn(Thing *t) {
             }
         }
         /* at 1.2 times normal speed */
-        Actor_AdvanceMotionTracks(t, kOnePointTwo); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, kOnePointTwo); /* move the animation on by one frame */
         break;
     }
 }
@@ -99,7 +99,7 @@ void Enemy30_StandAndWait(Thing *t) {
         if (--t->timer1 < 0) {
             choose_approach_or_contact_step(t);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -139,7 +139,7 @@ void Enemy30_Roam(Thing *t) {
             }
         }
         /* at 1.2 times normal speed */
-        Actor_AdvanceMotionTracks(t, kOnePointTwo); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, kOnePointTwo); /* move the animation on by one frame */
         break;
     }
 }

@@ -86,7 +86,7 @@ void Actor_QueueTagged(Actor *o) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+/* NOT USED BY FILE 2: its own is in game/player/char_find_enemy_in_view_f2.c. */
 #ifdef NON_MATCHING   /* 202 instructions against 209, 170 differ: registers, and where the loop is set up */
 /* Finds the nth enemy a character can see, nearest first, or nothing (NULL). The enemy must be up and about (its
    enemy flag 1 clear), within range (game units), at most 300 game units above and 100 below, not hidden, and within

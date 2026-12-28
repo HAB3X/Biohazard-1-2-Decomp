@@ -252,9 +252,9 @@ void Msg_RunEffects(void) {
                 rot = e->rot;
                 n = e->n - 1;
                 if (n == 0) {
-                    instantiate_table_driven_render_effect_or_delayed_effect_spawner((s16)e->id, 0, &pos.x, &rot.x);
+                    Effect_StartFromTable((s16)e->id, 0, &pos.x, &rot.x);
                 } else {
-                    instantiate_table_driven_render_effect_or_delayed_effect_spawner((s16)e->id,
+                    Effect_StartFromTable((s16)e->id,
                             MsgPlay_GetModelNode(e->unk6, n, e->unk22), &pos.x, &rot.x);
                 }
             }

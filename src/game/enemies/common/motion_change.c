@@ -130,7 +130,7 @@ void Actor_KeepMotion(Thing *t, s32 motion) {
         Enemy_StartMotionOnAllTracks(t, motion, 0.0f, 10.0f); /* from frame 0, fading over 10 frames */
 #endif
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     }
 }
 

@@ -37,6 +37,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy58_HideDestroyed` | Variant 2 once destroyed: not drawn, with no health |
 | `Enemy58_DoNothing` | Does nothing: for the variants that have nothing to do in an action |
 
+### [enemy58_break_with_light_f2.c](enemy58_break_with_light_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `EvFlag_IsSet` | Whether event flag n is set |
+| `Enemy58_BreakWithLightB` | Breaks with a flash: the burst and the light, the shots that go off, its event flag, and a wait before it is gone |
+
 ### [enemy58_break_with_light_b.c](enemy58_break_with_light_b.c)
 
 | Function | What it does |

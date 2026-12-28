@@ -31,7 +31,7 @@ void GiantSpider_StaggerStep(Thing *t) {
         GiantSpider_PlayMotion(t, 0xE, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 GiantSpider_StartAction(t, 4, 4);
             } else {
@@ -64,7 +64,7 @@ void GiantSpider_BiteStep(Thing *t) {
             break;
         case 1:
             profile = t->speedRow; /* (read and not used) */
-            if (Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
+            if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
                 GiantSpider_ChooseAction(t);
                 /* A 5-second rest before it may act again. */
                 t->timer3 = 0x12C / gFrameStep;

@@ -17,7 +17,7 @@
 #include "alpha_hunter_actions.h"
 
 void Shot_HideAndFree(void *w);
-void func_00548520(s32 owner, void *w, s32 a, s32 b, s32 c);
+void Effect_SpawnThrownLiquid();
 
 /* A thing an enemy throws or drops (shot kind 18; the code that makes it is still in assembly). Runs every frame as the
    shot's step (Shot_Update). On its first frame it looks at what its owner is doing: in action 2 step 0 it is thrown (2
@@ -49,9 +49,10 @@ void Shot_StepDropBelowFloor(LaunchPoseWork *e) {
             return;
         }
         e->acc[1] = gOptionsHalfRate[0] != 0 ? -1.0f : -0.5f;
-        /* Two extra parts the shot carries (numbers 0 and 1, added by func_00548520, still in assembly). */
-        func_00548520((s32)o, e, 0, 0, 0);
-        func_00548520((s32)o, e, 1, 0, 0);
+        /* Two extra parts the shot carries (numbers 0 and 1, added by Effect_SpawnThrownLiquid, in File 1 still in
+           assembly). */
+        Effect_SpawnThrownLiquid((s32)o, e, 0, 0, 0);
+        Effect_SpawnThrownLiquid((s32)o, e, 1, 0, 0);
     case 1:
         Vec3_Add(e->pos, e->pos, e->vel);
         e->vel[1] += e->acc[1];

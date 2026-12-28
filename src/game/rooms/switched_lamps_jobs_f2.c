@@ -211,7 +211,7 @@ void Job_RunSwitchedLamps(Job *j) {
                     if (gWorldState.flagBanks[6][id >> 5] & (1 << (id & 31))) {
                         any = 1;
                         at = lamps.at[i * 3 + k];
-                        func_005B0DC0(&at, -0x8000, i);
+                        Effect_SpawnBurstAround(&at, -0x8000, i);
                     }
                 }
                 if (any) {

@@ -182,7 +182,7 @@ typedef struct ActorM {
     u8 pad10D1[0x113C - 0x10D1];
     f32 unk113C[3]; /* 0x113C */
     u8 pad1148[0x1168 - 0x1148];
-    s32 unk1168; /* 0x1168 */
+    s32 scriptPhase; /* 0x1168: how far the room script of an NPC is */
 } ActorM;
 
 /* The 0x6C kind of actor (File 2 layout), named by offset. */

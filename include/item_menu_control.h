@@ -19,7 +19,7 @@ extern s8 gBagSizes[8];
 
 s32 ItemMenu_RunScreen(InvCell *cell);
 s32 ItemMenu_RunBox(InvCell *cell);
-void ItemMenu_FillCells(u8 player);
+void ItemMenu_FillCells(s32 player);
 s32 ItemMenu_GetCellListKind(s32 idx, u8 *base);
 void fill_item_cell_text();
 ItemInfo *ItemSlot_GetInfo(u8 slot);

@@ -30,7 +30,7 @@ s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);
 s32 func_0070F8F0();
 void Enemy44_ChooseStep();
 void Enemy44_StartTrackMotion(DrawObjFull *o, s32 motion, u16 track, f32 start);
-void func_0070D990();
+void Enemy44_ChooseNextStep();
 void Enemy_UpdateRouteGoal();
 
 void Enemy44_StepRouteWalk(ActorF2 *o);

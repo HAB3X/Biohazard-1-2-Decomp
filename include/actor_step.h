@@ -92,7 +92,7 @@ void Effect_UpdateSimple(Obj250L *p);
 Obj250L *Effect_AllocForId(s16 id);
 void Effect_SelectVariant(Obj250L *p, u16 id, s16 variant);
 void Effect_FindDefinition(s32 unused, void **out, s32 n);
-void update_child_resource65_delay_follow_and_detach_work_candidate(Obj250L *e);
+void Effect_FollowThenFallOff(Obj250L *e);
 void Coll_PutOnFloor(const f32 *p, f32 *out, s32 want);
 void Effect_RunStepByType(Obj250L *e);
 
@@ -175,8 +175,7 @@ u8 resolve_resource_byte_id_table32(u8 id);
 void Task_LiftRoomModelWithSound(void *t);
 void Mat_MakeBasisZAxisZY(void *m, const void *dir, const void *up);
 void flmatMakeLookAt(void *m, const void *eye, const void *at, const void *up);
-void spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate(
-    Character *owner, f32 *m, Vec3 *pos, s32 kind);
+void Effect_SpawnWeaponHit();
 void Effect_SpawnTableHitWithSound();
 s32 is_session_submode_1_or_2(void);
 u8 *encode_float_xyz(f32 *pos, u8 *out, s8 unused, s8 *flag);

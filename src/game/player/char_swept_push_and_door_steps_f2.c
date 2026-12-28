@@ -32,7 +32,7 @@ static inline void start_step(DrawObjFull *o, s32 action, s32 step) {
 }
 
 /* Step 0x90: is swept off by who hit it: falls into the water where there is some, else takes a hit; then gets up.
-   Runs when func_0059CC00 calls it.
+   Runs when Char_RunHurtStep calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -296,7 +296,7 @@ void Char_StartWeaponKindMotion(DrawObjFull *o, s32 how) {
     case 2:
         return;
     }
-    func_005A5000(o, (MotRef *)&ref, 0.0f, 10.0f, 0);
+    Char_ApplyMotionRefToLayers(o, (MotRef *)&ref, 0.0f, 10.0f, 0);
     o->motion = motion;
 }
 

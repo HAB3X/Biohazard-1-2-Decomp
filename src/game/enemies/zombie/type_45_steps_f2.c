@@ -53,7 +53,7 @@ ActorDStep jtbl_0071CCC8[3] = {
 
 /* Down. */
 ActorDStep jtbl_0071CCE0[6] = {
-    func_005E68C0,
+    Enemy45_StepWalkToSpot,
     (ActorDStep)Zombie_RunUnhittablePhase,
     Enemy45_StepWalkUpToDoor,
     Enemy45_StepLieAtSpot,

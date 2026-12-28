@@ -12,11 +12,11 @@ s32 is_session_offline(void);
 extern s16 D_007183E8[];
 s8 Item_CanUseInRoom(ItemSlot *a, DrawObjFull *who);
 void ItemSlot_UseOne(DrawObjFull *o, s32 slot);
-void ItemSlot_UseUpAndCloseGapF2(DrawObjFull *o, s32 slot);
+void ItemSlot_UseUpAndCloseGapF2();
 void Item_PutDownPlaced(DrawObjFull *o, s32 slot, f32 *pos);
 s32 ItemSlot_TurnIntoNextItem(DrawObjFull *o, s32 slot);
 void TimeBomb_GoOff(u8 slot);
-void TimeBomb_End(DrawObjFull *o, s32 slot);
+void TimeBomb_End();
 
 extern WeaponFlags gWeapons[];
 

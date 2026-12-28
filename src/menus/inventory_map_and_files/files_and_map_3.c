@@ -368,7 +368,7 @@ void load_storage_cells(StorageOwner *owner) {
    cell's mark 2) with the same id, or the same item twice among recovery medicine, hemostat, antidote, large recovery
    medicine, antivirus and large antivirus (0x136, 0x137, 0x13A to 0x13D), the coloured bottles (0x9C to 0x9F; File 2
    also the empty bottle, 0x9B) and the firebomb (0x72). Out: 1 yes, 0 no (also when b is empty). The item screen's
-   code asks when the player puts one item on another (func_006B4C70, not named yet).
+   code asks when the player puts one item on another (Menu_DrawItemPageText).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */

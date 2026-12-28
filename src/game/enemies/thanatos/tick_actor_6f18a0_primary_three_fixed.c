@@ -49,7 +49,7 @@ void Thanatos_FlinchMotion10(Thing *t) {
         t->act[2] = 1;
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if ((s8)t->layers[0].unk4[9] & 0x40) {
             if (t->enemyFlags & 0x20) {
                 t->tellOthers = 0x58;

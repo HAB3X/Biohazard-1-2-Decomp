@@ -185,7 +185,7 @@ typedef struct {
     u8 part;            /* 0x01: the model part its curve moves (D_006ED780) */
     u8 unk2;
     u8 state;           /* 0x03: 1 set going, 2 done */
-    u8 runStep;         /* 0x04: 0 still, 1 starting, 2 running (Switch_RunAnimation) */
+    u8 runStep;         /* 0x04: 0 still, 1 starting, 2 running (Switch_RunMotion) */
     u8 unk5;
     u8 model;           /* 0x06: its room model */
     u8 anim;            /* 0x07: its program (D_006ED840 entry) */

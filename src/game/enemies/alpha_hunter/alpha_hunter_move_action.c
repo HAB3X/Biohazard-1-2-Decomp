@@ -67,7 +67,7 @@ void AlphaHunter_StandAndAim(Thing *t) {
             AlphaHunter_AimBodyAtTarget(t, 0);
             break;
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         AlphaHunter_AimBodyAtTarget(t, 1);
         if (--t->timer1 <= 0) {
             AlphaHunter_ChooseNextAction(t);

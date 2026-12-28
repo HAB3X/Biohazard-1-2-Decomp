@@ -200,7 +200,7 @@ void Char_ShoulderPartner(DrawObjFull *o) {
         o->rot[2] = partner->rot[2];
         /* line the two bodies up at bone 0xD: a helper still only in the original's machine code (its raw label
            guesses it corrects the pair's pose from a timer) */
-        compose_related_actor_pair_node0d_pose_correction_from_timer_candidate(o);
+        Pair_TurnBoneByTimer(o);
         break;
     /* Piece 5: both animations play until the partner's ends. */
     case 5:
@@ -216,7 +216,7 @@ void Char_ShoulderPartner(DrawObjFull *o) {
         partner->rootMove[0] = 0.0f;
         partner->rootMove[1] = 0.0f;
         partner->rootMove[2] = 0.0f;
-        compose_related_actor_pair_node0d_pose_correction_from_timer_candidate(o);
+        Pair_TurnBoneByTimer(o);
         break;
     /* Piece 6: both start the walking-together animation; the character turns back a quarter turn. */
     case 6:
@@ -226,7 +226,7 @@ void Char_ShoulderPartner(DrawObjFull *o) {
         Actor_SetTrackRestartMarks(partner); /* mark every animation layer to start over */
         o->rot[1] -= 0x4000;
         o->act[2] = 0xFF;
-        compose_related_actor_pair_node0d_pose_correction_from_timer_candidate(o);
+        Pair_TurnBoneByTimer(o);
         break;
     /* Piece 0xFF: step 0x98. For any character but gGamePlayerNo[0], the walking-together animation starts again. */
     case 0xFF:
@@ -234,7 +234,7 @@ void Char_ShoulderPartner(DrawObjFull *o) {
         if (o->kind != gGamePlayerNo[0]) {
             Char_StartMotionRef(o, 0.0f, 0.0f, &gShoulderCarrierMotions[0]);
             Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
-            compose_related_actor_pair_node0d_pose_correction_from_timer_candidate(o);
+            Pair_TurnBoneByTimer(o);
         }
         break;
     }

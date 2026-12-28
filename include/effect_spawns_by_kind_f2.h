@@ -37,7 +37,7 @@ u16 random_number(s32 n);
 void Vec3_Add();
 s32 get_session_mode_byte();
 Obj250L *Effect_AllocForId();
-void func_00561240();
+void Effect_UpdateThrownCasing();
 void Actor_DrawByKind();
 void Mtx_RotAngles();
 s32 Mat_GetHeading();

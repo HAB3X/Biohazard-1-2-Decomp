@@ -89,7 +89,8 @@ void QueenLeech_ChooseNext(Thing *t, s32 mode) {
     t->quat = t->postureQuat;
     t->prevQuat = t->quat;
     if ((u8)mode == 1) {
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
+        /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
     }
 }
 

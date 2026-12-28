@@ -68,7 +68,7 @@ s32 Char_StartDoorOrPose(s32 mode, s32 id, ActorF2 *a);
 void create_three_model_works();
 void Enemy_SaveOldActionAndEnd(ActorF2 *a);
 s32 Zombie_IsDeadToRespawnB(ActorF2 *a);
-void func_00687210(ActorF2 *a, s32 x, s32 y);
+void Zombie_TiltBodyToFloor();
 
 /* Hands back the number it is given. Zombie_ChooseReachStep passes the zombie's own place in memory through it as it
    finds its interest in its target. Code note: this makes the rebuilt program add the parts in the original's order;
@@ -808,8 +808,8 @@ void Zombie_CollapseWithShift(ActorF2 *a) {
 
 /* action step of a fall: clears flag 8 of the enemy's set. Step 0 starts motion 0x11 from frame 16; step 1 plays it
    and goes to action 4 step 11 (Zombie_RunWaitStepB) when Zombie_IsDeadToRespawnB says so and step 2 otherwise, and
-   runs func_00687210 after frame 100 when the slope under it (the byte at 0xD5D) is set. Without health it also sets
-   flags 0x201 at 0xCB0 and byte
+   runs Zombie_TiltBodyToFloor after frame 100 when the slope under it (the byte at 0xD5D) is set. Without health it
+   also sets flags 0x201 at 0xCB0 and byte
    0x32.
    Runs every frame it is in action 3 (Zombie_MarkSetAndRunStep), step 2.
    Name: worked out from what it does.
@@ -838,7 +838,7 @@ void Zombie_FallAction(ActorF2 *a) {
             }
         /* motionTracks is read here as the frame of its main motion (the field at 0x1E4) */
         } else if (((ActorAltF2 *)a)->unkD5D != 0 && !(a->motionTracks <= 100.0f)) {
-            func_00687210(a, 1, 0);
+            Zombie_TiltBodyToFloor(a, 1, 0);
         }
         break;
     }
@@ -873,7 +873,7 @@ void Zombie_FallActionFromStart(ActorF2 *a) {
             }
         /* motionTracks is read here as the frame of its main motion (the field at 0x1E4) */
         } else if (((ActorAltF2 *)a)->unkD5D != 0 && !(a->motionTracks <= 100.0f)) {
-            func_00687210(a, 1, 0);
+            Zombie_TiltBodyToFloor(a, 1, 0);
         }
         break;
     }

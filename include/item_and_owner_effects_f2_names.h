@@ -6,7 +6,7 @@
 
 #include "common.h"
 
-void func_00628FB0(Obj250L *p);
+void Weapon_UpdateHeldFlame(Obj250L *p);
 extern u8 D_0071F599[];
 extern u8 D_0071F5A0[];
 #endif

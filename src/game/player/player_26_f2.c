@@ -1210,42 +1210,6 @@ void func_0063E070(DrawObjFull *t, s32 a) {
     }
 }
 
-/* Returns a bit for the side a direction points to on each axis: 1 +z, 2 +x, 4 -z, 8 -x. Called by func_0063E600
-   below, when a monster is nudged off a surface.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 Dir_ToBits(f32 *p) {
-    s32 r = 0;
-
-    if (p[0] > 0.0f) {
-        r |= 2;
-    } else if (p[0] < 0.0f) {
-        r |= 8;
-    }
-    if (p[2] > 0.0f) {
-        r |= 1;
-    } else if (p[2] < 0.0f) {
-        r |= 4;
-    }
-    return r;
-}
-
-/* Returns which of the sides a direction points to, of those the actor allows (a set of side marks it keeps, unk2B,
-   with the bits of Dir_ToBits). Called by nudge_actor_by_surface_offset. The player sees the monster slide off a
-   surface only towards those sides.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 func_0063E600(ActorD *t, f32 *dir) {
-    Vec3 v;
-
-    v = *(Vec3 *)dir;
-    flvecNormalize(&v.x);
-    return t->unk2B & Dir_ToBits(&v.x);
-}
-
 /* Holds the wading animation 0x1011 (the walk on a kind-3 floor, water as a good guess), going straight in step 0x4D
    and turning one way in step 0x4E and the other in 0x4F; an animation change from outside sends it to step 0x4A,
    standing there. These are steps 0x4D to 0x4F of action 1 in File 2's list of action 1's steps, run once a frame in

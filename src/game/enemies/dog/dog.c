@@ -98,7 +98,7 @@ void Dog_MoveStep2(Thing *t) {
         Dog_ChangeMotion(t, 0x12, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Dog_StartAction(t, 1, t->act[3]);
         }
         break;
@@ -120,7 +120,7 @@ void Dog_ReactToTargetStep(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Dog_ChooseNextAction(t);
         }
         break;
@@ -143,7 +143,7 @@ void Dog_MoveStep6(Thing *t) {
         Dog_ChangeMotion(t, VER(0xD, 0xB), 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow].x) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn1[t->speedRow].x) > 0) {
             Dog_StartAction(t, 1, t->act[3]);
         }
         break;
@@ -165,7 +165,7 @@ void Dog_MoveStep8(Thing *t) {
             Dog_ChangeMotion(t, 0xB, 0.0f);
             break;
         case 1:
-            if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+            if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
                 Dog_ChooseNextAction(t);
             }
             break;
@@ -189,7 +189,7 @@ void Dog_WatchTargetStep(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             s16 n = t->timer1 - 1;
 
             t->timer1 = n;
@@ -219,7 +219,7 @@ void Dog_WatchTargetLoopStep(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             s16 n = t->timer1 - 1;
 
             t->timer1 = n;
@@ -279,7 +279,7 @@ void Dog_LungeAndGrabStep(Thing *t) {
             Sound_StartFromBank(t, 0x12, 1);
             break;
         case 1:
-            if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+            if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
                 t->act[2]++; /* on to the next piece */
                 t->contactFlags |= 1;
             } else if (t->grabAnswer == 1) {
@@ -293,7 +293,7 @@ void Dog_LungeAndGrabStep(Thing *t) {
             Dog_ChangeMotion(t, 0x17, 0.0f);
             break;
         case 3:
-            if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+            if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
                 Dog_ChooseNextAction(t);
             }
             break;
@@ -321,7 +321,7 @@ void Dog_ThrowBackStep(Thing *t) {
             t->rot[1] = Enemy_GetBearingToPlayer(t, (s8)attacker->kind);
             break;
         case 1:
-            if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+            if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
                 if (t->rot[0] != 0) {
                     Dog_StartAction(t, 3, 5);
                 } else {
@@ -349,7 +349,7 @@ void Dog_RecoilStep(Thing *t) {
         Dog_ChangeMotion(t, 0x20, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Dog_ChooseAfterHit(t);
         }
         break;
@@ -372,7 +372,7 @@ void Dog_FallDownStep(Thing *t) {
         Dog_ChangeMotion(t, 0x21, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->rot[0] != 0) {
                 Dog_StartAction(t, 3, 5);
             } else {
@@ -410,7 +410,7 @@ void Dog_GetUpStep(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->targetAngle > 0x1555 || t->targetAngle < -0x1555) {
                 t->timer3 = 0;
                 Dog_StartAction(t, 1, 0xC);
@@ -438,7 +438,7 @@ void Dog_DownStep3(Thing *t) {
         Dog_ChangeMotion(t, 0x29, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Dog_StartDown(t);
         }
         break;
@@ -459,7 +459,7 @@ void Dog_DownStep4(Thing *t) {
         Dog_ChangeMotion(t, 0x2A, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Dog_StartDown(t);
         }
         break;
@@ -510,7 +510,7 @@ void Dog_FadeAwayStep(Thing *t) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: the animation is held still on its frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: the animation is held still on its frame */
 }
 
 /* Starts action 1 with a calm step: idling (step 0) 7 times in 10, else roaming (step 1). A dog that was roaming and

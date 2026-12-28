@@ -254,8 +254,10 @@ s32 Msg_PlayQueued(void);
 void Msg_BeginNext(void);
 void Msg_ResumeStream(void);
 void Msg_StopStream(void);
+#ifndef VERSION_F2 /* File 2 has its own in msg_reserve_characters_f2.c */
 void Msg_AddReservedCharacter(u8 v);
 s32 Msg_IsCharacterReserved(s32 v);
+#endif
 void Msg_SetCharacterLists(void *src, s8 n);
 s32 Msg_TestLocalAck(void);
 

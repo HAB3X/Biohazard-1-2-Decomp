@@ -577,46 +577,43 @@ s32 func_00558A50(void) {
    Runs every frame beside action 1, step 0xBE (D_006DDB30 in File 1, D_0071ED30 in File 2); reaction slot 0x13
    starts the step. In: o, the character. Out: 1 when a player's press was sent, else 0.
    Name: worked out from what it does. The name is made of code words; it is listed for a rename.
-   Code note: a draft. It does what the original does, but it is one machine instruction longer (94 against 93),
-   because the original orders its last tests differently.
 
    Games: Both games.
    Versions: Japanese. */
-#ifdef NON_MATCHING
 s32 choose_step_3_or_4_by_chance_or_frames(DrawObjFull *o) {
     s32 level;
 
-    if (o->act[2] != 2) {
-        return 0;
-    }
-    if (o->isNpc != 0) {
-        if (o->status & 1) {
-            level = 4;
-        } else if (o->status & 2) {
-            level = 5;
-        } else {
-            level = Player_GetHealthLevel(o->kind);
-        }
-        if ((f32)(random_number(1) % 100) < D_006D58F0[(u8)o->motionGroup][level]) {
-            o->act[2] = 3;
-        } else {
-            o->act[2] = 4;
-        }
-    } else if (o->unk1E4 < 130.0f) {
-        if (o->ctrl.pressed & CTRL_CONFIRM) {
-            if (o->unk1E4 >= 120.0f && o->unk1E4 < 130.0f) {
+    switch (o->act[2]) {
+    case 2:
+        if (o->isNpc != 0) {
+            if (o->status & 1) {
+                level = 4;
+            } else if (o->status & 2) {
+                level = 5;
+            } else {
+                level = Player_GetHealthLevel(o->kind);
+            }
+            if ((f32)(random_number(1) % 100) < D_006D58F0[(u8)o->motionGroup][level]) {
                 o->act[2] = 3;
-                Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
+            } else {
+                o->act[2] = 4;
+            }
+        } else if (o->unk1E4 < 130.0f) {
+            if (o->ctrl.pressed & CTRL_CONFIRM) {
+                if (o->unk1E4 >= 120.0f && o->unk1E4 < 130.0f) {
+                    o->act[2] = 3;
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
+                } else {
+                    o->act[2] = 4;
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
+                }
                 return 1;
             }
-            o->act[2] = 4;
-            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
-            return 1;
         }
+        break;
     }
     return 0;
 }
-#endif
 
 /* The empty control check of action 1, step 0xBF (File 1's list of control checks, D_006DDB30, one per step; it
    runs every frame beside the step): it always answers 0, so no button breaks off this step: the in-time ending of the
@@ -984,16 +981,17 @@ void Char_StartMotionOnTrack(DrawObjFull *o, s32 motion, s32 layer, s32 d, f32 s
 
 /* Looks up animation number `id` in the character's own animation set (its third set): File 1 with
    lookup_first_nonzero_motion_entry (by its name, the first entry of that number that is not empty), File 2 with
-   func_0055F9D0. What is done with the answer is inside those functions. pick_random_available_motion calls it.
+   MotionSet_FindMotion. What is done with the answer is inside those functions. pick_random_available_motion calls
+   it.
    Name: worked out from what it does.
 
-   How the games differ: File 2 uses func_0055F9D0, File 1 lookup_first_nonzero_motion_entry.
+   How the games differ: File 2 uses MotionSet_FindMotion, File 1 lookup_first_nonzero_motion_entry.
 
    Games: Both games.
    Versions: Japanese. */
 void Char_LookUpMotionVariant(DrawObjFull *o, s32 id) {
 #ifdef VERSION_F2
-    func_0055F9D0(o, o->motions[2], id);
+    MotionSet_FindMotion(o, o->motions[2], id);
 #else
     lookup_first_nonzero_motion_entry(o, o->motions[2], id);
 #endif
@@ -1113,7 +1111,7 @@ void set_status_bit_or_start_poison(DrawObjFull *o, s32 mode) {
 
 /* Sets which person a character is (`model`) and its form (`variant`: which version of the person's model it shows;
    form 1 shows model part 1, as Npc_NewFromModel's part test shows), with
-   costume 0 and a shadow. Its caller is func_005BF950 (in both games, not turned into C yet), so when it runs is not
+   costume 0 and a shadow. Its caller is Msg_PlaceCast (in both games, not turned into C yet), so when it runs is not
    shown here.
    Name: worked out from what it does.
 

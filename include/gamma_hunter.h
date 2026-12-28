@@ -29,7 +29,7 @@ extern void (*D_00718460[])(Thing *t); /* the steps of action 1 */
 
 void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
 void GammaHunter_StartAction(Thing *t, s32 a, s32 b);
-s32 select_interaction_response_code_from_actor_policy_and_contact_candidate(Thing *t, s32 range, s32 a, f32 far);
+s32 Enemy_ChooseAnswerToTarget(Thing *t, s32 range, s32 a, f32 far);
 void GammaHunter_PlayMotion(Thing *t, s32 motion, f32 start);
 
 #endif

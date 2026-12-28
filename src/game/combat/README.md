@@ -17,7 +17,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [hit_shapes/](hit_shapes) | The shapes used to test hits: whether two of them overlap, and pushing them apart | 20 |
+| [hit_shapes/](hit_shapes) | The shapes used to test hits: whether two of them overlap, and pushing them apart | 23 |
 
 ## Files here
 
@@ -29,6 +29,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Actor_ClearContactsAndQueueShape` | Clears o's hits for the frame and, unless it is still in its hit wait (0x32; 0xFF: never), lists it among the targets (when it has a hit shape, 0x1D8) |
 | `Char_UpdateContactSpheres` | Where o's hit spheres are this frame (into 0x1DC, their number into 0x1E0), by its bones |
 | `Actor_UpdateContactSpheres` | The same for a thing, by its own matrix (0x50) |
+
+### [contact_sweep_cone_f2.c](contact_sweep_cone_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Contact_SweepCone` | Looks for the first thing in a cone from a bone, or from the body: a wall or a door shortens it, then the room, then the characters in it |
 
 ### [contact_tables_f1.c](contact_tables_f1.c)
 

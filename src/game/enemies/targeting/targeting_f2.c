@@ -15,13 +15,6 @@
 #include "engine_maths_decls.h"
 #include "neptune_shark.h"
 
-/* An enemy's interest numbers: a row of ten for each kind of target (players, partners, enemies). */
-typedef struct ScoreTable {
-    u8 pad0[0xC00];
-    s16 value[16][10]; /* 0xC00 */
-} ScoreTable;
-
-extern u32 D_0073C200[];
 extern u8 gNpcPool[][0x1180];
 extern f32 D_24B134;
 extern f32 gBestTargetDist;
@@ -96,8 +89,8 @@ s16 Enemy_GetAngleToPoint(Actor *a, f32 x, f32 z) {
 
    Games: File 2 only.
    Versions: Japanese. */
-s16 Enemy_GetTurnStep(s16 cur, u16 target, s16 step) {
-    u16 d = target - cur;
+s16 Enemy_GetTurnStep(s16 cur, s16 target, s16 step) {
+    u16 d = (u16)target - cur;
 
     if (d == 0) {
         return 0;
@@ -268,31 +261,6 @@ void Enemy_ListActive(void) {
         }
     }
 }
-
-#ifdef NON_MATCHING   /* a draft: not built yet (34 instructions against the original's 35) */
-/* Lets an enemy's interest in one player, partner or enemy fade.
-
-   In: t, the enemy's interest numbers; unused; kind picks one of eight speeds (the table D_0073C200); row and col say
-   which number. Out: nothing; the interest drops by 2500 (0x9C4) divided by the speed number, plus 1, and is put
-   back to 0 when it goes below 0 or reaches 8192 (0x2000).
-
-   When the game runs it: as an enemy updates its interest, for each one it does not sense (no decompiled caller found
-   yet).
-   Code note: this copy does what the original does but does not yet rebuild the same machine code (the original
-   works out where the number is kept in another order), so the build uses the original's code here.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void Enemy_DecayInterest(ScoreTable *t, s32 unused, u8 kind, u8 row, u8 col) {
-    s16 *p = &t->value[row][col];
-
-    *p -= (s16)(0x9C4 / D_0073C200[kind & 7] + 1);
-    if (*p < 0 || *p >= 0x2000) {
-        *p = 0;
-    }
-}
-#endif
 
 /* Tells whether the direction from an actor to a point lies within a slice "range" wide, centred on heading 0 of the
    room. Despite the name, the actor's own heading is not used: the slice always faces the room's heading 0 (the

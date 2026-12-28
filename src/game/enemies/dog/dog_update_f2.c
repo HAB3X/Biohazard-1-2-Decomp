@@ -195,7 +195,7 @@ void Dog_RecoilStepF2(Thing *t) {
         Dog_ChangeMotion(t, 0x1B, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Dog_ChooseAfterHitF2(t);
         }
         break;
@@ -217,7 +217,7 @@ void Dog_FallDownStepF2(Thing *t) {
         Dog_ChangeMotion(t, 0x1C, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Dog_StartDown(t);
         }
         break;

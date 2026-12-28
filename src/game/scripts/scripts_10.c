@@ -43,7 +43,7 @@ void Enemy_StartMotionForSet(Thing *t, s32 motion, u8 set, f32 start, f32 blend)
         Enemy_StartMotionsFromTable(t, motion, blend, start);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     }
 #else
     func_006D3800(t, motion, set, start, blend);

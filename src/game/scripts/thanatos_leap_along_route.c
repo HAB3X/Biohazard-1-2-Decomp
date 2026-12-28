@@ -56,7 +56,7 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         t->parts[33] |= 1;
         return;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             t->act[2]++; /* on to the next piece */
             Enemy_StartMotionForSet(t, 0x11, 0, 0.0f, 10.0f);
             fwd.x = 0.0f;
@@ -72,7 +72,7 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         }
         return;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 36.0f)) {
             t->act[2]++; /* on to the next piece */
             t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -83,7 +83,7 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         t->noFloor = 1; /* it is not put on the floor */
         t->moveFlags = 1;
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         t->pos[1] += v->vel[1];
         v->vel[1] += v->accel[1];
         t->pos[0] += v->vel[0];
@@ -142,7 +142,7 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         }
         break;
     case 7:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 30.0f)) {
             t->act[2] = 2;
             t->act[3] = 0;
@@ -160,7 +160,7 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         }
         break;
     case 8:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             Enemy_RecoverFromHit(t);
             return;
         }
@@ -228,7 +228,7 @@ void Thanatos_ScriptedJumpAtTarget(Thing *t) {
         t->parts[33] |= 1;
         return;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             t->act[2]++;
             Enemy_StartMotionForSet(t, 0x11, 0, 0.0f, 10.0f);
             fwd.x = 0.0f;
@@ -244,7 +244,7 @@ void Thanatos_ScriptedJumpAtTarget(Thing *t) {
         }
         return;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         if (!(t->layers[0].frame < 36.0f)) {
             t->act[2]++;
             t->noHitTimer = 0xFF;
@@ -255,7 +255,7 @@ void Thanatos_ScriptedJumpAtTarget(Thing *t) {
         t->noFloor = 1;
         t->moveFlags = 1;
         t->noHitTimer = 0xFF;
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         t->pos[1] += v->vel[1];
         v->vel[1] += v->accel[1];
         t->pos[0] += v->vel[0];
@@ -313,7 +313,7 @@ void Thanatos_ScriptedJumpAtTarget(Thing *t) {
         }
         break;
     case 7:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             Enemy_RecoverFromHit(t);
             return;
         }

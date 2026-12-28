@@ -109,7 +109,7 @@ void actor_action_one_states21_22_motion(DrawObjFull *o) {
     }
 }
 
-/* Moves an NPC's conversation on to its next phase (the NPC keeps its phase number in unk1168) and clears three of
+/* Moves an NPC's conversation on to its next phase (the NPC keeps its phase number in scriptPhase) and clears three of
    the NPC's numbers that the phases use (at 0xFEC, 0xFEE and 0xFEF; what each holds is not known yet). Called by the
    two phases below.
 
@@ -117,7 +117,7 @@ void actor_action_one_states21_22_motion(DrawObjFull *o) {
    Versions: Japanese. */
 static void func_00703840(ActorF2 *a) {
     a->unkFEC = 0;
-    a->unk1168++;
+    a->scriptPhase++;
     a->unkFEE = 0;
     a->unkFEF = 0;
 }

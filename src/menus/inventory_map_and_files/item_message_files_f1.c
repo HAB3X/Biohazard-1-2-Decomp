@@ -289,7 +289,7 @@ void remember_far_player_position(s32 p) {
 }
 
 /* Clears an object's notes (372 bytes) and marks it in use. Which objects is not known yet; the menu's opener
-   (func_006AE420, not named yet) calls it.
+   (Menu_Open) calls it.
    Games: File 1 only.
    Versions: Japanese. */
 void func_006AE3D0(u8 *o) {
@@ -339,7 +339,7 @@ s32 ItemMenu_GetCellListKind(s32 idx, u8 *base) {
    Called every frame of the item page, for each item.
    Games: File 1 only.
    Versions: Japanese. */
-s32 item_shows_count(s32 flags, s32 id) {
+s32 item_shows_count(u32 flags, s32 id) {
     if (!(gRuleBits[0] & 1)) {
         if (((flags & 1) && (id < 0x64 || (u32)(id - 0x190) <= 1)) || (flags & 0xC02)) {
             return 1;

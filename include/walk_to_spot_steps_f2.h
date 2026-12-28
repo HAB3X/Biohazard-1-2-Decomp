@@ -14,7 +14,7 @@ extern MotRef D_00717950[];
 s32 is_locally_controlled_actor();
 void Log_EventRecordWithValues(u16 id, u16 a, u16 b);
 s32 is_session_submode_1_or_2();
-s32 pickup_confirmation_ui_service();
+s32 Menu_RunPickUpQuestion();
 
 void Char_WalkToSpotThenSlideWithMotion(DrawObjFull *o);
 void Char_WalkToSpotAndWaitThere(DrawObjFull *o);

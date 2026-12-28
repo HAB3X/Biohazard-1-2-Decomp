@@ -629,35 +629,7 @@ s32 Scr_PlaySound(s32 *op) {
     }
     return 0;
 }
-#ifdef NON_MATCHING
 
-/* Room script op 0x8E: takes NPC args[0] (200 and up: one of the room's own) out of the room. First it switches off
-   the NPC's record of kind args[1] (func_00663960); only when there is such a record does the NPC leave. Returns 0
-   (the script goes on).
-   Code note: a draft (written but not yet rebuilding the original exactly); the normal build uses the original code.
-   It differs only in which working slots of the processor hold the numbers.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 Script_RemoveNpc(u32 *op) {
-    u32 id;
-    s32 i;
-
-    id = op[0];
-    if (id >= 0xC8) {
-        id = gRoomNpcIds[id] + 0xC8;
-    }
-    if (func_00663960(id, op[1]) != 0) {
-        for (i = 0; i < 64; i++) {
-            if (gNpcRecords[i].unk4 == id) {
-                unregister_first_room_actor_matching(1, i);
-                break;
-            }
-        }
-    }
-    return 0;
-}
-#endif
 
 /* Room script op 0x93: starts a task (a small job the game runs every frame until it ends) that moves one of the
    room's models along a set path (SceneCurve_StepSlotMatrix): you see a door, lift or other room part move. args[0]

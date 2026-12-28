@@ -60,5 +60,6 @@ void tick_enemy_wait_step(Thing *t) {
             t->act[2] = 1;
         }
     }
-    Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
+    /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
 }

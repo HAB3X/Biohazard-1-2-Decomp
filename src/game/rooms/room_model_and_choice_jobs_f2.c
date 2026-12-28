@@ -32,11 +32,11 @@ void Job_ShowDoorBlows(Job *j) {
         if (D_004776E0[args[3]][args[4]] <= 0) {
             j->step++;
             request_bank2_sound_remapped(&D_007178B0[args[1]], D_007178E0[args[1]]);
-            func_005B2C80(&D_007178B0[args[1]].x, 1.0f, 0x4000, args[1] + 4, 1);
+            Door_SpawnSplinters(&D_007178B0[args[1]].x, 1.0f, 0x4000, args[1] + 4, 1);
         } else {
             if (args[6] != D_004776E0[args[3]][args[4]]) {
                 request_bank2_sound_remapped(&D_007178B0[args[1]], D_007178F0[args[1]]);
-                func_005B2C80(&D_007178B0[args[1]].x, 1.0f, 0x4000, args[1] + 4, 0);
+                Door_SpawnSplinters(&D_007178B0[args[1]].x, 1.0f, 0x4000, args[1] + 4, 0);
             }
             args[6] = D_004776E0[args[3]][args[4]];
         }
@@ -67,11 +67,11 @@ void Job_ShowDoorBlowsB(Job *j) {
         if (D_004776E0[args[3]][args[4]] <= 0) {
             j->step++;
             request_bank2_sound_remapped(&D_0074DF40[args[1]], 0x18);
-            func_005B2C80(&D_0074DF40[args[1]].x, 1.0f, D_0074DFC0[args[1]], D_0074DFD8[args[1]], 1);
+            Door_SpawnSplinters(&D_0074DF40[args[1]].x, 1.0f, D_0074DFC0[args[1]], D_0074DFD8[args[1]], 1);
         } else {
             if (args[6] != D_004776E0[args[3]][args[4]]) {
                 request_bank2_sound_remapped(&D_0074DF40[args[1]], 0x1A);
-                func_005B2C80(&D_0074DF40[args[1]].x, 1.0f, D_0074DFC0[args[1]], D_0074DFD8[args[1]], 0);
+                Door_SpawnSplinters(&D_0074DF40[args[1]].x, 1.0f, D_0074DFC0[args[1]], D_0074DFD8[args[1]], 0);
             }
             args[6] = D_004776E0[args[3]][args[4]];
         }

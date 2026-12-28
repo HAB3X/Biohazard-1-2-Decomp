@@ -64,7 +64,7 @@ void AlphaHunter_AppearAtStoredPlace(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             AlphaHunter_StartIdleOrRoam(t);
         }
@@ -106,7 +106,7 @@ void AlphaHunter_StaggerFromHit(Thing *t) {
         AlphaHunter_ChangeMotion(t, motion);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (Enemy_PickTarget(t, 0xFA)) {
                 AlphaHunter_ChooseNextAction(t);
             } else {
@@ -166,7 +166,7 @@ void AlphaHunter_HopFromHit(Thing *t) {
         t->postureQuat = *gHunterPoseSources[0]->pose;
         *(ThingVec4 *)t->sphere = t->postureQuat;
         *(ThingVec4 *)t->prevSphere = *(ThingVec4 *)t->sphere;
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->pos, &t->unkCC);
         t->unkD0 += D_00239E3C;
         floorY = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
@@ -183,7 +183,7 @@ void AlphaHunter_HopFromHit(Thing *t) {
         }
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (Enemy_PickTarget(t, 0xFA) != 0) {
                 AlphaHunter_ChooseNextAction(t);
             } else {

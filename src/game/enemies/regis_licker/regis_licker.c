@@ -61,7 +61,7 @@ void RegisLicker_IdleStep(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (t->timer1 > 0) {
             t->timer1--;
         } else if (Enemy_PickTarget(t, 0xFA)) {
@@ -93,7 +93,7 @@ void RegisLicker_WaitInvulnerableStep(Thing *t) {
         if (--t->timer1 < 0) {
             RegisLicker_SetAction(t, 1, 0);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -133,7 +133,7 @@ void RegisLicker_PitchedAttackStep(Thing *t) {
         Sound_StartFromBank(t, 0x3E, 1); /* its cry: sound 0x3E of its bank */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
             RegisLicker_SetAction(t, 1, 0);
         }
         if (FIELD(t, f32, VER(0xC40, 0xC5C)) != 1.0f) {
@@ -178,7 +178,7 @@ void RegisLicker_Flinch(Thing *t) {
         RegisLicker_StartMotion(t, t->act[3] + 0xB, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             RegisLicker_AfterHitStep(t);
         }
         break;

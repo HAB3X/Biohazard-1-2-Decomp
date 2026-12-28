@@ -390,8 +390,8 @@ void load_door_records(void) {
 
 /* Puts the item screen's page back at its start: clears the menu's step and the two counters after it, and three of
    the item screen's numbers (from unk3044, not named yet). When reset is 0 it first sets one more mark of the item
-   screen (byte 0x303B, not named yet) to 2 if it was 3, else to 0. Runs when the menu opens a page (func_006AE420,
-   the menu's opener, not named yet). Name: worked out from what it does.
+   screen (byte 0x303B, not named yet) to 2 if it was 3, else to 0. Runs when the menu opens a page (Menu_Open,
+   the menu's opener). Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void reset_item_screen_marks(s32 reset) {
@@ -412,14 +412,14 @@ void reset_item_screen_marks(s32 reset) {
     }
 }
 
-/* Opens the menu on its files page for your player (through the menu's opener, func_006AE420, in mode 3), with a
+/* Opens the menu on its files page for your player (through the menu's opener, Menu_Open, in mode 3), with a
    (the file's number, as a guess) passed along in the upper half of the opener's input. It runs when
    you take the first choice of a pick-up question (item_use_prompt.c), just before a is marked done. Name: worked out
    from what it does (a guess: a is the file's number).
    Games: Both games.
    Versions: Japanese. */
 void show_obtained_file(s32 a) {
-    func_006AE420((a << 16) | 3, gGamePlayerNo[0]);
+    Menu_Open((a << 16) | 3, gGamePlayerNo[0]);
 }
 
 /* Resets the item page's cursor, choices and pop-ups to their start, and plays a menu sound. The item menu calls it
@@ -450,8 +450,8 @@ void draw_local_extra_storage_icon(DrawObjFull *o) {
 }
 
 /* Answers 1 when four of the item page's state bytes hold 1, 1, 1 and 16 (what each is not known yet), else 0. File
-   2's "Obtained" line is not shown then. The item screen's code asks (func_006B4C70, not named yet). Name: worked out
-   from what it does.
+   2's "Obtained" line is not shown then. The item screen's code asks (Menu_DrawItemPageText). Name:
+   worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 is_item_page_ready(void) {
@@ -469,8 +469,8 @@ s32 is_item_page_ready(void) {
 
 /* Answers 1 for these items: pesticide spray, flame spray, firebomb, the coloured bottles (File 2 also the empty
    bottle), recovery medicine, hemostat, antidote, large recovery medicine, antivirus, large antivirus, wrench, vinyl
-   tape and junk parts; else 0. The item screen's code asks (func_006B4C70, not named yet). Name: worked out from what
-   it does (a guess: these are items with a count).
+   tape and junk parts; else 0. The item screen's code asks (Menu_DrawItemPageText). Name: worked out
+   from what it does (a guess: these are items with a count).
 
    How the games differ: File 2 also answers 1 for the empty bottle (0x9B).
 

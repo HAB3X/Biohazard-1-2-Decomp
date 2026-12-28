@@ -559,7 +559,7 @@ void func_006D1360(Thing *t) {
         t->parts[33] |= 1;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             t->act[2]++; /* on to the next piece */
             Enemy_StartMotionForSet(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
         }
@@ -571,7 +571,7 @@ void func_006D1360(Thing *t) {
         }
     /* Step 2 runs on into step 3 (no break): it keeps playing the animation. */
     case 3:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             Enemy_RecoverFromHit(t);
         }
         break;

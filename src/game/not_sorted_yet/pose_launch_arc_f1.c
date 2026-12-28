@@ -33,7 +33,7 @@ typedef struct {
 
 extern f32 D_00239CCC;
 void Sound_StartFromBank(Thing *t, s32 id, u8 flag);
-void func_00548520(void *owner, void *fx, s32 a, s32 b, s32 c);
+void Effect_SpawnThrownLiquid();
 void request_spatial_actor_sound_bank12(DrawObjFull *owner, s32 a, s32 b);
 void Actor_AddRotatedVelocity(Obj250L *t);
 void Shot_HideAndFree(void *w);
@@ -69,10 +69,10 @@ void Pose_LaunchArc(PoseFx *e) {
         e->rot[0] = 0;
         e->rot[2] = 0;
         /* The throwing sound (sound 0x1B of sound table 1), and two extra parts the shot carries (numbers 0 and 1,
-           added by func_00548520, still in assembly). */
+           added by Effect_SpawnThrownLiquid, still in assembly). */
         Sound_StartFromBank((Thing *)e, 0x1B, 1);
-        func_00548520(e->owner, e, 0, 0, 0);
-        func_00548520(e->owner, e, 1, 0, 0);
+        Effect_SpawnThrownLiquid(e->owner, e, 0, 0, 0);
+        Effect_SpawnThrownLiquid(e->owner, e, 1, 0, 0);
         break;
     case 1:
         Actor_AddRotatedVelocity((Obj250L *)e);

@@ -142,7 +142,7 @@ void Neptune_LungeAndBite(Thing *t) {
         *(Vec4f *)t->prevSphere = *(Vec4f *)t->sphere;
         return;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             /* Where to come up: 400 units from the target, on the line from the target to a fixed point of the pool
                (1700, -1280, 6800; probably its middle, at the water's surface), then turned to face the target. */
@@ -162,7 +162,7 @@ void Neptune_LungeAndBite(Thing *t) {
         }
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             /* It caught someone: tell the victim it is caught (its grabAnswer becomes 0x62, 98, the caught answer the
                zombies' grabs also use) and bite. */
             if (t->grabAnswer == 1) {
@@ -181,7 +181,7 @@ void Neptune_LungeAndBite(Thing *t) {
         break;
     case 3:
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             Neptune_StartMotion(t, 9, 10, 0, 0.0f);
             Actor_ClearTrackRestartMarks(t);
@@ -189,7 +189,7 @@ void Neptune_LungeAndBite(Thing *t) {
         break;
     case 4:
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Neptune_ResetForNextAttack(t);
             return;
         }
@@ -266,7 +266,7 @@ void Neptune_SwimAndSpotTarget(Thing *t) {
             Actor_ClearTrackRestartMarks(t);
             return;
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         /* This machine runs the shark and it notices the target within 500 units, in a view 0x5550 wide (about 120
            degrees): attack. */
         if (Enemy_IsRunByThisMachine(t) != 0 &&
@@ -277,7 +277,7 @@ void Neptune_SwimAndSpotTarget(Thing *t) {
         break;
     case 2:
         /* When the turn animation ends, face the other way and swim again. */
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             t->act[2] = 1;
             t->rot[1] ^= 0x8000;
             Neptune_StartMotion(t, 0, 0, 0, 0.0f);
@@ -324,7 +324,7 @@ void Neptune_SwimRoute(Thing *t) {
         t->act[1] = 0;
         t->act[2] = 0xFF;
         t->act[3] = 0;
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         return;
     }
     switch (t->act[2]) {
@@ -369,15 +369,15 @@ void Neptune_SwimRoute(Thing *t) {
             t->rot[1] = t->rot[1] + (s16)Enemy_TurnTowardPos(
                                         t, (SeePos *)t->goalPos, 0x16C, 0x3FFC, 1);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             Neptune_ResetForNextAttack(t);
         }
         return;
     case 3:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             t->act[2] = 1;
             t->timer0 = 6 / gFrameStep; /* 6 60ths of a second (a tenth of a second) before it may turn again */
             t->rot[1] ^= 0x8000;

@@ -56,7 +56,7 @@ void GammaHunter_DieStep(Thing *t) {
         GammaHunter_PlayMotion(t, 0x30, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GammaHunter_StartAction(t, 4, 3);
         }
         break;
@@ -81,7 +81,7 @@ void GammaHunter_DieInWaterStep(Thing *t) {
         GammaHunter_PlayMotion(t, 0x33, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GammaHunter_StartAction(t, 4, 6);
         }
         break;

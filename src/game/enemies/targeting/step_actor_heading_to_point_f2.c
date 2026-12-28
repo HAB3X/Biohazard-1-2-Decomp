@@ -16,7 +16,7 @@
 #include "g_mutant_actions.h"
 extern f32 D_2492C0;
 s16 Enemy_GetTurnRate(s16 base, f32 scale, f32 offset);
-s32 Enemy_GetTurnStep(s16 cur, s16 target, s16 step);
+s16 Enemy_GetTurnStep(s16 cur, s16 target, s16 step);
 s32 Enemy_IsPointInHeadingRange(ActorD *a, f32 *to, u32 range);
 
 /* Works out how far an enemy should turn this frame to head for a point. It only looks every few frames.
@@ -30,7 +30,7 @@ s32 Enemy_IsPointInHeadingRange(ActorD *a, f32 *to, u32 range);
 
    Games: File 2 only.
    Versions: Japanese. */
-s32 step_actor_heading_to_point(ActorD *a, f32 *target, s16 modifier, u32 range, s8 delay, s16 turnStep) {
+s16 step_actor_heading_to_point(ActorD *a, f32 *target, s16 modifier, u32 range, s8 delay, s16 turnStep) {
     Vec3 dest;
     s16 ang[4];
     s16 count;

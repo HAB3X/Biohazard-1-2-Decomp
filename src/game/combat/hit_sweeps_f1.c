@@ -242,8 +242,8 @@ s32 Hit_SweepAngle(f32 openA, f32 openB, HitSweep *h, Vec3 *from, s32 aim) {
                                                                       &wall) == 1) {
                     continue;
                 }
-                if (resolve_directed_angular_volume_contact_point_candidate(ball->radius, (f32 *)center,
-                        (f32 *)from, aim, openB, openA, (f32 *)&pos) == 1) {
+                if (Hit_FindBallInCone(ball->radius, (f32 *)center,
+                        (f32 *)from, (f32 *)aim, openB, openA, (f32 *)&pos) == 1) {
                     distance = flAbs(flvecCalcDistance(from, &pos));
                     if (h->rec->hitsAll & 1) {
                         done = 1;

@@ -19,7 +19,7 @@ typedef struct {
 
 s32 admit_collision_proxy_by_actor_class_policy_and_local_identity_candidate(Zone *z, DrawObjFull *o);
 void Npc_WayRunTo(DrawObjFull *o);
-void tick_FB7_three_explicit_yaw_alignment_and_control_request_completion_candidate(DrawObjFull *o);
+void Npc_TurnThenAct();
 void run_step_0f_until_within_50(DrawObjFull *o);
 void run_step_10_until_within_50(DrawObjFull *o);
 void Npc_WayUseZone(DrawObjFull *o);

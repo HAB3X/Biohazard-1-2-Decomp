@@ -58,7 +58,7 @@ void Effect_SpawnForEnemy(ActorF2 *o) {
 }
 
 /* Starts a fragment, rolled from the eight of a set, that is thrown any way and falls. Returns it, or NULL.
-   Runs when func_005B2C80 calls it.
+   Runs when Door_SpawnSplinters calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

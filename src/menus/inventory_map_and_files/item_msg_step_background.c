@@ -99,12 +99,12 @@ void queue_menu_background(s32 onlySpark) {
                     uv[2] = ((s64)v1 << 16) | 0x1800;
                 }
                 /* On the item pages (menu page 1; D_00723F9E is gMenu.page under its older name): the first page
-                   also gets its own extras (func_006AA210, not named yet) and the frame's small pictures, and every
+                   also gets its own extras (Menu_DrawItemPagePanels) and the frame's small pictures, and every
                    page gets the row of tabs along the top. */
                 if (gOpenMenuPage[0] == 1) {
                     switch (D_00723F9E[0]) {
                     case 0:
-                        func_006AA210(onlySpark);
+                        Menu_DrawItemPagePanels(onlySpark);
                         Menu_DrawVirusPicture();
                         break;
                     case 1:

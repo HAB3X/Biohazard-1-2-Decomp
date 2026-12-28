@@ -184,7 +184,7 @@ void Neptune_LeapStep(Thing *t) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(t->pos[0] <= 500.0f)) {
             t->act[2]++; /* on to the next piece */
             t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -195,21 +195,21 @@ void Neptune_LeapStep(Thing *t) {
         break;
     case 2:
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             Neptune_StartMotion(t, (gGamePlayFrames[0] & 1) + 2, 0xA, 0, 0.0f);
             Actor_ClearTrackRestartMarks(t);
         }
         break;
     case 3:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             t->rot[1] ^= 0x8000; /* face the other way (half a turn) */
             Neptune_StartMotion(t, 0, 0, 0, 0.0f);
         }
         break;
     case 4:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         t->pos[0] -= 1.0f;
         if (t->pos[0] < 250.0f) {
             t->act[2]++; /* on to the next piece */
@@ -220,7 +220,7 @@ void Neptune_LeapStep(Thing *t) {
         }
         break;
     case 5:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         t->pos[1] += FIELD(t, f32, 0xCDC);
         t->vel[1] += t->unkD0;
         if (t->pos[1] <= -1380.0f) {

@@ -156,7 +156,7 @@ s32 Hit_SweepLine(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to, Vec3 *outPos) {
             } else {
                 flvecNormalize(&pos);
             }
-            func_00544990((f32 *)outPos, (f32 *)&pos);
+            Hit_LeaveMarkBehind((f32 *)outPos, (f32 *)&pos);
         }
     }
     return hits;
@@ -271,7 +271,7 @@ s32 Hit_SweepBall(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to) {
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-s32 Hit_SweepAngle(f32 openA, f32 openB, HitSweep *h, Vec3 *from, s32 aim) {
+s32 Hit_SweepAngle(f32 openA, f32 openB, HitSweep *h, Vec3 *from, Vec3 *aim) {
     Vec3 *center;
     HitTarget *t;
     TargetBall *ball;
@@ -306,8 +306,8 @@ s32 Hit_SweepAngle(f32 openA, f32 openB, HitSweep *h, Vec3 *from, s32 aim) {
                     Coll_IsBlockedOnGrid0((f32 *)from, (f32 *)center, 0x2FFFF, 0, &wall) == 1) {
                     continue;
                 }
-                if (resolve_directed_angular_volume_contact_point_candidate(ball->radius, (f32 *)center, (f32 *)from,
-                                                                            aim, openB, openA, (f32 *)&pos) == 1) {
+                if (Hit_FindBallInCone(ball->radius, (f32 *)center, (f32 *)from,
+                        (f32 *)aim, openB, openA, (f32 *)&pos) == 1) {
                     distance = flAbs(flvecCalcDistance(from, &pos));
                     if (h->rec->hitsAll & 1) {
                         done = 1;

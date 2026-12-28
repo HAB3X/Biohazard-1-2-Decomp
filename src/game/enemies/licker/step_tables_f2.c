@@ -10,7 +10,7 @@
 
 /* The actions: 0 set-up, 1 moving, 2 attacking, 3 hurt, 4 down, 5 hidden. */
 EnemyStep gLickerActions[6] = {
-    func_005F8440,
+    Licker_InitF2,
     Licker_RunMovingAction,
     (EnemyStep)Licker_RunAttackAction,
     (EnemyStep)Licker_RunHurtAction,

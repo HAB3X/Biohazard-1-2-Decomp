@@ -1011,8 +1011,6 @@ Actor_UpdateActiveBank = 0x00541080; // type:func
 init_matrix_and_start_requested_motion = 0x005410F0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Actor_StartRequestedMotion = 0x00541150; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-evaluate_timeline_pose_as_single_key_or_quadratic_position_and_degree_angles = 0x005412D0; // type:func
 // src: BEHAVIOUR called for move op 3 (attach) of a message's thing, with a parent thing or set and a node number; body not read
 Msg_AttachActor = 0x005417C0; // type:func guess
 // src: COMMUNITY unverified community label (high)
@@ -1138,8 +1136,6 @@ Grid_FirstTriangleHit = 0x0054D420; // type:func
 Zone_FindFacedBoxSide = 0x0054D5A0; // type:func
 // src: COMMUNITY unverified community label (high)
 Coll_NearestTriangleHitWithRadius = 0x0054D820; // type:func
-// src: COMMUNITY unverified community label (high)
-query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate = 0x0054DB30; // type:func
 // src: BEHAVIOUR copies the source's matrix into two slots of the owner, scales the first by a factor that follows the owner's frame
 Task_CopyMatricesScaledByFrame = 0x0054DF70; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -1178,8 +1174,6 @@ Eff_SpawnBoneFollow65 = 0x0054F940; // type:func
 // src: COMMUNITY unverified community label (high)
 // src: BEHAVIOUR emits child effects 0x66 and floor-snapped 0x67 from effect 0x65
 Eff_StepBoneFollow65Children = 0x0054FAD0; // type:func
-// src: COMMUNITY unverified community label (high)
-update_child_resource65_delay_follow_and_detach_work_candidate = 0x0054FBF0; // type:func
 // src: COMMUNITY unverified community label (high)
 update_camera_adjusted_effect = 0x005500D0; // type:func guess
 // src: COMMUNITY unverified community label (high)
@@ -1429,9 +1423,6 @@ Actor_SetTrackRestartMarks = 0x0055C4E0; // type:func
 or_primary_motion_track_flags_82 = 0x0055C520; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 initialize_scalar_frame_record_bind = 0x0055C540; // type:func guess
-// src: COMMUNITY unverified community label (confirmed)
-// src: COMMUNITY unverified community label (confirmed)
-bind_primary_whole_model_motion_with_frame_blend_flags_and_initial_root_delta = 0x0055C6A0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Actor_AdvanceMainMotion = 0x0055C9B0; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -1798,9 +1789,6 @@ Slider_MoveAlongX = 0x00575800; // type:func
 SlidingModel_FinishCycle = 0x00575890; // type:func
 // src: COMMUNITY unverified community label (probable)
 push_shape_contacts_outside_sliding_model_xz_rectangle_candidate = 0x00575980; // type:func
-// src: COMMUNITY unverified community label (probable)
-// src: COMMUNITY unverified community label (probable)
-select_interaction_response_code_from_actor_policy_and_contact_candidate = 0x00575E40; // type:func
 // src: COMMUNITY unverified community label (probable)
 Npc_MayInteractWith = 0x005765B0; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -2219,8 +2207,6 @@ Player_IsBusy = 0x00589C90; // type:func
 Job_StepPromptWait = 0x00589CF0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 admit_flag68_timer_callback = 0x00589EF0; // type:func guess
-// src: COMMUNITY unverified community label (confirmed)
-render_registered_timer_digits_or_pulsing_status_glyph_candidate = 0x00589FB0; // type:func
 // src: BEHAVIOUR blind reading round 4: the reader's name says what the code does
 Hud_DrawSmallPic = 0x0058A350; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -2255,8 +2241,6 @@ MotionEvents_Set9 = 0x0058BE00; // type:func guess
 Char_StepComputerRun = 0x0058C0C0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Npc_WayRunTo = 0x0058C880; // type:func guess
-// src: COMMUNITY unverified community label (confirmed)
-tick_FB7_three_explicit_yaw_alignment_and_control_request_completion_candidate = 0x0058CA60; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 run_step_0f_until_within_50 = 0x0058CCB0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -2321,8 +2305,6 @@ Zone_OnDoorTouched = 0x005929E0; // type:func
 set_missing_session_flag = 0x00593920; // type:func guess
 // src: BEHAVIOUR sets an event flag or a player flag named by the zone, optionally with a message, for whom the zone is meant
 Zone_SetFlagOnEntry = 0x005939C0; // type:func
-// src: COMMUNITY unverified community label (high)
-collision_proxy_consume_query_or_destroy_inventory_content_and_publish_flag_candidate = 0x00593C10; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Zone_ResetKind5 = 0x00593FA0; // type:func
 // src: BEHAVIOUR shows the zone's message picked by flag, item or event or by character, forces a room camera when the zone names one
@@ -2687,8 +2669,6 @@ create_delayed_sample_effect = 0x005AC7D0; // type:func guess
 Effect_SpawnContactStyle = 0x005AC8D0; // type:func
 // src: BEHAVIOUR builds basis matrix and spawns player hit effect by contact and floor kind
 Eff_SpawnPlayerHitByFloor = 0x005ACBE0; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate = 0x005ACD50; // type:func
 // src: BEHAVIOUR makes the table hit effect of a contact kind and plays its sound
 Effect_SpawnTableHitWithSound = 0x005AD030; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -2702,8 +2682,6 @@ Enemy_DripBlood = 0x005AD890; // type:func
 Effect_Spawn41AtActor = 0x005ADB20; // type:func guess
 // src: BEHAVIOUR bursts effects 0x72 to 0x75 from a bone of an enemy
 Effect_SpawnBurst72To75 = 0x005ADBA0; // type:func
-// src: COMMUNITY unverified community label (probable)
-spawn_table_counted_directional_type19_effect_burst_candidate = 0x005ADE70; // type:func
 // src: BEHAVIOUR Effect_Spawn kind 0xC id 0x62 then sets flag 0x80 in the effect
 Effect_Spawn62AtPoint = 0x005AE240; // type:func guess
 // src: COMMUNITY unverified community label (probable)
@@ -2984,7 +2962,7 @@ Msg_RunDueActions = 0x005BF2A0; // type:func guess
 MsgPlay_GetModelNode = 0x005BF410; // type:func
 // src: BEHAVIOUR counts the running cue's duration (gMsgCueFx.dur) down and clears the cue effect at zero; touches nothing else
 Msg_TickCue = 0x005BF480; // type:func
-// src: BEHAVIOUR appends a character id to the list D_0070E4F0 (reserved is a guess)
+// src: BEHAVIOUR appends a character id to the list gMsgTakenCharacters (reserved is a guess)
 Msg_AddReservedCharacter = 0x005C00B0; // type:func guess
 // src: BEHAVIOUR takes a free player slot for each character the message's set entries ask for
 Msg_ReserveCharacters = 0x005C00E0; // type:func
@@ -3031,8 +3009,6 @@ Item_UseAtSpotWithServer = 0x005C3610; // type:func
 ItemMenu_UseSelected = 0x005C3900; // type:func
 // src: COMMUNITY unverified community label (high)
 ItemMenu_MoveCursor = 0x005C3960; // type:func
-// src: COMMUNITY unverified community label (probable)
-pickup_confirmation_ui_service = 0x005C3C70; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 ItemMenu_CloseStatus = 0x005C4260; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -3041,10 +3017,6 @@ Item_CombineRoomAndHeld = 0x005C4400; // type:func
 Item_SwapRoomItemAndLog = 0x005C4730; // type:func
 // src: COMMUNITY unverified community label (high)
 Item_PickUpFromRoom = 0x005C4900; // type:func
-// src: COMMUNITY unverified community label (high)
-swap_owned_resource_contents_with_peer_claims_and_authority_reporting_candidate = 0x005C4B00; // type:func
-// src: COMMUNITY unverified community label (high)
-consume_actor_content_one_nine_eight_with_parameterized_instance_paths_candidate = 0x005C5560; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 // src: COMMUNITY unverified community label (confirmed)
 // src: COMMUNITY unverified community label (high)
@@ -3863,9 +3835,6 @@ Char_StepTiltTurn = 0x00600BA0; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 Char_LevelGunAndPlay = 0x00600F70; // type:func guess
 // src: COMMUNITY unverified community label (high)
-// src: COMMUNITY unverified community label (high)
-compose_related_actor_pair_node0d_pose_correction_from_timer_candidate = 0x006012C0; // type:func
-// src: COMMUNITY unverified community label (high)
 count_other_actors_in_motion_8 = 0x00601980; // type:func
 // src: BEHAVIOUR the typewriter's update: the Typewriter row of the update-slot table (rp-C8)
 Typewriter_Update = 0x00601D10; // type:func
@@ -4452,8 +4421,6 @@ Player_LiftEnterA = 0x0063AFE0; // type:func
 Player_LiftEnterB = 0x0063B150; // type:func
 // src: BEHAVIOUR blind reading round 4: the reader's name says what the code does
 Player_UseDoor = 0x0063D0B0; // type:func
-// src: COMMUNITY unverified community label (probable)
-actor_action_one_state5f_anchor_motion_and_model_root_compensation_candidate = 0x0063D300; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 actor_action_one_step19_secondary_noop = 0x0063D790; // type:func
 // src: BEHAVIOUR action one step 0x1A: walks to its spot, plays 0x204A sliding with its root travel, turns a quarter and holds 0x2025; from step 30 waits for the pickup confirmation
@@ -4576,8 +4543,6 @@ Char_StepScriptedMotion = 0x0064A420; // type:func
 Char_BindFaceMotionSlot = 0x0064A980; // type:func
 // src: BEHAVIOUR Steps the face-motion slots of message scenes and blends their weights into the face nodes
 Char_StepFaceMotions = 0x0064AAC0; // type:func
-// src: COMMUNITY unverified community label (probable)
-blend_six_face_matrix_banks_and_rebuild_basis_candidate = 0x0064AD80; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 build_actor_matrix_from_deltas = 0x0064B0F0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -4671,8 +4636,6 @@ Room_SendMemberNotice = 0x006500B0; // type:func
 mark_member_bit = 0x00650100; // type:func guess
 // src: COMMUNITY unverified community label (high)
 classify_actor_action_A2 = 0x00650150; // type:func guess
-// src: COMMUNITY unverified community label (high)
-instantiate_table_driven_render_effect_or_delayed_effect_spawner = 0x00650200; // type:func
 // src: COMMUNITY unverified community label (high)
 bind_effect_resource_id_model_index = 0x00650800; // type:func guess
 // src: BEHAVIOUR blind reading round 4: the reader's name says what the code does
@@ -5695,7 +5658,7 @@ Item_StepWeaponParts = 0x00682230; // type:func guess
 // src: COMMUNITY unverified community label (high)
 interpolate_key_pairs_and_mark_end = 0x006826A0; // type:func
 // src: COMMUNITY unverified community label (high)
-Switch_RunAnimation = 0x00682810; // type:func guess
+Switch_RunMotion = 0x00682810; // type:func guess
 // src: BEHAVIOUR BEHAVIOUR: sets a slot's pose from the first segment of its curve without advancing it; only the drafts call it
 set_door_slot_pose_from_first_key = 0x00682CC0; // type:func
 // src: BEHAVIOUR BEHAVIOUR: claims the door's model slot for the character and picks the program from the character's door action (a draft; File 1 only; player_*.c call sites) (renamed from start_door_slot_program so 
@@ -6398,8 +6361,6 @@ append_palette_uploads = 0x006A9550; // type:func guess
 // src: COMMUNITY unverified community label (high)
 append_map_psm4_texture_upload_reference = 0x006A95D0; // type:func guess
 // src: COMMUNITY unverified community label (high)
-append_map_tile_sprite_packet_from_cached_uv_and_draw_state_candidate = 0x006A9620; // type:func
-// src: COMMUNITY unverified community label (high)
 append_sprite_blend_state = 0x006A9990; // type:func guess
 // src: COMMUNITY unverified community label (high)
 append_sprite_texture_setup = 0x006A9BB0; // type:func guess
@@ -6587,8 +6548,6 @@ test_capsule_sphere_overlap = 0x006BCFB0; // type:func
 scale_push_to_depth = 0x006BDCC0; // type:func
 // src: COMMUNITY unverified community label (high)
 find_closest_point_on_segment = 0x006BDD20; // type:func
-// src: COMMUNITY unverified community label (candidate)
-resolve_directed_angular_volume_contact_point_candidate = 0x006BDEA0; // type:func
 // src: COMMUNITY unverified community label (high)
 set_shadow_from_hit_shape = 0x006BE2F0; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -9763,3 +9722,73 @@ Menu_DrawVirusPicture = 0x006AAE20; // type:func
 gBonePartNumbers = 0x006D7330;
 // src: BEHAVIOUR
 Char_TurnLinkedPush = 0x00601530; // type:func
+// src: TWIN f2 Effect_SpawnWeaponHit
+Effect_SpawnWeaponHit = 0x005ACD50; // type:func
+// src: TWIN f2 Effect_SpawnThrownLiquid
+Effect_SpawnThrownLiquid = 0x00548520; // type:func
+// src: TWIN f2 Effect_SpawnBurstForward
+Effect_SpawnBurstForward = 0x005ADE70; // type:func
+// src: TWIN f2 Effect_UpdateBigBodySplashes
+Effect_UpdateBigBodySplashes = 0x005B9E50; // type:func
+// src: TWIN f2 Effect_FollowThenFallOff
+Effect_FollowThenFallOff = 0x0054FBF0; // type:func
+// src: TWIN f2 Actor_StartWholeModelMotion
+Actor_StartWholeModelMotion = 0x0055C6A0; // type:func
+// src: TWIN f2 FaceBone_BlendSix
+FaceBone_BlendSix = 0x0064AD80; // type:func
+// src: TWIN f2 Char_FindDoorPose
+Char_FindDoorPose = 0x005510C0; // type:func
+// src: TWIN f2 Pair_TurnBoneByTimer
+Pair_TurnBoneByTimer = 0x006012C0; // type:func
+// src: TWIN f2 Zone_SetFlagForItem
+Zone_SetFlagForItem = 0x00593C10; // type:func
+// src: TWIN f2 Shot_UpdateThrownBottle
+Shot_UpdateThrownBottle = 0x005534E0; // type:func
+// src: TWIN f2 Npc_TurnThenAct
+Npc_TurnThenAct = 0x0058CA60; // type:func
+// src: TWIN f2 Menu_Open
+Menu_Open = 0x006AE420; // type:func
+// src: TWIN f2 GMutant_SwayHitParts
+GMutant_SwayHitParts = 0x00659040; // type:func
+// src: TWIN f2 Timeline_PosePart
+Timeline_PosePart = 0x005412D0; // type:func
+// src: TWIN f2 Char_ThrowItem198
+Char_ThrowItem198 = 0x005C5560; // type:func
+// src: TWIN f2 Effect_StartFromTable
+Effect_StartFromTable = 0x00650200; // type:func
+// src: TWIN f2 Timer_Draw
+Timer_Draw = 0x00589FB0; // type:func
+// src: TWIN f2 Enemy_ChooseAnswerToTarget
+Enemy_ChooseAnswerToTarget = 0x00575E40; // type:func
+// src: TWIN f2 Msg_PlaceCast
+Msg_PlaceCast = 0x005BF950; // type:func
+// src: TWIN f2 Crowd_DebugMoveFigure
+Crowd_DebugMoveFigure = 0x00663560; // type:func
+// src: TWIN f2 Menu_DrawPlayerItems
+Menu_DrawPlayerItems = 0x006B5B60; // type:func
+// src: TWIN f2 Menu_DrawItemPageText
+Menu_DrawItemPageText = 0x006B4C70; // type:func
+// src: TWIN f2 Menu_RunPickUpQuestion
+Menu_RunPickUpQuestion = 0x005C3C70; // type:func
+// src: TWIN f2 Char_StepWalkThroughExit
+Char_StepWalkThroughExit = 0x0063F060; // type:func
+// src: TWIN f2 Char_SwapItemWithPlayer
+Char_SwapItemWithPlayer = 0x005C4B00; // type:func
+// src: TWIN f2 Char_StepOpenDoorFromSpot
+Char_StepOpenDoorFromSpot = 0x0063D300; // type:func
+// src: TWIN f2 Menu_DrawItemPagePanels
+Menu_DrawItemPagePanels = 0x006AA210; // type:func
+gMsgTakenCharacters = 0x0070E4F0;
+gMsgNamedCharacters = 0x0070E510;
+// src: TWIN f2 Effect_StepSplashPieces
+Effect_StepSplashPieces = 0x00547AA0; // type:func
+// src: TWIN f2 Effect_StartSplashOnFloorHit
+Effect_StartSplashOnFloorHit = 0x00547E10; // type:func
+// src: BEHAVIOUR finds where a cone touches a ball
+Hit_FindBallInCone = 0x006BDEA0; // type:func
+// src: BEHAVIOUR finds the wall a moving ball hits
+Coll_FindBallHit = 0x0054DB30; // type:func
+gItemListCorner = 0x006FFC80;
+gItemListTop = 0x006FFC82;
+// src: BEHAVIOUR adds one room's picture to the map's drawing list
+Map_AddRoomSprite = 0x006A9620; // type:func

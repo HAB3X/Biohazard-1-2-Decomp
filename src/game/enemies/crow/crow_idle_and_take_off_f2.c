@@ -68,7 +68,7 @@ void Crow_MoveStep0F2(Thing *t) {
             Crow_TakeOffOrChooseNextStepF2(t);
             break;
         }
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             n = t->timer1 - 1;
             t->timer1 = n;
             if (n < 0) {
@@ -95,7 +95,7 @@ void Crow_MoveStep0F2(Thing *t) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -120,7 +120,7 @@ void Crow_MoveStep1F2(Thing *t) {
             Crow_TakeOffOrChooseNextStepF2(t);
             break;
         }
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             Crow_ChooseNextMoveStep(t);
             break;
         }
@@ -143,7 +143,7 @@ void Crow_MoveStep1F2(Thing *t) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -168,7 +168,7 @@ void Crow_MoveStep2F2(Thing *t) {
             Crow_TakeOffOrChooseNextStepF2(t);
             break;
         }
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             Crow_ChooseNextMoveStep(t);
             break;
         }
@@ -191,7 +191,7 @@ void Crow_MoveStep2F2(Thing *t) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -217,7 +217,7 @@ void Crow_MoveStep6F2(Thing *t) {
             Crow_TakeOffOrChooseNextStepF2(t);
             break;
         }
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             n = t->timer1 - 1;
             t->timer1 = n;
             if (n < 0) {
@@ -244,7 +244,7 @@ void Crow_MoveStep6F2(Thing *t) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -266,7 +266,7 @@ void Crow_TakeOffStepF2(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 20.0f)) {
             t->skipRootMotion = 0;
             Crow_StartActionF2(t, 1, 8);
@@ -333,7 +333,7 @@ void Crow_ClimbAwayStepF2(Thing *t) {
                 t->rot[2] = 0;
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }

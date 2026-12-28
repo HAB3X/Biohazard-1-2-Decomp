@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-void func_00631CE0(void *t);
+void func_00631CE0();
 extern s8 D_00729020[];
 extern s8 D_00728FF8[];
 extern s8 D_00729000[];

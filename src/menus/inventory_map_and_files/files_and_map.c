@@ -74,7 +74,6 @@ u8 *append_palette_uploads(MapState *st, u8 *p);
 void init_files_background(s32 a, u8 *img, s32 count, s32 tbp, s32 size);
 s32 load_files_screen_data(void);
 void initialize_map_texture_three_palettes(s32 a, u8 *p, u16 tbp, MapView *m);
-s32 find_floor_of_room(u8 room, s16 y);
 
 void clear_answer_and_send_item_message(void *p, s32 a, u8 b);
 
@@ -346,7 +345,7 @@ s32 open_map_view(MapView *m) {
     buf = gOptions.mapBuf;
     memset(&gMapScreen, 0, 0xD4);
     if (gGame.mapLoaded == 0) {
-        if (VER(Map_LoadFile, func_006B6110)(buf) == 0) {
+        if (VER(Map_LoadFile, Map_InitTexture)(buf) == 0) {
             return 0;
         }
         gGame.mapLoaded = 1;
@@ -364,7 +363,7 @@ s32 open_map_view(MapView *m) {
     m->unk42 = hdr[6];
     m->unk44 = m->file + hdr[7];
 #ifdef VERSION_F2
-    r2 = func_006B6110(0, q, gOptions.unk_56, m);
+    r2 = Map_InitTexture(0, q, gOptions.unk_56, m);
     r = gMapScreen.floors;
 #else
     initialize_map_texture_three_palettes(0, q, gOptions.unk_56, m);
@@ -589,42 +588,6 @@ void list_room_map_parts(s32 room, s32 *parts) {
         }
     }
 }
-
-/* Finds which floor of the map a room is on, given a height y (game units): it looks only at floors lower than the
-   floor above y, and gives the first of them whose parts include the room. Out: the floor, or -1 when none. Runs when
-   the map opens and when a room or a character is placed on the map (open_map_view, list_room_map_parts,
-   find_npc_floor).
-
-   Not matching yet: the original works out the next floor a second time from its number; the C keeps it.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
-#ifdef NON_MATCHING /* the next floor is recomputed from its index in the original */
-s32 find_floor_of_room(u8 room, s16 y) {
-    u8 *buf = gOptions.mapBuf;
-    MapState *st = &gMapScreen;
-    u32 n = gMapScreen.nfloors;
-    MapFloor *f;
-    u8 *p;
-    u32 i;
-    u32 j;
-    s32 k;
-
-    for (i = 0; i < n; i++) {
-        f = &st->floors[i];
-        if (i == n - 1 || st->floors[j = i + 1].group != f->group || y < (s16)(s32)st->floors[j].height) {
-            p = (u8 *)(f->parts + (s32)buf);
-            for (k = 0; k < f->nparts; p += 6, k++) {
-                if (room == st->rooms[p[0]].id) {
-                    return i;
-                }
-            }
-        }
-    }
-    return -1;
-}
-#endif
 
 /* Copies each floor's level number into out (at most 16). Runs when the map opens (open_map_view), which uses the
    level numbers to know which floors share a level.
@@ -935,7 +898,7 @@ s32 Menu_IsOptionsPageOpen(void) {
 
 /* Runs the in-game menu for one frame during play: reads the pad, updates the virus meter, then acts on the open page
    (see the file's top). While closed it opens the item page with the menu button (CTRL_MENU_CLOSE), and with the
-   button whose bit is 0x200 (not named yet) the same page at its second part (through func_006AE420, mode 1);
+   button whose bit is 0x200 (not named yet) the same page at its second part (through Menu_Open, mode 1);
    online, the button whose bit is 0x4000 opens the options page.
 
    Not matching yet: 6 instructions too many. The original puts three small steps in the places just after a jump,
@@ -973,7 +936,7 @@ void gameplay_ui_update_dispatch(void) {
         r = (u8)Player_CanOpenMap(p);
         if (get_session_mode_byte() == 1 && (m->pressed & 0x4000)) {
             if (r != 0) {
-                func_006AE420(4, gGame.playerNo);
+                Menu_Open(4, gGame.playerNo);
             }
             return;
         }
@@ -985,7 +948,7 @@ void gameplay_ui_update_dispatch(void) {
             gGame.unk38 = 0;
             gGame.unk1E[0] = p->kind + 1;
             memset(gItemCursor, 0, sizeof(gItemCursor));
-            func_006AE420(1, p->kind);
+            Menu_Open(1, p->kind);
         } else if (m->pressed & CTRL_MENU_CLOSE) {
             /* The menu button (it also shuts the menu): the item page, items tidied. */
             m->pressed &= 0x7FFF;
@@ -993,7 +956,7 @@ void gameplay_ui_update_dispatch(void) {
             gGame.unk1E[0] = p->kind + 1;
             memset(gItemCursor, 0, sizeof(gItemCursor));
             Char_TidyItems(p);
-            func_006AE420(0, p->kind);
+            Menu_Open(0, p->kind);
             gItemCursor[0] = 0;
         }
         break;
@@ -1242,8 +1205,8 @@ void draw_held_item_marker(s32 n) {
 }
 
 /* Writes the picked record's name (its text from 8 bytes in) into a text line and gives it, or a stand-in text when
-   none is picked. It also clears one of the item screen's marks (unk3073, not named yet). Runs when an item is used on
-   a character (ItemScreen_UseOnCharacter).
+   none is picked. It also clears the count of frames the item page's words wait. Runs when an item is used on a
+   character (ItemScreen_UseOnCharacter).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1253,7 +1216,7 @@ char *format_selected_item_text(void) {
     } else {
         strcpy(D_007204E0, D_0070DDE8);
     }
-    gUiScreen->unk3073 = 0;
+    gUiScreen->wordsWait = 0;
     return D_007204E0;
 }
 

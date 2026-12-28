@@ -33,7 +33,7 @@
 
    Games: File 2 only.
    Versions: Japanese. */
-void Item_ReportTransferF2(DrawObjFull *o, s32 owner, s32 item) {
+void Item_ReportTransferF2(DrawObjFull *o, s32 owner, u8 item) {
     s32 index;
 
     if (owner != 0) {

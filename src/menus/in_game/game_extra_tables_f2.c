@@ -4,7 +4,7 @@
 #include "src/menus/in_game/game_extra_tables_f2.h"
 
 u32 D_00715B90[4] = {
-    (u32)Effect_StartWithNoMotion, (u32)func_00547AA0, (u32)Effect_FreePartsAndSlotAF2, 0x00000000U,
+    (u32)Effect_StartWithNoMotion, (u32)Effect_StepSplashPieces, (u32)Effect_FreePartsAndSlotAF2, 0x00000000U,
 };
 
 u32 D_00715C50[4] = {
@@ -82,12 +82,26 @@ u32 D_0074DEA0[24] = {
 };
 
 u32 D_006D5CD0[20] = {
-    (u32)Job_RollThreeDigitCode, (u32)func_006E6310, (u32)Job_AskToSetFlag,
-    (u32)Job_RunThreeDigitLock, (u32)tick_record_selected_transition_channel,
-    (u32)Job_ShowFiveModelPairs, (u32)Job_UseItemAtSpot, (u32)EffectJob_EndAtOnce, (u32)Job_ShowDoorDamage,
+    (u32)Job_RollThreeDigitCode,
+    (u32)func_006E6310,
+    (u32)Job_AskToSetFlag,
+    (u32)Job_RunThreeDigitLock,
+    (u32)tick_record_selected_transition_channel,
+    (u32)Job_ShowFiveModelPairs,
+    (u32)Job_UseItemAtSpot,
+    (u32)EffectJob_EndAtOnce,
+    (u32)Job_ShowDoorDamage,
     (u32)func_006E7130,
-    (u32)ItemJob_TakeItemAndSetFlag, (u32)func_006E7250, (u32)Job_AskAndClaim, (u32)func_006E7510, (u32)func_006E75A0,
-    (u32)Job_FlagActionInZone, (u32)Job_FlagPlayersLowInRooms, (u32)Job_Clear, (u32)Job_Clear, 0x00000000U,
+    (u32)ItemJob_TakeItemAndSetFlag,
+    (u32)func_006E7250,
+    (u32)Job_AskAndClaim,
+    (u32)func_006E7510,
+    (u32)Job_PickMusicForEnemySet,
+    (u32)Job_FlagActionInZone,
+    (u32)Job_FlagPlayersLowInRooms,
+    (u32)Job_Clear,
+    (u32)Job_Clear,
+    0x00000000U,
 };
 
 u32 D_006D5D30[60] = {

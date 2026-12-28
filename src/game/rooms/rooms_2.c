@@ -2,6 +2,8 @@
 /* Rooms. */
 
 #include "common.h"
+#include "enemy_set_route_work.h"
+#include "route_points.h"
 #include "ver.h"
 #include "object.h"
 #include "game.h"
@@ -127,20 +129,9 @@ extern u8 D_006ED780[][2];
 void *Zone_FindDoor(u8 id);
 void bind_model_slot_to_pose(u8 k, Mat44 *m);
 
-/* The work record of an enemy set on a route: the route points it was given at 0x10 and 0x16. */
-typedef struct {
-    u8 pad0[0x10];
-    s16 unk10;
-    u8 pad12[4];
-    s16 unk16;
-    u8 unk18;
-} RouteEdgeWork;
-
 s8 *EnemySet_FindRouteList(EnemySet *rec);
 void EnemySet_TakeOffRoute(EnemySet *rec);
 void Route_RoomsEitherSide(EnemySet *o, s8 *ring, s8 at, s8 *out);
-s8 Route_FindNearestPoint(f32 *pos, s8 to, s8 a, s8 b);
-s8 Route_PickPointNearby(f32 *pos, s8 to, s8 a, s8 b, s32 c);
 void EnemySet_StartRouteWait(EnemySet *rec, u8 *place);
 
 /* Picks the next step (o's byte 0x18) for an enemy set entry that is not enabled (8), marked by bits 1 and 2 of 0x45
@@ -474,7 +465,7 @@ void EnemySet_TakeOffRoute(EnemySet *rec) {
 
 /* Starts an enemy set on its route: finds its room in the route, picks its first point and publishes its position.
    Both games. */
-void EnemySet_PlaceOnRoute(EnemySet *rec, RouteEdgeWork *w) {
+void EnemySet_PlaceOnRoute(EnemySet *rec, EnemySetRouteWork *w) {
     f32 pos[3];
     s8 tri[3];
     s8 *seq;
@@ -501,12 +492,12 @@ void EnemySet_PlaceOnRoute(EnemySet *rec, RouteEdgeWork *w) {
     pos[0] = rec->pos[0];
     pos[1] = rec->pos[1];
     pos[2] = rec->pos[2];
-    w->unk10 = Route_FindNearestPoint(pos, *p1, *p2, tri[0]);
-    w->unk16 = Route_PickPointNearby(pos, *p1, *p2, tri[0],
-                                                                                      (s8)w->unk10);
+    w->nearestPoint = Route_FindNearestPoint(pos, *p1, *p2, tri[0]);
+    w->endPoint = Route_PickPointNearby(pos, *p1, *p2, tri[0],
+                                                                                      (s8)w->nearestPoint);
     EnemySet_StartRouteWait(rec, (u8 *)w);
     write_record_position_flags(rec, pos, 0, (u8)at);
-    w->unk18 = 0;
+    w->step = 0;
 }
 
 #ifndef VERSION_F2

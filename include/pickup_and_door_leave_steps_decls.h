@@ -21,8 +21,8 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind);
 void Actor_SetTrackRestartMarks(DrawObjFull *o);
 s32 is_session_submode_1_or_2(void);
 #ifdef VERSION_F2
-s32 pickup_confirmation_ui_service(DrawObjFull *o); /* File 2's takes the character only */
+s32 Menu_RunPickUpQuestion(); /* File 2's takes the character only */
 #else
-s32 pickup_confirmation_ui_service(DrawObjFull *o, s32 a);
+s32 Menu_RunPickUpQuestion();
 #endif
 #endif

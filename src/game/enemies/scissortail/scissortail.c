@@ -74,7 +74,7 @@ void Scissortail_PlayMotionLoops(Thing *t) {
         }
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             if (--t->timer1 <= 0) {
                 Scissortail_StartIdle(t);
             }
@@ -122,7 +122,7 @@ void Scissortail_TurnInPlace(Thing *t) {
                 t->rot[1] += t->turnStep;
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -156,10 +156,10 @@ void Scissortail_HoldThenReact(Thing *t) {
                 Scissortail_ReactToTarget(t);
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Scissortail_ReactToTarget(t);
         }
         break;
@@ -195,7 +195,7 @@ void Scissortail_TurnToTarget(Thing *t) {
         } else {
             t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnStep);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -224,7 +224,7 @@ void Scissortail_GoIntoHiding(Thing *t) {
         Enemy_ForgetTargets(t);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Scissortail_SetAction(t, 1, 2);
         }
         break;
@@ -233,7 +233,7 @@ void Scissortail_GoIntoHiding(Thing *t) {
         Scissortail_StartMotion(t, 6);
         break;
     case 3:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2] = 0;
         }
         break;
@@ -265,7 +265,7 @@ void Scissortail_ComeOutOfHiding(Thing *t) {
         t->timer3 = 600 / gFrameStep;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Scissortail_StartIdle(t);
         }
         break;
@@ -304,10 +304,10 @@ void Scissortail_LandAfterFall(Thing *t) {
                 Scissortail_SetAction(t, 4, 1);
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Scissortail_SetAction(t, 4, 2);
         }
         break;
@@ -335,7 +335,7 @@ void Scissortail_GetUp(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp <= 0) {
                 Scissortail_SetAction(t, 4, 0);
             } else {
@@ -364,7 +364,7 @@ void Scissortail_FallDead(Thing *t) {
         Scissortail_StartMotion(t, 0x26);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (gEnemySets[t->set].respawn == 1) {
                 Scissortail_SetAction(t, 4, 4);
             } else {
@@ -403,13 +403,13 @@ void Scissortail_LieUntilRespawn(Thing *t) {
         if (--t->timer1 < 0) {
             Scissortail_SetAction(t, 4, 1);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
         if (gEnemySetTimer[t->set] == 0xFF) {
             Scissortail_SetAction(t, 4, 1);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 2;
@@ -449,7 +449,7 @@ void Scissortail_AppearWhenTargeted(Thing *t) {
         Enemy_SendChangedMessage(t, 0x32);
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Scissortail_SetAction(t, 1, 0x10);
         }
         break;
@@ -481,7 +481,7 @@ void Scissortail_GetUpWhenTargeted(Thing *t) {
             Enemy_ForgetTargets(t);
             t->tellOthers = 7;
         } else {
-            Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+            Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         }
         break;
     case 2:
@@ -493,7 +493,7 @@ void Scissortail_GetUpWhenTargeted(Thing *t) {
         Scissortail_StartMotion(t, 0x1A);
         break;
     case 3:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (Enemy_PickTarget(t, 0xFA)) {
                 Scissortail_ReactToTarget(t);
             } else {
@@ -533,7 +533,7 @@ void Scissortail_RiseWhenTargeted(Thing *t) {
         Enemy_SendChangedMessage(t, 0x32);
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (Enemy_PickTarget(t, 0xFA)) {
                 Scissortail_ReactToTarget(t);
             } else {
@@ -580,7 +580,7 @@ void Scissortail_WaitHiddenThenHold(Thing *t) {
                 Scissortail_StartIdle(t);
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }

@@ -55,7 +55,6 @@ init_sixteen_model_work_records = 0x005441E0; // type:func
 Actor_UpdateActiveBank = 0x00544250; // type:func
 init_matrix_and_start_requested_motion = 0x005442C0; // type:func
 Actor_StartRequestedMotion = 0x00544320; // type:func
-evaluate_timeline_pose_as_single_key_or_quadratic_position_and_degree_angles = 0x005444A0; // type:func
 tick_surface_mark = 0x00544DA0; // type:func guess
 // src: BEHAVIOUR runs the motion events of characters or enemies by actor type (blind reading round 4)
 Actor_RunMotionEvents = 0x00545530; // type:func
@@ -99,7 +98,6 @@ Room_StartEffectSet = 0x00547380; // type:func
 Effects_EndFlaggedEffects = 0x005473D0; // type:func
 // src: BEHAVIOUR calls the step from the jump table of effects of this type
 Effect_RunStepByType = 0x00547410; // type:func
-func_00547AA0 = 0x00547460; // type:func
 // src: BEHAVIOUR Plays the effect's start sound once, then casts a short segment downward. On the first hit it marks the effect as landed and starts a splash effect there.
 Effect_StartSplashOnFloorHit = 0x005477D0; // type:func
 func_00547F30 = 0x005478F0; // type:func
@@ -108,7 +106,6 @@ Effect_UpdateSpinParticle = 0x00547AD0; // type:func guess
 Eff_SpawnJitterBurst7B = 0x00547C60; // type:func
 // src: BEHAVIOUR creates effect 0x7A, drops the burst point to the floor height and emits the short burst
 Effect_SpawnFloorBurst = 0x00547E30; // type:func
-func_00548520 = 0x00547EE0; // type:func
 // src: BEHAVIOUR sets the scale from the first parameter and, when the second is set, the tint and size
 Effect_InitScaledAndTinted = 0x005481B0; // type:func
 func_005488B0 = 0x00548270; // type:func
@@ -139,7 +136,7 @@ Coll_IsLineBlocked = 0x0054BB80; // type:func
 Zone_FindFacedBoxSide = 0x0054BC30; // type:func
 // src: BEHAVIOUR nearest triangle a moving sphere touches
 Coll_NearestTriangleHitWithRadius = 0x0054BEB0; // type:func
-query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate = 0x0054C1C0; // type:func
+Coll_FindBallHit = 0x0054C1C0; // type:func
 Task_CopyTargetAnchor = 0x0054CB70; // type:func guess
 // src: BEHAVIOUR blind reading round 4: ours does not say grab
 Player_StartGrabbed = 0x0054D560; // type:func
@@ -153,14 +150,12 @@ Effect_StartAtTargetBone = 0x0054E820; // type:func
 Eff_SpawnBoneFollow65 = 0x0054E930; // type:func
 // src: BEHAVIOUR emits child effects 0x66 and floor-snapped 0x67 from effect 0x65
 Eff_StepBoneFollow65Children = 0x0054EAC0; // type:func
-update_child_resource65_delay_follow_and_detach_work_candidate = 0x0054EBE0; // type:func
 update_camera_adjusted_effect = 0x0054F0C0; // type:func guess
 Zone_PlaceActorAtLift = 0x0054FD40; // type:func
 // src: BEHAVIOUR the value (2 or 6) of the first kind-6 zone with this id; -1 when none
 Zone_GetKind6Value = 0x0054FEE0; // type:func
 // src: BEHAVIOUR checks whether actor reached matching type-6 lift floor zone
 Zone_CheckLiftFloor = 0x0054FF60; // type:func
-func_005510C0 = 0x00550110; // type:func
 Char_FindPosePlace = 0x00550650; // type:func
 Char_StartDoorOrPose = 0x00550690; // type:func
 // src: BEHAVIOUR searches the 16-byte table for the value, 0xFF when absent
@@ -200,7 +195,6 @@ Pose_LaunchArc = 0x00552A10; // type:func
 Actor_AddRotatedVelocity = 0x00552BE0; // type:func
 // src: BEHAVIOUR An effect's update: step 0 takes its owner's position as its offset and waits 10 frames in step 1, then Shot_H (blind reading round 4)
 Effect_HoldThenFree = 0x00552D70; // type:func
-func_005534E0 = 0x00552F50; // type:func
 // src: BEHAVIOUR An effect's update: step 0 lowers its z by 400; step 1 counts unkC down while unk116 is clear (blind reading round 4)
 Effect_OffsetThenCountdown = 0x00553400; // type:func
 // src: BEHAVIOUR moves 50 units a frame along its matrix; at the end of its life or on a hit picks the effect that replaces it or is released
@@ -268,7 +262,6 @@ Actor_SetTrackRestartMarks = 0x0055EFB0; // type:func
 or_primary_motion_track_flags_82 = 0x0055EFF0; // type:func
 initialize_scalar_frame_record_bind = 0x0055F010; // type:func guess
 tick_track_frame = 0x0055F0A0; // type:func guess
-bind_primary_whole_model_motion_with_frame_blend_flags_and_initial_root_delta = 0x0055F170; // type:func
 Actor_AdvanceMainMotion = 0x0055F480; // type:func
 Actor_BlendTracks = 0x0055F600; // type:func
 Char_StartMotionOnTrack = 0x0055F640; // type:func guess
@@ -429,7 +422,6 @@ draw_choice_cursor = 0x00579430; // type:func
 Prompt_DrawBox = 0x005794E0; // type:func
 // src: BEHAVIOUR Saves the actor's action and substate, enters a new action and substate and sets its control value to 24 (blind reading round 4)
 Enemy_SetAction = 0x0057A480; // type:func
-select_interaction_response_code_from_actor_policy_and_contact_candidate = 0x0057A8E0; // type:func
 Npc_MayInteractWith = 0x0057B050; // type:func
 Enemy_SendChangedMessage = 0x0057B350; // type:func
 // src: BEHAVIOUR Moves an enemy set entry to where a door link leads and tells the other players
@@ -659,7 +651,6 @@ Job_WaitIfPlayerBusy = 0x0058EAB0; // type:func
 // src: BEHAVIOUR shows message for 60 frames before yes/no prompt and updates player flags
 Job_StepPromptWait = 0x0058EC20; // type:func
 admit_flag68_timer_callback = 0x0058EE20; // type:func guess
-render_registered_timer_digits_or_pulsing_status_glyph_candidate = 0x0058EEE0; // type:func
 // src: BEHAVIOUR when classify_timed_claim_slot_against_local reports 1 it clears the flag and ends the job; asks again every 300 frames
 InteractionJob_WaitForClaim = 0x00590140; // type:func
 // src: BEHAVIOUR A job test: returns 1 when args[0] has bit 0 set and another player is in action 1, step 0xC5 or 0xC8; otherwise 0.
@@ -683,7 +674,6 @@ Npc_WayStand = 0x005929D0; // type:func
 Char_TurnToward = 0x00592B10; // type:func
 Npc_WayWalkTo = 0x00592D00; // type:func
 Npc_WayRunTo = 0x00592ED0; // type:func guess
-tick_FB7_three_explicit_yaw_alignment_and_control_request_completion_candidate = 0x005930B0; // type:func
 run_step_0f_until_within_50 = 0x00593300; // type:func
 run_step_10_until_within_50 = 0x005933E0; // type:func
 Npc_WayUseZone = 0x005934C0; // type:func guess
@@ -746,7 +736,6 @@ Zone_MarkUsedAndFlagPlayer = 0x00599120; // type:func guess
 set_missing_session_flag = 0x0059A140; // type:func guess
 // src: BEHAVIOUR sets an event flag or a player flag named by the zone, optionally with a message, for whom the zone is meant
 Zone_SetFlagOnEntry = 0x0059A1E0; // type:func
-collision_proxy_consume_query_or_destroy_inventory_content_and_publish_flag_candidate = 0x0059A430; // type:func
 Zone_ResetKind5 = 0x0059A7C0; // type:func
 // src: BEHAVIOUR a player or enemy that touches a room object of kind 2, 4, 5 or 6; ladder or door route by kind; faces the object
 Zone_StartReactionOnTouch = 0x0059ABF0; // type:func
@@ -873,13 +862,11 @@ Render_SetUpperMaskBit = 0x005AEAF0; // type:func
 trace_contact_surface = 0x005AEB20; // type:func guess
 Effect_SpawnContactByKind = 0x005AECD0; // type:func
 Eff_SpawnPlayerHitByFloor = 0x005AF510; // type:func
-spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate = 0x005AF680; // type:func
 // src: BEHAVIOUR makes the table hit effect of a contact kind and plays its sound
 Effect_SpawnTableHitWithSound = 0x005AFA00; // type:func
 Effect_SpawnGlint = 0x005AFCA0; // type:func guess
 Enemy_DripBlood = 0x005B0370; // type:func
 Effect_Spawn41AtActor = 0x005B0620; // type:func guess
-spawn_table_counted_directional_type19_effect_burst_candidate = 0x005B09F0; // type:func
 Effect_SpawnTurned5CAndBurst = 0x005B1190; // type:func
 Effect_NewFollowing1A = 0x005B1500; // type:func
 // src: BEHAVIOUR Sets up the parts of a room item by its id (four ids have their own part numbers) (blind reading round 4)
@@ -946,7 +933,6 @@ Effect_SpawnSurfaceEffect = 0x005BDE10; // type:func
 // src: BEHAVIOUR a point at an actor or at one of its joints plus a turned offset (effects_f1.c)
 Effect_GetSpawnPoint = 0x005BDED0; // type:func
 Effect_SpawnCharacterSplashes = 0x005BDFF0; // type:func guess
-func_005B9E50 = 0x005BE4A0; // type:func
 // src: BEHAVIOUR passes the three floats of D_0048BE14 to Effect_SetTint and sets the size from the fourth (effects.c) (call sites: floor_effects_and_bone_points.c,enemy_frames_and_small_tasks_f2.c) (review-15)
 Effect_SetDefaultTint = 0x005BE8A0; // type:func
 func_005BA2B0 = 0x005BE900; // type:func
@@ -1050,7 +1036,6 @@ Msg_TickCue = 0x005C3CB0; // type:func
 Msg_Queue = 0x005C3CF0; // type:func
 Msg_GetSpeaker = 0x005C3DC0; // type:func
 Msg_ShowNext = 0x005C3EF0; // type:func
-func_005BF950 = 0x005C4160; // type:func
 // src: BEHAVIOUR copies up to 15 position pairs from a roster slot's list into gMsgWork's per-slot arrays (MsgSet a[] and b[] at 0x8C bytes a slot)
 MsgSet_LoadMoves = 0x005C46A0; // type:func
 // src: BEHAVIOUR releases the model slot of players 0 to 3 and the first motion family
@@ -1059,7 +1044,7 @@ Msg_ReleasePlayerModels = 0x005C4750; // type:func
 Msg_SetCharacterLists = 0x005C47B0; // type:func guess
 // src: BEHAVIOUR true for 0xFF or an id in either of the two lists
 Msg_IsCharacterReserved = 0x005C4830; // type:func guess
-// src: BEHAVIOUR appends a character id to the list D_0070E4F0 (reserved is a guess)
+// src: BEHAVIOUR appends a character id to the list gMsgTakenCharacters (reserved is a guess)
 Msg_AddReservedCharacter = 0x005C48C0; // type:func guess
 // src: BEHAVIOUR takes a free player slot for each character the message's set entries ask for
 Msg_ReserveCharacters = 0x005C48F0; // type:func
@@ -1105,8 +1090,6 @@ Char_UseItem = 0x005C8A20; // type:func
 Item_CombineRoomAndHeld = 0x005C8BB0; // type:func
 Item_SwapRoomItemAndLog = 0x005C8EC0; // type:func
 Item_PickUpFromRoom = 0x005C9090; // type:func
-swap_owned_resource_contents_with_peer_claims_and_authority_reporting_candidate = 0x005C9280; // type:func
-consume_actor_content_one_nine_eight_with_parameterized_instance_paths_candidate = 0x005C9CE0; // type:func
 Char_DropHeldItems = 0x005CA1F0; // type:func
 remove_resource_position_marker = 0x005CA8A0; // type:func
 ItemMenu_RowHasValue = 0x005CA940; // type:func
@@ -1486,7 +1469,6 @@ Char_LevelGunAndPlayShort = 0x0060DBB0; // type:func guess
 // src: BEHAVIOUR Tilts like Char_StepTilt, but turns the character half way round first and times the tilt against half the motion
 Char_StepTiltTurnF2 = 0x0060DD80; // type:func
 Char_LevelGunAndPlay = 0x0060E180; // type:func guess
-compose_related_actor_pair_node0d_pose_correction_from_timer_candidate = 0x0060F090; // type:func
 // src: BEHAVIOUR empties the room's 32 route nodes (rp-C9)
 Nav_ResetNodes = 0x00610030; // type:func
 Nav_SetUp = 0x006100B0; // type:func
@@ -1846,12 +1828,10 @@ Char_StepToDoorSpot = 0x00642CF0; // type:func
 Char_StepDoor = 0x006434F0; // type:func
 // src: BEHAVIOUR blind reading round 4: the reader's name says what the code does
 Player_UseDoor = 0x00643AD0; // type:func
-actor_action_one_state5f_anchor_motion_and_model_root_compensation_candidate = 0x00643D20; // type:func
 actor_action_one_step1e_motion_three = 0x00644B80; // type:func guess
 actor_action_one_step39_anchor = 0x00644D50; // type:func guess
 actor_action_one_states21_22_motion = 0x00644EA0; // type:func guess
 actor_action_one_step25_completion = 0x006453B0; // type:func guess
-func_0063F060 = 0x00645860; // type:func
 // src: BEHAVIOUR goes through a door: plays the door motion for its frames, then fades out and changes room
 Char_GoThroughDoor = 0x00646480; // type:func
 // src: BEHAVIOUR blind reading round 4: the reader's name says what the code does
@@ -1881,7 +1861,6 @@ Char_LoadFaceMotion = 0x00652D30; // type:func
 Char_BindFaceMotionSlot = 0x00652FC0; // type:func
 // src: BEHAVIOUR Steps the face-motion slots of message scenes and blends their weights into the face nodes
 Char_StepFaceMotions = 0x00653100; // type:func
-blend_six_face_matrix_banks_and_rebuild_basis_candidate = 0x006533C0; // type:func
 f2_func_00657550 = 0x00657550; // type:func
 // src: BEHAVIOUR Hides the actor, unless its variant byte at 5 is 2: while Options.scenario is 0x15 to 0x17 and the event flag  (blind reading round 4)
 Enemy_HideIfRoomDone = 0x0065B4E0; // type:func
@@ -1926,7 +1905,6 @@ Player_SendItemChanges = 0x00660D40; // type:func
 Room_EnemyIsOurs = 0x00660E80; // type:func
 copy_entire_room_entity_registry_state = 0x00660F20; // type:func guess
 invalidate_local_registry_ownership = 0x00660F70; // type:func guess
-instantiate_table_driven_render_effect_or_delayed_effect_spawner = 0x00661170; // type:func
 bind_effect_resource_id_model_index = 0x006617A0; // type:func guess
 // src: BEHAVIOUR blind reading round 4: the reader's name says what the code does
 IdList_IndexOf = 0x00661830; // type:func
@@ -2001,7 +1979,6 @@ Enemy_MoveByMotion = 0x00669A30; // type:func
 GMutant_SetMotion = 0x00669B60; // type:func
 // src: BEHAVIOUR runs one joint's scale tracks (D_006DF170) by a frame and scales its bone; run for each of the 22 joints
 GMutant_SwellJoint = 0x00669C30; // type:func
-func_00659040 = 0x0066A440; // type:func
 // src: BEHAVIOUR steps through the eight motions of a stagger
 GMutant_NextStaggerMotion = 0x0066A810; // type:func
 GMutant_IsInDeathRouteStep = 0x0066ACC0; // type:func guess
@@ -2201,7 +2178,6 @@ Scr_IfOffline = 0x006742B0; // type:func
 Crowd_ClearFigures = 0x006743A0; // type:func
 // src: BEHAVIOUR ingame.c kind 0x11 swaying crowd prop group renderer
 CrowdProp_DrawSwayGroup = 0x00674430; // type:func
-func_00663560 = 0x00674640; // type:func
 // src: BEHAVIOUR ingame.c kind 0x25 low-detail zombie crowd curve and skin renderer
 LowZombie_DrawCrowd = 0x00674840; // type:func
 // src: BEHAVIOUR function: Runs the zombie's current moving step, for the kinds that need nothing extra. (C name func_006657A0; table 6E4CF0[6]; src/both_games/game/enemies/zombie/zombie.c:361)
@@ -2542,7 +2518,7 @@ Weapon_SelectMotionSet = 0x0068FF20; // type:func
 interpolate_key_pairs_and_mark_end = 0x00690520; // type:func
 // src: BEHAVIOUR empty body; a function table points at it
 Overlay_EmptyStub = 0x00690670; // type:func guess
-Switch_RunAnimation = 0x00690680; // type:func guess
+Switch_RunMotion = 0x00690680; // type:func guess
 // src: BEHAVIOUR BEHAVIOUR: sets a slot's pose from the first segment of its curve without advancing it; only the drafts call it
 set_door_slot_pose_from_first_key = 0x00690B30; // type:func
 // src: BEHAVIOUR BEHAVIOUR: File 2 draft: picks the program from the door zone (kinds 0 and 2), binds the model, marks the slot busy and starts the first move, like start_door_slot_program does for a character; caller
@@ -2903,7 +2879,7 @@ build_file_icon_packet = 0x006B8BA0; // type:func guess
 // src: BEHAVIOUR one upload packet per palette (nclut) of the map or of the files screen background
 append_palette_uploads = 0x006B8E50; // type:func guess
 append_map_psm4_texture_upload_reference = 0x006B8ED0; // type:func guess
-append_map_tile_sprite_packet_from_cached_uv_and_draw_state_candidate = 0x006B8F20; // type:func
+Map_AddRoomSprite = 0x006B8F20; // type:func
 append_sprite_blend_state = 0x006B9290; // type:func guess
 append_sprite_texture_setup = 0x006B94B0; // type:func guess
 append_sprite_geometry = 0x006B9610; // type:func guess
@@ -2914,7 +2890,6 @@ append_background_sprite = 0x006B9720; // type:func
 set_files_background_draw_list = 0x006B99E0; // type:func
 // src: BEHAVIOUR draws three pieces at x from D_0023B208 (y 28) and the piece of the current tab D_00723F9E, then scrolls the background; a draft
 draw_screen_tab_strip = 0x006B9A00; // type:func
-func_006AA210 = 0x006B9B10; // type:func
 // src: BEHAVIOUR sets tintSteps from the local player's virus level and recolours the palette only when they changed
 update_files_background_tint = 0x006BA190; // type:func
 // src: BEHAVIOUR sets tint steps and colour for the local player's virus level unconditionally and restarts the sparks (sparkFrame = 0)
@@ -2959,7 +2934,6 @@ Menu_LoadPlayerItems = 0x006BD3C0; // type:func
 fill_item_cell_text = 0x006BD890; // type:func
 // src: BEHAVIOUR clears three bytes and three halfwords of the screen state (InvScreen.a, .b) and optionally turns byte 0x303B from 3 into 2
 reset_item_screen_marks = 0x006BDDD0; // type:func
-func_006AE420 = 0x006BDE70; // type:func
 // src: BEHAVIOUR caller (the script step in item_use_prompt.c) calls it with a flag number, then FlagBank_Set(flag): it opens the menu in mode 3 with the flag in the upper half
 show_obtained_file = 0x006BE330; // type:func
 // src: BEHAVIOUR callers: item confirm screens, file list menu, room change; closes whichever page gOpenMenuPage names and resets the shared menu state
@@ -3002,7 +2976,6 @@ is_item_page_ready = 0x006C4510; // type:func guess
 // src: BEHAVIOUR item ids 0x1C 0x1D 0x72 0x9B-0x9F 0x136 0x137 0x13A-0x13D 0x198-0x19A: the same list item_shows_count uses to show a quantity
 is_countable_item = 0x006C4660; // type:func guess
 test_same_content_inventory_pair = 0x006C4700; // type:func guess
-func_006B4C70 = 0x006C47F0; // type:func
 // src: BEHAVIOUR draws the digit sprites of a count string at the row position, skipping leading zeros
 draw_item_count_digits = 0x006C4EB0; // type:func
 // src: BEHAVIOUR draws sprite 0x12 (40 by 16) at the slot position of the item in hand; draw_item_counts calls it for the slot whose id is the hand item
@@ -3019,7 +2992,6 @@ format_selected_item_text = 0x006C5570; // type:func
 draw_menu_border = 0x006C55E0; // type:func
 // src: BEHAVIOUR counts the sprites of a list that ends with a negative id; callers outside part 24: file_screen_pages_f2.c,inventory_drawing_f2.c (review-24)
 count_sprites = 0x006C5720; // type:func guess
-func_006B5B60 = 0x006C5750; // type:func
 // src: BEHAVIOUR draws the backdrop, player tabs, lists, action buttons, counts, virus percent when a player is selected
 draw_inventory_screen = 0x006C5CC0; // type:func
 // src: BEHAVIOUR copies src[from..to) and decodes it with String_CopyInverted into the buffer
@@ -3114,7 +3086,7 @@ scale_push_to_depth = 0x006CDB30; // type:func guess
 find_closest_point_on_segment = 0x006CDB90; // type:func guess
 // src: BEHAVIOUR blind reading round 4: the reader's name, in the house style
 Vec3_PushPastSphere = 0x006CDC60; // type:func
-resolve_directed_angular_volume_contact_point_candidate = 0x006CDD10; // type:func
+Hit_FindBallInCone = 0x006CDD10; // type:func
 set_shadow_from_hit_shape = 0x006CE160; // type:func
 set_shadow_from_shadow_def = 0x006CE220; // type:func guess
 set_push_wall = 0x006CE390; // type:func guess
@@ -3747,8 +3719,8 @@ D_0070E4D0 = 0x00755B40;
 D_0070E4D1 = 0x00755B41;
 D_0070E4D2 = 0x00755B42;
 D_0070E4D4 = 0x00755B44;
-D_0070E4F0 = 0x00755B60;
-D_0070E510 = 0x00755B80;
+gMsgTakenCharacters = 0x00755B60;
+gMsgNamedCharacters = 0x00755B80;
 // src: BEHAVIOUR the MsgFx of the cue that is running (duration, index, text offsets): filled in by Msg_StartDueCues, counted down by tick_scene_countdown_and_clear_completion_word
 gMsgCueFx = 0x00755C20;
 D_0070E538 = 0x00755C28;
@@ -6083,3 +6055,16 @@ D_006FBAD8 = 0x0073CBB8;
 D_006FBAE0 = 0x0073CBC0;
 D_006D5950 = 0x00717950;
 gGamePlayFrames = 0x004912B8;
+D_007243B0 = 0x0076AAA0;
+D_00724530 = 0x0076AC20;
+D_007246B0 = 0x0076ADA0;
+D_007246F0 = 0x0076ADE0;
+D_006E7690 = 0x00728E20;
+D_006E72E0 = 0x00728B00;
+D_006E76C0 = 0x00728E50;
+D_006E7210 = 0x00728A50;
+D_006E7630 = 0x00728E00;
+D_006E7280 = 0x00728AC0;
+D_006DD9B0 = 0x0071EB90;
+gItemListCorner = 0x00740A90;
+gItemListTop = 0x00740A92;

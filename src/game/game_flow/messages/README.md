@@ -34,8 +34,6 @@ Drafts that do not match the game yet: `ReserveListedCharacter`, `ReserveFirstFr
 | `Msg_ApplyActorCommand` | Does one command of a message (cutscene) to one of its characters, at the command's time (Msg_RunSetMoves): 0 places and turns it (angles in degrees, turned ... |
 | `Msg_LoadAckFlags` | Online only: picks up which players have answered ("acknowledged") the message now playing |
 
-Drafts that do not match the game yet: `ReserveListedCharacter`, `ReserveFirstFreeCharacter`, `Msg_ReserveCharacters`.
-
 ### [message_attach_f1.c](message_attach_f1.c)
 
 **File 1 only.**
@@ -51,8 +49,8 @@ Drafts that do not match the game yet: `ReserveListedCharacter`, `ReserveFirstFr
 | Function | What it does |
 |---|---|
 | `Players_FindFreeSlot` | Finds a free place for a message's (cutscene's) character: the first of the message's 8 character places that is not in use, with its kind set to its place ... |
-| `Msg_AddReservedCharacter` | Adds character id v to the list of characters a message has taken (D_0070E4F0, 32 places); it does not check for room, so a 33rd would be written past the ... |
-| `Msg_IsCharacterReserved` | Says whether character id v is taken: 1 for 0xFF (no character) or an id in either list (the ones the message names, D_0070E510, then the ones it added, ... |
+| `Msg_AddReservedCharacter` | Adds character id v to the list of characters a message has taken (gMsgTakenCharacters, 32 places); it does not check for room, so a 33rd would be written past ... |
+| `Msg_IsCharacterReserved` | Says whether character id v is taken: 1 for 0xFF (no character) or an id in either list (the ones the message names, gMsgNamedCharacters, then the ones it ... |
 | `Msg_SetCharacterLists` | Starts a message's character lists afresh: fills both with 0x88 (the empty mark) and copies the n character ids (n numbers) the message names into the first |
 | `Msg_TestLocalAck` | Says whether we have answered ("acknowledged") the message now playing (1 yes, 0 no): the first mark of our "answered" byte in the game record ... |
 
@@ -111,6 +109,32 @@ Drafts that do not match the game yet: `ReserveListedCharacter`, `ReserveFirstFr
 | `Msg_Play` | Plays a message, one step per call: (0) starts the stream or movie, (1) waits for the stream, (2) waits for the movie to start, (3) runs each frame until the ... |
 | `Msg_PlayQueued` | During a room change: plays the queued messages one after the other |
 | `Msg_BeginNext` | Takes the next queued message: collects the players it is for (those in the room of its item's owner, or all), loads it and starts the fade |
+
+### [message_room_release_f2.c](message_room_release_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Msg_ReleaseRoomAndListChars` | Lets go of the room's models, effects and motions, and lists the characters that take part in the message |
+
+### [msg_place_cast_f2.c](msg_place_cast_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Msg_PlaceCast` | Puts each character of a scene where it belongs: its model, place, turn and size, and which of its parts show |
+
+### [msg_reserve_characters_f2.c](msg_reserve_characters_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Msg_IsCharacterReserved` | Whether a character is taken: 0xFF, or in one of the two lists |
+| `Msg_AddReservedCharacter` | Notes that a character is taken |
+| `Msg_ReserveCharacters` | Finds a free place for each character a message needs: first those it names, then the ones it leaves open, from those nobody has taken |
 
 ### [receive_room_message_f2.c](receive_room_message_f2.c)
 

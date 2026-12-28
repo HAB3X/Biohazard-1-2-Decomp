@@ -153,6 +153,14 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 | `Scissortail_FollowSurfaceEdge` | Follows the wall the scissortail clings to round a corner, or goes back to the last place that held it, so you see it crawl over walls and round their edges ... |
 | `Scissortail_TurnOntoWallAhead` | Turns the scissortail onto the wall it walks into: straight up it, or by an eighth to one side first when it meets the wall at a slant and that side has room |
 
+### [scissortail_init_f2.c](scissortail_init_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Scissortail_InitF2` | Sets it up: its size by its kind, the wall it hangs on, its health, and its first action by its set |
+
 ### [scissortail_init_hit_and_walls.c](scissortail_init_hit_and_walls.c)
 
 | Function | What it does |

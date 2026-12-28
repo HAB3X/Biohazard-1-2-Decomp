@@ -10,9 +10,10 @@
 #include "object.h"
 #include "thing.h"
 
+#ifndef VERSION_F2 /* File 2 has its own in npc_models_0x65_0x67_f2.c */
 /* Moves NPC model 0x67's room 0x16 scene on to its next phase and clears the phase's steps.
    Name: worked out from what it does.
-   Games: Both games.
+   Games: File 1 only.
    Versions: Japanese. */
 void Npc67_AdvancePhase(Npc *n) {
     n->scriptStep[0] = 0;
@@ -20,3 +21,4 @@ void Npc67_AdvancePhase(Npc *n) {
     n->scriptStep[2] = 0;
     n->scriptStep[3] = 0;
 }
+#endif

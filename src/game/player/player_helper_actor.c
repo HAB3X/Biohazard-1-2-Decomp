@@ -115,7 +115,7 @@ void reset_player_frame_and_step(void *o);
    room being played (gOptionsScenario[1]: the room number kept just after the scenario number in the game's options).
    Its type is 3, or 5 when the kind's byte 2 is set (neither type is named yet). Mode 1 also gives it one of the four
    attachment slots (a second model that goes with it) and shows its model part 1; other modes hide that part.
-   When the game runs it: one caller, func_005BF950 (in both games, not turned into C yet), so what the player sees is
+   When the game runs it: one caller, Msg_PlaceCast (in both games, not turned into C yet), so what the player sees is
    not shown here.
    In: kind, the row of gNpcModelTable; mode, as above. Out: the new record, or nothing (NULL, an empty pointer) when
    none is free.
@@ -125,7 +125,7 @@ void reset_player_frame_and_step(void *o);
 
    Games: Both games.
    Versions: Japanese. */
-AuxActor *Npc_NewWithOptionalAttachment(s16 kind, u8 mode) {
+AuxActor *Npc_NewWithOptionalAttachment(u16 kind, u8 mode) {
     AuxActor *o;
     AuxKind *k;
     Vec4 **look;

@@ -82,7 +82,7 @@ void AlphaHunter_IdleWatchForTarget(Thing *t) {
 
     switch (t->act[3]) {
     case 0:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             if (--t->timer1 < 0) {
                 AlphaHunter_StartIdleOrRoam(t);
             }
@@ -110,7 +110,7 @@ void AlphaHunter_IdleWatchForTarget(Thing *t) {
                 t->act[3] = 0;
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -146,7 +146,7 @@ void AlphaHunter_BackAwayStep(Thing *t) {
         t->pos[0] -= 5.0f * Angle_Sin16(t->rot[1]);
         t->pos[2] -= 5.0f * Angle_Cos16(t->rot[1]);
         AlphaHunter_TurnTowardPoint(t, tgt->pos, 0x600);
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         /* A drop of blood when the hunter's drip countdown (a byte 0xC38 into its record) runs out. */
         Enemy_DripBlood(t, (u8 *)t + 0xC38);
         break;
@@ -174,14 +174,14 @@ void AlphaHunter_TurnInPlaceStep(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
             AlphaHunter_ChangeMotion(t, 0x1C);
         }
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2] = 1;
             t->timer1 = 0x1E;
             t->rot[1] += -0x8000;
@@ -241,7 +241,7 @@ void AlphaHunter_AttackWeakTarget(Thing *t) {
         t->parts[33] &= 0xFE;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             t->rot[1] += -0x8000;
             AlphaHunter_ChangeMotionNoBlend(t, 0);
@@ -254,7 +254,7 @@ void AlphaHunter_AttackWeakTarget(Thing *t) {
         }
         break;
     case 3:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->parts[33] |= 1;
             AlphaHunter_ChangeAction(t, 1, 2); /* to AlphaHunter_StandAndAim */
         }
@@ -296,7 +296,7 @@ void AlphaHunter_Flinch(Thing *t) {
             t, t->hitWhere != 0 ? 9 : random_number(1) % 3 + 6);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (Enemy_PickTarget(t, 0xFA)) {
                 AlphaHunter_ChooseNextAction(t);
             } else {
@@ -336,7 +336,7 @@ void AlphaHunter_FallAfterHit(Thing *t) {
 #endif
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             if (t->hp <= 0) {
                 if (t->posture == 1) {
                     AlphaHunter_ChangeAction(t, 4, 2); /* to AlphaHunter_LieDownPosture1 */
@@ -378,7 +378,7 @@ void AlphaHunter_FallAfterStrongHit(Thing *t) {
         }
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             if (gEnemySets[t->set].respawn == 1) {
                 AlphaHunter_ChangeAction(t, 4, 4); /* to AlphaHunter_FadeOutAndRelocate */
             } else if (t->posture == 1) {
@@ -430,7 +430,7 @@ void AlphaHunter_LieDownPosture2(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         if (gEnemySetTimer[t->set] == 0xFF) {
             gEnemySets[t->set].dead = 0;
             t->hp = *(s16 *)&D_0071A04E[t->set * 0x60];
@@ -466,7 +466,7 @@ void AlphaHunter_LieDownPosture1(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         if (gEnemySetTimer[t->set] == 0xFF) {
             gEnemySets[t->set].dead = 0;
             t->hp = *(s16 *)&D_0071A04E[t->set * 0x60];

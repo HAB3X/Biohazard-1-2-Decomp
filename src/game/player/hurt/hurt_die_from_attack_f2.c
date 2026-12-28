@@ -1,7 +1,7 @@
 /* FILE 2 ONLY | game > player > hurt > hurt_die_from_attack_f2.c */
 /* Characters killed by an attack, File 2: the dying character turns to face its attacker, or turns its back, and plays
    its death. Five copies of one function, A to E in address order; they differ only in the table of death animations
-   each reads. File 2's hurt-action dispatcher (func_0059CC00, assembly) runs them as hurt steps 0x1C (A), 0x23 (B),
+   each reads. File 2's hurt-action dispatcher (Char_RunHurtStep, assembly) runs them as hurt steps 0x1C (A), 0x23 (B),
    0x22 (C), 0x1F (D) and 0x2B (E), going by the order of its cases; which attacks lead to each is not traced yet.
 
    Games: File 2 only.

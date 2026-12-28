@@ -88,7 +88,8 @@ void GiantSpider_WalkAboutStep(Thing *t) {
         } else {
             GiantSpider_SteerOffSurface(t);
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]); /* the animation at its row's walking speed */
+        /* the animation at its row's walking speed */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][0]);
         break;
     }
 }
@@ -123,7 +124,7 @@ void GiantSpider_Flinch(Thing *t) {
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp <= 0) {
                 GiantSpider_StartDownAfterHit(t);
                 break;
@@ -170,7 +171,7 @@ void GiantSpider_FallDownStep(Thing *t) {
         GiantSpider_PlayMotion(t, 0xF, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 GiantSpider_StartAction(t, 4, 1);
             } else {
@@ -202,7 +203,7 @@ void GiantSpider_GetUpStep(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp <= 0) {
                 GiantSpider_StartAction(t, 4, 0);
             } else {
@@ -233,14 +234,14 @@ void GiantSpider_DieStep(Thing *t) {
         gEnemySets[t->set].dead = 1;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             GiantSpider_PlayMotion(t, 0x15, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 2;
@@ -270,7 +271,7 @@ void GiantSpider_GetUpOtherSideStep(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp <= 0) {
                 GiantSpider_StartAction(t, 4, 0);
             } else {
@@ -301,14 +302,14 @@ void GiantSpider_DieOtherSideStep(Thing *t) {
         gEnemySets[t->set].dead = 1;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             GiantSpider_PlayMotion(t, 0x14, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 2;

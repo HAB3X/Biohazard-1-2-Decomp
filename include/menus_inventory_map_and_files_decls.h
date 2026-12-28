@@ -70,8 +70,8 @@ u8 * find_room_message_block(u8 id);
 char * format_selected_item_text(void);
 void MapData_SaveSnapshot(void *buf);
 u8 * SpecialItem_CopyName(s32 n);
-void func_006B4C70(void);
-void func_006B5B60(s32 player, s32 slot);
+void Menu_DrawItemPageText(void);
+void Menu_DrawPlayerItems(s32 player, s32 slot);
 s32 func_006BBCB0(void);
 u8 * get_first_screen_pack(void);
 u8 * get_item_cell_text(s32 a);
@@ -111,7 +111,7 @@ s32 Item_TakeConfirmed(DrawObjFull *o,
     u8 item);
 void cycle_ui_subpage(void);
 void draw_menu_border(void);
-void Menu_LoadPlayerItems(UiScreen *s, u8 player, s32 a);
+void Menu_LoadPlayerItems();
 void ItemMenu_Run(void);
 void Map_RunScreen(void);
 void SuspendScreen_Run(void);
@@ -170,7 +170,7 @@ extern UiSprite D_006FF188[];
 extern UiSprite D_006FF194[];
 extern UiSprite D_006FF1B0[];
 extern s16 D_006FF1E0[];
-extern s16 D_006FFC80[][2];     /* where each player's item list starts (x, y) */
+extern s16 gItemListCorner[][2];     /* where each player's item list starts (x, y) */
 extern s32 D_006FFCE0[];
 extern u8 D_0070DAB8[];
 extern u8 D_0070DAC8[];

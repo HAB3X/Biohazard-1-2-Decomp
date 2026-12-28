@@ -8,7 +8,7 @@
 void ItemSlot_PutAway(s32 slot);
 s32 Char_ItemActionBlocked(DrawObjFull *o, u8 what);
 void Char_SaveStart(DrawObjFull *o);
-void clear_answer_and_send_item_message(DrawObjFull *o, s32 kind, s32 item);
+void clear_answer_and_send_item_message();
 s32 admit_item_action_24_and_put_away_hand(DrawObjFull *o, s32 slot);
 
 #endif

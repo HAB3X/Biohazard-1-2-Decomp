@@ -49,7 +49,7 @@ typedef struct NpcCycle NpcCycle;
 void Npc_StepConversationTurn(Npc *n, NpcCycle *c);
 void Npc_StepRestoreSavedPose(Thing *t);
 void Npc_WaitForCharacterWithin300();
-void func_00600A70(void);
+void Npc_WalkRouteToNextRoom();
 
 extern SlotRecord gNpcRecords[];
 
@@ -214,7 +214,7 @@ void func_00712E00(ActorF2 *a) {
     a->unkFEB = 1;
     ActorF2_EnterState(a, 0);
     a->unk103E = 0;
-    a->unk1168 = 0;
+    a->scriptPhase = 0;
 }
 
 /* File 2: state 1 of the second kind of NPC: it is shown and goes to state 2 (alive). In the online modes where the
@@ -279,7 +279,7 @@ void func_00712FD0(Npc *n) {
    Versions: Japanese. */
 static void func_007131A0(ActorF2 *a) {
     a->unkFEC = 0;
-    a->unk1168++;
+    a->scriptPhase++;
     a->unkFEE = 0;
     a->unkFEF = 0;
 }
@@ -344,9 +344,9 @@ void func_007133F0(ActorF2 *a) {
             func_007131A0(a);
             if (node != 0) {
                 Nav_GetNodePos(a->unk113C, node);
-                a->unk1168 = 1;
+                a->scriptPhase = 1;
             } else {
-                a->unk1168 = 2;
+                a->scriptPhase = 2;
             }
             Npc_SendActionToOthers(a, 1);
         }
@@ -366,7 +366,7 @@ void func_007134E0(ActorF2 *a) {
     if (!(40.0f <= Char_GetDistance(a, a->unk113C))) {
         a->unk103E++;
         func_007131A0(a);
-        a->unk1168 = 0;
+        a->scriptPhase = 0;
         Npc_SendActionToOthers(a, 1);
     }
 }
@@ -408,13 +408,13 @@ void func_00713C90(Npc *n) {
     Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
-/* File 2: state 6 of the third kind of NPC: walks the character along its route into the next room (func_00600A70,
-   still in assembly: File 2's walk, as File 1's Npc_WalkRouteToNextRoom). func_00713AC0 runs it every frame in that
-   state.
+/* File 2: state 6 of the third kind of NPC: walks the character along its route into the next room
+   (Npc_WalkRouteToNextRoom: File 2's walk, as File 1's Npc_WalkRouteToNextRoom). func_00713AC0 runs
+   it every frame in that state.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00713CC0(void) {
-    func_00600A70();
+    Npc_WalkRouteToNextRoom();
 }
 
 /* State 7 of the third kind of NPC: it only takes its turn in the conversation.

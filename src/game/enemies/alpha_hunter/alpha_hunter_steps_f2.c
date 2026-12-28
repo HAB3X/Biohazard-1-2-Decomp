@@ -137,7 +137,7 @@ void AlphaHunter_RunAfterTargetF2(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Enemy_UpdateChaseGoal(t, 1);
         Enemy_DripBlood(t, &t->pickup);
         break;
@@ -168,7 +168,7 @@ void AlphaHunter_BackAwayStep(Thing *t) {
         t->pos[0] -= 5.0f * Angle_Sin16(t->rot[1]);
         t->pos[2] -= 5.0f * Angle_Cos16(t->rot[1]);
         AlphaHunter_TurnTowardPoint(t, tgt->pos, 0x600);
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Enemy_DripBlood(t, &t->pickup);
         break;
     }
@@ -204,7 +204,7 @@ void AlphaHunter_RecoilThenRecoverOrDie(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             if (t->hp <= 0) {
                 AlphaHunter_ChangeAction(t, 4, 0); /* to AlphaHunter_LieDownPosture2F2 */
             } else {
@@ -269,7 +269,7 @@ void AlphaHunter_AppearStep(Thing *t) {
         Enemy_SetFullColour(t);
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             AlphaHunter_StartIdleOrRoam(t);
         }
@@ -395,7 +395,7 @@ void AlphaHunter_ChangeMotionF2(Thing *t, s32 motion) {
         }
         Enemy_StartMotionLayers(t, motion, 0.0f, blend);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     }
 }
 

@@ -33,6 +33,7 @@
 #include "prompt_jobs_and_helpers_decls.h"
 #include "enums/actor_type.h"
 #include "contact_sweep_tracked_point_decls.h"
+#include "coll_find_ball_hit_decl.h"
 #ifdef VERSION_F2
 #include "contact_sweep_tracked_point_f2_names.h"
 #endif
@@ -50,8 +51,6 @@ static inline s32 Identity_S32(s32 v) { return v; }
    Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) { return v; }
 
-s32 query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate(f32 r, f32 *prev, f32 *cur, f32 *hit,
-        f32 *nrm, u32 mask, s32 b, u32 *flags);
 s32 Grid_FirstTriangleHit(f32 *prev, f32 *cur, f32 *a, f32 *b, s32 c, s32 d,
         u8 *kind);
 extern u8 gDoorOpen[];
@@ -115,8 +114,8 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
         if (rec->flags & 0x10) {
             found = 0;
             if (!(rec->info[22] & 8)) {
-                if (query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate((f32)(u32)p->radius,
-                        &prev.x, &cur.x, rec->hitPos, nrm, 0x24002, 0, &flags) == 1) {
+                if (Coll_FindBallHit((f32)(u32)p->radius,
+                        &prev.x, &cur.x, rec->hitPos, nrm, 0x24002, 0, (s32 *)&flags) == 1) {
                     *out = ((flags & 0xFFFF0000) >> 16 & 0xF00) >> 8;
                     if (flags & 2) {
                         if (gDoorOpen[*out * 0x60] == 0) {
@@ -138,8 +137,8 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
                 }
             }
             if (!(found & 0xFF)) {
-                if (query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate((f32)(u32)p->radius,
-                        &prev.x, &cur.x, rec->hitPos, nrm, 0x2FFFF, 0x4002, &flags) == 1) {
+                if (Coll_FindBallHit((f32)(u32)p->radius,
+                        &prev.x, &cur.x, rec->hitPos, nrm, 0x2FFFF, 0x4002, (s32 *)&flags) == 1) {
                     rec->hit = 1;
                     *hit = 1;
                     if (a != NULL) {

@@ -147,7 +147,7 @@ void Motion_StartWithLayout(f32 blend, DrawObjFull *o, s16 motion) {
                 o->motionTracks[0].unk8 = 0.0f;
             }
         } else {
-            bind_primary_whole_model_motion_with_frame_blend_flags_and_initial_root_delta(o, (u16 *)set->slot, motion,
+            Actor_StartWholeModelMotion(o, (u16 *)set->slot, motion,
                                                                                           0.0f, blend);
         }
     } else {

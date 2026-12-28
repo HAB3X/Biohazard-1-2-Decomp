@@ -4,6 +4,7 @@
    Games: Both games.
    Versions: Japanese. */
 #include "common.h"
+#include "job.h"
 #include "ver.h"
 #include "object.h"
 #include "game.h"
@@ -35,7 +36,7 @@ void Prompt_StartChoice(PromptJob *j, s8 side);
 s8 Prompt_StepChoice(PromptJob *j, s8 yes, s8 no);
 void display_two_cached_confirmation_strings(u16 color);
 void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 color, s32 size, char *text);
-void Job_Clear(PromptJob *j);
+void Job_Clear(Job *j);
 
 /* Asks the player a yes-or-no question, and on a yes sets a story flag.
 
@@ -90,7 +91,7 @@ void Job_StepStoryFlagQuestion(PromptJob *j) {
         break;
     case 4:
         Actor_QueueReaction(player, 0);
-        Job_Clear(j);
+        Job_Clear((Job *)j);
         break;
     }
 }

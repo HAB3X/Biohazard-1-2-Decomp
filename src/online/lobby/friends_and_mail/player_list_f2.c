@@ -265,13 +265,13 @@ void PlayerList_Build(F2PlayerView *d) {
     s32 n;
 
     clear_overlay_callback_pool();
-    if ((w = allocate_first_free_overlay_callback()) != NULL) {
+    if ((w = (NetWidget *)allocate_first_free_overlay_callback()) != NULL) {
         w->inUse = 1;
         w->drawn = 1;
         w->pic = 0x13A;
         w->unk30 = 1;
         w->channel = 0;
-        if ((w = allocate_first_free_overlay_callback()) != NULL) {
+        if ((w = (NetWidget *)allocate_first_free_overlay_callback()) != NULL) {
             w->inUse = 1;
             w->drawn = 1;
             w->pic = 0x13B;
@@ -282,7 +282,7 @@ void PlayerList_Build(F2PlayerView *d) {
             }
             /* Each of the up to 7 lines: its mark at x 40 and the line's text widget. */
             for (i = 0; i < n; i++) {
-                if ((w = allocate_first_free_overlay_callback()) == NULL) {
+                if ((w = (NetWidget *)allocate_first_free_overlay_callback()) == NULL) {
                     return;
                 }
                 w->inUse = 1;
@@ -294,7 +294,7 @@ void PlayerList_Build(F2PlayerView *d) {
                 w->task = PlayerList_ShowRowMark;
                 w->index = i;
                 w->unk10 = d;
-                if ((w = allocate_first_free_overlay_callback()) == NULL) {
+                if ((w = (NetWidget *)allocate_first_free_overlay_callback()) == NULL) {
                     return;
                 }
                 w->inUse = 1;
@@ -304,7 +304,7 @@ void PlayerList_Build(F2PlayerView *d) {
                 w->unk10 = d;
             }
             /* The two widgets at the cursor's line, the menu and the header. */
-            if ((w = allocate_first_free_overlay_callback()) != NULL) {
+            if ((w = (NetWidget *)allocate_first_free_overlay_callback()) != NULL) {
                 w->inUse = 1;
                 w->drawn = 0;
                 w->pic = 0x6D;
@@ -312,7 +312,7 @@ void PlayerList_Build(F2PlayerView *d) {
                 w->channel = 0;
                 w->task = PlayerList_DrawCaptions;
                 w->unk10 = d;
-                if ((w = allocate_first_free_overlay_callback()) != NULL) {
+                if ((w = (NetWidget *)allocate_first_free_overlay_callback()) != NULL) {
                     w->inUse = 1;
                     w->drawn = 0;
                     w->pic = 0x6E;
@@ -560,7 +560,7 @@ void FriendRows_Build(u8 *owner, s32 kind) {
     NetWidget *o;
 
     for (d = D_0024AB00[kind]; d->kind >= 0; d++) {
-        o = allocate_first_free_overlay_callback();
+        o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == 0) {
             return;
         }

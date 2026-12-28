@@ -19,7 +19,7 @@
    Versions: Japanese. */
 void SeveredArms_FinishGrab(Thing *t) {
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         SeveredArms_StartAction(t, 3, 0);
     }
 }

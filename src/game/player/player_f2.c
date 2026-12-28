@@ -829,13 +829,13 @@ void func_007036F0(Npc *n) {
     Npc_StepRestoreSavedPose(n);
 }
 
-/* State 6 of a File 2 NPC: walks it to the end of its route and into the next room (func_00600A70, not turned into C
-   yet; File 1's state 6 runs Npc_WalkRouteToNextRoom). Runs from the NPC's state list (func_00703560).
+/* State 6 of a File 2 NPC: walks it to the end of its route and into the next room (Npc_WalkRouteToNextRoom; File 1's
+   state 6 runs Npc_WalkRouteToNextRoom). Runs from the NPC's state list (func_00703560).
 
    Games: File 2 only.
    Versions: Japanese. */
 void func_00703700(Npc *n) {
-    func_00600A70(n);
+    Npc_WalkRouteToNextRoom(n);
 }
 
 /* State 3 of a File 2 NPC, the hurt state: runs Npc_WaitForLifeToSettle. Online the machine that runs the NPC first

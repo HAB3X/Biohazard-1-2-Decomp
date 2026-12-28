@@ -68,7 +68,7 @@ void GammaHunter_IdleStep(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GammaHunter_ChooseAction(t);
         }
         break;
@@ -119,7 +119,7 @@ void GammaHunter_BehindAttackStep(Thing *t) {
             }
             break;
         case 1:
-            if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+            if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
                 GammaHunter_StartAction(t, 1, 3);
             }
             break;
@@ -183,7 +183,7 @@ void GammaHunter_LungeFromWaterStep(Thing *t) {
         break;
     case 1:
         t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
-        if ((s8)Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if ((s8)Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             break;
         }
@@ -214,7 +214,7 @@ void GammaHunter_LungeFromWaterStep(Thing *t) {
         break;
     }
     case 3:
-        if ((s8)Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if ((s8)Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GammaHunter_StartAction(t, 1, 3);
         }
         if (--t->timer1 > 0) {
@@ -285,7 +285,7 @@ void GammaHunter_StepSwallowPull(Thing *t) {
             t->pos[0] += gh->pullVel[0];
             t->pos[2] += gh->pullVel[2];
         }
-        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
         }
         break;
@@ -301,7 +301,7 @@ void GammaHunter_StepSwallowPull(Thing *t) {
         GammaHunter_PlayMotion(t, 0x12, 0.0f);
         break;
     case 3:
-        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 GammaHunter_StartAction(t, 1, 3);
             } else {
@@ -332,7 +332,7 @@ void GammaHunter_SwipeStep(Thing *t) {
         Sound_StartFromBank(t, 0x6A, 1);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GammaHunter_StartAction(t, 1, 3);
         }
         break;
@@ -377,7 +377,7 @@ void GammaHunter_Flinch(Thing *t) {
         }
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GammaHunter_ChooseAction(t);
         }
         break;
@@ -443,14 +443,14 @@ void GammaHunter_LieDownStep(Thing *t) {
         if (--t->timer1 < 0) {
             GammaHunter_StartAction(t, 4, 1);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
 #ifdef VERSION_F1
     case 2:
         if (gEnemySetTimer[t->set] == 0xFF) {
             GammaHunter_StartAction(t, 4, 1);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
 #endif
     case 5:
@@ -488,7 +488,7 @@ void GammaHunter_FlinchBySide(Thing *t) {
         }
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GammaHunter_ChooseAction(t);
         }
         break;

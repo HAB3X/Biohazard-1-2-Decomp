@@ -41,7 +41,7 @@ void Item_StepWeaponParts(ItemObj *o);
    60ths of a second), and the animation ends when all six parts have run out of curve.
    Name: worked out from what it does.
 
-   Games: File 1 only.
+   Games: Both games.
    Versions: Japanese. */
 void Item_StepWeaponParts(ItemObj *o) {
     s32 b;

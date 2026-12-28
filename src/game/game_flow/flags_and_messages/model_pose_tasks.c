@@ -18,7 +18,7 @@
 
 void bind_model_slot_to_pose(u8 slot, void *pose);
 #ifdef VERSION_F2
-void func_00690E30(void *o, u8 model);
+void RoomModel_StartDoorProgram(void *o, u8 model);
 #else
 void start_door_slot_program_for_character(void *o, u8 model);
 void task_slide_door_slot_along_z();
@@ -26,14 +26,14 @@ void task_slide_door_slot_along_z();
 
 /* Passes actor o and a door's model number on to the function that picks the model's program: the list of moves
    that swing or slide the door. Zombies call it with their door model, so you see the door open as a zombie comes
-   through. File 2's function for this has no name yet (func_00690E30); File 1's is
+   through. File 2's function for this has no name yet (RoomModel_StartDoorProgram); File 1's is
    start_door_slot_program_for_character.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Actor_StartDoorModelProgram(void *o, u8 model) {
 #ifdef VERSION_F2
-    func_00690E30(o, model);
+    RoomModel_StartDoorProgram(o, model);
 #else
     start_door_slot_program_for_character(o, model);
 #endif

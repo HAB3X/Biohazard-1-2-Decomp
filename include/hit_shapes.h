@@ -76,7 +76,7 @@ u8 test_capsule_sphere_overlap(f32 radius, HitShape *capsule, const f32 *center,
 u8 test_capsule_capsule_overlap(HitShape *a, HitShape *b, f32 *push);
 void scale_push_to_depth(f32 reach, f32 distance, f32 *direction, f32 *push);
 void find_closest_point_on_segment(f32 length, f32 *start, f32 *end, f32 *dir, f32 *point, f32 *out);
-s32 Vec3_PushPastSphere(f32 *p, f32 *center, f32 *dir, f32 *out, f32 radius);
+s32 Vec3_PushPastSphere(f32 radius, f32 *p, f32 *center, f32 *dir, f32 *out);
 
 /* push_walls.c (enemy_ai.h still declares set_push_wall and clear_push_wall under their old names) */
 void set_push_wall(s8 kind, DrawObjFull **actor);

@@ -444,13 +444,12 @@ void find_closest_point_on_segment(f32 length, f32 *start, f32 *end, f32 *dir, f
     Vec3_Add(out, start, &offset.x);
 }
 
-/* Vec3_PushPastSphere: collision, push out of sphere along.
-   Works out how to push a point forward along `dir` until it is clear of a sphere (radius `radius`, centre `center`):
-   writes the push in `out` and returns 1, or returns 0 when the point is already past the sphere (further along `dir`
-   than the centre by more than the radius). The only caller, Face_UpdateEyes (player.c), uses it to push an eye's
-   look-target out of the head sphere (bone 0x15).
+/* Vec3_PushPastSphere: collision, push out of sphere along. Works out how to push a point forward along `dir` until it
+   is clear of a sphere (radius `radius`, centre `center`): writes the push in `out` and returns 1, or returns 0 when
+   the point is already past the sphere (further along `dir` than the centre by more than the radius). The only caller,
+   Face_UpdateEyes (face_update_eyes.c), uses it to push an eye's look-target out of the head sphere (bone 0x15).
    Both games. */
-s32 Vec3_PushPastSphere(f32 *p, f32 *center, f32 *dir, f32 *out, f32 radius) {
+s32 Vec3_PushPastSphere(f32 radius, f32 *p, f32 *center, f32 *dir, f32 *out) {
     f32 toCenter[3];
     f32 unitDir[3];
     f32 along;

@@ -63,7 +63,7 @@ s32 Msg_LoadResources(void) {
         Room_ReleaseSpecialModels();
     }
     Room_LoadResourcesIfChanged(gMsgWork.room2[0], gMsgWork.room2[1], gMsgWork.room2[2]);
-    func_005BF950();
+    Msg_PlaceCast();
     load_room_lighting();
     Room_ClearWork();
     Scenario_StartRenderWorkers();

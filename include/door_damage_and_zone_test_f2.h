@@ -45,7 +45,7 @@ void FlagWord_Clear(s32 row, s32 bit, s32 col);
 s32 Polygon_ContainsPointInt();
 s32 func_343D20(DoorZoneModels *z, s32 *p, s32 n, f32 height);
 s32 Zone_ItemAllows();
-s32 func_00598D10();
+s32 Zone_IsForCharacter();
 void *Zone_FindDoor(u8 id);
 
 void Door_TakeDamage(u8 room, u8 slot, s32 amount);

@@ -79,7 +79,7 @@ s32 Zone_ContainsCharacter(ActorF2 *o, DoorZoneModels *z, Vec3 *at, f32 height) 
     p[1] = at->z;
     switch (z->kind) {
     case 1:
-        if (func_00598D10(z, o) == 0) {
+        if (Zone_IsForCharacter(z, o) == 0) {
             return 0;
         }
         if (Polygon_ContainsPointInt(z, p, 4) == 0) {
@@ -142,7 +142,7 @@ s32 Zone_ContainsCharacter(ActorF2 *o, DoorZoneModels *z, Vec3 *at, f32 height) 
 }
 
 /* Where the lines between the opposite corners of a zone cross, at the zone's height.
-   Runs when func_00598990 calls it.
+   Runs when Zone_StartWalkThrough calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

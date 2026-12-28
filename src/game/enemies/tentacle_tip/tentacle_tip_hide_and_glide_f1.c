@@ -87,7 +87,7 @@ void TentacleTip_GlideToSentPose(Thing *t) {
     case 1:
         /* Piece 1: one part of the move and turn each frame; after the last, snap to the sent place and take up the
            sent action. */
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->slideStep, t->pos);
         t->rot[1] = t->rot[1] + t->slideTurn;
         if (--t->slideTime <= 0) {

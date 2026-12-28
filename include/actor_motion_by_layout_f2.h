@@ -27,7 +27,7 @@ s32 advance_track_and_extract_motion(DrawObjFull *o, u16 track, f32 tick);
 s8 Actor_AdvanceMainMotion(DrawObjFull *o, f32 tick);
 s32 Actor_StartMotionTrack(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 start, f32 blend);
 s8 flGetMotionSetLoopInfo(s32 motion, f32 *out);
-void bind_primary_whole_model_motion_with_frame_blend_flags_and_initial_root_delta(DrawObjFull *o, u16 *set, s32 motion,
+void Actor_StartWholeModelMotion(DrawObjFull *o, u16 *set, s32 motion,
                                                                                    f32 start, f32 blend);
 
 #endif

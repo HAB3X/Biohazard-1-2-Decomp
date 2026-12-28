@@ -8087,8 +8087,8 @@ D_0023BE74 = 0x0024B0BC;
 D_0023BE78 = 0x0024B0C0;
 // src: BEHAVIOUR game_setup.c comment 'the message (D_0035FFD0)', typed MsgWork *; func_005BDD10 reads ->frames, ->ended, ->scene
 gMsgWorkPtr = 0x0024B0C8;
-D_0023BE80 = 0x0024B0CC;
-D_0023BE84 = 0x0024B0D0;
+gMsgTakenCount = 0x0024B0CC;
+gMsgNamedCount = 0x0024B0D0;
 D_0023BE88 = 0x0024B0D4;
 D_0023BE8C = 0x0024B0D8;
 D_0023BE90 = 0x0024B0DC;

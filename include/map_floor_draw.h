@@ -17,7 +17,7 @@ extern DrawObjFull gPlayers[8];
 extern s32 gMapFile[];
 #endif
 s32 test_room_seen(s32 unused, s32 room);
-u8 *append_map_tile_sprite_packet_from_cached_uv_and_draw_state_candidate(MapState *map, u8 *p);
+u8 *Map_AddRoomSprite(MapState *map, u8 *p);
 s32 strlen(const s8 *s);
 s8 *strchr(const s8 *s, s32 c);
 

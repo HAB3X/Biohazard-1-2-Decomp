@@ -23,17 +23,13 @@ typedef struct NpcCycle NpcCycle;
 
 void Npc_StepConversationTurn(Npc *n, NpcCycle *c);
 void Npc_StepRestoreSavedPose(Thing *t);
-void func_00600A70(Npc *n);
+void Npc_WalkRouteToNextRoom(Npc *n);
 void Npc_WaitForLifeToSettle(Npc *n);
 
 f32 Char_GetDistance(void *o, f32 *pos);
-void Npc_WalkTo(Npc *a, f32 *to);
 s32 Npc_SendActionToOthers(ActorF2 *t, s32 a);
 
 extern u32 D_0048FE80[];
-extern u8 D_0074ED30[];
-extern u8 D_0074ED34[];
-extern u8 D_0074ED38[];
 extern f32 D_00249324;
 
 /* State 5 (File 1's set_no_hit_timer_and_restore_saved_pose): makes the character impossible to hit (no-hit timer
@@ -51,7 +47,7 @@ void func_006F8330(Thing *t) {
    Games: File 2 only.
    Versions: Japanese. */
 void func_006F8340(Npc *n) {
-    func_00600A70(n);
+    Npc_WalkRouteToNextRoom(n);
 }
 
 /* State 3 (File 1's step_wait_for_life_to_settle): waits for the character's life to settle. File 2's
@@ -83,7 +79,7 @@ void func_006F8370(void) {
    Versions: Japanese. */
 static void func_006F8730(ActorF2 *a) {
     a->unkFEC = 0;
-    a->unk1168++;
+    a->scriptPhase++;
     a->unkFEE = 0;
     a->unkFEF = 0;
 }
@@ -111,29 +107,7 @@ void func_006F8750(ActorF2 *a) {
    original's code.
    Games: File 2 only.
    Versions: Japanese. */
-#ifdef NON_MATCHING
-void func_006F89F0(ActorF2 *a) {
-    u16 i;
-    s32 off;
 
-    i = 0;
-    switch (a->room) {
-    case 0x41:
-        i = 1;
-        a->unkBB8 |= 0x4000;
-        break;
-    }
-    off = i * 0xC;
-    a->unk113C[0] = *(f32 *)(D_0074ED30 + off);
-    a->unk113C[1] = *(f32 *)(D_0074ED34 + off);
-    a->unk113C[2] = *(f32 *)(D_0074ED38 + off);
-    Npc_WalkTo((Npc *)a, a->unk113C);
-    ActorF2_EnterState(a, 1);
-    if (a->unkBB8 & 0x08000000) {
-        a->unkFD3 = 0;
-    }
-}
-#endif
 
 /* File 2: one phase of the scripted character's job, every frame. In room 0x3F, once event flag 0x2A is set (bit 0x400
    of D_0048FFF4, word 1 of the event flags) it jumps to phase 10 and tells the others. Otherwise, within 20 game units
@@ -144,7 +118,7 @@ void func_006F89F0(ActorF2 *a) {
 void func_006F8AF0(ActorF2 *a) {
     if (a->room == 0x3F && (D_0048FFF4[0] & 0x400)) {
         func_006F8730(a);
-        a->unk1168 = 0xA;
+        a->scriptPhase = 0xA;
         a->unk103E = 0;
         Npc_SendActionToOthers(a, 1);
         return;
@@ -272,7 +246,7 @@ void Npc_WalkFixedRoute(ActorF2 *a) {
             a->unk103E++;
             if (a->unk103E > 5) {
                 func_006F8730(a);
-                a->unk1168 = 0xC;
+                a->scriptPhase = 0xC;
                 Npc_SendActionToOthers(a, 1);
             } else {
                 a->unk1014 = (s16)get_yaw_between_points(a->pos, &D_0074ED50[a->unk103E].x);
@@ -339,7 +313,7 @@ void func_006F91F0(ActorF2 *a) {
     if (a->unkFE8 == 0) {
         ActorF2_EnterState(a, 1);
         func_006F8730(a);
-        a->unk1168 = 0xA;
+        a->scriptPhase = 0xA;
         Npc_SendActionToOthers(a, 1);
     }
 }
@@ -380,7 +354,7 @@ void func_006F92F0(ActorF2 *a) {
 void func_006F93C0(ActorF2 *a) {
     if (!(Char_GetDistance(a, a->unk113C) <= 40.0f)) {
         func_006F8730(a);
-        a->unk1168 = 1;
+        a->scriptPhase = 1;
         Npc_SendActionToOthers(a, 1);
     }
 }

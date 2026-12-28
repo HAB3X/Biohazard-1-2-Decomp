@@ -50,7 +50,7 @@ void Zombie_StartDoorScriptB(Thing *t) {
    Versions: Japanese. */
 void Zombie_ThirdGrabRelease(Thing *t) {
     t->moveFlags &= 0xFFDF;
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         Enemy_EnterAction(t, 1, 0x24);
         t->enemyFlags &= ~0x2000;
     }

@@ -41,7 +41,7 @@ void Dog_LieDownStepF2(Thing *t) {
         Dog_ChangeMotion(t, 0x23, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Dog_StartDown(t);
         }
         break;

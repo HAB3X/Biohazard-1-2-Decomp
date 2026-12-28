@@ -8,7 +8,7 @@
 
 /* Updates an effect of parts that follows its target's matrix, two frames at a time; at its end it starts again or is
    freed.
-   instantiate_table_driven_render_effect_or_delayed_effect_spawner hands it on to be run.
+   Effect_StartFromTable hands it on to be run.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -48,7 +48,7 @@ void Effect_UpdateTimedParts(Obj250L *e) {
         }
     } else {
         for (i = 0; i < e->nparts; i++) {
-            e->unkF4[i] = func_00661AF0(e, l->parts[i], l->ids[i], e->unk23E);
+            e->unkF4[i] = Effect_PlacePartByTrack(e, l->parts[i], l->ids[i], e->unk23E);
         }
         e->timer1 -= 2;
         e->timer2 += 2;

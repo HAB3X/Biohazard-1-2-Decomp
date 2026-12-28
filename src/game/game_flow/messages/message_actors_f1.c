@@ -50,7 +50,7 @@ static s32 ReserveFirstFreeCharacter(CastEntry *e, s32 i) {
     return 0;
 }
 
-/* Chooses the characters of a message (cutscene) as it starts (func_005BF950, not named yet and still in the
+/* Chooses the characters of a message (cutscene) as it starts (Msg_PlaceCast and still in the
    original machine code, calls it): each set entry of kind 0 (a fixed character) gets the character it names; each
    of kind 3 (any player) gets a player's character, the item holder's first when it is free, else the first one
    nobody has taken. The player sees the right people in the scene.

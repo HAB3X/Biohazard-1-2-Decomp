@@ -166,7 +166,7 @@ void draw_yes_no_cursor(NetWidget *w) {
 void spawn_clock_widget(void) {
     NetWidget *widget;
 
-    widget = allocate_first_free_overlay_callback();
+    widget = (NetWidget *)allocate_first_free_overlay_callback();
     if (widget != NULL) {
         widget->inUse = 1;
         widget->task = clock_widget_cb;
@@ -279,7 +279,7 @@ void Widget_DrawDisplayList(NetWidget *w) {
 void ui_alloc_render_record(s32 target, s8 channel) {
     NetWidget *widget;
 
-    widget = allocate_first_free_overlay_callback();
+    widget = (NetWidget *)allocate_first_free_overlay_callback();
     if (widget != NULL) {
         widget->inUse = 1;
         widget->drawn = 0;
@@ -316,7 +316,7 @@ void create_two_modal_choice_cursor_callbacks(s32 owner, s32 kind, s32 obj) {
 
     D_0062E66F[0] = 0;
     /* The first picture. */
-    w = allocate_first_free_overlay_callback();
+    w = (NetWidget *)allocate_first_free_overlay_callback();
     if (w != NULL) {
         w->inUse = 1;
         w->unk30 = 0;
@@ -333,7 +333,7 @@ void create_two_modal_choice_cursor_callbacks(s32 owner, s32 kind, s32 obj) {
         w->unk10 = (void *)obj;
         w->task = draw_yes_no_cursor;
         /* The second, blinking picture. */
-        w = allocate_first_free_overlay_callback();
+        w = (NetWidget *)allocate_first_free_overlay_callback();
         if (w != NULL) {
             w->inUse = 1;
             w->unk30 = 0;
@@ -367,7 +367,7 @@ void spawn_message_widget_with_data(s32 id, s32 arg, void *data) {
     D_0062E66F[0] = 0;
     gModalCloseId[0] = -1;
     D_0062E66E[0] = 1;
-    w = allocate_first_free_overlay_callback();
+    w = (NetWidget *)allocate_first_free_overlay_callback();
     if (w != NULL) {
         w->inUse = 1;
         w->unk30 = 0;

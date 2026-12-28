@@ -13842,3 +13842,5 @@ sftst_debout_columns = 0x002227E0;
 sfh_sofdec_stream_str = 0x00222A68;
 // src: BEHAVIOUR the "Ver." text before a tool's version (getToolVer)
 sfh_ver_str = 0x00222A88;
+gMsgTakenCount = 0x0023BE80;
+gMsgNamedCount = 0x0023BE84;

@@ -165,7 +165,7 @@ void func_00701F10(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
         start_motion_on_unmarked_tracks(t, motion, blend, start);
         Actor_SetTrackRestartMarks(t);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
     }
 }
 
@@ -205,7 +205,7 @@ void func_00708360(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
         start_motion_on_unmarked_tracks(t, motion, blend, start);
         Actor_SetTrackRestartMarks(t);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
     }
 }
 

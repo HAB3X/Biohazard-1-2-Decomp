@@ -138,7 +138,7 @@ void Zombie_ChaseEntryLoop(Thing *t) {
     u8 idx;
 
     idx = t->speedRow;
-    r = Actor_AdvanceMotionTracks(t, t->unkC40 * gEnemySpeeds[idx].mult);
+    r = Actor_AdvanceMotionTracks((DrawObjFull *)t, t->unkC40 * gEnemySpeeds[idx].mult);
     Enemy_UpdateChaseGoal(t, 1);
     Enemy_TurnTowardPoint(t, t->goalPos, t->turnSpeed);
     if (Zombie_CanChaseTarget(t) == 0 || Zombie_ChooseActionByTargetHeight(t) == 0) {
@@ -184,7 +184,7 @@ void Zombie_ChaseLoopTimeout(Thing *t) {
     u8 idx;
 
     idx = t->speedRow;
-    r = Actor_AdvanceMotionTracks(t, FIELD(t, f32, 0xC40) * gEnemySpeeds[idx].mult);
+    r = Actor_AdvanceMotionTracks((DrawObjFull *)t, FIELD(t, f32, 0xC40) * gEnemySpeeds[idx].mult);
     Enemy_UpdateChaseGoal(t, 1);
     Enemy_TurnTowardPoint(t, (f32 *)((u8 *)t + 0xC44), t->turnSpeed);
     if (Zombie_CanChaseTarget(t) == 0 || Zombie_ChooseActionByTargetHeight(t) == 0) {
@@ -229,7 +229,7 @@ void Zombie_GoToPointLoop(Thing *t) {
     f32 dz;
     s8 d;
 
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (Zombie_CanChaseTarget(t) == 0 || Zombie_ChooseActionByTargetHeight(t) == 0) {
         Enemy_TurnTowardPoint(t, (f32 *)((u8 *)t + 0xC44), t->turnSpeed);
         dx = ((DestView *)t)->x - t->pos[0];
@@ -262,7 +262,7 @@ void Zombie_WalkToBarrierOrPoint(Thing *t) {
     f32 normal[3];
     f32 off[3];
 
-    Actor_AdvanceMotionTracks(t, D_00239D80); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, D_00239D80); /* move the animation on by one frame */
     if (Zombie_CanChaseTarget(t) == 0 || Zombie_ChooseActionByTargetHeight(t) == 0) {
         Enemy_TurnTowardPoint(t, (f32 *)((u8 *)t + 0xC44), t->turnSpeed);
         dx = ((DestView *)t)->x - t->pos[0];
@@ -291,7 +291,7 @@ void Zombie_WalkToMarkLoop(Thing *t) {
     f32 dx;
     f32 dz;
 
-    if (Actor_AdvanceMotionTracks(t, 1.0f) != 2 || Zombie_CanChaseTarget(t) == 0 ||
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) != 2 || Zombie_CanChaseTarget(t) == 0 ||
         Zombie_ChooseActionByTargetHeight(t) == 0) {
         Enemy_TurnTowardPoint(t, (f32 *)((u8 *)t + 0xC44), t->turnSpeed);
         dx = ((DestView *)t)->x - t->pos[0];
@@ -346,7 +346,7 @@ void Zombie_GoToTargetNodeProbe(Thing *t) {
 
     other = *(Thing **)((u8 *)t + 0x24);
     FIELD(t, s8, 0xC82) = 1;
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (other == NULL) {
         Enemy_EndAction(t);
         return;
@@ -418,7 +418,7 @@ void Zombie_GrabASnapToTarget(Thing *t) {
         Zombie_SetMotionBlend(t, 0x40, 0);
         return;
     }
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
         t->timer1 = 4;
         t->timer2 = 0;
@@ -457,7 +457,7 @@ void Zombie_GrabAHoldClose(Thing *t) {
     } else if (link == 4 || link == 6) {
         t->act[2] = 6;
         Zombie_SetMotionBlend(t, 0x40, 0);
-    } else if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+    } else if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
         if (--t->timer1 < 0) {
             t->act[2] = 6;
             Zombie_SetMotionBlend(t, 0x40, 0);
@@ -500,7 +500,7 @@ void Zombie_GrabAHoldFar(Thing *t) {
     } else if (link == 6) {
         t->act[2] = 6;
         Zombie_SetMotionBlend(t, 0x52, 0);
-    } else if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+    } else if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
         if (--t->timer1 < 0) {
             t->act[2] = 7;
             other->unkB1C[2] = 2;
@@ -565,7 +565,7 @@ void Zombie_GrabBSnapToTarget(Thing *t) {
         Zombie_SetMotionBlend(t, 0x44, 0);
         return;
     }
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
         t->timer1 = 4;
         t->timer2 = 0;
@@ -602,7 +602,7 @@ void Zombie_GrabBHoldClose(Thing *t) {
     } else if (link == 4 || link == 6) {
         t->act[2] = 6;
         Zombie_SetMotionBlend(t, 0x44, 0);
-    } else if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+    } else if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
         if (--t->timer1 < 0) {
             t->act[2] = 6;
             other->unkB1C[2] = 0x63;
@@ -641,7 +641,7 @@ void Zombie_GrabBHoldFar(Thing *t) {
     } else if (link == 6) {
         t->act[2] = 6;
         Zombie_SetMotionBlend(t, 0x52, 0);
-    } else if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+    } else if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
         if (--t->timer1 < 0) {
             t->act[2] = 7;
             other->unkB1C[2] = 2;
@@ -768,7 +768,7 @@ void Zombie_StepBackAndDie(Thing *t) {
     flvecRotY(&off.x, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
     t->pos[0] += off.x;
     t->pos[2] += off.z;
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         Enemy_StartReactionTimerAtStep(t, 8);
         gEnemySets[t->set].dead = 1;
         Enemy_EnterAction(t, 4, 8); /* to Zombie_Reappear */
@@ -799,7 +799,7 @@ void Zombie_WalkToDoorSpot(Thing *t) {
         t->pos[0] = t->pos[0] + 5.0f * Angle_Sin16(yaw);
         t->pos[2] = t->pos[2] + 5.0f * Angle_Cos16(yaw);
     }
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
 }
 
 /* Action 7 (door): holds its pose, tells the other players where it is every 2 seconds (0x3C, 60 frames at 30 a
@@ -817,7 +817,7 @@ void Zombie_WaitInDoorway(Thing *t) {
     s16 left;
 
     actor->unkC82 = 1;
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     actor->unkAB8 = 0;
     actor->unkAB9 = 0;
     Char_StartDoorOrPose(1, *(u8 *)&D_0071A054[actor->slot], t);
@@ -878,21 +878,21 @@ void Zombie_AppearSequence(Thing *t) {
         Enemy_ResetColour(t);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             Zombie_SetMotionBlend(t, 8, 0);
             Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         }
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             Zombie_SetMotionBlend(t, 0x68, 0);
             Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         }
         break;
     case 3:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Enemy_EnterAction(t, 4, 0xC);
         }
         break;
@@ -934,19 +934,19 @@ void Zombie_AppearTimedOrSkip(Thing *t) {
         Enemy_ResetColour(t);
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             Enemy_SaveOldActionAndEnd(t);
         }
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             Zombie_SetMotionBlend(t, 0x68, 0);
         }
         break;
     case 3:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Enemy_EnterAction(t, 4, 0xC);
         }
         break;

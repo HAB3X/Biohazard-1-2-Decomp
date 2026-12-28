@@ -122,7 +122,7 @@ s32 Zone_Contains(void *z, f32 *p);
 void Job_End(Job *r, DrawObjFull *o);
 void Job_FinishPose(Job *j, void *a);
 void create_text_message_unless_suppressed(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-void func_00547AA0(Obj250L *e);
+void Effect_StepSplashPieces(Obj250L *e);
 void Camera_ForceRoomCamera(u8 id, u16 duration);
 void Licker_AlignAndMove(void *a);
 #ifdef VERSION_F2
@@ -151,7 +151,7 @@ s32 Char_ItemStepRepeatUseNarrow(DrawObjFull *o);
 s32 Char_ItemStepLeaveOnControl(DrawObjFull *o);
 s32 actor_action_two_default_zero_stub(DrawObjFull *o);
 s32 Char_MayBreakOffActionNarrow(DrawObjFull *o);
-s32 Item_SelectUseAction(DrawObjFull *o);
+s32 Item_SelectUseAction();
 s32 Char_StartOwnSpecialStep(DrawObjFull *o);
 void Char_StartMotionRef(DrawObjFull *o, void *m);
 void Enemy_SendChangedMessage(Thing *t, s32 a);
@@ -413,7 +413,7 @@ void Effect_StartWithNoMotion(Obj250L *e) {
     FIELD(e, s32, 0xC8) = 0;
     FIELD(e, s32, 0xC4) = 0;
     FIELD(e, s32, 0xC0) = 0;
-    func_00547AA0(e);
+    Effect_StepSplashPieces(e);
 }
 
 /* Creates a burst effect at a point, then drops the point down to the floor and emits a short delayed burst there.
@@ -1366,7 +1366,7 @@ void Job_SpawnEffectsOnPlayer(Job *j) {
 
     flmatInit(m);
     *(s32 *)m = 0;
-    spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate(
+    Effect_SpawnWeaponHit(
         &gPlayers[gGame.playerNo], m, &pos, 1);
     Job_Clear(j);
 }
@@ -1734,7 +1734,7 @@ void Effect_SpawnContactByKind(DrawObjFull *o, Mat44 *m, f32 *pos, s32 kind) {
         break;
     case 6:
         if (o != NULL) {
-            spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate(o, (f32 *)m,
+            Effect_SpawnWeaponHit(o, (f32 *)m,
                 (Vec3 *)pos, o->hitWeapon);
         }
         break;
@@ -1786,7 +1786,7 @@ void Effect_NewHiddenPerPlayer(void) {
         if (e != NULL) {
             e->active = 1;
             e->visible = 0; /* not drawn */
-            e->update = func_005B9E50;
+            e->update = Effect_UpdateBigBodySplashes;
 #ifdef VERSION_F2
             e->draw = Actor_DrawByKind;
 #else

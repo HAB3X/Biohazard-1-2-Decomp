@@ -253,7 +253,7 @@ void Npc_RunPhaseHandler(ActorF2 *o) {
     NpcRecordFlags *rec = &gNpcRecords[o->unkFD1];
 
     if (rec->state == 0) {
-        switch (o->unk1168) {
+        switch (o->scriptPhase) {
         case 0:
             func_007133F0(o);
             break;
@@ -269,7 +269,7 @@ void Npc_RunPhaseHandler(ActorF2 *o) {
         }
     }
     if (rec->state == 1) {
-        switch (o->unk1168) {
+        switch (o->scriptPhase) {
         case 0:
             func_007131C0(o);
             break;

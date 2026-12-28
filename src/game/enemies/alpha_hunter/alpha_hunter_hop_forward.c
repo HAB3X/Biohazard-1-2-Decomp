@@ -23,7 +23,7 @@ void AlphaHunter_HopForward(Thing *t) {
         break;
     case 1:
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 18.0f)) {
             t->act[2]++; /* on to the next piece */
             t->unkCC = 20.0f * Angle_Sin16(t->rot[1]);
@@ -41,7 +41,7 @@ void AlphaHunter_HopForward(Thing *t) {
         t->postureQuat = *gHunterPoseSources[0]->pose;
         t->quat = t->postureQuat;
         t->prevQuat = t->quat;
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
 #ifdef VERSION_F2
         if (t->layers[0].frame < 30.0f) {
             t->noHitTimer = 0xFF;
@@ -60,7 +60,7 @@ void AlphaHunter_HopForward(Thing *t) {
         t->postureQuat = *gHunterPoseSources[0]->pose;
         t->quat = t->postureQuat;
         t->prevQuat = t->quat;
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->pos, &t->unkCC);
         t->unkD0 += D_00239E3C;
         floorY = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
@@ -72,7 +72,7 @@ void AlphaHunter_HopForward(Thing *t) {
         }
         break;
     case 4:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             AlphaHunter_ChooseNextAction(t);
         }
         break;

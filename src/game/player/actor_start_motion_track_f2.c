@@ -7,7 +7,7 @@
 
 /* Starts motion `id` of a set on one track, in the first or the second set of tracks: its length, where it starts over,
    and its first pose. A layer without a motion in a set of kind 1 is taken off.
-   Runs when Char_BlendTwoMotions, Char_StartMotionOnTrack, func_005A7050 and 1 more call it.
+   Runs when Char_BlendTwoMotions, Char_StartMotionOnTrack, Char_StartAimPose and 1 more call it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

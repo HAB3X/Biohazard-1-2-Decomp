@@ -77,7 +77,7 @@ void GMutant_Flinch(Thing *t) {
         GMutant_SetMotion(t, motion, 0, 0.0f, 0.0f);
         return;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GMutant_ChooseNext(t);
         }
         break;
@@ -112,7 +112,7 @@ void GMutant_HurtHard(Thing *t) {
         }
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GMutant_ChooseNext(t);
         }
         break;
@@ -187,7 +187,7 @@ void GMutant_GlideToSentPose(Thing *t) {
     /* Piece 1: one part of the move and the turn each frame; on the last frame, stand exactly on the sent place and go
        back to the saved step and timers. */
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->slideStep, t->pos);
         t->rot[1] = t->rot[1] + t->slideTurn;
         n = t->slideTime - 1;

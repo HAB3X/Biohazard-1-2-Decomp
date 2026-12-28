@@ -293,6 +293,6 @@ void Player_StepPairedAction(DrawObjFull *o) {
        machine code (one with a long raw label that guesses it corrects the pair's pose from a timer;
        Char_ShoulderPartner runs it too). */
     Char_TurnLinkedPush(o);
-    compose_related_actor_pair_node0d_pose_correction_from_timer_candidate(o);
+    Pair_TurnBoneByTimer(o);
 }
 #endif

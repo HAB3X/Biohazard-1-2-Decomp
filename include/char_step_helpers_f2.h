@@ -50,7 +50,8 @@ static inline void stand_again(DrawObjFull *o, f32 blend) {
 }
 
 /* Clears the motion's own movement of this frame.
-   File 2 only. */
+   Games: Both games.
+   Versions: Japanese. */
 static inline void stop_root(DrawObjFull *o) {
     o->rootMove[0] = 0.0f;
     o->rootMove[1] = 0.0f;

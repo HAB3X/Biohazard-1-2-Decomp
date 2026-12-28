@@ -86,7 +86,7 @@ void GiantBee_IdleStep(Thing *t) {
         break;
     case 1:
         /* timer1 counts idle cycles: each time the motion ends, one is used up. */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             if (--t->timer1 < 0) {
                 GiantBee_ChooseIdle(t);
             }
@@ -107,7 +107,7 @@ void GiantBee_IdleStep(Thing *t) {
                 t->act[2] = 1;
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -141,7 +141,7 @@ void GiantBee_WalkAboutStep(Thing *t) {
         }
         profile = t->speedRow; /* (read and not used) */
         /* walk at the speed of its row in the speed table */
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][0]);
         break;
     }
 }
@@ -165,7 +165,7 @@ void GiantBee_TakeOffStep(Thing *t) {
         break;
     case 1:
         /* Frame 48 on is the bee in the air: start the chase. */
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 48.0f)) {
             GiantBee_StartAction(t, 1, 4);
         }
@@ -194,7 +194,7 @@ void GiantBee_TakeOffFromWallStep(Thing *t) {
         break;
     case 1:
         /* When it ends: turn half way round (0x8000 is 180 degrees), fly from frame 48 and chase. */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->rot[1] = t->rot[1] + 0x8000;
             GiantBee_PlayMotion(t, 2, 48.0f);
             GiantBee_StartAction(t, 1, 4);
@@ -273,7 +273,7 @@ void GiantBee_ChaseTarget(Thing *t) {
         /* fall through: piece 0 runs on into piece 1 in the same frame */
     case 1:
         /* Turn, steer and bob toward the target, and keep at the right height. */
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         GiantBee_TurnBy(t, t->targetAngle);
         turn = (s16)Geom_HeadingTo(t->pos, target->pos) - t->spin[1];
         GiantBee_SteerTowardPoint(t, turn, target->pos);
@@ -328,7 +328,7 @@ void GiantBee_Descend(Thing *t) {
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         t->rootMove[2] = t->accel[2];
         descend_to_floor(t, v);
         /* About 45 game units above the floor (D_00239E64): start the landing motion (motion 4). */
@@ -344,7 +344,7 @@ void GiantBee_Descend(Thing *t) {
         break;
     case 2:
         /* Landed: it stands on the floor and idles. Up to frame 18 it still moves forward. */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->posture = 0;
             GiantBee_StartAction(t, 1, 0);
         }
@@ -375,7 +375,7 @@ void GiantBee_EmergeOntoWallStep(Thing *t) {
         t->quat = t->postureQuat;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             /* The motion has ended: it is on the wall. Remember the old step and go to action 1, step 0. */
             t->posture = 1;
             t->skipRootMotion = 1; /* its animation does not move it this frame */
@@ -423,7 +423,7 @@ void GiantBee_TurnInPlaceStep(Thing *t) {
     case 1:
         /* Turn; time up: idle again. */
         t->rot[1] += t->turnStep;
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             GiantBee_ChooseIdle(t);
         }
@@ -464,7 +464,7 @@ void GiantBee_WaitUnhittableStep(Thing *t) {
         break;
     case 2:
         /* Flap for the second wait, then idle. */
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             GiantBee_ChooseIdle(t);
         }
@@ -488,7 +488,7 @@ void GiantBee_StandStep(Thing *t) {
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0 && Enemy_PickTarget(t, 0xFA) != 0) {
             GiantBee_StartApproach(t);
         }
@@ -527,7 +527,7 @@ void GiantBee_FlyToPointHeightStep(Thing *t) {
         break;
     case 1:
         /* Climb or sink until it reaches 150 above the point. */
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         t->pos[1] = t->pos[1] + t->accel[1];
         if (t->accel[1] < 0.0f) {
             a = t->pos[1];
@@ -543,7 +543,7 @@ void GiantBee_FlyToPointHeightStep(Thing *t) {
         break;
     case 2:
         /* When the motion ends: idle. */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GiantBee_ChooseIdle(t);
         }
         break;
@@ -573,7 +573,7 @@ void GiantBee_HoverNearPointStep(Thing *t) {
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Enemy_PickTarget(t, 0xFA); /* keep its choice of target up to date */
         /* Face the point and steer toward it. */
         yaw = Geom_HeadingTo(t->pos, gGiantBeeHoverPoint);
@@ -636,7 +636,7 @@ void GiantBee_FallAndLandStep(Thing *t) {
         break;
     case 1:
         /* the fall has ended: land */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->act[2]++; /* on to the next piece */
             GiantBee_PlayMotion(t, 0x13, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
@@ -644,7 +644,7 @@ void GiantBee_FallAndLandStep(Thing *t) {
         break;
     case 2:
         /* the landing has ended: stagger */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             GiantBee_StartAction(t, 3, 6);
         }
         break;
@@ -667,7 +667,7 @@ void GiantBee_FallAndLandStepCopy(Thing *t) {
         break;
     case 1:
         /* the fall has ended: land */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->act[2]++; /* on to the next piece */
             GiantBee_PlayMotion(t, 0x13, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
@@ -675,7 +675,7 @@ void GiantBee_FallAndLandStepCopy(Thing *t) {
         break;
     case 2:
         /* the landing has ended: stagger */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             GiantBee_StartAction(t, 3, 6);
         }
         break;
@@ -700,7 +700,7 @@ void GiantBee_FlinchInAirStep(Thing *t) {
         break;
     case 1:
         /* the flinch has ended: chase again */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             GiantBee_StartAction(t, 1, 4);
         }
         /* not below the lowest height it may go to */
@@ -710,7 +710,7 @@ void GiantBee_FlinchInAirStep(Thing *t) {
         break;
     case 2:
         /* nothing in this step leads here; it ends as piece 1 does, without the floor check */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             GiantBee_StartAction(t, 1, 4);
         }
         break;
@@ -733,7 +733,7 @@ void GiantBee_StaggerStep(Thing *t) {
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             GiantBee_StartAction(t, 1, 4);
         }
         break;
@@ -783,7 +783,7 @@ void GiantBee_FadeAwayStep(Thing *t) {
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 2:
         /* Darken its colour by 8 a frame; at black, hide it and set the colour back to full. */
@@ -799,7 +799,7 @@ void GiantBee_FadeAwayStep(Thing *t) {
         t->color[2] = level;
         t->color[1] = level;
         t->color[3] = level;
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 3:
         t->visible = 0; /* not drawn */
@@ -841,7 +841,7 @@ void GiantBee_Respawn(Thing *t) {
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 2:
         /* Darken its colour by 8 a frame; at black, hide it and set the colour back to full. */
@@ -857,7 +857,7 @@ void GiantBee_Respawn(Thing *t) {
         t->color[2] = shade;
         t->color[1] = shade;
         t->color[3] = shade;
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 3:
         t->moveFlags |= MOVE_NO_WALLS; /* for this frame */
@@ -1043,7 +1043,7 @@ void GiantBee_PlayMotionNoBlend(Thing *t, s32 motion, f32 start) {
         Enemy_StartMotion(t, motion, start, 0.0f);
 #endif
     }
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
 }
 
 /* Turns a walking bee away from trouble. It looks ahead twice its body length (74 game units times its size) and turns,

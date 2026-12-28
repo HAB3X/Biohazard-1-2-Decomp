@@ -321,5 +321,5 @@ void Enemy_WriteGoalStepMsg(ActorF2 *o, NetRecord *rec) {
     D_0071A00E[0] = (s32)o->unkC60[1];
     D_00760610[0] = (s32)o->unkC60[2];
     D_00760627[0] = ((ActorF2 *)o->target)->type;
-    func_006F04C0(o, D_0076061A);
+    Enemy_PackTopInterests((InterestedEnemy *)o, (u16 *)D_0076061A);
 }

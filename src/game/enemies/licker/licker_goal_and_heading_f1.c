@@ -60,7 +60,7 @@ static inline s32 IsBitSet(u32 word, s32 bit) {
 }
 
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
-void Licker_StartReach(DrawObjFull *o, void *goal);
+void Licker_StartReach();
 void Licker_PickIdleStep(DrawObjFull *o, s32 a);
 void Licker_ChangeAction(DrawObjFull *t, s32 a, s32 b);
 

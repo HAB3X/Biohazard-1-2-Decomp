@@ -49,7 +49,7 @@ void Licker_WalkOntoCeilingStep(Thing *t) {
             Licker_PickIdleStep(t);
         }
         /* Play the animation on at its running speed (its row of the speed table); the animation moves it. */
-        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[t->speedRow].x);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn1[t->speedRow].x);
         break;
     case 0xA:
     case 0xB:
@@ -70,7 +70,7 @@ void Licker_RecoilFallStep(Thing *t) {
         Licker_SetMotionF2(t, 0x23, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Licker_StartActionSavingOld(t, 4, 0);
         }
         break;
@@ -89,7 +89,7 @@ void Licker_LieDownStep(Thing *t) {
         Licker_SetMotionF2(t, 0x2D, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 Licker_StartActionSavingOld(t, 4, 7);
             } else {

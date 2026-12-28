@@ -22,7 +22,31 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Task_ShakeCameraByKeys` | Moves the camera and what it looks at up and down by a table of keys, for so many frames or until the table's end |
 
+### [room_cam_choose_and_update_f2.c](room_cam_choose_and_update_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `RoomCam_ChooseAndUpdate` | Picks the camera whose box holds the player, or the one that is forced; sets its light, fog and what it shows, and moves it |
+
+### [room_cam_is_player_in_box_f2.c](room_cam_is_player_in_box_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `RoomCam_IsPlayerInBox` | Whether the player stands inside the box of a camera: behind all six of its sides |
+
 ### [room_camera_data.c](room_camera_data.c)
+
+### [room_camera_update_override_f2.c](room_camera_update_override_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `RoomCamera_UpdateOverride` | Runs the camera while something else has it: a look at an item or door, a forced camera for a time |
 
 ### [room_cameras.c](room_cameras.c)
 

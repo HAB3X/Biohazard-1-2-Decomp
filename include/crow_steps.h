@@ -59,11 +59,11 @@ void Crow_MoveStep4F2(DrawObjFull *o);
 void Crow_IdlePeckOrLook(Thing *t);
 void Crow_MoveStep6F2(Thing *t);
 void Crow_TakeOffStepF2(Thing *t);
-void func_005B66F0(Thing *t);
+void Crow_StepFollowTarget();
 void Crow_DescendAndLand(Thing *t);
 void Crow_ClimbAwayStepF2(Thing *t);
 void Crow_DropAndTakeOff(Thing *t);
-void func_005B71A0(Thing *t);
+void Crow_StepFlyAbout();
 #endif
 
 /* Attacking. */

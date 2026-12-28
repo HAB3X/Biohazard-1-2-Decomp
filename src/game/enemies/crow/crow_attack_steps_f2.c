@@ -113,7 +113,7 @@ void func_005B7A30(Thing *t) {
         t->pos[1] = D_0047092C[0] - 20.0f;
     }
     t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed2);
-    Actor_AdvanceMotionTracks((Enemy *)t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 < 0) {
         t->act[2]++; /* on to the next piece */
         Crow_SetMotion(t, 0xA, 0.0f);
@@ -216,7 +216,7 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
         }
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 1 && --t->timer1 <= 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1 && --t->timer1 <= 0) {
             t->timer0--;
             if (t->timer0 <= 0 || (t->timer0 < 2 && t->grabAnswer == 4)) {
                 t->act[2] += 2;
@@ -232,7 +232,7 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
         }
         break;
     case 3:
-        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->act[2] = 2;
             t->timer1 = 2;
             Crow_SetMotion(t, 14, 0.0f);
@@ -240,7 +240,7 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
         }
         break;
     case 4:
-        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             Crow_SetMotion(t, 7, 20.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             Crow_StartActionF2(t, 1, 8);
@@ -285,7 +285,7 @@ void Crow_PeckGrabbedPlayer2(Thing *t) {
         break;
     case 2:
         Enemy_StayAtTargetHead(t);
-        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 1 && --t->timer1 <= 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1 && --t->timer1 <= 0) {
             t->timer0--;
             if (t->timer0 <= 0 || (t->timer0 < 2 && t->grabAnswer == 4)) {
                 t->act[2] += 2;
@@ -302,7 +302,7 @@ void Crow_PeckGrabbedPlayer2(Thing *t) {
         break;
     case 3:
         Enemy_StayAtTargetHead(t);
-        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->act[2] = 2;
             t->timer1 = 2;
             Enemy_SetMotion(t, 14, 0.0f);
@@ -310,7 +310,7 @@ void Crow_PeckGrabbedPlayer2(Thing *t) {
         }
         break;
     case 4:
-        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             Enemy_SetMotion(t, 7, 20.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t);
             Enemy_EnterActionStep(t, 1, 8);

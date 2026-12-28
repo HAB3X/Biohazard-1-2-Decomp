@@ -39,7 +39,7 @@ void Zombie_LieForTenUpdates(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             Zombie_ChooseAfterGetUp(t);
         }
@@ -67,5 +67,6 @@ void Zombie_WalkRouteGoalUntilWait(Thing *t) {
             t->timer0 = Enemy_RollWaitFrames(t->waitRow);
         }
     }
-    Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
+    /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
 }

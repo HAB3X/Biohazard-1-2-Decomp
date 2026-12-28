@@ -188,7 +188,7 @@ void Zombie_WalkToMarkStart(Thing *t) {
    Versions: Japanese. */
 void Zombie_WaitAtDoor(Thing *t) {
     t->moveFlags = 0xC; /* nothing hits it, its motion moves it */
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     switch (Switch_GetStatus((u8)t->doorId)) {
     case 1: /* the way is open: walk through (piece 3) for 2 seconds as the door's switch moves */
     case 6:

@@ -45,7 +45,7 @@ void Enemy44_StepWalkToSpot(ActorF2 *o) {
         break;
     case 3:
         if (Enemy44_AdvanceMotions((Thing *)o, 1.0f) > 0) {
-            func_0070D990(o);
+            Enemy44_ChooseNextStep(o);
         }
         break;
     }

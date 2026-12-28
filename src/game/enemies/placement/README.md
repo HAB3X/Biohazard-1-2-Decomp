@@ -94,6 +94,14 @@ Drafts that do not match the game yet: `Placement_LoadEnemyList`.
 | `Enemy_MarkBeatenSets` | Notes which groups of enemies have been beaten |
 | `Enemy_GetBitMask` | Returns a number with only one yes/no mark set: mark n (1, 2, 4, 8 and so on: 1 doubled n times) |
 
+### [placement_load_enemy_list_f2.c](placement_load_enemy_list_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Placement_LoadEnemyList` | Loads the scenario's list of enemies and sets up those that belong to the difficulty and to the chance of this game: place, health and way |
+
 ### [placement_pool.c](placement_pool.c)
 
 | Function | What it does |

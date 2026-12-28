@@ -61,7 +61,8 @@ void TentacleTip_WalkToTarget(Thing *t) {
                 t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnStep);
             }
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]); /* move the animation on by one frame */
+        /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][0]);
         break;
     }
 }
@@ -93,7 +94,8 @@ void TentacleTip_WalkToTargetB(Thing *t) {
                 t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnStep);
             }
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][1]); /* move the animation on by one frame */
+        /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][1]);
         break;
     }
 }
@@ -127,7 +129,7 @@ void TentacleTip_TurnToTarget(Thing *t) {
         } else {
             t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnStep);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }

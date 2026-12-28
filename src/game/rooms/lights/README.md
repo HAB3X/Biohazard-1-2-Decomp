@@ -16,6 +16,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ### [directions.c](directions.c)
 
+### [light_set_from_keys_f2.c](light_set_from_keys_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Light_SetFromKeys` | Sets a light for this frame: between two keys its place follows a bent way, and its colours, reach and strength change evenly |
+
 ### [lights.c](lights.c)
 
 | Function | What it does |
@@ -85,6 +93,14 @@ Drafts that do not match the game yet: `LightKey_Interpolate`.
 | Function | What it does |
 |---|---|
 | `LightKey_Bind` | Takes a cutscene's light key m for light i (File 2's copy of File 1's LightKey_Bind in lights_f1.c) |
+
+### [lights_init_f2.c](lights_init_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Lights_Init` | Sets the lights and the fog to the game's first values: white and grey lights and a dark fog; empties the lists of lights |
 
 ### [lights_light_sets.c](lights_light_sets.c)
 

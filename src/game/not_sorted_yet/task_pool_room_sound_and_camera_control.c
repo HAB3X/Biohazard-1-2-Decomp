@@ -278,7 +278,7 @@ extern u8 D_003AEF52[];
 SndSlot *SoundSlot_Alloc(s32 last);
 void Camera_ClearForcedCamera(void);
 void draw_choice_cursor(void);
-void render_registered_timer_digits_or_pulsing_status_glyph_candidate(void);
+void Timer_Draw(void);
 s32 SoundSource_BoxContainsPoint(f32 *p, SoundSrc *z);
 void Enemy_HideAndSetResetCode(Thing *t);
 void Job_UnregisterDrawFunctions(void);
@@ -727,7 +727,7 @@ void Job_RunAndCleanAll(void) {
    Versions: Japanese. */
 void Job_UnregisterDrawFunctions(void) {
     unregister_render_callback(draw_choice_cursor);
-    unregister_render_callback(render_registered_timer_digits_or_pulsing_status_glyph_candidate);
+    unregister_render_callback(Timer_Draw);
     memset(gJobHooks, 0, sizeof(gJobHooks));
 }
 

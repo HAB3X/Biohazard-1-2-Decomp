@@ -35,6 +35,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Actor_FindPlayerBehind` | Finds the first of the four players behind actor t: one t would notice if it faced the other way, within 500 game units and a 0x5550 angle (a third of a turn; ... |
 
+### [job_fade_room_parts_f2.c](job_fade_room_parts_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Job_FadeRoomParts` | Fades up to four models of the room in while an event flag is set, and out while it is not |
+
 ### [motion_step_floor_effects.c](motion_step_floor_effects.c)
 
 | Function | What it does |
@@ -109,6 +117,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `script_op_set_flag_on_actor_pair_match` | Room script instruction 0xEB (235): sets an event flag (the script's third number) when some player was last hit by a character of the kind the script names ... |
 
 Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
+
+### [script_remove_npc_f2.c](script_remove_npc_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Game_SetPlaceMark` | Sets one of the marks a place has in the state of the game: a bit of its own byte, places counted from 1 |
+| `Script_RemoveNpc` | Script step: takes an NPC out of the room and out of the list |
 
 ### [script_update_f2.c](script_update_f2.c)
 
@@ -328,8 +345,6 @@ Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
 | `func_006DE5A0` | Answers 1 when this game runs the enemy, as Enemy_IsRunHere does, else 0 |
 | `func_006DEF60` | The check for a character's action 1, step 0xE1 (row 225 of the step-check table gActionOneStepChecks, run every frame a character is in that step): it has ... |
 | `Scr_GiveCindyExtraItems` | Script op: gives the character who plays Cindy (character 7) as many of item args[0] (300 to 302) as args[1], up to three in all, if she carries item 0x19D. ... |
-
-Drafts that do not match the game yet: `Script_RemoveNpc`.
 
 ### [scripts_2.c](scripts_2.c)
 
@@ -619,8 +634,6 @@ Drafts that do not match the game yet: `Script_RemoveNpc`.
 | `Script_ClearPlayerTally` | Room script op 0x115: sets the four players' points to 0 |
 | `Script_SumPlayerTally` | Room script op 0x116: adds up the four players' points (their scores, see op 0x115) into script counter args[0] (a number the room's script keeps) |
 
-Drafts that do not match the game yet: `task_slide_door_slot_along_z`.
-
 ### [scripts_22_f2.c](scripts_22_f2.c)
 
 **File 2 only.**
@@ -704,6 +717,7 @@ Drafts that do not match the game yet: `task_slide_door_slot_along_z`.
 |---|---|
 | `WaitIsOver` | Answers 1 when a script thread has no frames left to wait (wait is 0) |
 | `interpret_context_filtered_room_script` | Runs room script thread t (a thread: one of the script's parts that run side by side) until it waits or ends this frame |
+| `Script_RunForAllPlayers` | Runs room script thread t (Script_RunThread calls it) |
 | `query_first_context_selected_script_flag` | Answers whether story flag n of the first set is on for the character the script is running as (gScriptPlayerNo; 0 the room itself): for the room, the first ... |
 | `script_op_e3_condition_first_context` | Room script op 0xE3, an if: passes when story flag args[0] of the first set (see the file top) of the player the script is running as (gScriptPlayerNo; 0 the ... |
 | `script_op_ed_condition_first_flag` | Room script op 0xED, an if: with args[1] 1 it passes when story flag args[0] of the first set is on and the same flag of the second set (see the file top) off, ... |
@@ -740,8 +754,6 @@ Drafts that do not match the game yet: `task_slide_door_slot_along_z`.
 | `Script_StartPlayerThreads` | Starts each of the first three characters' script thread on the script of the room it is in |
 | `Script_StartPartnerThread` | For one of the first three characters: starts its script thread on the script of its room |
 | `Script_RunOwnRoomThread` | Starts the first character's script thread on room's script and runs it at once as our own player (gScriptOwner 2, player 1) |
-
-Drafts that do not match the game yet: `Script_RunForAllPlayers`.
 
 ### [start_zone_interaction.c](start_zone_interaction.c)
 

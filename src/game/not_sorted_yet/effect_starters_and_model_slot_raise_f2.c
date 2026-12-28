@@ -279,8 +279,8 @@ void Char_WalkToDoorSpotThenPlayMotionF2(DrawObjFull *o) {
 }
 
 /* Starts effect 0x62 at a point, turned a random way about the up-down line, after life frames (30 a second), and
-   scales it unless scale is 1 (full size). Two File 2 routines not yet turned into C call it: func_005B2C80 (which
-   starts a group of effects) and Job_SpawnEffectListThenSound; what the player sees is not worked out yet.
+   scales it unless scale is 1 (full size). Two File 2 routines not yet turned into C call it: Door_SpawnSplinters
+   (which starts a group of effects) and Job_SpawnEffectListThenSound; what the player sees is not worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -303,8 +303,8 @@ void Effect_StartTurnedDelayed(f32 *ofs, s32 life, f32 scale) {
     }
 }
 
-/* Starts the effects a request names at its point: kind 0 the group of effects that func_005B2C80 (not turned into C
-   yet) starts, for life frames; kind 1 effects 0x81 and 0xC2 (the second 3 frames later, 0.1 seconds at 30 a
+/* Starts the effects a request names at its point: kind 0 the group of effects that Door_SpawnSplinters (not turned
+   into C yet) starts, for life frames; kind 1 effects 0x81 and 0xC2 (the second 3 frames later, 0.1 seconds at 30 a
    second); kind 2 effect 0x41 after 26 frames (about 0.9 seconds). A File 2 routine not yet turned into C calls it
    (func_0066FC30), so what the player sees is not worked out yet.
    Name: worked out from what it does.
@@ -322,7 +322,7 @@ void Effect_SpawnFromRequest(EffectRequest *req) {
     life = req->life;
     switch (kind) {
     case 0:
-        func_005B2C80(at, 1.0f, life, 1, 1);
+        Door_SpawnSplinters(at, 1.0f, life, 1, 1);
         break;
     case 1:
         Effect_Spawn(NULL, at, D_0071F5C1[0], 0x81, 0, 0x1A193,
@@ -369,7 +369,7 @@ void Effect_StartNearMatrixTowardCamera(Mat44 *m) {
 
 /* Starts three effects 1 game unit above the floor below a point near a character (0x28 with a random spin, 0x29 and
    0x2A), all lying flat on the floor (turned a quarter turn, 0x4000 of 0x10000). A File 2 routine not yet turned into
-   C calls it (func_006B3030), so which marks the player sees is not worked out yet.
+   C calls it (Enemy_StepShootAtPlayer), so which marks the player sees is not worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

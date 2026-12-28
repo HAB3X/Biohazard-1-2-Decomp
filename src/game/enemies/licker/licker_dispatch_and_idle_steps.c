@@ -161,7 +161,7 @@ void Licker_MeleeAttackStep(Thing *t) {
         Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
             t->parts[33] |= 1;
             Licker_ChooseNextAction(t);
         }
@@ -197,7 +197,7 @@ void Licker_FallDownStep(Thing *t) {
         Licker_SetMotion(t, 0x29, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Licker_ChooseLieStepByHealth(t);
         }
         break;
@@ -241,7 +241,7 @@ void Licker_WaitToComeOutStep(Thing *t) {
                 Licker_PickIdleStep(t);
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         break;
     }
 }
@@ -264,7 +264,7 @@ void Licker_Flinch(Thing *t) {
         Licker_SetMotion(t, t->act[3] + 0x1F, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Licker_AfterHitStep(t);
         }
         break;
@@ -299,7 +299,7 @@ void Licker_IdleThenChooseStep(Thing *t) {
         }
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Licker_ChooseNextAction(t);
         }
         break;
@@ -334,7 +334,7 @@ void Licker_SideStepOppositeStep(Thing *t) {
         if (--t->timer1 < 0) {
             Licker_ChooseNextAction(t);
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][0]);
         break;
     case 0xA:
     case 0xB:
@@ -369,7 +369,7 @@ void Licker_IdleStep(Thing *t) {
         Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             if (--t->timer1 <= 0) {
                 Licker_PickIdleStep(t);
             }
@@ -431,7 +431,7 @@ void Licker_SideStepTurnStep(Thing *t) {
             t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed);
         }
         /* Play the animation at the Licker's own speed (the first number in its row of the enemy speed table). */
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][0]);
         break;
     case 0xA:
     case 0xB:
@@ -473,7 +473,7 @@ void Licker_TurnToFaceTargetStep(Thing *t) {
         } else {
             t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnStep);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         break;
     case 0xA:
     case 0xB:

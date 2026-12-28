@@ -13,6 +13,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [mot_event_effect_f2.c](mot_event_effect_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `MotEvent_Effect` | Makes the effect of a motion when it passes its frame: a step or blow at a bone, splashes, the flash of the weapon, or the flare of what is in the hand |
+
 ### [motion_event_sets_f1.c](motion_event_sets_f1.c)
 
 **File 1 only.**

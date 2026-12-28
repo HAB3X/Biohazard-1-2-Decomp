@@ -19,7 +19,7 @@
 #include "giant_spider_f1_decls.h"
 
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
-s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
+s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 void Dog_StartAction(Thing *t, s32 a, s32 b);
 void Dog_ChangeMotion(Thing *t, s32 id, f32 blend);
 
@@ -103,7 +103,7 @@ void Dog_GlideToSentPose(Thing *t) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->slideStep, t->pos);
         t->rot[1] = t->rot[1] + t->slideTurn;
         if (--t->slideTime <= 0) {

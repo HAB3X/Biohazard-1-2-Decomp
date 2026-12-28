@@ -7,7 +7,7 @@
 
 /* Turns to the nearest player it can go for and starts the step that fits how far it has to turn. Returns 1 when it
    does.
-   Runs when Enemy44_ChooseStep and func_0070D990 call it.
+   Runs when Enemy44_ChooseStep and Enemy44_ChooseNextStep call it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

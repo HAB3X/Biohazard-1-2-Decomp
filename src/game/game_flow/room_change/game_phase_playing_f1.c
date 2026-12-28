@@ -39,7 +39,7 @@ void GamePhase_Playing(void) {
     /* While the map is open only the map runs; the map request byte (gGame byte 0xC7) set to 2 leaves the game from
        the map. */
     if (gGame.mapOpen != 0) {
-        func_006AE420(4, gGame.playerNo);
+        Menu_Open(4, gGame.playerNo);
         gameplay_ui_update_dispatch();
         if (FIELD(&gGame, u8, 0xC7) == 2) {
             GamePhase_LeavePlay();

@@ -99,12 +99,13 @@ void Npc65_Init(Npc *n) {
     n->state = 1;
 }
 
+#ifndef VERSION_F2 /* File 2 has its own in npc_models_0x65_0x67_f2.c */
 /* Phase 2 of NPC model 0x67's room 0x16 scene: once its turn has ended (the way has set scriptKind back to 0), sets
    event flag 0x7A, moves the scene on and saves where it stands to its record. It calls Npc67_SaveToRecord without
    handing over the character (see the note at its declaration); the character is still in the processor's first
    argument place from the call before.
    Name: worked out from what it does.
-   Games: Both games.
+   Games: File 1 only.
    Versions: Japanese. */
 void Npc67_FinishRoomScript(Npc *n) {
     if (n->scriptKind == 0) {
@@ -113,6 +114,7 @@ void Npc67_FinishRoomScript(Npc *n) {
         Npc67_SaveToRecord();
     }
 }
+#endif
 
 /* Saves the character's place, facing, room and phase in its saved record. Npc67_FinishRoomScript calls it at the end
    of the scene.

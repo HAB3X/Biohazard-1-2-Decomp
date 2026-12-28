@@ -1486,7 +1486,7 @@ void Moth_FinishIdle(void *t) {
    How it chooses:
       no target, or not interested enough in it (under 250):  fly on; one time in four, swoop across the pit
       a target, and the game's shared reaction test
-      (select_interaction_response_code_from_actor_policy_and_contact_candidate) answers...
+      (Enemy_ChooseAnswerToTarget) answers...
         1 or 2:  fly on; one time in four, swoop across the pit
         3:       dive at the target, but only when the moth is down to a fifth of its health or less
         4:       dive at the target
@@ -1516,7 +1516,7 @@ void Moth_ChooseAction(Enemy *t) {
     } else {
         /* The response test looks at the target within 400 units and a view of 0x2AA8 (60 degrees) each side; it
            looks from bone 0x16 of its skeleton (which body part that is is not known yet). */
-        code = (s8)select_interaction_response_code_from_actor_policy_and_contact_candidate(t, 0x2AA8, 0x16, 400.0f);
+        code = (s8)Enemy_ChooseAnswerToTarget(t, 0x2AA8, 0x16, 400.0f);
         switch (code) {
         case 1:
         case 2:

@@ -208,16 +208,16 @@ void Job_WatchDoorDamage(Job *j) {
             j->step = 3;
             request_bank2_sound_remapped(&D_0074E0D0[a->at].x, 0x56);
             EvFlag_PutAsOurs(a->flag, 1);
-            func_005B2C80(&D_0074E0D0[a->at].x, 1.0f, 0, 2, 1);
+            Door_SpawnSplinters(&D_0074E0D0[a->at].x, 1.0f, 0, 2, 1);
         } else if (left < a->half) {
             j->step = 2;
             request_bank2_sound_remapped(&D_0074E0D0[a->at].x, 0x57);
             EvFlag_PutAsOurs(a->halfFlag, 1);
-            func_005B2C80(&D_0074E0D0[a->at].x, 1.0f, 0, 2, 2);
+            Door_SpawnSplinters(&D_0074E0D0[a->at].x, 1.0f, 0, 2, 2);
         } else {
             if (a->last != left) {
                 request_bank2_sound_remapped(&D_0074E0D0[a->at].x, 0x58);
-                func_005B2C80(&D_0074E0D0[a->at].x, 1.0f, 0, 2, 0);
+                Door_SpawnSplinters(&D_0074E0D0[a->at].x, 1.0f, 0, 2, 0);
             }
             a->last = D_004776E0[a->room][a->slot];
         }
@@ -228,11 +228,11 @@ void Job_WatchDoorDamage(Job *j) {
             j->step = 3;
             request_bank2_sound_remapped(&D_0074E0D0[a->at].x, 0x56);
             EvFlag_PutAsOurs(a->flag, 1);
-            func_005B2C80(&D_0074E0D0[a->at].x, 1.0f, 0, 2, 1);
+            Door_SpawnSplinters(&D_0074E0D0[a->at].x, 1.0f, 0, 2, 1);
         } else {
             if (a->last != left) {
                 request_bank2_sound_remapped(&D_0074E0D0[a->at].x, 0x58);
-                func_005B2C80(&D_0074E0D0[a->at].x, 1.0f, 0, 2, 0);
+                Door_SpawnSplinters(&D_0074E0D0[a->at].x, 1.0f, 0, 2, 0);
             }
             a->last = D_004776E0[a->room][a->slot];
         }
@@ -266,7 +266,7 @@ void Job_FlagPlayersLowInRooms(Job *job) {
 }
 
 /* Counts the enemy sets of the kinds that count: `all` of them and those that are `gone`. Returns 1 while one is alive.
-   Runs when Job_SetFlagsWhenListedGone and render_registered_timer_digits_or_pulsing_status_glyph_candidate call it.
+   Runs when Job_SetFlagsWhenListedGone and Timer_Draw call it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

@@ -37,7 +37,7 @@ void Enemy30_FallWithEffectsStep(Thing *t) {
         spawn_linked_effects_72_73_74(t);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             set_action_and_step_keeping_previous(t, 4, 3);
         }
         break;
@@ -62,7 +62,7 @@ void Enemy30_FallOtherWayStep(Thing *t) {
         spawn_linked_effects_72_73_74(t);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             set_action_and_step_keeping_previous(t, 4, 7);
         }
         break;

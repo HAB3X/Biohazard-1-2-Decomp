@@ -72,7 +72,7 @@ typedef struct {
 extern f32 kMinusPointEight;
 void Shot_HideAndFree(void *w);
 void Actor_AddRotatedVelocity(void *w);
-void func_00548520(s32 owner, void *w, s32 a, s32 b, s32 c);
+void Effect_SpawnThrownLiquid();
 
 /* File 1's queen leech spit (shot kind 11; the queen leech fires four at once from its head): each one drops straight
    down, starting at 0.8 game units a frame and falling 0.07 a frame faster each frame (D_00239D58), and ends after 3
@@ -168,7 +168,8 @@ void tick_falling_pose_work(FallingWork *w) {
 /* Another thrown thing that falls to the floor (shot kind 16; the code that throws it is still in assembly). Runs every
    frame as the shot's step (Shot_Update). It works as tick_falling_pose_work does, but starts 4 game units a frame up
    and 8 a frame away from the way it faces, and moves 0.2 a frame faster that way each frame (D_00239D7C); and on its
-   first frame it adds two extra parts to itself (numbers 0 and 1, through func_00548520, still in assembly).
+   first frame it adds two extra parts to itself (numbers 0 and 1, through Effect_SpawnThrownLiquid, in File 1 still in
+   assembly).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -188,8 +189,8 @@ void tick_upward_falling_pose_work(FallingWork *w) {
         w->accel[0] = D_00239D74;
         w->accel[1] = D_00239D7C;
         w->heading += (s16)(w->turn << 14);
-        func_00548520(w->owner, w, 0, 0, 0);
-        func_00548520(w->owner, w, 1, 0, 0);
+        Effect_SpawnThrownLiquid(w->owner, w, 0, 0, 0);
+        Effect_SpawnThrownLiquid(w->owner, w, 1, 0, 0);
         break;
     case 1:
         Actor_AddRotatedVelocity(w);

@@ -51,7 +51,7 @@ void Zombie_FallBySide(Thing *t) {
         break;
     case 1:
         before = t->layers[0].frame;
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Zombie_LieAfterFall(t);
         } else {
             at = D_00726C00.f;
@@ -62,12 +62,12 @@ void Zombie_FallBySide(Thing *t) {
                 }
             }
             if (((ActorAltF2 *)t)->unkD5D != 0 && !(t->layers[0].frame <= 50.0f)) {
-                func_00687210((ActorF2 *)t, (s8)(t->act[3] & 1), 0);
+                Zombie_TiltBodyToFloor((ActorF2 *)t, (s8)(t->act[3] & 1), 0);
             }
         }
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Zombie_LieAfterFall(t);
         }
         break;

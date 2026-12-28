@@ -1,0 +1,68 @@
+// cc: mwcps2-3.0b38-030307 -O4 -str readonly
+/* FILE 2 ONLY | game > weapons > shot_fly_straight_f2.c */
+/* A shot of File 2 that flies straight on. */
+
+#include "common.h"
+#include "shot_fly_straight_f2.h"
+
+/* Lets a shot fly straight on for a second. When it meets something it makes the sound of its weapon and ends.
+   File 2 only. */
+void Shot_FlyStraightThenReplace(StraightShot *w) {
+    Vec3 move;
+    u32 i;
+    StraightShotTouch *t;
+
+    ClearBytes(&move, 12);
+    t = &w->touch;
+    switch (w->step) {
+    case 0:
+        w->speed = 50.0f;
+        w->before = w->pos;
+        w->step++;
+        w->timer = 60;
+        Effect_NewFollowing1A(w);
+        break;
+    case 1:
+        w->before = w->pos;
+        move.z = w->speed;
+        flvecApplyMat33_2(&move, w->mtx);
+        ((f32 *)&w->pos)[0] += ((f32 *)&move)[0];
+        ((f32 *)&w->pos)[1] += ((f32 *)&move)[1];
+        ((f32 *)&w->pos)[2] += ((f32 *)&move)[2];
+        if (--w->timer <= 0) {
+            w->step = 3;
+            w->touch.flags |= 1;
+        } else if (w->touch.what != 0) {
+            for (i = 0; i < 6; i++) {
+                if (w->weapon == D_006D5610[i].weapon) {
+                    if (t->who[0] == 0xFF && t->who[1] == 0xFF && t->who[2] == 0xFF && t->who[3] == 0xFF &&
+                        w->unk188 == 0 && (t->what == 1 || t->what == 2)) {
+                        route_packed_sound_byte(w, D_006D5610[i].sound);
+                    }
+                    i = D_006D5610[i].next;
+                    break;
+                }
+            }
+            if (i >= 100) {
+                w->step = 2;
+                w->touch.flags &= ~1;
+                Sound_StartFromBank(w, i, 0);
+                if (i == 0x6B) {
+                    Light_SpawnWhiteAt(&w->pos);
+                }
+            } else {
+                w->step = 3;
+                w->touch.flags |= 1;
+            }
+        }
+        break;
+    case 2:
+        w->step = 3;
+        w->touch.flags |= 1;
+        break;
+    case 3:
+    default:
+        Shot_HideAndFree(w);
+        break;
+    }
+}

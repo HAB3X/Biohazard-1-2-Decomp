@@ -158,6 +158,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `GMutant_SwellJoint` | Moves one joint's swelling on by a frame and stretches its bone to match |
 
+### [g_mutant_update_f2.c](g_mutant_update_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `part_of` | A bone of a model |
+| `GMutant_SwayHitParts` | Lets the two parts that were hit give way to the blow and come back |
+| `GMutant_Update` | Runs it for a frame: its target, a hit, its action, its joints, the small ones it throws, its sounds, and what it tells the others |
+
 ### [hit_shapes.c](hit_shapes.c)
 
 ### [joint_scale.c](joint_scale.c)

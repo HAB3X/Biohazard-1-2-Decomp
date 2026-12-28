@@ -30,13 +30,13 @@ void Npc_RunRoomStep(ActorF2 *o) {
     NpcRecord *r = &gNpcRecords[o->unkFD1];
 
     if (r->unk3 == 0) {
-        switch (o->unk1168) {
+        switch (o->scriptPhase) {
         case 0:
             Npc_StepFollowPlayer(o);
             func_006F8750(o);
             break;
         case 1:
-            func_006F89F0(o);
+            Npc_WalkToRoomSpot(o);
             func_006F8AF0(o);
             break;
         case 2:
@@ -44,7 +44,7 @@ void Npc_RunRoomStep(ActorF2 *o) {
                 Npc_ShowInStep(o, 0);
                 if (gEventFlags[1] & 0x400) {
                     func_006F8730(o);
-                    o->unk1168 = 10;
+                    o->scriptPhase = 10;
                     o->unk103E = 0;
                     Npc_SendActionToOthers(o, 1);
                 } else {
@@ -52,7 +52,7 @@ void Npc_RunRoomStep(ActorF2 *o) {
                 }
             } else {
                 func_006F8730(o);
-                o->unk1168 = 0;
+                o->scriptPhase = 0;
                 Npc_SendActionToOthers(o, 1);
             }
             break;
@@ -79,22 +79,22 @@ void Npc_RunRoomStep(ActorF2 *o) {
             break;
         }
     } else if (r->unk3 == 4) {
-        switch (o->unk1168) {
+        switch (o->scriptPhase) {
         case 0:
             Npc_ShowInStep(o, 0);
             if (gEventFlags[1] & 0x800) {
-                o->unk1168++;
+                o->scriptPhase++;
             }
             break;
         case 1:
             Npc_ShowInStep(o, 3);
             o->unkFE8 = 1;
-            o->unk1168++;
+            o->scriptPhase++;
         case 2:
             if ((D_47C8E8[gGame.playerNo].v & 0x2000000) || o->unkFE8 == 0) {
                 o->visible = 0;
                 EvFlag_PutAsOurs(0x2C, 1);
-                o->unk1168++;
+                o->scriptPhase++;
             }
             break;
         case 3:

@@ -6,7 +6,7 @@
 
 #include "common.h"
 
-s32 func_006B6110(void *buf);
+s32 Map_InitTexture();
 extern s32 D_0076A714[];
-extern s32 *gMapFile[];s32 func_006B6110();
+extern s32 *gMapFile[];s32 Map_InitTexture();
 #endif

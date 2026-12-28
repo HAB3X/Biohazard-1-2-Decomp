@@ -24,6 +24,7 @@
 #include "player_movement.h"
 #include "enemy_ai.h"
 #include "fall_stand_and_motion_steps_f2_decls.h"
+#include "crowd_debug_move_figure_f2.h"
 
 /* A falling-pose effect (a body part or an item that tumbles forward and lands). */
 typedef struct FallingPose {
@@ -145,7 +146,7 @@ void Pose_FallForward(FallingPose *e) {
 
 /* Puts a character back to standing: action 1 (moving about), step 0, with the standing animation (0x2050) blended in
    over 10 frames (a third of a second). Nothing in the C code calls it; its code sits after File 2's action 3 handler
-   (func_0059CC00).
+   (Char_RunHurtStep).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -315,4 +316,41 @@ void Enemy_RunFrameSavingPlace(ActorF2 *a) {
     *(Rot4 *)a->prevRot = *(Rot4 *)a->rot;
     D_00750340[a->act[0]](a);
     apply_variant_e_deltas(a);
+}
+
+/* Moves one figure of the crowd with the second controller, ten game units at a time, and shows where it is. A button
+   goes on to the next figure. Left over from making the game: nothing shows the words any more.
+   Name: worked out from what it does.
+   match: it stands after a function that works with a double, for then the compiler takes other registers here.
+
+   Games: File 2 only.
+   Versions: Japanese. */
+void Crowd_DebugMoveFigure(void) {
+    u32 pad;
+
+    if (is_session_submode_1_or_2() == 1) {
+        return;
+    }
+    pad = D_00313718[0];
+    if (pad & 4) {
+        gCrowdFigurePositions[D_0024B190].x += 10.0f;
+    }
+    if (pad & 8) {
+        gCrowdFigurePositions[D_0024B190].x -= 10.0f;
+    }
+    if (pad & 1) {
+        gCrowdFigurePositions[D_0024B190].z += 10.0f;
+    }
+    if (pad & 2) {
+        gCrowdFigurePositions[D_0024B190].z -= 10.0f;
+    }
+    if (D_00313710[0] == 0x20) {
+        D_0024B190++;
+    }
+    if (D_0024B190 >= D_0024B198) {
+        D_0024B190 = 0;
+    }
+    disabled_positioned_debug_text_sink(2, 0x2B, D_0070BBD0, D_0024B190);
+    disabled_positioned_debug_text_sink(2, 0x2C, D_0070BBE0, gCrowdFigurePositions[D_0024B190].x,
+        gCrowdFigurePositions[D_0024B190].y, gCrowdFigurePositions[D_0024B190].z);
 }

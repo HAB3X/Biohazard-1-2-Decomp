@@ -102,9 +102,9 @@ Obj250L *Effect_Spawn();
 void Effect_UpdateSimple();
 Obj250L *Effect_SpawnStandard();
 void create_delayed_sample_effect();
-void spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate();
+void Effect_SpawnWeaponHit();
 void Effect_SpawnBurst72To75();
-void func_005B22E0();
+void Effect_SpawnShockSparks();
 void Effect_UpdateWithRandomPartAngle();
 f32 func_343080(s8 a);
 s32 Light_FreeSlot();
@@ -114,7 +114,7 @@ f32 Angle_Cos16(s16 a);
 void Effect_UpdateFallingSpinner();
 
 void Effect_SpawnContactByKind(ActorF2 *o, Mat44 *m, f32 *pos, s32 kind);
-void Effect_SpawnWithFloorMark(f32 *pos, s32 turn, s32 sound, f32 size);
+void Effect_SpawnWithFloorMark(f32 *pos, s32 turn, f32 size, s32 sound);
 void Effect_SpawnFallingSpinners(SpinSource *o, s32 kind);
 void Task_FlickerThenFadeLight(FlickerFadeTask *task);
 

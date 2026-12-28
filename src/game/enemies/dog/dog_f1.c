@@ -184,7 +184,8 @@ void Dog_ChaseStep(Thing *t) {
             } else {
                 t->rot[1] += S16_ClampAbs(t->targetAngle, 0x5B);
             }
-            Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
+            /* move the animation on by one frame */
+            Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
             break;
         }
         Dog_UpdateHeadTrack(t, 1);
@@ -224,7 +225,7 @@ void Dog_TumbleOffLedgeStep(Thing *t) {
         t->noFloor = 1; /* it is not put on the floor */
         Char_FindFloor(&t->actor, t->pos, 0xFF);
         t->pos[1] = t->floorY;
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1 &&
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1 &&
             (Dog_ClassifyFloorAhead(t) == 0 ||
              Dog_IsPathBlocked(t, 60.0f) != 0)) {
             t->act[2]++; /* on to the next piece */
@@ -233,7 +234,7 @@ void Dog_TumbleOffLedgeStep(Thing *t) {
         }
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Dog_StartDown(t);
         }
         break;
@@ -288,7 +289,7 @@ void Dog_AmbushRestStep(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             frames = t->timer1 - 1;
             t->timer1 = frames;
             if ((s16)frames <= 0) {
@@ -302,7 +303,7 @@ void Dog_AmbushRestStep(Thing *t) {
         }
         break;
     case 3:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->unkC2B = 0;
             gEnemySets[t->set].hiddenStep = 0;
             Enemy_SendChangedMessage(t, 0x32);
@@ -586,7 +587,8 @@ void Dog_RoamStep(Thing *t) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
+        /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
         if (--t->timer1 < 0 && t->motionTracks[0].frame == 70.0f) {
             Dog_PickIdleStep(t);
         } else if (Enemy_PickTarget(t, 0xFA)) {
@@ -614,7 +616,8 @@ void Dog_RoamStep(Thing *t) {
         } else {
             t->rot[1] += t->turnStep;
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
+        /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
         break;
     }
     if (t->act[2] == 3 || t->act[2] == 4) {

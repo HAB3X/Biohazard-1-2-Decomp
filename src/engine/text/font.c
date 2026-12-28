@@ -678,7 +678,7 @@ void create_priority1_text_message_alpha(s32 x, s32 y, s32 timer, s32 size, u8 *
 
 
 /* Takes away every line that is timed and has a priority, and with it every other line showing the same text (through
-   deactivate_queued_messages_by_text). The game program's func_006AE420 calls it.
+   deactivate_queued_messages_by_text). The game program's Menu_Open calls it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */

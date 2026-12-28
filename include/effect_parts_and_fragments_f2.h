@@ -31,7 +31,7 @@ Obj250L *Effect_AllocForId();
 void Effect_SelectVariant(Obj250L *p, u16 id, s16 variant);
 s32 Effect_Free();
 void Effect_ReleaseParts();
-u8 func_00661AF0(void *o, void *part, s32 id, s32 a);
+u8 Effect_PlacePartByTrack();
 void Effect_UpdateTumblingFragment();
 void Actor_DrawByKind();
 Obj250L *Effect_FindByKind(u8 kind);

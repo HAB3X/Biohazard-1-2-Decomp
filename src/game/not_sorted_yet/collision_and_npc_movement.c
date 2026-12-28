@@ -679,7 +679,7 @@ u8 Zone_FindFacedBoxSide(f32 *pos, s32 yaw, Zone *zone, f32 *out) {
    one of its edges comes within radius of to. Gives the nearest hit, its normal and kind (0xFF for none), and
    returns how many triangles counted.
    Both games. */
-s32 Coll_NearestTriangleHitWithRadius(f32 radius, CollTri **list, const f32 *from, f32 *to, f32 *hit, f32 *normal,
+s32 Coll_NearestTriangleHitWithRadius(CollTri **list, const f32 *from, f32 *to, f32 radius, f32 *hit, f32 *normal,
                                       u32 mask, u32 b, s32 *kind) {
     f32 p[3];
     f32 q[3];
@@ -969,7 +969,7 @@ void Npc_StepWay(DrawObjFull *o) {
         Npc_WayRunTo(o);
         break;
     case 3:
-        tick_FB7_three_explicit_yaw_alignment_and_control_request_completion_candidate(o);
+        Npc_TurnThenAct(o);
         break;
     case 4:
         run_step_0f_until_within_50(o);
@@ -1437,7 +1437,7 @@ void Char_MoveCollSphere(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_ENEMY) {
         thing = 1;
     }
-    if (Coll_SweepSphereContacts(sph[3], from, to, n, push, q, o->collMask, o->collMask2
+    if (Coll_SweepSphereContacts(from, to, n, sph[3], push, q, o->collMask, o->collMask2
 , thing)) {
         to[0] += push[0];
         to[2] += push[2];

@@ -8,7 +8,7 @@
 #include "enums/actor_type.h"
 
 /* Falls: into water, to the floor or into a pit, and gets up, swims or is gone there.
-   Runs when func_0059CC00 calls it.
+   Runs when Char_RunHurtStep calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -162,7 +162,7 @@ void Actor_StepFall(DrawObjFull *o) {
 }
 
 /* Action 4, step 4: turns to whoever hit it, staggers and dies; a blow from behind only knocks it down.
-   Runs when func_0059CC00 calls it.
+   Runs when Char_RunHurtStep calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

@@ -17,16 +17,14 @@ void route_session_op_two_zero_args(u8 player);
 void Effect_SpawnPlayerFollowers(DrawObjFull *player);
 s32 Item_PickUpFromRoom(DrawObjFull *o, u8 mode, s32 owner, s32 item);
 s8 Item_SwapRoomItemAndLog(DrawObjFull *o, u8 kind, u8 item, u8 held);
-s8 swap_owned_resource_contents_with_peer_claims_and_authority_reporting_candidate(DrawObjFull *o, u8 kind, u8 owner,
-                                                                                   u8 item, u8 other);
 s8 Item_UseOne();
 s32 Char_TakeOutItem(DrawObjFull *o, u8 slot);
 void Char_TidyItems(DrawObjFull *p);
 s16 Item_GetCombineKind(u8 ia, u8 ib);
 s8 Item_Combine(u8 ia, u8 ib);
 s8 Item_CombineRoomAndHeld();
-void Char_ThrowHeldItem(DrawObjFull *o, s32 a);
-void consume_actor_content_one_nine_eight_with_parameterized_instance_paths_candidate(DrawObjFull *o, s32 a);
+s32 Char_ThrowHeldItem();
+s32 Char_ThrowItem198();
 s32 Item_RemoveFromRoomForActor(DrawObjFull *o, u8 mode, s32 slot);
 s32 remove_bank_item();
 s8 Item_UseOnCharacter(s32 slot, DrawObjFull *o);

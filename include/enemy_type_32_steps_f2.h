@@ -37,7 +37,7 @@ s16 S16_ClampAbs(s16 v, s16 lim);
 void Actor_SetAction();
 f32 flAbs(f32 x);
 
-s8 Enemy32_CheckWallAhead(ActorF2 *o, f32 far);
+s8 Enemy32_CheckWallAhead(ActorF2 *o, s32 unused, f32 far);
 void Enemy32_StepChase(ActorF2 *o);
 void Enemy32_StepTurnToRoute(ActorF2 *o);
 void Enemy32_ChooseNearStep(ActorF2 *o);
@@ -81,7 +81,7 @@ extern EnemyRowByte gEnemySetsReleased[];
 
 void EvFlag_PutAsOurs();
 void func_005D9E40();
-void *Effect_SpawnForEnemy();
+void Effect_SpawnForEnemy();
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void Enemy32_StepWalkToPerch(ActorF2 *o);
 void Enemy32_Init(ActorF2 *o);

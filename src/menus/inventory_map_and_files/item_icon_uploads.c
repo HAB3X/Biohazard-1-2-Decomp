@@ -320,7 +320,7 @@ s32 Map_DrawFloor(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
             }
         }
         /* Add the room's packet. */
-        next = append_map_tile_sprite_packet_from_cached_uv_and_draw_state_candidate(map, map->cursor);
+        next = Map_AddRoomSprite(map, map->cursor);
         map->npackets++;
         map->cursor = next;
     }

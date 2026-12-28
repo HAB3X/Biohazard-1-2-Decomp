@@ -127,7 +127,7 @@ void Effect_SpawnAtTargetBone(void *o) {
 /* Plays the effect's start sound once, then casts a segment 30 units down from the given position; on the first hit
    it marks the effect and starts the splash effect where the segment ended.
    File 1 only. */
-void func_00547E10(Obj250L *e, f32 *pos) {
+void Effect_StartSplashOnFloorHit(Obj250L *e, f32 *pos) {
     s32 kind;
     Thing *actor = *(Thing **)e->unk28;
     Vec3 trans;
@@ -516,7 +516,7 @@ void Eff_SpawnBoneFollow65(void *o) {
         if ((c = Effect_AllocForId(0x65)) != NULL) {
             Effect_SelectVariant(c, 0x65, 0);
             Effect_FindDefinition((s32)c, grp, (u16)c->unk206);
-            c->update = update_child_resource65_delay_follow_and_detach_work_candidate;
+            c->update = Effect_FollowThenFallOff;
             c->unk4 = 0;
             c->draw = Effect_DrawQueuedPart;
             c->kind = 5;

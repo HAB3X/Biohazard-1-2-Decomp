@@ -247,7 +247,8 @@ void Char_HeldAndTakenAway(DrawObjFull *o) {
     case 23:
         request_class0_actor_sound(o, (u16)random_number(1) & 1 ? 12 : 13);
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
-        Vec3_BlendSpeedingUp(o->pos, o->moveSum, o->moveStart, FRAMES_60(30) - o->timer3, FRAMES_60(30));
+        Vec3_BlendSpeedingUp((Vec3 *)o->pos, (Vec3 *)o->moveSum, (Vec3 *)o->moveStart,
+                             FRAMES_60(30) - o->timer3, FRAMES_60(30));
         if (--o->timer3 <= 0) {
             o->act[2]++; /* on to the next piece */
         }

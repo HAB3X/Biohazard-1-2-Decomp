@@ -41,6 +41,7 @@
 #include "actor_step.h"
 #include "game_enemies_zombie_decls.h"
 #include "enums/act_zombie.h"
+#include "zombie_player_interest.h"
 
 typedef struct {
     f32 speed;
@@ -63,7 +64,6 @@ extern ActorSpeed gEnemySpeeds[];
 extern f32 gEnemySpeedsColumn1[];
 extern f32 gPushLimitShare;
 
-void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, u8 b);
 s32 Enemy_PickTarget(Thing *t, s32 range);
 void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode);
 void Zombie_SetMotion(Thing *t, s32 motion, s8 mode);
@@ -337,7 +337,8 @@ void Zombie_WalkRouteRecheck(Thing *t) {
             t->act[2] = 1;
         }
     }
-    Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
+    /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
 }
 
 /* Action 1, step 2, walking up a slope (its slope note unkD45 is 1 uphill, -1 downhill, 0 flat). Its walk moves it
@@ -383,7 +384,8 @@ void Zombie_WalkSlopePlusRecheck(Thing *t) {
             t->act[2] = 1;
         }
     }
-    Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
+    /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
 }
 
 /* Action 1, step 3, walking down a slope (its slope note unkD45 is -1). Its walk moves it by the motion's own
@@ -428,7 +430,8 @@ void Zombie_WalkSlopeMinusRecheck(Thing *t) {
             t->act[2] = 1;
         }
     }
-    Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
+    /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
 }
 
 /* Action 1, step 4, chasing its target: runs its current piece (gZombieChasePieces: 0 start, 1 first strides, 2
@@ -468,7 +471,8 @@ void Zombie_ChaseStart(Thing *t) {
     if (t->prevAct[0] == 1 && t->prevAct[1] == 4) {
         t->act[2] = 2;
         k = t->speedRow;
-        Actor_AdvanceMotionTracks(t, m->rate * gEnemySpeedsColumn1[k * 3]); /* move the animation on by one frame */
+        /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, m->rate * gEnemySpeedsColumn1[k * 3]);
         t->lookTimer = 0;
         Enemy_UpdateChaseGoal(t, 1);
         Enemy_TurnTowardPoint(t, m->next, t->turnSpeed);
@@ -510,7 +514,7 @@ void Zombie_RushLoop(Thing *t) {
         t->unkC40 = 1.0f;
     }
     /* 2: the motion came round to its start again; count the loops. A slope under it ends the rush at once. */
-    if (Actor_AdvanceMotionTracks(t, t->unkC40) == 2) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, t->unkC40) == 2) {
         if (--t->timer1 <= 0) {
             Enemy_SaveOldActionAndEnd(t);
         }
@@ -535,7 +539,7 @@ void Zombie_PauseLoop(Thing *t) {
     if (--t->timer1 < 0) {
         Enemy_EndAction(t);
     } else {
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2 && t->timer0 <= 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2 && t->timer0 <= 0) {
             if (Zombie_CanChaseTarget(t) != 0) {
                 Zombie_ChooseActionByTargetHeight(t);
             }
@@ -596,10 +600,10 @@ void Zombie_ChaseAroundTurn(Thing *t) {
 
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     if (t->unkC37 != 0) {
-        Actor_AdvanceMotionTracks(t, gPushLimitShare); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gPushLimitShare); /* move the animation on by one frame */
         step = t->turnSpeed * 3;
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         step = t->turnSpeed;
     }
     if (Enemy_TurnYawLimited(&t->actor, *(s16 *)t->unk10 - t->rot[1], step) != 0) {
@@ -677,7 +681,8 @@ void Zombie_ChaseDirectStart(Thing *t) {
     if (t->prevAct[0] == 1 && t->prevAct[1] == 0x13) {
         t->act[2] = 2;
         k = t->speedRow;
-        Actor_AdvanceMotionTracks(t, m->rate * gEnemySpeedsColumn1[k * 3]); /* move the animation on by one frame */
+        /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, m->rate * gEnemySpeedsColumn1[k * 3]);
         p = t->target;
         *(Vec3 *)m->next = *(Vec3 *)p->pos;
         Enemy_TurnTowardPoint(t, m->next, t->turnSpeed);
@@ -779,7 +784,7 @@ void Zombie_LieAfterGrabWait(Thing *t) {
     if (--t->timer1 <= 0) {
         Enemy_EndAction(t);
     } else {
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2 && t->timer0 <= 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2 && t->timer0 <= 0) {
             if (Zombie_CanChaseTarget(t) != 0) {
                 Zombie_ChooseActionByTargetHeight(t);
             }
@@ -800,7 +805,7 @@ void Zombie_LieAfterGrabWait(Thing *t) {
 void Zombie_GoToTargetNodeTurn(Thing *t) {
     DrawObjFull *p = t->target;
 
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (p == NULL) {
         Enemy_EndAction(t);
         return;
@@ -1065,7 +1070,7 @@ void Zombie_WaitThenSlowWalkIn(Thing *t) {
         }
         break;
     case 2: /* walk in until the time is up, then pick the next move */
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             Enemy_SaveOldActionAndEnd(t);
         }

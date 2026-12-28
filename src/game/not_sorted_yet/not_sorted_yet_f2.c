@@ -74,7 +74,7 @@ void Enemy_PlaySoundAtFrame(s32 id, Thing *t, s32 a, s32 b, f32 speed);
     (o)->act[3] = 0
 
 extern u8 *D_00313814[];
-void Effect_SpawnWithFloorMark(f32 *pos, s32 turn, s32 sound, f32 size);
+void Effect_SpawnWithFloorMark(f32 *pos, s32 turn, f32 size, s32 sound);
 struct Shot *Shot_CreateAt();
 void Job_SetStepOfOwnJob(DrawObjFull *o, s32 cat, u8 phase);
 void Char_SendUpdate(DrawObjFull *o, u8 kind);
@@ -119,7 +119,7 @@ void request_class0_actor_sound(DrawObjFull *o, s32 a);
 
 /* One of the scenario's enemy set commands (EnemySet_RunScenarioOp runs it for an enemy set, a group of enemies the
    room places): for `x` 0 it starts the set's route (the path its enemies walk) in one of two ways, by `y` (0:
-   EnemySet_InitRouteWorkPhase, 1: func_006B2460, not named yet), and answers that one's result; any other `x` or `y`
+   EnemySet_InitRouteWorkPhase, 1: EnemySet_RunRouteSteps), and answers that one's result; any other `x` or `y`
    answers 0. func_005454A0 is the same code.
    Games: File 2 only.
    Versions: Japanese. */
@@ -136,7 +136,7 @@ s32 func_00545410(void *a, void *b, u8 x, u8 y) {
     if (y == 1) {
         switch (x) {
         case 0:
-            r = func_006B2460(a, b);
+            r = EnemySet_RunRouteSteps(a, b);
             break;
         }
     }
@@ -160,7 +160,7 @@ s32 func_005454A0(void *a, void *b, u8 x, u8 y) {
     if (y == 1) {
         switch (x) {
         case 0:
-            r = func_006B2460(a, b);
+            r = EnemySet_RunRouteSteps(a, b);
             break;
         }
     }
@@ -241,7 +241,7 @@ void Enemy_WaitLookingForTarget(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             n = t->timer0 - 1;
             t->timer0 = n;
             if ((s16)n < 0) {
@@ -1264,7 +1264,7 @@ void Actor_ClearContactsAndQueueShape(Thing *t) {
    Games: File 2 only.
    Versions: Japanese. */
 void func_005B14E0(Vec3 *pos, s32 turn, s32 sound) {
-    Effect_SpawnWithFloorMark(&pos->x, turn, sound, 1.0f);
+    Effect_SpawnWithFloorMark(&pos->x, turn, 1.0f, sound);
 }
 
 /* Makes effect `id` at offset `ofs` from the place and turn `m`, waiting `counter` frames before it shows
@@ -1452,11 +1452,11 @@ void Char_StartStep2EVariant4(DrawObjFull *o) {
 
 /* Puts the character into action 1, step 0xB8, where it plays one animation with a sound at a set frame and then
    stands (play_visual3f_motion2034_and_emit_sound), saves where it starts and sends its new step to the other
-   players' machines (online). An item step (func_0061FFC0, not named yet) calls it.
+   players' machines (online). An item step (Char_StartItemStep) calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-void Actor_EnterStepB8(DrawObjFull *o) {
+void Actor_EnterStepB8(DrawObjFull *o, u8 item) {
     ENTER_ACTION_ONE(o, 0xB8);
     Char_SaveStart(o); /* remember where it stands as this begins */
     Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */

@@ -41,7 +41,8 @@ extern FaceMotionBank D_0070F670[];
 extern u8 D_0023BDF8[4];
 void Session_SendMessage(s32 kind, void *buf, s32 a, s32 size);
 #ifdef VERSION_F2
-s32 func_0055F9D0(DrawObjFull *o, s32 m, s32 x);
+/* match: declared here as the original's caller saw it. */
+s32 MotionSet_FindMotion();
 #endif
 typedef struct {
     u8 used;

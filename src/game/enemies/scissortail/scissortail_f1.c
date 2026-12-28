@@ -101,7 +101,7 @@ void Scissortail_FadeOut(Thing *t) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
 }
 
 /* Action 5 (coming back), step 6: a scissortail that died waits to come back. It is hidden with full health, its
@@ -174,7 +174,7 @@ void Scissortail_Respawn(Thing *t) {
 }
 
 /* Picks the next action from what it can do to its target. The shared helper
-   (select_interaction_response_code_from_actor_policy_and_contact_candidate) answers a code, looking within an angle
+   (Enemy_ChooseAnswerToTarget) answers a code, looking within an angle
    of 0x2AA8 (about 60 degrees; 0x19, 25, is passed on, not known yet):
    - 1, chase: 10 times in 16 step 6 (chase walking), else step 7 (chase running);
    - 2: step 9 (turn away);
@@ -197,7 +197,7 @@ s32 Scissortail_ChooseActionFromResponse(Thing *t) {
     }
     t->act[2] = 0;
     t->act[3] = 0;
-    code = (s8)select_interaction_response_code_from_actor_policy_and_contact_candidate(t, 0x2AA8, 0x19,
+    code = (s8)Enemy_ChooseAnswerToTarget(t, 0x2AA8, 0x19,
                                                                                         ((DrawObjFull *)t)->walkScale);
     switch (code) {
     case 1:

@@ -1,8 +1,9 @@
 /* FILE 2 ONLY | game > player > hurt > shove_copies_f2.c */
 /* File 2: three more copies of the hurt step in which a character is shoved, staggers and is knocked flat. The first
    copy, Char_StepShoved in hurt.c (hurt step 0x4E), explains every piece; these do the same, each with its own list of
-   stagger animations. File 2's hurt-step runner (func_0059CC00, the switch of action 3) starts them at hurt steps 0x41
-   (Char_StepShoved4), 0x50 (Char_StepShoved2) and 0x53 (Char_StepShoved3); Char_StepShovedRandomSide in hurt.c is step
+   stagger animations. File 2's hurt-step runner (Char_RunHurtStep, the switch of action 3) starts them at hurt steps
+   0x41 (Char_StepShoved4), 0x50 (Char_StepShoved2) and 0x53 (Char_StepShoved3); Char_StepShovedRandomSide in hurt.c is
+   step
    0x52. Which attacks lead to which step is not known yet.
 
    Words used here: "who shoved it" comes from the character's hit record (hitterType, hitterIndex). The root bone is

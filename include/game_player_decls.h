@@ -76,9 +76,9 @@ void clear_actor_ba0_bit_80000(DrawObjFull *o);
 void clear_nonnull_class_zero_actor_d28_word(DrawObjFull *o);
 Npc *Npc_FindByModel(s32 id);
 #ifdef VERSION_F2
-s32 pickup_confirmation_ui_service(DrawObjFull *o);
+s32 Menu_RunPickUpQuestion();
 #else
-s32 pickup_confirmation_ui_service(DrawObjFull *o, s32 a);
+s32 Menu_RunPickUpQuestion();
 #endif
 void Player_StartOwnMotion(DrawObjFull *o, s32 motion, u16 layer, f32 start, f32 blend);
 u8 Char_IsFloorKind1Ahead(DrawObjFull *o, f32 *out);
@@ -107,7 +107,7 @@ extern u8 D_006D5930[];
 extern u8 D_006D5938[];
 extern u8 D_006D5940[];
 u8 roll_periodic_reduction(DrawObjFull *o);
-void instantiate_table_driven_render_effect_or_delayed_effect_spawner(s32 id, s32 on, f32 *pos, s16 *rot);
+Obj250L *Effect_StartFromTable();
 extern u8 D_006D5958[];
 extern u8 D_006D5968[];
 extern u8 D_006D5998[];

@@ -85,7 +85,7 @@ void Licker_PounceStep(Thing *t) {
         Sound_StartFromBank(t, 7, 1); /* its leaping cry (sound 7 of its bank) */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
             licker->unk115 |= 1; /* the leap is over: it touches nothing more */
             Licker_ChangeAction(t, 1, VER(0xD, 0xA));
             t->act[2] = 2;

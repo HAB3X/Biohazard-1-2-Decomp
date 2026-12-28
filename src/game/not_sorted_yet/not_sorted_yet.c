@@ -1026,8 +1026,8 @@ void func_00547F30(Thing *t) {
     jtbl_006D53C8[t->act[0]](t);
 }
 
-/* The every-frame update of a room effect (func_00548520 makes them; what they look like is not known yet): runs the
-   step it is in from the room-effect step table (jtbl_006D5480, the same table as D_006D5480: 0 set up
+/* The every-frame update of a room effect (Effect_SpawnThrownLiquid makes them; what they look like is not known yet):
+   runs the step it is in from the room-effect step table (jtbl_006D5480, the same table as D_006D5480: 0 set up
    (func_005488D0), 1 wait, then show (Effect_WaitThenShow), 2 follow its animation track, 3 free).
    Games: Both games.
    Versions: Japanese. */
@@ -1373,7 +1373,7 @@ s32 Char_HasItem198(DrawObjFull *o) {
     return 1;
 }
 
-/* Each frame of a burst piece made by spawn_table_counted_directional_type19_effect_burst_candidate: runs the step it
+/* Each frame of a burst piece made by Effect_SpawnBurstForward: runs the step it
    is in from its step table jtbl_006D5BD8. What the pieces look like is not known yet.
    Games: Both games.
    Versions: Japanese. */
@@ -1969,7 +1969,7 @@ void Eff_SpawnPlayerHitByFloor(ContactBasisHit *h, f32 *pos, f32 *nrm,
             m.m[3][2] = 0.0f;
             m.m[3][1] = 0.0f;
             m.m[3][0] = 0.0f;
-            spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate(
+            Effect_SpawnWeaponHit(
                 (Character *)h->owner, (f32 *)&m, &h->pos, h->effectKind);
             break;
         case 2:
@@ -1987,7 +1987,7 @@ void Eff_SpawnPlayerHitByFloor(ContactBasisHit *h, f32 *pos, f32 *nrm,
                 Effect_SpawnTableHitWithSound(
                     h->owner, 0, up, h->effectKind);
             } else {
-                spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate(
+                Effect_SpawnWeaponHit(
                     (Character *)h->owner, (f32 *)&m, (Vec3 *)pos, h->effectKind);
             }
             break;
