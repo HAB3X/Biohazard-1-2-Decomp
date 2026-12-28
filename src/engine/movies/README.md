@@ -26,7 +26,7 @@ Built into SUBMAIN.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 o
 | `Vram_DeleteAllTextures` | Drops every texture kept in graphics memory |
 | `alloc_movie_gs_memory` | Takes graphics memory for a w by h movie picture (4 bytes a pixel), giving back the block held before |
 | `release_movie_gs_memory` | Gives back the movie's graphics memory when it is held |
-| `build_movie_upload_packet` | Builds the packet that copies a w by h picture into graphics memory at dbp (the place in graphics memory, in the chip's 256-byte units; psm is its colour ... |
+| `build_movie_upload_packet` | Builds the packet that copies a w by h picture into graphics memory, as the copy below does for the other releases |
 | `point_movie_upload_at_frame` | Points the upload packet's square copies at a new frame (src), square by square |
 | `GsXyz` | Packs a screen point for the GS: x and y (in sixteenths of a pixel) and the depth z |
 | `build_movie_sprite_packet` | Builds the packet that draws the movie picture as one rectangle at (x, y), w by h pixels on screen |

@@ -416,3 +416,9 @@ void AlphaHunter_RunEntryAction(Thing *t) {
     ((ActorF2 *)t)->unkC4A = 0;
     D_0071CFC0[t->act[1]](t);
 }
+
+/* The ways the alpha hunter comes into a room. */
+void (*D_0071CFC0[4])() = {
+    AlphaHunter_ComeThroughDoorB, AlphaHunter_AppearAtStoredPlace, AlphaHunter_EntranceStep2F2,
+    AlphaHunter_ComeThroughDoor,
+};

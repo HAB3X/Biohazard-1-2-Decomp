@@ -1486,7 +1486,7 @@ void Moth_FinishIdle(void *t) {
    How it chooses:
       no target, or not interested enough in it (under 250):  fly on; one time in four, swoop across the pit
       a target, and the game's shared reaction test
-      (select_interaction_response_code_from_actor_policy_and_contact_candidate) answers...
+      (Enemy_ChooseAnswerToTarget) answers...
         1 or 2:  fly on; one time in four, swoop across the pit
         3:       dive at the target, but only when the moth is down to a fifth of its health or less
         4:       dive at the target
@@ -1516,7 +1516,7 @@ void Moth_ChooseAction(Enemy *t) {
     } else {
         /* The response test looks at the target within 400 units and a view of 0x2AA8 (60 degrees) each side; it
            looks from bone 0x16 of its skeleton (which body part that is is not known yet). */
-        code = (s8)select_interaction_response_code_from_actor_policy_and_contact_candidate(t, 0x2AA8, 0x16, 400.0f);
+        code = (s8)Enemy_ChooseAnswerToTarget(t, 0x2AA8, 0x16, 400.0f);
         switch (code) {
         case 1:
         case 2:
@@ -1980,66 +1980,73 @@ s32 Moth_ProbeWall(Thing *t, f32 *normalOut, f32 *hitOut, s16 yawOffset, f32 rea
    In: t, the moth. Out: nothing; the moth is put back 20 game units on the room's side if this frame's move crossed a
    wall.
 
-   Code note: this copy is a draft: it does the same thing, but it does not yet rebuild the original exactly (the note
-   above the function says how it differs), so the game uses the original's own code.
-   Name: worked out from what it does (first given by a fan's label list).
+   How: for each of the three walls (four corners each, D_006D8C60) that the move runs into from the front, it
+   finds where the line of the move meets the wall's flat; when that point lies on this frame's move and inside the
+   wall's outline, the moth is placed 20 game units out from the wall at that point.
+   Code note (match): the move's height and the wall's corners are reached through pointers set once, which gives
+   the original's code.
+   Name: worked out from what it does.
 
    Games: File 1 only.
    Versions: Japanese. */
-#ifdef NON_MATCHING /* 178 instructions, not 195: the original keeps its vectors' y and z addresses in registers */
 void Moth_StayOutsideWalls(Thing *t) {
-    QuadSet quads;
-    V4 normal;
-    V4 start;
-    V4 hit;
-    V4 rel;
-    V4 dir;
+    Vec3 dir;
+    Vec3 rel;
+    Vec3 hit;
+    Vec3 start;
+    Vec3 normal;
+    QuadSet quads = D_006D8C60;
     f32 at;
     f32 along;
     f32 den;
     u16 i;
+    f32 *dy;
+    f32 *q2;
+    f32 *q1;
     f32 *q;
 
-    quads = D_006D8C60;
     if ((gOptionsScenario[0] != 0x23) || (gOptionsScenario[1] != 0x18)) {
         return;
     }
-    start.x = ((Moth *)t)->lastPos.x;
-    start.y = ((Moth *)t)->lastPos.y;
-    start.z = ((Moth *)t)->lastPos.z;
+    /* This frame's move: from where it was to where it is. */
+    start = ((Moth *)t)->lastPos;
     Vec3_Sub(&dir.x, t->pos, &start.x);
-    for (i = 0; i < 3; i++) {
+    for (i = 0, dy = &dir.y; i < 3; i++) {
         q = quads.v[i];
-        if (get_triangle_normal(q, q + 3, q + 6, &normal.x) != 1) {
+        q2 = q + 6;
+        q1 = q + 3;
+        /* Skip a wall with no facing, and one the move does not run into from the front. */
+        if (get_triangle_normal(q, q1, q2, &normal.x) != 1) {
             continue;
         }
-        if (!(flvecInnerProduct(&normal.x, &dir.x) < 0.0f)) {
+        if (flvecInnerProduct(&normal.x, &dir.x) >= 0.0f) {
             continue;
         }
+        /* Where the line of the move meets the wall's flat, and how far along the move that is (0 to 1). */
         Vec3_Sub(&rel.x, q, &start.x);
         along = flvecInnerProduct(&rel.x, &normal.x);
         den = flvecInnerProduct(&dir.x, &normal.x);
         hit.x = start.x + dir.x * along / den;
-        hit.y = start.y + dir.y * along / den;
+        hit.y = start.y + *dy * along / den;
         hit.z = start.z + dir.z * along / den;
         if (dir.x != 0.0f) {
             at = (hit.x - start.x) / dir.x;
-        } else if (!(dir.y != 0.0f)) {
-            at = (hit.z - start.z) / dir.z;
+        } else if (*dy != 0.0f) {
+            at = (hit.y - start.y) / *dy;
         } else {
-            at = (hit.y - start.y) / dir.y;
+            at = (hit.z - start.z) / dir.z;
         }
         if (at <= 0.0f || !(at <= 1.0f)) {
             continue;
         }
-        if (NormalClipCheckF3(q, q + 3, q + 6, &hit.x) != 0 || NormalClipCheckF3(q + 3, q + 9, q + 6, &hit.x) != 0) {
+        /* Inside either of the wall's two triangles: put the moth 20 units out from the wall there. */
+        if (NormalClipCheckF3(q, q1, q2, &hit.x) != 0 || NormalClipCheckF3(q1, q + 9, q2, &hit.x) != 0) {
             Vec3_Scale(&normal.x, &normal.x, 20.0f);
             Vec3_Add(t->pos, &hit.x, &normal.x);
             return;
         }
     }
 }
-#endif
 
 /* Now and then the moth lets off an effect and a shot.
 

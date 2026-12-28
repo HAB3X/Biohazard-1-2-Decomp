@@ -72,12 +72,6 @@ typedef struct {
     u32 w[8];
 } MotState;
 
-/* A move: its distance and its length in frames. */
-typedef struct {
-    f32 v[4];
-    s32 frames;         /* 0x10 */
-} MotMove;
-
 typedef struct {
     f32 v[4];
 } Vec4;
@@ -120,15 +114,12 @@ typedef struct {
 
 extern WeaponMot D_006E5944[];
 extern u16 *D_006F1980[];       /* ids 0x2nnn: per weapon kind, four (by condition) each */
-extern s32 *D_006E7C30[];       /* per character */
-extern MotMove **D_006E7C50[];  /* per character */
 extern u8 gWeapons[];         /* (WeaponMot entries, flags first) */
 extern ItemActorRef D_003967EC[];
 extern WeaponSound D_006E5946[];
 
 s32 Char_StartOverrideMotion(DrawObjFull *o);
 void Char_ApplyMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b);
-s32 Actor_StartMotionTrack(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 start, f32 blend);
 void Char_CopyMotionTrackBones(DrawObjFull *o, u16 layer);
 void Sound_StartFromBank(DrawObjFull *o, u8 a, s32 b);
 void Shot_Fire(DrawObjFull *o, Mat44 *m, f32 *pos, u8 item);
@@ -155,8 +146,8 @@ void Effect_WalkOnFloorWithFollower(Shot *s);
 
 #ifdef VERSION_F2
 s32 Char_StartMotionGroup20();
-void func_005A5000(DrawObjFull *o, MotRef *m, f32 a, f32 b, s32 slot); /* File 2's Char_ApplyMotionRef */
-#define APPLY_MOTION(o, m, a, b) func_005A5000(o, m, a, b, 0xFF)
+void Char_ApplyMotionRefToLayers(DrawObjFull *o, MotRef *m, f32 a, f32 b, s32 slot); /* File 2's Char_ApplyMotionRef */
+#define APPLY_MOTION(o, m, a, b) Char_ApplyMotionRefToLayers(o, m, a, b, 0xFF)
 #else
 #define APPLY_MOTION(o, m, a, b) Char_ApplyMotionRef(o, m, a, b)
 #endif
@@ -323,17 +314,17 @@ void CharRequest_ClearQueue(void);
 
 /* Finds where a character must stand, and which way it must face, to use door or stand place number `id` (a "pose"
    here is a fixed place and heading a character takes up, such as in front of a door): numbers from 0x10 on are
-   fixed places (find_fixed_interaction_pose), lower ones are the room's doors (func_005510C0, not named yet).
-   Answers 0 when there is no such place. Enemies call it when they walk to a door or come through one
-   (Thanatos_WalkToDoorStep, AlphaHunter_ComeThroughDoor and others).
+   fixed places (find_fixed_interaction_pose), lower ones are the room's doors (Char_FindDoorPose).
+   `side` is handed on to Char_FindDoorPose. Answers 0 when there is no such place. Enemies call it when they walk to
+   a door or come through one (Thanatos_WalkToDoorStep, AlphaHunter_ComeThroughDoor and others).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
-s32 Char_FindPosePlace(u8 id, DrawObjFull *o, f32 *pos, s32 *angle) {
+s32 Char_FindPosePlace(u8 id, DrawObjFull *o, f32 *pos, s32 *angle, u8 side) {
     if (id >= 0x10) {
         return find_fixed_interaction_pose(id - 0x10, o, pos, angle);
     }
-    return func_005510C0(id, o, pos, angle);
+    return Char_FindDoorPose(id, o, pos, angle, side);
 }
 
 /* Starts a character at a door or a stand place, by `mode`: 1 and 5 walk it through door `id` (Char_StartThroughDoor,
@@ -539,8 +530,6 @@ void Char_ShowAtActionStart(Shot *s);
 
 void Effect_FollowHeldItemMuzzleF2(Shot *s);
 
-void func_00553460(Shot *s);
-
 void Shot_LinkEffectUntilHit();
 
 void func_00553FE0(Shot *s);
@@ -563,7 +552,7 @@ void func_005542A0(Shot *s);
    arc; 14 hold, then end; 15 fly straight, then become another shot; 18 drop below the floor; 19 move back, then count
    down; 20 the orange light; 7, 8 and 100 do nothing.
    Name: worked out from what it does.
-   How the games differ: File 2's kinds 0 and 3 to 5 use Char_ShowAtActionStart and kind 9 func_00553460; File 2
+   How the games differ: File 2's kinds 0 and 3 to 5 use Char_ShowAtActionStart and kind 9 Shot_UpdateThrownItem; File 2
    drops kind 10 and adds 21, 22 and 101 to 104. File 1's copy is the next definition.
    Games: File 2 only.
    Versions: Japanese. */
@@ -599,7 +588,7 @@ void Shot_Update(Shot *s) {
     case 8:
         break;
     case 9:
-        func_00553460(s);
+        Shot_UpdateThrownItem(s);
         break;
     case 11:
         tick_rising_pose_work(s);
@@ -620,7 +609,7 @@ void Shot_Update(Shot *s) {
         tick_upward_falling_pose_work(s);
         break;
     case 17:
-        func_005534E0(s);
+        Shot_UpdateThrownBottle(s);
         break;
     case 18:
         Shot_StepDropBelowFloor(s);
@@ -710,7 +699,7 @@ void Shot_Update(Shot *s) {
         break;
 
     case 9:
-        func_005539F0(s);
+        Shot_UpdateThrownItem(s);
 
         break;
 
@@ -750,7 +739,7 @@ void Shot_Update(Shot *s) {
         break;
 
     case 17:
-        func_005534E0(s);
+        Shot_UpdateThrownBottle(s);
 
         break;
 
@@ -1233,7 +1222,12 @@ void update_item_text_task(ItemTextTask *task) {
         display_two_cached_confirmation_strings(1);
         name = SpecialItem_CopyName(d->itemId);
         if (name != NULL) {
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+            /* SLES_515.89 puts the prompt before the name. */
+            sprintf(text, (char *)D_00709CB0, get_interaction_prompt_string(0x1D), name);
+#else
             sprintf(text, (char *)D_00709CB0, name, get_interaction_prompt_string(0x1D));
+#endif
         }
         create_text_message_unless_suppressed(0, 0x50, 0x17C, 1, 0x18, text);
         create_text_message_unless_suppressed(0, 0x50, 0x198, 1, 0x18, get_interaction_prompt_string(0x1E));
@@ -1687,111 +1681,6 @@ void Char_StartMotionRef(DrawObjFull *o, f32 a, f32 b, MotRef *m) {
     o->motion = ((u16 *)m->v)[3];
     APPLY_MOTION(o, m, a, b);
 }
-
-/* Starts motion reference `m` on a character from animation frame `a`, blending over `b` frames. Every motion start
-   ends here (Char_StartMotion, Char_StartMotionRef, Char_BlendTwoMotions).
-   Steps: find the character's move tables (by character, or an NPC's model); take its move per frame (the distance
-   in the move table, at 0xCB8, spread over the move's frames into 0xCC8 to 0xCD0); clear the two layers' restart
-   marks; add its event marks; find its animation set; start layers 1 and 0 (a player whose last move passed mark
-   0x20 blends a little longer, and flag 2 makes it start with no blend); undo the old links between layers 2 to 4 and
-   clear their records (0x224 to 0x283); start layers 2 to 4 on the second animation; for a player, note its motion
-   mark.
-   A draft: it does not rebuild the original yet (180 of the original's 289 machine steps differ), so the game uses the
-   original's code.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-#ifdef NON_MATCHING /* first draft; 180 instructions differ (original: 289) */
-void Char_ApplyMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
-    MotInfo info;
-    s32 *t30;
-    MotMove **t50;
-    MotMove *mv;
-    void *set;
-    u32 i;
-    s8 *p;
-
-    Char_UnpackMotionRef(o, &info, m);
-    switch (o->type) {
-    case ACTOR_TYPE_PLAYER:
-        t50 = D_006E7C50[o->character];
-        t30 = D_006E7C30[o->character];
-        break;
-    case ACTOR_TYPE_NPC:
-        t30 = D_006E7C30[o->unk4[0]];
-        t50 = D_006E7C50[o->unk4[0]];
-        break;
-    }
-    o->unk1A8 = (s32)&t30[info.unk3];
-    FIELD(o, MotMove *, 0xCB8) = t50[info.unk4];
-    mv = FIELD(o, MotMove *, 0xCB8);
-    FIELD(o, f32, 0xCC8) = mv->v[0] - o->unk1AC[0];
-    FIELD(o, f32, 0xCCC) = FIELD(o, MotMove *, 0xCB8)->v[1] - o->unk1AC[1];
-    FIELD(o, f32, 0xCD0) = FIELD(o, MotMove *, 0xCB8)->v[2] - o->unk1B4[0];
-    o->sphereTime = t50[info.unk4]->frames;
-    if (o->sphereTime != 0) {
-        FIELD(o, f32, 0xCC8) /= (u32)o->sphereTime;
-        FIELD(o, f32, 0xCCC) /= (u32)o->sphereTime;
-        FIELD(o, f32, 0xCD0) /= (u32)o->sphereTime;
-    } else {
-        *(Vec4 *)o->unk1AC = *(Vec4 *)FIELD(o, MotMove *, 0xCB8)->v;
-    }
-    for (i = 0; i < 2; i++) {
-        p = &FIELD(o, s8, 0x1F1 + i * 0x20);
-        if (*p & 0x80) {
-            *p &= 0x7F;
-        } else {
-            switch (i) {
-            case 0:
-                if (info.frame0 != 0) {
-                    *p = 0;
-                }
-                break;
-            case 1:
-                if (info.frame1 != 0) {
-                    *p = 0;
-                }
-                break;
-            default:
-                *p = 0;
-                break;
-            }
-        }
-    }
-    if (info.unk2 != 0) {
-        Char_OrMotionTrackEvents(o, info.unk2);
-    }
-    set = Char_GetMotionSet(o, info.set);
-    if (set == NULL) {
-        return;
-    }
-    if (o->type == ACTOR_TYPE_PLAYER && (o->motionPassed & 0x20)) {
-        b += D_0023A8E0;
-    }
-    if (o->flags & 2) {
-        o->flags &= ~2;
-        b = 0.0f;
-    }
-    Actor_StartMotionTrack(o, set, info.frame1, 1, info.frame1 != 0 ? a : o->motionTracks[1].frame,
-                                              b);
-    Actor_StartMotionTrack(o, set, info.frame0, 0, info.frame0 != 0 ? a : o->unk1E4, b);
-    o->motionTracks[1].motion = info.frame1;
-    o->motionTracks[0].motion = info.frame0;
-    find_and_clear_animation_track_links(FIELD(o->model, void *, 0x820), 2);
-    find_and_clear_animation_track_links(FIELD(o->model, void *, 0x820), 3);
-    find_and_clear_animation_track_links(FIELD(o->model, void *, 0x820), 4);
-    memset(&FIELD(o, u8, 0x224), 0, 0x20);
-    memset(&FIELD(o, u8, 0x244), 0, 0x20);
-    memset(&FIELD(o, u8, 0x264), 0, 0x20);
-    Actor_StartMotionTrack(o, set, info.frame1, 2, a, b);
-    Actor_StartMotionTrack(o, set, info.frame1, 3, a, b);
-    Actor_StartMotionTrack(o, set, info.frame1, 4, a, b);
-    if (o->type == ACTOR_TYPE_PLAYER) {
-        o->motionMark = o->motionGroup != 0 ? info.unk6 : info.unk5;
-        o->motionPassed = 0;
-    }
-}
-#endif
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/char_motion_and_held_item_f2.c. */
 /* Kevin's step: while his motion 0x67 plays (which move that is is not known yet), takes the root bone's forward move

@@ -78,10 +78,16 @@ void apply_overlay_patch(s32 id) {
     }
     /* Each record: which part, where, how many bytes. */
     for (i = 0; i < n; i++) {
+#ifdef VERSION_F2_PAL
+        ovl = *((s32 *)p)++;
+        dst = PS2_RAM(*((u32 *)p)++);
+        size = *((s32 *)p)++;
+#else
         ovl = ((PatchRec *)p)->ovl;
         dst = PS2_RAM(((PatchRec *)p)->addr);
         size = ((PatchRec *)p)->size;
         p += sizeof(PatchRec);
+#endif
         /* For this part: copy the bytes into place, from elsewhere in memory or from the record itself. */
         if (id == ovl) {
             if (size & 0x80000000) {

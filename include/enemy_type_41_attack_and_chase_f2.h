@@ -42,8 +42,8 @@ extern u32 gEventFlags[];
 extern void (*D_0074FF30[])(ActorF2 *);
 
 f32 Math_SafeSqrt(f32 x);
-void func_00708360(Thing *, s32, u8, f32, f32);
-void func_00701F10(Thing *, s32, u8, f32, f32);
+void Enemy41_StartMotionB(Thing *, s32, u8, f32, f32);
+void Enemy41_StartMotion(Thing *, s32, u8, f32, f32);
 void request_spatial_actor_sound_bank12();
 s32 Enemy_IsRunByThisMachine();
 s32 Enemy_IsInView();

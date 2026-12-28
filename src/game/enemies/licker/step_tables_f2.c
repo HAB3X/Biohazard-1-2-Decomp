@@ -10,12 +10,12 @@
 
 /* The actions: 0 set-up, 1 moving, 2 attacking, 3 hurt, 4 down, 5 hidden. */
 EnemyStep gLickerActions[6] = {
-    func_005F8440,
+    Licker_InitF2,
     Licker_RunMovingAction,
-    (EnemyStep)Licker_RunAttackAction,
-    (EnemyStep)Licker_RunHurtAction,
-    (EnemyStep)Licker_RunDownAction,
-    (EnemyStep)Licker_RunHiddenAction,
+    Licker_RunAttackAction,
+    Licker_RunHurtAction,
+    Licker_RunDownAction,
+    Licker_RunHiddenAction,
 };
 
 /* Action 1, moving: its 16 steps. */
@@ -27,54 +27,54 @@ EnemyStep gLickerMoveSteps[16] = {
     Licker_TurnToFaceTargetStep,
     Licker_ChaseWalkStep,
     Licker_ChaseRunStep,
-    (EnemyStep)Licker_SideStepTurnStep,
+    Licker_SideStepTurnStep,
     Licker_IdleThenChooseStep,
-    (EnemyStep)Licker_SideStepTurnRepeatStep,
+    Licker_SideStepTurnRepeatStep,
     (EnemyStep)Licker_CrouchWaitStep,
     (EnemyStep)Licker_JumpDownStep,
     Licker_ChangeSurfaceStep,
     Licker_TurnToSurface,
     Licker_WalkOntoCeilingStep,
-    (EnemyStep)Licker_GlideToSavedPointStep,
+    Licker_GlideToSavedPointStep,
 };
 
 /* Action 2, attacking: its 4 steps. */
-ActorDStep gLickerAttackStepsF2[4] = {
+EnemyStep gLickerAttackStepsF2[4] = {
     Licker_MeleeAttackStep,
-    (ActorDStep)Licker_ReachForTargetStep,
-    (ActorDStep)Licker_PounceStep,
+    (EnemyStep)Licker_ReachForTargetStep,
+    Licker_PounceStep,
     Licker_HoldTargetStep,
 };
 
 /* Action 3, hurt: its 6 steps. */
-ActorDStep gLickerHurtStepsF2[6] = {
+EnemyStep gLickerHurtStepsF2[6] = {
     Licker_Flinch,
-    (ActorDStep)Licker_RecoilStep,
-    (ActorDStep)Licker_RecoilFallStep,
-    (ActorDStep)Licker_KnockedOffSurfaceStep,
-    (ActorDStep)Licker_FallFromSurfaceStep,
-    (ActorDStep)Licker_RecoilAndFall,
+    Licker_RecoilStep,
+    Licker_RecoilFallStep,
+    (EnemyStep)Licker_KnockedOffSurfaceStep,
+    (EnemyStep)Licker_FallFromSurfaceStep,
+    (EnemyStep)Licker_RecoilAndFall,
 };
 
 /* Action 4, down: its 9 steps. */
-ActorDStep gLickerDownStepsF2[9] = {
+EnemyStep gLickerDownStepsF2[9] = {
     Licker_FallDownStep,
-    (ActorDStep)Licker_ReviveStep,
+    Licker_ReviveStep,
     Licker_StepFallAndLie,
     Licker_LieStep,
-    (ActorDStep)Licker_LieDownStep,
-    (ActorDStep)Licker_ReviveOtherSideStep,
+    Licker_LieDownStep,
+    Licker_ReviveOtherSideStep,
     Licker_StepFallAndLieOtherSide,
     Licker_LieOtherSideStep,
     Licker_FadeOutStep,
 };
 
 /* Action 5, hidden: its 6 steps. */
-ActorDStep gLickerHiddenStepsF2[6] = {
+EnemyStep gLickerHiddenStepsF2[6] = {
     Licker_HiddenStepEmpty,
-    (ActorDStep)Licker_HiddenStepEmptyOne,
-    (ActorDStep)Licker_HiddenStepEmptyTwo,
-    (ActorDStep)Licker_HiddenStepEmptyThree,
-    (ActorDStep)Licker_HiddenSignalStep,
+    (EnemyStep)Licker_HiddenStepEmptyOne,
+    (EnemyStep)Licker_HiddenStepEmptyTwo,
+    (EnemyStep)Licker_HiddenStepEmptyThree,
+    Licker_HiddenSignalStep,
     Licker_HideStep,
 };

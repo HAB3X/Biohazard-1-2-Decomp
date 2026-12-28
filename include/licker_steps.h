@@ -5,9 +5,6 @@
 /* The licker actions and the steps they dispatch. */
 #include "enemy_step.h"
 #include "licker.h"
-#ifdef VERSION_F2
-#include "actor_d_step.h"
-#endif
 
 /* Actions. */
 void Licker_RunMovingAction(Thing *t);
@@ -88,44 +85,44 @@ void Licker_HideStep(Thing *t);
 #else
 
 /* Actions. */
-void func_005F8440(Thing *t);
-void Licker_RunAttackAction(ActorD *a);
-void Licker_RunHurtAction(ActorD *a);
-void Licker_RunDownAction(ActorD *a);
-void Licker_RunHiddenAction(ActorD *a);
+void Licker_InitF2();
+void Licker_RunAttackAction(Thing *t);
+void Licker_RunHurtAction(Thing *t);
+void Licker_RunDownAction(Thing *t);
+void Licker_RunHiddenAction(Thing *t);
 
 /* Movement. */
 void Licker_WalkRouteStep(Thing *t);
 void Licker_ChaseWalkStep(Thing *t);
 void Licker_ChaseRunStep(Thing *t);
-void Licker_SideStepTurnStep(ActorD *a);
-void Licker_SideStepTurnRepeatStep(ActorD *a);
-void Licker_GlideToSavedPointStep(ActorD *a);
+void Licker_SideStepTurnStep(Thing *t);
+void Licker_SideStepTurnRepeatStep(Thing *t);
+void Licker_GlideToSavedPointStep(Thing *t);
 
 /* Attacks. */
-void Licker_MeleeAttackStep(ActorD *a);
+void Licker_MeleeAttackStep(Thing *t);
 void Licker_PounceStep(Thing *t);
 void Licker_HoldTargetStep();
 
 /* After a hit. */
-void Licker_Flinch(ActorD *a);
+void Licker_Flinch(Thing *t);
 
 /* Down. */
-void Licker_FallDownStep(ActorD *a);
+void Licker_FallDownStep(Thing *t);
 void Licker_ReviveStep(Thing *t);
 void Licker_StepFallAndLie();
-void Licker_LieStep(ActorD *a);
+void Licker_LieStep(Thing *t);
 void Licker_ReviveOtherSideStep(Thing *t);
 void Licker_StepFallAndLieOtherSide();
-void Licker_LieOtherSideStep(ActorD *a);
-void Licker_FadeOutStep(ActorD *a);
+void Licker_LieOtherSideStep(Thing *t);
+void Licker_FadeOutStep(Thing *t);
 
 /* Hidden. */
-void Licker_HiddenStepEmpty(ActorD *a);
+void Licker_HiddenStepEmpty(Thing *t);
 void Licker_HiddenStepEmptyOne(void);
 void Licker_HiddenStepEmptyTwo(void);
 void Licker_HiddenStepEmptyThree(void);
-void Licker_HideStep(ActorD *a);
+void Licker_HideStep(Thing *t);
 #endif
 
 #endif

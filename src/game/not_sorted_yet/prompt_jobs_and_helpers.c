@@ -40,6 +40,8 @@
 #include "prompt_jobs_and_helpers_decls.h"
 #include "enums/character.h"
 #include "world_state.h"
+#include "room_cameras_externs.h"
+#include "room.h"
 
 s32 Item_FindComboByKind(ItemSlot *it, s32 id, s16 *out);
 /* A step that does nothing: it hands back the number it is given. Actor_AddRotatedVelocity passes two numbers through
@@ -272,20 +274,13 @@ void Job_AskThenSetThreeFlags(Job *j) {
     }
 }
 
-#ifdef NON_MATCHING /* Job_AskThenSwapCameras: 146 instructions for 147: the game reads the camera again after the store
-   to gForcedCameraTime (the camera's time), and only marking that read "volatile" (telling the compiler to read it
-   again) gave it; every other way of writing it tried so far gives one instruction too few */
 /* The Hive (job 9 of its list): shows the room from camera args[3] and asks a yes/no question (message args[1]). Yes
    switches to camera args[4], sets event flag args[0] and 40 frames (1.3 seconds) later shows message args[1] + 1. At
-   the end the camera is let go. A busy player ends the job at once.
-   Not finished: a first draft that does not rebuild the original yet (one instruction short: the original reads the
-   camera number a second time), so the game uses the original's code.
+   the end the camera is let go. A busy player ends the job at once. Our player stands still meanwhile (reaction 5).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Job_AskThenSwapCameras(Job *j) {
-    u32 cur;
-
     if (Player_IsBusyOrFlagged()) {
         j->step = 4;
     } else {
@@ -307,10 +302,9 @@ void Job_AskThenSwapCameras(Job *j) {
     case 2:
         j->step = 3;
         j->unkC = 40;
-        cur = gRoomCamerasCurrent[0];
-        if (cur == j->args[3]) {
-            gForcedCameraTime[0] = 0;
-            gRoomCameraUse[cur].used = 0;
+        if (gRoomCameras.forced == j->args[3]) {
+            gRoomCameras.forcedTime = 0;
+            gRoomCameras.cams[gRoomCameras.forced].on = 0;
         }
         Camera_ForceRoomCamera((u8)j->args[4], 0xFFFF);
         EvFlag_PutAsOurs(j->args[0], 1);
@@ -321,16 +315,15 @@ void Job_AskThenSwapCameras(Job *j) {
         }
         TimedText_ShowMode0(j->args[1] + 1, 0x3C);
     case 4:
-        if (gRoomCamerasCurrent[0] == j->args[3] || gRoomCamerasCurrent[0] == j->args[4]) {
-            gForcedCameraTime[0] = 0;
-            gRoomCameraUse[gRoomCamerasCurrent[0]].used = 0;
+        if (gRoomCameras.forced == j->args[3] || gRoomCameras.forced == j->args[4]) {
+            gRoomCameras.forcedTime = 0;
+            gRoomCameras.cams[gRoomCameras.forced].on = 0;
         }
         Actor_QueueReaction(OUR_ACTOR, 0);
         Job_Clear(j);
         break;
     }
 }
-#endif
 
 /* The Hive (job 4 of its list): a yes/no question (message args[2]). A yes checks that every player still in the game
    is in room 0x21 (room 33 of The Hive; its files are named R02833...). When they all are, it sets event flag args[0],
@@ -435,56 +428,6 @@ void tick_selected_player_request8_message(Job *j) {
 
 /* One instruction differs: the original loads the number 1 of step 2 with another instruction that gives the same
    number; no way of writing it tried so far gives that instruction */
-#ifdef NON_MATCHING
-extern Vec3 D_006D6680;
-
-/* Below Freezing Point (job 3 of its list): a yes/no question (message args[4]). Yes plays sound 0x75 of sound table 2
-   at a set place in the room (D_006D6680) and sets player flag args[0]; no clears it. 20 frames (two thirds of a
-   second) after a yes, or at once after a no, our player may move again and the job ends.
-   Not finished: a first draft that does not rebuild the original yet (one instruction loads the number 1 another way),
-   so the game uses the original's code.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
-void Job_AskYesNoSetPlayerFlag(Job *j) {
-    Vec3 at = D_006D6680;
-    s32 on = 0;
-
-    if (Player_IsBusyOrFlagged()) {
-        j->step = 3;
-        FIELD(j, s16, 0x1A) = 0;
-    } else {
-        gGame.unkB9 = 3;
-    }
-    switch (j->step) {
-    case 0:
-        j->step++;
-        Actor_QueueReaction(OUR_ACTOR, 7);
-        OUR_ACTOR->reactionPending = 2;
-        Prompt_StartChoice(j, 1);
-        Prompt_ShowMessageAndConfirm(j->args[4], 1);
-        FIELD(j, s16, 0x1A) = 0;
-        break;
-    case 1:
-        Prompt_StepChoice(j, 2, 3);
-        Prompt_ShowMessageAndConfirm(j->args[4], 1);
-        break;
-    case 2:
-        request_bank2_sound_remapped(&at.x, 0x75);
-        FIELD(j, s16, 0x1A) = 20;
-        on = 1;
-    case 3:
-        j->step = 4;
-        PlayerFlag_Put(j->args[0], on, j->player);
-    case 4:
-        if (--FIELD(j, s16, 0x1A) < 0) {
-            Actor_QueueReaction(OUR_ACTOR, 0);
-            Job_Clear(j);
-        }
-        break;
-    }
-}
-#endif
 
 /* Below Freezing Point (job 4 of its list): shows the room from camera args[3] (unless it is 0xFF: no camera) and asks
    a yes/no question (message args[4]). Yes shows message args[2] for 60 frames (2 seconds). Either way the camera is
@@ -959,56 +902,193 @@ void tick_prompt_with_flag64_completion(Job *j) {
         break;
     }
 }
-#ifdef NON_MATCHING
-extern u16 D_006F1730[];
-extern u16 D_006F1770[];
 
-/* Picks the motion a character plays when it is hit, so it does not jerk the same way twice running. dir is the side it
-   was hit from (0 the front, 1 the back). It picks at random one of the four motions for its hit strength and side that
-   its model has and that it is not playing now; when none is left it keeps its current motion. A light hit (hit flag 1)
-   always plays motion 0x1049. When its step number is 0x40 it takes strength 3, the strongest. The struck and
-   blown-away steps call it (Char_StepStruck, Char_StepBlownAway, Char_StepStruckF2).
-   Not finished: a first draft that does not rebuild the original yet (8 instructions differ), so the game uses the
-   original's code.
+#ifdef VERSION_F1
+/* Our player claims spot args[0] of the room and, once it is theirs, goes to a door (args[1]) and holds it: the spot's
+   flag is set as they start and, when it is a player flag, cleared again at the end. Mark cannot: he stands there, a
+   sound plays (D_0070E2A0) and he gives up after 30 frames.
+   Step map:
+     0 asks for the claim (300 frames) and holds the player still (reaction 5);
+     1 waits for the answer: 0 it is ours, go on; 1 somebody else has it, stop; 2 not known yet;
+     2 works out the place to stand from the matrix of the room's part and starts reaction 4;
+     3 60 frames later, stands fixed at the door;
+     4 Mark goes to step 8, anyone else goes on;
+     5 starts holding the door (reaction 0x11) and sets the spot's flag;
+     6 holds it (motion kind 0x2B, step 0x6D) until the job's signal comes, then lets go;
+     8 Mark waits for the signal or for his 30 frames;
+     9 goes back to the step saved in unk3 while the player has flag 0x40 (and D_0048BF50 is 0), else as 7;
+     7 clears a player flag, gives the claim up and ends the job.
+   A player who gets busy, or gets status 0x20000, before step 6 goes to step 7. The signal is args[3], set by other
+   code.
    Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
+void Job_ClaimSpotAndHoldDoor(PoseActionJob *j) {
+    DrawObjFull *p;
+    PoseSpotAction *s;
+    f32 off[4];
+    f32 at[4];
+    f32 m[16];
+
+    if (Player_IsBusy()) {
+        if (j->step != 6) {
+            j->step = 7;
+        }
+    } else if (j->step == 6) {
+        gGame.unkB9 = 2;
+    } else {
+        gGame.unkB9 = 3;
+    }
+    p = OUR_ACTOR;
+    s = (PoseSpotAction *)j->args[1];
+    if (p->status & 0x20000) {
+        if (j->step != 6 && j->step != 7) {
+            j->step = 7;
+            Actor_QueueReaction(p, 0);
+        }
+    }
+    switch (j->step) {
+    case 0:
+        Claim_RequestOrRelease(j->args[0], 1, 300);
+        j->step++;
+        j->unk3 = 9;
+        Actor_QueueReaction(p, 5);
+        j->signal = 0;
+        break;
+    case 1:
+        switch (classify_timed_claim_slot_against_local(j->args[0])) {
+        case 0:
+            j->step = 2;
+            break;
+        case 1:
+            Actor_QueueReaction(p, 0);
+            j->step = 7;
+            break;
+        case 2:
+            break;
+        }
+        break;
+    case 2:
+        j->wait = 60;
+        Mtx_SetAngles(0, s->yaw, 0, (Mat44 *)m);
+        flmatGetTrans(at, D_00470090.partMtx[s->part].m[0]);
+        p->doorAction = 0x13;
+        p->standHeading = s->yaw;
+        p->doorModel = s->part;
+        flvecApplyMat33(off, gZoneKind14Offset, m);
+        Vec3_Add(p->standPos, at, off);
+        Actor_QueueReaction(p, 4); /* line up at the door and work it */
+        j->step = 3;
+        break;
+    case 3:
+        if (--j->wait == 0) {
+            Actor_QueueReaction(p, 0xF); /* stand fixed at it */
+            j->step = 4;
+        }
+        break;
+    case 4:
+        if (p->character == CHARACTER_MARK) {
+            str_play_vol(D_0070E2A0, 60, 1);
+            j->step = 8;
+            j->timerC = 30;
+            break;
+        }
+        j->step = 5;
+        /* fall through */
+    case 5:
+        Mtx_SetAngles(0, s->yaw, 0, (Mat44 *)m);
+        flmatGetTrans(at, D_00470090.partMtx[s->part].m[0]);
+        p->standHeading = s->yaw;
+        p->doorModel = s->part;
+        flvecApplyMat33(off, gZoneKind14Offset, m);
+        Vec3_Add(p->standPos, at, off);
+        Actor_QueueReaction(p, 0x11); /* the door moves along, then turn round */
+        j->step = 6;
+        if (s->flagMode == 1) {
+            EvFlag_PutAsOurs(s->flagId, 1);
+        } else if (s->flagMode == 2) {
+            PlayerFlag_Put(s->flagId, 1, j->player);
+        }
+        break;
+    case 6:
+        if (p->motionKind == 0x2B && p->act[1] == 0x6D && j->signal != 0) {
+            ItemMenu_CloseStatus();
+            Actor_QueueReaction(p, 0x1C); /* let go of the door */
+            j->step = 7;
+        }
+        break;
+    case 9:
+        if ((u8)D_0048BF50[0] == 0 && (p->flags & 0x40)) {
+            j->step = j->unk3;
+            j->unk3 = 9;
+            break;
+        }
+#ifdef VERSION_F1_PAL
+        Actor_QueueReaction(p, 0);
+#endif
+        /* fall through */
+    case 7:
+        if (s->flagMode == 2) {
+            PlayerFlag_Put(s->flagId, 0, j->player);
+        }
+        Claim_RequestOrRelease(j->args[0], 0, 0);
+        Job_Clear((Job *)j);
+        break;
+    case 8:
+        if (j->signal != 0) {
+            Actor_QueueReaction(p, 0x27); /* stand */
+            j->step = 7;
+        } else if (--j->timerC < 0) {
+            Actor_QueueReaction(p, 0x10); /* a door animation, then stand */
+            j->step = 7;
+        }
+        break;
+    }
+}
+#endif
+#pragma push
+#pragma optimization_level 4 /* match: at the file's own level the two table steps come out in the other order */
+/* Picks the motion a character plays when hit: one at random from the four of its hit strength and side (dir 0
+   front, 1 back) that it has and did not play last time (struckMotion); that one again when no other is left. A light
+   hit (hitFlags mask 1) always plays 0x1049. Action step 0x40 counts as strength 3.
+   When it runs: as a hit or knock-back step starts; the player sees a different stagger each time.
+   In: o, the character; dir, the side. Out: the motion's number.
+   Name: worked out from what it does.
+   How the games differ: File 2 has its own copy (../player/select_hit_response_motion_f2.c).
    Games: Both games.
    Versions: Japanese. */
-u16 select_hit_response_motion(DrawObjFull *o,
-        u8 dir) {
-    u16 cand[4];
-    u8 cls;
+u16 select_hit_response_motion(DrawObjFull *o, u8 dir) {
+    u16 cand[4]; /* the motions it may play */
+    u8 strength;
     u8 i;
-    u8 n;
+    u8 n;        /* how many are in cand */
     u16 *ids;
-    u16 *motions;
-    u8 cnt;
+    u16 motion;
 
     if (o->act[1] == 0x40) {
-        cls = 3;
+        strength = 3;
     } else {
-        cls = o->hitStrength;
+        strength = o->hitStrength;
         if (o->hitFlags & 1) {
             return 0x1049;
         }
     }
     memset(cand, 0, 8);
-    n = 0;
-    ids = (u16 *)((s32)D_006F1730 + (cls << 3) + (dir << 5));
-    i = 0;
-    motions = (u16 *)((s32)D_006F1770 + (cls << 3) + (dir << 5));
-    for (; (u8)i < 4; i++) {
-        if (ids[i] != 0 && Char_LookUpMotionVariantEntry(o, ids[i]) != 0 && FIELD(o,
-                u16, 0xC32) != motions[i]) {
-            cand[n++] = motions[i];
+    ids = D_006F1730[dir][strength];
+    for (i = n = 0; i < 4; i++) {
+        if (ids[i] != 0 && Char_LookUpMotionVariantEntry(o, ids[i]) != 0) {
+            motion = D_006F1770[dir][strength][i];
+            if (o->struckMotion != motion) {
+                cand[n++] = motion;
+            }
         }
     }
-    cnt = n;
-    if (cnt == 0) {
-        return FIELD(o, u16, 0xC32);
+    if (n == 0) {
+        return o->struckMotion;
     }
-    return cand[random_number(1) % cnt];
+    return cand[random_number(1) % n];
 }
-#endif
+#pragma pop
 
 #ifndef VERSION_F2
 /* Below Freezing Point (job 6 of its list): an event that waits until the players have entered room 0x18 (room 24) as

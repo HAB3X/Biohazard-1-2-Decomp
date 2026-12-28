@@ -399,7 +399,7 @@ void Talk_FindListener(DrawObjFull *p) {
 #ifdef VERSION_F2
 typedef struct {
     u8 who;
-    u8 pad[0x10FF];
+    u8 pad[CHR(0x10FF)];
 } TalkWhoView;
 extern TalkWhoView D_47BD33[];
 TalkEntry *Talk_GetEntryF2(s32 who, s32 i, s32 alt);
@@ -535,8 +535,13 @@ s32 Talk_ChooseSpeech(DrawObjFull *p) {
                     e->saidTo |= 1 << p->listener;
                 }
                 for (j = 0, m = 0; j < 8; j++) {
+#ifdef VERSION_F1_PAL
+    /* SLES_515.89 indexes the players each time, as File 2 does, where the Japanese disc keeps a pointer. */
+                    if (gGame.playerNo != gPlayers[j].kind && gPlayers[j].active != 0) {
+#else
                     o = &gPlayers[j];
                     if (gGame.playerNo != o->kind && o->active != 0) {
+#endif
                         m |= 1 << j;
                     }
                 }
@@ -1057,6 +1062,11 @@ s32 Talk_GetLineLength(u8 *line) {
     }
     return n;
 }
+#ifdef VERSION_F1_PAL
+#define SPEECH_TWO_BYTES(p) ((classify_font_char_span(p) & 3) > 1)
+#else
+#define SPEECH_TWO_BYTES(p) (check_code(*(p)) == 0)
+#endif
 
 /* Answers 0 when byte c is the first byte of a two-byte Japanese letter (Shift-JIS: 0x80 to 0x9F or 0xE0 to 0xFF),
    else 1. Speech_Update uses it to step through a line letter by letter.
@@ -1087,189 +1097,6 @@ s32 check_code(u8 c) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
-#ifdef NON_MATCHING /* registers and scheduling differ throughout (405 vs 409) */
-void Speech_Update(Speech *s, s32 ch) {
-    DrawObjFull *who = s->who;
-    u8 *p;
-    s8 n;
-    s32 i;
-    s32 j;
-    s32 step;
-    s32 r;
-    s8 left;
-    u8 c;
-
-    switch (s->unk2) {
-    case 0:
-        s->unk2 = 1;
-        n = 0;
-        p = s->text;
-        while ((c = *p++) != 0) {
-            if (c == '\n') {
-                n++;
-            }
-        }
-        s->lines = n;
-        s->line = 0;
-        who->unk1075 = s->colour;
-        /* fall through */
-    case 1:
-        s->fade = 8;
-        s->alpha = 0;
-        s->unk2 = 2;
-        s->wait = 0;
-        s->shown = 0;
-        s->unk4 = s->unk6;
-        memset(s->buf, 0, 0x40);
-        s->len = Talk_GetLineLength(Talk_FindLine(s->text, s->line));
-        s->x = 0x140 - s->len * 10 / 2;
-        if (ch == 1) {
-            request_actor_voice_stream(s->who, 0, s->unk58);
-        } else if (gTalkWork.unkB8 == NULL) {
-            request_actor_voice_stream(s->who, 0, s->unk58);
-        } else if (*(s16 *)((u8 *)gTalkWork.unkB8 + 0x58) >= 0) {
-            request_actor_voice_stream(s->who, 0, s->unk58);
-        }
-        p = s->text;
-        memset(s->garbled, 0, 0x20);
-        s->chars = 0;
-        for (i = 0; i < s->len; s->chars++) {
-            /* (the original tests the first byte every time) */
-            if (check_code(*p) == 0) {
-                i += 2;
-            } else {
-                i += 1;
-            }
-        }
-        if (s->chars >= 3) {
-            left = 0;
-            if (s->who != NULL && *(s32 *)s->who->unkDB8 != 0) {
-                s->unk65 = (s32)(D_00239CF0 * (f32)s->chars);
-                if (s->shownWhole == 0) {
-                    left = s->unk65 + (random_number(1) & 0xFFFF & 1);
-                } else {
-                    s->unk65 = 0;
-                    left = 0;
-                }
-            }
-            while (left != 0) {
-                n = s->chars;
-                if (n < 2) {
-                    break;
-                }
-                r = (random_number(1) & 0xFFFF) % n;
-                if (r != 0 && r < n) {
-                    left--;
-                    if (s->garbled[r] == 0) {
-                        s->garbled[r] = 1;
-                    }
-                }
-            }
-        }
-        s->at = 0;
-        /* fall through */
-    case 2:
-        if (--s->fade < 0) {
-            s->unk2 = 3;
-            s->fade = 0;
-            s->alpha = 0x80;
-        } else {
-            s->alpha += 0x10;
-            if (s->alpha > 0x80) {
-                s->alpha = 0x80;
-            }
-        }
-        break;
-    case 3:
-        if (s->shown >= s->len) {
-            if (--s->unk4 < 0) {
-                s->fade = 8;
-                s->unk2 = 4;
-            }
-        }
-        break;
-    case 4:
-        if (--s->fade < 0) {
-            s->line++;
-            if (s->line < s->lines) {
-                s->unk2 = 1;
-            } else {
-                s->active = 0;
-                who->unk1075 = 0;
-            }
-            s->fade = 0;
-            s->alpha = 0;
-            deactivate_queued_messages_by_text(s->buf);
-            return;
-        }
-        s->alpha -= 0x10;
-        if (s->alpha > 0x80) {
-            s->alpha = 0;
-        }
-        break;
-    }
-
-    s->wait--;
-    step = 0;
-    if (s->wait < 0) {
-        s->wait = 0;
-        step = 1;
-    }
-    deactivate_queued_messages_by_text(s->buf);
-    if (step != 0) {
-        memset(s->buf, 0, 0x40);
-        p = s->text;
-        memcpy(s->buf, s->name, 4);
-        j = 0;
-        if (s->shownWhole != 0) {
-            memcpy(s->buf + 4, p, s->shown);
-        } else {
-            for (i = 0; i < s->shown; j++) {
-                u8 *q = s->text + i;
-                if (check_code(*q) == 0) {
-                    if (s->garbled[j] != 0) {
-                        memcpy(s->buf + 4 + i, D_0023AFB8, 2);
-                    } else {
-                        memcpy(s->buf + 4 + i, q, 2);
-                    }
-                    i += 2;
-                } else {
-                    memcpy(s->buf + 4 + i, q, 1);
-                    i += 1;
-                }
-            }
-        }
-        if (s->shown < s->len) {
-            p += s->shown;
-            if (check_code(*p) == 0) {
-                if (s->garbled[s->at] != 0) {
-                    memcpy(s->buf + 4 + s->shown, D_0023AFB8, 2);
-                } else {
-                    memcpy(s->buf + 4 + s->shown, p, 2);
-                }
-                s->shown += 2;
-            } else {
-                memcpy(s->buf + 4 + s->shown, p, 1);
-                s->shown += 1;
-            }
-            s->at++;
-        }
-    }
-    if (func_006AC490() == 0) {
-        if (ch == 0) {
-            create_priority1_text_message_alpha(s->x, 0x140, 1, 0x14, s->buf, s->alpha);
-        } else {
-            create_priority1_text_message_alpha(s->x, 0x15A, 1, 0x14, s->buf, s->alpha);
-        }
-    }
-    if (s->unk4 < 0x1E && (&D_0023BF78)[ch] >= 2) {
-        Speech *t = D_00718AC0[ch][1];
-        if (t != NULL && t->active != 0) {
-            s->unk4 = 0;
-        }
-    }
-}
-#endif
 
 /* Puts a live speech in its channel's queue of 16, kept with the longest-running first (by timer, in frames).
    Speech_UpdateAll calls it every frame.
@@ -1424,3 +1251,10 @@ Pair16 *Talk_FindHistorySlot(s32 id) {
     }
     return slot;
 }
+
+/* A text this file uses.
+   Games: File 1 only.
+   Versions: Japanese. */
+#ifndef VERSION_F2
+char D_0070BF08[] = "\201i";   /* （: an opening bracket */
+#endif

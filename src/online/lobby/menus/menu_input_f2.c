@@ -4,6 +4,7 @@
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
+#include "netwk_ver.h"
 #include "capcom/types_4.h"
 #include "online_lobby_menus_f2_decls.h"
 #include "menu_input_f2_decls.h"
@@ -34,11 +35,11 @@ s32 test_requested_held_menu_input_mask(s32 mask) {
     }
     /* Else the keyboard: the key for the first button asked about (gNetUsbKey, the key down this frame). The
        numbers are the keys' USB numbers (include/capcom/kbd.h names them: USB_KEY_ENTER is 0x28). */
-    if (mask & 0x20) {
+    if (mask & F2_WEST(0x20, 0x10)) {
         if (gNetUsbKey[0] == 0x28) {  /* Return key */
             return 1;
         }
-    } else if (mask & 0x10) {
+    } else if (mask & F2_WEST(0x10, 0x200)) {
         if (gNetUsbKey[0] == 0x29) {  /* Escape key */
             return 1;
         }

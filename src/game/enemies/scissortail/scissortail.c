@@ -54,8 +54,8 @@ void PointToPoint(f32 *out, f32 *a, f32 *b);
 /* One of the scissortail's idle steps: you see it stand and play an idle animation (the motion number the step was
    started with, kept in act[3]: its variant), once when act[3] is not 0, else for the number of plays its step timer
    (timer1) gives; then it picks another idle. When someone holds at least 250 interest (a score that builds while it
-   senses them; 4000 is strong) it reacts to them. A hidden scissortail (unkC37 set) stays undrawn. Pieces 10 and 11
-   first play its getting-ready motion (6, Scissortail_PlayMotion6).
+   senses them; 4000 is strong) it reacts to them. A hiding scissortail stays undrawn. Pieces 10 and 11 first play its
+   getting-ready motion (6, Scissortail_PlayMotion6).
    Runs every frame it is in action 1 (Scissortail_RunMoveAction), steps 0 and 12 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -64,7 +64,7 @@ void Scissortail_PlayMotionLoops(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        if (t->unkC37 == 0) { /* unkC37: 1 while it hides */
+        if (t->hiding == 0) {
             t->visible = 1; /* drawn */
         }
         Scissortail_StartMotion(t, t->act[3]);
@@ -74,7 +74,7 @@ void Scissortail_PlayMotionLoops(Thing *t) {
         }
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             if (--t->timer1 <= 0) {
                 Scissortail_StartIdle(t);
             }
@@ -122,7 +122,7 @@ void Scissortail_TurnInPlace(Thing *t) {
                 t->rot[1] += t->turnStep;
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -156,10 +156,10 @@ void Scissortail_HoldThenReact(Thing *t) {
                 Scissortail_ReactToTarget(t);
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Scissortail_ReactToTarget(t);
         }
         break;
@@ -195,7 +195,7 @@ void Scissortail_TurnToTarget(Thing *t) {
         } else {
             t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnStep);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -204,10 +204,10 @@ void Scissortail_TurnToTarget(Thing *t) {
     }
 }
 
-/* The scissortail goes into hiding: you see it sink out of sight (motion 0x2F) and nothing can hit it. Its hiding mark
-   (unkC37) goes on, it forgets its targets, and timer3 is set to 600 60ths of a second (10 seconds): the time before
-   it may come out (Scissortail_MaybeHide reads it). When the motion ends it walks its route (action 1, step 2) while
-   hidden. Piece 2 plays its getting-ready motion (6) and piece 3 starts the step again.
+/* The scissortail goes into hiding: you see it sink out of sight (motion 0x2F) and nothing can hit it. It is marked as
+   hiding, it forgets its targets, and timer3 is set to 600 60ths of a second (10 seconds): the time before it may come
+   out (Scissortail_MaybeHide reads it). When the motion ends it walks its route (action 1, step 2) while hidden. Piece
+   2 plays its getting-ready motion (6) and piece 3 starts the step again.
    Runs every frame it is in action 1 (Scissortail_RunMoveAction), step 13 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -218,13 +218,13 @@ void Scissortail_GoIntoHiding(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        t->unkC37 = 1; /* hiding */
+        t->hiding = 1;
         Scissortail_StartMotion(t, 0x2F);
         t->timer3 = 600 / gFrameStep; /* 10 seconds */
         Enemy_ForgetTargets(t);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Scissortail_SetAction(t, 1, 2);
         }
         break;
@@ -233,7 +233,7 @@ void Scissortail_GoIntoHiding(Thing *t) {
         Scissortail_StartMotion(t, 6);
         break;
     case 3:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2] = 0;
         }
         break;
@@ -243,9 +243,10 @@ void Scissortail_GoIntoHiding(Thing *t) {
     }
 }
 
-/* The scissortail comes out of hiding: you see it rise (motion 0x2E) from 150 game units below the height of its floor
-   (kept at 0xD28; File 2 0xD40), with its health full again. Its hiding mark (unkC37) goes off and timer3 is set to 10
-   seconds again (600 60ths). When the motion ends it starts an idle step.
+/* The scissortail comes out of hiding: you see it rise (motion 0x2E) from 150 game units below the height of its floor,
+   with its health full again. It is no longer hiding, and timer3, which Scissortail_KeepHidden counts down while it
+   hides, is set back to 10 seconds (600 60ths). When the motion ends it starts an idle step. Piece 10, which
+   Scissortail_SetAction sets when it was in step 5 before, starts the step over.
    Runs every frame it is in action 1 (Scissortail_RunMoveAction), step 14 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -257,15 +258,15 @@ void Scissortail_ComeOutOfHiding(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        t->unkC37 = 0; /* not hiding */
+        t->hiding = 0;
         t->visible = 1; /* drawn */
-        t->pos[1] = FIELD(t, f32, VER(0xD28, 0xD40)) - 150.0f;
+        t->pos[1] = t->floorHeight - 150.0f;
         t->hp = t->maxHp;
         Scissortail_StartMotion(t, 0x2E);
         t->timer3 = 600 / gFrameStep;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Scissortail_StartIdle(t);
         }
         break;
@@ -304,10 +305,10 @@ void Scissortail_LandAfterFall(Thing *t) {
                 Scissortail_SetAction(t, 4, 1);
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Scissortail_SetAction(t, 4, 2);
         }
         break;
@@ -335,7 +336,7 @@ void Scissortail_GetUp(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp <= 0) {
                 Scissortail_SetAction(t, 4, 0);
             } else {
@@ -364,7 +365,7 @@ void Scissortail_FallDead(Thing *t) {
         Scissortail_StartMotion(t, 0x26);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (gEnemySets[t->set].respawn == 1) {
                 Scissortail_SetAction(t, 4, 4);
             } else {
@@ -403,13 +404,13 @@ void Scissortail_LieUntilRespawn(Thing *t) {
         if (--t->timer1 < 0) {
             Scissortail_SetAction(t, 4, 1);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
         if (gEnemySetTimer[t->set] == 0xFF) {
             Scissortail_SetAction(t, 4, 1);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 2;
@@ -443,13 +444,13 @@ void Scissortail_AppearWhenTargeted(Thing *t) {
         t->act[2]++; /* on to the next piece */
         t->visible = 1; /* drawn */
         Scissortail_StartMotion(t, 0x2A);
-        /* No longer hidden: hidden step 0 in its own byte (0xC2B; File 2 0xC48) and in its enemy set. */
-        FIELD(t, u8, VER(0xC2B, 0xC48)) = 0;
+        /* No longer hidden, here and in its enemy set. */
+        t->hiddenStep = 0;
         gEnemySets[t->set].hiddenStep = 0;
         Enemy_SendChangedMessage(t, 0x32);
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Scissortail_SetAction(t, 1, 0x10);
         }
         break;
@@ -458,9 +459,8 @@ void Scissortail_AppearWhenTargeted(Thing *t) {
 
 /* Action 5 (coming back), step 2: the scissortail lies in wait (motion 0x2B) until it finds a target, then gets up
    (motion 0x1A, from its animation frame 156: Scissortail_StartMotion starts motion 0x1A at the frame kept in
-   unkC40) and reacts to someone with at least 250 interest, or starts an idle step.
-   Pieces: 0 shows it and starts motion 0x2B again every frame; it does not move on by itself (what puts this step at
-   piece 1 is not found in this file); 1 waits for a target, playing the motion; 2 no longer hidden (message 0x32
+   motionStartFrame) and reacts to someone with at least 250 interest, or starts an idle step.
+   Pieces: 0 shows it and starts motion 0x2B; 1 waits for a target, playing the motion; 2 no longer hidden (message 0x32
    online), the getting-up motion; 3 when it ends, react or idle.
    Runs every frame it is in action 5 (Scissortail_RunReturnAction), step 2 in File 1.
    Name: worked out from what it does.
@@ -471,6 +471,8 @@ void Scissortail_GetUpWhenTargeted(Thing *t) {
     t->moveFlags |= 8; /* for this frame: it moves as far as its animation does */
     switch (t->act[2]) {
     case 0:
+        //! @bug Piece 0 never moves on to piece 1, as it does in the other steps, and nothing else in the
+        //! scissortail's code does it: it lies there starting its motion again every frame.
         t->visible = 1; /* drawn */
         Scissortail_StartMotion(t, 0x2B);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
@@ -481,19 +483,19 @@ void Scissortail_GetUpWhenTargeted(Thing *t) {
             Enemy_ForgetTargets(t);
             t->tellOthers = 7;
         } else {
-            Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+            Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         }
         break;
     case 2:
         t->act[2]++; /* on to the next piece */
-        FIELD(t, u8, VER(0xC2B, 0xC48)) = 0;
+        t->hiddenStep = 0;
         gEnemySets[t->set].hiddenStep = 0;
         Enemy_SendChangedMessage(t, 0x32);
-        FIELD(t, f32, VER(0xC40, 0xC5C)) = 156.0f;
+        t->motionStartFrame = 156.0f;
         Scissortail_StartMotion(t, 0x1A);
         break;
     case 3:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (Enemy_PickTarget(t, 0xFA)) {
                 Scissortail_ReactToTarget(t);
             } else {
@@ -505,8 +507,8 @@ void Scissortail_GetUpWhenTargeted(Thing *t) {
 }
 
 /* Action 5 (coming back), step 3: the scissortail waits unseen until it finds a target, then you see it rise (motion
-   0x2D) from 150 game units below its floor's height (kept at 0xD28; File 2 0xD40), no longer hidden. When the motion
-   ends it reacts to someone with at least 250 interest, or starts an idle step.
+   0x2D) from 150 game units below its floor's height, no longer hidden. When the motion ends it reacts to someone with
+   at least 250 interest, or starts an idle step.
    Runs every frame it is in action 5 (Scissortail_RunReturnAction), step 3 in File 1.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -526,14 +528,14 @@ void Scissortail_RiseWhenTargeted(Thing *t) {
     case 1:
         t->act[2]++; /* on to the next piece */
         t->visible = 1; /* drawn */
-        t->pos[1] = FIELD(t, f32, VER(0xD28, 0xD40)) - 150.0f;
+        t->pos[1] = t->floorHeight - 150.0f;
         Scissortail_StartMotion(t, 0x2D);
-        FIELD(t, u8, VER(0xC2B, 0xC48)) = 0;
+        t->hiddenStep = 0;
         gEnemySets[t->set].hiddenStep = 0;
         Enemy_SendChangedMessage(t, 0x32);
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (Enemy_PickTarget(t, 0xFA)) {
                 Scissortail_ReactToTarget(t);
             } else {
@@ -567,8 +569,8 @@ void Scissortail_WaitHiddenThenHold(Thing *t) {
         Scissortail_StartMotion(t, 8);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         t->timer1 = 300 / gFrameStep; /* 5 seconds */
-        /* No longer hidden (hidden step 0, its own byte and its set); online, message 0x32 sends it. */
-        FIELD(t, u8, VER(0xC2B, 0xC48)) = 0;
+        /* No longer hidden, here and in its enemy set; online, message 0x32 sends that. */
+        t->hiddenStep = 0;
         gEnemySets[t->set].hiddenStep = 0;
         Enemy_SendChangedMessage(t, 0x32);
         break;
@@ -580,7 +582,7 @@ void Scissortail_WaitHiddenThenHold(Thing *t) {
                 Scissortail_StartIdle(t);
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -620,7 +622,7 @@ void Scissortail_StartMotionForAction(Thing *t) {
    game first turns the point round as if the wall were the floor (by the turn from the wall's out direction, at
    0xD00, to straight up, D_006DE7E0: 0, 1, 0), so "ahead" follows the wall.
    Called by Scissortail_ChooseTargetAction, Scissortail_ChooseTargetActionF2, Scissortail_GoToProbePoint and 2 others.
-   Name: worked out from what it does (an early name, still in lower case).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s16 heading_to_target_aligned(HeadingView *v, f32 *target) {

@@ -47,7 +47,7 @@ typedef struct {
 extern NetLobbySel gLobbySelection[];
 typedef struct { s8 used; u8 pad1[0x2F]; } ObSlot30;
 #include "netwk_list_name.h"
-typedef struct { u8 unk0[0x18]; s32 unk18; u8 unk1C[0x14]; } ObUser30b;
+typedef struct { u8 unk0[F2_WEST(0x18, 0x20)]; s32 unk18; u8 unk1C[0x14 + F1_US(0, 8)]; } ObUser30b;
 extern ObUser30b D_006A7330[];
 extern s16 gAnnexPlayerCount[];
 typedef struct {
@@ -73,7 +73,7 @@ extern NetRowDef *D_0023B7D0[2];
 extern NetRowSize D_005E9710[];
 extern u8 D_0062EBB4[], D_0062EBB0[];
 void release_overlay_callback_record();
-typedef struct { char name[8]; char comment[0x10]; s32 unk18; u8 unk1C[0x14]; } NetFriendRow;
+typedef struct { char name[NET_ID_LEN]; char comment[0x10]; s32 unk18; u8 unk1C[0x14]; } NetFriendRow;
 extern s8 gNetFrontStep3[], gNetFrontStep4[];
 extern u8 gLobbyList[];
 void NetFront_ResetBackground(u8 *);
@@ -154,7 +154,7 @@ void build_joined_room_summary(NetFrontWork *);
 void build_joined_room_detail_panels_and_menu(NetFrontWork *);
 void RoomListMenu_Run();
 s32 MemberView_Step();
-void *memcpy(void *, const void *, int);
+void *memcpy(void *dst, const void *src, u32 n);
 /* a view of the room list's member counts at their address */
 typedef struct { u16 v; u8 pad[0x15A]; } NetRoomCount;
 extern NetRoomCount D_0062960A[];
@@ -254,7 +254,7 @@ extern u8 D_006A7C90[0x40];
 extern s32 gConnSocket[];
 s32 CpInetTcpAbort(s32);
 s32 CpInetTcpDelete(s32*);
-char *strncpy(char *, const char *, int);
+void *strncpy(void *, const void *, unsigned int);
 extern s8 D_0023C0B4;
 extern u8 D_0062E752[], D_31F843[];
 /* The packet being built for the lobby server: its length, header and body. */

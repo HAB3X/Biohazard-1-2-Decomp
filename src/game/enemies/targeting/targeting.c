@@ -30,8 +30,8 @@ typedef struct {
     f32 v[3];
 } ActorVec;
 
-extern u8 gNpcPool[][VER(0x1170, 0x1180)]; /* the NPCs */
-extern u8 gPlayers[][VER(0x10E0, 0x1100)];  /* the players */
+extern u8 gNpcPool[][NPC_SIZE]; /* the NPCs */
+extern u8 gPlayers[][CHARACTER_SIZE];  /* the players */
 extern s8 gFrameStep;
 /* The best target found so far: kind (0 a player, 1 an NPC), index (0x7F none) and distance. */
 extern u8 gBestTargetKind;
@@ -54,6 +54,8 @@ s16 Enemy_GetPlayerAngleOrOverride(Thing *t, s8 p);
 u16 Enemy_GetNpcAngleOrKept(Thing *t, s8 n);
 void Geom_PitchAndHeadingTo(s16 *ang, const f32 *from, const f32 *to);
 s16 Enemy_GetTurnRate(f32 dist, f32 rate, s32 a);
+/* match: Enemy_TurnTowardPos passes the step as a 16-bit value (it widens it before the call); the function itself
+   takes a whole number. The original's caller saw this form. */
 s32 Angle_TurnStepToward(s16 from, s16 to, s16 step);
 s8 Enemy_Notices(Thing *t, void *p, s32 a, s32 b, f32 c);
 u16 Enemy_GetAngleFromPlayer(Actor *t, s8 p);
@@ -343,6 +345,93 @@ void Enemy_ForgetTargets(Thing *t) {
         }
     }
     t->targetHoldFrames = 0;
+}
+
+/* Gives a number back as a double. Nothing calls it, so the compiler leaves it out of the game.
+   match: it only has to stand above Enemy_RaiseInterest: once the compiler has turned a float into a double in this
+   file, it saves the target before the division there and the weight after it, as the original does.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
+static double F32_AsDouble(f32 value) { return value; }
+
+/* Makes an enemy want a player or partner more: the nearer the target, the bigger the step.
+
+   In: t, the enemy; target; dist, how far away it is; row, which of the eight distance numbers (D_006FB4A0) to use;
+   group and slot, which interest number to raise; mult, the weight of this sighting (1 in view, 2 sensed outside it).
+   Out: nothing; the interest number changes and stays between 0 and 0x1FFF (8191).
+
+   How it scores: 400 less twice the distance divided by the row's number, and at least 1. That is scaled by the
+   average of two factors. For a player: 0.1, 1.5 or 1 by his number (Enemy_TableRowHasBits with the enemy's unkC22),
+   and a byte of the enemy in tenths. For anyone else: 1, and the enemy's next byte in tenths. If a factor is 0 nothing
+   happens. Then unkC23 decides for each of the two values of the target's unkB99: times 1.5, or, with mark 4,
+   turned into a loss when the value is the other one.
+   Name: worked out from what it does.
+
+   Games: Both games.
+   Versions: Japanese. */
+void Enemy_RaiseInterest(Thing *t, DrawObjFull *target, s32 dist, u8 row, u8 group, u8 slot, f32 mult) {
+    s32 score;
+    f32 a;
+    f32 b;
+    s32 flags;
+    s32 v;
+
+    dist *= 2;
+    dist /= D_006FB4A0[row];
+    score = 400 - dist;
+    if (score < 0) {
+        score = 1;
+    }
+    if (((Thing *)target)->type == ACTOR_TYPE_PLAYER) {
+        if (((Thing *)target)->set == 2) {
+            a = kOneTenth;
+        } else if (Enemy_TableRowHasBits(((Thing *)target)->set, t->unkC22) != 0) {
+            a = 1.5f;
+        } else {
+            a = 1.0f;
+        }
+        b = (u32)(u8)VER(t->unkC20, t->f2_unkC28[0x14]);
+        b /= 10.0f;
+        if (a == 0.0f || b == 0.0f) {
+            return;
+        }
+        v = (f32)score * ((a + b) / 2.0f);
+    } else {
+        b = (u32)(u8)VER(t->unkC21, t->unkC20);
+        b /= 10.0f;
+        if (b == 0.0f) {
+            return;
+        }
+        a = score;
+        a *= (1.0f + b) / 2.0f;
+        v = a;
+    }
+    flags = (u8)t->unkC23;
+    if (flags & 1) {
+        if (((Thing *)target)->unkB99 == 0) {
+            v *= 1.5;
+        } else if (flags & 4) {
+            v = -v;
+        }
+    }
+    if (flags & 2) {
+        if (((Thing *)target)->unkB99 == 1) {
+            v *= 1.5;
+        } else if (flags & 4) {
+            v = -v;
+        }
+    }
+    v *= mult;
+    D_0070F540[group][slot] = v;
+    t->interest[group][slot] += (s16)v;
+    if (v >= 0) {
+        if (t->interest[group][slot] > 0x1FFF) {
+            t->interest[group][slot] = 0x1FFF;
+        }
+    } else if (t->interest[group][slot] < 0) {
+        t->interest[group][slot] = 0;
+    }
 }
 
 /* Tells whether a point is inside an actor's view.

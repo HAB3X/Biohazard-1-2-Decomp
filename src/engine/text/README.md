@@ -16,6 +16,10 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 ## Files here
 
+### [browser_texts_f1.c](browser_texts_f1.c)
+
+**File 1 only.**
+
 ### [card_message_groups_f1.c](card_message_groups_f1.c)
 
 **File 1 only.**
@@ -56,14 +60,14 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `set_active_font_render_flag` | Sets whether the text list writes its depth when it is drawn (unkA0, 1 yes): with it on, the drawing settings get render state 0x6C (RS_ZWRITE) on, so things ... |
 | `set_active_font_palette_index` | Picks which of the font's colour lists (palettes, CLUTs: each one the 16 colours a letter's dots are painted with) the next letters use, by its number |
 | `set_active_font_packed_rgba` | Sets the colour of the next letters |
-| `append_gs_image_upload_dma_packet` | Writes, at p, an order for the graphics chip (GS) to copy a w by h picture from main memory (src) into its own video memory at (dx, dy) in the picture area ... |
-| `append_font_blend_and_clamp_packet` | Writes the first order of a text list for the graphics chip: how see-through letters mix with what is behind them (the chip's setting 0x42, its blend) and a ... |
+| `append_gs_image_upload_dma_packet` | Writes an order to copy a w by h picture into the graphics chip's memory, as the copy below does for the other releases |
+| `append_font_blend_and_clamp_packet` | Writes the first order of a text list, as the copy below does for the other releases |
 | `append_font_gs_state_packet` | Writes the same first order as append_font_blend_and_clamp_packet, then one more setting: the depth buffer (the graphics chip's record of how near each dot is) ... |
 | `append_font_palette_uploads` | Adds the orders that send the font's colour lists (palettes, 16 colours each) to the graphics chip |
 | `set_up_main_list_for_font` | Sets up the main text list for font `mode` loaded at `font`: two areas for the letter pictures sent each frame and the colour lists are placed after the file, ... |
 | `set_up_picture_font_list` | Sets the second draw list up for font mode over the font file at font, with no letter-picture areas of its own (its pictures are already made), and returns the ... |
 | `set_up_main_list_in_own_memory` | Gets the main text list ready to draw letters from font file `font` (font number mode, up to maxGlyphs letters, its pictures in video memory at tbp) |
-| `load_eighth_font_into_own_block` | Loads font file 7 (the eighth of the font list, D_0021C4E0) into its own 2.5 MB block and sets the main draw list up over it, for up to 1,536 (0x600) letters |
+| `load_eighth_font_into_own_block` | Loads the network screens' font into its own block, as the copy below does; the PAL disc reads the first file of the font list, not the eighth |
 | `load_font_and_start_text_list` | Loads font file `mode`, sets the main draw list up over it and starts the text |
 | `register_unique_render_callback_up` | Adds a function to the jobs run each frame while drawing (at most 8; a "callback" is a function given to other code to run later) unless it is already there |
 | `unregister_render_callback` | Takes a function off the jobs run each frame while drawing (see register_unique_render_callback_up) |
@@ -85,17 +89,17 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `advance_queued_text_lifetimes` | Once a frame (30 a second): counts down each line's timer, fades lines in and out, and removes finished ones |
 | `read_tag` | Reads a tag (a short command written inside the text, such as "&lt;c 3>" for colour 3) that starts with `c` into tag; s is the text after `c`. ... |
 | `measure_first_line_half_width` | Gives the width of a text's first line, counted in half-width letters (a Japanese character counts 2; tags count nothing) |
-| `draw_tagged_text_runs` | Draws one queued line of text at (x, y), in letters size pixels high; a new-line mark starts a new line at x |
+| `draw_tagged_text_runs` | Draws one queued line of text at (x, y) and follows its colour and centring tags, as the copy below does for the other releases |
 | `remap_byte_to_extended_pair` | Gives the font's number for a one-byte letter (plain letters, digits and signs) in fonts that are not Shift JIS (the Japanese text code) |
 | `remap_single_byte_font_code` | Gives the font's number for a one-byte letter: for Shift JIS fonts (encoding 0) Sony's ASCII-to-Shift-JIS table, else remap_byte_to_extended_pair |
 | `JisCell` | Gives the place of a character in its row of the JIS character table (JIS: Japan's standard table of characters, 94 rows of 94): the second byte of its code, ... |
 | `map_char_pair_to_glyph_index` | Gives a character's letter-picture number in the font: row x 94 + place of its JIS code |
 | `expand_glyph_pixels_for_frame` | Gives the dots of letter picture glyph, ready to send to the graphics chip |
 | `expand_glyph_2bit_to_4bit` | Unpacks letter picture g from 2 bits a dot (4 shades) to 4 bits a dot (the 16-colour format the graphics chip draws) at dst, turned a quarter when the list's ... |
-| `append_font_texture_glyph_packet` | Writes the orders for one letter: send its picture to the graphics chip and draw it as a flat picture (a sprite) at the list's place, half width when half is ... |
-| `draw_text_at_cursor` | Adds a text's letters to the main list at the list's place, each with a black shadow unless the list's noShadow is set, the session mode is 3 (no code we know ... |
+| `append_font_texture_glyph_packet` | Writes the orders for one letter, as the copy below does for the other releases |
+| `draw_text_at_cursor` | Adds a text's letters to the main list at the list's place, as the copy below does for the other releases |
 | `expand_glyph_pictures` | Unpacks the letter pictures of text s, one after another, into the area at p, and returns its new end |
-| `draw_text_immediately` | Draws text s at the main list's place without a shadow, as its own set of orders sent to the graphics chip at once ("send-now" mode, used for text drawn ... |
+| `draw_text_immediately` | Draws text s at once, without a shadow, as the copy below does for the other releases |
 | `lookup_font_codepoint` | Gives the letter picture for a Unicode character (Unicode: the world-wide numbering of characters) |
 | `is_glyph_in_range` | Says whether a letter picture number is below the font's picture count: 1 yes, 0 no |
 | `classify_font_char_span` | Gives how many bytes the character at s takes (0 at the end of the text), plus 16 (0x10) when it is drawn full width (two half-width places) |
@@ -111,13 +115,13 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `set_active_font_draw_order_second_entry` | Sets the depth of the next letters (a larger number in front): the same as set_active_font_draw_order, a second copy at another place in the program ("second ... |
 | `set_second_font_clut` | Picks the colour list (CLUT, the palette: 16 colours a letter's dots are painted with) of the next letters on the list text goes to now: the same as ... |
 | `set_second_font_color` | Sets the colour of the next letters on the list text goes to now: the same as set_active_font_packed_rgba |
-| `draw_text_no_shadow` | Draws text s at the main list's place without a shadow |
+| `draw_text_no_shadow` | Draws text s at the main list's place without a shadow, as the copy below does for the other releases |
 | `draw_formatted_default_font_text` | Draws a text built from a pattern and values (for example "%d" in the pattern becomes a number) with draw_text_no_shadow |
 | `begin_immediate_text_list` | Puts the main list into send-now mode (each text is sent to the graphics chip at once): it starts again from its first area with all of its order space free |
-| `end_font_packet_segment` | Ends the set of orders at p with an end mark, adds the set (from n to here) to the queue of transfers to vector unit 1 (VU1, the chip that passes drawing ... |
+| `end_font_packet_segment` | Ends the set of orders at p and queues it, as the copy below does for the other releases |
 | `draw_expanded_glyphs_with_shadow` | Draws text s from letter pictures already unpacked one after another in buf: each letter twice, first as a black shadow 2 pixels right and 2 down, one depth ... |
 | `draw_debug_text` | Prints a text at the debug text cursor, one 8 by 8 pixel letter at a time, moving to a new line at the screen's right edge (640 pixels) and stopping below its ... |
-| `append_atlas_glyph_sprite` | Writes the order for one letter of the 8 by 8 debug letter sheet (16 letters per row) as a flat picture at screen pixels (x, y), w by h: its colour, then its ... |
+| `append_atlas_glyph_sprite` | Writes the order for one letter of the debug letter sheet, as the copy below does for the other releases |
 
 ### [gallery_label_tables_f2.c](gallery_label_tables_f2.c)
 

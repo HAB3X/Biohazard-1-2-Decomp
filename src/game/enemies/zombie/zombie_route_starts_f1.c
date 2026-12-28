@@ -178,32 +178,32 @@ void Zombie_WalkToMarkStart(Thing *t) {
     t->unkC37 = 1; /* in its walk 8 */
 }
 
-/* A File 1 zombie stands at a door and checks it each frame. The way open (door state 1 or 6): it walks through
-   (motion 8, piece 3) for 2 seconds while the door's switch moves (Switch_SetUpFromZone). An ordinary door (4): the
-   door opens and it stands a second (motion 0, piece 5). A door it waits at (5): it keeps waiting. Any other state
-   (shut) changes nothing. Nothing can hit it once it goes on. You see it wait at the door, then go through.
+/* A File 1 zombie stands at a door and checks it each frame. The way open (door state 1 or 6): it walks through (motion
+   8, piece 3) for 2 seconds while the door's switch moves (Switch_SetUpFromZone). An ordinary door (4): the door opens
+   and it stands a second (motion 0, piece 5). A door it waits at (5): it keeps waiting. Any other state (shut) changes
+   nothing. Nothing can hit it, waiting or going on. You see it wait at the door, then go through.
    Runs every frame it is in action 7, step 0 (Zombie_GoThroughDoor), piece 4.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_WaitAtDoor(Thing *t) {
     t->moveFlags = 0xC; /* nothing hits it, its motion moves it */
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     switch (Switch_GetStatus((u8)t->doorId)) {
     case 1: /* the way is open: walk through (piece 3) for 2 seconds as the door's switch moves */
     case 6:
         t->act[2] = 3;
-        FIELD(t, u8, 0xD7A) = 1; /* the byte at 0xD7A (not known yet) */
+        t->cameThrough = 1;
         t->timer1 = 0x78 / gFrameStep;
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         Zombie_SetMotionBlend(t, 8, 0);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-        Switch_SetUpFromZone(t, ((LinkViewX *)t)->link);
+        Switch_SetUpFromZone(t, (u8)t->doorId);
         break;
     case 4: /* an ordinary door: it opens (the door model moves) while the zombie stands a second (piece 5) */
         t->act[2] = 5;
-        FIELD(t, u8, 0xD7A) = 1;
-        t->timer1 = 0x1E;
+        t->cameThrough = 1;
+        t->timer1 = 30;
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         Actor_StartDoorModelProgram(t, (u8)t->doorModel);
         Zombie_SetMotionBlend(t, 0, 0);

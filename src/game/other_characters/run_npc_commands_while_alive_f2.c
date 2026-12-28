@@ -12,13 +12,13 @@ s32 Npc_GetLifeStatus();
 s32 Npc_StepConversationTurn(u8 *, u8 *);
 void queue_actor_message_with_zero_payload(u8);
 s32 Npc_SendActionToOthers(u8 *, s32);
-s32 func_00713D80(u8 *);
+s32 Npc81_RunScript(u8 *);
 void run_npc_commands_while_alive(u8 *arg0);
 
 /* File 2: state 2 of the third kind of NPC (alive), every frame while it is in that state (from func_00713AC0, the
-   third kind's update). While it is well it runs its scene (func_00713D80: it waits for the story, plays its motion and
-   is gone) and its turn in a conversation. When it is hurt it goes to state 3; when it dies, to state 4 with no health
-   left, and the message that says so is queued. A change of state is sent to the other players. The life check
+   third kind's update). While it is well it runs its scene (Npc81_RunScript: it waits for the story, plays its motion
+   and is gone) and its turn in a conversation. When it is hurt it goes to state 3; when it dies, to state 4 with no
+   health left, and the message that says so is queued. A change of state is sent to the other players. The life check
    (Npc_GetLifeStatus) is called with nothing handed over: the NPC is still in the processor's first argument place, as
    the original's code has it.
    Name: worked out from what it does.
@@ -29,7 +29,7 @@ void run_npc_commands_while_alive(u8 *arg0) {
 
     life = Npc_GetLifeStatus();
     if (life == 0) {
-        func_00713D80(arg0);
+        Npc81_RunScript(arg0);
         Npc_StepConversationTurn(arg0, arg0 + 0x10C0);
         return;
     }

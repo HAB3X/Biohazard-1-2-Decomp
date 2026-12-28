@@ -28,9 +28,8 @@ s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed); /* > 0: the motion has ended 
 
 /* Picks the gamma hunter's next action toward its target.
    With interest in the target under 250 (interest is a score from 0 to 8191 of how much it wants that player) it moves
-   about instead (GammaHunter_StartMoving). Next a helper may switch it to a leap across the water's edge (File 1:
-   select_actor_surface_variant_transition_from_target_geometry_candidate; File 2: GammaHunter_TryStepByWater). Then
-   the game's shared reaction test (select_interaction_response_code_from_actor_policy_and_contact_candidate, with its
+   about instead (GammaHunter_StartMoving). Next GammaHunter_TryLeapByWater may switch it to a leap across the water's
+   edge. Then the game's shared reaction test (Enemy_ChooseAnswerToTarget, with its
    view 0x3FFC wide, about a quarter turn, rule set 0x11 and a near range of 120 game units) answers:
      1 walk on (chase, step 4);
      2 (File 1 only) stand (step 3);
@@ -65,16 +64,10 @@ void GammaHunter_ChooseAction(Thing *t) {
         GammaHunter_StartMoving(t);
         return;
     }
-#ifdef VERSION_F2
-    if (GammaHunter_TryStepByWater(t)) {
+    if (GammaHunter_TryLeapByWater(t)) {
         return;
     }
-#else
-    if (select_actor_surface_variant_transition_from_target_geometry_candidate(t)) {
-        return;
-    }
-#endif
-    switch ((s8)select_interaction_response_code_from_actor_policy_and_contact_candidate(t, 0x3FFC, 0x11, 120.0f)) {
+    switch ((s8)Enemy_ChooseAnswerToTarget(t, 0x3FFC, 0x11, 120.0f)) {
     case 1:
         t->act[0] = GAMMA_HUNTER_ACT_MOVE;
         t->act[1] = 4;

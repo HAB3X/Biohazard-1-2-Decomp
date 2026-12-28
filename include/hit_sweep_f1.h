@@ -8,7 +8,7 @@
 #include "hit_sweep_types.h"
 
 s32 Hit_SweepBall(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to);
-s32 Hit_SweepAngle(f32 openA, f32 openB, HitSweep *h, Vec3 *from, s32 aim);
+s32 Hit_SweepAngle(f32 openA, f32 openB, HitSweep *h, Vec3 *from, Vec3 *aim);
 s32 Hit_SweepLine(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to, Vec3 *outPos);
 
 #endif

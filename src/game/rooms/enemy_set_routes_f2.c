@@ -15,6 +15,7 @@
 #include "common.h"
 #include "world_state.h"
 #include "enemy_set_routes_f2.h"
+#include "game.h"
 #include "door_damage_and_zone_test_f2.h"
 #include "gamedecl.h"
 #include "thing.h"
@@ -176,7 +177,7 @@ s32 func_006B2B60(EnemySet *rec, EnemySetRouteWork *place, s8 to) {
 }
 
 /* The enemy set operation of Underbelly (scenario 10): for step 0 it starts the set's route the usual way (variant 0)
-   or through func_006B2460 (variant 1) and returns what that returns; any other step or variant answers 0.
+   or through EnemySet_RunRouteSteps (variant 1) and returns what that returns; any other step or variant answers 0.
    run_desperate_times_enemy_set_operation has the same body: the game keeps one copy of it for each scenario, so the
    file does too.
    File 2 only. */
@@ -193,7 +194,7 @@ s32 run_underbelly_enemy_set_operation(void *set, void *work, u8 step, u8 varian
     if (variant == 1) {
         switch (step) {
         case 0:
-            r = func_006B2460(set, work);
+            r = EnemySet_RunRouteSteps(set, work);
             break;
         }
     }
@@ -201,8 +202,8 @@ s32 run_underbelly_enemy_set_operation(void *set, void *work, u8 step, u8 varian
 }
 
 /* The enemy set operation of Desperate Times (scenario 15): for step 0 it starts the set's route the usual way
-   (variant 0) or through func_006B2460 (variant 1), and returns what that returns. Any other step or variant answers 0.
-   run_underbelly_enemy_set_operation has the same body: the game keeps one copy for each scenario.
+   (variant 0) or through EnemySet_RunRouteSteps (variant 1), and returns what that returns. Any other step or variant
+   answers 0. run_underbelly_enemy_set_operation has the same body: the game keeps one copy for each scenario.
    File 2 only. */
 s32 run_desperate_times_enemy_set_operation(void *set, void *work, u8 step, u8 variant) {
     s32 r = 0;
@@ -217,7 +218,7 @@ s32 run_desperate_times_enemy_set_operation(void *set, void *work, u8 step, u8 v
     if (variant == 1) {
         switch (step) {
         case 0:
-            r = func_006B2460(set, work);
+            r = EnemySet_RunRouteSteps(set, work);
             break;
         }
     }
@@ -271,4 +272,144 @@ void Door_DamageAndTellOthers(u8 room, u8 slot, s32 amount) {
         m.len = *n * 4 + 8;
         Session_SendMessage(5, &m, 0, 2);
     }
+}
+
+/* Moves a set of enemies along its route: it waits at each point, passes doors and breaks those that are shut, and when
+   it has died or was left behind it comes back at the right place. Returns 1 when it has gone on to another room.
+   File 2 only. */
+s32 EnemySet_RunRouteSteps(void *set, void *work) {
+    EnemySetRouteWork *t = work;
+    EnemySet *e = set;
+    s8 node[3];
+    s8 *to;
+    f32 pos[3];
+    s32 r = 0;
+    s8 *seq;
+
+    if ((seq = EnemySet_FindRouteList(e)) == NULL) {
+        return 0;
+    }
+    switch (t->step) {
+    case 0:
+        if (e->released == 0) {
+            t->step = 8;
+        } else if (e->dead & 1) {
+            if (EnemySet_Respawns(e)) {
+                t->step = 0x14;
+            } else {
+                t->step = 0x15;
+            }
+        } else if (e->dead & 2) {
+            t->step = 0x16;
+        } else if (gGame.msgPlaying != 0) {
+            t->step = 10;
+        } else {
+            s16 now;
+
+            if (t->endPoint < 0) {
+                return 0;
+            }
+            if (e->routeNode == 0xFF) {
+                return 0;
+            }
+            now = e->routeNode;
+            Route_RoomsEitherSide((u8 *)e, seq, now, node);
+            if (--t->wait <= 0) {
+                EnemySet_StartRouteWait(e, t);
+                if (t->endPoint == 0) {
+                    t->nearestPoint = (u16)t->nearestPoint + 1;
+                    t->endPoint = Route_PickPointNearby(pos, node[1], node[2], node[0], (s8)t->nearestPoint);
+                    EnemySet_MoveAndTell(e, pos);
+                } else {
+                    t->step++;
+                    t->wait = 90;
+                }
+            }
+        }
+        break;
+    case 1:
+        Route_RoomsEitherSide((u8 *)e, seq, e->routeNode, node);
+        to = &node[2];
+        switch ((s8)poll_enemy_set_door_gate(e, t, *to)) {
+        case 1:
+            advance_enemy_set_route(e, t, *to, seq);
+            t->step = 0;
+            r = 1;
+            break;
+        case -1:
+            t->step++;
+            break;
+        }
+        break;
+    case 2:
+        Route_RoomsEitherSide((u8 *)e, seq, e->routeNode, node);
+        to = &node[2];
+        if (func_006B2B60(e, t, *to)) {
+            advance_enemy_set_route(e, t, node[2], seq);
+            t->step = 0;
+            r = 1;
+        }
+        break;
+    case 8:
+        if (e->released != 0) {
+            EnemySet_PlaceOnRoute(e, t);
+        }
+        break;
+    case 10:
+        if (gGame.msgPlaying == 0) {
+            EnemySet_PlaceOnRoute(e, t);
+        }
+        break;
+    case 0x14:
+        if (EnemySet_DeadRespawnsNoTimer(e)) {
+            t->step = 0;
+            start_enemy_set_route(e, t);
+        }
+        break;
+    case 0x15: {
+        s8 at;
+        s8 *list;
+
+        if ((list = EnemySet_FindRouteList(e)) == NULL) {
+            return 0;
+        }
+        at = Route_FindRoom(e->room, list);
+        if (at < 0) {
+            return 0;
+        }
+        Route_RoomsEitherSide((u8 *)e, list, e->routeNode, node);
+        if (e->room == node[1]) {
+            at = e->routeNode;
+        }
+        Route_RoomsEitherSide((u8 *)e, list, at, node);
+        if ((e->dead & 1) && e->respawn != 2 && gEnemySetTimer[e->index] == 0xFF) {
+            EnemySet_StartRouteWork(e, t, e->maxHp, 0, node, (u8)at);
+            t->step = 0;
+        }
+        break;
+    }
+    case 0x16: {
+        s8 *list;
+        s8 place;
+        u8 room;
+
+        if ((list = EnemySet_FindRouteList(e)) == NULL) {
+            return 0;
+        }
+        room = e->room;
+        place = Route_FindRoom(room, list);
+        if (place < 0) {
+            return 0;
+        }
+        Route_RoomsEitherSide((u8 *)e, list, e->routeNode, node);
+        if (e->room == node[1]) {
+            place = e->routeNode;
+        }
+        Route_RoomsEitherSide((u8 *)e, list, place, node);
+        EnemySet_StartRouteWork(e, t, e->hp, (u8)(e->dead & ~2), node, (u8)place);
+        t->step = 0;
+        break;
+    }
+    }
+    return r;
 }

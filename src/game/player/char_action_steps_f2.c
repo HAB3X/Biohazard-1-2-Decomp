@@ -23,7 +23,7 @@ static inline void stand_again(DrawObjFull *o, f32 blend) {
 }
 
 /* Motion kind 0x90: hit, the character turns its back to who hit it and staggers.
-   Runs when func_0059CC00 calls it.
+   Runs when Char_RunHurtStep calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -116,8 +116,9 @@ void Char_StepStunned(DrawObjFull *c) {
     }
 }
 
-/* Motion kind 0x46: the character puts its item away and plays the motion of its group until something else starts.
-   Runs as entry 186 of the table that Char_RunKindStep reads.
+/* Motion kind 0x46, the struggle inside an enemy that has taken the character: the character puts its item away and
+   plays the motion of its group until something else starts. Each round of button presses the player wins (piece 10,
+   set by check_virus_gauge_full) hurts the enemy. Runs as entry 186 of the table that Char_RunKindStep reads.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -163,7 +164,7 @@ void Char_StepScriptedStand(DrawObjFull *o) {
         break;
     case 10:
         a->act[2] = 1;
-        func_0060F7C0(o);
+        Char_HurtHoldingEnemy(o);
     case 1:
         Actor_AdvanceMotionTracks((ActorF2 *)o, 1.0f);
         break;

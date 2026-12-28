@@ -42,9 +42,7 @@
 #include "game_types.h"
 #include "sliding_model.h"
 #include "enemy_set_route_work.h"
-
-s8 Route_FindNearestPoint(f32 *pos, s8 to, s8 a, s8 b);
-s8 Route_PickPointNearby(f32 *pos, s8 to, s8 a, s8 b, s32 c);
+#include "route_points.h"
 
 s16 EnemySet_RouteWaitValue(void *e);
 s8 Enemy_PickRoutePoint(f32 *pos, s8 to, s8 from);
@@ -54,55 +52,7 @@ s32 EnemySet_InitRouteWorkPhase(void *a, void *b);
 s32 EnemySet_WriteFixedSpawnPositionOnce(void *a, void *b);
 extern u8 *D_006D71F0[];             /* by route node: a count, then one byte per point */
 
-/* The room's switches: 16 records of 0x60 bytes in the room's work area (D_00470090), each worked by the door zone
-   of the same number (zone kind 0 or 2). */
-
-/* The door zone's fields a switch reads. Kinds 0 and 2 keep the same things at different places. */
-typedef struct {
-    u8 unk0[0x30];
-    u8 kind;            /* 0x30 */
-    u8 unk31[0x40 - 0x31];
-    s32 id;             /* 0x40 */
-    u8 model2;          /* 0x44: (kind 2) */
-    u8 unk45[3];
-    s32 base2;          /* 0x48: (kind 2) D_0023A8F0 entry */
-    u8 model0;          /* 0x4C: (kind 0) */
-    u8 unk4D[0x54 - 0x4D];
-    s32 base0;          /* 0x54: (kind 0) */
-    u8 type2;           /* 0x58: (kind 2) */
-    u8 unk59[0x60 - 0x59];
-    u8 type0;           /* 0x60: (kind 0) */
-    u8 unk61[0x71 - 0x61];
-    u8 dir;             /* 0x71: (script op Scr_SetZoneSwitchValue) */
-} SwitchZone;
-
-/* Switch i's record. */
-#define SWITCH(i) ((RoomSwitch *)(D_00470090 + (i) * 0x60 + VER(0x4730, 0x4F40)))
-
-/* A curve's key: the value (an angle or a distance) the switch reaches at frame t. A list ends at t = -1. */
-typedef struct {
-    f32 v;
-    s32 t;
-} SwitchKey;
-
-/* A curve's timed sound: sound a plays once the curve passes frame t. A list ends at t = -1. */
-typedef struct {
-    u16 a;
-    s32 t;
-} SwitchEv;
-
-/* Room model k's resting place and turn (a 4x4 matrix: a grid of 16 numbers that places a model). */
-#define RPART(k) ((Mat44 *)(r + (k) * 0x40 + 0xB20))
-
-/* The room's work area: its models' places, switches, door slots and more. */
-extern u8 D_00470090[0x6D40];
-extern u8 *D_006ED840[];        /* the switch programs: a move kind, then curve numbers */
-extern u8 D_006ED780[][2];      /* per curve number: two bytes a switch keeps (RoomSwitch.unk1) */
-extern SwitchKey *D_006ED8D0[]; /* per curve: its keys */
-extern SwitchEv *D_006EDD70[];  /* per curve: its timed sounds (NULL: none) */
-void *Zone_FindDoor(u8 id);
-void set_door_slot_pose_from_first_key();
-void Switch_RunAnimation(u8 i);
+#include "room_switch.h"
 
 /* Puts a wandering enemy on the route points of the room it is in, when that room has any.
 
@@ -375,7 +325,7 @@ s32 EnemySet_RunRouteWork(void *a, void *b, u8 kind, u8 mode) {
     if (mode == 1) {
         switch (kind) {
         case 0:
-            r = service_record_route_substates_waits_point_progress_and_pose_transitions(a, b);
+            r = Leechman_MoveToNextRoom(a, b);
             break;
         case 1:
             r = Record_AdvanceWorkTimer(a, b);
@@ -384,7 +334,7 @@ s32 EnemySet_RunRouteWork(void *a, void *b, u8 kind, u8 mode) {
             r = EnemySet_WriteFixedSpawnPositionOnce(a, b);
             break;
         case 3:
-            r = advance_record_route_work_phase_and_select_next_segment_candidate(a, b);
+            r = EnemySet_RunRouteSteps(a, b);
             break;
         }
     }
@@ -398,126 +348,6 @@ s32 EnemySet_RunRouteWork(void *a, void *b, u8 kind, u8 mode) {
    Versions: Japanese. */
 void Play_DoNothingEachFrame(void) {
 }
-
-/* Moves one of the room's switches (a door, a lift) a frame along its curve.
-
-   When the game runs it: every frame, for each switch (Switch_UpdateAll). You see the door swing open or the lift
-   move.
-   In: i, the switch. Out: nothing. Its model's place is the room model's resting place, turned or moved by the
-   curve's value for this frame. The curve's value goes in a straight line between two keys. Timed sounds play as the
-   curve passes them. At the last key the switch stops (runStep 0) and is marked done (state 2).
-
-   Its run state (runStep): 0 still, nothing to do; 1 starting: go back to the first key and frame, then on as 2;
-   2 running. How the value moves it (moveKind): 0 turns it about the up-down line; 1 slides it sideways (its own
-   left-right); 2 lifts it; 3 slides it forwards. The curves count 60 frames a second, so in normal play (30 a
-   second, gOptions.halfRate set) it moves two curve frames each game frame.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Written this way to show what the original does; it does not rebuild it byte for byte yet (the compiler picks
-   different working slots, registers, for a few values and adds two numbers in the other order), so the game uses
-   the original's own code.
-
-   Games: Both games.
-   Versions: Japanese. */
-#ifdef NON_MATCHING   /* s-register numbering and add.s operand order */
-void Switch_RunAnimation(u8 i) {
-    u8 *r = D_00470090;
-    RoomSwitch *e = SWITCH(i);
-    SwitchKey *k;
-    SwitchEv *ev;
-    SwitchEv *evs;
-    s32 n;
-    s32 j;
-    f32 f;
-    f32 *vz;
-    f32 *vy;
-    f32 *oz;
-    f32 v[3];
-    f32 out[4];
-    Mat44 m;
-
-    switch (e->runStep) {
-    case 0:
-        return;
-    case 1:
-        e->frame = 0;
-        e->key = 0;
-        e->ev = 0;
-        e->runStep++;
-        e->mtx = *RPART(e->model);
-        /* fall through: it starts running this same frame */
-    case 2:
-        break;
-    }
-    n = gOptions.halfRate != 0 ? 2 : 1;
-    vz = &v[2];
-    vy = &v[1];
-    oz = &out[2];
-    for (j = 0; j < n; j++) {
-        /* This frame's value: part way from this key to the next, by how far the frame is between them. */
-        k = D_006ED8D0[e->curve] + e->key;
-        f = (k[1].v - k[0].v) * (f32)(e->frame - k[0].t) / (f32)(k[1].t - k[0].t);
-        f += k[0].v;
-        switch (e->moveKind) {
-        case 0: /* turn about the up-down line by the angle f (in radians, where a full turn is 6.28; turned into
-                   the game's angle units, 0x10000 a full turn) */
-            Mtx_SetAngles(0, flConvertRtoS(f) & 0xFFFF, 0, &m);
-            flmatInit((f32 *)&e->mtx);
-            flmatMul33((f32 *)&e->mtx, (f32 *)&m, (f32 *)RPART(e->model));
-            e->mtx.m[3][0] = RPART(e->model)->m[3][0];
-            e->mtx.m[3][1] = RPART(e->model)->m[3][1];
-            e->mtx.m[3][2] = RPART(e->model)->m[3][2];
-            e->mtx.m[3][3] = RPART(e->model)->m[3][3];
-            break;
-        case 1: /* slide sideways by f along its own left-right line */
-            e->mtx = *RPART(e->model);
-            v[0] = f;
-            *vz = 0.0f;
-            *vy = 0.0f;
-            flvecApplyMat33(out, v, (f32 *)&e->mtx);
-            e->mtx.m[3][0] = out[0] + RPART(e->model)->m[3][0];
-            e->mtx.m[3][2] = *oz + RPART(e->model)->m[3][2];
-            break;
-        case 2: /* lift by f */
-            e->mtx = *RPART(e->model);
-            e->mtx.m[3][1] = f + RPART(e->model)->m[3][1];
-            break;
-        case 3: /* slide forwards by f along its own front-back line */
-            e->mtx = *RPART(e->model);
-            *vz = f;
-            *vy = 0.0f;
-            v[0] = 0.0f;
-            flvecApplyMat33(out, v, (f32 *)&e->mtx);
-            e->mtx.m[3][0] = out[0] + RPART(e->model)->m[3][0];
-            e->mtx.m[3][2] = *oz + RPART(e->model)->m[3][2];
-            break;
-        }
-        e->frame++;
-        /* The next timed sound, once the curve passes its frame (sound slot of the room model, at the switch). */
-        evs = D_006EDD70[e->curve];
-        if (evs != NULL && e->ev != -1) {
-            ev = &evs[e->ev];
-            if (ev->t < e->frame) {
-                Scenario_PlaySoundAtPosition(e->mtx.m[3], r[e->model + 0x2E80], ev->a);
-                if (ev[1].t == -1) {
-                    e->ev = -1;
-                } else {
-                    e->ev++;
-                }
-            }
-        }
-        /* Past the next key: on to it; past the last key, stop. */
-        if (k[1].t < e->frame) {
-            e->key++;
-            if (k[2].t == -1) {
-                e->runStep = 0;
-                e->state = 2;
-                return;
-            }
-        }
-    }
-}
-#endif
 
 /* Gets switch n ready to move, as its door zone says: which program it plays (by the zone's type), its model, and the
    first move kind and curve. It is left at runStep 1, so it starts moving on the next frame.
@@ -581,84 +411,6 @@ void Switch_SetUpFromZone(s32 unused, u8 n) {
     e->part = D_006ED780[a[e->step]][0];
     e->curve = a[e->step] << 2;
 }
-
-/* Sets switch n at rest at the start of the program its door zone's direction picks, when the room's saved state
-   marks switch n (its bit in the room's third column of door bits).
-
-   When the game runs it: when a room script sets a door zone's switch value (script command 0xB5,
-   Scr_SetZoneSwitchValue). You see the door already in place, with no movement.
-   In: n, the switch. Out: nothing. Programs (entries of the game's list of door moves): type 0 the zone's base
-   number + 18 + twice its direction; type 1 program 26; type 2 program 17; type 3 program 27; any other type:
-   nothing. It is marked done (state 2, runStep 0) and its model put at the curve's first key.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Written this way to show what the original does; it does not rebuild it byte for byte yet (the compiler picks
-   different working slots, registers, in the flag test and orders door kind 0's reads differently), so the game uses
-   the original's own code.
-
-   Games: Both games.
-   Versions: Japanese. */
-#ifdef NON_MATCHING   /* regalloc in the flag test; kind 0's loads scheduled differently */
-void Switch_StartFromZone(u8 n) {
-    RoomSwitch *e;
-    SwitchZone *z;
-    u8 model;
-    u8 base;
-    u8 type;
-    u8 dir;
-    u8 *a;
-
-    if (!(gWorldState.rooms[gOptions.room][2] & (1 << n))) {
-        return;
-    }
-    e = SWITCH(n);
-    z = Zone_FindDoor(n);
-    if (z == NULL) {
-        return;
-    }
-    switch (z->kind) {
-    case 0:
-        type = z->type0;
-        dir = z->dir;
-        base = D_0023A8F0[z->base0];
-        model = z->model0;
-        break;
-    case 2:
-        model = z->model2;
-        type = z->type2;
-        dir = z->dir;
-        base = D_0023A8F0[z->base2];
-        break;
-    }
-    switch (type) {
-    case 0:
-        e->anim = base + (dir * 2 + 0x12);
-        break;
-    case 1:
-        e->anim = 0x1A;
-        break;
-    case 2:
-        e->anim = 0x11;
-        break;
-    case 3:
-        e->anim = 0x1B;
-        break;
-    default:
-        return;
-    }
-    bind_model_slot_to_pose(model, &e->mtx);
-    e->model = model;
-    e->state = 2;
-    e->runStep = 0;
-    a = D_006ED840[e->anim];
-    e->step = 0;
-    e->moveKind = a[e->step];
-    e->step++;
-    e->part = D_006ED780[a[e->step]][0];
-    e->curve = a[e->step] << 2;
-    set_door_slot_pose_from_first_key(e, a);
-}
-#endif
 
 /* Starts switch i moving again on the curve its program has reached (its program and step stay as they are).
 

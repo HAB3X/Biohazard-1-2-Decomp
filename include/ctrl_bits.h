@@ -30,6 +30,8 @@
 /* Left and right in the menus: the same two bits as CTRL_LEFT and CTRL_RIGHT above. */
 #define CTRL_MENU_LEFT 0x4
 #define CTRL_MENU_RIGHT 0x8
+/* Any button but the four directions: what a message that waits for a button tests. */
+#define CTRL_MENU_ANY_BUTTON 0xFFF0
 /* In the in-game menu (gMenu.pressed): the two buttons that turn to the next and the previous page, and the button
    that shuts the menu. Evidence: every page sets gMenu.changePage to 1 on 0x400 and to 2 on 0x800, and calls
    close_status_menu on 0x8000. */

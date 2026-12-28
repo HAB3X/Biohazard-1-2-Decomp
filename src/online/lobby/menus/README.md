@@ -173,7 +173,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `FrontEnd_Setup` | Sets the online front end up from scratch when you go online: clears its work (0x79F4 bytes), fades the screen to black, loads the backdrop, the font and ... |
 | `FrontEnd_Restart` | Sets the online front end up again when the lobby page is reloaded (LobbyPage_Reload): the same as FrontEnd_Setup, but first it clears the lobby's record of ... |
 | `FrontEnd_LoadAssets` | Loads the front end's font and Japanese typing dictionary, one step a frame, with the loading picture drawn each frame |
-| `Lobby_RunFrontEnd` | Runs one frame of the lobby's screens (FrontEnd_RunFrame) |
+| `Lobby_RunFrontEnd` | the US and PAL discs hold the session socket's lock for the frame |
 | `FrontEnd_OpenGameStart` | Leaves the lobby for the game start screen (lobby screen 5, at its first step): frees the lobby's web pictures, models and the boxes drawn over the screen, and ... |
 | `read_boot_state_byte` | Answers the main program's start-up state (get_boot_state), cut to one byte (0 to 255) |
 | `SoftkeyTextureSet` | Makes the on-screen keyboard's picture (resource 0x4100) the texture to draw with, when it is loaded |
@@ -300,10 +300,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `func_005AF620` | Builds the room's summary page, the first view of File 2's room member screen: its 10 on-screen pieces from their table, then its heading picture, caption and ... |
-| `func_005AF780` | Builds the member detail page, the second view of File 2's room member screen: its 12 on-screen pieces from their table (each with the view it belongs to), ... |
+| `RoomMembers_BuildSummaryPage` | Builds the page that sums up the room, the first view of File 2's room member screen: its ten on-screen pieces from their table, then its heading picture, ... |
+| `RoomMembers_BuildDetailPage` | Builds the page with one member's details, the second view of File 2's room member screen: its 12 on-screen pieces from their table (each on its own channel), ... |
 | `func_005AF8F0` | The drawing job of one entry of a room screen's menu (pictures 0x105 to 0x10A): it greys the entry out when the screen is busy with an inner step or the entry ... |
-| `func_005B00C0` | Builds the match details page of File 2's hand-over screen (the screen between the room and the game): its 12 on-screen pieces from their table (the piece with ... |
+| `MatchDetails_BuildF2` | Builds the match details page of File 2's hand-over screen (the screen between the room and the game): its 12 on-screen pieces from their table, caption 13 and ... |
 | `RoomDetail_DrawText` | The drawing job (a task the lobby runs every frame for an on-screen piece) that writes the room detail page's text: the page title with the number of players, ... |
 | `FrontMenu_FirstStep` | Starts File 2's screen 10, a screen of two or three scrolling lists: sets its list (the scrolling box and its cursor) up and makes the on-screen pieces of its ... |
 | `MenuScreen_Open` | Goes to screen 10, at its first step |

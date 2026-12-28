@@ -41,7 +41,7 @@ void RegisLicker_PlayMotionEvents(Thing *t, f32 speed);
 void Enemy30_PlayMotionEvents(Thing *t, f32 speed);
 void Enemy41_PlayMotionEvents(Thing *t, f32 speed);
 void Thanatos_PlayMotionEvents(Thing *t, f32 speed);
-void TentacleTip_PlayMotionEvents(Thing *t, f32 speed);
+void TentacleTip_PlayMotionEvents(DrawObjFull *o, f32 frame);
 void SeveredArms_PlayMotionEvents(Thing *t, f32 speed);
 
 /* Returns 1 when moving the animation on by "speed" takes it past frame number "frame" this frame of play (layer: which
@@ -134,7 +134,7 @@ void Enemy_RunMotionEvents(Thing *t, f32 speed) {
             Thanatos_PlayMotionEvents(t, speed);
             break;
         case ENEMY_TENTACLE_TIP:
-            TentacleTip_PlayMotionEvents(t, speed);
+            TentacleTip_PlayMotionEvents((DrawObjFull *)t, speed);
             break;
         case ENEMY_SEVERED_ARMS:
             SeveredArms_PlayMotionEvents(t, speed);

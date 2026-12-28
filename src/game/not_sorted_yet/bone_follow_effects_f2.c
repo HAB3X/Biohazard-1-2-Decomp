@@ -76,7 +76,7 @@ void Eff_SpawnBoneFollow65(void *o) {
         if ((c = Effect_AllocForId(0x65)) != NULL) {
             Effect_SelectVariant(c, 0x65, 0);
             Effect_FindDefinition((s32)c, grp, (u16)c->unk206);
-            c->update = update_child_resource65_delay_follow_and_detach_work_candidate;
+            c->update = Effect_FollowThenFallOff;
             c->unk4 = 0;
             c->draw = Effect_DrawQueuedPart;
             c->kind = 5;

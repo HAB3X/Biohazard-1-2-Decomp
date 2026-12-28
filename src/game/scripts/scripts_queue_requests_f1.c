@@ -4,6 +4,7 @@
    Versions: Japanese. */
 
 #include "common.h"
+#include "ver.h"
 #include "gamedecl.h"
 
 /* A player record (0x10E0 bytes, gPlayers) as the request ops see it: a queued request, its argument and
@@ -13,7 +14,7 @@ typedef struct {
     u8 request;
     u8 requestArg;
     u16 requestParam;
-    u8 unkAD8[0x10E0 - 0xAD8];
+    u8 unkAD8[CHARACTER_SIZE - 0xAD8];
 } PlayerRequest;
 
 extern PlayerRequest gPlayers[];

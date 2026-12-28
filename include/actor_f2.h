@@ -382,24 +382,29 @@ typedef struct ActorF2 {
     u8 padF94[0xFD1 - 0xF94];
     u8 unkFD1; /* 0xFD1 */
     u8 padFD2[0xFD3 - 0xFD2];
-    u8 unkFD3; /* 0xFD3 */
-    u8 unkFD4; /* 0xFD4 */
+    union { u8 unkFD3; u8 way; }; /* 0xFD3: (NPCs) how it moves (Npc.way) */
+    union { u8 unkFD4; s8 wayStep; }; /* 0xFD4: (NPCs) its step (Npc.wayStep) */
     u8 padFD5[0xFE8 - 0xFD5];
-    s8 unkFE8; /* 0xFE8 */
+    union { s8 unkFE8; s8 scriptKind; }; /* 0xFE8: (NPCs) 0 once its scripted motion or turn is over (Npc.scriptKind) */
     u8 unkFE9; /* 0xFE9 */
     u8 padFEA[0xFEB - 0xFEA];
-    u8 unkFEB; /* 0xFEB */
-    u8 unkFEC; /* 0xFEC */
-    u8 unkFED; /* 0xFED */
-    u8 unkFEE; /* 0xFEE */
-    u8 unkFEF; /* 0xFEF */
-    s16 unkFF0; /* 0xFF0 */
+    union { u8 unkFEB; u8 state; }; /* 0xFEB: (NPCs) Npc.state */
+    union {
+        struct {
+            u8 unkFEC; /* 0xFEC */
+            u8 unkFED; /* 0xFED */
+            u8 unkFEE; /* 0xFEE */
+            u8 unkFEF; /* 0xFEF */
+        };
+        u8 scriptStep[4]; /* 0xFEC: (NPCs) where its scripted action is (Npc.scriptStep) */
+    };
+    union { s16 unkFF0; s16 scriptRequest; }; /* 0xFF0: (NPCs) the scripted motion to play (Npc.scriptRequest) */
     s16 unkFF2; /* 0xFF2 */
     u8 padFF4[0xFF8 - 0xFF4];
     f32 unkFF8; /* 0xFF8 */
     f32 unkFFC[3]; /* 0xFFC */
     u8 pad1008[0x1014 - 0x1008];
-    s16 unk1014; /* 0x1014 */
+    union { s16 unk1014; s16 walkHeading; }; /* 0x1014: (NPCs) the heading to end on (Npc.walkHeading) */
     u8 pad1016[0x103E - 0x1016];
     u8 unk103E; /* 0x103E */
     u8 pad103F[0x1040 - 0x103F];
@@ -414,12 +419,12 @@ typedef struct ActorF2 {
     u8 pad10CC[0x10D0 - 0x10CC];
     u8 unk10D0; /* 0x10D0 */
     u8 pad10D1[0x113C - 0x10D1];
-    f32 unk113C[3]; /* 0x113C */
+    union { f32 unk113C[3]; f32 scriptGoal[3]; }; /* 0x113C: (NPCs) where it is going (Npc.scriptGoal) */
     u8 pad1148[0x1154 - 0x1148];
     s8 unk1154; /* 0x1154 */
     u8 pad1155[0x1167 - 0x1155];
     s8 unk1167; /* 0x1167 */
-    s32 unk1168; /* 0x1168 */
+    s32 scriptPhase; /* 0x1168: how far the room script of an NPC is */
     u8 pad116C[0x1178 - 0x116C];
     s32 unk1178; /* 0x1178 */
         };

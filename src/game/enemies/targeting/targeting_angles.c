@@ -55,43 +55,41 @@ s16 Enemy_PickRandomWait(u8 row) {
     return v;
 }
 
-#ifdef NON_MATCHING /* 8 of 36 instructions differ: the copy of the difference and the limit's sign test use other
-                       registers (the original keeps the difference in a0 and tests it with bgez) */
-/* Works out one frame's turn from one angle toward another (0x10000 a full turn). No decompiled code calls it yet.
-   Code note: this C does what the original does, but does not yet rebuild the same machine code (the line above: two
-   values sit in other places), so the build uses the original's code here.
+/* Works out one frame's turn from one angle toward another.
 
-   In: from, the angle now; to, the angle wanted; limit, the most to turn in one frame. Out: limit (with the right sign)
-   while more than that is left; 1 or -1 once less is left; 0 when the angles are equal.
-
-   Name: worked out from what it does (first given by a fan's label list).
-
+   When it runs: each time an enemy that is turning toward a place looks again where the place is
+   (Enemy_TurnTowardPos); the player sees the enemy turn at a steady rate, then settle.
+   In: from, the angle now; to, the angle wanted; limit, the most to turn in one frame (angles count 0x10000 to a full
+   turn). Out: limit (with the right sign) while more than that is left; 1 or -1 once less is left; 0 when the angles
+   are equal.
+   Code note (match): the difference is kept twice, once as a 16-bit value for its size and once as a whole number
+   for its sign, and limit comes in as a whole number that is narrowed where it is used; that gives the original's
+   code.
+   Name: worked out from what it does.
+   How the games differ: File 2 has its own copy with another name (targeting_f2.c).
    Games: File 1 only.
    Versions: Japanese. */
-s16 Angle_TurnStepToward(s16 from, s16 to, s16 limit) {
-    s16 d = to - from;
-    s16 ad;
+s32 Angle_TurnStepToward(s16 from, s16 to, s32 limit) {
+    s16 size = to - from; /* how far apart, made positive below */
+    s32 sign = size;      /* the same, kept for its sign */
 
-    if (d == 0) {
+    if (size == 0) {
         return 0;
     }
-    if (d < 0) {
-        ad = -d;
-    } else {
-        ad = d;
-    }
-    if (ad < limit) {
-        if (d < 0) {
-            return -1;
+    size = (size < 0) ? (s16)-size : size;
+    /* Less than one full step left: turn by the smallest amount. */
+    if ((s32)size < (s16)limit) {
+        if (!(sign < 0)) {
+            return 1;
         }
-        return 1;
+        return -1;
     }
-    if (d < 0) {
-        limit = -limit;
+    /* Otherwise a full step, toward the wanted angle. */
+    if (sign < 0) {
+        limit = (s16)-limit;
     }
     return limit;
 }
-#endif
 
 /* Turns a direction by three angles (0x10000 a full turn each). Neptune_LungeAndBite uses it to place the shark 400
    game units from its target.

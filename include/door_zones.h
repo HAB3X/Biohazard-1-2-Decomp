@@ -31,10 +31,13 @@ typedef struct {
     u16 callArg;                 /* 0x74 */
 } DoorPanel;
 
-/* A door's trigger zone (an Aot of kind 5) as
-   Zone_StepDoor reads it. */
-typedef struct {
-    u8 unk0[0x34];
+/* A door's trigger zone (kind 0; the loader fills it, Zone_StepDoor reads it). */
+typedef struct DoorZone {
+    u8 unk0[0x28];
+    struct DoorZone *next;  /* 0x28: the room's next zone */
+    u8 unk2C[4];
+    u8 zoneKind;        /* 0x30: what kind of zone it is: 0 a door */
+    u8 unk31[3];
     DrawObjFull *who;   /* 0x34: who stepped in */
     u8 unk38[6];
     u8 kind;            /* 0x3E: the kind of who (5: a player opening it, 2 with a key, 6 ...) */
@@ -43,10 +46,10 @@ typedef struct {
     s32 room2;          /* 0x44: the room on the other side */
     s32 id2;            /* 0x48: its switch there */
     s32 model;          /* 0x4C: whose matrix */
-    s32 unk50;
+    s32 shape;          /* 0x50: its entry in D_0023A8F0, gDoorWalkOffsets and gDoorStandOffsets on this side */
     s32 type;           /* 0x54: the door's type (D_0023A8F0, gDoorStandOffsets) */
     s32 dir;            /* 0x58 */
-    s32 unk5C;
+    s32 modelState;     /* 0x5C: the state its room model starts in */
     s32 state;          /* 0x60: 0-3 */
     s16 lock;           /* 0x64: what's left to open it (kind 6) */
     s16 power;          /* 0x66: the row of the lock-pick limits */
@@ -71,7 +74,7 @@ extern Vec3 gDoorEnemyOffsets[];        /* for an enemy */
 extern Vec3 gDoorEnemyOffsetsLocked[];  /* for an enemy, for actions 0x27 and 0x28 */
 
 void RoomCamera_SetOverride(s8 s);
-s32 is_locally_controlled_actor(void *o);
+s32 is_locally_controlled_actor();
 void Char_UseItemById(DrawObjFull *o, u16 item);
 void route_eight_byte_type_seven_three(s32 room, s32 door, s32 on);
 void set_missing_session_flag(s32 kind, s32 number);

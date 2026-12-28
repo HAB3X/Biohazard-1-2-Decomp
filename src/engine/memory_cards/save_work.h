@@ -26,7 +26,7 @@ typedef struct SaveScreenWork {
     s32 mode;           /* 0x20 */
     s32 port;           /* 0x24: the memory card port the jobs use (set to 0, slot 1) */
     s32 saveClusters;   /* 0x28: 1 KB clusters the save needs, shown for "%a" in a message */
-    s32 msg;            /* 0x2C: message shown (CARD_MSG_* in File 1) */
+    s32 msg;            /* 0x2C: message shown: CARD_MSG_* */
     s32 yesNo;          /* 0x30: a yes/no choice is shown */
     s32 error;          /* 0x34: CARD_ERR_*, or 1 for any failure */
     s32 cursor;         /* 0x38: 0 yes, 1 no */
@@ -43,7 +43,8 @@ typedef struct SaveScreenWork {
     s32 buf3;           /* 0xF0: the save pack */
 #ifdef VERSION_F2
     u8 unkF4[4];
-    s32 writeBack;      /* 0xF8: nonzero while a save is written back; 1 or 2: which job */
+    s32 writeBack;      /* 0xF8: the part of the save the card job works on: 0 main data, 1 scenario, 2 update
+                           patches */
 #endif
 } SaveScreenWork;
 
@@ -68,14 +69,14 @@ extern SaveScreenWork *gSaveScreenWorkF2;
 /* What a save screen's yes/no choice asks. */
 #define SAVE_ASK_CREATE     0       /* no save on the card: make one? */
 #define SAVE_ASK_FORMAT     1       /* the card is not formatted: format it? */
-#define SAVE_ASK_TAKE_OVER  2       /* write over the save that is there? */
+#define SAVE_ASK_OVERWRITE  2       /* write over the save that is there? */
 
 /* The save screens (save_screens.c, save_screens_saving.c). */
 s32 SaveScreen_CheckMemoryCard(SaveScreenWork *w);
 s32 SaveScreen_Saving(SaveScreenWork *w);
 s32 SaveScreen_Loading(SaveScreenWork *w);
 s32 SaveScreen_AutomaticSave(SaveScreenWork *w);
-s32 SaveScreen_ConfirmedSave(SaveScreenWork *w);
+s32 SaveScreen_EnableAutoSave(SaveScreenWork *w);
 s32 SaveScreen_LoadFromSelect(SaveScreenWork *w);
 s32 SaveScreen_LoadAndRewrite(SaveScreenWork *w);
 s32 SaveScreen_AskQuitUnsaved(SaveScreenWork *w);
@@ -104,14 +105,14 @@ s32 verify_and_restore_flag_block(void *w);
 s32 verify_and_restore_save_block(SaveScreenWork *w);
 s32 verify_and_restore_save_sections(void *work);
 s32 verify_and_restore_update_patch_block(void *work);
-s32 verify_save_block_84d0(void *w);
+s32 SaveData_VerifyScenarioPart(void *w);
 void fill_and_sign_save_image(SaveScreenWork *w);
 void draw_save_summary_panel(void);
 void load_save_sections_from_block(s32 block);
 void register_unique_render_callback_up(void (*fn)(void));
 void restore_flag_sets_from_save(SaveScreenWork *w);
 void start_card_job_two(s32 a, s32 b);
-void start_save_of_file_n(s32 n, s32 clear);
+void McAct_PickExtraFile(s32 n, s32 clear);
 void unregister_render_callback(void (*fn)(void));
 void write_and_sign_save_part(SaveScreenWork *w);
 extern u8 gSaveJustLoaded[];

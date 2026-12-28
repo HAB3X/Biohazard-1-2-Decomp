@@ -130,4 +130,19 @@ void TentacleTip_MoveByRoot(ActorF2 *o);
 void Zombie_StepLunge(ActorF2 *o);
 void Zombie_PickHeadTurn(ActorF2 *o, s32 track);
 
+void Enemy12_Start();
+void Enemy_PlayLoopingMotion();
+void Enemy_StepDispatch();
+void func_00569C70();
+void Enemy35_Start();
+void Enemy_PlayLoopingMotion();
+void Enemy_UpdateStepA();
+void Enemy_UpdateStepB();
+void func_00579FA0();
+void Enemy48_Start();
+void Enemy_PlayLoopingMotion();
+void Enemy_RunStepFlagged();
+void Enemy_RunStepUnhittable();
+void Enemy_UpdateTouchSounds();
+
 #endif

@@ -1,7 +1,6 @@
 /* BOTH GAMES | game > enemies > licker > licker_turn_and_hidden_steps.c */
-/* Licker (type 0): the steps of turning away or on the spot, side stepping while turning, walking in, fading out
-   when dead and
-   waiting hidden for its enemy set's signal.
+/* Licker (type 0): the steps of turning away or on the spot, side stepping while turning, walking in, fading out when
+   dead and waiting hidden for its enemy set's signal.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
@@ -62,14 +61,13 @@ void Licker_WalkInStep(Thing *t) {
         break;
     case 1:
         if (--t->timer1 < 0) {
-            /* No longer hidden (hidden step 0), in its own byte (0xC2B; File 2: 0xC48) and in its enemy set; online,
-               message 0x32 sends the hidden step to the other players. */
-            FIELD(t, u8, VER(0xC2B, 0xC48)) = 0;
+            /* No longer hidden, here and in its enemy set; online, message 0x32 sends that to the other players. */
+            t->hiddenStep = 0;
             gEnemySets[t->set].hiddenStep = 0;
             Enemy_SendChangedMessage(t, 0x32);
             Licker_ChangeAction(t, 1, 0);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -103,7 +101,7 @@ void Licker_SideStepTurnRepeatStep(Thing *t) {
             t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed); /* turn toward it, at most turnSpeed a frame */
         }
         /* Play the animation on at its walking speed (its gEnemySpeeds row); the animation moves it. */
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][0]);
         break;
     case 0xA:
     case 0xB:
@@ -138,7 +136,7 @@ void Licker_TurnAwayStep(Thing *t) {
         } else {
             t->rot[1] += S16_ClampAbs((s16)(u16)(t->targetAngle + 0x8000), t->turnStep);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -150,7 +148,7 @@ void Licker_TurnAwayStep(Thing *t) {
 /* Action 1 (moving about), step 3: one of the licker's idle steps. You see it turn on the spot (act[3], the step's
    variant, set: one way with motion 12; else the other way with motion 13), about 3 degrees a 60th of a second,
    until its time (timer1) runs out; then it picks another idle step. Meanwhile, when it finds a target it reacts.
-   Name: worked out from what it does (an early name, still in lower case).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void tick_spin_in_place(Thing *t) {
@@ -179,7 +177,7 @@ void tick_spin_in_place(Thing *t) {
                 Licker_ReactToTarget(t);
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 0xA:
     case 0xB:
@@ -216,9 +214,9 @@ void Licker_FadeOutStep(Thing *t) {
     case 1:
         if (--t->timer1 <= 0) {
             Licker_ChangeAction(t, 5, 1);
-            /* Hidden step 1 (stored as step + 1) in its own byte (0xC2B; File 2: 0xC48) and its enemy set; online,
-               message 0x32 sends it to the other players. */
-            FIELD(t, u8, VER(0xC2B, 0xC48)) = 2;
+            /* It hides at step 1 (kept as the step + 1), here and in its enemy set; online, message 0x32 sends that to
+               the other players. */
+            t->hiddenStep = 2;
             gEnemySets[t->set].hiddenStep = 2;
             Enemy_SendChangedMessage(t, 0x32);
         } else {
@@ -228,7 +226,7 @@ void Licker_FadeOutStep(Thing *t) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
 }
 
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_hidden_and_react_f2.c. */
@@ -257,19 +255,19 @@ void Licker_HiddenSignalStep(Thing *t) {
             t->visible = 1; /* drawn */
             Licker_SetMotion(t, 6, 0.0f);
             Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-            t->timer1 = t->params[5] * 60 / gFrameStep; /* params[5] seconds (60ths, halved by gFrameStep) */
+            t->timer1 = t->params[5] * 60 / gFrameStep; /* params[5]: how many seconds it shows itself */
         }
         break;
     case 2:
         if (--t->timer1 < 0) {
             t->act[2]++; /* on to the next piece */
-            /* Hidden step 5 (stored as step + 1) in its own byte (0xC2B; File 2: 0xC48) and its enemy set; online,
-               message 0x32 sends it to the other players. */
-            FIELD(t, u8, VER(0xC2B, 0xC48)) = 6;
+            /* It hides at step 5 (kept as the step + 1), here and in its enemy set; online, message 0x32 sends that to
+               the other players. */
+            t->hiddenStep = 6;
             gEnemySets[t->set].hiddenStep = 6;
             Enemy_SendChangedMessage(t, 0x32);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 3:
         t->visible = 0; /* not drawn */

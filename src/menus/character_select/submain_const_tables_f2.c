@@ -124,3 +124,6 @@ char D_0035F8E0[32] = "demo/Survive.adx";
 char D_0035F900[32] = "PS2title1_jpn.sfd";
 
 char D_0035BC38[24] = "PS2title2_jpn.sfd";
+
+/* An empty text: the ending movies are in no folder of their own (movie_f2.c). */
+const char D_0035F878[1] = "";

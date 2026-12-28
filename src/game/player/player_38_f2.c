@@ -42,10 +42,10 @@
 #include "enums/actor_type.h"
 void Zone_Trigger(f32 radius, f32 *pos, DrawObjFull *o, s32 kind);
 
-s32 func_00545410(void *room, void *mark, u8 a, s32 b);
+s32 EnemySet_RunEndOfTheRoadOp(void *room, void *mark, u8 a, s32 b);
 s32 run_underbelly_enemy_set_operation(void *room, void *mark, u8 a, s32 b);
 s32 run_desperate_times_enemy_set_operation(void *room, void *mark, u8 a, s32 b);
-s32 func_005454A0(void *room, void *mark, u8 a, s32 b);
+s32 EnemySet_RunFlashbackOp(void *room, void *mark, u8 a, s32 b);
 
 typedef void (*StateFn)(Thing *t);
 extern StateFn D_00249750[2];
@@ -219,7 +219,7 @@ s32 EnemySet_RunScenarioOp(void *room, void *mark, u8 a, s32 b) {
 
     switch (gOptions.scenario) {
     case SCENARIO_END_OF_THE_ROAD:
-        result = func_00545410(room, mark, a, b);
+        result = EnemySet_RunEndOfTheRoadOp(room, mark, a, b);
         break;
     case SCENARIO_UNDERBELLY:
         result = run_underbelly_enemy_set_operation(room, mark, a, b);
@@ -228,7 +228,7 @@ s32 EnemySet_RunScenarioOp(void *room, void *mark, u8 a, s32 b) {
         result = run_desperate_times_enemy_set_operation(room, mark, a, b);
         break;
     case SCENARIO_FLASHBACK:
-        result = func_005454A0(room, mark, a, b);
+        result = EnemySet_RunFlashbackOp(room, mark, a, b);
         break;
     case SCENARIO_WILD_THINGS:
         result = func_006F2740(room, mark, a, b);
@@ -352,7 +352,8 @@ void Actor_RunDash(Thing *t) {
             Actor_SetAction(t, 1, 0xD);
         }
         anim = t->speedRow;
-        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[anim * 3]); /* move the animation on by one frame */
+        /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn1[anim * 3]);
         return;
     }
 }
@@ -378,7 +379,7 @@ void Actor_RunStrike(Thing *t) {
         return;
     case 1:
         /* the animation ended: hitting part on, choose the next move */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->parts[33] |= 1;
             Enemy32_ChooseNextAction(t);
             return;
@@ -423,7 +424,7 @@ void Actor_RunCollapse(Thing *t) {
         gEnemySets[t->set].dead = 1;
         return;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         return;
     case 5:
         t->act[2] = 1;
@@ -991,7 +992,7 @@ void hand_actor_over_to_target(ActorF2 *a) {
 /* Starts an effect (a short-lived picture such as a spark or a splash) from loaded effect resource number `id`, with
    its model and size set fresh. Out: the effect, or nothing (NULL, an empty pointer) when that resource is not loaded
    or no effect slot is free. Its one caller,
-   instantiate_table_driven_render_effect_or_delayed_effect_spawner, starts effects listed in a table.
+   Effect_StartFromTable, starts effects listed in a table.
    Name: worked out from what it does.
 
    Games: File 2 only.

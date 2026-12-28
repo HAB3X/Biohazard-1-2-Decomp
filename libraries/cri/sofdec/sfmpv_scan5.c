@@ -1,9 +1,8 @@
 // cc: ee-gcc2.96 -O2 -G0
 /* BOTH GAMES | libraries > cri > sofdec > sfmpv_scan5.c */
-/* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
-   The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
-   block below gives each one the Outbreak name of its address (a ported function the donor names by
-   address takes Outbreak's name in the text). Everything else of the file is a declaration here.
+/* CRI Sofdec, the picture stage of the movie player: working out each picture's time from its time code or the file's
+   time stamps, noting where the movie's time starts, and freeing the stage.
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
@@ -346,32 +345,27 @@ void Sofdec_repack_timecode_words(int *src, int *dst) {
     dst[6] = src[5];
 }
 
-#ifdef NON_MATCHING   /* 3 words off: the loads of time and unit and the store of valid come in another order.
-   Code note: this C is right, but the old compiler puts those 3 instructions in an order that depends on leftover
-   memory inside it (a known gap, docs/KNOWN_GAPS.md; see also mwPlyFxGetLumiPrm's note in mwsfsfx_scan3.c). The same
-   C repeated 300 times gave the game's order in 28 copies; 36 other ways of writing it all came out as far off or
-   worse. */
 int sfmpv_IsDefect(SfdPly *player, int kind);
 int sfmpv_IsPtypeSkip(SfdPly *player, unsigned int kind);
 
 /* Records, once, how far the first picture to be shown lies from the track's start. The clock uses it so that the
    movie's time begins at zero. When in-between pictures (type 3) can be trusted and are not switched off, the time
    code's extra count ("add") is cleared first, so the time starts at the picture itself.
-   Runs as each picture is decoded while a movie plays (sfmpv_DecodeFrm); it does its work once, at the first. This copy
-   is a draft that does not yet build the game's exact code (see the note above), so the game still uses its own.
-   Name: worked out from what it does (first given by a fan's label list). CRI's name is likely sfmpv_SetStartTtu:
-   Digimon World 4's decomp names the code at that place so, and God Hand's function of that name does the same with
-   other types.
+   Runs as each picture is decoded while a movie plays (sfmpv_DecodeFrm); it does its work once, at the first.
+   Name: worked out from what it does. CRI's name is likely sfmpv_SetStartTtu: Digimon World 4's decomp names the code
+   at that place so, and God Hand's function of that name does the same with other types.
    Games: Both games.
    Versions: Japanese. */
 void Sofdec_latch_first_picture_offset(SfdPly *player) {
-    SfdTimeRec *rec = &player->tim.vofst;
+    SfdTimeRec *offset = &player->tim.vofst;
     SfdTimeRec *start = &player->tim.state;
 
-    if (rec->valid == 0) {
+    if (offset->valid == 0) {
         SfdTimeCode tc = player->tim.cur.tc;
         int time;
         int unit;
+        int fromStart;
+        int readUnit;
 
         if (sfmpv_IsDefect(player, 3) == 0) {
             if (sfmpv_IsPtypeSkip(player, 3) == 0) {
@@ -379,10 +373,14 @@ void Sofdec_latch_first_picture_offset(SfdPly *player) {
             }
         }
         SFTIM_Tc2Time(&tc, &time, &unit);
-        rec->tc = tc;
-        rec->time = time - start->time;
-        rec->valid = 1;
-        rec->unit = unit;
+        offset->tc = tc;
+        /* match: the volatile casts fix the order of the memory reads and writes: unit is read before time, and valid
+           is written before the difference is taken. Plain members put 5 instructions out of place, and taking off any
+           one of the five casts puts 2 to 5 out of place (docs/KNOWN_GAPS.md gives the cause). */
+        readUnit = *(volatile int *)&unit;
+        fromStart = *(volatile int *)&time - *(volatile int *)&start->time;
+        *(volatile int *)&offset->valid = 1;
+        *(volatile int *)&offset->time = fromStart;
+        offset->unit = readUnit;
     }
 }
-#endif

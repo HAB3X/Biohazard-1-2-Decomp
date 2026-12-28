@@ -30,7 +30,7 @@ s32 send_mail_to_targets(NetF2Work *w, NetF2Dialog *d);
    Games: File 2 only.
    Versions: Japanese. */
 s32 Mailbox_StepBlockSender(NetF2Work *w, NetF2Dialog *d) {
-    s8 *u = (s8 *)w + 0x8F8;        /* u[0xB]: this question's yes/no cursor (0 yes, 1 no) */
+    s8 *u = (s8 *)w + NF2(0x8F8);        /* u[0xB]: this question's yes/no cursor (0 yes, 1 no) */
 
     switch (d->step) {
     case 0:
@@ -236,14 +236,14 @@ s32 send_mail_to_targets(NetF2Work *w, NetF2Dialog *d) {
                 request_modal_close_by_id_or_all_marker(0x4C);
                 return 0;
             }
-            if (w->target[w->unk13F0].id[0] == 0) {
+            if (NETF2_TARGET_KEY(w->target[w->unk13F0])[0] == 0) {
                 w->unk13F0++;
                 continue;
             }
             d->sub = 2;
             start_request_timeout();
             w->request = 0x1D;
-            Mail_RequestSendF2(w->target[w->unk13F0].id, w->unkF6C, WriteMail_TakeSendAnswer);
+            Mail_RequestSendF2(NETF2_TARGET_KEY(w->target[w->unk13F0]), w->unkF6C, WriteMail_TakeSendAnswer);
             break;
         }
         break;

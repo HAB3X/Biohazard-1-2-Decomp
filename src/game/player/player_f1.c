@@ -22,6 +22,7 @@
 #include "actor_motion_step.h"
 #include "actor_step.h"
 #include "effect_parts.h"
+#include "effect_place_child_part_f1_decls.h"
 #include "enemy_update.h"
 #include "hurt_terminal_step.h"
 #include "game_effects_pool_decls.h"
@@ -57,7 +58,7 @@ typedef struct {
     s16 unk520;                 /* 0x520 */
     u8 pad522[0x54F - 0x522];
     u8 unk54F;                  /* 0x54F */
-    u8 pad550[0xCA8 - 0x550];
+    u8 pad550[CHR(0xCA8) - CHR(0x550)];
     u16 unkCA8;                 /* 0xCA8: the weapon in hand */
 } MotionActor;
 void Enemy_PlaySoundAtFrame(s32 frame, MotionActor *t, s32 sound, s32 range, f32 speed);
@@ -65,14 +66,10 @@ void Enemy_PlaySoundAtFrame(s32 frame, MotionActor *t, s32 sound, s32 range, f32
 /* The slot update message: the slot, whether it is set, and how often it was set. */
 
 /* The table of an effect's parts: their ids and the parts themselves. */
-typedef struct {
-    s16 ids[16];
-    void *parts[16];
-} PartTable;
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 
 typedef struct {
-    u8 pad[0x1124];
+    u8 pad[CHR(0x1124)];
     Vec3 goal;
 } GoalView;
 
@@ -394,8 +391,8 @@ void tick_follow_effect(Obj250L *e) {
                first, which keeps the original's order. */
             s32 id = pt->ids[i];
 
-            e->unkF4[i] = evaluate_render_effect_child_transform_scalar_tracks_and_camera_adjustment(
-                e, pt->parts[i], id, e->unk23E);
+            e->unkF4[i] = Effect_PlaceChildPartFromTrack(
+                e, (PlacedPart *)pt->parts[i], id, e->unk23E);
         }
         e->timer1 -= 2;
         e->timer2 += 2;
@@ -446,8 +443,8 @@ void Effect_TickFacingCamera(Obj250L *e) {
             /* match: (kept this way to rebuild the original exactly) as in tick_follow_effect. */
             s32 id = pt->ids[i];
 
-            e->unkF4[i] = evaluate_render_effect_child_transform_scalar_tracks_and_camera_adjustment(
-                e, pt->parts[i], id, 0);
+            e->unkF4[i] = Effect_PlaceChildPartFromTrack(
+                e, (PlacedPart *)pt->parts[i], id, 0);
         }
         e->timer1 -= 2;
         e->timer2 += 2;
@@ -482,7 +479,7 @@ s32 func_006511E0(Thing *t) {
             t->next->prev = NULL;
             gNpcList = t->next;
         }
-        memset(t, 0, 0x1170);
+        memset(t, 0, NPC_SIZE);
         t->kind = kind;
         return 1;
     } else if (D_0023BE00 == t) {
@@ -493,13 +490,13 @@ s32 func_006511E0(Thing *t) {
             t->prev->next = NULL;
             D_0023BE00 = t->prev;
         }
-        memset(t, 0, 0x1170);
+        memset(t, 0, NPC_SIZE);
         t->kind = kind;
         return 1;
     } else {
         t->prev->next = t->next;
         t->next->prev = t->prev;
-        memset(t, 0, 0x1170);
+        memset(t, 0, NPC_SIZE);
         t->kind = kind;
         return 1;
     }
@@ -565,7 +562,7 @@ void Npc_InitCommandStep1(Npc *n) {
 void Npc_EnterCommandStep2(Npc *n) {
     n->state = 2;
     n->visible = 1; /* drawn */
-    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
+    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + CHR(0x10A4)));
 }
 
 /* Command state 5 of the NPCs with models 0x64 and 0x6A: runs Npc_StepRestoreSavedPose, which puts back the pose the
@@ -606,7 +603,7 @@ void Npc64_WaitForLife(Npc *n) {
    Games: File 1 only.
    Versions: Japanese. */
 void Npc64_ConversationTurn(Npc *n) {
-    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
+    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + CHR(0x10A4)));
 }
 
 /* Command state 4 of NPC models 0x64 and 0x6A (dead, by the name): does nothing.

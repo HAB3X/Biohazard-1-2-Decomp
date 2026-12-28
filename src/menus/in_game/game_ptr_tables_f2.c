@@ -24,10 +24,22 @@ void (*D_006D5680[4])() = {
 };
 
 void (*D_00717830[16])() = {
-    set_room_offset_from_camera, Job_HoldCameraForTime, Job_HoldCameraFlag26, Job_HoldCameraFlag27,
+    set_room_offset_from_camera,
+    Job_HoldCameraForTime,
+    Job_HoldCameraFlag26,
+    Job_HoldCameraFlag27,
     Job_ShowTwoCamerasAndPrompt,
-    Job_HoldCameraFlag29, Job_ShowCameraAndPrompt, Job_AskThenSetFlagWithSound, func_0055A470, Job_AskThenUseUpItem,
-    Job_ShowDoorBlows, Job_StartCallbackAndRelease, Job_RaiseModelWithPrompt, NULL, NULL, NULL,
+    Job_HoldCameraFlag29,
+    Job_ShowCameraAndPrompt,
+    Job_AskThenSetFlagWithSound,
+    Job_BlinkLampForCharacter,
+    Job_AskThenUseUpItem,
+    Job_ShowDoorBlows,
+    Job_StartCallbackAndRelease,
+    Job_RaiseModelWithPrompt,
+    NULL,
+    NULL,
+    NULL,
 };
 
 void (*D_00717900[8])() = {
@@ -50,7 +62,7 @@ u32 D_00717C20[20] = {
 };
 
 void (*D_006D5C30[4])() = {
-    ItemActor_UpdateHeldOrRoom, func_006900C0, ItemActor_UpdateHeldOrRoom, ItemActor_UpdateHeldOrRoom,
+    ItemActor_UpdateHeldOrRoom, Item_StepWeaponParts, ItemActor_UpdateHeldOrRoom, ItemActor_UpdateHeldOrRoom,
 };
 
 u32 D_006D61E0[4] = {
@@ -90,7 +102,7 @@ void (*D_006D67A0[4])() = {
 };
 
 void (*gZoneKind3Jobs[4])() = {
-    func_0058E6A0, Job_StepPromptWait,
+    Job_RunStandAtSpot, Job_StepPromptWait,
             admit_flag68_timer_callback, func_0058F690,
 };
 
@@ -135,9 +147,9 @@ u32 D_00718D40[4] = {
 };
 
 void (*D_006D6D00[16])() = {
-    Zone_StepDoor, func_00598990, Zone_OnDoorTouched,
+    Zone_StepDoor, Zone_StartWalkThrough, Zone_OnDoorTouched,
     Zone_SetFlagOnEntry,
-    collision_proxy_consume_query_or_destroy_inventory_content_and_publish_flag_candidate,
+    Zone_SetFlagForItem,
     Zone_ShowMessageOnEntryF2, Zone_StartReactionOnTouch,
     Zone_StartInteractionForCharacter, Zone_SetRoomBitOnEntry,
     Zone_PlayCenterSound, CollisionProxy_DoNothingForType10,
@@ -200,7 +212,7 @@ u32 D_0071ABB0[12] = {
 u32 D_006D8B30[8] = {
     (u32)func_005C6CD0,
     (u32)Char_StartItemStep2F,
-    (u32)Item_UsePickedSlot, (u32)func_005C7120, (u32)func_005C79B0, (u32)ItemAction_ShowText,
+    (u32)Item_UsePickedSlot, (u32)func_005C7120, (u32)Menu_RunCombineStep, (u32)ItemAction_ShowText,
     (u32)Item_UseAtSpotWithServer,
     (u32)func_005C8220,
 };
@@ -994,7 +1006,7 @@ u32 D_00740980[36] = {
 u32 D_006FFEB0[8] = {
     (u32)func_005C6CD0,
     (u32)Char_StartItemStep2F,
-    (u32)Item_UsePickedSlot, (u32)func_005C7120, (u32)func_005C79B0, (u32)ItemAction_ShowText,
+    (u32)Item_UsePickedSlot, (u32)func_005C7120, (u32)Menu_RunCombineStep, (u32)ItemAction_ShowText,
     (u32)Item_UseAtSpotWithServer, 0x00000000U,
 };
 
@@ -1489,7 +1501,7 @@ void (*D_0074DE40[24])() = {
     Job_ShowDoorBlowsB,
     Job_AskWhenTwoFlagsAreUp,
     Job_TurnTwoModelsUntilRoll,
-    func_006E4290,
+    Job_MakeFiveSplashes,
     Job_SpawnEffectListThenSound,
     EffectJob_SpawnAtPosition,
     Job_ShowCameraAndPromptB,
@@ -1545,7 +1557,7 @@ void (*D_0074ECD0[4])() = {
 };
 
 void (*D_0074EE20[20])() = {
-    Job_RunFourDigitLockB, Job_AskWithCameraOnce, Job_ShowCameraUntilFlag, func_006FADD0, func_006FB020,
+    Job_RunFourDigitLockB, Job_AskWithCameraOnce, Job_ShowCameraUntilFlag, Job_FadeRoomParts, func_006FB020,
     Job_AskToUseItemHere, Job_OfferOneOfFourItems, Job_AskWithCameraAndLine, func_006FB9F0, Job_RunSwitchedLamps,
     Job_PlayTwoChanceSounds, PoseJob_Run, Job_TurnToNextFlag, Job_AskWithCamera,
     Job_FlickerModelByFlag, Job_RunFourDigitLock, Job_AlternateTwoSounds, func_006FCFF0, tick_message64_then_flag60,
@@ -1830,119 +1842,11 @@ void (*D_007510B0[8])() = {
 
 /* The table at 0x007513C0 is the jump table of Char_StepSideRoll, built from C. */
 
-u32 D_007513E0[12] = {
-    0x0055A4F8U, 0x0055A674U, 0x0055A80CU, 0x0055A878U, 0x0055A8E4U, 0x0055A918U, 0x0055A980U, 0x0055AA0CU,
-    0x0055AA04U, 0x00000000U, 0x00000000U, 0x00000000U,
-};
-
 /* The table at 0x00751480 is Effect_SampleTrackPose's jump table, built from C. */
-
-u32 D_007515C0[12] = {
-    0x0056B1C8U, 0x0056B2F8U, 0x0056B458U, 0x0056B34CU, 0x0056B360U, 0x0056B3A4U, 0x0056B318U, 0x0056B44CU,
-    0x0056B41CU, 0x00000000U, 0x00000000U, 0x00000000U,
-};
-
-u32 D_00751610[12] = {
-    0x0057A954U, 0x0057AFE8U, 0x0057A994U, 0x0057AA4CU, 0x0057AB1CU, 0x0057ABB4U, 0x0057AC74U, 0x0057AD0CU,
-    0x0057ADD8U, 0x0057AEBCU, 0x00000000U, 0x00000000U,
-};
 
 /* The table at 0x007516A0 is the jump table of RegisLicker_FallToFloorStep, built from C. */
 
-u32 D_00751860[8] = {
-    0x0058E734U, 0x0058E76CU, 0x0058E7E4U, 0x0058E878U, 0x0058E980U, 0x0058E964U, 0x0058E924U, 0x00000000U,
-};
-
-u32 D_00751A00[8] = {
-    0x005930E8U, 0x005930F0U, 0x005931CCU, 0x00593224U, 0x00593258U, 0x00593284U, 0x005932A0U, 0x005932E0U,
-};
-
-u32 D_00751B60[16] = {
-    0x005976B0U, 0x0059771CU, 0x00597768U, 0x005977F0U, 0x00597800U, 0x00597810U, 0x00597820U, 0x00597848U,
-    0x005978E0U, 0x00597904U, 0x005978E8U, 0x00597900U, 0x00597900U, 0x00597900U, 0x00000000U, 0x00000000U,
-};
-
-u32 D_00751BA0[12] = {
-    0x00598AECU, 0x00598B48U, 0x00598BA4U, 0x00598C04U, 0x00598BA4U, 0x00598C04U, 0x00598CA8U, 0x00598AF0U,
-    0x00598B1CU, 0x00598C64U, 0x00000000U, 0x00000000U,
-};
-
-u32 D_00751BD0[12] = {
-    0x00598ECCU, 0x00598DA4U, 0x00598DC0U, 0x00598DF4U, 0x00598E28U, 0x00598E44U, 0x00598E78U, 0x00598EC4U,
-    0x00598EC4U, 0x00598EACU, 0x00000000U, 0x00000000U,
-};
-
-u32 D_00751DD0[8] = {
-    0x005B2D6CU, 0x005B2F30U, 0x005B30F0U, 0x005B3140U, 0x005B32A8U, 0x005B33ECU, 0x005B32A8U, 0x00000000U,
-};
-
-u32 D_00752470[20] = {
-    0x005D0058U, 0x005D0178U, 0x005D01A0U, 0x005D01C8U, 0x005D01ECU, 0x005D0238U, 0x005D0298U, 0x005D02E0U,
-    0x005D0324U, 0x005D0390U, 0x005D03DCU, 0x005D0408U, 0x005D0450U, 0x005D0490U, 0x005D0500U, 0x005D0564U,
-    0x005D05D0U, 0x005D0618U, 0x00000000U, 0x00000000U,
-};
-
-u32 D_007524C0[24] = {
-    0x005D06E0U, 0x005D07D4U, 0x005D07FCU, 0x005D0824U, 0x005D0880U, 0x005D08CCU, 0x005D0930U, 0x005D0978U,
-    0x005D09BCU, 0x005D0A20U, 0x005D0A88U, 0x005D0ACCU, 0x005D0B14U, 0x005D0B74U, 0x005D0BA0U, 0x005D0BE8U,
-    0x005D0C28U, 0x005D0C98U, 0x005D0CFCU, 0x005D0D68U, 0x005D0DB0U, 0x00000000U, 0x00000000U, 0x00000000U,
-};
-
-u32 D_007528F0[8] = {
-    0x005E4B28U, 0x005E4AA8U, 0x005E4AA8U, 0x005E4AA8U, 0x005E4AA8U, 0x005E4AA8U, 0x005E4AA8U, 0x005E4AA8U,
-};
-
 /* The table at 0x00752960 is the jump table of AlphaHunter_AppearAfterDelay, built from C. */
-
-u32 D_00752D40[12] = {
-    0x0060941CU, 0x0060942CU, 0x0060943CU, 0x0060944CU, 0x00609454U, 0x0060945CU, 0x00609464U, 0x00609474U,
-    0x00609484U, 0x00000000U, 0x00000000U, 0x00000000U,
-};
-
-u32 D_00752D70[12] = {
-    0x006092F4U, 0x00609300U, 0x0060930CU, 0x00609318U, 0x00609324U, 0x00609330U, 0x0060933CU, 0x00609348U,
-    0x00609354U, 0x00000000U, 0x00000000U, 0x00000000U,
-};
-
-u32 D_00752DA0[12] = {
-    0x00609248U, 0x00609248U, 0x00609248U, 0x00609248U, 0x00609248U, 0x00609248U, 0x00609248U, 0x00609248U,
-    0x00609248U, 0x00609248U, 0x00608F80U, 0x00000000U,
-};
-
-u32 D_007531B0[8] = {
-    0x006293E8U, 0x006292E4U, 0x006292F4U, 0x0062936CU, 0x00629384U, 0x00629390U, 0x006293D4U, 0x00629300U,
-};
-
-u32 D_007531D0[8] = {
-    0x00629050U, 0x006290D8U, 0x0062949CU, 0x0062968CU, 0x006294B8U, 0x00629548U, 0x006295D8U, 0x00000000U,
-};
-
-u32 D_00753460[8] = {
-    0x006458ECU, 0x00645948U, 0x0064598CU, 0x006459ECU, 0x00645B54U, 0x00645BB4U, 0x00645D38U, 0x00000000U,
-};
-
-u32 D_00753AE0[28] = {
-    0x00688378U, 0x00688378U, 0x006883E0U, 0x006883E0U, 0x00688378U, 0x00688378U, 0x00688378U, 0x006883E0U,
-    0x006883E0U, 0x006883E0U, 0x00688378U, 0x00688378U, 0x00688378U, 0x00688378U, 0x00688378U, 0x006883E0U,
-    0x006883E0U, 0x00688378U, 0x00688378U, 0x00688378U, 0x00688378U, 0x00688378U, 0x722F7325U, 0x64333025U,
-    0x6F74732EU, 0x00000000U, 0x00000000U, 0x00000000U,
-};
-
-u32 D_00753BD0[8] = {
-    0x00695350U, 0x00695398U, 0x00695398U, 0x00695350U, 0x00695350U, 0x00695398U, 0x00695398U, 0x00000000U,
-};
-
-u32 D_00753E20[8] = {
-    0x006B30ACU, 0x006B3134U, 0x006B3134U, 0x006B3134U, 0x006B32D4U, 0x006B34A4U, 0x00000000U, 0x00000000U,
-};
-
-u32 D_00755070[8] = {
-    0x006BBE94U, 0x006BBFD0U, 0x006BC080U, 0x006BC0A8U, 0x006BC090U, 0x006BC0A0U, 0x003E493CU, 0x00000000U,
-};
-
-u32 D_007550D0[8] = {
-    0x006BDFB0U, 0x006BE094U, 0x006BE114U, 0x006BE13CU, 0x006BE21CU, 0x006BE2B0U, 0x00000000U, 0x00000000U,
-};
 
 /* The table at 0x00755350 is the jump table of Thanatos_OpenAndCrossDoor, built from C. */
 

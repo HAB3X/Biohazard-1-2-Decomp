@@ -81,64 +81,6 @@ typedef struct {
 } BitMsg;
 void func_00688950(RoomObjRec *r); /* moves an object's model to where it stands (File 1's Grid_UpdatePos) */
 
-#ifdef NON_MATCHING
-extern f32 D_006E5820[8];
-extern f32 D_006E5840[4];
-extern f32 D_006E5850[4];
-
-
-/* The two side areas of room object obj, four corners (x, z) each, into quadA and quadB: its corners, sized by its
-   width and depth (squares of 50 game units), turned the way it faces and moved to its middle; strip A then reaches 5
-   game units past its two x sides and stops 15 short of its z sides, strip B the other way round (as File 1's in
-   grid_setup_and_placement.c). A player inside one can climb the object.
-   When the game runs it: as an object's side areas are made or follow it.
-   Code note: not yet rebuilt exactly (NON_MATCHING), so the game uses the original's own code: 74 compiled
-   instructions differ (144 against 136). The original works out the "ten times" parts with the PS2's one-step
-   multiply-and-add, which rounds a little differently from this C.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 2 only.
-   Versions: Japanese. */
-void Grid_GetSideAreaQuads(RoomExtraSlot *obj, s32 (*quadA)[2], s32 (*quadB)[2]) {
-    f32 corner[8];
-    f32 tableC[4];
-    f32 tableB[4];
-    f32 pos[3];
-    f32 offset[3];
-    f32 mat[16];
-    f32 scaleX;
-    f32 scaleZ;
-    s32 i;
-
-    for (i = 0; i < 8; i++) {
-        corner[i] = D_006E5820[i];
-    }
-    for (i = 0; i < 4; i++) {
-        tableC[i] = D_006E5840[i];
-        tableB[i] = D_006E5850[i];
-    }
-    if (obj == NULL) {
-        return;
-    }
-    if (obj->used == 0) {
-        return;
-    }
-    scaleX = 50.0f * (f32)obj->w;
-    scaleZ = 50.0f * (f32)obj->h;
-    Grid_GetPos(pos, obj);
-    for (i = 0; i < 4; i++) {
-        Mtx_SetAngles(0, obj->dir << 14, 0, (Mat44 *)mat); /* its quarter turns; << 14 makes 0x4000 each */
-        offset[0] = scaleX * corner[i * 2];
-        offset[1] = 0.0f;
-        offset[2] = scaleZ * corner[i * 2 + 1];
-        flvecApplyMat33_2(offset, mat);
-        quadA[i][0] = pos[0] + offset[0] + 10.0f * corner[i * 2];
-        quadA[i][1] = pos[2] + offset[2] + tableC[i];
-        quadB[i][0] = pos[0] + offset[0] + tableB[i];
-        quadB[i][1] = pos[2] + offset[2] + 10.0f * corner[i * 2 + 1];
-    }
-}
-#endif
-
 /* Puts room object id back in the room (as File 1's): marks it placed (flag 1); when it is in the player's room and
    has no model yet, makes one; then rebuilds the room's walls.
    What the player sees: a box or cabinet appears again in the room.

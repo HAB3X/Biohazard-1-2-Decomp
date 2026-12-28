@@ -28,7 +28,10 @@ typedef struct {
     u8 fontReady;           /* 0x16 */
     s8 useArchives;           /* 0x17: 1 (always, set in set_up_files_and_sound): files come from the AFS archives by
                                  name; 0: loose files under data/rom (development) */
-    u8 unk18;
+    union {
+        u8 unk18;       /* (the old name, for files not yet moved over) */
+        u8 doorTaken;   /* 0x18: our player went through a door: change room */
+    };
     u8 unk19;
     u16 scenario;       /* 0x1A: the scenario (r%03d files; numbers in enums/scenario.h) */
     u16 room;          /* 0x1C: the room (second number of r%03d%02d%02d) */
@@ -99,6 +102,39 @@ typedef struct {
     u8 *charData;       /* 0xB0: 0x1324 bytes per character (D_0023BCD0 points here) */
     u8 unkB4;
     u8 unkB5;
+    u8 unkB6;
+    u8 filesFromHdd;    /* 0xB7: the files come from the hard disk */
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    u8 unkB8[0xC9 - 0xB8];
+    u8 unkC9;           /* 0xD9 */
+    u8 unkCA[0xCE - 0xCA];
+    u8 unkCE;           /* 0xDE: 1: 50 Hz, which counts unkCF up each frame (File 1: 0xCE) */
+    u8 unkCF;           /* 0xDF: 0 to 4 */
+    u8 unkD0[2];
+    u8 setupState;      /* 0xE2: the PAL games' first screens (in regional/starting_up): the step */
+    u8 setupStep;       /* 0xE3: the step inside it */
+    s16 setupPage;      /* 0xE4 */
+    s16 setupLine;      /* 0xE6: the chosen line */
+    s16 setupTimer;     /* 0xE8 */
+    u8 unkDA[0xEC - 0xDA];
+    u8 unkEC;           /* 0xFC: the ninth saved option */
+#ifdef VERSION_F2_PAL
+    s32 fontBlock;      /* 0x100: the second font's memory handle */
+    s32 unkF4;          /* 0x104: cleared with it */
+#endif
+#elif defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
+    u8 unkB8[0xCE - 0xB8];
+    u8 unkCE;           /* 1: count unkCF up each frame */
+    u8 unkCF;           /* 0 to 4 */
+#ifdef VERSION_F1_PAL
+    u8 unkD0[2];
+    u8 setupState;      /* 0xD2: the PAL games' first screens (in regional/starting_up): the step */
+    u8 setupStep;       /* 0xD3: the step inside it */
+    s16 setupPage;      /* 0xD4 */
+    s16 setupLine;      /* 0xD6: the chosen line */
+    s16 setupTimer;     /* 0xD8 */
+#endif
+#endif
 } Options;
 
 OFFSET_CHECK(Options, scenario, 0x1A);

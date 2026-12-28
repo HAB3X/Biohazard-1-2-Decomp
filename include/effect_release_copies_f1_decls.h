@@ -20,6 +20,6 @@ typedef struct {
     u8 pad1180[0x118C - 0x1180];
     u32 flags;
 } TimelineActor;
-void evaluate_timeline_pose_as_single_key_or_quadratic_position_and_degree_angles(TimelineActor *o);
+void Timeline_PosePart();
 
 #endif

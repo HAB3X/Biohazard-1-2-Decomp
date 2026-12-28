@@ -11,6 +11,8 @@
 #include "collection_f2.h"
 #include "ave_rpc_receive_decls.h"
 
+#ifndef VERSION_F1_US   /* in regional/network for the US and PAL builds */
+
 
 /* Ave_TcpRecv: takes the bytes that have arrived on one internet connection.
 
@@ -25,7 +27,7 @@
    Name: from Monster Hunter 1's decomp (mh1-xbox).
 
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 1's USA releases. */
 // src: MH1 0x002343D0
 int Ave_TcpRecv(s16 sock, void *buf, int len) {
     int r;
@@ -65,3 +67,4 @@ int Ave_TcpRecv(s16 sock, void *buf, int len) {
     Ave_SifCallRpcSemaSignal();
     return len;
 }
+#endif

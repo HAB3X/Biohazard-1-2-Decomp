@@ -241,9 +241,12 @@ void draw_single_stats_page(void) {
     }
     flSetRenderState(RS_ZWRITE, 1);
 }
+#define DRAW_PAGE(draw) draw();
 
 #pragma push
 #pragma optimization_level 4
+#define SHOW_PAGE(draw)
+#define HIDE_PAGE(draw)
 /* The results screen after an offline game, one step a frame (SINGLE.BIN runs it until it answers 1). Name: worked out
    from what it does.
 
@@ -262,6 +265,10 @@ s32 run_results_screen(void) {
     s32 k;
     s32 t;
     u32 bits;
+
+#ifdef VERSION_F1_US
+    set_active_font_no_shadow(1);
+#endif
 
     gSglText->pressed = gMenuPad.pressed;
     gSglText->repeat = gMenuPadRepeat[0];
@@ -317,7 +324,12 @@ s32 run_results_screen(void) {
         } else {
             t = t - gSglText->hours * 108000;
             gSglText->minutes = t / 1800;
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
+            t -= gSglText->minutes * 1800;
+            gSglText->seconds = t / 30;
+#else
             gSglText->seconds = (t - gSglText->minutes * 1800) / 30;
+#endif
         }
         gSglText->nfound = 0;
         gSglText->note = 0;
@@ -341,6 +353,7 @@ s32 run_results_screen(void) {
         gSglText->step = 0;
         gSglText->sub = 0;
         gSglText->wait = 0x1E;
+        SHOW_PAGE(draw_single_stats_page)
         break;
     case 1:
         /* State 1: the pages. After the wait, confirm goes on: to the first note found, or with none to the
@@ -350,7 +363,7 @@ s32 run_results_screen(void) {
         }
         switch (gSglText->sub) {
         case 0:
-            if (gSglText->wait <= 0 && gSglText->pressed == 0x20) {
+            if (gSglText->wait <= 0 && gSglText->pressed == PAD_OK) {
                 request_bank_twelve_sound_by_event(3);
                 if (gSglText->nfound == 0) {
                     gSglText->state = 3;
@@ -375,8 +388,10 @@ s32 run_results_screen(void) {
                     gSglText->step++;
                     gSglText->unk4 = 0;
                     request_bank_twelve_sound_by_event(4);
+                    HIDE_PAGE(draw_single_stats_page)
+                    SHOW_PAGE(draw_single_item_list_page)
                 }
-                draw_single_stats_page();
+                DRAW_PAGE(draw_single_stats_page)
                 break;
             case 1:
                 if (gSglText->pressed == 0x200) {
@@ -390,7 +405,7 @@ s32 run_results_screen(void) {
                     gSglText->top--;
                     request_bank_twelve_sound_by_event(2);
                 }
-                draw_single_item_list_page();
+                DRAW_PAGE(draw_single_item_list_page)
                 break;
             }
             break;
@@ -407,6 +422,9 @@ s32 run_results_screen(void) {
             if (--gSglText->timer <= 0) {
                 gSglText->state++;
                 gSglText->step = 0;
+                HIDE_PAGE(draw_single_stats_page)
+                HIDE_PAGE(draw_single_item_list_page)
+                SHOW_PAGE(draw_results_note)
             }
             break;
         }
@@ -426,7 +444,7 @@ s32 run_results_screen(void) {
             }
             break;
         case 1:
-            if (gSglText->pressed == 0x20) {
+            if (gSglText->pressed == PAD_OK) {
                 gSglText->step++;
                 gSglText->timer = 10;
                 request_bank_twelve_sound_by_event(3);
@@ -443,6 +461,7 @@ s32 run_results_screen(void) {
                 }
                 gSglText->nfound--;
                 if (gSglText->nfound == 0) {
+                    HIDE_PAGE(draw_results_note)
                     gSglText->state = 3;
                     gSglText->timer = 10;
                     stop_three_stream_channels();
@@ -453,11 +472,14 @@ s32 run_results_screen(void) {
             }
             break;
         }
-        draw_results_note();
+        DRAW_PAGE(draw_results_note)
         break;
     case 3:
         /* State 3: after 10 frames, free the screen's pictures and answer 1. */
         if (--gSglText->timer == 0) {
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
+            set_active_font_no_shadow(0);
+#endif
             release_assets_by_key_range(0x2600, 5);
             gSglText = NULL;
             return 1;

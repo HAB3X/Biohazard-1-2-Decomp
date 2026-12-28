@@ -11,7 +11,6 @@
 #include "zombie_home.h"
 #include "zombie_script_f1.h"
 
-typedef struct WaitEnemy WaitEnemy;
 
 typedef struct {
     u8 pad0[3452];
@@ -62,7 +61,7 @@ f32 Angle_Cos16();
 f32 Math_SafeSqrt(f32 x);
 s16 Geom_HeadingTo(const f32 *a, const f32 *b);
 void Zombie_RunScriptCommand(Thing *t);
-void Zombie_SetWait(WaitEnemy *t);
+void Zombie_SetWait(Thing *enemy);
 void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 start);
 void Enemy_UpdateChaseGoal(Thing *t, s32 a);
 void Enemy_SetEventCode(Thing *t, s32 a);
@@ -71,7 +70,7 @@ s32 Coll_DoorLockAhead();
 u16 random_number(s32 n);
 /* match: empty parameter list passes the third zero argument ignored by sebank.c while agreeing with its definition. */
 void request_spatial_actor_sound_bank12();
-s32 Char_FindPosePlace(u8 id, Character *t, f32 *pos, s32 *yaw, s32 mode);
+s32 Char_FindPosePlace(u8 id, DrawObjFull *o, f32 *pos, s32 *angle, u8 side);
 void Enemy_EndAction(Thing *t);
 void Zombie_AlignPoseToSlope();
 void Enemy_EnterAction(

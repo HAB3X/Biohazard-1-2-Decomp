@@ -54,6 +54,21 @@ void PlazaMenu_TakeChoice(NetF2Work *w) {
         w->unk1046 = w->menuCursor;
         /* The rows after the lobbies. */
         switch (w->menuCursor - n) {
+#if defined(NETFRONT_REGIONAL)
+        /* the US and PAL menu has no mailbox and no menu screen */
+        case 0:
+            FriendPage_Open(w);
+            break;
+        case 1:
+            PlayerList_Reset(w);
+            break;
+        case 2:
+            UserSearch_OpenFromMenu(w);
+            break;
+        case 3:
+            PersonalData_Open(w);
+            break;
+#else
         case 0:
             Mailbox_Open(w);
             break;
@@ -72,6 +87,7 @@ void PlazaMenu_TakeChoice(NetF2Work *w) {
         case 5:
             PersonalData_Open(w);
             break;
+#endif
         }
     }
 }
@@ -88,8 +104,8 @@ void PlazaMenu_Build(NetF2Work *w) {
     s32 i;
     NetWidget *t;
 
-    for (i = 0; i < 3; i++) {
-        t = allocate_first_free_overlay_callback();
+    for (i = 0; i < F2_WEST(3, 2); i++) {
+        t = (NetWidget *)allocate_first_free_overlay_callback();
         if (t == NULL) {
             return;
         }
@@ -103,7 +119,7 @@ void PlazaMenu_Build(NetF2Work *w) {
     }
     Panel_StartRow(0xE, 0xF, &w->menuCursor);
     for (i = 0; i < 2; i++) {
-        t = allocate_first_free_overlay_callback();
+        t = (NetWidget *)allocate_first_free_overlay_callback();
         if (t == NULL) {
             return;
         }
@@ -111,21 +127,21 @@ void PlazaMenu_Build(NetF2Work *w) {
         t->task = Panel_Setup;
         t->index = i;
     }
-    t = allocate_first_free_overlay_callback();
+    t = (NetWidget *)allocate_first_free_overlay_callback();
     if (t == NULL) {
         return;
     }
     t->inUse = 1;
     t->index = 1;
     t->task = LobbyList_DrawCursor;
-    t = allocate_first_free_overlay_callback();
+    t = (NetWidget *)allocate_first_free_overlay_callback();
     if (t == NULL) {
         return;
     }
     t->inUse = 1;
     t->task = LobbyList_DrawCursor;
-    for (i = 0; i < 12; i++) {
-        t = allocate_first_free_overlay_callback();
+    for (i = 0; i < F2_WEST(12, 10); i++) {
+        t = (NetWidget *)allocate_first_free_overlay_callback();
         if (t == NULL) {
             return;
         }
@@ -162,7 +178,11 @@ void PlazaMenu_DrawPlayerCounts(NetWidget *w) {
             ui_draw_set_size(l->size);
             ui_draw_set_color((s8)l->unk2);
             PlazaList_ReadPlayerCounts(ClassInfo_by39[0], score);
+#if defined(NETFRONT_REGIONAL)
+            sprintf(buf, f2_D_005F8DF8, l[0].text, score[0], l[1].text, score[1]);
+#else
             sprintf(buf, f2_D_005F8DF8, score[0], l[0].text, l[1].text, score[1], l[0].text);
+#endif
             draw_lobby_text(l->x, l->y, l->align, buf);
             ChatWindow_DrawRowsF2(0);
         } else if ((u8)k == 1) {
@@ -312,3 +332,7 @@ void FriendMarks_Update(NetF2Friend *list) {
         }
     }
 }
+
+/* Texts this file uses. */
+char f2_D_005F8DF8[] = "%4d%s(%s%4d%s)";
+char f2_D_005F8E08[] = "%4d\220l";   /* %4d人: a number of people */

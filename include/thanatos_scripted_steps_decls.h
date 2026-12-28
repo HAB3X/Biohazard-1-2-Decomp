@@ -18,7 +18,7 @@ typedef struct {
 } JumpAtView;
 
 
-extern Thing *D_0023C028;
+extern Thing *gScriptedThanatosTarget;
 extern DrawObjFull gPlayers[];
 s32 func_006DE5A0(Thing *t);
 #endif

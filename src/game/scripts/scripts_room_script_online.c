@@ -10,6 +10,7 @@
    Versions: Japanese. */
 
 #include "common.h"
+#include "script_args.h"
 #include "options.h"
 #include "game.h"
 #include "script.h"
@@ -42,14 +43,14 @@ typedef struct {
 
 extern NetOp gScriptOpHandlersPerPlayer[];
 extern s32 gScriptRoom;          /* their id */
-extern s32 gScriptOwner;          /* 0: ours, 1: another player's */
+extern s32 gScriptOwner;          /* 0: the room or a character in it, 1: a player elsewhere, 2: ourselves */
 extern u32 gEventFlags[0x10];
 extern u32 gGlobalFlags[0x10];
 
 extern u32 D_0048ACD0[0x10];
 extern RoomScriptRef D_0084E344[];
 
-void memcpy(void *dst, const void *src, s32 n);
+void *memcpy(void *dst, const void *src, u32 n);
 void Script_RunForAllPlayers(s32 t);
 s32 query_second_context_selected_script(u32 n);
 void Partner_SetGoal(DrawObjFull *obj, u16 v);    /* SINGLE.BIN */
@@ -132,13 +133,11 @@ void interpret_context_filtered_room_script(s32 t) {
     }
 }
 
-#ifdef NON_MATCHING   /* the case tests' order, one and's operands */
 /* Runs room script thread t (Script_RunThread calls it). Thread 1 runs once for each of the first three characters
-   in play, as that character (from its room, with the event flags as they were before the first run), and afterwards
-   the flags each run set and cleared are merged into one result. Threads 4, 5 and the others run once, for the room.
-   Offline this is how your computer-run partners' scripts run too (Script_RunThread calls it every frame offline).
-   Code note: a draft (written but not yet rebuilding the original exactly; the normal build uses the original
-   code): the order of two of the switch's tests, and of the two numbers in one "and", differ from the original.
+   in play, as that character: from its room, and with the event and game-wide flags as they were before the first run.
+   Afterwards the flags that any of the runs set or cleared are merged into one result. Threads 4, 5 and the others run
+   once, for the room. Offline this is how your computer-run partners' scripts run too (Script_RunThread calls it every
+   frame offline).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -150,12 +149,16 @@ void Script_RunForAllPlayers(s32 t) {
     DrawObjFull *o;
 
     switch ((u8)t) {
+    /* match: t is set to itself so that cases 4 and 5 keep a test of their own; without it, 2 instructions fewer. As
+       one switch with the run in its cases, the three tests come in another order (4 differ). */
+    case 4:
+        t = (s32)t;
+        goto one;
+    case 5:
+        t = (s32)t;
+        goto one;
     case 1:
         goto all;
-    case 5:
-        goto one;
-    case 4:
-        goto one;
     }
 one:
     gScriptOwner = 0;
@@ -164,10 +167,9 @@ one:
     interpret_context_filtered_room_script(t);
     return;
 all:
-    /* Keep the flags as they are now; each run starts from this copy. */
-    memcpy(D_007246B0, gEventFlags, 0x40);
-    memcpy(D_007246F0, gGlobalFlags, 0x40);
-    /* Each character in play, as itself: the room's own player in the room shown, another player elsewhere. */
+    /* gEventFlags and gGlobalFlags are flag banks 6 and 7 of the world state. */
+    memcpy(gScriptRunFlags.event, gEventFlags, sizeof(gScriptRunFlags.event));
+    memcpy(gScriptRunFlags.global, gGlobalFlags, sizeof(gScriptRunFlags.global));
     for (p = 0; p < 3; p++) {
         gGame.playerNo = p;
         o = &gPlayers[p];
@@ -181,30 +183,28 @@ all:
         }
         gScriptRoom = o->room;
         gScriptPlayerNo = o->kind + 1;
-        memcpy(gEventFlags, D_007246B0, 0x40);
-        memcpy(gGlobalFlags, D_007246F0, 0x40);
+        memcpy(gEventFlags, gScriptRunFlags.event, sizeof(gScriptRunFlags.event));
+        memcpy(gGlobalFlags, gScriptRunFlags.global, sizeof(gScriptRunFlags.global));
         interpret_context_filtered_room_script(gPlayerScriptThreads[o->kind][0]);
-        /* Note, for each character's run, which event and game-wide flags it turned on and which it turned off. */
         for (i = 0; i < 16; i++) {
-            D_00724530[p][i] = gWorldState.flagBanks[6][i] & ~D_007246B0[i];
-            D_00724530[p][i + 0x10] = gWorldState.flagBanks[7][i] & ~D_007246B0[i + 0x10];
-            D_007243B0[p][i] = ~gWorldState.flagBanks[6][i] & D_007246B0[i];
-            D_007243B0[p][i + 0x10] = D_007246B0[i + 0x10] & ~gWorldState.flagBanks[7][i];
+            gScriptRunSet[p].event[i] = gWorldState.flagBanks[6][i] & ~gScriptRunFlags.event[i];
+            gScriptRunSet[p].global[i] = gWorldState.flagBanks[7][i] & ~gScriptRunFlags.global[i];
+            gScriptRunCleared[p].event[i] = gScriptRunFlags.event[i] & ~gWorldState.flagBanks[6][i];
+            gScriptRunCleared[p].global[i] = gScriptRunFlags.global[i] & ~gWorldState.flagBanks[7][i];
         }
     }
     for (p = 0; p < 3; p++) {
         for (i = 0; i < 16; i++) {
-            D_007246B0[i] |= D_00724530[p][i];
-            D_007246B0[i + 0x10] |= D_00724530[p][i + 0x10];
-            D_007246B0[i] &= ~D_007243B0[p][i];
-            D_007246B0[i + 0x10] &= ~D_007243B0[p][i + 0x10];
+            gScriptRunFlags.event[i] |= gScriptRunSet[p].event[i];
+            gScriptRunFlags.global[i] |= gScriptRunSet[p].global[i];
+            gScriptRunFlags.event[i] &= ~gScriptRunCleared[p].event[i];
+            gScriptRunFlags.global[i] &= ~gScriptRunCleared[p].global[i];
         }
     }
-    memcpy(gEventFlags, D_007246B0, 0x40);
-    memcpy(gGlobalFlags, D_007246F0, 0x40);
+    memcpy(gEventFlags, gScriptRunFlags.event, sizeof(gScriptRunFlags.event));
+    memcpy(gGlobalFlags, gScriptRunFlags.global, sizeof(gScriptRunFlags.global));
     gGame.playerNo = 0;
 }
-#endif
 
 /* Answers whether story flag n of the first set is on for the character the script is running as (gScriptPlayerNo;
    0 the room itself): for the room, the first character's (gWorldState.flags, bank 0); otherwise that character's
@@ -394,6 +394,39 @@ void clear_second_script_flag_in_selected(u32 n) {
         D_0048AC90[p][n >> 5] &= ~(1 << (n & 0x1F));
     }
 }
+#ifdef VERSION_F2_PAL
+/* script_op_route_global: room script command, route global.
+   The PAL build reads the list into locals through a stepping copy of its pointer.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+s32 script_op_route_global(u32 *args) {
+    u32 *q = args;
+    u32 a0 = *q++;
+    u32 a1 = *q++;
+    u8 a2 = *q++;
+
+    s32 kind = a0;
+    s32 n = a1;
+    s32 on = a2;
+
+    switch (kind) {
+    case 0:
+        EvFlag_PutAsOurs(n, on);
+        break;
+    case 1:
+        if ((u8)on == 0) {
+            clear_first_script_flag_in_selected(n);
+        } else {
+            set_first_script_flag_in_selected(n);
+        }
+        break;
+    case 2:
+        EvFlag_PutAsScenario(n, on);
+        break;
+    }
+    return 0;
+}
+#else
 
 /* Room script op 0x0B in the per-player run: turns flag args[1] on (args[2] 1) or off (0). args[0] picks which: 0
    our event flag (EvFlag_PutAsOurs), 1 the story flag of the first set (see the file top) of the player the script
@@ -401,7 +434,7 @@ void clear_second_script_flag_in_selected(u32 n) {
    (EvFlag_PutAsScenario). Answers 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 2's PAL release. */
 s32 script_op_route_global(u32 *args) {
     s32 kind = args[0];
     s32 n = args[1];
@@ -424,13 +457,43 @@ s32 script_op_route_global(u32 *args) {
     }
     return 0;
 }
+#endif
+#ifdef VERSION_F2_PAL
+/* script_op_route_second_context: room script command, route second context.
+   The PAL build reads the list into locals through a stepping copy of its pointer.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+s32 script_op_route_second_context(u32 *args) {
+    u32 *q = args;
+    u32 a0 = *q++;
+    u32 a1 = *q++;
+    u32 a2 = *q++;
+
+    s32 shared = a0;
+    u32 n = a1;
+    s32 on = a2;
+
+    if (shared == 0) {
+        if (on == 0) {
+            gGlobalFlags[n >> 5] &= ~(1 << (n & 0x1F));
+        } else {
+            gGlobalFlags[n >> 5] |= 1 << (n & 0x1F);
+        }
+    } else if (on == 0) {
+        clear_second_script_flag_in_selected(n);
+    } else {
+        set_second_script_flag_in_selected(n);
+    }
+    return 0;
+}
+#else
 
 /* Room script op 0x0C in the per-player run: turns flag args[1] on (args[2] not 0) or off. args[0] 0: the game-wide
    flags (gGlobalFlags); otherwise the story flag of the second set (see the file top) of the player the script runs
    as. Answers 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 2's PAL release. */
 s32 script_op_route_second_context(u32 *args) {
     s32 shared = args[0];
     u32 n = args[1];
@@ -449,6 +512,7 @@ s32 script_op_route_second_context(u32 *args) {
     }
     return 0;
 }
+#endif
 
 /* Room script op 0x1A1: gives a partner (a computer-run player) the behaviour profile args[2] (Partner_SetProfile):
    the partner in player slot args[1] (args[0] 0), or every partner playing character args[1] (any other args[0]).
@@ -534,6 +598,46 @@ s32 script_op_1a5_set_eight_active_single(u32 *args) {
 #define SINGLE_ACTOR_KIND unk109C
 #define SINGLE_ACTOR_ARG unk10A0
 #endif
+#ifdef VERSION_F2_PAL
+/* The PAL build reads the list into locals through a stepping copy of its pointer.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+s32 script_op_1a6_set_single_actor(u32 *args) {
+    u32 *q = args;
+    u32 a0 = *q++;
+    u32 a1 = *q++;
+    u32 a2 = *q++;
+
+    s32 a = a1;
+    s32 k = a2;
+    DrawObjFull *p = &gPlayers[a0];
+
+    if (p->active == 0 || p->isNpc == 0) {
+        return 0;
+    }
+    p->SINGLE_ACTOR_ARG = a;
+    switch (k) {
+    default:
+        p->SINGLE_ACTOR_KIND = -1;
+        break;
+    case 0:
+        p->SINGLE_ACTOR_KIND = 4;
+        break;
+    case 1:
+        p->SINGLE_ACTOR_KIND = 2;
+        break;
+    case 2:
+        p->SINGLE_ACTOR_KIND = 0;
+        break;
+    case 3:
+        p->SINGLE_ACTOR_KIND = 1;
+        break;
+    }
+    Partner_SetGoal(p, 0);
+    Partner_SetAction(p, 0);
+    return 0;
+}
+#else
 
 /* Room script op 0x1A6: makes the partner in player slot args[0] want one thing above all while it carries item
    args[1]. A partner picks what to do by eight wishes, each with a weight (fighting is wish 3); args[2] picks the
@@ -542,7 +646,7 @@ s32 script_op_1a5_set_eight_active_single(u32 *args) {
    Name: worked out from what it does (first given by a fan's label list).
    How the games differ: File 2 keeps the wish and the item 4 bytes further into the character.
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 2's PAL release. */
 s32 script_op_1a6_set_single_actor(u32 *args) {
     s32 a = args[1];
     s32 k = args[2];
@@ -573,6 +677,7 @@ s32 script_op_1a6_set_single_actor(u32 *args) {
     Partner_SetAction(p, 0);
     return 0;
 }
+#endif
 #undef SINGLE_ACTOR_KIND
 #undef SINGLE_ACTOR_ARG
 
@@ -700,9 +805,9 @@ static inline s32 BitTest(u32 *a, u32 n) {
    Games: Both games.
    Versions: Japanese. */
 s32 script_op_1ab_deactivate_selected_single(u32 *args) {
-    s32 which = args[0];
-    u32 n = args[1];
-    s32 v = args[2];
+    s32 which = SCR_NEXT(args, 0);
+    u32 n = SCR_NEXT(args, 1);
+    s32 v = SCR_NEXT(args, 2);
     DrawObjFull *p = &gPlayers[gGame.playerNo];
     s32 hit = 0;
 
@@ -729,6 +834,26 @@ s32 script_op_1ab_deactivate_selected_single(u32 *args) {
     }
     return 0;
 }
+#ifdef VERSION_F2_PAL
+/* The PAL build reads the list into locals through a stepping copy of its pointer.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+s32 script_op_1a0_select_single_resource(u32 *args) {
+    u32 *q = args;
+    u32 a0;
+    u32 a1;
+    u32 a2;
+
+    a0 = args[0];
+    a1 = args[1];
+    q++;
+    q++;
+    a2 = q[0];
+
+    select_single_resource_variant(a0, a1, a2);
+    return 0;
+}
+#else
 
 /* Room script op 0x1A0: changes the partners' map of a room. The offline script (r%03d.sgl, which tells computer-run
    partners how the rooms join) has an entry for room args[0], layout args[1]; this sets that entry's choice to
@@ -736,11 +861,12 @@ s32 script_op_1ab_deactivate_selected_single(u32 *args) {
    changed room (select_single_resource_variant). Answers 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 2's PAL release. */
 s32 script_op_1a0_select_single_resource(u32 *args) {
     select_single_resource_variant(args[0], args[1], args[2]);
     return 0;
 }
+#endif
 
 /* Room script op 0x50 in the per-player run: changes the key of a door: sets the item that opens it (args[1]; -2
    none) on the room's door zones (a zone: an invisible area that does something when touched) of kind 0 with id
@@ -759,9 +885,9 @@ s32 ScriptOp_SetZoneValue(u32 *args) {
     SglSwitch *e;
     s32 i;
 
-    id = args[0];
-    v = args[1];
-    id2 = args[2];
+    id = SCR_NEXT(args, 0);
+    v = SCR_NEXT(args, 1);
+    id2 = SCR_NEXT(args, 2);
 
     if (gScriptOwner == 0) {
         if (gFreeZoneCount == 0x80) {
@@ -907,9 +1033,9 @@ s32 ScrOnline_ArmZones(u32 *args) {
     SglSwitch *e;
     s32 i;
 
-    kind = args[0];
-    id = args[1];
-    id2 = args[2];
+    kind = SCR_NEXT(args, 0);
+    id = SCR_NEXT(args, 1);
+    id2 = SCR_NEXT(args, 2);
     if (gScriptOwner == 0) {
         if (gFreeZoneCount == 0x80) {
             return 0;
@@ -1011,9 +1137,9 @@ s32 ScrOnline_DisarmZones(u32 *args) {
     SglSwitch *e;
     s32 i;
 
-    kind = args[0];
-    id = args[1];
-    id2 = args[2];
+    kind = SCR_NEXT(args, 0);
+    id = SCR_NEXT(args, 1);
+    id2 = SCR_NEXT(args, 2);
     if (gScriptOwner == 0) {
         if (gFreeZoneCount == 0x80) {
             return 0;
@@ -1299,3 +1425,6 @@ void Script_RunOwnRoomThread(s32 room) {
     gScriptPlayerNo = 1;
     interpret_context_filtered_room_script(gPlayerScriptThreads[0][0]);
 }
+
+/* The thread a script runs in, by the kind of character. */
+u8 gPlayerScriptThreads[3][4] = { { 1, 0, 0, 0 }, { 2, 0, 0, 0 }, { 3, 0, 0, 0 } };

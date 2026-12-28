@@ -566,3 +566,23 @@ void Zombie_PickHeadTurn(ActorF2 *o, s32 track) {
         Zombie_TurnHeadBy(o, look);
     }
 }
+
+/* What type 12 does, by action. */
+void (*D_00717D40[5])(ActorF2 *) = {
+    (void (*)(ActorF2 *))Enemy12_Start, (void (*)(ActorF2 *))Enemy_StepDispatch, (void (*)(ActorF2 *))func_00569C70,
+    (void (*)(ActorF2 *))Enemy_PlayLoopingMotion, (void (*)(ActorF2 *))Enemy_PlayLoopingMotion,
+};
+
+/* What type 35 does, by action. */
+void (*D_00717E50[5])(ActorF2 *) = {
+    (void (*)(ActorF2 *))Enemy35_Start, (void (*)(ActorF2 *))Enemy_UpdateStepA,
+    (void (*)(ActorF2 *))Enemy_UpdateStepB, (void (*)(ActorF2 *))Enemy_PlayLoopingMotion,
+    (void (*)(ActorF2 *))func_00579FA0,
+};
+
+/* What type 48 does, by action. */
+void (*D_0074E920[5])(ActorF2 *) = {
+    (void (*)(ActorF2 *))Enemy48_Start, (void (*)(ActorF2 *))Enemy_UpdateTouchSounds,
+    (void (*)(ActorF2 *))Enemy_PlayLoopingMotion, (void (*)(ActorF2 *))Enemy_RunStepFlagged,
+    (void (*)(ActorF2 *))Enemy_RunStepUnhittable,
+};

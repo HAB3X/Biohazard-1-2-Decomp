@@ -6,7 +6,6 @@
 #include "object.h"
 #include "effect.h"
 #include "actor_f2.h"
-#include "player_head_look_f2.h"
 
 /* A thing in a character's hand: where it is. */
 typedef struct {
@@ -29,7 +28,6 @@ typedef struct {
 
 extern HandThingRow D_003967EC[];
 extern WeaponMuzzle gWeapons[];
-extern s32 D_24A5E0[2];                 /* the bones two followers stay on */
 
 void Effect_LinkTurnedToActor();
 void Shot_HideAndFree();
@@ -40,6 +38,5 @@ void Mtx_RotAngles();
 void Shot_LinkEffectUntilHit(ActorF2 *o);
 void *Effect_PlaceAtHeldMuzzle(ActorF2 *o);
 void Effect_SpawnAboveActor(ActorF2 *o);
-void Effect_FollowTargetBone(ActorF2 *o);
 
 #endif

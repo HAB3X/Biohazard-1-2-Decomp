@@ -19,7 +19,10 @@ typedef struct {
     u8 *unk818;         /* -> unkC20 */
     u8 unk81C;          /* 0x81C: 1: unk4's blocks are shared */
     u8 unk81D[3];
-    u8 blockTable[0x200];
+    union {
+        u8 blockTable[0x200];
+        struct FlBone *bones[128];  /* 0x820: its bones, by number */
+    };
     u8 unkA20[0x200];
     u8 unkC20[0x1460 - 0xC20];
     u8 *unk1460;        /* 0x1460: (characters) their D_0023BCD0 block */

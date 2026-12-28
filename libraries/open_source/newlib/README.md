@@ -78,11 +78,14 @@ Built into the main executable, NETDNAS.BIN, the disc check installer (File 2). 
 | [lseekr_1_f2.c](lseekr_1_f2.c) | File 2 only | `_lseek_r` |
 | [mallocr.c](mallocr.c) | Both games | `_malloc_r` |
 | [mallocr_2.c](mallocr_2.c) | Both games | `malloc_extend_top` |
+| [memcpy.c](memcpy.c) | Both games | `memcpy` |
 | [mlock_f2.c](mlock_f2.c) | File 2 only | `__malloc_lock`, `__malloc_unlock` |
 | [mprec.c](mprec.c) | Both games | `_ulp` |
 | [mprec_2.c](mprec_2.c) | Both games |  |
-| [newlib_2.c](newlib_2.c) | Both games |  |
+| [newlib_2.c](newlib_2.c) | Both games | `memmove` |
+| [newlib_3.c](newlib_3.c) | Both games |  |
 | [newlib_8.c](newlib_8.c) | Both games | `__svfscanf` |
+| [newlib_9.c](newlib_9.c) | Both games |  |
 | [newlib_fclose_0011B380.c](newlib_fclose_0011B380.c) | Both games | `fclose` |
 | [printf.c](printf.c) | Both games | `_printf_r`, `printf` |
 | [qsort.c](qsort.c) | Both games | `swapfunc`, `med3`, `qsort` |

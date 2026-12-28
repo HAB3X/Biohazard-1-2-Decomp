@@ -235,8 +235,8 @@ s32 Dog_CheckSavedPose(SavedTargetThing *t) {
 }
 
 /* The saved-pose check of enemy type 30 (which enemy that is is not known yet; its code is in
-   src/game/enemies/type_30): whether it can slide to its saved pose. It works the same as Dog_CheckSavedPose (steps 0
-   to 7 of action 1, 10 to 500 units away).
+   src/game/enemies/type_30): whether it can slide to its saved pose. It works as Dog_CheckSavedPose does, except that
+   it never takes a pose of step 0 (steps 1 to 7 of action 1, 10 to 500 units away).
 
    Name: worked out from what it does.
    Games: File 2 only.
@@ -248,6 +248,7 @@ s32 Enemy30_CheckSavedPose(SavedTargetThing *t) {
     if (t->hasSaved == 1) {
         switch (t->savedKind) {
         case 0:
+            break;
         case 1:
         case 2:
         case 3:

@@ -275,7 +275,7 @@ void Dog_LieDownAndTwitch(Thing *t) {
      (step 4); nearer, at random turn to it (step 12, 2 times in 8; then a leap, or a lunge when it is within 300 game
      units and facing the dog; idle, step 0, when they are not both on unmarked floor), or watch it (step 10, 3 in 8;
      step 11, 3 in 8).
-   Called when the dog picks its next move at a target; no C code calls it (its caller is still machine code).
+   Called when the dog picks its next move at a target (Dog_ChooseNextAction).
    Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
@@ -344,6 +344,144 @@ void Dog_ChooseTargetAction(Thing *t) {
             }
         }
     }
+}
+
+/* Starts the dog's next action.
+
+   In: t, the dog. Out: nothing. Without a target it does nothing.
+
+   With less than 250 interest in its target it idles (Dog_PickIdleStep), unless it was at step 5 (rush). Otherwise the
+   shared reaction test (Enemy_ChooseAnswerToTarget, within 60 degrees and 500 game units) says how the target stands
+   toward it:
+   - 1: rush (step 5) or chase (step 4), by the target's motion kind and distance;
+   - 2: step 7 or 8, at random;
+   - 3: lunge (action 2, step 1) at a target within 200 game units, level with the dog, in front of it and facing it;
+     leap (step 0) within 500; else watch it (step 10 or 11). A target with status mark 0x02000000 is only watched;
+   - 4: Dog_ChooseTargetAction;
+   - anything else: Dog_ChooseTargetAction, or watch the target while the dog's byte 0xC27 is set (its use is
+     not known).
+   A dog that was circling (step 9), or whose target is not ahead of it, turns to the target first (step 12, which keeps
+   the chosen step in piece 3); one that was rushing slows down first (step 6). It then starts the step's timers.
+   Runs when the dog has finished a step and has a target.
+   Name: worked out from what it does (first given by a fan's label list).
+
+   Games: File 1 only.
+   Versions: Japanese. */
+void Dog_ChooseNextAction(Thing *t) {
+    s8 code;
+    Thing *target = t->target;
+    s16 diff;
+
+    if (target == NULL) {
+        return;
+    }
+    t->prevAct[0] = t->act[0];
+    t->prevAct[1] = t->act[1];
+    t->act[2] = 0;
+    t->act[3] = 0;
+    if (t->interest[t->targetIsNpc][t->targetIndex] < 0xFA && t->act[1] != 5) {
+        Dog_PickIdleStep(t);
+        return;
+    }
+    code = Enemy_ChooseAnswerToTarget(t, 0x2AA8, 0x11, 500.0f);
+    switch (code) {
+    case 1:
+        t->act[0] = DOG_ACT_RUN_MOVE_ACTION;
+        if (target->motionKind == 3) {
+            t->act[1] = 5;
+        } else if (!(t->targetDist <= 800.0f)) {
+            if ((random_number(1) & 0xF) < 6) {
+                t->act[1] = 4;
+            } else {
+                t->act[1] = 5;
+            }
+        } else {
+            t->act[1] = 4;
+        }
+        break;
+    case 2:
+        t->act[0] = DOG_ACT_RUN_MOVE_ACTION;
+        if (random_number(1) & 1) {
+            t->act[1] = 7;
+        } else {
+            t->act[1] = 8;
+        }
+        break;
+    case 3:
+        if (!(((Character *)target)->status & 0x02000000)) {
+            diff = Enemy_GetAngleFromPlayer(&t->actor, (s8)target->kind) - target->rot[1];
+            if (t->targetDist < 200.0f && flAbs(target->pos[1] - t->pos[1]) < 20.0f &&
+                /* match: the cast through s32, so the compiler reads the status afresh here */
+                !(((Character *)(s32)target)->status & 0x800000) &&
+                Enemy_BothOnUnmarkedFloor(t) != 0 && t->targetAngle > -0x4000 &&
+                t->targetAngle < 0x4000 && diff > -0x4000 && diff < 0x4000) {
+                t->act[0] = DOG_ACT_ATTACK;
+                t->act[1] = 1;
+            } else if (t->targetDist < 500.0f && t->targetAngle > -0x3000 && t->targetAngle < 0x3000) {
+                t->act[0] = DOG_ACT_ATTACK;
+                t->act[1] = 0;
+            } else {
+                t->act[0] = DOG_ACT_RUN_MOVE_ACTION;
+                if (random_number(1) & 1) {
+                    t->act[1] = 10;
+                } else {
+                    t->act[1] = 11;
+                }
+            }
+        } else {
+            t->act[0] = DOG_ACT_RUN_MOVE_ACTION;
+            if (random_number(1) & 1) {
+                t->act[1] = 10;
+            } else {
+                t->act[1] = 11;
+            }
+        }
+        break;
+    case 4:
+        Dog_ChooseTargetAction(t);
+        break;
+    default:
+        if (t->unkC27 == 0) {
+            Dog_ChooseTargetAction(t);
+            break;
+        }
+        t->act[0] = DOG_ACT_RUN_MOVE_ACTION;
+        if (random_number(1) & 1) {
+            t->act[1] = 10;
+        } else {
+            t->act[1] = 11;
+        }
+        break;
+    }
+    if (t->prevAct[0] == 1 && t->prevAct[1] == 9 && ((s8)code == 3 || (s8)code == 4) && t->act[1] != 9 &&
+        t->act[1] != 8) {
+        if (t->targetAngle >= 0x1556 || t->targetAngle < -0x1555) {
+            if (t->act[0] == DOG_ACT_ATTACK) {
+                t->timer3 = 1;
+            } else {
+                t->timer3 = 0;
+            }
+            t->act[3] = t->act[1];
+            t->act[0] = DOG_ACT_RUN_MOVE_ACTION;
+            t->act[1] = 12;
+        }
+    } else if (t->prevAct[0] == 1 && t->prevAct[1] == 5 && t->act[0] == DOG_ACT_RUN_MOVE_ACTION && t->act[1] != 5) {
+        t->act[3] = t->act[1];
+        t->act[0] = DOG_ACT_RUN_MOVE_ACTION;
+        t->act[1] = 6;
+    } else if (((s8)code == 3 || (s8)code == 4) && t->act[1] != 9 && t->act[1] != 8 &&
+               (t->targetAngle >= 0x1001 || t->targetAngle < -0x1000)) {
+        if (t->act[0] == DOG_ACT_ATTACK) {
+            t->timer3 = 1;
+        } else {
+            t->timer3 = 0;
+        }
+        t->act[3] = t->act[1];
+        t->act[0] = DOG_ACT_RUN_MOVE_ACTION;
+        t->act[1] = 12;
+    }
+    Dog_StartStepTimers(t);
+    t->tellOthers = 1; /* online: send where it is and what it does */
 }
 
 /* Answers a hit on the dog: finds the attacker, plays the hit effect and sound 6, takes the damage and picks the dog's

@@ -214,7 +214,7 @@ void Enemy41_StepDropInB(ActorF2 *o) {
             o->unkC48 = 0;
             o->unkD54[1] = -2.0f;
             o->unkD0 = -3.0f;
-            func_00708360((Thing *)o, 0x18, 0, 0.0f, 0.0f);
+            Enemy41_StartMotionB((Thing *)o, 0x18, 0, 0.0f, 0.0f);
             Actor_ClearTrackRestartMarks(o);
             D_0071A05A[o->set].v = 0;
             o->unkC48 = 0;
@@ -229,7 +229,7 @@ void Enemy41_StepDropInB(ActorF2 *o) {
             o->act[2]++;
             o->pos[1] = o->floorY;
             o->contactFlags |= 1;
-            func_00708360((Thing *)o, 0x19, 0, 0.0f, 0.0f);
+            Enemy41_StartMotionB((Thing *)o, 0x19, 0, 0.0f, 0.0f);
             Actor_ClearTrackRestartMarks(o);
             func_00595390(0, 0, 2.0f, 30 / gFrameStep, 0);
             Effect_SpawnWithCounter(0x81, &o->mtx, 0, 0);
@@ -267,12 +267,12 @@ void Enemy41_StepComeThroughDoor(ActorF2 *o) {
         n = D_0071A054[o->set].v;
         if (n < 0x10) {
             Char_StartDoorOrPose(1, n, o);
-            func_00701F10((Thing *)o, 0x13, 0, 0.0f, 10.0f);
+            Enemy41_StartMotion((Thing *)o, 0x13, 0, 0.0f, 10.0f);
         } else {
             o->act[2] = 3;
             o->timer1 = 120 / gFrameStep;
             Char_StartDoorOrPose(2, (u8)(n - 0x10), o);
-            func_00701F10((Thing *)o, 5, 0, 0.0f, 10.0f);
+            Enemy41_StartMotion((Thing *)o, 5, 0, 0.0f, 10.0f);
         }
         o->rot[1] = o->standHeading;
         *(Vec3 *)o->pos = *(Vec3 *)o->standPos;
@@ -280,7 +280,7 @@ void Enemy41_StepComeThroughDoor(ActorF2 *o) {
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f) != 0) {
             o->act[2]++;
-            func_00701F10((Thing *)o, 0x11, 0, 290.0f, 10.0f);
+            Enemy41_StartMotion((Thing *)o, 0x11, 0, 290.0f, 10.0f);
         }
         break;
     case 2:

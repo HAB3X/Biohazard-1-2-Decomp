@@ -64,7 +64,7 @@ typedef struct {
     u8 unk1A;
     u8 hit;             /* 0x1B: 0 none, 1 actor grid, 2 scene grid */
     f32 hitPos[3];      /* 0x1C */
-    u8 unk28;           /* 0x28: counts the frames with a hit */
+    union { u8 unk28; u8 hitFrames; };  /* 0x28: counts the frames with a hit */
     u8 unk29[2];
     u8 hasLast;         /* 0x2B */
     u8 unk2C[4];

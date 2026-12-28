@@ -114,10 +114,10 @@ void Enemy_StepThrown(ActorF2 *a) {
 
 /* Picks how a monster heads for one fixed place of its room (kept in D_00750850; which room is not known yet): when
    the room has no way points (the route points monsters walk between; gNavNodeCount counts them) or the monster is
-   already within 500 game units of the place, it does something else (func_0070D990, not turned into C yet). Otherwise
-   it starts action 1, step 4 when the place lies within a quarter turn (0x4000) either side of the way it faces, else
-   step 5 (func_0070DE40 starts the step; what steps 4 and 5 look like is not known yet). Which monster this is, and its
-   callers, are not in C yet.
+   already within 500 game units of the place, it does something else (Enemy44_ChooseNextStep, not turned into C yet).
+   Otherwise it starts action 1, step 4 when the place lies within a quarter turn (0x4000) either side of the way it
+   faces, else step 5 (func_0070DE40 starts the step; what steps 4 and 5 look like is not known yet). Which monster
+   this is, and its callers, are not in C yet.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -126,11 +126,11 @@ void Enemy_ChooseApproachStep(ActorF2 *a) {
     s16 diff;
 
     if (gNavNodeCount <= 0) {
-        func_0070D990(a);
+        Enemy44_ChooseNextStep(a);
         return;
     }
     if (flvecCalcDistance(a->pos, D_00750850) <= 500.0f) {
-        func_0070D990(a);
+        Enemy44_ChooseNextStep(a);
         return;
     }
     diff = (s16)Geom_HeadingTo(a->pos, D_00750850) - a->rot[1];

@@ -18,7 +18,7 @@ s32 get_enemy_type_route_value(EnemySet *set);
 void EnemySet_MoveToRoomOnline(EnemySet *set, s32 room, s32 kind);
 s8 search_room_route(s8 from, s8 to, s8 *tbl, s32 depth, s32 *steps);
 s32 EnemySet_InitRouteWorkPhase();
-s32 func_006B2460(void *set, void *work);
+s32 EnemySet_RunRouteSteps(void *set, void *work);
 /* The route's next rooms both ways: from `from` toward `to` into *fwd and back into *back; < 0 when there is none. */
 s8 Room_FindRouteStep(s8 from, s8 to, s8 *a, s8 *b);
 void Door_DamageAndTellOthers(u8 node, u8 edge, s32 value);
@@ -113,5 +113,13 @@ s8 *Route_FindNodeList(s8 id, s8 *tbl);
 
 void Door_TakeDamage(u8 room, u8 slot, s32 amount);
 void Door_DamageAndTellOthers(u8 room, u8 slot, s32 amount);
+
+extern u8 gEnemySetTimer[];
+s8 EnemySet_Respawns(EnemySet *e);
+s8 EnemySet_DeadRespawnsNoTimer(EnemySet *e);
+void EnemySet_PlaceOnRoute(EnemySet *e, EnemySetRouteWork *t);
+void EnemySet_MoveAndTell(EnemySet *rec, f32 *pos);
+void EnemySet_StartRouteWork(EnemySet *e, EnemySetRouteWork *t, s32 a, s32 b, s8 *v, s32 c);
+s32 func_006B2B60(EnemySet *rec, EnemySetRouteWork *place, s8 to);
 
 #endif

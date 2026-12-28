@@ -29,7 +29,9 @@ extern char gSymbolStartText[];     /* the text a symbol board copies into the t
 void sk_conv_init(char *unused) {
     memset(&lpSKey->candIdx, 0, SK_CONVERSION_SIZE);
     memset(kouhogun, 0, CAND_LINES_SIZE);
+#ifndef VERSION_F1_US   /* US File 1 has no kana conversion to reset */
     comkan_init();
+#endif
 }
 
 /* cmd_henkan: cmd_ stands for Japanese typing command, henkan for kanji conversion.

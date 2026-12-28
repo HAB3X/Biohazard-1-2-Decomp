@@ -60,6 +60,25 @@ void GiantBee_PlayMotion(Thing *t, s32 motion, f32 start) {
     }
 }
 
+#ifndef VERSION_F2
+/* Does nothing in the game. In the original it reads the bee's piece and returns; only that read is left.
+
+   When the game runs it: at the end of GiantBee_SetStepTimers. In: t, the bee. Out: nothing.
+
+   match: static and above GiantBee_SetStepTimers, so the caller's values stay out of the first result register.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
+static void GiantBee_ReadStepOnly(Thing *t) {
+    if (t->target != NULL && t->act[0] == GIANT_BEE_ACT_MOVE) {
+        /* Code note: an empty test of the piece, kept so it rebuilds exactly. */
+        switch (t->act[2]) {
+        case 0:
+            return;
+        }
+    }
+}
+
 /* Sets the timers a step of action 1 starts with: timer1, its wait, and timer0, the flight heading or side to keep.
    Step 0: a random wait (Enemy_RandomWaitFrames). Step 1: 5 to 15 seconds ((300 to 899) / gFrameStep). Step 4: 30
    frames, 1 second; its heading carries on from the last flight (steps 4, 11, 15) or is its facing. Step 8: a random
@@ -67,13 +86,10 @@ void GiantBee_PlayMotion(Thing *t, s32 motion, f32 start) {
    16: 10, 20 or 30 frames (a third of a second to 1 second). Other actions set no timer.
    When the game runs it: whenever the bee starts a step (GiantBee_StartAction, GiantBee_PickNextMove and others). In:
    t, the bee. Out: nothing.
-   Code note: this copy is a draft, not built: the game uses the original's machine code. It has the original's length
-   but some numbers sit in other places in the processor. File 2's copy is in giant_bee_move_f2.c.
    Name: worked out from what it does.
 
-   Games: Both games.
+   Games: File 1 only.
    Versions: Japanese. */
-#ifdef NON_MATCHING /* the same 174 instructions; the action and the constants are in other registers */
 void GiantBee_SetStepTimers(Thing *t) {
     t->timer1 = 0;
     t->timer0 = 0;
@@ -144,7 +160,7 @@ void GiantBee_SetStepTimers(Thing *t) {
 
 /* A bee of kind 1 (the kind that stays near one point) picks its next move. With no one holding 250 of its interest it
    hovers (action 1, step 14). It asks the game's shared reaction test
-   (select_interaction_response_code_from_actor_policy_and_contact_candidate, still in assembly; view of a full turn,
+   (Enemy_ChooseAnswerToTarget, still in assembly; view of a full turn,
    0x10000, rule set 0x18, range 400 game units) how the target stands toward it. Answer 4 (close): a dart (action 2,
    step 0) or a sting dive (step 1), even odds, unless the target is in a state it leaves alone (File 1: status bits
    0x02000178 or the target's action 5; File 2: status bits 0x8DC8; what those bits are is not known yet): then it
@@ -165,7 +181,7 @@ void GiantBee_PickAttackNearPoint(Thing *t) {
     }
     target = t->target;
     /* How the target stands toward the bee (a helper still in assembly). */
-    code = (s8)select_interaction_response_code_from_actor_policy_and_contact_candidate(t, 0x10000, 0x18, 400.0f);
+    code = (s8)Enemy_ChooseAnswerToTarget(t, 0x10000, 0x18, 400.0f);
     switch (code) {
     case 4:
         if (GIANT_BEE_LEAVES_ALONE(target)) {

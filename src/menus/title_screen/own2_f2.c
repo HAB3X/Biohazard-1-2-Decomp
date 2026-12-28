@@ -87,6 +87,11 @@ u32 D_005688C0[16] = {
     0x00005510U, 0x00000000U, 0x00000046U, 0x00000000U, 0x00000000U, 0x00000000U,
     0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
 };
+#ifdef VERSION_F2_PAL
+#define PACKET_WORD(at) *p++
+#else
+#define PACKET_WORD(at) *(u64 *)PS2_SPR(at)
+#endif
 
 /* Draws a rectangle filled with one colour (r->color, at half brightness, as the graphics chip counts colour) at depth
    z (0 is the far end; a negative z wraps to the near end), its x stretched from 640 to the screen's width. Like
@@ -96,6 +101,9 @@ u32 D_005688C0[16] = {
    Games: File 2 only.
    Versions: Japanese. */
 void draw_filled_rectangle(Rect2D *r, s32 z) {
+#ifdef VERSION_F2_PAL
+    u64 *p;
+#endif
     s32 ox;
     s32 oy;
     s32 x0;
@@ -128,11 +136,14 @@ void draw_filled_rectangle(Rect2D *r, s32 z) {
            quick memory: its opening words (D_005688C0), the colour (red, green, blue, see-through) and the two
            corners, then add it to the list the chip draws from. */
         flPS2_Mem_move16_16A((u128 *)D_005688C0, (u128 *)PS2_SPR(0x70000000), 3);
+#ifdef VERSION_F2_PAL
+        p = (u64 *)PS2_SPR(0x70000028);
+#endif
         c = convert_color_to_half_intensity(r->color, 1);
-        *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) |
+        PACKET_WORD(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) |
                                        ((u64)(c & 0xFF) << 16) | ((u64)((c >> 24) & 0xFF) << 24)) | ((u64)1 << 32);
-        *(u64 *)PS2_SPR(0x70000030) = ((u64)(u32)z << 32) | ((s64)x0 | ((s64)y0 << 16));
-        *(u64 *)PS2_SPR(0x70000038) = ((u64)(u32)z << 32) | ((s64)x1 | ((s64)y1 << 16));
+        PACKET_WORD(0x70000030) = ((u64)(u32)z << 32) | ((s64)x0 | ((s64)y0 << 16));
+        PACKET_WORD(0x70000038) = ((u64)(u32)z << 32) | ((s64)x1 | ((s64)y1 << 16));
         flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     }
 }
@@ -145,6 +156,9 @@ void draw_filled_rectangle(Rect2D *r, s32 z) {
    Games: File 2 only.
    Versions: Japanese. */
 void Sprite_DrawScrollStrip(f32 u, Sprite2D *s) {
+#ifdef VERSION_F2_PAL
+    u64 *p;     /* match: PAL steps through the packet's words */
+#endif
     s32 ox;
     s32 oy;
     s32 x;
@@ -173,7 +187,24 @@ void Sprite_DrawScrollStrip(f32 u, Sprite2D *s) {
         /* Build the drawing order for the chip (as in draw_filled_rectangle): its opening words, the colour, then for
            each corner the picture's place (half a texel in) and the screen's place at the nearest depth. */
         flPS2_Mem_move16_16A((u128 *)D_00568900, (u128 *)PS2_SPR(0x70000000), 3);
+#ifdef VERSION_F2_PAL
+        p = (u64 *)PS2_SPR(0x70000028);
+#endif
         c = convert_color_to_half_intensity(s->color, 0);
+#ifdef VERSION_F2_PAL
+        p[0] = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) |
+                                       ((u64)(c & 0xFF) << 16) | ((u64)((c >> 24) & 0xFF) << 24)) | ((u64)1 << 32);
+        p[1] = (s64)((s32)(16.0f * u) + 8) | ((s64)(s->v0 * 16 + 8) << 16);
+        p++;
+        p++;
+        p[0] = ((s64)(u32)flPs2State.zMax << 32) | ((s64)x | ((s64)y << 16));
+        right = 16.0f * (0x1FF + u);
+        right += 8;
+        p[1] = (s64)right | ((s64)(s->v1 * 16 + 8) << 16);
+        p++;
+        p++;
+        p[0] = ((s64)(u32)flPs2State.zMax << 32) | ((s64)(x + w) | ((s64)(y + h) << 16));
+#else
         *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) |
                                        ((u64)(c & 0xFF) << 16) | ((u64)((c >> 24) & 0xFF) << 24)) | ((u64)1 << 32);
         *(u64 *)PS2_SPR(0x70000030) = (s64)((s32)(16.0f * u) + 8) | ((s64)(s->v0 * 16 + 8) << 16);
@@ -184,6 +215,7 @@ void Sprite_DrawScrollStrip(f32 u, Sprite2D *s) {
         right += 8;
         *(u64 *)PS2_SPR(0x70000040) = (s64)right | ((s64)(s->v1 * 16 + 8) << 16);
         *(u64 *)PS2_SPR(0x70000048) = ((s64)(u32)flPs2State.zMax << 32) | ((s64)(x + w) | ((s64)(y + h) << 16));
+#endif
         flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     }
 }

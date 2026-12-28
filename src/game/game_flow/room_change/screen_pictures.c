@@ -181,7 +181,7 @@ void SaveNotice_LoadPicture(void) {
 void ErrorPicture_Draw(void) {
     u32 tex;
 
-    tex = rescache_lookup_current(0x4000);
+    tex = rescache_lookup_current(ERROR_PICTURE);
     if (tex != 0) {
         set_background_colour(0);
         begin_render_pass_once();
@@ -232,10 +232,10 @@ void ErrorPicture_Load(void) {
     void *buf;
 
     TexCache_FreeAll();
-    if (rescache_lookup_current(0x4000) == 0) {
+    if (rescache_lookup_current(ERROR_PICTURE) == 0) {
         buf = (void *)gOptions.workMemory;
         if (gfx_decode_image_dispatch(D_0070A7A0, buf, 1, 0) != 0) {
-            rescache_alloc_load_variantA(0x4000, buf);
+            rescache_alloc_load_variantA(ERROR_PICTURE, buf);
         }
     }
 }

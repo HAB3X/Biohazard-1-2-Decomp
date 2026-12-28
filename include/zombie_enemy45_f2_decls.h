@@ -7,4 +7,7 @@
 
 void Zombie_PickFlinchMotion(Thing *t);
 
+void Zombie_FinishMotionFast();
+void Zombie_TurnToSavedFacingFast();
+
 #endif

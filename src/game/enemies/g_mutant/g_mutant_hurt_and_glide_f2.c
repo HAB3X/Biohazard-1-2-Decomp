@@ -83,9 +83,9 @@ void GMutant_Flinch(Thing *t) {
         GMutant_RunHitEffect(t);
         t->act[2] = 1;
         if (g->hitSide == 1) {
-            motion = D_0023ACD8[g->hurtMotion];
+            motion = gGMutantFlinchMotionsSide1[g->hurtMotion];
         } else {
-            motion = D_0023ACE0[g->hurtMotion];
+            motion = gGMutantFlinchMotionsSide2[g->hurtMotion];
         }
         GMutant_SetMotion(t, motion, 0, 0.0f, 0.0f);
         Actor_ClearTrackRestartMarks(t);

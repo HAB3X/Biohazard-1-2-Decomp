@@ -328,7 +328,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `_cnet_RecvFromLbs_RequestPatchFinish` | The server says the whole patch is sent |
 | `cnLBS_Get_PatchInformation` | Gives the patch's details in p (28 bytes, cleared first): its version (4 bytes), then its first name (10 characters) and its second name (4 characters) |
 | `cnLBS_Init_LobbyBgBurstProcess` | Clears all 12 burst jobs (the jobs of several messages, such as the login) |
-| `__cnetSub_Return_BgProcess` | Ends a waiting request: frees it and gives its function the answer res |
+| `__cnetSub_Return_BgProcess` | US File 1 takes the result by address, copies it, and matches the reply's command as well as its sequence |
 | `__cnetSub_Run_BgProcess` | Runs one step of the lobby client's background work, each frame (30 a second): every waiting request whose state is 2 (it has a step to run while it waits) and ... |
 | `__cnet_SendReq_MatchRejection` | Tells the server the game is refused (command 0x6918) |
 | `_cnet_RecvFromLbs_AnswerPersonalRecordHeader` | The header of the player's record (the answer that starts it; part of burst job 8, which reads the record): how many types of entry it has, and the type of each |

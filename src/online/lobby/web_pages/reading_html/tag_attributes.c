@@ -624,3 +624,6 @@ u8 Html_LookupKeyword(char *word, HtmlKeyword *table, u32 size) {
 }
 
 #pragma pop
+
+/* A text this file uses. */
+char gStrHash[] = "#";

@@ -8,6 +8,7 @@
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
 #include "netwk_widget.h"
@@ -24,7 +25,11 @@
 void cnLBS_Read_RoomJoinInfo(u16, void *);
 void cnLBS_Read_RoomMemberList(s32, void *);
 void LobbyReq_RoomPlayers(u16, void *);
+#if defined(NETFRONT_REGIONAL)
+void Lobby_AskRoomTimeLeft(s32, void *);        /* the US and PAL discs pass the room as it is */
+#else
 void Lobby_AskRoomTimeLeft(u16, void *);
+#endif
 void cnLBS_Read_MatchEntryJoinUser(u16, void *);
 void reset_to_frontend_mode_11(NetF2Work *);
 s32 cursor_nav_byte(void *, s32, s32);
@@ -191,9 +196,9 @@ void LobbyList_StepChoose(NetF2Work *w) {
         w->step3 = 1;
         Room_UiBuildTasks(&w->step3);
     case 1:
-        if (input_pressed(0x10) != 0) {
+        if (input_pressed(PAD_BACK) != 0) {
             FrontEnd_ResetToSecondScreen();
-        } else if (input_pressed(0x20) != 0) {
+        } else if (input_pressed(PAD_OK) != 0) {
             w->step++;
             w->step2 = 0;
             w->step3 = 0;
@@ -311,7 +316,7 @@ void Room_StepReadMembers(NetF2Work *w) {
            second, else 3,600 at 60). Also allow the pop-up menu, and start the room's own one-minute timer (1,800
            frames, with its running mark set; RoomEntry_Restart stops it). The code here does not show what happens
            when it runs out. */
-        if (w->unk976 != 0) {
+        if (w->madeRoom != 0) {
             w->unk984 = gOptions.halfRate != 0 ? 0x708 : 0xE10;
             w->step2++;
         } else {
@@ -338,7 +343,9 @@ void Room_StepReadMembers(NetF2Work *w) {
    Games: File 2 only.
    Versions: Japanese. */
 void Room_StepStartChoice(NetF2Work *w) {
+#if !defined(NETFRONT_REGIONAL)
     func_005D2B90();
+#endif
     switch (w->step3) {
     case 0:
         w->step3++;
@@ -351,7 +358,7 @@ void Room_StepStartChoice(NetF2Work *w) {
         } else {
             cursor_nav_byte(&w->unk444, 1, 2);
         }
-        if (input_pressed(0x20) != 0) {
+        if (input_pressed(PAD_OK) != 0) {
             if (w->unk444 != 0) {
                 w->step2 = 2;
                 w->step3 = 0;
@@ -359,7 +366,7 @@ void Room_StepStartChoice(NetF2Work *w) {
                 w->unk45A = 0;
                 request_bank12_sound_by_event(1);
             }
-        } else if (input_pressed(0x10) != 0) {
+        } else if (input_pressed(PAD_BACK) != 0) {
             if (w->unk456 < 4) {
                 if (w->unk444 == 0) {
                     request_bank12_sound_by_event(2);
@@ -432,6 +439,22 @@ void Room_RequestLists(void) {
     NetFront_ResetBackground(gNetFront);
     D_0062E684[0] = 0;
     D_0062E765[0] = 1;
+#if defined(NETFRONT_REGIONAL)
+    /* the US and PAL discs clear the member records here and ask for the time left and who has joined only */
+    D_0062E682[0] = 0;
+    {
+        extern u8 gRoomMembers[];
+
+        memset(gRoomMembers, 0, 0xEC0);
+    }
+    gRoomRestTime[0] = 0;
+    D_0062E76C[0] = 0x3C;
+    D_0062E770[0] = 0x14;
+    D_0062E767[0] = 0;
+    n = gLobbyFloor[0];
+    Lobby_AskRoomTimeLeft(n, handle_room_count_answer);
+    cnLBS_Read_MatchEntryJoinUser(n, MatchEntry_TakeJoinAnswer);
+#else
     D_0062E76C[0] = 0x3C;
     D_0062E770[0] = 0x14;
     D_0062E682[0] = 0;
@@ -442,4 +465,5 @@ void Room_RequestLists(void) {
     LobbyReq_RoomPlayers(n, RoomMembers_TakeAnswer);
     Lobby_AskRoomTimeLeft(n, handle_room_count_answer);
     cnLBS_Read_MatchEntryJoinUser(n, MatchEntry_TakeJoinAnswer);
+#endif
 }

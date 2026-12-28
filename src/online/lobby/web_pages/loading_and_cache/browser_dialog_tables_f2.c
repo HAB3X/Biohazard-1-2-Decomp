@@ -2,6 +2,7 @@
 /* File 2 browser login and dialog message tables. */
 
 #include "common.h"
+#include "browser_dialog_tables_f2_decls.h"
 
 char *D_005E14B0[16] = {
     "\203\175\203\213\203\140\203\175\203\142\203\140\203\223\203\117\202\141\202\141"
@@ -174,4 +175,32 @@ char *D_005E1630[8] = {
     "\202\155\202\144\202\163\203\164\203\100\203\103\203\213\202\252\221\266\215\335"
     "\202\265\202\334\202\271\202\361",
     NULL,
+};
+
+/* The browser's menu labels: reload, leave the network, exit. The fourth text, "address", is the status bar's. */
+char D_005E1458[] = " \215\304\223\307\202\335\215\236\202\335";
+char D_005E1468[] = " \203l\203b\203g\217I\227\271";
+char D_005E1478[] = "  \202d\202w\202h\202s";
+char D_005E1488[] = "\203A\203h\203\214\203X";
+
+char *gBrowserMenuLabels[3] = {
+    D_005E1458, D_005E1468, D_005E1478,
+};
+
+/* The login dialog's texts. */
+char *gLoginDialogTexts[11] = {
+    (char *)D_005E14B0, D_0024B36C, D_0024B370, (char *)D_005E14F0,
+    (char *)D_005E1520, (char *)D_005E1560, (char *)D_005E1580, (char *)D_005E15A0,
+    (char *)D_005E15D0, (char *)D_005E1600, (char *)D_005E1630,
+};
+
+/* The registration dialog's texts. */
+char *gRegisterDialogTexts[7] = {
+    D_005E1880, D_0024A808, D_0024A810, D_005E18A0, D_0024A818,
+    D_005E18C0, D_005E18F0,
+};
+
+/* The network error dialog's texts. */
+char *gNetErrorDialogTexts[5] = {
+    D_005E1980, D_0024A820, D_005E19C0, D_0024A828, D_0024A830,
 };

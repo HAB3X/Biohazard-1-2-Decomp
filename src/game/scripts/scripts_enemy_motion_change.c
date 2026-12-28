@@ -29,8 +29,8 @@ u8 Enemy_IsPlayerHidden(Thing *t, s8 p);
    - a Thanatos with its mark byte set (unk4; what the mark is is not known yet) whose health is at or below its
      stagger line starts action 2 (attack), step 4, and the line moves to 1000 health points below its health;
    - any other picks its next action (func_006D3A80, below).
-   The scripted Thanatos steps call it when a hit reaction ends (Scr_MotionStepSpawningFloorEffects, func_006D11C0 and
-   others).
+   The scripted Thanatos's steps also call it when an attack or a wait ends (Scr_MotionStepSpawningFloorEffects,
+   func_006D11C0 and others).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -149,7 +149,7 @@ s32 Thanatos_TakeHitB(Thing *t) {
         if (phase == 2) {
             FIELD(t, u8, 0xCE8) = 0;
             FIELD(t, u8, 0xCFC) = 0;
-            Knockback_StartRandomPair(&D_0023B3A8, (u8 *)t + 0xCD8);
+            Knockback_StartRandomPair(&D_0023B3A8, (u8 *)t + ENM(0xCD8));
             return 1;
         }
     }

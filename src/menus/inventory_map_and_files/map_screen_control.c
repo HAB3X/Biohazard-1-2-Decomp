@@ -43,6 +43,11 @@ static inline s16 stick_speed(Menu *pad) {
 /* Whether the level shown is one that is passed over.
    File 2 only. */
 #define IS_UNDERBELLY_LEVEL_3() (gOptions.scenario == SCENARIO_UNDERBELLY && gMapDefinition->shownLevel == 3)
+#ifdef VERSION_F1_PAL
+#define MAP_CLOSE_BUTTON 0x200
+#else
+#define MAP_CLOSE_BUTTON 0x10
+#endif
 
 /* Runs the map screen, every frame while it is up. The page buttons (bits 0x400 and 0x800, CTRL_MENU_NEXT_PAGE and
    CTRL_MENU_PREV_PAGE) change the floor, confirm (0x20) changes the level and cancel (0x10) closes it; the left stick
@@ -120,7 +125,7 @@ void Map_RunScreen(void) {
     switch (gMapDefinition->step) {
     case 0:
         /* Step 0. Cancel closes; confirm on a map with more than one level goes to the next level (step 2). */
-        if (pad->pressed & 0x10) {
+        if (pad->pressed & MAP_CLOSE_BUTTON) {
             close_status_menu();
             return;
         }

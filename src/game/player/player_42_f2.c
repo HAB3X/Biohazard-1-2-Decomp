@@ -20,8 +20,8 @@
 extern void (*D_00720090[])(Thing *);
 void Actor_ApplyScaledRootMove(Thing *t);
 
-void func_00701F10(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
-void func_00708360(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
+void Enemy41_StartMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
+void Enemy41_StartMotionB(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 s32 Geom_HeadingTo(const f32 *a, const f32 *b);
 s32 Enemy_IsInView(Actor *a, f32 *pos, s32 range);
 void Enemy_ResetShapesAndDecide(ActorF2 *a);
@@ -65,8 +65,8 @@ void Actor_RestartMotion(Thing *t) {
 }
 
 /* A monster turns round to walk back the way it came (entry 1 of the step list D_0074FF60, for a File 2 monster family
-   not identified yet; its animations start through func_00701F10, which keeps a playing animation going). Runs every
-   frame while the turn lasts.
+   not identified yet; its animations start through Enemy41_StartMotion, which keeps a playing animation going). Runs
+   every frame while the turn lasts.
    Pieces (act[2]): 0xFF or 0 start its first turning animation (animation 8 of its set); 0xFF also sets the online
    event code to send the other players' machines (tellOthers, the byte unkC54) to 0x3C. 1 plays it to its end. 2 waits
    one frame, turns it half round at once (0x8000 of the full turn 0x10000) and starts the second turning animation (9)
@@ -83,12 +83,12 @@ void Enemy_TurnAroundAndReturn(ActorF2 *a) {
     switch (a->act[2]) {
     case 0xFF:
         a->act[2] = 1;
-        func_00701F10(a, 8, 0, 0.0f, 10.0f);
+        Enemy41_StartMotion(a, 8, 0, 0.0f, 10.0f);
         a->unkC54 = 0x3C;
         break;
     case 0:
         a->act[2] = 1;
-        func_00701F10(a, 8, 0, 0.0f, 10.0f);
+        Enemy41_StartMotion(a, 8, 0, 0.0f, 10.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(a, 1.0f) != 0) {
@@ -102,7 +102,7 @@ void Enemy_TurnAroundAndReturn(ActorF2 *a) {
         if (left < 4) {
             a->act[2]++; /* on to the next piece */
             a->rot[1] ^= -0x8000;
-            func_00701F10(a, 9, 0, 4.0f, 0.0f);
+            Enemy41_StartMotion(a, 9, 0, 4.0f, 0.0f);
             Actor_ClearTrackRestartMarks(&a->actor);
         }
         break;
@@ -121,7 +121,7 @@ void Enemy_TurnAroundAndReturn(ActorF2 *a) {
             a->act[2] = 0xFF;
             a->act[3] = 0;
             if (a->unk1F2 != 0x6E) {
-                func_00701F10(a, 5, 0, 0.0f, 10.0f);
+                Enemy41_StartMotion(a, 5, 0, 0.0f, 10.0f);
             }
         }
         break;
@@ -156,10 +156,10 @@ void Enemy_TurnToward(ActorF2 *a) {
         target -= cur;
         if (target > 0x8000U) {
             a->unk9A = -(gFrameStep * 0xB6);
-            func_00701F10(a, 6, 0, 0.0f, 10.0f);
+            Enemy41_StartMotion(a, 6, 0, 0.0f, 10.0f);
         } else {
             a->unk9A = gFrameStep * 0xB6;
-            func_00701F10(a, 7, 0, 0.0f, 10.0f);
+            Enemy41_StartMotion(a, 7, 0, 0.0f, 10.0f);
         }
         break;
     case 1:
@@ -171,7 +171,7 @@ void Enemy_TurnToward(ActorF2 *a) {
             a->act[2] = 1;
             a->act[3] = 0;
             if (a->unk1F2 != 0x6E) {
-                func_00701F10(a, 5, 0, 0.0f, 10.0f);
+                Enemy41_StartMotion(a, 5, 0, 0.0f, 10.0f);
             }
         }
         break;
@@ -179,9 +179,9 @@ void Enemy_TurnToward(ActorF2 *a) {
 }
 
 /* A second File 2 monster family's turn round (entry 1 of the step list D_00750140; not identified yet; its animations
-   start through func_00708360). The same pieces as Enemy_TurnAroundAndReturn up to piece 3; then it waits 1 second
-   (60 divided by gFrameStep: 30 frames at 30 a second) and lets Enemy_ResetShapesAndDecide choose what it
-   does next. Runs every frame while the turn lasts.
+   start through Enemy41_StartMotionB). The same pieces as Enemy_TurnAroundAndReturn up to piece 3; then it waits 1
+   second (60 divided by gFrameStep: 30 frames at 30 a second) and lets Enemy_ResetShapesAndDecide choose what it does
+   next. Runs every frame while the turn lasts.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -192,12 +192,12 @@ void Enemy_TurnAroundAndWait(ActorF2 *a) {
     switch (a->act[2]) {
     case 0xFF:
         a->act[2] = 1;
-        func_00708360(a, 8, 0, 0.0f, 10.0f);
+        Enemy41_StartMotionB(a, 8, 0, 0.0f, 10.0f);
         a->unkC54 = 0x3C;
         break;
     case 0:
         a->act[2] = 1;
-        func_00708360(a, 8, 0, 0.0f, 10.0f);
+        Enemy41_StartMotionB(a, 8, 0, 0.0f, 10.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(a, 1.0f) != 0) {
@@ -211,7 +211,7 @@ void Enemy_TurnAroundAndWait(ActorF2 *a) {
         if (left < 4) {
             a->act[2]++; /* on to the next piece */
             a->rot[1] ^= -0x8000;
-            func_00708360(a, 9, 0, 4.0f, 0.0f);
+            Enemy41_StartMotionB(a, 9, 0, 4.0f, 0.0f);
             Actor_ClearTrackRestartMarks(&a->actor);
         }
         break;
@@ -232,8 +232,8 @@ void Enemy_TurnAroundAndWait(ActorF2 *a) {
 }
 
 /* The same turn to face a point as Enemy_TurnToward, for the second monster family (entry 2 of the step list
-   D_00750140): its animations start through func_00708360, and at the end it starts its animation 3 instead of 5. Runs
-   every frame while it turns.
+   D_00750140): its animations start through Enemy41_StartMotionB, and at the end it starts its animation 3 instead of
+   5. Runs every frame while it turns.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -256,10 +256,10 @@ void Enemy_TurnTowardB(ActorF2 *a) {
         target -= cur;
         if (target > 0x8000U) {
             a->unk9A = -(gFrameStep * 0xB6);
-            func_00708360(a, 6, 0, 0.0f, 10.0f);
+            Enemy41_StartMotionB(a, 6, 0, 0.0f, 10.0f);
         } else {
             a->unk9A = gFrameStep * 0xB6;
-            func_00708360(a, 7, 0, 0.0f, 10.0f);
+            Enemy41_StartMotionB(a, 7, 0, 0.0f, 10.0f);
         }
         break;
     case 1:
@@ -271,7 +271,7 @@ void Enemy_TurnTowardB(ActorF2 *a) {
             a->act[2] = 1;
             a->act[3] = 0;
             if (a->unk1F2 != 0x6E) {
-                func_00708360(a, 3, 0, 0.0f, 10.0f);
+                Enemy41_StartMotionB(a, 3, 0, 0.0f, 10.0f);
             }
         }
         break;

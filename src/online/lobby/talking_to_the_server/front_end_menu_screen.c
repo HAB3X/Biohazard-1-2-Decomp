@@ -11,6 +11,7 @@
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/lbnet_proto.h"
 #include "netwk_front.h"
 #include "keyboard_functions.h"
@@ -152,7 +153,7 @@ s32 FrontMenu_MoveCursor(void *work, s8 *step) {
         Screen_BuildWidgets(work, list->page);
         ListWidget_Setup((s32)work, list);
         request_bank12_sound_by_event(0);
-    } else if (input_pressed(0x10) != 0) {
+    } else if (input_pressed(PAD_BACK) != 0) {
         /* Cancel: back out. */
         request_bank12_sound_by_event(2);
         return -2;
@@ -209,12 +210,12 @@ s32 FrontMenu_MoveCursor(void *w, s8 *step) {
     case 0:
         /* Move the cursor (3 by 2 choices); confirm keeps the choice, cancel backs out. */
         if (cursor_nav_byte(step + 6, 3, 2) == 0) {
-            if (input_pressed(0x20) != 0) {
+            if (input_pressed(PAD_OK) != 0) {
                 step[1]++;
                 step[2] = 0;
                 step[4] = step[6];
                 request_bank12_sound_by_event(1);
-            } else if (input_pressed(0x10) != 0) {
+            } else if (input_pressed(PAD_BACK) != 0) {
                 request_bank12_sound_by_event(2);
                 return -2;
             }

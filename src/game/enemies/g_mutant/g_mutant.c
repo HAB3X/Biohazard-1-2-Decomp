@@ -76,7 +76,7 @@ s32 GMutant_IsOneWaiting(void) {
     s32 i;
     Thing *t = gEnemyPool;
 
-    for (i = 0; i < 50; i++, t = (Thing *)((u8 *)t + VER(0xD90, 0xDB0))) {
+    for (i = 0; i < 50; i++, t = (Thing *)((u8 *)t + ENEMY_SIZE)) {
         if (t->active != 0 && t->kind == 0x1E && t->act[0] == 5) {
             found = 1;
             break;
@@ -99,7 +99,7 @@ s32 GMutant_MoveWaitingOne(f32 *pos, s16 yaw, s16 countdown) {
     s32 i;
     Thing *t = gEnemyPool;
 
-    for (i = 0; i < 50; i++, t = (Thing *)((u8 *)t + VER(0xD90, 0xDB0))) {
+    for (i = 0; i < 50; i++, t = (Thing *)((u8 *)t + ENEMY_SIZE)) {
         if (t->active != 0 && t->kind == 0x1E && t->act[0] == 5) {
             found = 1;
             FIELD(t, u8, VER(0xC2B, 0xC48)) = 1;
@@ -396,9 +396,9 @@ void GMutant_NextStaggerMotion(Thing *t) {
         t->unkD1C[0xB]++;
         t->unkD1C[0xB] &= 7;
         if (t->hitWhere == 1) {
-            GMutant_SetMotion(t, D_0023ACD8[t->unkD1C[0xB]], 1, 0.0f, 0.0f);
+            GMutant_SetMotion(t, gGMutantFlinchMotionsSide1[t->unkD1C[0xB]], 1, 0.0f, 0.0f);
         } else {
-            GMutant_SetMotion(t, D_0023ACE0[t->unkD1C[0xB]], 1, 0.0f, 0.0f);
+            GMutant_SetMotion(t, gGMutantFlinchMotionsSide2[t->unkD1C[0xB]], 1, 0.0f, 0.0f);
         }
     }
     t->unkD2C = 0;
@@ -458,7 +458,7 @@ s8 GMutant_LookBehind(Thing *t) {
             t->rot[1] ^= -0x8000;
             return gLoopIndex;
         }
-        p += VER(0x10E0, 0x1100);
+        p += CHARACTER_SIZE;
     }
     t->rot[1] ^= -0x8000;
     return -1;

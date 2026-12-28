@@ -150,7 +150,7 @@ void func_00692230(Npc *n) {
    Games: File 1 only.
    Versions: Japanese. */
 void Npc0C_ConversationTurn(Npc *n) {
-    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
+    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + CHR(0x10A4)));
 }
 
 /* State 4 of Npc0C_Update (dead): does nothing.
@@ -284,6 +284,12 @@ void Npc_StepRoom8DemoTalk(Npc *n) {
     /* Meanwhile, every frame: at each line's frame, its text and its camera (six lines). */
     if (n->scriptStep[3] == 0) {
         if (n->demoTimer == gRoom8DemoLineFrames[n->demoStep]) {
+#ifdef VERSION_F1_US
+            /* The US discs show no timed text for the spoken lines here. */
+            if (n->demoTimer == 0x12) {
+                request_sound_default_params(0xC, 0, 0);
+            }
+#else
             if (n->demoTimer == 0x12) {
                 request_sound_default_params(0xC, 0, 0);
                 life = 0xCD;
@@ -295,6 +301,7 @@ void Npc_StepRoom8DemoTalk(Npc *n) {
             if (gRoom8DemoSpkIds[n->demoStep] >= 0) {
                 TimedText_ShowMode0(gRoom8DemoSpkIds[n->demoStep], (s16)life);
             }
+#endif
             Camera_ForceRoomCamera(gRoom8DemoCameraIds[n->demoStep],
                 0xFFFF);
             n->demoStep++;
@@ -486,7 +493,7 @@ void Npc26_Update(Npc *n) {
 void Npc26_Start(Npc *n) {
     n->state = 2;
     n->visible = 1; /* drawn */
-    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
+    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + CHR(0x10A4)));
 }
 
 /* State 5 of Npc26_Update: puts the character back in its saved pose (Npc_StepRestoreSavedPose).
@@ -515,7 +522,7 @@ void func_00692EF0(Npc *n) {
    Games: File 1 only.
    Versions: Japanese. */
 void Npc26_ConversationTurn(Npc *n) {
-    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
+    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + CHR(0x10A4)));
 }
 
 /* State 4 of Npc26_Update (dead): does nothing.

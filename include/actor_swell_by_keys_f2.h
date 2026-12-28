@@ -20,4 +20,8 @@ s32 Task_Free();
 
 void Task_SwellActorByKeys(ActorF2 *t);
 
+extern SizeKey D_00715CD0[];
+extern SizeKey D_00716460[];
+extern SizeKey D_00716BF0[];
+
 #endif

@@ -17,9 +17,9 @@ Built into GAME.BIN, SUBMAIN.BIN. A file whose name ends in `_f1` or `_f2` is fo
 | Folder | What it is | Functions in C |
 |---|---|---|
 | [flags_and_messages/](flags_and_messages) | Event flags, and asking for a line of text | 38 |
-| [game_setup/](game_setup) | Starting a game, loading and releasing models, messages | 70 |
-| [messages/](messages) | Messages (the cutscenes that play when players change rooms): loading, playing and their actors | 37 |
-| [room_change/](room_change) | Changing rooms, and the results screen | 75 |
+| [game_setup/](game_setup) | Starting a game, loading and releasing models, messages | 74 |
+| [messages/](messages) | Messages (the cutscenes that play when players change rooms): loading, playing and their actors | 45 |
+| [room_change/](room_change) | Changing rooms, and the results screen | 80 |
 
 ## Files here
 
@@ -37,7 +37,7 @@ Built into GAME.BIN, SUBMAIN.BIN. A file whose name ends in `_f1` or `_f2` is fo
 
 | Function | What it does |
 |---|---|
-| `GamePhase_RunPlay` | Runs a frame of play: the game, or only the menus over it; goes to the status phase, or leaves play when the scenario ends, a message is up or the game is left |
+| `GamePhase_Playing` | Phase 2, play: runs once a frame while you play (GameTask_RunPhase) |
 
 ### [record_log.c](record_log.c)
 

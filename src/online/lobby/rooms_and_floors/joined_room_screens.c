@@ -7,7 +7,9 @@
    wait_request_or_leave, which leaves the lobby when the server does not answer in time.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
+#include "online/cnet_west.h"
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/types_4.h"
 #include "capcom/sk_g.h"
 #include "netwk_front.h"
@@ -19,6 +21,9 @@
 #include "online_lobby_chat_decls.h"
 #include "joined_room_screens_decls.h"
 #include "ctrl_bits.h"
+#ifdef VERSION_F2
+#include "menu_screens_f2.h"
+#endif
 
 void Lobby_SubstateDispatch(u8 *);
 void RoomPrompt_Run(u8 *, s32);
@@ -109,14 +114,14 @@ void service_room_ready_menu();
 void JoinedRoom_AskMatchEntry();
 void JoinedRoom_WaitMatchEntry();
 void RoomMembers_RunScreen();
-void func_005B2660();
+void JoinedRoom_CancelMatchEntry(NetFrontWork *w);
 void Room_ShowMessageThenLeave();
 void Screen_AdvanceStep();
 
 /* Runs the joined room's own step (the front end's second step counter, step2), once a frame: 0 start, 1 fetch the
    room's details from the server, 2 go on, 3 the "ready" question, 4 ask to enter the match, 5 wait for the answer,
-   6 the member screen, 7 cancel the match entry (func_005B2660), 8 show a message and leave. dispatch_joined_room_modes
-   runs it for sub-screen 0.
+   6 the member screen, 7 cancel the match entry (JoinedRoom_CancelMatchEntry), 8 show a message and leave.
+   dispatch_joined_room_modes runs it for sub-screen 0.
    Name: worked out from what it does (first given by the PAL server project's labels).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -144,7 +149,7 @@ void Lobby_SubstateDispatch(u8 *o) {
         RoomMembers_RunScreen(o);
         break;
     case 7:
-        func_005B2660(o);
+        JoinedRoom_CancelMatchEntry((NetFrontWork *)o);
         break;
     case 8:
         Room_ShowMessageThenLeave(o);
@@ -163,14 +168,14 @@ extern u8 D_0062EB07[], D_0062EB08[];
    Games: File 2 only.
    Versions: Japanese. */
 void JoinedRoom_Begin(s8 *w) {
-    if (w[0x975] != 0 || w[0x976] != 0) {
+    if (w[NF2(0x975)] != 0 || w[NF2(0x976)] != 0) {
         w[0xF] = 4;
         w[0x10] = 0;
     } else {
         w[0xF]++;
         w[0x10] = 0;
     }
-    w[0x563] = 0;
+    w[NF2(0x563)] = 0;
     /* Clear the page's pictures (each picture is a "widget" with its own small job). */
     clear_overlay_callback_pool();
     if ((s8)D_0062EB7E[0] != 0) {
@@ -181,9 +186,9 @@ void JoinedRoom_Begin(s8 *w) {
         D_0062EB08[0] = 0;
     }
     D_0062EB07[0] = 0;
-    *(s32 *)(w + 0x97C) = 0x3C;
-    *(s32 *)(w + 0x980) = 0x14;
-    w[0x977] = 0;
+    *(s32 *)(w + NF2(0x97C)) = 0x3C;
+    *(s32 *)(w + NF2(0x980)) = 0x14;
+    w[NF2(0x977)] = 0;
 }
 #else
 /* Starts the joined room: clears the cursors and the page's pictures and goes to the next step. When the room already
@@ -195,22 +200,22 @@ void JoinedRoom_Begin(s8 *w) {
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void JoinedRoom_Begin(s8 *w) {
-    w[0x8D6] = 0;
-    w[0x8D7] = 0;
-    w[0x8D8] = 0;
+    w[NFU(0x8D6)] = 0;
+    w[NFU(0x8D7)] = 0;
+    w[NFU(0x8D8)] = 0;
     w[0x448] = 0;
-    if (w[0x94D] != 0 || w[0x94E] != 0) {
+    if (w[NFU(0x94D)] != 0 || w[NFU(0x94E)] != 0) {
         w[0xF] = 4;
         w[0x10] = 0;
     } else {
         w[0xF]++;
         w[0x10] = 0;
     }
-    w[0x547] = 0;
+    w[NFU(0x547)] = 0;
     clear_overlay_callback_pool();
-    *(s32 *)(w + 0x954) = 0x3C;
-    *(s32 *)(w + 0x958) = 0x14;
-    w[0x94F] = 0;
+    *(s32 *)(w + NFU(0x954)) = 0x3C;
+    *(s32 *)(w + NFU(0x958)) = 0x14;
+    w[NFU(0x94F)] = 0;
 }
 #endif
 
@@ -338,26 +343,26 @@ void service_room_ready_menu(u8 *obj) {
     s8 *w = (s8 *)obj;
 
     /* The members changed: ask for the time left again. */
-    if (w[0x977] != 0) {
-        w[0x977] = 0;
+    if (w[NF2(0x977)] != 0) {
+        w[NF2(0x977)] = 0;
         Lobby_AskRoomTimeLeft(gLobbyFloor[0], func_005B3DB0);
     }
     softkbd_try_open();
     /* While no chat line is being typed: confirm, cancel or move. */
     if (run_chat_line() == 0) {
-        w[0x98A] = 1;
-        if (input_pressed(CTRL_CONFIRM) != 0) {
+        w[NF2(0x98A)] = 1;
+        if (input_pressed(PAD_OK) != 0) {
             w[0xF]++;
             w[0x10] = 0;
             request_bank12_sound_by_event(1);
             *(s16 *)(w + 0x16) = 8;
-            w[0x98A] = 0;
-        } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
+            w[NF2(0x98A)] = 0;
+        } else if (input_pressed(PAD_BACK) != 0) {
             request_bank12_sound_by_event(2);
-            w[0x8FF] = 1;
-            w[0x98A] = 0;
+            w[NF2(0x8FF)] = 1;
+            w[NF2(0x98A)] = 0;
         } else {
-            cursor_nav_byte(w + 0x8FF, 1, 3);
+            cursor_nav_byte(w + NF2(0x8FF), 1, 3);
         }
     }
     /* Draw the chat window. */
@@ -376,28 +381,28 @@ void service_room_ready_menu(u8 *obj) {
     s8 *w = (s8 *)obj;
 
     /* The members changed: ask for the time left again. */
-    if (w[0x94F] != 0) {
-        w[0x94F] = 0;
+    if (w[NFU(0x94F)] != 0) {
+        w[NFU(0x94F)] = 0;
         Lobby_AskRoomTimeLeft(gLobbyFloor[0], func_005B3DB0);
     }
     /* While no chat line is being typed: open one, or confirm, cancel or move. */
     if (run_chat_line() == 0) {
-        w[0x962] = 1;
+        w[NFU(0x962)] = 1;
         if (open_chat_line_on_key() != 0) {
             return;
         }
-        if (input_pressed(CTRL_CONFIRM) != 0) {
+        if (input_pressed(PAD_OK) != 0) {
             w[0xF]++;
             w[0x10] = 0;
             request_bank12_sound_by_event(1);
             *(s16 *)(w + 0x16) = 8;
-            w[0x962] = 0;
-        } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
+            w[NFU(0x962)] = 0;
+        } else if (input_pressed(PAD_BACK) != 0) {
             request_bank12_sound_by_event(2);
-            w[0x8D6] = 1;
-            w[0x962] = 0;
+            w[NFU(0x8D6)] = 1;
+            w[NFU(0x962)] = 0;
         } else {
-            cursor_nav_byte(w + 0x8D6, 1, 3);
+            cursor_nav_byte(w + NFU(0x8D6), 1, 3);
         }
     }
     /* Draw the chat window. */
@@ -444,15 +449,14 @@ void JoinedRoom_WaitMatchEntry(NetFrontWork *w) {
 }
 
 #ifdef VERSION_F2
-void func_005AF620(NetFrontWork *);
-void func_005AF780(NetFrontWork *);
 void softkbd_try_open(void);
 
 /* The room's member screen, once a frame: the room's summary, or each member's details and play record. The player
    browses the members; the page buttons (the menu's next- and previous-page buttons, 0x80 and 0x40 here) turn the
    record's four pages. When the match is started it counts down and calls cnLBS_MatchStart, then allows 900 frames
    (30 seconds) for the start. When the members have changed it asks for the time left again. Lobby_SubstateDispatch
-   runs it as step 6. File 2 builds its pages with func_005AF620 (the summary) and func_005AF780 (the details).
+   runs it as step 6. It builds its pages with RoomMembers_BuildSummaryPage (the summary) and
+   RoomMembers_BuildDetailPage (the details).
 
    Steps (step3): 0 build the page; 1 wait 10 frames; 2 browse; 3 leave to the next step; 4 start the match; 5 wait.
    Name: worked out from what it does.
@@ -471,15 +475,15 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
         /* Step 0: build the summary (step4 0) or the detail page, and fill the shown member's record. */
         w->step3++;
         if (w->step4 == 0) {
-            func_005AF620(w);
+            RoomMembers_BuildSummaryPage((NetF2Work *)w);
         } else {
-            func_005AF780(w);
+            RoomMembers_BuildDetailPage((NetF2Work *)w);
         }
         w->unk97E = 0;
         l->cur = w->unk448;
         w->countdown = 0xA;
         PlayRecord_FillPage(w);
-        memcpy((void *)(gScreenWorkMem[0] + 0xC9180), l->rec[l->cur].info, 0xD0);
+        memcpy((void *)(gScreenWorkMem[0] + F2_WEST(0xC9180, 0xCF280)), l->rec[l->cur].info, F2_WEST(0xD0, 0xD4));
         memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
         break;
     case 1:
@@ -490,7 +494,7 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
             w->unk450 = 1;
         }
         PlayRecord_FillPage(w);
-        memcpy((void *)(gScreenWorkMem[0] + 0xC9180), l->rec[l->cur].info, 0xD0);
+        memcpy((void *)(gScreenWorkMem[0] + F2_WEST(0xC9180, 0xCF280)), l->rec[l->cur].info, F2_WEST(0xD0, 0xD4));
         memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
         break;
     case 2:
@@ -506,7 +510,7 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
         /* On the details: another member chosen, a page turned, or the list scrolled. */
         if (MemberList_ShiftShown(w) != 0) {
             memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
-            memcpy((void *)(gScreenWorkMem[0] + 0xC9180), l->rec[l->cur].info, 0xD0);
+            memcpy((void *)(gScreenWorkMem[0] + F2_WEST(0xC9180, 0xCF280)), l->rec[l->cur].info, F2_WEST(0xD0, 0xD4));
         } else if (input_pressed(0x80) != 0) {
             (*(s8 *)&w->unk97B)++;
             *(s8 *)&w->unk97B &= 3;
@@ -716,7 +720,8 @@ void RoomListMenu_RunF2(NetFrontWork *w) {
    browses the members; the page buttons (the menu's next- and previous-page buttons, 0x80 and 0x40 here) turn the
    record's four pages. When the match is started it counts down and calls cnLBS_MatchStart, then allows 900 frames
    (30 seconds) for the start. When the members have changed it asks for the time left again. Lobby_SubstateDispatch
-   runs it as step 6. File 2 builds its pages with func_005AF620 (the summary) and func_005AF780 (the details).
+   runs it as step 6. It builds its pages with build_joined_room_summary (the summary) and
+   build_joined_room_detail_panels_and_menu (the details).
 
    Steps (step3): 0 build the page; 1 wait 10 frames; 2 browse; 3 leave to the next step; 4 start the match; 5 wait.
    Name: worked out from what it does.
@@ -753,7 +758,8 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
             w->unk450 = 1;
         }
         PlayRecord_FillPage(w);
-        memcpy((void *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
+        memcpy((void *)(gScreenWorkMem[0] + BY_GAME(F1_US(0xDD6C0, 0xDD740), F2_WEST(0xC9180, 0xCF280))),
+               l->rec[l->cur].info, US_F1(0xD4, 0xD0));
         memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
         break;
     case 2:
@@ -768,7 +774,8 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
             /* On the details: another member chosen, a page turned, or the list scrolled. */
             if (MemberView_Step(w) != 0) {
                 memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
-                memcpy((void *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
+                memcpy((void *)(gScreenWorkMem[0] + BY_GAME(F1_US(0xDD6C0, 0xDD740), F2_WEST(0xC9180, 0xCF280))),
+                       l->rec[l->cur].info, US_F1(0xD4, 0xD0));
             } else if (input_pressed(0x80) != 0) {
                 (*(s8 *)&w->unk97B)++;
                 *(s8 *)&w->unk97B &= 3;
@@ -785,6 +792,12 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
                 RoomListMenu_Run(w);
             }
             PlayRecord_FillPage(w);
+#ifdef VERSION_F1_US    /* US File 1 takes the shown room again while the picked one has no handle */
+            if (l->picked.unk288[0] == 0) {
+                memcpy((void *)(gScreenWorkMem[0] + 0xDD740), l->rec[l->cur].info, 0xD4);
+                memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
+            }
+#endif
         }
         break;
     case 3:
@@ -819,34 +832,35 @@ void RoomMembers_RunScreen(NetFrontWork *w) {
 
 void enter_room_leave_flow(s8 *, s32);
 
-/* Cancels the room's match entry: asks the server, waits for the answer, then after 11 frames (10 down to below 0,
-   about a third of a second) leaves the room. Lobby_SubstateDispatch runs it as step 7.
+/* Frames between the server taking the room out of the match and leaving it (about a third of a second). */
+#define CANCEL_ENTRY_WAIT 10
+
+/* Takes the room back out of the match it was entered for, then leaves the room: asks the server, waits for the answer,
+   waits a moment and leaves. Lobby_SubstateDispatch runs it as step 7, each frame.
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void func_005B2660(s8 *w) {
-    switch (w[0x10]) {
+void JoinedRoom_CancelMatchEntry(NetFrontWork *w) {
+    switch (w->step3) {
     case 0:
-        /* Step 0: ask the server to take us out of the match. */
-        w[0x10]++;
+        w->step3++;
         start_request_timeout();
-        w[0x42B] = BY_GAME(0x17, 0x18);
+        w->awaitedRequest = BY_GAME(0x17, 0x18);
         Lobby_AskMatchEntry(0, RoomPropertyOff_OnResult);
         break;
     case 1:
-        /* Step 1: wait for the answer. */
+        /* The answer moves it on (RoomPropertyOff_OnResult). */
         wait_request_or_leave();
         break;
     case 2:
-        /* Step 2: reset the cursor and wait 10 frames. */
-        w[0x10]++;
-        w[BY_GAME(0x8D6, 0x8FF)] = 0;
-        *(s16 *)(w + 0x16) = 0xA;
+        w->step3++;
+        ((NetListedView *)w)->choice = 0;
+        w->countdown = CANCEL_ENTRY_WAIT;
         break;
     case 3:
-        /* Step 3: then leave. */
-        (*(s16 *)(w + 0x16))--;
-        if (*(s16 *)(w + 0x16) < 0) {
-            enter_room_leave_flow(w, 0);
+        w->countdown--;
+        if (w->countdown < 0) {
+            enter_room_leave_flow((s8 *)w, 0);
         }
         break;
     }
@@ -863,7 +877,7 @@ void Room_ShowMessageThenLeave(s8 *w) {
         /* Step 0: show the message. */
         w[0x10]++;
         *(s16 *)(w + 0x16) = 0x4C;
-        create_modal_for_tagged_text(0x14, w + BY_GAME(0x5C8, 0x5E4));
+        create_modal_for_tagged_text(MODAL_SERVER_MESSAGE, w + BY_GAME(NFU(0x5C8), NF2(0x5E4)));
         break;
     case 1:
         /* Step 1: wait 76 frames. */
@@ -877,6 +891,7 @@ void Room_ShowMessageThenLeave(s8 *w) {
         w[0x10]++;
         start_request_timeout();
         w[0x42B] = BY_GAME(0x18, 0x19);
+        NET_ROOMS_STEP(w);
         Room_RequestLeave(Room_TakeLeaveAnswer);
         break;
     case 3:
@@ -890,7 +905,7 @@ void Room_ShowMessageThenLeave(s8 *w) {
    request
    mark set to 1). It clears the background, the busy mark and the on-screen keyboard; it notes message box 0x4C (all
    boxes) for closing, and sets a mark of the room to 2 (what it marks is not named yet). File 2 also clears the
-   member list. func_005B2660 and other leave paths call it.
+   member list. JoinedRoom_CancelMatchEntry and other leave paths call it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
@@ -984,7 +999,7 @@ void Room_FillOwnRecord(NetFrontWork *w) {
     l->cur = 0;
     /* Which member is us. */
     for (i = 0; i < 4; i++) {
-        if (strcmp(l->rec[i].name, l->own) == 0) {
+        if (strcmp(US_F1(l->rec[i].unk288, l->rec[i].name), l->own) == 0) {
             l->cur = i;
             l->unk496 = i;
             w->unk15 = i;
@@ -996,14 +1011,22 @@ void Room_FillOwnRecord(NetFrontWork *w) {
     p = NET_PLAYER_RECS;
     p += l->cur;
     memset(p, 0, sizeof(NetPlayerRec));
+/* these discs keep the id after the handle */
+#if defined(VERSION_F1_US) || (defined(NETFRONT_REGIONAL) && defined(VERSION_F2))
+    strcpy(p->name + 0x10, l->rec[l->cur].name);
+    strcpy(p->name, l->rec[l->cur].unk288);
+#else
     strcpy(p->name, l->rec[l->cur].name);
+#endif
     func_00822DC0(p->unk20);
     p->state = 4;
     p->unk1 = 4;
     p->unk3 = 1;
     w->step++;
-    memcpy((void *)(gScreenWorkMem[0] + BY_GAME(0xDA608, 0xC50C8)), p, sizeof(NetPlayerRec));
-    memcpy((void *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
+    memcpy((void *)(gScreenWorkMem[0] + BY_GAME(F1_US(0xDA608, 0xDA648), F2_WEST(0xC50C8, 0xCB198))), p,
+           sizeof(NetPlayerRec));
+    memcpy((void *)(gScreenWorkMem[0] + BY_GAME(F1_US(0xDD6C0, 0xDD740), F2_WEST(0xC9180, 0xCF280))),
+           l->rec[l->cur].info, US_F1(0xD4, 0xD0));
     memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
     fade_screen_in(0, 1);
     RoomDetail_Build(w);
@@ -1104,7 +1127,7 @@ void Room_SendMatchData(struct NetFrontWork *w) {
         memcpy(q + 1, src, 0x40);
         /* the same request under each game's own names */
 #ifdef VERSION_F2
-        LobbyReq_ChatData(p->name, (s32 *)(gScreenWorkMem[0] + BY_GAME(0x17640, 0x2100)), 0x4C,
+        LobbyReq_ChatData(p->name + NET_KEY_OFS, (s32 *)(gScreenWorkMem[0] + BY_GAME(0x17640, 0x2100)), 0x4C,
                 advance_lobby_sub_step);
 #else
         cnLBS_Send_ChatBinaryTU(p->name, (s32 *)(gScreenWorkMem[0] + BY_GAME(0x17640, 0x2100)), 0x4C,
@@ -1134,7 +1157,8 @@ void Room_SendMatchData(struct NetFrontWork *w) {
    screens give it as the answer's handler whenever they ask for the time left.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void func_005B3DB0(NetResult res) {
+void func_005B3DB0(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6) {
         s32 id = gLobbyFloor[0];
 
@@ -1155,7 +1179,8 @@ void Cnet_GetAnnexPlayerCount(void *);
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void AnnexCount_OnResult(CNET_RES res) {
+void AnnexCount_OnResult(CNET_RES_ARG(res)) {
+    CNET_RES_TAKE(res)
     if (gNetFront[0] != 6) {
         if (res.val == 0) {
             Cnet_GetAnnexPlayerCount(gAnnexPlayerCount);
@@ -1172,7 +1197,7 @@ void AnnexCount_OnResult(CNET_RES res) {
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 2 only.
    Versions: Japanese. */
-void complete_handoff_exit(CNET_RES res) {
+void complete_handoff_exit(CNET_RES_IN(res)) {
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x22) {
         gNetFrontAwaitedRequest[0] = 0;
         PlazaList_Open(gNetFront, D_0086BDEC[0]);
@@ -1351,12 +1376,18 @@ void Widget_PickPicture(u8 *o) {
         if (((s8 *)o)[3] == 0) {
             *(s16 *)(o + 0x22) = BY_GAME(0x36, 0x38);
         } else {
+#if defined(NETFRONT_REGIONAL) && defined(VERSION_F2)
+            o[1] = 0;                   /* the US and PAL discs also set the widget's second byte */
+#endif
             *(s16 *)(o + 0x22) = BY_GAME(0x38, 0x3A);
         }
     } else {
         if (((s8 *)o)[3] == 0) {
             *(s16 *)(o + 0x22) = BY_GAME(0x35, 0x37);
         } else {
+#if defined(NETFRONT_REGIONAL) && defined(VERSION_F2)
+            o[1] = 1;
+#endif
             *(s16 *)(o + 0x22) = BY_GAME(0x37, 0x39);
         }
     }
@@ -1371,8 +1402,8 @@ s8 *pad_name_to_36(s8 *name) {
     s32 i;
 
     memset(D_006A72B0, 0, 0x40);
-    memset(D_006A72B0, 0x20, 0x24);
-    len = strlen((char *)name);
+    memset(D_006A72B0, 0x20, F2_REG(F1_US(0x24, 0x18), 0x19, 0x11));
+    len = SHOWN_LENGTH((char *)name);
     for (i = 0; i < len; i++) {
         D_006A72B0[i] = name[i];
     }
@@ -1775,7 +1806,7 @@ void draw_scrolling_name_list(void) {
     s32 i;
 
     ui_draw_set_size(0x12);
-    row = (NetNameRow *)(gScreenWorkMem[0] + BY_GAME(0xDC688, 0xC7148));
+    row = (NetNameRow *)(gScreenWorkMem[0] + BY_GAME(F1_US(0xDC688, 0xDC708), F2_REG(0xC7148, 0xCD258, 0xCD5AC)));
     row += D_0062EBAE[0];
     count = gMemberLineCount[0];
     if (count > 9) {
@@ -1827,9 +1858,9 @@ void restore_frontend_after_member_modes(s8 *w) {
         w[0xF] = 0;
         w[0x10] = 0;
         w[0x11] = 0;
-        w[0x8FF] = 0;
-        w[0x900] = w[0x44C];
-        w[0x901] = 0;
+        w[NF2(0x8FF)] = 0;
+        w[NF2(0x900)] = w[0x44C];
+        w[NF2(0x901)] = 0;
         clear_overlay_callback_pool();
     } else if (w[0] == 4) {
         w[0xE] = 0;
@@ -1837,7 +1868,7 @@ void restore_frontend_after_member_modes(s8 *w) {
         w[0x10] = 0;
         w[0x11] = 0;
     } else {
-        if (w[0x1043] != 0) {
+        if (w[NF2(0x1043)] != 0) {
             w[0xE] = 4;
         } else {
             w[0xE] = 0;
@@ -1862,9 +1893,9 @@ void restore_frontend_after_member_modes(s8 *w) {
         w[0xF] = 0;
         w[0x10] = 0;
         w[0x11] = 0;
-        w[0x8D6] = 0;
-        w[0x8D7] = w[0x448];
-        w[0x8D8] = 0;
+        w[NFU(0x8D6)] = 0;
+        w[NFU(0x8D7)] = w[0x448];
+        w[NFU(0x8D8)] = 0;
     } else if (w[0] == 4) {
         w[0xE] = 0;
         w[0xF] = 6;
@@ -2025,7 +2056,7 @@ void func_005BB050(NetWidget *w) {
         w->step++;
     case 1:
         /* A player is in this place (the place's record has an ID): handle, ID, then the pick. */
-        if (D_00630E54[w->channel * 0x3A8] != 0) {
+        if (D_00630E54[w->channel * US_F1(0x3B0, 0x3A8)] != 0) {
             /* The cursor's line in the highlight colour, the others plain (both replaced at once, see @bug). */
             if (D_0062EB06[0] == w->index) {
                 ui_draw_set_color(0xF);
@@ -2035,27 +2066,29 @@ void func_005BB050(NetWidget *w) {
             ui_draw_set_color(0x11);
             sprintf(buf, D_005FA838, ((NetListedView *)gNetFront)->rec[w->channel].unk288);
             draw_lobby_text(0x48, w->y + 6, 0, buf);
+#ifndef VERSION_F1_US   /* US File 1 shows no id column, and has one line fewer in the table */
             ui_draw_set_color(0x10);
             sprintf(buf, D_005FA838, ((NetListedView *)gNetFront)->rec[w->channel].name);
             draw_lobby_text(0x120, w->y + 6, 0, buf);
+#endif
             info = (NetRoomInfo *)((NetListedView *)gNetFront)->rec[w->channel].info;
             ui_draw_set_color(0);
             if (info->unkCA == 0) {
                 sprintf(buf, D_005FA840, get_scenario_name(info->scenario), D_005DE358[info->level]);
-                draw_lobby_text(0x1F8, w->y + 6, 0, buf);
+                draw_lobby_text(F1_US(0x1F8, 0x192), w->y + 6, 0, buf);
             } else {
                 if ((k = lookup_id_to_index(info->scenario)) >= 0) {
                     if ((s = get_alternate_character_name(k)) != NULL) {
-                        draw_lobby_text(0x1F8, w->y + 6, 0, s);
+                        draw_lobby_text(F1_US(0x1F8, 0x192), w->y + 6, 0, s);
                     }
                 }
             }
         } else {
             /* An empty place: the empty line's text from the page's text table. */
             line = (NetListLine *)D_005DDFD8[0];
-            ui_draw_set_size(line[4].size);
-            ui_draw_set_color((s8)line[4].unk2);
-            draw_lobby_text(line[4].x, w->y + 6, line[4].align, line[4].text);
+            ui_draw_set_size(line[F1_US(4, 3)].size);
+            ui_draw_set_color((s8)line[F1_US(4, 3)].unk2);
+            draw_lobby_text(line[F1_US(4, 3)].x, w->y + 6, line[F1_US(4, 3)].align, line[F1_US(4, 3)].text);
         }
         break;
     }
@@ -2129,13 +2162,13 @@ void func_005BB280(s8 *w) {
     case 0:
         w[4]++;
     case 1:
-        if (D_00630E54[(u8)w[2] * 0x3A8] == 0) {
+        if (D_00630E54[(u8)w[2] * US_F1(0x3B0, 0x3A8)] == 0) {
             w[1] = 0;
         } else {
             w[1] = 1;
-            slot = (u8 *)gNetFront + (u8)w[2] * 0x3A8;
-            row = slot + BY_GAME(0x2C40, 0x2E88);
-            if (*(s16 *)(slot + BY_GAME(0x2D0A, 0x2F52)) == 0) {
+            slot = (u8 *)gNetFront + (u8)w[2] * US_F1(0x3B0, 0x3A8);
+            row = slot + BY_GAME(F1_US(0x2C40, 0x2E58), F2_WEST(0x2E88, 0x30C0));
+            if (*(s16 *)(slot + BY_GAME(F1_US(0x2D0A, 0x2F22), F2_WEST(0x2F52, 0x318A))) == 0) {
                 *(s16 *)(w + 0x22) = *(s16 *)(row + 0xC8) + BY_GAME(0xB9, 0xCE);
             } else {
                 *(s16 *)(w + 0x22) = BY_GAME(0xC1, 0xD6);
@@ -2189,32 +2222,32 @@ void ScrollBar_Place(u8 *w) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void Chat_AppendChunk(u8 *msg) {
-    u8 *row = (u8 *)(gScreenWorkMem[0] + BY_GAME(0xD8588, 0xC3048));
+    u8 *row = (u8 *)(gScreenWorkMem[0] + BY_GAME(0xD8588, F2_WEST(0xC3048, 0xC90D8)));
     s32 i = 0;
     s32 found = -1;
     u8 *body;
     s32 length;
     u8 *to;
 
-    for (; i < 4; i++, row += 0x820) {
-        if (strcmp((char *)row + 4, (char *)msg) == 0) {
+    for (; i < 4; i++, row += 0x820 + US_F1(0x10, 0)) {
+        if (strcmp((char *)row + 4 + US_F1(0x10, 0), (char *)msg) == 0) {
             found = i;
             break;
         }
     }
     if (found >= 0) {
-        body = msg + 8;
-        if (*(s32 *)(msg + 0xC) != 0) {
+        body = msg + US_F1(0x10, 8);
+        if (*(s32 *)(msg + US_F1(0x14, 0xC)) != 0) {
             row[1] = 2;
         } else {
             row[1] = 4;
             row[3] = 1;
         }
         length = *(s32 *)(body + 8);
-        *(s32 *)(row + 0x1C) += length;
-        to = row + 0x20;
-        to += *(s32 *)(row + 0x18);
-        *(s32 *)(row + 0x18) += length;
+        *(s32 *)(row + 0x1C + US_F1(0x10, 0)) += length;
+        to = row + 0x20 + US_F1(0x10, 0);
+        to += *(s32 *)(row + 0x18 + US_F1(0x10, 0));
+        *(s32 *)(row + 0x18 + US_F1(0x10, 0)) += length;
         memcpy(to, body + 0xC, length);
     }
 }
@@ -2246,7 +2279,7 @@ void draw_room_time_or_short_time_warning(s8 *w) {
             draw_lobby_text(0x1E8, 0x20, 1, text);
             draw_lobby_text(0x1B8, 0x20, 1, *D_005DE2D4[0]);
         } else if (gRoomRestTime[0] <= 10 && gRoomRestTime[0] != 0) {
-            draw_lobby_text(0x1B8, 0x20, 1, *D_005DE2D0[0]);
+            draw_lobby_text(US_F1(0x1A0, 0x1B8), 0x20, 1, *D_005DE2D0[0]);
         }
         break;
     }
@@ -2420,7 +2453,7 @@ void RoomPrompt_Run(u8 *w, s32 other) {
         JoinedRoom_BuildWidgets(w, other);
         break;
     case 1:
-        if (input_pressed(CTRL_CONFIRM) != 0 || input_pressed(CTRL_MENU_CANCEL) != 0) {
+        if (input_pressed(PAD_OK) != 0 || input_pressed(PAD_BACK) != 0) {
             request_bank12_sound_by_event(2);
             restore_frontend_after_member_modes((s8 *)w);
         } else if (input_pressed(CTRL_MENU_NEXT_PAGE) != 0 || input_pressed(CTRL_MENU_PREV_PAGE) != 0) {
@@ -2434,3 +2467,34 @@ void RoomPrompt_Run(u8 *w, s32 other) {
         break;
     }
 }
+
+/* Texts this file uses.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
+#ifndef VERSION_F2
+char D_005FA658[] = "%10d\203|\203C\203\223\203g";   /* %10dポイント: ten-digit points */
+/* Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
+char D_005FA668[] = "%s=%3d\201\223  ";   /* %s=%3d％  : a name and a percentage */
+/* Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
+char D_005FA678[] = "%7d.%03dkm";
+/* Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
+char D_005FA688[] = "%3d\201\223";   /* %3d％: a percentage */
+#endif
+
+#ifdef VERSION_F2
+/* Games: File 2 only.
+   Versions: Japanese. */
+char f2_D_005F90C8[] = "%10d\203|\203C\203\223\203g";   /* %10dポイント: ten-digit points */
+/* Games: File 2 only.
+   Versions: Japanese. */
+char f2_D_005F90D8[] = "%s=%3d\201\223  ";   /* %s=%3d％  : a name and a percentage */
+/* Games: File 2 only.
+   Versions: Japanese. */
+char f2_D_005F90E8[] = "%7d.%03dkm";
+/* Games: File 2 only.
+   Versions: Japanese. */
+char f2_D_005F90F8[] = "%3d\201\223";   /* %3d％: a percentage */
+#endif

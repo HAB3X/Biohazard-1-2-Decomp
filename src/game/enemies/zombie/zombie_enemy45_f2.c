@@ -9,15 +9,15 @@
    a second, so 60 / gFrameStep is one second); a plain count lowered by 1 a frame counts 30 a second. Distances are
    game units. Angles: 0x10000 is one full turn (0x4000 a quarter, 0x8000 a half).
 
-   The "Runs every frame it is in" lines give each function's place in the enemy's tables: act[0] is
-   the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action";
-   docs/enemies/zombie.md lists the zombie's steps in words). Steps and pieces are numbered from 0. A motion is one of
-   the enemy's animations, by number; Enemy45_GoOnWithMotion (still in assembly) starts one for type 45.
-   Words used below: moveFlags 1 walls do not stop it, 2 it keeps to its floor, 4 nothing can hit it, 8 its motion
-   moves it by the motion's own distance (include/actor.h). The contact flag (bit 0 of contactFlags) off lets its
-   blows touch a player; on, they touch no one. Door states (Switch_GetStatus): 1 opened by the room's flags, 2 and 3
-   shut by the room's flags, 4 an ordinary door (kind 0), 5 a door of kind 1 that it waits at (the partner AI treats
-   2, 3 and 5 as shut), 6 a door of kind 2 that it goes through as for 1.
+   The "Runs every frame it is in" lines give each function's place in the enemy's tables: act[0] is the action, act[1]
+   the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"; docs/enemies/zombie.md lists the
+   zombie's steps in words). Steps and pieces are numbered from 0. A motion is one of the enemy's animations, by number;
+   Enemy45_GoOnWithMotion starts one for type 45. Words used below: moveFlags 1 walls do not stop it, 2 it keeps to its
+   floor, 4 nothing can hit it, 8 its motion moves it by the motion's own distance (include/actor.h). Contact on: bit 0
+   of contactFlags is clear and its blows can touch a player. Contact off: the bit is set, and a blow under way is
+   dropped (attacks_in_progress.c). Door states (Switch_GetStatus): 1 opened by the room's flags, 2 and 3 shut by the
+   room's flags, 4 an ordinary door (kind 0), 5 a door of kind 1 that it waits at (the partner AI treats 2, 3 and 5 as
+   shut), 6 a door of kind 2 that it goes through as for 1.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -108,7 +108,6 @@ void Enemy_SaveOldActionAndEnd(Thing *t);
 void Enemy_ClearAndSendEvent(Thing *t, s32 a);
 void Zombie_SetMotionFromFrame(Thing *t, s32 motion, s8 mode, f32 frame);
 
-
 /* A type 45 attack that ends facing the other way: it plays motion 3, swings round half a turn, plays motion 4, then
    stands and watches (action 1, step 2, Enemy45_StandAndWatch).
    Runs every frame while a type 45 enemy is in action 2 (its attacks), step 2 (row 2 of D_0071CC50).
@@ -119,19 +118,19 @@ void Zombie_PlayHalfTurn(Thing *t) {
     switch (t->act[2]) {
     case 0: /* piece 0: contact on, first motion */
         t->act[2]++; /* on to the next piece */
-        t->parts[33] &= 0xFE; /* contact on: its blows can touch a player */
+        t->contactFlags &= 0xFE; /* contact on: its blows can touch a player */
         Enemy45_GoOnWithMotion(t, 3, 0);
         break;
     case 1: /* piece 1: when motion 3 ends, turn half a turn and play motion 4 */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             t->rot[1] += -0x8000; /* half a turn */
             Enemy45_GoOnWithMotion(t, 4, 0);
         }
         break;
     case 2: /* piece 2: when motion 4 ends, contact off and go back to watching */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->parts[33] |= 1; /* contact off */
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
+            t->contactFlags |= 1; /* contact off */
             Enemy45_SetStep(t, 1, 2);
         }
         break;
@@ -148,12 +147,12 @@ void Zombie_PlayShortMotion7(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        t->parts[33] &= 0xFE; /* contact on: its blows can touch a player */
+        t->contactFlags &= 0xFE; /* contact on: its blows can touch a player */
         Enemy45_GoOnWithMotion(t, 7, 0);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
-            t->parts[33] |= 1; /* contact off */
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
+            t->contactFlags |= 1; /* contact off */
             Enemy45_SetStep(t, 1, 2);
         }
         break;
@@ -181,7 +180,7 @@ void Enemy45_Hurt(Thing *t) {
         }
         break;
     case 1: /* piece 1: when the motion ends, fall, go for a target, or idle */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp <= 0) {
                 Enemy45_SetStep(t, 4, 0); /* no health left: down (action 4, step 0) */
             } else if (Enemy_TakeNoticedTarget(t, 0x1B)) { /* it notices its target's partner (0x1B: a test flag) */
@@ -225,7 +224,7 @@ void Enemy45_TurnToDoor(Thing *t) {
     }
     /* step 5 units a frame toward the spot (D_0071CD50 holds the step: 5 forward), stopping within 5 units */
     move_actor_by_rotated_offset(&t->actor, 5.0f, t->standPos, D_0071CD50);
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
 }
 
 /* A type 45 enemy at a door starts standing (motion 0) while it waits for the door, out of reach (nothing can hit
@@ -256,7 +255,7 @@ void Zombie_WaitForDoor(Thing *t) {
     t->moveFlags = 0xF; /* walls do not stop it, it keeps to its floor, nothing hits it, its motion moves it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     switch (Switch_GetStatus((u8)t->doorId)) {
     case 1: /* opened by the room's flags */
     case 6: /* a kind 2 door */
@@ -281,7 +280,7 @@ void Zombie_CountdownToPhase3(Thing *t) {
     t->moveFlags = 0xF; /* walls do not stop it, it keeps to its floor, nothing hits it, its motion moves it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 <= 0) { /* 1 a frame, 30 a second */
         t->act[2] = 3; /* piece 3, Enemy45_OpenDoorStart */
     }
@@ -314,7 +313,7 @@ void Enemy45_DoorRecheck(Thing *t) {
     t->moveFlags = 0xF; /* walls do not stop it, it keeps to its floor, nothing hits it, its motion moves it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     switch (Switch_GetStatus((u8)t->doorId)) {
     case 1: /* opened by the room's flags */
     case 6: /* a kind 2 door */
@@ -348,14 +347,14 @@ void Enemy45_ReturnWalking(Thing *t) {
         t->timer1 = 0x28; /* 40 frames, 1.3 seconds */
         Enemy45_GoOnWithMotion(t, 1, 0); /* motion 1 */
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
-        FIELD(t, u8, 0xC48) = 0; /* the byte at 0xC48 (not known yet) cleared */
+        t->hiddenStep = 0; /* no longer hidden */
         /* its route point: the route node it stands in */
-        Nav_GetNodePos((u8 *)t + 0xC60, (u8)flGetHierarchySI(t->pos, -1));
+        Nav_GetNodePos((u8 *)t->goalPos, (u8)flGetHierarchySI(t->pos, -1));
         Enemy_SendChangedMessage(t, 0x1E); /* (online) tell the others (event 0x1E: a new route point) */
         Enemy_SetFullColour(t); /* back to its full colour */
         break;
     case 1: /* piece 1: walk until the 40 frames are up */
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             Enemy45_GoIdle(t);
         }
@@ -371,7 +370,7 @@ void Enemy45_ReturnWalking(Thing *t) {
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-void Zombie_AppearAndRoute(Thing *t) {
+void Enemy45_ReturnByMotion(Thing *t) {
     t->moveFlags = 5; /* walls do not stop it, nothing can hit it */
     t->noFloor = 1; /* it is not put on the floor */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -381,13 +380,13 @@ void Zombie_AppearAndRoute(Thing *t) {
         t->act[2]++; /* on to the next piece */
         t->visible = 1; /* drawn */
         Enemy45_GoOnWithMotion(t, 0xD, 0);
-        FIELD(t, u8, 0xC48) = 0; /* the byte at 0xC48 (not known yet) cleared */
-        Nav_GetNodePos((u8 *)t + 0xC60, (u8)flGetHierarchySI(t->pos, -1)); /* route point: the node it stands in */
+        t->hiddenStep = 0; /* no longer hidden */
+        Nav_GetNodePos((u8 *)t->goalPos, (u8)flGetHierarchySI(t->pos, -1)); /* route point: the node it stands in */
         Enemy_SendChangedMessage(t, 0x1E); /* (online) tell the others (event 0x1E: a new route point) */
         Enemy_SetFullColour(t); /* back to its full colour */
         break;
     case 1: /* piece 1: when the motion ends, go idle */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Enemy45_GoIdle(t);
         }
         break;
@@ -440,9 +439,8 @@ void Enemy45_SetStep(Thing *t, s32 act, s32 step) {
     }
 }
 
-/* Bends a type 45 enemy's body by its two pushes (each turns one body part a little: a push is a part number and
-   an angle); they last one frame unless its keep byte (0xD3D) is set.
-   Called each frame by its update (Enemy45_Update, still in assembly).
+/* Bends a type 45 enemy's body by its two pushes (each turns one body part a little: a push is a part number and an
+   angle); they last one frame unless its keep byte (0xD3D) is set. Called each frame by its update (Enemy45_Update).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -521,7 +519,7 @@ void Zombie_ChaseAroundStart(Thing *t) {
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_EndWhenMotionDone(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
         Enemy_EndAction(t);
     }
 }
@@ -545,7 +543,7 @@ void Zombie_SecondGrabStart(ActorF2 *a) {
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_NextPhaseMotion29(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
         t->timer1 = 4; /* the next piece counts four plays of the motion */
         Zombie_SetMotionBlend(t, 0x29, 0);
@@ -570,7 +568,7 @@ void Zombie_ThirdGrabStart(ActorF2 *a) {
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_NextPhaseMotion25(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
         t->timer1 = 4; /* the next piece counts four plays of the motion */
         Zombie_SetMotionBlend(t, 0x25, 0);
@@ -585,7 +583,7 @@ void Zombie_NextPhaseMotion25(Thing *t) {
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_TurnGrabHalfTurn(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
         t->rot[1] += -0x8000; /* half a turn */
         Zombie_SetMotion(t, 0x41, 0);
@@ -622,7 +620,7 @@ void Zombie_TurnAttackStart(Thing *t) {
         t->act[2] += 3; /* piece 3: the attack motion 0x1A */
         Zombie_SetMotionBlend(t, 0x1A, 0);
     }
-    t->parts[33] &= 0xFE; /* contact on: its blows can touch a player */
+    t->contactFlags &= 0xFE; /* contact on: its blows can touch a player */
     t->enemyFlags &= ~0x20; /* it no longer counts as having turned on someone who hit it */
 }
 
@@ -633,7 +631,7 @@ void Zombie_TurnAttackStart(Thing *t) {
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_TurnAttackHalfTurn(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
         t->rot[1] += -0x8000; /* half a turn */
         Zombie_SetMotion(t, 0x41, 0);
@@ -647,14 +645,14 @@ void Zombie_TurnAttackHalfTurn(Thing *t) {
    Games: File 2 only.
    Versions: Japanese. */
 void func_0067C150(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.5f) > 0) { /* 1.5 times normal speed */
-        t->parts[33] |= 1; /* contact off */
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.5f) > 0) { /* 1.5 times normal speed */
+        t->contactFlags |= 1; /* contact off */
         Enemy_SaveOldActionAndEnd(t);
     }
 }
 
 /* Runs the current piece of a File 2 zombie's turn-and-swipe (jtbl_00726BE0): 0 func_0067C1C0 picks the turn, 1
-   func_0067C260 swings round, 2 f2_func_0067C2D0 starts the swipe, 3 Zombie_TurnToSavedFacingFast turns to the
+   Zombie_TurnSwipeTurn swings round, 2 f2_func_0067C2D0 starts the swipe, 3 Zombie_TurnToSavedFacingFast turns to the
    target, 4 Zombie_FinishMotionFast ends it. You see it turn and swipe at you.
    Runs every frame it is in action 2 (grabbing and attacking), step 12.
    Games: File 2 only.
@@ -680,7 +678,7 @@ void func_0067C1C0(Thing *t) {
         t->act[2] += 3; /* piece 3: the swipe motion 0x1B */
         Zombie_SetMotionBlend(t, 0x1B, 0);
     }
-    t->parts[33] &= 0xFE; /* contact on: its blows can touch a player */
+    t->contactFlags &= 0xFE; /* contact on: its blows can touch a player */
     t->enemyFlags &= ~0x20; /* it no longer counts as having turned on someone who hit it */
 }
 
@@ -689,8 +687,8 @@ void func_0067C1C0(Thing *t) {
    Runs every frame it is in action 2, step 12 (f2_func_0067C1A0), piece 1.
    Games: File 2 only.
    Versions: Japanese. */
-void func_0067C260(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+void Zombie_TurnSwipeTurn(Thing *t) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
         t->rot[1] += -0x8000; /* half a turn */
         Zombie_SetMotion(t, 0x41, 0);
@@ -703,7 +701,7 @@ void func_0067C260(Thing *t) {
    Games: File 2 only.
    Versions: Japanese. */
 void f2_func_0067C2D0(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (t->layers[0].frame >= 12.0f) {
         t->act[2]++; /* on to the next piece */
         Zombie_SetMotionBlend(t, 0x1B, 0);
@@ -722,11 +720,11 @@ void Zombie_PlayMotion3FThenEnd(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
-        t->parts[33] |= 1; /* contact off */
+        t->contactFlags |= 1; /* contact off */
         Zombie_SetMotionBlend(t, 0x3F, 0);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Enemy_EndAction(t);
         }
         break;
@@ -791,7 +789,7 @@ void Zombie_WaitHiddenThenLieStill(Thing *t) {
         }
         break;
     case 2: /* piece 2: lie in motion 0x2F until the wait is over, then lie still (action 1, step 12) */
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             Enemy_ClearAndSendEvent(t, 0);
             t->act[0] = ZOMBIE_ACT_MOVE;
@@ -821,14 +819,14 @@ void Zombie_LieThenStart(Thing *t) {
         Zombie_SetMotion(t, 0x13, 0);
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         if (gEnemySets[t->set].released != 0) {
             t->act[2]++; /* on to the next piece */
             t->timer1 = (s16)gEnemySets[t->set].startDelay * 60 / gFrameStep;
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         if (--t->timer1 <= 0) {
             t->act[0] = ZOMBIE_ACT_MOVE;
             t->act[1] = 0x22;
@@ -856,14 +854,14 @@ void Zombie_LieThenStartOtherPose(Thing *t) {
         Zombie_SetMotion(t, 0x12, 0);
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         if (gEnemySets[t->set].released != 0) {
             t->act[2]++; /* on to the next piece */
             t->timer1 = (s16)gEnemySets[t->set].startDelay * 60 / gFrameStep;
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         if (--t->timer1 <= 0) {
             t->act[0] = ZOMBIE_ACT_MOVE;
             t->act[1] = 0x23;
@@ -874,13 +872,13 @@ void Zombie_LieThenStartOtherPose(Thing *t) {
     }
 }
 
-/* A test step left in the game by its makers: the zombie stands in motion 0, and pad button 0x100 switches a
-   per-frame test (Zombie_PickHeadTurn, still in assembly) on and off; switching it off clears its turned-bone angles
+/* A test step left in the game by its makers: the zombie stands in motion 0, and pad button 0x100 switches a test of
+   its head turning (Zombie_PickHeadTurn, run every frame) on and off; switching it off clears its turned-bone angles
    (func_00688410) and restarts its motions (2, then 0). No room is known to use it.
    Runs every frame it is in action 5 (Zombie_WaitToAppear), step 41.
    Games: File 2 only.
    Versions: Japanese. */
-void func_006829C0(Thing *t) {
+void Zombie_HeadTurnTestStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++; /* on to the next piece */
@@ -889,8 +887,10 @@ void func_006829C0(Thing *t) {
         t->timer1 = 0;
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (gMenuPad.pressed & 0x100) { /* the tester pressed pad button 0x100: switch the test on or off */
+            /* Here timer1 is the test's switch: 1 on, 0 off.
+               match: turning it over on a line of its own reads it back and is one instruction short. */
             if ((t->timer1 ^= 1) == 0) { /* switched off: reset its head turn and stand again */
                 func_00688410(t);
                 Zombie_SetMotion(t, 2, 0);
@@ -904,9 +904,9 @@ void func_006829C0(Thing *t) {
     }
 }
 
-/* A File 2 zombie going through a door turns to face the door's way (standHeading), at most 1/32 of a turn a frame,
-   and steps 5 units a frame toward its spot in front of the door (kept at 0xD60); once it faces the door's way it
-   goes on to the next piece. You see it line up with the door.
+/* A File 2 zombie going through a door turns to face the door's way (standHeading), at most 1/32 of a turn a frame, and
+   steps 5 units a frame toward its spot in front of the door (doorSpot); once it faces the door's way it goes on to the
+   next piece. You see it line up with the door.
    Runs every frame it is in action 7 (doors), step 0 or 3 (Zombie_GoThroughDoor), piece 1.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -918,9 +918,9 @@ void Zombie_WalkToDoorSpot(Thing *t) {
     if (Enemy_TurnYawLimited(&t->actor, t->standHeading - t->rot[1], 0x800)) {
         t->act[2]++; /* on to the next piece */
     }
-    /* step 5 units a frame (D_007267C8: 5 forward) toward the door spot (kept at 0xD60), stopping within 5 */
-    move_actor_by_rotated_offset(&t->actor, 5.0f, (f32 *)((u8 *)t + 0xD60), D_007267C8);
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    /* step 5 units a frame (D_007267C8: 5 forward) toward the door spot, stopping within 5 */
+    move_actor_by_rotated_offset(&t->actor, 5.0f, t->doorSpot, D_007267C8);
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
 }
 
 /* A File 2 zombie at a door starts standing (motion 0) while it waits for the door; nothing can hit it. One frame
@@ -945,7 +945,7 @@ void Zombie_DoorWaitStart(Thing *t) {
    Versions: Japanese. */
 void Zombie_WaitForDoorB(Thing *t) {
     t->moveFlags = 0xE; /* it keeps to its floor, nothing hits it, its motion moves it */
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     switch (Switch_GetStatus((u8)t->doorId)) {
     case 1: /* opened by the room's flags */
     case 6: /* a kind 2 door */
@@ -969,7 +969,7 @@ void Zombie_CountdownToPhase3B(Thing *t) {
     t->moveFlags = 0xF; /* walls do not stop it, it keeps to its floor, nothing hits it, its motion moves it */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 <= 0) { /* 1 a frame, 30 a second */
         t->act[2] = 3; /* piece 3, Zombie_OpenDoorWalkStart */
     }
@@ -1039,7 +1039,7 @@ void func_00683DB0(Thing *t) {
    Games: File 2 only.
    Versions: Japanese. */
 void Zombie_CountdownToPhase11(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 <= 0) { /* 1 a frame, 30 a second */
         t->act[2] = 0xB; /* piece 11, Zombie_EntranceStart */
     }
@@ -1064,7 +1064,7 @@ void func_00683E60(Thing *t) {
    Versions: Japanese. */
 void Zombie_AppearAtDoorWait(Thing *t) {
     t->moveFlags = 0xC; /* nothing hits it, its motion moves it */
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 <= 0) { /* 1 a frame, 30 a second */
         Enemy_EnterAction(t, 1, 1); /* walk its route (action 1, step 1) */
     }
@@ -1228,7 +1228,7 @@ s32 Zombie_IsDeadToRespawnB(Thing *t) {
    File 2) at 255, after a fade-out, as it comes back into play. zombie_fade_out.c calls it by that name. (A fan's
    label list called the bytes target bytes; the fade code shows they are its colour.)
    Called by Zombie_EntranceGetUp, Zombie_EntranceWait, Zombie_FadeOutAfterMotions and 4 others.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void reset_four_target_bytes_to_ff(ActorF2 *a) {
@@ -1286,3 +1286,9 @@ void Zombie_StartStep25(ActorF2 *a) {
     a->act[1] = 0x25;
     a->act[2] = 0;
 }
+
+/* f2_func_0067C1A0's steps. */
+void (*jtbl_00726BE0[5])(Thing *t) = {
+    (void (*)(Thing *t))func_0067C1C0, (void (*)(Thing *t))Zombie_TurnSwipeTurn, (void (*)(Thing *t))f2_func_0067C2D0,
+    (void (*)(Thing *t))Zombie_TurnToSavedFacingFast, (void (*)(Thing *t))Zombie_FinishMotionFast,
+};

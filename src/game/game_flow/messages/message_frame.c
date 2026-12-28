@@ -109,12 +109,14 @@ void Msg_RunSetMoves(void) {
     u16 t;
     u16 now;
 
+    /* Every set the message has. */
     for (i = 0; i < gMsgWork.unk16; i++) {
         for (j = 0; j < 7; j++) {
             m = D_00360E80[i][j];
             if (m == NULL) {
-                continue;
+                continue; /* this list has run out */
             }
+            /* Is the list's next move due on this frame? */
             now = gMsgWorkPtr->frames;
             t = m->time;
             if (gOptions.halfRate != 0) {
@@ -157,12 +159,14 @@ void Msg_RunActorMoves(void) {
     u16 now;
     s32 to;
 
-    for (i = 0; i < gMsgWork.unk18; i++) {
+    /* Every thing the message has. */
+    for (i = 0; i < gMsgWork.thingCount; i++) {
         for (j = 0; j < 7; j++) {
             m = D_00360AE0[i][j];
             if (m == NULL) {
-                continue;
+                continue; /* this list has run out */
             }
+            /* Is the list's next move due on this frame? */
             now = gMsgWorkPtr->frames;
             tm = m->time;
             if (gOptions.halfRate != 0) {
@@ -192,6 +196,7 @@ void Msg_RunActorMoves(void) {
                 case 3:
 #ifdef VERSION_F1
                     if (m->a != 0) {
+                        /* b picks what `who` counts: another thing, or a set (a character). */
                         if (m->b != 0) {
                             to = (s32)gMsgWork.things + m->who * 0x11A0;
                         } else {
@@ -205,6 +210,7 @@ void Msg_RunActorMoves(void) {
                     ((MsgThing *)things)[i].shown = m->a;
                     break;
                 }
+                /* Step to the list's next move; time 0xFFFF ends the list. */
                 m++;
                 if (m->time == 0xFFFF) {
                     m = NULL;
@@ -252,9 +258,9 @@ void Msg_RunEffects(void) {
                 rot = e->rot;
                 n = e->n - 1;
                 if (n == 0) {
-                    instantiate_table_driven_render_effect_or_delayed_effect_spawner((s16)e->id, 0, &pos.x, &rot.x);
+                    Effect_StartFromTable((s16)e->id, 0, &pos.x, &rot.x);
                 } else {
-                    instantiate_table_driven_render_effect_or_delayed_effect_spawner((s16)e->id,
+                    Effect_StartFromTable((s16)e->id,
                             MsgPlay_GetModelNode(e->unk6, n, e->unk22), &pos.x, &rot.x);
                 }
             }

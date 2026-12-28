@@ -11,7 +11,7 @@ s32 Npc_IsAtScriptGoal(u8 *o);
 s32 finish_near_point_or_send_to_others(Thing *t);
 void ScriptedNpc_Update(Npc *n);
 void func_006F8330(Thing *t);
-void func_006F8340(Npc *n);
+void Npc37_WalkRoute(Npc *n);
 void func_006F8350(Npc *n);
 void func_006F8360(Npc *n);
 void func_006F8370(void);

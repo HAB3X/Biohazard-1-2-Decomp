@@ -4,6 +4,7 @@
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/image_decode.c.
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
+#include "netwk_ver.h"
 #include "capcom/common_9.h"
 #include "capcom/html.h"
 #include "capcom/texture.h"
@@ -49,7 +50,7 @@ s32 Save_Unscramble(u16 *block) {
     u16 expected;
     u16 sum;
 
-    if (block[0] != 0x6756) {
+    if (block[0] != F1_US(0x6756, 0x5963)) {
         return -1;
     }
     key = block[1];
@@ -72,6 +73,9 @@ s32 Save_Unscramble(u16 *block) {
     }
     return 0;
 }
+#ifdef VERSION_F1_US
+extern s8 D_us_00323AF7;
+#endif
 
 /* Save_UnpackBlock: takes the saved data loaded from the memory card and puts each part where the game uses it.
 
@@ -100,6 +104,9 @@ s32 Save_UnpackBlock(void) {
     apply_saved_options();
     gAutosaveOn[0] = ((s8 *)header)[0x18];
     gHasSuspendedGame[0] = ((s8 *)header)[0x19];
+#ifdef VERSION_F1_US    /* US File 1 keeps one more byte of the header */
+    D_us_00323AF7 = ((s8 *)header)[0x1A];
+#endif
     /* The main save (16,948 bytes) from the start of the parts. */
     memcpy(gSystemSave, data, 0x4234);
     /* The suspended game (28 KB at 64 KB in) and how it was started (48 bytes at 92 KB), or none. */

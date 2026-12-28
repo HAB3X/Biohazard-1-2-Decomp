@@ -93,10 +93,10 @@ extern void (*D_0074FF70[])(ActorF2 *);
 s8 Enemy_NoticesIfRunHere(ActorF2 *a, void *p, s32 x, s32 y, f32 range);
 void Enemy44_PickMotion(ActorF2 *a, s32 x, s32 y);
 s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);
-void func_00701F10(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
+void Enemy41_StartMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
 s32 Enemy_PickTarget(ActorF2 *a, s32 range);
-void func_00708360(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
+void Enemy41_StartMotionB(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 
 /* Gives back the number it is given, unchanged. It exists only so the rebuilt code matches the original: the glide
    steps divide by it, and the call makes the compiler read the frame count first, as the original does.
@@ -2066,7 +2066,7 @@ s8 Enemy_FindPlayerInSight(ActorF2 *a) {
 }
 
 /* Online: the same glide as Enemy_SlideToSavedPos10, over 10 frames, for the monster whose steps are D_0074FF70 (entry
-   0xA of D_0074FF30), with motion 5 blended over 10 frames (func_00701F10).
+   0xA of D_0074FF30), with motion 5 blended over 10 frames (Enemy41_StartMotion).
    In: a, the monster. Out: nothing.
    Name: worked out from what it does.
 
@@ -2085,7 +2085,7 @@ void Enemy_SlideToSavedPos10B(ActorF2 *a) {
         a->unkCC8[1] = a->unkCC8[1] / (f32)a->unkCD4;
         a->unkCC8[2] = a->unkCC8[2] / (f32)a->unkCD4;
         a->unkCD8 = a->unkCD8 / Identity_S16(a->unkCD4);
-        func_00701F10(a, 5, 0, 0.0f, 10.0f);
+        Enemy41_StartMotion(a, 5, 0, 0.0f, 10.0f);
         break;
     case 1:
         Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
@@ -2135,9 +2135,9 @@ void Enemy_SlideToSavedPos10C(ActorF2 *a) {
             break;
         default:
             if (a->unkCE2 != 0) {
-                func_00708360(a, 4, 0, 0.0f, 10.0f);
+                Enemy41_StartMotionB(a, 4, 0, 0.0f, 10.0f);
             } else {
-                func_00708360(a, 3, 0, 0.0f, 10.0f);
+                Enemy41_StartMotionB(a, 3, 0, 0.0f, 10.0f);
             }
         }
         break;

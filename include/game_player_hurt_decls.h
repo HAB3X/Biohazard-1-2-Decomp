@@ -15,7 +15,7 @@ void Char_KnockDownF2(DrawObjFull *o, s32 a);
 void Actor_DieHiddenLoud(DrawObjFull *o);
 void Actor_DieHiddenLoudB(DrawObjFull *o);
 void Actor_DieHiddenLoudC(DrawObjFull *o);
-s32 tick_action_four_zero_health_motion_then_gauge_dependent_recovery_or_terminal_state_candidate(DrawObjFull *o);
+void Char_StepCollapse(DrawObjFull *o);
 void Char_StepDeathFall(DrawObjFull *o);
 void Char_StepDead(DrawObjFull *o);
 void Char_RemoveDeadFromGame(DrawObjFull *o);

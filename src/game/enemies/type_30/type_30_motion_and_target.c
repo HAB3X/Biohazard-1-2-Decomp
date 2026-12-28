@@ -22,7 +22,7 @@
 /* Functions from other files. */
 s32 Npc_MayInteractWith(Thing *t, void *p, u32 range, s32 a, f32 far);
 void Enemy30_PickRandomStep(Thing *t);
-s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);   /* > 0: the motion has ended */
+s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);   /* > 0: the motion has ended */
 void set_action_and_step_keeping_previous(Thing *t, s32 act, s32 step);
 void choose_approach_or_contact_step(Thing *t);
 
@@ -53,7 +53,7 @@ void switch_motion_with_action_blend(Thing *t, s32 motion) {
         }
         Enemy_StartMotion(t, motion, 0.0f, blend);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     }
 }
 

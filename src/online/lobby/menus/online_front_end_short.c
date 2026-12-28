@@ -25,6 +25,10 @@
 #endif
 int load_missing_lobby_textures();
 
+#ifdef VERSION_F1_US
+void load_big_font(void);
+#endif
+
 /* Loads what the lobby needs: the font, the lobby's pictures and the dictionary the on-screen keyboard uses to turn
    kana into kanji (none when it cannot be loaded). Runs when the front end starts or starts again.
    Name: worked out from what it does.
@@ -39,6 +43,8 @@ void Lobby_LoadFontAndDictionary(void) {
 
 #ifdef VERSION_F2
     load_eighth_font_into_own_block();
+#elif defined(VERSION_F1_US)
+    load_big_font();
 #else
     load_font_and_start_text_list(7);
 #endif
@@ -48,7 +54,7 @@ void Lobby_LoadFontAndDictionary(void) {
     /* Load the dictionary; when it loaded, hand it to the keyboard, else tell the keyboard there is none. */
     loaded = load_lobby_dictionary_into_workspace();
     if (loaded != 0) {
-        AskRom_SetDictionary(gScreenWorkMem[0] + BY_GAME(0x47640, 0x32100), loaded);
+        AskRom_SetDictionary(gScreenWorkMem[0] + BY_GAME(0x47640, F2_WEST(0x32100, 0x38000)), loaded);
         return;
     }
     AskRom_SetDictionary(0, 0);
@@ -70,7 +76,11 @@ void FrontEnd_FirstScreen(void) {
     case 0:
         /* Step 0: black background, load font file 7 and use it. */
         set_background_colour(0);
+#ifdef VERSION_F1_US    /* US File 1 calls a function of its main program that takes nothing (SLUS_207.65 0x1B4A60) */
+        load_big_font();
+#else
         load_font_and_start_text_list(7);
+#endif
         set_active_font_render_flag(1);
         w[0x41B]++;
         break;
@@ -84,8 +94,8 @@ void FrontEnd_FirstScreen(void) {
         }
         w[0x41A] = 1;
         w[0x41B] = 0;
-        *(s32 *)(w + 0x53C) = 0xE10;
-        Lobby_GetTimeLimit(w + 0x540);
+        *(s32 *)(w + NFU(0x53C)) = 0xE10;
+        Lobby_GetTimeLimit(w + NFU(0x540));
         gBrowserLeaving = 0;
         break;
     }
@@ -193,7 +203,8 @@ int memcpy();           /* Code note: declared with no argument list, as the ori
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void Download_TakeList(NetResult res) {
+void Download_TakeList(NET_RES(res)) {
+    NET_RES_TAKE(res)
     u8 count;
     ObDlRow *rows;
     s32 i;

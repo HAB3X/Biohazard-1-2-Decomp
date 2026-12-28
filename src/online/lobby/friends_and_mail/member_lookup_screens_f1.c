@@ -2,6 +2,7 @@
 /* NETWK.BIN, File 1: the member page and the user search: finding a member by name or from the saved list, then
    joining their room. */
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/types_4.h"
 #include "capcom/sk_g.h"
 #include "netwk_front.h"
@@ -40,7 +41,7 @@ s32 init_member_lookup_modal(u8 *w, NetFriendMenu *m) {
     /* Go on to phase 1, the menu. */
     m->screen++;
     /* Clear the last search's answer: the member's place and message (0x20A bytes from 0xFA8). */
-    memset(w + 0xFA8, 0, 0x20A);
+    memset(w + NFU(0xFA8), 0, 0x20A);
     /* Work on a copy of the saved friends (tmp_friend_data). */
     FriendData_CopyToTemp();
     /* Remove the last screen's parts, then add the header and the menu. */
@@ -64,10 +65,10 @@ s32 UserSearch_RunMenu(u8 *w, NetFriendMenu *m) {
     case 0:
         /* Step 0: move the cursor over the four entries. */
         m->unkC = 0;
-        cursor_nav_byte(&m->cursor, 3, 3);
+        cursor_nav_byte(&m->cursor, F1_US(3, 2), 3);
         /* Confirm: entries 2 and 3 buzz (sound 5) until a 6-character ID is typed; else flash the entry and wait 8
            frames (sound 1, the confirm sound). */
-        if (input_pressed(CTRL_CONFIRM) != 0) {
+        if (input_pressed(PAD_OK) != 0) {
             if ((m->cursor == 2 || m->cursor == 3) && UserSearch_IsIdLengthValid((NetFrontWork *)w) == 0) {
                 request_bank12_sound_by_event(5);
             } else {
@@ -77,7 +78,7 @@ s32 UserSearch_RunMenu(u8 *w, NetFriendMenu *m) {
                 m->wait = 8;
                 request_bank12_sound_by_event(1);
             }
-        } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
+        } else if (input_pressed(PAD_BACK) != 0) {
             /* Cancel: the cancel sound, and leave the user search. */
             request_bank12_sound_by_event(2);
             return -2;
@@ -100,6 +101,13 @@ s32 UserSearch_RunMenu(u8 *w, NetFriendMenu *m) {
                 m->step = 0;
                 m->sub = 0;
                 break;
+#ifdef VERSION_F1_US
+            case 2:
+                m->screen = 5;
+                m->step = 0;
+                m->sub = 0;
+                break;
+#else
             case 2:
                 /* Write a message (phase 4); close the menu's parts first. */
                 m->screen = 4;
@@ -113,6 +121,7 @@ s32 UserSearch_RunMenu(u8 *w, NetFriendMenu *m) {
                 m->step = 0;
                 m->sub = 0;
                 break;
+#endif
             }
         }
         break;
@@ -202,7 +211,7 @@ void init_member_id_keyboard(NetFrontWork *w, NetFriendMenu *m) {
     m->step++;
     m->sub = 0;
     SoftKeyboard_pos_set(76.0f, 0x118);
-    SoftKeyboard_set(1, 6, 6, w->memberId);
+    SoftKeyboard_set(1, F1_US(6, 0), F1_US(6, 0xF), w->memberId);
 }
 
 /* Reads the member ID keyboard each frame. When the player confirms, it looks the ID up in the saved friends and copies
@@ -225,7 +234,7 @@ void MemberId_ReadKeyboard(NetFrontWork *w, NetFriendMenu *m) {
         memset(w->memberId + 8, 0, 0x14);
         i = find_first_name_row((NetListName *)tmp_friend_data, 0x32, w->memberId);
         if (i != -1) {
-            strncpy(w->memberId + 8, (char *)&((NetListName *)tmp_friend_data)[i].name[8], 0x10);
+            strncpy(w->memberId + 8, (char *)&((NetListName *)tmp_friend_data)[i].name[NET_ID_LEN], 0x10);
         }
     case -1:
         /* Falls through from case 1: either way, back to the menu (phase 1) and close the keyboard. */
@@ -509,6 +518,9 @@ void MemberSearch_Start(u8 *w, NetFriendMenu *m) {
         if (m->wait <= 0) {
             m->step++;
             m->sub = 0;
+#ifdef VERSION_F1_US
+            m->wait = 0x384; /* SLUS_207.65 waits up to 900 frames for the answer */
+#endif
             UserSearch_RequestMember((NetFrontWork *)w);
         }
         break;
@@ -573,7 +585,7 @@ void MemberSearch_ShowError(u8 *w, NetFriendMenu *m) {
             m->wait = 0x4C;
             /* Code note: w goes in a third time though create_modal_for_tagged_text does not use it; the original does
                this, so ours must. */
-            create_modal_for_tagged_text(0x14, (s32)w + 0x5C8, w);
+            create_modal_for_tagged_text(0x14, (s32)w + NFU(0x5C8), w);
         }
         break;
     case 1:
@@ -796,8 +808,8 @@ void poll_member_room_join_async_result(u8 *w, NetFriendMenu *m) {
     }
 }
 
-void RoomDetails_TakeAnswer(NetResult);
-void MemberEnter_TakeAreaAnswer(NetResult);
+void RoomDetails_TakeAnswer(NET_RES_T);
+void MemberEnter_TakeAreaAnswer(NET_RES_T);
 void UserSearch_OpenMemberFloor(NetFrontWork *);
 
 /* Checks the member's room before the player goes in. It asks for the room's details, then refuses when we are not on a
@@ -891,6 +903,7 @@ void validate_found_member_room(NetFrontWork *w, RoomEnterStep *s) {
             create_predefined_modal_text_callback((s8)s->msg);
             start_request_timeout();
             w->awaitedRequest = 0x13;
+            NET_ROOMS_STEP(w);
             Room_RequestLeave(MemberEnter_TakeAreaAnswer);
         }
         break;
@@ -927,7 +940,8 @@ void validate_found_member_room(NetFrontWork *w, RoomEnterStep *s) {
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void RoomDetails_TakeAnswer(NetResult res) {
+void RoomDetails_TakeAnswer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && (u8)(u8)gNetFrontAwaitedRequest[0] == 8) {
         NetLobbySel *s = gLobbySelection;
 
@@ -956,7 +970,8 @@ void RoomDetails_TakeAnswer(NetResult res) {
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void MemberEnter_TakeAreaAnswer(NetResult res) {
+void MemberEnter_TakeAreaAnswer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x13) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -983,8 +998,8 @@ s32 UserSearch_IsIdLengthValid(NetFrontWork *w) {
     return 0;
 }
 
-void MessageSend_TakeAnswer(NetResult);
-void Mail_RequestSend(char *, char *, void (*)(NetResult));
+void MessageSend_TakeAnswer(NET_RES_T);
+void Mail_RequestSend(char *, char *, void (*)(NET_RES_T));
 
 /* Sends the typed message to the typed member ID (request 0x1C). The answer comes to MessageSend_TakeAnswer. In: w, the
    front end's work.
@@ -1008,7 +1023,8 @@ void UserSearch_SendMessage(NetFrontWork *w) {
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void MessageSend_TakeAnswer(NetResult res) {
+void MessageSend_TakeAnswer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x1C) {
         gNetFrontAwaitedRequest[0] = 0;
         gNetFrontStep[0] = 1;
@@ -1022,7 +1038,7 @@ void MessageSend_TakeAnswer(NetResult res) {
     }
 }
 
-void MemberSearch_TakeAnswer(NetResult);
+void MemberSearch_TakeAnswer(NET_RES_T);
 
 /* Asks the server where the member with the typed ID is (request 0x1D). The answer comes to MemberSearch_TakeAnswer.
    In: w, the front end's work.
@@ -1036,7 +1052,7 @@ void UserSearch_RequestMember(NetFrontWork *w) {
     w->requestResult = 0;
     start_request_timeout();
     w->awaitedRequest = 0x1D;
-    LobbyReq_SearchUser(w->memberId, MemberSearch_TakeAnswer);
+    LobbyReq_SearchUser(w->memberId + NET_KEY_OFS, MemberSearch_TakeAnswer);
 }
 
 void cnLBS_Get_SerchUserPlaceMessage(u8 *);
@@ -1048,7 +1064,8 @@ void cnLBS_Get_SerchUserPlaceMessage(u8 *);
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void MemberSearch_TakeAnswer(NetResult res) {
+void MemberSearch_TakeAnswer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x1D) {
         gNetFrontAwaitedRequest[0] = 0;
         gNetFrontStep[0] = 1;
@@ -1065,7 +1082,7 @@ void MemberSearch_TakeAnswer(NetResult res) {
     }
 }
 
-void MemberEnter_TakeAnswer(NetResult);
+void MemberEnter_TakeAnswer(NET_RES_T);
 
 /* Asks the server to take us to the member's level, area and floor (request 0x1E). The answer comes to
    MemberEnter_TakeAnswer. In: obj, the front end's work; o, not read.
@@ -1092,7 +1109,8 @@ void UserSearch_RequestEnter(s32 obj, u8 *o) {
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void MemberEnter_TakeAnswer(NetResult res) {
+void MemberEnter_TakeAnswer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x1E) {
         gNetFrontAwaitedRequest[0] = 0;
         gNetFrontStep[0] = 1;
@@ -1211,7 +1229,8 @@ s32 MatchEntry_Enter(s8 *w) {
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void MatchEntry_TakeEnterAnswer(NetResult res) {
+void MatchEntry_TakeEnterAnswer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x16) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -1230,7 +1249,8 @@ void MatchEntry_TakeEnterAnswer(NetResult res) {
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void MatchEntry_TakeCancelAnswer(NetResult res) {
+void MatchEntry_TakeCancelAnswer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x17) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -1268,9 +1288,9 @@ void run_member_page(u8 *w) {
                 w[0xF] = 0;
                 w[0x10] = 0;
                 w[0x11] = 0;
-                w[0x8D6] = 0;
-                w[0x8D7] = *(s8 *)(w + 0x448);
-                w[0x8D8] = 0;
+                w[NFU(0x8D6)] = 0;
+                w[NFU(0x8D7)] = *(s8 *)(w + 0x448);
+                w[NFU(0x8D8)] = 0;
             } else if (*(s8 *)w == 4) {
                 /* Back to the room (screen 4), at its step 6. */
                 w[0xE] = 0;
@@ -1425,13 +1445,13 @@ void navigate_saved_members(u8 *screen, NetFriendMenu *m) {
         cursor_nav_byte(&m->choice, 1, 3);
     }
     /* Confirm: flash, wait 8 frames. */
-    if (m->rowCount != 0 && input_pressed(CTRL_CONFIRM) != 0) {
+    if (m->rowCount != 0 && input_pressed(PAD_OK) != 0) {
         m->step++;
         m->sub = 0;
         m->unkB = 1;
         m->wait = 8;
         request_bank12_sound_by_event(1);
-    } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
+    } else if (input_pressed(PAD_BACK) != 0) {
         /* Cancel: back to the search menu (phase 1, cursor on entry 0). */
         request_bank12_sound_by_event(2);
         m->screen = 1;
@@ -1456,12 +1476,12 @@ void MessageEntry_Choose(u8 *screen, NetFriendMenu *m) {
     case 0:
         /* Sub-step 0: move the cursor; confirm flashes and waits 8 frames. */
         cursor_nav_byte(&m->cursor, 2, 3);
-        if (input_pressed(CTRL_CONFIRM) != 0) {
+        if (input_pressed(PAD_OK) != 0) {
             m->sub++;
             m->unkB = 1;
             m->wait = 8;
             request_bank12_sound_by_event(1);
-        } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
+        } else if (input_pressed(PAD_BACK) != 0) {
             /* Cancel: the cursor to "back". */
             if (m->cursor != 2) {
                 request_bank12_sound_by_event(2);
@@ -1508,10 +1528,12 @@ void apply_saved_member_selection(u8 *screen, NetFriendMenu *m) {
         switch (m->choice) {
         case 0:
             /* Choice 0: clear the ID, comment and message (0x9D bytes from 0xF09). */
-            memset(screen + 0xF09, 0, 0x9D);
+            memset(screen + NFU(0xF09), 0, US_F1(0xA5, 0x9D));
             /* Copy the friend's ID (8 bytes), then their comment (16 bytes); a friend's entry is 48 bytes. */
-            strncpy((char *)screen + 0xF0A, (char *)tmp_friend_data + (m->row + m->cursor) * 0x30, 8);
-            strncpy((char *)screen + 0xF12, (char *)tmp_friend_data + (m->row + m->cursor) * 0x30 + 8, 0x10);
+            strncpy((char *)screen + NFU(0xF0A), (char *)tmp_friend_data + (m->row + m->cursor) * NET_FRIEND_SIZE,
+                    NET_ID_LEN);
+            strncpy((char *)screen + NFU(0xF12), (char *)tmp_friend_data + (m->row + m->cursor) * NET_FRIEND_SIZE
+                    + NET_ID_LEN, 0x10);
             m->screen = 1;
             m->step = 0;
             m->sub = 0;
@@ -1546,13 +1568,13 @@ void service_member_lookup_modal(u8 *o) {
     case 0:
         /* First frame: clear the search's 32-byte state and run phase 0. */
         w[0xE] = 1;
-        memset(w + 0x8D0, 0, 0x20);
-        dispatch_member_lookup_phases(w, (NetFriendMenu *)(w + 0x8D0));
+        memset(w + NFU(0x8D0), 0, 0x20);
+        dispatch_member_lookup_phases(w, (NetFriendMenu *)(w + NFU(0x8D0)));
         break;
     case 1:
         /* Later frames: run the current phase. */
     case 2:
-        switch (dispatch_member_lookup_phases(w, (NetFriendMenu *)(w + 0x8D0))) {
+        switch (dispatch_member_lookup_phases(w, (NetFriendMenu *)(w + NFU(0x8D0)))) {
         case -2:
             w[1] = 0;
             /* Back to the room (screen 4), at its step 6. */
@@ -1568,9 +1590,9 @@ void service_member_lookup_modal(u8 *o) {
                 w[0xF] = 0;
                 w[0x10] = 0;
                 w[0x11] = 0;
-                w[0x8D6] = 0;
-                w[0x8D7] = w[0x448];
-                w[0x8D8] = 0;
+                w[NFU(0x8D6)] = 0;
+                w[NFU(0x8D7)] = w[0x448];
+                w[NFU(0x8D8)] = 0;
             } else {
                 /* Back to the lobby list (step 4) when it was open, else to step 0. */
                 if (((NetFrontWork *)w)->lobbyListOpen != 0) {
@@ -1623,3 +1645,27 @@ s32 dispatch_member_lookup_phases(s8 *screen, NetFriendMenu *m) {
     }
     return -1;
 }
+
+/* The parts of the user search's header (RoomHeader_MakeWidgets): for its menu, then for the saved member list. Each
+   has its picture, place, a byte not known yet, its own number, and its task. Picture -1 ends a list. */
+NetRowDef D_005E9B10[5] = {
+    { 0x71, 0, 0, 0, { 0, 0 }, (s32)MailView_Draw },
+    { 0x7E, 0, 0, 0, { 0, 0 }, (s32)FriendWidget_Light },
+    { 0x7F, 0, 0, 1, { 0, 0 }, (s32)FriendWidget_Light },
+    { 0x80, 0, 0, 2, { 0, 0 }, (s32)FriendWidget_Light },
+    { -1, 0, 0, 0, { 0, 0 }, 0 },
+};
+
+NetRowDef D_005E9B50[11] = {
+    { 0x76, 0, 0, 0, { 0, 0 }, (s32)FriendList_DrawSaved },
+    { 0x69, 0, 0, 0, { 0, 0 }, (s32)func_005B9290 },
+    { 0x6A, 0, 0, 1, { 0, 0 }, (s32)func_005B9290 },
+    { 0x68, 1, 0, 2, { 0, 0 }, (s32)func_005B9290 },
+    { 0x68, 2, 0, 3, { 0, 0 }, (s32)func_005B9290 },
+    { 0x68, 3, 0, 4, { 0, 0 }, (s32)func_005B9290 },
+    { 0x68, 4, 0, 5, { 0, 0 }, (s32)func_005B9290 },
+    { 0x68, 5, 0, 6, { 0, 0 }, (s32)func_005B9290 },
+    { 0x68, 6, 0, 7, { 0, 0 }, (s32)func_005B9290 },
+    { 0x68, 7, 0, 8, { 0, 0 }, (s32)func_005B9290 },
+    { -1, 0, 0, 0, { 0, 0 }, 0 },
+};

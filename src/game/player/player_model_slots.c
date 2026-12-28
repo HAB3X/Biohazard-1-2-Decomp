@@ -61,8 +61,8 @@ void Player_ResetProgress(DrawObjFull *obj) {
 
 /* Sets up a player character as character `kind` when its model is loaded (model_loading.c): what the player sees is
    the character standing in the room with its own model, health and animations. When the characters are set up
-   already (the game-wide byte gGame.unk2B is set) and no cut-scene message plays, it only puts the character back at
-   its saved start spot (unless the options' byte unk18 is set; what those two bytes stand for is not known yet).
+   already (the game-wide byte gGame.charactersSetUp is set) and no cut-scene message plays, it only puts the character
+   back at its saved start spot (unless it came through a door, gOptions.doorTaken).
    Step map: 1 the slot, the update and draw jobs and the model; 2 which model parts show (an NPC model hides some);
    3 health, size and weight from the character's tables (or an NPC model's own set-up); 4 health, condition and held
    item carried over from the saved player records (D_002FC4D0) when the carry-over byte D_002F88D0[0] is set (where it
@@ -83,7 +83,7 @@ void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
     u32 i;
     u32 k;
 
-    if (gGame.unk2B == 0 || gGame.msgPlaying != 0) {
+    if (gGame.charactersSetUp == 0 || gGame.msgPlaying != 0) {
         obj->active = 1;
         obj->kind = slot;
         obj->index = slot;
@@ -179,7 +179,7 @@ void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
         /* 6: feet placed on the floor, and how hard it is to push */
         Char_SetupLegIk(obj);
         obj->weight = Actor_GetPushWeight(obj);
-    } else if (gOptions.unk18 == 0) { /* set up already: back to its saved start spot, if it has one */
+    } else if (gOptions.doorTaken == 0) { /* set up already: back to its saved start spot, if it has one */
         Char_SetupLegIk(obj);
         if (obj->startPos[0] != 0.0f || obj->startPos[1] != 0.0f || obj->startPos[2] != 0.0f
                 || obj->startHeading != 0) {

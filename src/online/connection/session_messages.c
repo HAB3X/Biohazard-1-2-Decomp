@@ -44,6 +44,13 @@ int CnInetCheckMcsPacket2(void *msg, s32 *len);
 void CCnNetMsg_CnPurgeData(CCnNetMsg *, int);
 int CCnNetMsgBob_CnGetReadSize(CCnNetMsg *);
 
+#ifndef VERSION_F2
+/* The session's socket; -1 while there is none.
+   Games: File 1 only.
+   Versions: Japanese. */
+s32 _mcs_sock = -1;
+#endif
+
 /* Receives up to 900 bytes from the socket (the numbered line to the other computer) into the message, no more than it
    has room for, and answers the byte count (below 0 for an error). Runs every frame of an online game when the server
    has sent something (CnInetMcsReceive).

@@ -67,7 +67,8 @@ void FlagBank_Set(u32 n);
 void EvFlag_PutAsOurs(s32 id, s32 on);
 struct Shot *Shot_CreateAt();
 s32 Job_CheckGuideStep();
-void func_0070AE60(void);
+struct TwoCurveTask;
+void Task_StepModelByTwoCurves(struct TwoCurveTask *t);
 
 void Job_StartCallbackAndRelease(Job *job);
 void Job_RunClaimSteps(Job *job);

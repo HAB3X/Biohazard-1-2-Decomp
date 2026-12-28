@@ -501,3 +501,13 @@ s32 Scissortail_CannotStepSideways(Thing *t, s16 yaw, s8 side, f32 *normal) {
     }
     return 0;
 }
+
+#ifndef VERSION_F2
+/* Two lists Scissortail_Init picks from as it makes one. What the records they point at hold is not known yet.
+   Games: File 1 only.
+   Versions: Japanese. */
+void *D_006DE8A8[3] = { D_006DE7F0, D_006DE830, D_006DE870 };
+/* Games: File 1 only.
+   Versions: Japanese. */
+void *D_006DE960[3] = { D_006DE8C0, D_006DE8C0, D_006DE910 };
+#endif

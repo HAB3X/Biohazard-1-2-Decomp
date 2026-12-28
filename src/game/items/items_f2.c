@@ -18,12 +18,9 @@
 #include "batch_gameplay_step.h"
 #include "game_items_types.h"
 #include "game_items_f2_decls.h"
-
-extern u8 gRoomItemId[];
-#ifdef NON_MATCHING /* registers: the original masks the id into a2 and keeps a1 for the call; 14 words off */
-void Actor_EnterStepB6(DrawObjFull *a);
-void Actor_EnterStepB8(DrawObjFull*);
-#endif
+#include "char_start_item_step_f2.h"
+#include "item.h"
+#include "enums/item_id.h"
 
 
 /* Works out the damage a character's attack does to an enemy.
@@ -152,42 +149,38 @@ s16 Attack_CalcPlainDamage(Thing *a, DrawObjFull *b, u8 *rec, u8 *out, f32 mult)
     }
     return r;
 }
-#ifdef NON_MATCHING /* registers: the original masks the id into a2 and keeps a1 for the call; 14 words off */
-
 /* Starts the character's step for using one of a few special items, by the item: the coin (0x193) starts step 0xB6
    (two animations one after the other, Actor_EnterStepB6); the time bomb (0xA0) and the three scenario items that are
    put down (0x3201, 0x2B02, 0x2CF4) start step 0xB8 (Actor_EnterStepB8). For the time bomb, when the character is run
-   by this machine, it first also sets one byte of the game's memory (at 0x38AE15) to 1 and adds one to a count (at
-   0x38ADE4); what those two record is not known yet. Returns 1 when the item was one of them, 0 for any other.
+   by this machine, it first also notes that a bomb was put down (D_0038AE15, which greys a heading of the
+   results) and counts it (D_0038ADE4). Returns 1 when the item was one of them, 0 for any other.
 
-   Not finished: this C does not rebuild the original yet, so the build uses the original's machine code (the
-   original keeps the item number in a different working place; 14 machine words differ).
-   Runs when a character uses an item from File 2's item screen (Item_UsePickedSlot, File 2's "use" action, not turned
-   into C yet).
-
+   Runs when a character uses an item from File 2's item screen (Item_UsePickedSlot, File 2's "use" action).
+   In: o, the character; slot, the item's place among the room's items.
+   match: the coin's step is given the item too, which it does not use.
    Games: File 2 only.
    Versions: Japanese. */
-s32 func_0061FFC0(ActorD *a, s32 id) {
-    switch (*(u16 *)(gRoomItemId + (id & 0xFF) * 0x3C)) {
-    case 0x193:
-        Actor_EnterStepB6(a);
+s32 Char_StartItemStep(DrawObjFull *o, u8 slot) {
+    switch (gRoomItems[slot].itemId) {
+    case ITEM_COIN:
+        Actor_EnterStepB6(o, slot);
         break;
-    case 0xA0:
-        if (is_locally_controlled_actor((Character *)a) == 1) {
-            *(u8 *)0x38AE15 = 1;
-            *(s32 *)0x38ADE4 += 1;
+    case ITEM_TIME_BOMB:
+        if (is_locally_controlled_actor(o) == 1) {
+            D_0038AE15[0] = 1;
+            D_0038ADE4[0]++;
         }
+        /* fall through: a bomb is put down like the others */
     case 0x3201:
     case 0x2B02:
     case 0x2CF4:
-        Actor_EnterStepB8(a, id);
+        Actor_EnterStepB8(o, slot);
         break;
     default:
         return 0;
     }
     return 1;
 }
-#endif
 
 /* Reads a value off a curve made of points (value, time), joined by straight lines.
 

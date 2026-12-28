@@ -1,9 +1,7 @@
 /* FILE 1 ONLY | game > player > player_25_f1.c */
 /* File 1's pieces of the player and NPC code not yet sorted: special hurt steps, firing while held, facing a wall,
    a player whose virus gauge filled, a player's once-a-frame update and what runs after all players moved (head,
-   face, play record), round-by-round loading, member notices, the update of NPC models 0x64 and 0x6A, and four near
-   misses kept for later work. A "near miss" is C that does not yet rebuild the original byte for byte; the game uses
-   the original machine code for it, and this C is built only when the project is asked for drafts. Frames: 30 a
+   face, play record), round-by-round loading, member notices, and the update of NPC models 0x64 and 0x6A. Frames: 30 a
    second. Distances are in game units.
 
    Games: File 1 only.
@@ -39,11 +37,6 @@
 #include "player_25_f1_decls.h"
 #include "ctrl_bits.h"
 #include "enums/actor_type.h"
-#include "motion_slots.h"
-
-s32 Motion_IsLayoutCompatible(Thing *t, s64 slot);
-
-s8 advance_motion_with_temp_track_ids(f32 tick, DrawObjFull *o);
 
 /* A weapon kind's record: its flags. */
 
@@ -63,7 +56,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0xAA8];
     f32 unkAA8;
-    u8 padAAC[0xB99 - 0xAAC];
+    u8 padAAC[CHR(0xB99) - CHR(0xAAC)];
     u8 unkB99;
     u8 unkB9A;
     u8 padB9B[0xBBE - 0xB9B];
@@ -75,7 +68,7 @@ typedef struct {
 
 /* The alignment target of an actor, which object.h does not name yet. */
 typedef struct {
-    u8 pad0[0xC34];
+    u8 pad0[CHR(0xC34)];
     f32 target[3];
     u8 padC40[0xC4C - 0xC40];
     s16 targetYaw;
@@ -111,83 +104,6 @@ s32 Player_StepReduced(Npc *n);
 s32 Npc_GetLifeStatus(Npc *n);
 void dispatch_class64_script_phases(Npc *n);
 s32 Npc_StepConversationTurn(Npc *n, u8 *c);
-
-/* 1 word differs: after the first switch the original jumps to a shared return-0 with a nop, mine fills the delay slot
-   with the return-0 load */
-#ifdef NON_MATCHING
-
-/* A near miss kept for later work (see the file top). Answers 1 when the character's animation `slot` suits the
-   one-layer trick of advance_motion_with_temp_track_ids: no such animation, or a player or NPC whose animation's
-   layout number (the second number of its record) is 0x16, or 0x49 in form 1 and 0x24 otherwise; else 0.
-   When it runs: from advance_motion_with_temp_track_ids, each time a character's animation moves on. The player sees
-   nothing of it.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
-s32 Motion_IsLayoutCompatible(Thing *t, s64 slot) {
-    MotionSlots *set = t->motions[0];
-    s16 *m;
-    s32 n = (s16)slot;
-    s32 h = set->slot[(n / 100) * 200 + (n % 100) * set->stride - set->base];
-
-    if (h == 0) {
-        return 1;
-    }
-    m = (s16 *)mflRetrieve(h);
-    if (t->type != ACTOR_TYPE_NPC && t->type != ACTOR_TYPE_PLAYER) {
-        return 0;
-    }
-    if (t->form == 1) {
-        switch (m[1]) {
-        case 0x16:
-        case 0x49:
-            return 1;
-        }
-    } else {
-        switch (m[1]) {
-        case 0x16:
-        case 0x24:
-            return 1;
-        }
-    }
-    return 0;
-}
-#endif
-#ifdef NON_MATCHING   /* 3 of 59 words: the original keeps the step result in v0 across the restore call. It matches
-when Model_RestoreBoneParts is a static function of this file, so it belongs in that function's
-unit */
-
-/* Code note: 3 of its 59 machine words still differ. It rebuilds exactly when the bone-part helper it calls sits in
-   this same file, so it belongs with that helper; the game uses the original machine code meanwhile.
-   A near miss kept for later work (see the file top). Moves a character's animation layers on by `tick`
-   animation frames and answers what the first layer's move answers (above 0: it ended). With a one-layer set that suits
-   (Motion_IsLayoutCompatible) it hides some bone parts for the move and puts them back after. scripted_actor_motion.c
-   and player_3.c call it.
-   Name: worked out from what it does (first given by a fan's label list).
-
-   Games: File 1 only.
-   Versions: Japanese. */
-s8 advance_motion_with_temp_track_ids(f32 tick, DrawObjFull *o) {
-    u8 *set = o->motions[0];
-    s32 i;
-    s8 r;
-
-    if (set[1] == 1) {
-        if (Motion_IsLayoutCompatible((Thing *)o, (s16)o->unk1F2)) {
-            Model_ClearBonePartsForMotion((Enemy *)o, (s16)o->unk1F2);
-            r = advance_track_and_extract_motion(o, 0, tick);
-            Model_RestoreBoneParts((Enemy *)o);
-            return r;
-        }
-        return Actor_AdvanceMainMotion(o, tick);
-    }
-    for (i = set[0] + 1; (u32)i < (u32)(set[0] + set[1]); i++) {
-        advance_track_and_extract_motion(o, i, tick);
-    }
-    return advance_track_and_extract_motion(o, set[0], tick);
-}
-#endif
 
 /* When a character is hit during some special animations, this picks the hurt step at once instead of the usual one,
    and answers 1 (player.c's hit handling calls it): motionKind 0xB in step 0x47 falls (action 3, step 0, height class
@@ -291,41 +207,6 @@ s32 ready_held_item_use(DrawObjFull *o) {
     }
     return 0;
 }
-/* 35 words (the original keeps the element addresses of both vectors in saved registers); next: try pointer locals for
-   the three components */
-#ifdef NON_MATCHING
-
-/* A near miss kept for later work (see the file top). Puts `out` part way from `from` to `to`, eased in
-   and out (a Hermite curve): `elapsed` out of `total` frames of the move (all the way when total is 0). The walks to a
-   spot and paired grabs use it; you see the character glide smoothly into place.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
-void interpolate_position_smooth(f32 *out, f32 *from, f32 *to, f32 elapsed, f32 total) {
-    f32 delta[3];
-    f32 progress;
-    f32 dist;
-
-    if (total == 0.0f) {
-        progress = 1.0f;
-    } else {
-        progress = elapsed / total;
-    }
-    progress = plFCVFcurveInterpolateHermite(progress, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f);
-    delta[0] = to[0] - from[0];
-    delta[1] = to[1] - from[1];
-    delta[2] = to[2] - from[2];
-    dist = progress * flAbs(flvecCalcLength(delta));
-    flvecNormalize(delta);
-    delta[0] *= dist;
-    delta[1] *= dist;
-    delta[2] *= dist;
-    out[0] = from[0] + delta[0];
-    out[1] = from[1] + delta[1];
-    out[2] = from[2] + delta[2];
-}
-#endif
 
 /* Works out where a character should stand to face the wall it touches: `radius` game units out from the touch point,
    facing the wall. With a `tolerance` (an angle; 0x10000 is a full turn) it answers 0 when the character faces further
@@ -354,50 +235,56 @@ s32 prepare_contact_alignment(DrawObjFull *o, s32 tolerance, f32 radius) {
     v->targetYaw = (s16)yaw + 0x8000;
     return 1;
 }
-/* 78 words (the original keeps five saved registers for the record walk and the table rows); next: try the table rows
-   as pointers advanced with the record */
-#ifdef NON_MATCHING
 
-/* A near miss kept for later work (see the file top). Sets an NPC up from its model's records: its health (a random
-   maximum in its health band, times its start fraction), speed, turn rate, size and three more values the code copies
-   without showing their use (two bytes and a number at 0xAA8, 0xB99 and 0xBBE). Runs
-   when an NPC or a picture model is set up (player_model_slots.c, screen_pictures.c).
+
+/* Sets up an NPC that has a custom id (o->npcModel, counted from 1): gives it its health, its three modifiers and
+   its size from the tables for that id.
+   When it runs: when an NPC or a picture model is set up (player_model_slots.c, screen_pictures.c); the player sees
+   the NPC at its own size.
+   In: o, the NPC. Nothing happens when npcModel is 0.
+   The id's record (gNpcIdRecords, which ends at id 999) names a health band; the full health is drawn at random
+   between the band's lowest and highest (D_006E6C10), and the health it starts with is that times a fraction
+   (D_0023AE68). unkBBE, unkBC0 and unkBC4 come from the record, unkB99, unkB9A, unkAA8 and the size (the same on
+   all three axes) from the id's row of gNpcModelTable; what the unk members are for is not known yet.
+   Code note (match): the id is narrowed to 16 bits before 1 is taken off, the random number is used as 16 bits, and
+   the row is indexed again at each use; all three give the original's code.
    Name: worked out from what it does.
-
    Games: File 1 only.
    Versions: Japanese. */
 void initialize_custom_actor(DrawObjFull *o) {
     CustomView *v = (CustomView *)o;
     CustomRecord *rec = gNpcIdRecords;
+    s32 npc;
     s32 id;
-    s32 hi;
-    s32 lo;
-    CustomIdRow *row;
-    f32 size;
+    s32 band;
+    s16 lo;
 
-    if (o->npcModel != 0) {
-        id = o->npcModel - 1;
-        while (rec->id != 0x3E7 && rec->id != id) {
+    npc = o->npcModel;
+    if (npc != 0) {
+        /* Find the id's record; the list ends at id 999, whose record serves any id not listed. */
+        id = (u16)npc - 1;
+        while (rec->id != 0x3E7) {
+            if (rec->id == id) {
+                break;
+            }
             rec++;
         }
-        lo = D_006E6C10[rec->healthBand & 7].lo;
-        hi = D_006E6C10[rec->healthBand & 7].hi;
-        row = &gNpcModelTable[id];
-        o->maxHp = lo + random_number(0) % (hi - lo + 1);
+        /* Health: a random amount inside the record's band, then the starting fraction of it. */
+        band = rec->healthBand & 7;
+        lo = D_006E6C10[band].lo;
+        o->maxHp = lo + (u16)random_number(0) % (D_006E6C10[band].hi - lo + 1);
         o->hp = (f32)o->maxHp * D_0023AE68[rec->healthFraction & 7];
+        /* Modifiers from the record and from the id's row. */
         v->unkBBE = rec->flagByte;
         v->unkBC0 = D_006E6BD0[rec->speedBand & 7];
         v->unkBC4 = rec->turnRate;
-        v->unkB99 = row->byte2;
-        v->unkB9A = row->byte3;
-        v->unkAA8 = row->value;
-        size = row->size;
-        o->scale[2] = size;
-        o->scale[1] = size;
-        o->scale[0] = size;
+        v->unkB99 = gNpcModelTable[id].byte2;
+        v->unkB9A = gNpcModelTable[id].byte3;
+        v->unkAA8 = gNpcModelTable[id].value;
+        /* Size, the same on all three axes. */
+        o->scale[0] = o->scale[1] = o->scale[2] = gNpcModelTable[id].size;
     }
 }
-#endif
 
 /* A player's once-a-frame update: clears the things that last one frame (item events, used slot, move flags, head turn,
    being hit), gives it a shadow unless the room has none, wipes another machine's player's controls online (they come
@@ -574,7 +461,7 @@ void align_actor_up_and_build_matrix(Thing *t) {
         t->mtx[13] = t->pos[1];
         t->mtx[14] = t->pos[2];
     }
-    Quat_AlignToAxis((u8 *)t + 0xD18, (u8 *)t + 0xD00, FIELD(t, s8, 0xBA3));
+    Quat_AlignToAxis((u8 *)t + ENM(0xD18), (u8 *)t + ENM(0xD00), FIELD(t, s8, CHR(0xBA3)));
     build_actor_matrix_from_deltas(t);
 }
 
@@ -714,7 +601,7 @@ void Npc64_UpdateNormal(Npc *n) {
 
     if (life == 0) {
         dispatch_class64_script_phases(n);
-        Npc_StepConversationTurn(n, (u8 *)n + 0x10A4);
+        Npc_StepConversationTurn(n, (u8 *)n + CHR(0x10A4));
         return;
     }
     if (life == 1) {

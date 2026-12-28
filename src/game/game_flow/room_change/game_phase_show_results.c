@@ -2,6 +2,7 @@
 /* The phase after a scenario: saves the results from the save screen, then goes on to the next phase. */
 
 #include "game_phase_show_results_decls.h"
+#define SAVE_NOTICE_DRAW() SaveNotice_Draw()
 
 /* Phase 13, the end of a scenario. Runs once a frame from GameTask_RunPhase. In online play it hands over to
    GamePhase_ShowResultsOnline (the results screen). Offline the player sees only the save picture fade in, the
@@ -24,11 +25,14 @@ void GamePhase_ShowResults(void) {
     GameState *g;
     s8 *p;
 
+#ifndef VERSION_F1_PAL
+
     /* Online play has its own results screen. */
     if (get_session_mode_byte() == 1) {
         GamePhase_ShowResultsOnline();
         return;
     }
+#endif
     g = D_0023AAD4;
     p = &g->step;
     switch (*p) {
@@ -84,7 +88,7 @@ void GamePhase_ShowResults(void) {
             VER(func_1C0940, Card_SetUpScreenF2)(2, VER(1, 5));
             D_0023AAD4->step++;
         }
-        SaveNotice_Draw();
+        SAVE_NOTICE_DRAW();
         break;
     /* Run the save screen until it is done, then start the fade out. */
     case 7:
@@ -93,17 +97,20 @@ void GamePhase_ShowResults(void) {
             AreaFade_Start(9);
             D_0023AAD4->step2 = 0xA;
         }
-        SaveNotice_Draw();
+        SAVE_NOTICE_DRAW();
         break;
     /* Faded out: free the picture. */
     case 8:
         if (--g->step2 == 0) {
+#ifdef VERSION_F1_PAL
+            Frame_RunSystemFrames(3);
+#endif
             Fade_ResetAll();
             SaveNotice_ReleasePicture();
             D_0023AAD4->step2 = 0xA;
             D_0023AAD4->step++;
         } else {
-            SaveNotice_Draw();
+            SAVE_NOTICE_DRAW();
         }
         break;
     /* Tell the title screen where to go: when func_34CA70 (not named yet) answers 0, D_00306659 0 sends it to its

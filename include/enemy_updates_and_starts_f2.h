@@ -9,6 +9,7 @@
 #include "actord.h"
 #include "actor_f2.h"
 #include "effect.h"
+#include "player_head_look_f2.h"
 
 /* A bone, as far as its place. */
 typedef struct {
@@ -55,6 +56,7 @@ extern u8 gRuleBits[];
 extern void (*D_0071A160[])();    /* by action */
 extern u8 D_0071A148[];
 extern ActorF2 *D_0024AFAC;
+extern s32 D_24A5E0[2];    /* the bones of type 44 that types 15 and 42 stay on */
 extern u8 D_00717400[];
 extern EnemyRowShort D_0071A04C[];
 extern u8 D_00717E90[];
@@ -105,5 +107,15 @@ s32 Hit_RollDamage(HitTaker *o, HitterPower *by, HitRow *row, u8 *kind);
 void Enemy_StartOnType44(ActorF2 *o);
 void Enemy_StepGrowOnType44(ActorF2 *o);
 s8 Enemy_AdvanceTracksAndLoop(DrawObjFull *o, f32 speed);
+void Enemy_FollowTargetBone(ActorF2 *o);
+
+void Crow_StartCopyF2();
+void Enemy_PlayLoopingMotion();
+void func_006F3020();
+void func_006F4D00();
+void func_006F5A10();
+void func_006F6510();
+void func_006F6830();
+void func_006F6BE0();
 
 #endif

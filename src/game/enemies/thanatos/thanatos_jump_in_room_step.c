@@ -115,12 +115,11 @@ void Thanatos_JumpInRoomStep(Thing *t) {
     }
 }
 
-#ifdef VERSION_F2
-/* As Thanatos_JumpInRoomStep with a higher jump: 45 or 55 up at first (by the step of its route, 0xD88), falling 3 a
+/* As Thanatos_JumpInRoomStep with a higher jump: 45 or 55 up at first (45 when its route point is 0x16), falling 3 a
    frame, and it holds its pose as it lands.
-   Runs through a table of functions; no code calls it by name.
+   Runs every frame it is in action 7, step 0: entry 0 of the table D_0023B290 (Thanatos_RunTargetAction) points at it.
    Name: worked out from what it does.
-   Games: File 2 only.
+   Games: Both games.
    Versions: Japanese. */
 void Thanatos_JumpHigherInRoomStep(Thing *t) {
     Mat44 m;
@@ -139,7 +138,9 @@ void Thanatos_JumpHigherInRoomStep(Thing *t) {
         in.x = 0.0f;
         in.y = 0.0f;
         switch (t->room) {
-        case 4:
+#ifdef VERSION_F2
+        case 4: /* File 2: room 4 as room 0x50 */
+#endif
         case 0x50:
             in.z = 15.0f;
             Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], &m);
@@ -215,4 +216,3 @@ void Thanatos_JumpHigherInRoomStep(Thing *t) {
         break;
     }
 }
-#endif

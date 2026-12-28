@@ -5,7 +5,7 @@
 #include "common.h"
 #include "game_not_sorted_yet_types.h"
 
-void func_005A8A90(void);
+void Switch_UpdateAll(void);
 extern Tbl8 D_007198F0;
 s32 start_object_stream();
 

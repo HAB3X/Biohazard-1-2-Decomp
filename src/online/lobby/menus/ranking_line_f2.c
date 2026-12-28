@@ -225,3 +225,6 @@ void func_005B8390(NetWidget *w) {
     }
 }
 #pragma pop
+
+/* A text this file uses. */
+char f2_D_005F9498[] = "HN:%s";

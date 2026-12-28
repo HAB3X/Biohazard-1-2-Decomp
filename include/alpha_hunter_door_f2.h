@@ -32,4 +32,7 @@ void AlphaHunter_ChangeMotionNoBlendF2(DrawObjFull *o, s32 motion);
 void AlphaHunter_ChangeMotionF2(Thing *t, s32 motion);
 void AlphaHunter_StartIdleOrRoam(Thing *t);
 
+void AlphaHunter_AppearAtStoredPlace();
+void AlphaHunter_EntranceStep2F2();
+
 #endif

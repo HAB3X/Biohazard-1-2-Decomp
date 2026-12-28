@@ -7,7 +7,7 @@
 
 /* Reaches for its target's head between two frames of its motion: step 0 works out the way, the others turn its spine
    to it and slide there.
-   Runs when Enemy12_StepHoldAndBite, func_00569B70 and func_00569C90 call it.
+   Runs when Enemy12_StepHoldAndBite, func_00569B70 and Enemy12_StepStretchToTarget call it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -232,7 +232,7 @@ void Thanatos_StepStand(ActorF2 *o) {
         break;
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f) != 0) {
-            switch ((u8)func_006D0CA0(o)) {
+            switch ((u8)Thanatos_CompareDoorFloor(o)) {
             case 1:
                 o->act[0] = 8;
                 o->act[1] = 0;
@@ -340,7 +340,7 @@ void Enemy12_StepHoldAndBite(ActorF2 *o) {
         break;
     case 1:
         if (o->motionTracks == 12.0f) {
-            t = create_callback_task(o, func_0054CF20);
+            t = create_callback_task(o, Task_PinPartToTargetHead);
             if (t != NULL) {
                 o->unkC55 = 0;
                 t->kind = 0x15;
@@ -373,6 +373,54 @@ void Enemy12_StepHoldAndBite(ActorF2 *o) {
         if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             who->unkB36 = 0x63;
             func_0056A330(o, 1, 0);
+        }
+        break;
+    }
+}
+
+/* Stretches its neck to its target's head and back, as far as the target stands away; bites when it got hold of it.
+   File 2 only. */
+void Enemy12_StepStretchToTarget(ActorF2 *o) {
+    f32 d;
+    f32 size;
+    f32 t;
+
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        Actor_PlayMotionOnAllTracks(o, 0x15E);
+        o->unkB36 = 0;
+        Enemy12_ReachForHead(o, 0, 154.0f, 194.0f);
+        d = flvecCalcDistance(o->pos, o->unkC60);
+        if (!(d <= 350.0f)) {
+            d = 350.0f;
+        }
+        o->unkC5C = d / 200.0f;
+        o->contactFlags &= ~1;
+        Sound_StartFromBank(o, 12, 1);
+        o->timer0 = 100;
+        break;
+    case 1:
+        if ((s8)Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
+            func_0056A330(o, 1, 0);
+        } else if (o->unkB36 == 1 && Enemy_TakeCachedTarget(o) != 0) {
+            o->enemyFlags |= 0x2000;
+            func_0056A330(o, 2, 1);
+        }
+        Enemy12_ReachForHead(o, 1, 154.0f, 194.0f);
+        size = 1.0f;
+        if (size != o->unkC5C) {
+            t = o->motionTracks;
+            if (t <= 72.0f) {
+                size += t * ((o->unkC5C - size) / 72.0f);
+            } else if (t < 144.0f) {
+
+                size = o->unkC5C - (o->unkC5C - 1.0f) / 72.0f * (t - 72.0f);
+            } else {
+                size = 1.0f;
+            }
+            flmatScaleFactor33((f32 *)((FlBone *)((BonesOfModel *)o->model)->bones[4])->local, 1.0f, size, 1.0f);
+            o->timer0 = 100.0f * size;
         }
         break;
     }

@@ -329,6 +329,10 @@ void yn_netcnf_dev_to_work(YnConfig *cfg, NetcnfData *data) {
         break;
     }
 }
+#ifdef VERSION_F1_US
+extern char D_us_00625E70[];
+extern char D_us_00625E80[];
+#endif
 
 /* For each saved setting on the card (each "combination": one connection paired with one network adapter), records
    its data, the adapter's maker and product, what kind of device that is and which attached device matches. Leaves
@@ -350,7 +354,15 @@ void yn_netcnf_setup_devwork(YnNetcnf *n, YnCombo *combo)
             combo->kind = 0;
             combo->device = -1;
         } else {
+#ifdef VERSION_F1_US    /* US File 1 knows one adaptor by name and takes any other as the second kind */
+            if (strcmp(combo->vendor, D_us_00625E70) == 0 && strcmp(combo->product, D_us_00625E80) == 0) {
+                combo->kind = 1;
+            } else {
+                combo->kind = 2;
+            }
+#else
             combo->kind = yn_hard_status_check(combo->vendor, combo->product);
+#endif
             combo->device = find_device_slot(combo->vendor, combo->product);
         }
         combo++;
@@ -718,6 +730,11 @@ s32 yn_hard_type_check(s32 n) {
     if (cur != 0) {
         return -(cur != (s32)d);
     }
+#ifdef VERSION_F1_US    /* US File 1 also wants the device marked usable */
+    if (d->unk08 != 1) {
+        return -2;
+    }
+#endif
     if (d->state != 1) {
         return -2;
     }
@@ -919,3 +936,6 @@ s32 set_yn_font(s32 value) {
     set_active_font_render_flag(1);
     return 0;
 }
+
+/* A text this file uses. */
+char D_005FB358[] = "*";

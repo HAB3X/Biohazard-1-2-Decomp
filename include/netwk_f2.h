@@ -5,6 +5,10 @@
    state block of its list dialogs. Members are named by their offset. Below 0x440 the layout is NetFrontWork's
    (netwk_front.h); above it File 2's differs from the members netwk_front.h names by File 1 offsets. */
 #include "common.h"
+#include "netwk_ver.h"
+
+/* A member id: 8 bytes in Japan, 0x10 on the US and PAL discs (NETFRONT_REGIONAL), as in US File 1. */
+#define NETF2_ID_LEN (8 + NETFRONT_US(8))
 
 /* who a message is for: filled from a friend list entry */
 typedef struct {
@@ -12,6 +16,11 @@ typedef struct {
     char id[8];                     /* 0x1 */
     char name[0x14];                /* 0x9 */
 } NetF2Target; /* 0x1D */
+#ifdef NETFRONT_REGIONAL
+#define NETF2_TARGET_KEY(t) ((t).name)
+#else
+#define NETF2_TARGET_KEY(t) ((t).id)
+#endif
 
 /* a mail kept (0x9D bytes, as File 1's NetMailLine): one received, or the one being read or written */
 typedef struct {
@@ -37,7 +46,7 @@ typedef struct {
     char name[0x82];                /* 0x8 */
 } NetF2Level; /* 0x8A */
 
-typedef struct {
+typedef struct NetF2Work {
     u8 unk0;
     u8 unk1;                        /* 0x1 */
     u8 unk2[2];
@@ -57,7 +66,7 @@ typedef struct {
     u8 unk42C[14];
     s16 unk43A;                      /* 0x43A / 0x43A */
     s8 yesNoCursor;                      /* 0x43C: the yes/no cursor */
-    s8 unk43D;                      /* 0x43D */
+    s8 modalCloseId;                /* 0x43D: the message box asked to close (gModalCloseId): 0x4C all, -1 none */
     u8 unk43E;
     u8 questionUp;                      /* 0x43F: the question is up */
     u8 unk440[0x443 - 0x440];
@@ -77,7 +86,7 @@ typedef struct {
     s8 unk45B;                      /* 0x45B */
     u8 unk45C;
     s8 unk45D;                      /* 0x45D */
-    u8 unk45E[0x4AF - 0x45E];
+    u8 unk45E[0x4AF - 0x45E + NETFRONT_US(8)];
     u8 unk4AF;                      /* 0x4AF */
     u8 unk4B0[2];
     s16 pick[0x20];                 /* 0x4B2: the scenarios to pick from, -1 for none */
@@ -93,9 +102,9 @@ typedef struct {
     u8 unk8FC[3];
     s8 menuCursor;                      /* 0x8FF: the menu's cursor */
     u8 unk900;
-    s8 unk901;                      /* 0x901: the cursor kept */
+    s8 keptCursor;                  /* 0x901: where the menu's cursor was when the player left it */
     u8 unk902[0x976 - 0x902];
-    s8 unk976;                      /* 0x976 */
+    s8 madeRoom;                    /* 0x976: 1 when we made the room we are in (D_0062EB7E; func_005D3010) */
     u8 unk977[0x984 - 0x977];
     s32 unk984;                     /* 0x984: frames */
     u8 unk988[2];
@@ -114,7 +123,7 @@ typedef struct {
     u8 unk9C7[3];
     NetF2Line line[8];              /* 0x9CA */
     NetF2Line edit;                 /* 0xEB2 */
-    u8 unkF4F[0xF6C - 0xF4F];
+    u8 unkF4F[0xF6C - 0xF4F + NETFRONT_US(8)];
     char unkF6C[0xFEC - 0xF6C];     /* 0xF6C: Mail_RequestSendF2's text */
     NetF2Target target[3];          /* 0xFEC */
     u8 unk1043[0x1044 - 0x1043];
@@ -126,12 +135,21 @@ typedef struct {
     u8 unk10D2[0x1252 - 0x10D2];
     NetF2Level entry[3];            /* 0x1252 */
     u32 unk13F0;                    /* 0x13F0: the entry being handled */
+#ifdef NETFRONT_REGIONAL
+    u8 unk13F4w[4];                 /* the US and PAL discs have 4 bytes more here */
+#endif
     s16 unk13F4;                    /* 0x13F4: frames */
     u8 unk13F6;                     /* 0x13F6 */
     s8 unk13F7;                     /* 0x13F7: set while unk13F4 counts */
+#ifdef NETFRONT_REGIONAL
+    u8 unk146C[0x1E50 - 0x146C];
+    u8 mini[0xD4];                  /* 0x1E50 there: our short record for the room's members (a NetMiniData) */
+    u8 unk1F24[0x5196 - 0x1F24];    /* the US and PAL discs have the members below at 0x5196 */
+#else
     u8 unk13F8[0x1C40 - 0x13F8];
     u8 mini[0xD0];                  /* 0x1C40: our short record for the room's members (a NetMiniData) */
     u8 unk1D10[0x76B0 - 0x1D10];
+#endif
     s8 unk76B0;                     /* 0x76B0 */
     s8 unk76B1;                     /* 0x76B1: a step */
     s8 unk76B2;                     /* 0x76B2: its sub-step */

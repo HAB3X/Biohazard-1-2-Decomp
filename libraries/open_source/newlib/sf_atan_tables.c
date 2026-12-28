@@ -7,6 +7,10 @@
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
+/* newlib calls these one and huge. */
+const float atanf_one = 1.0f;
+const float atanf_huge = 1.0e30f;
+
 const float atanhi[4] = {
     4.636476040e-01f, 7.853981257e-01f, 9.827936292e-01f, 1.570796252e+00f,
 };

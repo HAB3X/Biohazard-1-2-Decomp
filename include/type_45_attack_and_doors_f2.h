@@ -6,6 +6,7 @@
 #include "vu0.h"
 #include "enemy_f2_steps.h"
 #include "effect.h"
+#include "common_update.h" /* match: Enemy_Notices as a whole word, as its caller saw it */
 
 /* An enemy, as far as how it eases its head round. */
 typedef struct {
@@ -48,8 +49,6 @@ void Enemy45_GoOnWithMotion();
 void Actor_RotateVector();
 void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 kind);
 s32 Switch_GetStatus(s32 id);
-s32 Enemy_Notices(Thing *t, void *p, s32 range, s32 mode,
-                  f32 distance); /* match: its caller saw a whole word come back */
 
 s32 Enemy45_TryAttack(ActorF2 *o);
 void Enemy45_StepAtDoor(ActorF2 *o);

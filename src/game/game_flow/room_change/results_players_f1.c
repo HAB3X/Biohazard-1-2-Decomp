@@ -20,6 +20,7 @@
 #include "results_players.h"
 #include "enums/scenario.h"
 #include "world_state.h"
+#define RESULT_OK 0x20
 
 /* Runs an online game's results screen, a step a call: 0 sets the work up (time, events, players) and starts the
    music; 1 runs the pages (players, stats, events) by the pad, marks players for the address book, and closes after
@@ -40,6 +41,10 @@ s32 ResultScreen_RunOnline(void) {
     s32 t;
     u16 others;
     Character *who;
+
+#ifdef VERSION_F1_US
+    set_active_font_no_shadow(1);
+#endif
 
     gResultWork->pressed = gMenuPad.pressed;
     gResultWork->repeat = gMenuPadRepeat[0];
@@ -102,6 +107,13 @@ s32 ResultScreen_RunOnline(void) {
                 }
             }
         }
+#ifdef VERSION_F1_US
+        /* The US discs then empty the player's second line and the others' ids again. */
+        gResultWork->lineB[0] = 0;
+        for (i = 0; i < 3; i++) {
+            gResultWork->nameA[i][0] = 0;
+        }
+#endif
         gResultWork->playerCount = others;
         if (gOptions.scenario == SCENARIO_DECISIONS_DECISIONS) {
             start_ADXT_archive_member(0, 59, 0);
@@ -122,7 +134,7 @@ s32 ResultScreen_RunOnline(void) {
         }
         if (gResultWork->pressed != 0 || gResultWork->repeat != 0) {
             gResultWork->idleFrames = 0;
-            if (gResultWork->pressed == 0x20) {
+            if (gResultWork->pressed == RESULT_OK) {
                 if (gResultWork->view != 0 || gResultWork->cursor == 3) {
                     if (gResultWork->holdFrames <= 0) {
                         request_bank_twelve_sound_by_event(3);
@@ -230,6 +242,9 @@ s32 ResultScreen_RunOnline(void) {
         if (--gResultWork->fadeFrames == 0) {
             release_assets_by_key_range(0x2600, 5);
             gResultWork = NULL;
+#ifdef VERSION_F1_US
+            set_active_font_no_shadow(0);
+#endif
             return 1;
         }
         break;
@@ -382,6 +397,9 @@ void ResultScreen_DrawPlayersPage(void) {
     } else {
         sprintf(text, gPlayersListRoomFmt, n);
     }
+#ifdef VERSION_F1_US
+    x -= strlen(text) * 9;      /* the US line ends at x */
+#endif
     set_active_font_cursor_xy(x, y);
     draw_text_at_cursor(text);
     /* The other three players (or "nobody"): who they played, handle, id, shown or not, marked, and whether the
@@ -618,6 +636,9 @@ void ResultScreen_DrawPlayersDifficulty(void) {
     } else {
         sprintf(text, gPlayersListRoomFmt, n);
     }
+#ifdef VERSION_F1_US
+    x -= strlen(text) * 9;      /* the US line ends at x */
+#endif
     set_active_font_cursor_xy(x, y);
     draw_text_at_cursor(text);
     at = gPlayersListTextPos;
@@ -707,3 +728,7 @@ void ResultScreen_DrawPlayersDifficulty(void) {
     }
     flSetRenderState(0x6C, 1);
 }
+
+/* Texts this file uses. */
+char gPlayersPageNumberFmt[] = "%d";
+char gPlayersListShownText[] = "ALIVE";

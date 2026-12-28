@@ -35,7 +35,7 @@ void start_motion_0x64_then_advance(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     default:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }

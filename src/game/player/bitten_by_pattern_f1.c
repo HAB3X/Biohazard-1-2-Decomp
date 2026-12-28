@@ -227,3 +227,6 @@ void Char_BittenByPattern(DrawObjFull *o) {
         *(Vec3 *)by->carryMove = *(Vec3 *)o->lastMove;
     }
 }
+
+/* When the bites hurt: three rows, each ended by 0xFF. */
+u8 gBitePattern[24] = { 6, 0, 1, 0, 1, 0, 1, 0xFF, 6, 0, 1, 0, 1, 0, 1, 0xFF, 6, 0, 1, 0, 1, 0, 1, 0xFF };

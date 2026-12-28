@@ -961,6 +961,19 @@ s32 Leechman_GetSpawnPoint(f32 *out, u8 room, s8 index) {
     }
     return 0;
 }
+#ifdef VERSION_F1_PAL
+typedef struct LeechmanTracker {
+    u8 pad0[0xD49];
+    u8 seen; /* one bit per player */
+    s8 last; /* the player who came last, or -1 */
+} LeechmanTracker;
+#define LEECH_SEEN(o) ((o)->seen)
+#define LEECH_LAST(o) ((o)->last)
+#else
+#define LEECH_SEEN(o) ((o)->unkD30[1])
+#define LEECH_LAST(o) ((o)->fired)
+#define LeechmanTracker DrawObjFull
+#endif
 
 /* Keeps track of which players are bleeding (status 2), the state the Leech Man goes after.
 
@@ -973,7 +986,7 @@ s32 Leechman_GetSpawnPoint(f32 *out, u8 room, s8 index) {
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
-void Leechman_TrackFlaggedPlayers(DrawObjFull *o) {
+void Leechman_TrackFlaggedPlayers(LeechmanTracker *o) {
     Leechman *l = (Leechman *)o; /* the same Leech Man, seen as its own part of the record */
     s32 i; /* the player's number */
     DrawObjFull *p = gPlayers; /* the player */

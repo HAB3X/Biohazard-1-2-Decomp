@@ -286,7 +286,7 @@ void Npc_StopFollowing(Npc *n) {
         Npc_SendActionToOthers(n, 3);
     }
 #ifdef VERSION_F2
-    FIELD(n, u8, 0x103E) = 0;
+    FIELD(n, u8, CHR(0x103E)) = 0;
     n->status &= ~0x8000000;
 #else
     n->unk1020 = 0;
@@ -383,7 +383,7 @@ s32 Npc_FollowThroughDoor(Npc *n) {
                 n->state = 6;
                 n->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
                 *(Vec3 *)n->walkGoal = *(Vec3 *)p->pos;
-                Char_FindPosePlace(VER(n->doorTarget, n->f2_doorTarget), (Character *)n, n->walkGoal, &angle1, 0);
+                Char_FindPosePlace(VER(n->doorTarget, n->f2_doorTarget), (DrawObjFull *)n, n->walkGoal, &angle1, 0);
                 n->walkHeading = angle1;
                 if (kind != 0) {
                     queue_pair_actor_message((s32)n->slot, room, 0);
@@ -399,11 +399,11 @@ s32 Npc_FollowThroughDoor(Npc *n) {
             /* match: (kept this way to rebuild the original exactly) the door side is read through its place written as
                a number, which keeps it in one of the processor's registers across the two lookups. */
             *(Vec3 *)n->walkGoal = *(Vec3 *)p->pos;
-            Char_FindPosePlace((s32)VER(n->doorTarget, n->f2_doorTarget), (Character *)n, n->walkGoal, &angle2,
+            Char_FindPosePlace((s32)VER(n->doorTarget, n->f2_doorTarget), (DrawObjFull *)n, n->walkGoal, &angle2,
                                *(u8 *)((s32)p + (s32)&((Character *)0)->doorSide));
             n->walkHeading = angle2;
             p1 = *(Vec3 *)p->pos;
-            Char_FindPosePlace((s32)VER(n->doorTarget, n->f2_doorTarget), (Character *)n, &p1.x, &angle2,
+            Char_FindPosePlace((s32)VER(n->doorTarget, n->f2_doorTarget), (DrawObjFull *)n, &p1.x, &angle2,
                                *(u8 *)((s32)p + (s32)&((Character *)0)->doorSide));
             p2 = p1;
             VER(func_00347240, func_0034A530)(160.0f, &p2.x, n->walkHeading);
@@ -763,7 +763,7 @@ void step_wait_for_life_to_settle(Npc *n) {
    Games: File 1 only.
    Versions: Japanese. */
 void step_conversation_turn_with_cycle(Npc *n) {
-    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
+    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + CHR(0x10A4)));
 }
 
 /* State 4, a dead character: does nothing. ScriptedNpc_Update runs it every frame while the non-player character is
@@ -785,7 +785,7 @@ void step_command_by_life_status(Npc *n) {
 
     if (r == 0) {
         Npc_StepScriptedJob(n);
-        Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
+        Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + CHR(0x10A4)));
         return;
     }
     if (r == 1) {

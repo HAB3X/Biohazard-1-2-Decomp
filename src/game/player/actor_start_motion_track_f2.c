@@ -1,59 +1,65 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > player > actor_start_motion_track_f2.c */
-/* How File 2 starts a motion on one track of a character. */
+/* Starting a motion on one layer of a character, in File 2. File 1's copy is actor_start_track_of_bank_f1.c. */
 
 #include "common.h"
 #include "actor_start_motion_track_f2.h"
 
-/* Starts motion `id` of a set on one track, in the first or the second set of tracks: its length, where it starts over,
-   and its first pose. A layer without a motion in a set of kind 1 is taken off.
-   Runs when Char_BlendTwoMotions, Char_StartMotionOnTrack, func_005A7050 and 1 more call it.
+/* Starts motion number motion of a set on one layer of o's model: clears the layer, gives it the motion's length, the
+   frame it loops back to (not below 0) and whether it loops, and poses the model at frame start. A model has two
+   skeletons, each with its own bank of twelve layers; bank picks the first (0) or the second (1), which is for the
+   motion being blended in. Nothing happens when that skeleton or the motion is missing.
+   How the motion's own number is found: sets of kind 0 and 2 have 200 numbers for every hundred motions, count to a
+   motion, from layer first on; sets of kind 1 have a list of places (at), one for each motion. Layer 2 of a kind 1 set
+   without a motion is taken off the skeleton instead.
+   @bug: the loop mark (restart) is rounded down to an even number like the length, which always clears it.
+   Runs when Char_BlendTwoMotions, Char_StartMotionOnTrack, Char_StartAimPose and one more call it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-void Actor_StartTrackOfBank(f32 start, DrawObjFull *o, void *motions, s32 id, s32 track, s32 bank) {
+void Actor_StartTrackOfBank(f32 start, DrawObjFull *o, void *motions, s32 motion, s32 layer, s32 bank) {
     MotionIdSet *set = motions;
-    void ***blocks = (void ***)o->model;
+    void ***skeletons = (void ***)o->model;
     s32 first = !bank;
-    void *node;
+    void *root;
     MotionTrack *t;
-    u32 m;
-    void **skel;
+    u32 id;
+    void **firstSkeleton;
 
     if (first) {
-        node = *blocks[0];
+        root = *skeletons[0];
     } else {
-        node = *blocks[1];
+        root = *skeletons[1];
     }
     if (first) {
-        t = &((TrackRows *)o)->main[(u16)track];
+        t = &o->motionTracks[(u16)layer];
     } else {
-        t = &((TrackRows *)o)->other[(u16)track];
+        t = &o->motionTracks2[(u16)layer];
     }
-    skel = blocks[0];
+    firstSkeleton = skeletons[0];
     switch (set->kind) {
     case 0:
     case 2:
-        m = set->id[(u16)track - set->first + ((u32)id / 100 * 200 + (u32)id % 100 * set->count)];
+        id = set->id[(u16)layer - set->first + ((u32)motion / 100 * 200 + (u32)motion % 100 * set->count)];
         break;
     case 1:
-        m = set->id[(((MotionIdSetTail *)&set->id[id & 0x7FFF])->at & 0x7FFF) + (u16)track];
-        if (m == 0 && (u16)track == 2) {
-            find_and_clear_animation_track_links(*skel, track);
+        id = set->id[(((MotionIdSetTail *)&set->id[motion & 0x7FFF])->at & 0x7FFF) + (u16)layer];
+        if (id == 0 && (u16)layer == 2) {
+            find_and_clear_animation_track_links(*firstSkeleton, layer);
             memset(t, 0, sizeof(MotionTrack));
             return;
         }
         break;
     }
-    if (node != NULL && m != 0) {
+    if (root != NULL && id != 0) {
         memset(t, 0, sizeof(MotionTrack));
-        m &= 0xFFFF;
-        t->motion = id;
+        id &= 0xFFFF;
+        t->motion = motion;
         t->frame = start;
-        t->endFrame = flGetMotionSetTime(m);
-        t->restart = flGetMotionSetLoopInfo(m, &t->unk8);
-        if (t->unk8 < 0.0f) {
-            t->unk8 = 0.0f;
+        t->endFrame = flGetMotionSetTime(id);
+        t->restart = flGetMotionSetLoopInfo(id, &t->loopFrame);
+        if (t->loopFrame < 0.0f) {
+            t->loopFrame = 0.0f;
         }
         if ((s32)t->endFrame % 2 != 0) {
             t->endFrame -= 1.0f;
@@ -61,7 +67,7 @@ void Actor_StartTrackOfBank(f32 start, DrawObjFull *o, void *motions, s32 id, s3
         if (t->restart % 2 != 0) {
             t->restart -= 1.0f;
         }
-        flSetMotionEx(node, m, track);
-        Anim_PoseLayer(start, node, track);
+        flSetMotionEx(root, id, layer);
+        Anim_PoseLayer(start, root, layer);
     }
 }

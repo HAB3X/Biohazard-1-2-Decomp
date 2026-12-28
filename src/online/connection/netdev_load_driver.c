@@ -57,3 +57,10 @@ int DeviceLoadDriver2(void) {
     }
     return 1;
 }
+
+/* Where the driver of Sony's network adaptor sits in memory (File 1's and File 2's copies are at different places). */
+#ifdef VERSION_F2
+s32 INET_SMAP_LOCATION = 0x7D7520;
+#else
+s32 INET_SMAP_LOCATION = 0x824BA0;
+#endif

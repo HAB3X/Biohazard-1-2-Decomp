@@ -19,6 +19,7 @@
 #include "giant_spider_decls.h"
 #include "enums/act_giant_bee.h"
 #include "enums/floor_kind.h"
+#include "giant_bee_set_step_timers_f2.h"
 
 void GiantBee_NoteWaterBelow(Thing *t);
 void GiantBee_PlaySplashSound(Thing *t);
@@ -45,7 +46,7 @@ void GiantBee_DescendAndWatchStep(Thing *t) {
     case 1:
         /* Sink; after the wait, someone with 250 interest or more starts motion 0x17. */
         t->pos[1] -= 10.0f;
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             if (Enemy_PickTarget(t, 250)) {
                 t->act[2]++; /* on to the next piece */
@@ -55,7 +56,7 @@ void GiantBee_DescendAndWatchStep(Thing *t) {
         /* fall through: piece 1 runs on into piece 2 in the same frame */
     case 2:
         /* When the motion ends: go for the target, or idle. */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (Enemy_PickTarget(t, 250)) {
                 GiantBee_StartApproach(t);
             } else {
@@ -90,7 +91,7 @@ void GiantBee_SinkToFloor(Thing *t) {
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         /* At frame 18: drop to a floor, or pause when there is none; note any water below. */
         if (!(t->motionTracks[0].frame < 18.0f)) {
             if (t->floorKind == FLOOR_KIND_NONE) {
@@ -104,7 +105,7 @@ void GiantBee_SinkToFloor(Thing *t) {
         break;
     case 2:
         /* About 45 units (D_2492F8) above the floor: it stands on it and lands. */
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(D_2492F8 + v->lowerHeight < t->pos[1])) {
             t->act[2]++; /* on to the next piece */
             t->pos[1] = D_2492F8 + v->lowerHeight;
@@ -116,12 +117,12 @@ void GiantBee_SinkToFloor(Thing *t) {
     case 3:
         /* Landing: back on the floor; when it ends, get up. */
         t->noFloor = 0;
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GiantBee_StartAction(t, 4, 1);
         }
         break;
     case 4:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
             GiantBee_PlayMotion(t, 0xE, 16.0f);
@@ -129,7 +130,7 @@ void GiantBee_SinkToFloor(Thing *t) {
         GiantBee_PlaySplashSound(t);
         break;
     case 5:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GiantBee_StartAction(t, 1, 4);
         }
         break;
@@ -193,21 +194,21 @@ void GiantBee_DieOnFloorStep(Thing *t) {
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->act[2]++; /* on to the next piece */
             GiantBee_PlayMotion(t, 0x13, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->act[2]++; /* on to the next piece */
             GiantBee_PlayMotion(t, 0x16, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         }
         break;
     case 3:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             if (gEnemySets[t->set].respawn == 1) {
                 GiantBee_StartAction(t, 4, 2);
                 break;
@@ -232,7 +233,7 @@ void GiantBee_GetUpStep(Thing *t) {
         GiantBee_PlayMotion(t, 0x15, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GiantBee_ChooseIdle(t);
         }
         break;
@@ -364,7 +365,7 @@ void GiantBee_StartApproach(Thing *t) {
 
 /* A bee of kind 0 picks its next move at the end of a chase. Under 250 interest in its target: glide (action 1, step
    16). Close to the target (the game's shared reaction test,
-   select_interaction_response_code_from_actor_policy_and_contact_candidate, answers 3 or 4): attack with a dart (action
+   Enemy_ChooseAnswerToTarget, answers 3 or 4): attack with a dart (action
    2, step 0) or a sting dive (step 1), even odds, unless the target is in a state the bee leaves alone (status bits
    0x8DC8): then it chases on. Otherwise it swoops past (action 1, step 15) when it was chasing, else it chases (step
    4). It tells the other players.
@@ -385,7 +386,7 @@ void GiantBee_PickAttackOrMove(Thing *t) {
         t->act[1] = 0x10;
     } else {
         /* How the target stands toward the bee (a helper still in assembly; 3 and 4 lead to an attack). */
-        response = select_interaction_response_code_from_actor_policy_and_contact_candidate(t, 0x10000, 24, 400.0f);
+        response = Enemy_ChooseAnswerToTarget(t, 0x10000, 24, 400.0f);
         switch (response) {
         case 3:
         case 4:
@@ -457,4 +458,73 @@ void GiantBee_ApplyTiltAndMove(Thing *t) {
     }
     Quat_AlignToAxis(v->alignQuat, &v->refVec.x, t->posture);
     GiantBee_CommitMovement(t);
+}
+
+/* Sets the two timers of the bee's step: how long it lasts, by its step and the frame rate, and for a flight the way it
+   goes, which it keeps when it comes from a step that had one.
+
+   When the game runs it: as a new step starts.
+
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+void GiantBee_SetStepTimers(Thing *t) {
+    TimedGiantBee *o = (TimedGiantBee *)t;
+
+    o->timer1 = 0;
+    o->timer0 = 0;
+    switch (o->act[0]) {
+    case 1:
+        switch (o->act[1]) {
+        case 0:
+            o->timer1 = Enemy_RandomWaitFrames();
+            break;
+        case 1:
+            o->timer1 = ((s32)(u16)random_number(1) % 600 + 300) / gFrameStep;
+            break;
+        case 4:
+            if (o->before[0] == 1 && (o->before[1] == 0xB || o->before[1] == 4 || o->before[1] == 0xF)) {
+                o->timer0 = o->aim;
+            } else {
+                o->timer0 = o->rotY;
+            }
+            o->timer1 = 30;
+            break;
+        case 8:
+            o->timer0 = (u16)random_number(1) & 1;
+            o->timer1 = (s32)(u16)random_number(1) % 2 * 30 + 30;
+            break;
+        case 0xE:
+            if (o->before[0] == 1 && o->before[1] == 0xF) {
+                o->timer0 = o->aim;
+            } else {
+                o->timer0 = o->rotY;
+            }
+            o->timer1 = ((s32)(u16)random_number(1) % 6 + 3) * 30 / gFrameStep;
+            break;
+        case 0xB:
+            if (o->before[0] == 1 && o->before[1] == 4) {
+                o->timer0 = o->aim;
+            } else {
+                o->timer0 = o->rotY;
+            }
+            break;
+        case 0xF:
+            o->timer0 = o->aim;
+            o->timer1 = ((s32)(u16)random_number(1) % 3 + 1) * 10;
+            break;
+        case 0x10:
+            o->timer0 = o->aim;
+            o->timer1 = ((s32)(u16)random_number(1) % 3 + 1) * 10;
+            break;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        break;
+    case 4:
+        break;
+    }
+    GiantBee_ReadStepOnly(t);
 }

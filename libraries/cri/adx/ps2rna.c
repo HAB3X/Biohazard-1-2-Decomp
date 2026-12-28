@@ -33,6 +33,11 @@ extern int ps2rna_nste;
 extern int ps2rna_nmono;
 Ps2RnaPsj ps2rna_psj[PS2RNA_MAX_PSJ] = {0};
 char ps2rna_psj_buf[PS2RNA_MAX_PSJ][PS2RNA_UNI_WKSIZE] = {0};
+
+/* Two work areas no code uses. Their names, sizes and place are from Street Fighter III 3rd Strike's decomp
+   (src/anniversary/cri/libadxe/ps2_rna.c). */
+char ps2psj_sjiop_wk[0x80] = {0};
+char ps2psj_sjiop_buf[0x80] = {0};
 const char PS2RNA_SetupVoice_Illigal_parameter_nste_d[] = "PS2RNA_SetupVoice:Illigal parameter(nste=%d).";
 const char PS2RNA_SetupVoice_Illigal_parameter_nmono_d[] = "PS2RNA_SetupVoice:Illigal parameter(nmono=%d).";
 const char PS2RNA_SetupVoice_The_set_up_value_exceeded_maximum_MAX_d[] =

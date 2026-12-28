@@ -45,6 +45,16 @@ void clear_enemy_sound_state(void) {
    Games: Both games.
    Versions: Japanese. */
 s32 load_enemy_sounds_step(u8 *types) {
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL) || defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    char name[256];
+    char *p;
+    s32 r = 0;
+    u32 type;
+    s32 tsbSize;
+    u8 *file;
+    s32 tqSize;
+    u8 *buf;
+#else
     char name[256];
     s32 tsbSize;
     u32 type;
@@ -52,6 +62,8 @@ s32 load_enemy_sounds_step(u8 *types) {
     char *p;
     s32 tqSize;
     u8 *buf;
+#define file buf    /* match: Japan uses one variable for both */
+#endif
 
     switch (gEnemySoundLoadStep[0]) {
     /* Step 0: no enemies at all: stop. Else tell the sound code where the merged headers (512 KB into the work
@@ -103,11 +115,11 @@ s32 load_enemy_sounds_step(u8 *types) {
             sprintf(name, gDirAndNameFmt, gSoundDirectory, gEnemySoundFiles[type].name);
         }
         /* Load it into the work memory, 16 KB (0x4000 bytes) in, and hand it to the sound player. */
-        buf = (u8 *)gOptions.workMemory + 0x4000;
-        if (gfx_decode_image_dispatch(name, buf, 1, 0) <= 0) {
+        file = (u8 *)gOptions.workMemory + 0x4000;
+        if (gfx_decode_image_dispatch(name, file, 1, 0) <= 0) {
             return -1;
         }
-        flSndJointSet(buf);
+        flSndJointSet(file);
         gEnemySoundLoadStep[0]++;
         break;
     default:

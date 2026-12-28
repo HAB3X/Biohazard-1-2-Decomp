@@ -5,6 +5,9 @@
 #include "common.h"
 #include "object.h"
 
+/* The switches (Obj250L.flags) a standard effect starts with. */
+#define EFFECT_FLAGS_STANDARD 0x1A193
+
 /* The effects (0x250 bytes): 0xA8 of them in two lists (by list) plus a free list. In a list,
    next/prev link them; in the free list, prev is the next free one. */
 typedef struct Obj250L {
@@ -39,21 +42,32 @@ typedef struct Obj250L {
     Vec3 pos;           /* 0x038 */
     f32 ofs[3];         /* 0x044: (with mtx) the offset from it */
     Mat44 mtxCopy;        /* 0x050: its own copy of the matrix it follows */
-    u8 unk90[2];
-    s16 unk92;          /* 0x092 */
     union {
-        u8 unk94[0x8];
         struct {
-            s16 unk_94;              /* 0x94 / 0x94 */
-            u8 unk96[2];
-            void *unk98;             /* 0x98 / 0x98 */
+            u8 unk90[2];
+            s16 unk92;               /* 0x092 */
+            union {
+                u8 unk94[0x8];
+                struct {
+                    s16 unk_94;      /* 0x94 / 0x94 */
+                    u8 unk96[2];
+                    void *unk98;     /* 0x98 / 0x98 */
+                };
+            };
+            s16 unk9C;               /* 0x09C */
+            u8 unk9E[0xA8 - 0x9E];
+        };
+        struct {
+            s16 rot[4];              /* 0x090: its turn about each axis (the fourth is not used) */
+            s16 spin[3];             /* 0x098: added to rot each frame (Effect_StepFallAndFade) */
         };
     };
-    s16 unk9C;          /* 0x09C */
-    u8 unk9E[0xA8 - 0x9E];
     f32 scale;          /* 0x0A8 */
     u8 unkAC[0xB4 - 0xAC];
-    f32 velocity[3];       /* 0x0B4: its velocity */
+    union {
+        f32 velocity[3];             /* 0x0B4: an older name for size; it is no speed */
+        Vec3 size;                   /* 0x0B4: multiplies its parts' places and sizes (EFFECT_PLACE_SCALED) */
+    };
     union {
         u8 unkC0[0x28];
         struct {
@@ -71,14 +85,28 @@ typedef struct Obj250L {
             u8 unkD4[4];
             f32 boneOfs[3];          /* 0xD8: where on the bone it rides (Leechman_SpawnLeechEffects) */
             u8 unkE4[4];
+            f32 unkE8;               /* 0x0E8 */
+            union {
+                f32 unkEC;           /* 0x0EC */
+                f32 toCamera;        /* 0x0EC: how far its parts are drawn nearer the camera (EFFECT_PLACE_TO_CAMERA) */
+            };
+        };
+        struct {
+            Vec3 speed;              /* 0xC0: how far it moves each frame */
+            Vec3 gain;               /* 0xCC: added to speed each frame; y is the pull down */
+            u8 unkD8[0xE4 - 0xD8];
+            Vec3 landing;            /* 0xE4: where what it follows ended (Effect_UpdateRoomMotionTrack) */
         };
     };
-    f32 unkE8;          /* 0x0E8 */
-    f32 unkEC;          /* 0x0EC */
     f32 unkF0;          /* 0x0F0 */
-    u8 unkF4[2];
-    s16 unkF6;                       /* 0xF6 / 0xF6 */
-    u8 unkF8[28];
+    union {
+        struct {
+            u8 unkF4[2];
+            s16 unkF6;               /* 0xF6 / 0xF6 */
+            u8 unkF8[28];
+        };
+        u8 partPlaced[32];           /* 0x0F4: by part, whether it was placed this frame */
+    };
     s16 partIds[16];    /* 0x114 */
     void *parts[16];    /* 0x134 */
     union {
@@ -116,13 +144,26 @@ typedef struct Obj250L {
             f32 unk224;              /* 0x224 / 0x224 */
             u8 unk228[12];
         };
+        f32 tint[4];                 /* 0x208: red, green, blue and how solid it is (Effect_SetTint) */
     };
-    s32 unk234;         /* 0x234: (on an item) its id */
+    union {
+        s32 unk234;                  /* 0x234: (on an item) its id */
+        s16 turnEach;                /* 0x234: (on a drop of liquid) its parts' turn about the depth axis each frame */
+    };
     u8 unk238[2];
     s16 unk23A;         /* 0x23A */
-    s16 unk23C;         /* 0x23C */
-    s16 unk23E;         /* 0x23E */
-    s16 unk240;         /* 0x240 */
+    union {
+        s16 unk23C;                  /* 0x23C */
+        s16 tableFlags;              /* 0x23C: (from the effect table) its EFFECT_TABLE_ switches */
+    };
+    union {
+        s16 unk23E;                  /* 0x23E */
+        s16 placeFlags;              /* 0x23E: how its parts are placed: EFFECT_PLACE_ switches */
+    };
+    union {
+        s16 unk240;                  /* 0x240 */
+        s16 duration;                /* 0x240: (from the effect table) its whole life, in sixtieths of a second */
+    };
     u8 unk242[0x250 - 0x242];
 } Obj250L;
 

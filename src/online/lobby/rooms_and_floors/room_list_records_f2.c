@@ -134,7 +134,7 @@ void RoomRecord_ReadPasswordInfo(void) {
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-void PlazaScreen_TakeNotice(CNET_RES res) {
+void PlazaScreen_TakeNotice(CNET_RES_IN(res)) {
     if (gNetFront[0] != 6 && gNetFront[0] == 2 && f2_D_0062E24B[0] == 0) {
         f2_D_0062E24B[0] = 1;
         cnLBS_Get_ServerMessage(gNetFrontServerMessage);
@@ -157,23 +157,23 @@ void RoomScreen_ReadJoinCount(void) {
     }
 }
 
-/* Starts a widget (a small task that draws one part of the screen each frame) that draws the caption line, the line of
-   help under a menu, for the row the cursor is on. In: unk3, the number of the caption table to use; unk38, the table
-   for the automatic room choice's own line; unk10, the place where the menu keeps its cursor's row. Runs when the
-   plaza menu is built (PlazaMenu_Build).
+/* Puts up the plaza menu's help line: a small job (a widget) that each frame draws the line of help for the row the
+   cursor is on. In: table, the caption table its lines come from; choiceTable, the table used instead while the
+   automatic room choice asks its start question; cursorRow, where the menu keeps its cursor's row. Runs when the plaza
+   menu is built (PlazaMenu_Build).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-void Panel_StartRow(s8 unk3, s8 unk38, s32 unk10) {
+void Panel_StartRow(s8 table, s8 choiceTable, s8 *cursorRow) {
     NetWidget *widget;
 
-    widget = allocate_first_free_overlay_callback();
+    widget = (NetWidget *)allocate_first_free_overlay_callback();
     if (widget != NULL) {
         widget->drawn = 0;
         widget->task = RoomScreen_DrawCaption;
-        widget->index = unk3;
-        widget->unk38 = unk38;
-        widget->unk10 = (void *)unk10;
+        widget->index = table;
+        widget->unk38 = choiceTable;
+        widget->unk10 = cursorRow;
     }
 }
 

@@ -4,7 +4,12 @@
 
 #include "common.h"
 #include "effect_spawns_and_flash_f2.h"
-/* Starts the effects of an enemy's death or arrival, by its type.
+#include "effect_switches.h"
+#include "enums/floor_kind.h"
+
+/* Starts the effects that go with an enemy, by its type. For type 0x20 it is the effect that makes splashes where
+   five of its bones go into water, and only one runs at a time; for type 0x2E three effects at its place; for type 0x31
+   a splash when there is water below it; for type 0x36 two at its middle.
    Runs when Actor_CheckSpecialFloor, Crow_LandWhenOnFloor, Enemy32_Init and 5 more call it.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -16,8 +21,10 @@ void Effect_SpawnForEnemy(ActorF2 *o) {
 
     switch (o->kind) {
     case 0x20:
+        /* unkD30 counts the running effect; Effect_UpdateStepSplashes takes it off again when it ends. That update
+           finds the bones itself, so it does not matter that `at` is not set here. */
         if (o->unkD30_bytes[0] == 0) {
-            p = Effect_Spawn(0, &at, D_0071F5D2[0], 0x92, 0, 0x1A193, Effect_UpdateStepSplashes);
+            p = Effect_Spawn(0, &at, gEffectMasks[0x92], 0x92, 0, 0x1A193, Effect_UpdateStepSplashes);
             if (p != NULL) {
                 (o->unkD30_bytes[0])++;
                 p->target = o;
@@ -25,24 +32,25 @@ void Effect_SpawnForEnemy(ActorF2 *o) {
         }
         break;
     case 0x2E:
-        p = Effect_Spawn(0, o->pos, D_0071F5D2[0], 0x92, 0, 0x1A193, Effect_UpdateSimple);
+        p = Effect_Spawn(0, o->pos, gEffectMasks[0x92], 0x92, 0, 0x1A193, Effect_UpdateSimple);
         if (p != NULL) {
-            p->velocity[0] = p->velocity[1] = p->velocity[2] = 2.0f;
-            p->unk23E = 4;
+            p->size.x = p->size.y = p->size.z = 2.0f;
+            p->placeFlags = EFFECT_PLACE_SCALED;
         }
         for (n = 0; n < 2; n++) {
             p = Effect_Spawn(0, o->pos, 0, n + 0x72, 0, 0x1A193, Effect_UpdateSimple);
             if (p != NULL) {
-                p->velocity[0] = p->velocity[1] = p->velocity[2] = 2.5f;
-                p->unk23E = 4;
+                p->size.x = p->size.y = p->size.z = 2.5f;
+                p->placeFlags = EFFECT_PLACE_SCALED;
             }
         }
         break;
     case 0x31:
+        /* match: n is the kind of floor here; with a variable of its own both move on the stack (31 differ). */
         at = *(Vec3 *)o->pos;
         at.y += 200.0f;
-        at.y = Coll_GetFloorHeight(&at, &n, 0x81);
-        if (n == 0x81) {
+        at.y = Coll_GetFloorHeight(&at, &n, FLOOR_KIND_WATER);
+        if (n == FLOOR_KIND_WATER) {
             Effect_SpawnSurfaceEffect(0, 1, &at);
             Effect_SpawnSurfaceEffect(0, 4, &at);
         }
@@ -57,8 +65,9 @@ void Effect_SpawnForEnemy(ActorF2 *o) {
     }
 }
 
-/* Starts a fragment, rolled from the eight of a set, that is thrown any way and falls. Returns it, or NULL.
-   Runs when func_005B2C80 calls it.
+/* Starts a fragment, picked by chance from the eight of a set, that flies up and off in any direction, turning, then
+   falls and fades. Returns it, or NULL.
+   Runs when Door_SpawnSplinters calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -66,22 +75,22 @@ Obj250L *Effect_SpawnRolledFragment(Vec3 *at, s32 set) {
     Mat44 turn;
     Obj250L *e;
     u32 id;
-    u32 colour;
-    u32 n;
+    u32 look;
+    u32 kind;
 
-    n = D_00719F20[set].kind[random_number(1) & 7];
-    id = D_00719F10[n].id;
-    colour = D_00719F10[n].colour;
+    kind = D_00719F20[set].kind[random_number(1) & 7];
+    id = D_00719F10[kind].id;
+    look = D_00719F10[kind].look;
     if ((e = Effect_AllocForId(id)) != NULL) {
         e->active = 1;
         e->unk2 = 6;
         e->visible = 0;
-        e->unk30 = colour;
+        e->unk30 = look;
         e->id = id;
         e->unk1F4 = D_00363950;
         e->kind = 0x1F;
         e->update = Effect_StepFallAndFade;
-        e->unk4 = n;
+        e->unk4 = kind;
         e->draw = Actor_DrawByKind;
         flmatInit(&e->mtxCopy);
         e->mtx = &e->mtxCopy;
@@ -89,30 +98,31 @@ Obj250L *Effect_SpawnRolledFragment(Vec3 *at, s32 set) {
         e->unk5 = 0;
         *(Vec3 *)e->ofs = *at;
         e->pos = *(Vec3 *)e->ofs;
-        e->unk_C0 = 0;
-        e->tumbleSpeed = 3.0f + (random_number(1) & 0xF);
-        e->riseSpeed = 2.5f + (random_number(1) & 0x3F) / 10.0f;
+        e->speed.x = 0.0f;
+        e->speed.y = 3.0f + (random_number(1) & 0xF);
+        e->speed.z = 2.5f + (random_number(1) & 0x3F) / 10.0f;
         e->unk234 = random_number(1);
-        ((ActorF2 *)e)->unk98 = random_number(1);
-        ((ActorF2 *)e)->unk9A = random_number(1);
-        ((ActorF2 *)e)->unk9C = random_number(1);
+        e->spin[0] = random_number(1);
+        e->spin[1] = random_number(1);
+        e->spin[2] = random_number(1);
         flmatInit(&turn);
         Mtx_SetAngles(0, e->unk234, 0, &turn);
-        flvecApplyMat33_2(&e->unk_C0, &turn);
+        flvecApplyMat33_2(&e->speed, &turn);
     }
     return e;
 }
 
-/* Flickers a light until its character's motion comes to one of three, then fades it out over a third of a second and
-   ends.
+/* Flickers a light while its character does the action it was made for (action 2, step 0x12). When the character's
+   second motion comes to 0x114, 0x116 or 0x118 the light fades out over a third of a second and is freed. A character
+   that leaves the action ends the light at once, with no fade.
    Light_SpawnActionFlash hands it on to be run.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-void Task_FlickerLightThenFade(ActorF2 *t) {
-    LightColour *l = t->owner;
-    f32 *keep = &t->mtx[12];
-    ActorF2 *who = t->target;
+void Task_FlickerLightThenFade(FlickerThenFadeTask *t) {
+    LightColour *light = t->light;
+    f32 *from = t->from;
+    ActorF2 *who = t->who;
     f32 k;
 
     if (who != NULL && (who->act[0] != 2 || who->act[1] != 0x12)) {
@@ -121,34 +131,37 @@ void Task_FlickerLightThenFade(ActorF2 *t) {
     switch (t->act[0]) {
     case 0:
         t->act[0]++;
-        t->timer1 = 0;
-        t->timer2 = t->timer3 = gOptionsHalfRate[0] != 0 ? 10 : 20;
+        t->flicker = 0;
+        t->fadeLeft = t->fadeTime = gOptionsHalfRate[0] != 0 ? 10 : 20;
+        /* no break: it flickers from this frame on */
     case 1:
-        if (--t->timer1 < 0) {
-            t->timer1 = gOptionsHalfRate[0] != 0 ? 3 : 6;
+        if (--t->flicker < 0) {
+            t->flicker = gOptionsHalfRate[0] != 0 ? 3 : 6;
         }
-        k = 0.3f * func_343080((t->timer1 & 3) * 2);
-        l->g = l->r = 0.6f + k;
-        l->b = 0.85f + k;
+        /* func_343080 gives the sine of a number of eighths of a turn. */
+        k = 0.3f * func_343080((t->flicker & 3) * 2);
+        light->g = light->r = 0.6f + k;
+        light->b = 0.85f + k;
+        /* who is not tested for NULL here; Light_SpawnActionFlash reads it untested too, so it always has one. */
         if (who->unk1F2 == 0x114 || who->unk1F2 == 0x116 || who->unk1F2 == 0x118) {
-            keep[0] = l->r;
-            keep[1] = l->g;
-            keep[2] = l->b;
+            from[0] = light->r;
+            from[1] = light->g;
+            from[2] = light->b;
             t->act[0]++;
         }
         break;
     case 2:
-        if (--t->timer2 < 0) {
+        if (--t->fadeLeft < 0) {
             t->act[0]++;
         } else {
-            k = (f32)t->timer2 / (f32)t->timer3;
-            l->r = keep[0] * k;
-            l->g = keep[1] * k;
-            l->b = keep[2] * k;
+            k = (f32)t->fadeLeft / (f32)t->fadeTime;
+            light->r = from[0] * k;
+            light->g = from[1] * k;
+            light->b = from[2] * k;
         }
         break;
     case 3:
-        Light_FreeSlot(l);
+        Light_FreeSlot(light);
         Task_Free(t);
         break;
     }

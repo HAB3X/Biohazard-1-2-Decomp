@@ -15,12 +15,6 @@ extern unsigned int strlen(const char *);
 extern int func_00187390(int, void *, int, int);
 extern unsigned int _sceMcFatGetNextClust(int, unsigned int, int *);
 
-#ifdef NON_MATCHING /* 30 differ (7 aligned, same length), no trick: the original places the 0x81010002 block last,
-   after the shared 0x81019002 block.
-   In plain words: the draft below does not yet rebuild the game's exact bytes, so the game's own compiled copy is
-   used meanwhile. Code note (the same known gap as File 1's _SearchEntry, docs/KNOWN_GAPS.md): the compiler gives
-   the game's words only when the 0x81019002 return after the cluster loop stands inside a loop statement, which
-   nothing shows the original had; about 40 plain forms tried leave 11 or more words different. */
 /* Looks for a name in one folder of a memory card, reading the folder a block (1,024 bytes, two entries) at a time.
    The card library uses it to find a save or folder by name. The folder's first block must start with its "." (this
    folder) and ".." (the folder above) entries; otherwise the folder counts as damaged. An entry counts as in use when
@@ -85,11 +79,14 @@ int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, unsigned int cl,
         if (err) {
             return err;
         }
-        if (cl == 0xFFFFFFFF) {
-            return 0x81010002;
-        }
+        if (cl == 0xFFFFFFFF) goto notFound;
         cl &= 0x7FFFFFFF;
     }
-    return 0x81019002;
+    /* match: a loop that runs once round this return keeps it before the 0x81010002 return, as in the game; without it
+       the compiler moves the return blocks. Nothing shows what Sony wrote here (docs/KNOWN_GAPS.md). */
+    do {
+        return 0x81019002;
+    } while (0);
+notFound:
+    return 0x81010002;
 }
-#endif

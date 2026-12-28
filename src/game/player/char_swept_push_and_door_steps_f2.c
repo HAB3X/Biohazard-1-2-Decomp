@@ -32,7 +32,7 @@ static inline void start_step(DrawObjFull *o, s32 action, s32 step) {
 }
 
 /* Step 0x90: is swept off by who hit it: falls into the water where there is some, else takes a hit; then gets up.
-   Runs when func_0059CC00 calls it.
+   Runs when Char_RunHurtStep calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -144,7 +144,7 @@ void Char_StepHitByOwnDoor(DrawObjFull *o) {
             o->hitDir[0] = 0.0f;
             o->hitDir[1] = 0.0f;
             o->hitDir[2] = -1.0f;
-            flvecRotY(o->hitDir, D_002491B4 * (f32)(s32)(u16)(o->rot[1] + 0x7FFF + 1) / 65536.0f);
+            flvecRotY(o->hitDir, kGpTwoPi * (f32)(s32)(u16)(o->rot[1] + 0x7FFF + 1) / 65536.0f);
             Player_StartVibration(o, 3);
             o->act[0] = 3;
             o->act[1] = o->hurtStep;
@@ -266,14 +266,18 @@ void Char_StepClimbOffRoomModel(DrawObjFull *o) {
     }
 }
 
-/* Starts a motion by the kind of weapon and the condition: the first of two (`how` 0), the second (1), or none (2).
+/* Starts the motion of a character who aims while walking, by how its weapon is held and how high it aims (up, level,
+   down). how picks the first of the two motions (0), the second (1) or none (2); for hold style 8 the second is one of
+   three at random. It blends in over 10 frames.
    Runs when Char_StepAimWhileWalking calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-void Char_StartWeaponKindMotion(DrawObjFull *o, s32 how) {
+void Char_StartAimWalkMotion(DrawObjFull *o, s32 how) {
     ShortVec4 ref;
-    s32 n = random_number(1) % 3;
+    s32 pick = random_number(1) % 3;
+    /* match: one variable holds the weapon's hold style first and the motion after; with two, 96
+       instructions or more differ. */
     u16 motion = D_006E5945[(u16)o->weaponKind].kind;
 
     switch ((u8)how) {
@@ -284,7 +288,7 @@ void Char_StartWeaponKindMotion(DrawObjFull *o, s32 how) {
     case 1:
         switch ((u16)motion) {
         case 8:
-            motion = D_007329F0[n * 3 + o->aimHeight];
+            motion = D_007329F0[pick * 3 + o->aimHeight];
             ref = *(ShortVec4 *)Char_GetMotionRef(o, motion);
             break;
         default:
@@ -296,12 +300,12 @@ void Char_StartWeaponKindMotion(DrawObjFull *o, s32 how) {
     case 2:
         return;
     }
-    func_005A5000(o, (MotRef *)&ref, 0.0f, 10.0f, 0);
+    Char_ApplyMotionRefToLayers(o, (MotRef *)&ref, 0.0f, 10.0f, 0);
     o->motion = motion;
 }
 
-/* Moves the character back from what stands within 200 units ahead: 41 units away from it, or 141 from a thing of the
-   room.
+/* Moves the character back from what stands within 200 units ahead of it, 10 units off the floor: to 41 units away, or
+   141 when it is an object of the room (hit bit 0x8000). The height stays as it is.
    Runs when initialize_numeric_action27_contact calls it.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -320,8 +324,8 @@ void Char_KeepOffWallAhead(DrawObjFull *o) {
     to.x = 0.0f;
     to.y = 10.0f;
     to.z = 200.0f;
-    flvecRotY(&from, D_002491B4 * (f32)(s32)(u16)o->rot[1] / 65536.0f);
-    flvecRotY(&to, D_002491B4 * (f32)(s32)(u16)o->rot[1] / 65536.0f);
+    flvecRotY(&from, kGpTwoPi * (f32)(s32)(u16)o->rot[1] / 65536.0f);
+    flvecRotY(&to, kGpTwoPi * (f32)(s32)(u16)o->rot[1] / 65536.0f);
     /* match: the vectors are read and written through two views here, so that no address is kept in a register */
     ((f32 *)&from)[0] += ((Vec3 *)o->pos)->x;
     ((f32 *)&from)[1] += ((Vec3 *)o->pos)->y;
@@ -333,7 +337,7 @@ void Char_KeepOffWallAhead(DrawObjFull *o) {
         ((f32 *)&off)[0] = 0.0f;
         ((f32 *)&off)[1] = 0.0f;
         ((f32 *)&off)[2] = (kind & 0x8000) ? 141.0f : 41.0f;
-        flvecRotY(&off, D_002491B4 * (f32)(s32)(u16)(o->rot[1] + 0x7FFF + 1) / 65536.0f);
+        flvecRotY(&off, kGpTwoPi * (f32)(s32)(u16)(o->rot[1] + 0x8000) / 65536.0f);
         ((f32 *)&hit)[1] = o->pos[1];
         ((Vec3 *)o->pos)->x = hit.x + off.x;
         ((Vec3 *)o->pos)->y = hit.y + off.y;
@@ -367,8 +371,8 @@ u8 Char_FindSideOfRoomModel(DrawObjFull *o, s16 side) {
     to.x = x;
     to.y = 10.0f;
     to.z = 200.0f;
-    flvecRotY(&from, D_002491B4 * (f32)(s32)(u16)o->rot[1] / 65536.0f);
-    flvecRotY(&to, D_002491B4 * (f32)(s32)(u16)o->rot[1] / 65536.0f);
+    flvecRotY(&from, kGpTwoPi * (f32)(s32)(u16)o->rot[1] / 65536.0f);
+    flvecRotY(&to, kGpTwoPi * (f32)(s32)(u16)o->rot[1] / 65536.0f);
     /* match: the vectors are read and written through two views here, so that no address is kept in a register */
     ((f32 *)&from)[0] += ((Vec3 *)o->pos)->x;
     ((f32 *)&from)[1] += ((Vec3 *)o->pos)->y;

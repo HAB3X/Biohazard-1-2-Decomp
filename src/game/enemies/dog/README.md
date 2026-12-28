@@ -27,6 +27,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Dog_StepBallisticRecoil` | Action 3, step 4: a hit knocks the dog through the air |
 | `Dog_LieDownAndTwitch` | Action 4, step 1: the dog lies on the ground (animation 0x2B, from frame 102), twitching now and then (animation 0x27) |
 | `Dog_ChooseTargetAction` | Chooses how the dog goes at its target, by setting its action and step (the caller starts it) |
+| `Dog_ChooseNextAction` | Starts the dog's next action |
 | `Dog_TakeHit` | Answers a hit on the dog: finds the attacker, plays the hit effect and sound 6, takes the damage and picks the dog's reaction |
 | `Dog_DropInStep` | Action 5, step 3: the dog drops in from above |
 
@@ -111,7 +112,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Dog_IdleStep` | Action 1, step 0: the dog idles |
 | `Dog_ApproachTargetStep` | Action 1, step 7: the dog moves toward its target with animation 7, turning to it by up to 91 (0x5B) 65536ths of a turn a frame (about half a degree) |
 | `Dog_TurnToTargetStep` | Action 1, step 12: the dog turns on the spot to face its target (animation 0x13, its turn) |
-| `Dog_WakeUpStep` | Action 5, step 1: the dog runs in (the name's "wake up" is the dog coming out of hiding) |
+| `Dog_RunInStep` | Action 5, step 1: the dog comes out of hiding and runs in |
 | `Dog_CircleTargetStep` | Action 1, step 9: the dog circles its target with animation 6 |
 
 ### [dog_change_motion_f2.c](dog_change_motion_f2.c)

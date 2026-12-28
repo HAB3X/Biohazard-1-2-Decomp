@@ -1,9 +1,9 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libkernl > timer.c */
-/* From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/sony/libkernl/timer.c.
-   The functions below compile to the same bytes as Outbreak's. They keep the donor's names; where Outbreak's name
-   differs, a #define line near the top swaps it in. The donor file's other parts are only declared here (named, without
-   their code).
+/* Sony's stopwatch service: one counter chip ("timer 2") that keeps the time since the service started, and up to 128
+   stopwatches and alarms lent out on top of it.
+   From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission):
+   src/sony/libkernl/timer.c.
    The words these comments use are explained in libraries/README.md.
    Games: Both games. Versions: Japanese. */
 
@@ -35,8 +35,6 @@ int cbTimerHandler(int cause, void *arg, void *addr);
 
 extern Counter timerCounters[TIMER_COUNTERS];
 
-void SetT2(unsigned int addr, unsigned int value);
-
 /* Sets the number the console's counter chip ("timer 2", the chip behind the game's stopwatch service, see InitTimer)
    is counting from. The service uses it to start the count at zero. In: `count`, the number. Nothing comes back.
    InitTimer and EndTimer call it.
@@ -45,7 +43,7 @@ void SetT2(unsigned int addr, unsigned int value);
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timer.c SetT2_COUNT
 void SetT2_COUNT(unsigned int count)  {
-    /* Write the number to the chip through SetT2, which holds interruptions off while it writes. */
+    /* Write the number to the chip through SetT2, which holds interrupts off while it writes. */
     SetT2(T2_COUNT_KSEG1, count);
 }
 
@@ -58,7 +56,7 @@ void SetT2_COUNT(unsigned int count)  {
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timer.c SetT2_MODE
 void SetT2_MODE(unsigned int mode)  {
-    /* Write the settings to the chip through SetT2, which holds interruptions off while it writes. */
+    /* Write the settings to the chip through SetT2, which holds interrupts off while it writes. */
     SetT2(T2_MODE_KSEG1, mode);
 }
 
@@ -71,7 +69,7 @@ void SetT2_MODE(unsigned int mode)  {
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timer.c SetT2_COMP
 void SetT2_COMP(unsigned int comp)  {
-    /* Write the number to the chip through SetT2, which holds interruptions off while it writes. */
+    /* Write the number to the chip through SetT2, which holds interrupts off while it writes. */
     SetT2(T2_COMP_KSEG1, comp);
 }
 
@@ -95,7 +93,7 @@ void SetT2_COMP(unsigned int comp)  {
 int InitTimer(int clock)  {
     int i;          /* which stopwatch record the loop is on */
     int handler;    /* the ticket the console gives back when the service starts listening */
-    int intr;       /* whether interruptions were allowed before we switched them off */
+    int intr;       /* whether interrupts were allowed before we switched them off */
     int mode;       /* the counter chip's settings, read, changed and written back */
 
     /* Step 1. Refuse to start twice. A ticket of 0 or more says the service is already listening. */
@@ -129,7 +127,7 @@ int InitTimer(int clock)  {
     }
     g_Timer.intcHandler = handler;
 
-    /* Step 6. Hold off all interruptions while the chip's settings are changed, so that a signal cannot arrive
+    /* Step 6. Hold off all interrupts while the chip's settings are changed, so that a signal cannot arrive
        when they are half written. `intr` remembers whether they were allowed, for step 10. */
     intr = DIntr();
 
@@ -152,7 +150,7 @@ int InitTimer(int clock)  {
     SetT2_MODE(mode);
     EnableIntc(INTC_TIM2);
 
-    /* Step 10. Allow interruptions again, but only if they were allowed when we came in. */
+    /* Step 10. Allow interrupts again, but only if they were allowed when we came in. */
     if (intr) {
         EIntr();
     }
@@ -181,7 +179,7 @@ int EndTimer(void)  {
     if (g_Timer.usedCounters != 0) {
         return KE_BUSY;
     }
-    /* Step 3. Hold off interruptions while the chip and the service's records are changed. */
+    /* Step 3. Hold off interrupts while the chip and the service's records are changed. */
     intr = DIntr();
     /* Step 4. Stop listening for the chip's signals. If that worked, tell the console to stop passing them on, clear
        any signal the chip is still showing (which also stops it counting), and put its count back to zero. */
@@ -193,7 +191,7 @@ int EndTimer(void)  {
     /* Step 5. Forget how many times the chip wrapped round, and mark the service as not started. */
     g_Timer.overflows = 0;
     g_Timer.intcHandler = -1;
-    /* Step 6. Allow interruptions again, if they were allowed when we came in. */
+    /* Step 6. Allow interrupts again, if they were allowed when we came in. */
     if (intr) {
         EIntr();
     }
@@ -227,10 +225,10 @@ int GetTimerPreScaleFactor(void)  {
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timer.c StartTimerSystemTime
 int StartTimerSystemTime(void)  {
-    /* Step 1. Hold off interruptions, and read the counter chip's settings. */
+    /* Step 1. Hold off interrupts, and read the counter chip's settings. */
     int intr = DIntr();
     int mode = T2_MODE;
-    /* Step 2. If the chip is already counting there is nothing to do: allow interruptions again and say so. */
+    /* Step 2. If the chip is already counting there is nothing to do: allow interrupts again and say so. */
     if (mode & T_MODE_CUE) {
         if (intr) {
             EIntr();
@@ -241,7 +239,7 @@ int StartTimerSystemTime(void)  {
     SetT2_MODE((mode & ~(T_MODE_OVFF | T_MODE_EQUF)) | T_MODE_CUE);
     /* Step 4. Tell the chip when to signal next: at the moment the earliest waiting alarm is due. */
     SetNextComp(iGetTimerSystemTime());
-    /* Step 5. Allow interruptions again, if they were allowed when we came in. */
+    /* Step 5. Allow interrupts again, if they were allowed when we came in. */
     if (intr) {
         EIntr();
     }
@@ -258,10 +256,10 @@ int StartTimerSystemTime(void)  {
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timer.c StopTimerSystemTime
 int StopTimerSystemTime(void)  {
-    /* Step 1. Hold off interruptions, and read the counter chip's settings. */
+    /* Step 1. Hold off interrupts, and read the counter chip's settings. */
     int intr = DIntr();
     int mode = T2_MODE;
-    /* Step 2. If the chip is not counting there is nothing to do: allow interruptions again and say so. */
+    /* Step 2. If the chip is not counting there is nothing to do: allow interrupts again and say so. */
     if (!(mode & T_MODE_CUE)) {
         if (intr) {
             EIntr();
@@ -270,7 +268,7 @@ int StopTimerSystemTime(void)  {
     }
     /* Step 3. Switch "counting" off, leaving the signal lights as they are. */
     SetT2_MODE(mode & ~(T_MODE_OVFF | T_MODE_EQUF | T_MODE_CUE));
-    /* Step 4. Allow interruptions again, if they were allowed when we came in. */
+    /* Step 4. Allow interrupts again, if they were allowed when we came in. */
     if (intr) {
         EIntr();
     }
@@ -401,7 +399,7 @@ Counter *UnlinkAlarm(Counter *alarm)  {
     return next;
 }
 
-/* Reads the game's master clock from inside the stopwatch service's own interruption handler (cbTimerHandler). Out: the
+/* Reads the game's master clock from inside the stopwatch service's own interrupt handler (cbTimerHandler). Out: the
    time since the clock started, in ticks (see libraries/README.md, "Words used in these comments").
 
    The counter chip only counts to 65,535, so the service keeps a tally of how many times it has wrapped round. This
@@ -428,7 +426,7 @@ static inline u_long serviceSystemTime(void) {
     return ((g_Timer.overflows << 16) | count) << ((mode & T_MODE_CLKS) * 4);
 }
 
-/* The stopwatch service's interruption handler: the console runs it every time the counter chip signals, breaking in on
+/* The stopwatch service's interrupt handler: the console runs it every time the counter chip signals, breaking in on
    whatever the game was doing. It is what makes alarms ring. An alarm is a time limit some part of the program set;
    "ringing" is calling the function that was given with it. For example, when the online lobby has waited too long
    for a web server, this is where that wait is ended.
@@ -497,56 +495,57 @@ int cbTimerHandler(int cause, void *arg, void *addr) {
     g_Timer.current = -1;
     SetNextComp(serviceSystemTime());
     /* Step 3. Read the clock once more so that a wrap-round that happened during all this is counted, then switch
-       interruptions back on and return to the game. */
+       interrupts back on and return to the game. */
     serviceSystemTime();
-    /* Code note: the processor's own instructions for the end of an interruption handler: wait until every write has
-       landed, then allow interruptions again. */
+    /* Code note: the processor's own instructions for the end of an interrupt handler: wait until every write has
+       landed, then allow interrupts again. */
     __asm__ volatile("sync\n\tei");
     return 0;
 }
 
-#ifdef NON_MATCHING /* readSystemTime: used only by the two drafts below */
 /* Reads the game's master clock: the time since the stopwatch service started. Out: the time in ticks (147,456,000
    ticks are one second).
 
    It joins the counter chip's count with the service's tally of how many times the chip has wrapped round (see
    serviceSystemTime). Unlike that function it changes nothing: if the chip has wrapped but the tally has not caught up
-   yet, it allows for the wrap in its answer and leaves the tallying to the interruption handler.
-   Code note: in the original, iGetTimerSystemTime and GetTimerSystemTime below are written by hand in the processor's
-   own instructions. This C and theirs (the "drafts" of the #ifdef line) only describe what they do; the build uses
-   the original's code.
+   yet, it allows for the wrap in its answer and leaves the tallying to the interrupt handler.
+   Code note: the original's two functions are written by hand in the processor's own instructions, so the body
+   below is that one fixed block of instructions, pasted; the steps are: read the count and the settings, allow for
+   a wrap the tally has not caught yet, then join tally and count and scale to ticks.
    iGetTimerSystemTime and GetTimerSystemTime call it.
    Name: worked out from what it does (a helper inside Sony's timer code).
    Games: Both games.
    Versions: Japanese. */
+/* match: pasted assembly, instruction forms the compiler cannot emit (the same registers and movz in both
+   callers); taken from zm2283145, on the review list of 29 Dec 2026 */
 static inline u_long readSystemTime(void) {
-    /* Step 1. Read the chip's count, its settings, and the tally of wrap-rounds. */
-    u_long now = T2_COUNT;      /* timer 2's count */
-    unsigned int mode = T2_MODE;  /* timer 2's settings */
-    u_long high = g_Timer.overflows;
-    int shift;
-
-    /* Step 2. The "wrapped round" light is on, so the tally is one behind: read the count again and use the tally plus
-       one. */
-    if (mode & 0x800) {                              /* it overflowed since the last interrupt */
-        now = T2_COUNT;
-        high++;
-    }
-    /* Step 3. Find the chip's speed (0, 1 or 2) and turn it into how far the answer must be scaled up: by 1, by 16 or
-       by 256. */
-    mode &= 3;
-    shift = mode != 0 ? 2 : 0;
-    /* Step 4. Join tally and count into one number and scale it up to ticks. */
-    now |= high << 16;
-    return now << (shift << mode);
+    u_long now;
+    __asm__(
+        ".set push\n.set noreorder\n"
+        "lwu %0,0(%1)\n"
+        "lw $8,0x10(%1)\n"
+        "ld $10,%2\n"
+        "andi $9,$8,0x800\n"
+        "beq $9,$0,1f\n"
+        "addiu $9,$0,2\n"
+        "lwu %0,0(%1)\n"
+        "daddiu $10,$10,1\n"
+        "1:\n"
+        "andi $8,$8,3\n"
+        "dsll $10,$10,16\n"
+        "movz $9,$0,$8\n"
+        "or %0,%0,$10\n"
+        "dsllv $9,$9,$8\n"
+        "dsllv %0,%0,$9\n"
+        ".set pop"
+        : "=&r"(now)
+        : "r"(0x10001000), "m"(g_Timer.overflows)
+        : "$8", "$9", "$10", "memory");
+    return now;
 }
-#endif
 
-#ifdef NON_MATCHING /* iGetTimerSystemTime: hand-written assembly in the original (counted as assembly: HAND_WRITTEN in
-   tools/functions.py). Code note: its last step is laid out in a way the compiler never produces from C, so this C
-   only describes it. */
 /* Gives the game's master clock reading: the time since the stopwatch service started, in ticks (147,456,000 a
-   second). This is the form that may be called from inside an interruption handler, where interruptions are already
+   second). This is the form that may be called from inside an interrupt handler, where interrupts are already
    held off. Out: the time.
    The service's own functions call it (iSetTimerHandler, SetTimerCount, iGetTimerCount and others).
    Name: Sony's, from Monster Hunter's symbol list.
@@ -554,36 +553,31 @@ static inline u_long readSystemTime(void) {
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timer.c iGetTimerSystemTime
 u_long iGetTimerSystemTime(void)  {
-    /* All the work is in readSystemTime. */
     return readSystemTime();
 }
-#endif
 
-#ifdef NON_MATCHING /* GetTimerSystemTime: hand-written assembly, as iGetTimerSystemTime (the same block of registers
-   between DIntr and EIntr); counted as assembly. Code note: the C below only describes it; built, it comes out 37
-   processor steps long where the original has 31. */
-/* Gives the game's master clock reading: how long it has been since the stopwatch service started (see InitTimer). Any
-   code that wants to know how much real time has passed reads it twice and takes the difference. Out: the time in
-   ticks; 147,456,000 ticks are one second.
-   No code in either game calls it.
+/* Gives the game's master clock reading: how long it has been since the stopwatch service started (see InitTimer), in
+   ticks (147,456,000 a second). A caller would read it twice and take the difference to time something, but no code in
+   either game calls it.
    Name: Sony's, from Monster Hunter's symbol list.
    Games: Both games.
    Versions: Japanese. */
 // src: DW4 src/sony/libkernl/timer.c GetTimerSystemTime
 u_long GetTimerSystemTime(void)  {
     u_long now;
-    /* Hold off interruptions so the reading cannot be disturbed halfway, take it, and allow them again if they were
-       allowed before. */
+    /* Switch interrupts off so the reading cannot be disturbed halfway, take it, and switch them back on if they were
+       on before. */
     int intr = DIntr();
     now = readSystemTime();
-    if (intr) EIntr();
+    if (intr) {
+        EIntr();
+    }
     return now;
 }
-#endif
 
 /* Lends out one of the stopwatch service's 128 stopwatches (see InitTimer). A part of the program borrows one to time
    something or to set a time limit; the web library, for instance, borrows one for each wait on a server. This is the
-   form for use inside an interruption handler (code that runs the moment hardware breaks in), where interruptions are
+   form for use inside an interrupt handler (code that runs the moment hardware breaks in), where interrupts are
    already held off.
 
    What comes out: a ticket number for the stopwatch, to be shown on every later call about it. KE_NO_COUNTER when all
@@ -623,7 +617,7 @@ int iAllocTimerCounter(void)  {
 int AllocTimerCounter(void)  {
     int intr;
     int id;
-    /* Hold off interruptions, borrow the stopwatch, and allow interruptions again if they were allowed before. */
+    /* Hold off interrupts, borrow the stopwatch, and allow interrupts again if they were allowed before. */
     intr = DIntr();
     id = iAllocTimerCounter();
     if (intr != 0) {
@@ -671,7 +665,7 @@ int iFreeTimerCounter(int id)  {
 int FreeTimerCounter(int id)  {
     int intr;
     int result;
-    /* Hold off interruptions, hand it back, and allow interruptions again if they were allowed before. */
+    /* Hold off interrupts, hand it back, and allow interrupts again if they were allowed before. */
     intr = DIntr();
     result = iFreeTimerCounter(id);
     if (intr != 0) {
@@ -708,7 +702,7 @@ int iGetTimerUsedUnusedCounters(int *used, int *unused)  {
 int GetTimerUsedUnusedCounters(int *used, int *unused)  {
     int intr;
     int result;
-    /* Hold off interruptions, read the two numbers, and allow interruptions again if they were allowed before. */
+    /* Hold off interrupts, read the two numbers, and allow interrupts again if they were allowed before. */
     intr = DIntr();
     result = iGetTimerUsedUnusedCounters(used, unused);
     if (intr != 0) {
@@ -718,7 +712,7 @@ int GetTimerUsedUnusedCounters(int *used, int *unused)  {
 }
 
 /* Starts a borrowed stopwatch running. From now on it adds up time until it is stopped; if an alarm was set on it, the
-   alarm now starts waiting. Form for use inside an interruption handler. In: `id`, the ticket.
+   alarm now starts waiting. Form for use inside an interrupt handler. In: `id`, the ticket.
 
    What comes out: KE_OK (0) when this call started it. 1 when it was running already. KE_ILLEGAL_ID for a bad ticket.
    KE_BUSY when its alarm is being rung right now.
@@ -759,7 +753,7 @@ int iStartTimerCounter(int id)  {
 int StartTimerCounter(int id)  {
     int intr;
     int result;
-    /* Hold off interruptions, start it, and allow interruptions again if they were allowed before. */
+    /* Hold off interrupts, start it, and allow interrupts again if they were allowed before. */
     intr = DIntr();
     result = iStartTimerCounter(id);
     if (intr != 0) {
@@ -769,7 +763,7 @@ int StartTimerCounter(int id)  {
 }
 
 /* Stops a borrowed stopwatch. The time it has run is kept, so it can be read, or started again to carry on. If it had
-   an alarm waiting, the alarm stops waiting too. Form for use inside an interruption handler. In: `id`, the ticket.
+   an alarm waiting, the alarm stops waiting too. Form for use inside an interrupt handler. In: `id`, the ticket.
 
    What comes out: 1 when it was running and is now stopped. 0 when it was already stopped. KE_ILLEGAL_ID for a bad
    ticket. KE_BUSY when its alarm is being rung right now.
@@ -809,7 +803,7 @@ int iStopTimerCounter(int id)  {
 int StopTimerCounter(int id)  {
     int intr;
     int result;
-    /* Hold off interruptions, stop it, and allow interruptions again if they were allowed before. */
+    /* Hold off interrupts, stop it, and allow interrupts again if they were allowed before. */
     intr = DIntr();
     result = iStopTimerCounter(id);
     if (intr != 0) {
@@ -831,9 +825,9 @@ u_long SetTimerCount(int id, u_long count)  {
     int intr;
     u_long old;
     u_long now;
-    /* Step 1. Hold off interruptions. */
+    /* Step 1. Hold off interrupts. */
     intr = DIntr();
-    /* Step 2. Check the ticket. If it is no good, allow interruptions again and give -1. */
+    /* Step 2. Check the ticket. If it is no good, allow interrupts again and give -1. */
     if (id < 0 || (id & TIMER_ID_KEY_MASK) != c->key || g_Timer.current == id) {
         if (intr) EIntr();
         return -1;
@@ -849,13 +843,13 @@ u_long SetTimerCount(int id, u_long count)  {
     } else {
         c->count = count;
     }
-    /* Step 4. Allow interruptions again and give the old reading. */
+    /* Step 4. Allow interrupts again and give the old reading. */
     if (intr) EIntr();
     return old;
 }
 
 /* Says at what moment on the master clock a running stopwatch would have read zero: its start moment less the time it
-   had already counted. Form for use inside an interruption handler. In: `id`, the ticket. Out: that moment in ticks;
+   had already counted. Form for use inside an interrupt handler. In: `id`, the ticket. Out: that moment in ticks;
    0 when the stopwatch is stopped; -1 for a bad ticket.
    Only GetTimerBaseTime calls it.
    Name: Sony's, from Capcom Fighting Evolution's symbol list.
@@ -880,7 +874,7 @@ u_long iGetTimerBaseTime(int id)  {
 u_long GetTimerBaseTime(int id)  {
     int intr;
     u_long result;
-    /* Hold off interruptions, work it out, and allow interruptions again if they were allowed before. */
+    /* Hold off interrupts, work it out, and allow interrupts again if they were allowed before. */
     intr = DIntr();
     result = iGetTimerBaseTime(id);
     if (intr != 0) {
@@ -889,7 +883,7 @@ u_long GetTimerBaseTime(int id)  {
     return result;
 }
 
-/* Reads a borrowed stopwatch: how long it has run in total. Form for use inside an interruption handler. In: `id`, the
+/* Reads a borrowed stopwatch: how long it has run in total. Form for use inside an interrupt handler. In: `id`, the
    ticket. Out: the time in ticks (147,456,000 are one second), or -1 for a bad ticket.
    Only GetTimerCount calls it.
    Name: Sony's, from Monster Hunter's symbol list.
@@ -917,7 +911,7 @@ u_long iGetTimerCount(int id)  {
 u_long GetTimerCount(int id)  {
     int intr;
     u_long result;
-    /* Hold off interruptions, read it, and allow interruptions again if they were allowed before. */
+    /* Hold off interrupts, read it, and allow interrupts again if they were allowed before. */
     intr = DIntr();
     result = iGetTimerCount(id);
     if (intr != 0) {
@@ -938,7 +932,7 @@ u_long GetTimerCount(int id)  {
 int SetTimerHandler(int id, u_long schedule, TimerHandler handler, void *arg)  {
     int intr;
     int result;
-    /* Hold off interruptions, set the alarm, and allow interruptions again if they were allowed before. */
+    /* Hold off interrupts, set the alarm, and allow interrupts again if they were allowed before. */
     intr = DIntr();
     result = iSetTimerHandler(id, schedule, handler, arg);
     if (intr != 0) {

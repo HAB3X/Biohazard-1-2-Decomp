@@ -5506,3 +5506,5 @@ MatchEntry_TakeEnterAnswer = 0x005B9610; // type:func guess
 MatchEntry_TakeCancelAnswer = 0x005B9680; // type:func guess
 gLobbyListOpen = 0x0062F1D6; // guess
 gMemberFoundPlaceKind = 0x0062F1DF; // guess
+// src: BEHAVIOUR step 7 of the joined room: takes the room's match entry back, then leaves the room
+JoinedRoom_CancelMatchEntry = 0x005B2660; // type:func

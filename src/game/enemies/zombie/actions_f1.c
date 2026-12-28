@@ -257,7 +257,7 @@ s32 Zombie_RunScriptOp(Thing *t) {
         v->cmdLatch = 0;
         v->link = v->arg0;
         if (Char_FindPosePlace(
-                (u8)v->arg0, (Character *)t, &v->spotPos.x, &t->standHeading, 0) == 0) {
+                (u8)v->arg0, (DrawObjFull *)t, &v->spotPos.x, &t->standHeading, 0) == 0) {
             Zombie_RunScriptCommand(t);
         } else {
             v->cmdGoal = v->spotPos;
@@ -267,7 +267,7 @@ s32 Zombie_RunScriptOp(Thing *t) {
         v->cmdLatch = 0;
         v->link = v->arg0;
         if (Char_FindPosePlace(
-                (u8)(v->arg0 + 16), (Character *)t, &v->spotPos.x, &t->standHeading, 0) == 0) {
+                (u8)(v->arg0 + 16), (DrawObjFull *)t, &v->spotPos.x, &t->standHeading, 0) == 0) {
             Zombie_RunScriptCommand(t);
         } else {
             v->cmdGoal = v->spotPos;
@@ -498,7 +498,7 @@ void Zombie_ChooseBaseAction(Thing *t) {
             t->act[1] = 6;
         }
     }
-    Zombie_SetWait((WaitEnemy *)t);
+    Zombie_SetWait(t);
     Enemy_SetEventCode(t, 0);
 }
 
@@ -608,7 +608,7 @@ void Zombie_ChooseNextAction(Thing *t) {
         t->act[1] = 6;
         break;
     }
-    Zombie_SetWait((WaitEnemy *)t);
+    Zombie_SetWait(t);
     Enemy_SetEventCode(t, 0);
 }
 

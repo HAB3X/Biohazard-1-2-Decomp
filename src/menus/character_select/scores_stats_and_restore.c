@@ -681,6 +681,12 @@ s32 func_0034CA70(void) {
 }
 #endif
 
+#ifdef VERSION_F1_PAL
+#define SCORE_NETWORK 0
+#else
+#define SCORE_NETWORK 1     /* Score_GetTimeFactor's mode for this score */
+#endif
+
 /* Works out the score shown after the offline results: the points, 10 for each file found, and 500 for a clear; scaled
    by the difficulty, by how many partners are still in the game, by how cleanly it was cleared (rec->unk44 and unk45,
    two marks set when the game was not cleared cleanly), by the time taken, and by a bonus when gGame.unkC6's lowest bit
@@ -736,7 +742,7 @@ s32 Score_CalcTotal(u8 k) {
     /* Multiply it all, then round. */
     group = D_00359B70[down];
     share = D_00359B40[flags];
-    time = Score_GetTimeFactor(1, k);
+    time = Score_GetTimeFactor(SCORE_NETWORK, k);
     rate = (gGame.unkC6 & 1) ? D_00239CF0 : 1.0f;
     total = rate * (share * (time * (scale * (group * (extra + (points + facts))))));
     score = total;
@@ -1086,7 +1092,7 @@ f32 Score_GetTimeFactor(u8 mode, u8 k) {
     D_003896A7[0] = 0;
     if (D_00389696[0] != 0) {
         D_003896A7[0]++;
-        if (mode == 1) {
+        if (mode == SCORE_NETWORK) {
             p = D_00359DB0[k];
         } else if (gFilesFromHddOption[0] != 0) {
             p = D_00359DF0[k];
@@ -1098,7 +1104,7 @@ f32 Score_GetTimeFactor(u8 mode, u8 k) {
             D_003896A7[0]++;
         }
     }
-    return mode == 1 ? D_00359D70[D_003896A7[0]] : D_00359D90[D_003896A7[0]];
+    return mode == SCORE_NETWORK ? D_00359D70[D_003896A7[0]] : D_00359D90[D_003896A7[0]];
 }
 
 #ifndef VERSION_F2
@@ -1397,7 +1403,11 @@ void restore_saved_world(void) {
     memcpy(gEnemyGroupsGone, gSuspendedGame.unkF28, 0x20);
     memcpy(gWorldState.flagOwner, gSuspendedGame.unk1278, 0x200);
 #else
+#ifdef VERSION_F1_PAL
+    memcpy(gEnemyGroupsGone, gSuspendedGame.unkF28, 0x20);
+#else
     memcpy(gEnemyGroupsGone, gSuspendedGame.unkF28, 0x40);
+#endif
 #endif
     gWorldState.shownMapLevels = gSuspendedGame.unkF48;
     memcpy(D_0048BDE2, gSuspendedGame.unkF4A, 0x20);
@@ -1499,7 +1509,11 @@ extern u8 D_0035D3F0[];
 extern u8 D_0035D430[];
 #else
 #define ROOM_WAITS 8
+#ifdef VERSION_F1_PAL
+#define LATE(x) ((x) + 0x10)    /* PAL File 1's sit 0x10 higher */
+#else
 #define LATE(x) (x)
+#endif
 #endif
 
 /* Per room (0x80 of them) in GAME.BIN's room data, 0x2F00 in. */
@@ -1606,10 +1620,16 @@ void SuspendedGame_Restore(void) {
         }
     }
     for (i = 0; i < 128; i++) {
+#ifndef VERSION_F2_PAL
         u16 *bits = &g->unk117A[i];      /* Code note: looked up anew each time round, as in the original */
+#endif
 
         for (j = 0; j < 16; j++) {
+#ifdef VERSION_F2_PAL
+            if (g->unk117A[i] & (1 << j)) {
+#else
             if (*bits & (1 << j)) {
+#endif
                 D_00470090.room[i].unk0[j] = 500;
             }
         }
@@ -1714,11 +1734,15 @@ void capture_game_state(void) {
     for (i = 0; i < 128; i++) {
         for (j = 0; j < 16; j++) {
             if (D_00470090.room[i].unk0[j] <= 500) {
+#ifdef VERSION_F2_PAL
+                g->unk117A[i] |= (u16)(1 << j);
+#else
                 /* Code note: the bit word's place goes through a number, so it is worked out once per room, after
                    the room's timers' address, and the word is read and written through it; indexed directly or
                    through a pointer local, the offset is folded into each access or the two addresses come in
                    the other order */
                 *(u16 *)(u32)&g->unk117A[i] |= (u16)(1 << j);
+#endif
             }
         }
         for (j = 0; j < ROOM_WAITS; j++) {
@@ -1733,11 +1757,15 @@ void capture_game_state(void) {
     }
     /* The records, then each of the three players. */
     memcpy(gSuspendedGame.unk167C, &gScoreRecords, sizeof(gSuspendedGame.unk167C));
+#ifdef VERSION_F2_PAL
+    for (o = gPlayers, p = gSuspendedGame.player, i = 0; i < 3; i++, p++, o++) {
+#else
     o = gPlayers;
     p = gSuspendedGame.player;
     i = 0;
     goto next;          /* Code note: the loop is entered at its test, as in the original */
 again:
+#endif
         p->pos = *(Vec3 *)o->pos;
         p->unkC = *(ScoresAngles *)&o->unk90;
         p->unk14 = o->room;
@@ -1787,6 +1815,9 @@ again:
         p->unk104 = o->unk10A0;
 #endif
         p->unk108 = o->unk1034;
+#ifdef VERSION_F2_PAL
+    }
+#else
     i++;
     p++;
     o++;
@@ -1794,6 +1825,7 @@ next:
     if (i < 3) {
         goto again;
     }
+#endif
     /* The NPCs and other things, the enemies, the items, the doors. */
     for (t = gNpcRecords, st = gSuspendedGame.thing, i = 0; i < 64; i++, t++, st++) {
         if (t->unk0 != 0) {

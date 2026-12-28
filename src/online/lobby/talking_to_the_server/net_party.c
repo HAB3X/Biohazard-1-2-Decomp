@@ -16,7 +16,7 @@
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH2 0x0070AAD0
 void cnLBS_AnswerAdminMessage(void) {
-    SetSendCommand(&send_work, LOBBY_CMD_ADMIN_MESSAGE);
+    SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ADMIN_MESSAGE, 0xF1));
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
 }

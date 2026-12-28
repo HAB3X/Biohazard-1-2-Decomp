@@ -36,17 +36,17 @@ void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 a);
 void Licker_SetMotion(Thing *t, s32 motion, f32 start);
 void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 
-/* Action 7 (coming in), step 1: the hunter appears at a place and heading kept in its record (the place at 0xABC;
-   what stores it there is not traced yet), plays motion 1 (walking) for 30 frames (1 second), then idles or roams.
-   On its first frame it also starts a door or pose for the room (Char_StartDoorOrPose, kind 2), numbered by one of
-   its enemy set's values minus 16. All the while walls do not stop it, it keeps the floor, nothing can hit it and
-   its motion's move is unscaled (move switches 0xF), and players' aim and partners skip it.
+/* Action 7 (coming in), step 1: the hunter appears at one of the room's stand places, walks (motion 1) for 30 frames
+   (1 second), then idles or roams. Its enemy set says which place it comes in at (EnemySet.place, read here as
+   unk23[1], unsigned; 16 and up, lower ones are doors): Char_StartDoorOrPose starts it there, and it stands where its
+   record then says (standPos, standHeading). All the while walls do not stop it, it keeps the floor, nothing can hit
+   it, its motion's move is unscaled, and players' aim and partners skip it.
    Runs every frame it is in that step.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void AlphaHunter_AppearAtStoredPlace(Thing *t) {
-    t->moveFlags = 0xF;
+    t->moveFlags = 1 | 2 | 4 | 8; /* no walls, keep the floor, no hits, unscaled motion */
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->noFloor = 0;
@@ -54,17 +54,16 @@ void AlphaHunter_AppearAtStoredPlace(Thing *t) {
     case 0:
         t->act[2]++; /* on to the next piece */
         t->visible = 1; /* drawn */
-        /* The door or pose it comes in by: kind 2, numbered by its set's value minus 16. */
-        Char_StartDoorOrPose(
-            2, (u8)(gEnemySets[t->set].unk23[1] - 0x10), (DrawObjFull *)t);
+        /* 2: at a stand place; those are numbered from 16 on. */
+        Char_StartDoorOrPose(2, (u8)(gEnemySets[t->set].unk23[1] - 16), (DrawObjFull *)t);
         t->rot[1] = t->standHeading;
-        *(Vec3 *)t->pos = FIELD(t, Vec3, 0xABC);
-        t->timer1 = 0x1E;
+        *(Vec3 *)t->pos = *(Vec3 *)t->standPos;
+        t->timer1 = 30;
         AlphaHunter_ChangeMotionNoBlend(t, 1);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             AlphaHunter_StartIdleOrRoam(t);
         }
@@ -106,7 +105,7 @@ void AlphaHunter_StaggerFromHit(Thing *t) {
         AlphaHunter_ChangeMotion(t, motion);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (Enemy_PickTarget(t, 0xFA)) {
                 AlphaHunter_ChooseNextAction(t);
             } else {
@@ -166,7 +165,7 @@ void AlphaHunter_HopFromHit(Thing *t) {
         t->postureQuat = *gHunterPoseSources[0]->pose;
         *(ThingVec4 *)t->sphere = t->postureQuat;
         *(ThingVec4 *)t->prevSphere = *(ThingVec4 *)t->sphere;
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->pos, &t->unkCC);
         t->unkD0 += D_00239E3C;
         floorY = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
@@ -183,7 +182,7 @@ void AlphaHunter_HopFromHit(Thing *t) {
         }
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (Enemy_PickTarget(t, 0xFA) != 0) {
                 AlphaHunter_ChooseNextAction(t);
             } else {

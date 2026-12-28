@@ -104,10 +104,11 @@ s32 classify_actor_action_A2(Thing *t, u8 *req) {
                 return 3;
             }
             return r;
-        /* Every other step: take both. */
+        /* Every other step: take both. match: these steps are listed so the compiler builds a table of jumps. */
         case 0x98: case 0x99: case 0x9A: case 0x9B: case 0x9C: case 0x9D: case 0x9E: case 0x9F:
         case 0xA0: case 0xA1: case 0xA3: case 0xA4: case 0xA5: case 0xA6: case 0xA7: case 0xA8:
         case 0xA9: case 0xAA: case 0xAB: case 0xAC:
+            break;
         default:
             return 0;
         }

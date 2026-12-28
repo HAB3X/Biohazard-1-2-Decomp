@@ -82,7 +82,7 @@ extern Mat44 *D_00472D10[];
 extern u16 D_0048AFB4[][6];      /* (gRoomState column 2: the room's switches) */
 extern u8 D_006ED780[][2];
 extern u32 gCharacterCount;          /* players */
-void func_00663560(void);
+void Crowd_DebugMoveFigure(void);
 void start_door_slot_program_from_zone(u8 i);
 void Switch_UpdateAll(void);
 void *Zone_FindDoor(u8 id);
@@ -106,7 +106,7 @@ s32 Route_StepKind0Record(void *a, void *b, u8 x, u8 y) {
     if (y == 1) {
         switch (x) {
         case 0:
-            r = advance_record_route_work_phase_and_select_next_segment_candidate(a, b);
+            r = EnemySet_RunRouteSteps(a, b);
             break;
         }
     }
@@ -221,7 +221,7 @@ s32 Route_StepKind0RecordOther(void *a, void *b, u8 x, u8 y) {
     if (y == 1) {
         switch (x) {
         case 0:
-            r = advance_record_route_work_phase_and_select_next_segment_candidate(a, b);
+            r = EnemySet_RunRouteSteps(a, b);
             break;
         }
     }
@@ -269,7 +269,7 @@ void Switch_UpdateAll(void) {
         }
     }
     for (i = 0; i < 16; i++) {
-        Switch_RunAnimation(i);
+        Switch_RunMotion(i);
 #ifdef VERSION_F2
         if (ROOMSW->sw[i].unk16 != 0) {
             ROOMSW->sw[i].unk16--;
@@ -328,7 +328,7 @@ void Room_UpdateDoorsAndSwitches(void) {
         }
     }
     if (disabled_feature_query_zero(0x64) != 0 && gOptions.scenario == SCENARIO_OUTBREAK && gOptions.room == 0x19) {
-        func_00663560();
+        Crowd_DebugMoveFigure();
     }
     for (i = 0; i < 16; i++) {
         e = g + i * 0x60;

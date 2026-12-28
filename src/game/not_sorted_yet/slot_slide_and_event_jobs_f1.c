@@ -23,6 +23,8 @@
 #include "actor_step.h"
 #include "game_not_sorted_yet_f1_decls.h"
 #include "slot_slide_and_event_jobs_f1_decls.h"
+#include "ctrl_bits.h"
+#include "room.h"
 
 typedef struct {
     f32 m[16];
@@ -61,7 +63,6 @@ struct SlotTask {
     Mat4 pose;              /* 0x30: the slot's matrix when it started; moved along x */
 };
 
-extern u8 D_00470090[];
 void bind_model_slot_to_pose(s32 slot, void *pose);
 void Model_ClearSlotFlag(u8 n);
 
@@ -105,7 +106,7 @@ void Task_SlideModelSlotKeyframes(SlotTask *t) {
     f32 *localY;
     f32 *stepZ;
 
-    mats = D_00470090;
+    mats = (u8 *)&D_00470090;
     switch (t->step) {
     case 0:
         t->step++;
@@ -200,6 +201,160 @@ void Job_ReleaseCameraAndPlayerFlag(u8 *j) {
     Actor_QueueReaction(&gPlayers[gGamePlayerNo[0]], 0);
     PlayerFlag_Put(FIELD(j, s32, 0x60), 0, FIELD(j, u8, 0x100));
     Job_Clear(j);
+}
+
+/* Decisions, Decisions (one of its room jobs): a choice between two models of the room. Our player is held still
+   (reaction 5) while left picks model 2 and right picks model 3; the picked one blinks. Confirm slides it along y
+   (Task_SlideRoomModelAlongY). Two seconds later event flag 0x7A is set, and 0x96 too when the pick is the one that
+   player flags 0x26 to 0x29 ask for (0x26 or 0x27: model 3; 0x28 or 0x29: model 2). If event flag 0x7B is set already,
+   message 0xA2 comes up instead.
+   Step map: 0 hold the player and show camera 2; 1 start on model 2; 3 ask (message 0xA1); 5 the choice; 6 cancelled:
+   both models shown again; 7 player flag 0x39, when set, turns into 0x3D; 8 confirmed: wait, then start the slide;
+   9 wait, then set the flags; 10 let go of the camera and the player, and end.
+   A player who is busy goes back to step 6 every frame, so the job ends only once they are free.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
+void Job_PickOneOfTwoModels(PickModelJob *j) {
+    PickWork *w = &j->w;
+    Room *room = &D_00470090;
+    DrawObjFull *player;
+    u8 *task;
+    u32 pressed;
+
+    if ((gPlayers[gGamePlayerNo[0]].status & 0x20000) || Player_IsBusy()) {
+        j->step = 6;
+    }
+    switch (j->step) {
+    case 0:
+        j->step = 1;
+        Actor_QueueReaction(&gPlayers[gGamePlayerNo[0]], 5);
+        player = &gPlayers[gGamePlayerNo[0]];
+        player->reactionPending = 2;
+        Camera_ForceRoomCamera(2, 0xFFFF);
+        return;
+    case 1:
+        j->step = 3;
+        w->choice = 2;
+        break;
+    case 3:
+        j->step = 5;
+        w->unk64 = 0x4650;
+        Prompt_ShowMessage(0xA1, 0x28);
+        w->blink = 20;
+        break;
+    case 5:
+        pressed = gMenuPad.pressed;
+        if (pressed & CTRL_MENU_LEFT) {
+            w->model = resolve_resource_byte_id_table32(3);
+            room->partFlags[w->model] &= ~PART_HIDDEN;
+            w->choice = 2;
+            request_bank2_sound_remapped(NULL, 0xA9);
+        } else if (pressed & CTRL_MENU_RIGHT) {
+            w->model = resolve_resource_byte_id_table32(2);
+            room->partFlags[w->model] &= ~PART_HIDDEN;
+            w->choice = 3;
+            request_bank2_sound_remapped(NULL, 0xA9);
+        }
+        pressed = gGame.pressed;
+        if (pressed & CTRL_CONFIRM) {
+            j->step = 8;
+            play_bank_sound_default(0xC, 0);
+            w->model = resolve_resource_byte_id_table32(2);
+            room->partFlags[w->model] &= ~PART_HIDDEN;
+            w->model = resolve_resource_byte_id_table32(3);
+            room->partFlags[w->model] &= ~PART_HIDDEN;
+        } else if (pressed & CTRL_MENU_CANCEL) {
+            j->step = 6;
+            w->model = resolve_resource_byte_id_table32(2);
+            room->partFlags[w->model] &= ~PART_HIDDEN;
+            w->model = resolve_resource_byte_id_table32(3);
+            room->partFlags[w->model] &= ~PART_HIDDEN;
+        } else {
+            w->model = resolve_resource_byte_id_table32(w->choice);
+            if (--w->blink == 0) {
+                w->blink = 20;
+            }
+            /* shown down to 11, then hidden; the count drops twice on a frame that shows it */
+            if (w->blink < 11) {
+                room->partFlags[w->model] |= PART_HIDDEN;
+            } else if (--w->blink < 21) {
+                room->partFlags[w->model] &= ~PART_HIDDEN;
+            }
+        }
+        break;
+    case 6:
+        j->step = 7;
+        w->model = resolve_resource_byte_id_table32(2);
+        room->partFlags[w->model] &= ~PART_HIDDEN;
+        w->model = resolve_resource_byte_id_table32(3);
+        room->partFlags[w->model] &= ~PART_HIDDEN;
+        break;
+    case 7:
+        j->step = 10;
+        if (FLAG_ON(gWorldState.flags, 0x39)) {
+            PlayerFlag_Put(0x39, 0, j->player);
+            PlayerFlag_Put(0x3D, 1, j->player);
+        }
+        break;
+    case 8:
+        if (--w->blink > 0) {
+            break;
+        }
+        j->step = 9;
+        w->blink = 60;
+        if ((task = create_callback_task(j, Task_SlideRoomModelAlongY)) != NULL) {
+            task[6] = resolve_resource_byte_id_table32(w->choice);
+        }
+        break;
+    case 9:
+        if (--w->blink > 0) {
+            break;
+        }
+        j->step = 10;
+        if (FLAG_ON(gEventFlags, 0x7B)) {
+            Prompt_ShowMessage(0xA2, 0x28);
+            break;
+        }
+        if (FLAG_ON(gWorldState.flags, 0x26)) {
+            if (w->choice == 2) {
+                EvFlag_PutAsOurs(0x7A, 1);
+            } else {
+                EvFlag_PutAsOurs(0x7A, 1);
+                EvFlag_PutAsOurs(0x96, 1);
+            }
+        }
+        if (FLAG_ON(gWorldState.flags, 0x27)) {
+            if (w->choice == 2) {
+                EvFlag_PutAsOurs(0x7A, 1);
+            } else {
+                EvFlag_PutAsOurs(0x7A, 1);
+                EvFlag_PutAsOurs(0x96, 1);
+            }
+        }
+        if (FLAG_ON(gWorldState.flags, 0x28)) {
+            if (w->choice == 2) {
+                EvFlag_PutAsOurs(0x7A, 1);
+                EvFlag_PutAsOurs(0x96, 1);
+            } else {
+                EvFlag_PutAsOurs(0x7A, 1);
+            }
+        }
+        if (FLAG_ON(gWorldState.flags, 0x29)) {
+            if (w->choice == 2) {
+                EvFlag_PutAsOurs(0x7A, 1);
+                EvFlag_PutAsOurs(0x96, 1);
+            } else {
+                EvFlag_PutAsOurs(0x7A, 1);
+            }
+        }
+        break;
+    case 10:
+        RoomCamera_ReleaseForced();
+        Actor_QueueReaction(&gPlayers[gGamePlayerNo[0]], 0);
+        Job_Clear(j);
+        break;
+    }
 }
 
 /* Decisions, Decisions (job 14 of its list, D_00708230): at one of two set places (the script picks which), makes a

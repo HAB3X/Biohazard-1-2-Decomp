@@ -70,7 +70,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `count_button_hold_frames` | Counts how many frames each of the 24 buttons has been held (up to 255 frames, about 8.5 seconds at 30 a second), and puts a released one back to 0 |
 | `poll_port0_pad` | Reads the first controller (port 0) into the game's input record (the first of gPadInputPorts): whether a known controller is plugged in, its sticks, its ... |
 | `scale_stick_axis` | Turns a stick axis as the controller sends it (0 to 255, 128 the middle) into -127 to 127 |
-| `compute_stick_angle_and_magnitude` | Works out a stick's angle (in radians, the maths unit where a full turn is about 6.28, and in degrees 0 to 360) and how far it is pushed (0 to 127) |
+| `compute_stick_angle_and_magnitude` | Works out a stick's angle and how far it is pushed, as the copy below does for the other releases |
 | `lever_analog_to_digital` | Answers which directions a stick is pushed in, as the same button codes the d-pad uses (gStickDirectionBits gives the code for each of the 16 slices of the ... |
 | `read_pad_port0` | Reads port 0 into gPadStates: drops opposite directions pressed together (gDpadCancelTable), works out both sticks' angles and adds the directions each stick ... |
 | `read_pad_socket` | Reads one controller socket (Sony's open line to one controller), once a frame for the first controller (decode_controller_packet) |

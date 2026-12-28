@@ -11,7 +11,7 @@ extern f32 D_00239D04;
 extern f32 D_00239D08;
 extern f32 D_00239D0C;
 extern f32 D_00239D10;
-void update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate(Obj250L *p);
+void Weapon_UpdateHeldFlame(Obj250L *p);
 u8 Char_FindItemPlaceForUse(DrawObjFull *o, s32 slot, s32 kind);
 void JointEffect_Update(DrawObjFull *p);
 

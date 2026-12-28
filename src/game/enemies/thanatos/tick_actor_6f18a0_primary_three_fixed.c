@@ -23,11 +23,10 @@ void Thanatos_ChooseNext(Thing *t);
    It plays motion 0x10 (the knock-back) and nothing can hit it meanwhile; at the motion's 0x40 event mark (where it
    may end) it chooses what to do next.
    Runs every frame it is in hurt step 3 (from Thanatos_Hurt); you see it knocked back.
-   Pieces: 0 and 0xFF start the motion. Hit while it played the motion in D_00707EBE (one of its turning motions; which
-   one has not been checked) past frame 40, it is first turned half round (0x8000 is a half turn) and the turn kept in
-   its bone 1 (the bone at 0x824 of its model) is reset, as in Thanatos_Flinch. Started at 0xFF it tells the other
-   machines (event 0x3E). Piece 1 plays it; with the 0x20 enemy mark on (it has turned on someone who hit it) it also
-   tells them event 0x58 at the end.
+   Pieces: 0 and 0xFF start the motion. Hit while it was turning round (motion 7, whose number in its motion file is
+   D_00707EBE[0]) past frame 40, it is first turned half round (0x8000 is a half turn) and the turn kept in bone 1 of
+   its model is reset, as in Thanatos_Flinch. Started at 0xFF it tells the other machines (event 0x3E). Piece 1 plays
+   it; with the 0x20 enemy mark on (it has turned on someone who hit it) it also tells them event 0x58 at the end.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -36,10 +35,11 @@ void Thanatos_FlinchMotion10(Thing *t) {
     switch (t->act[2]) {
     case 0:
     case 0xFF:
-        if (D_00707EBE[0] == (u16)t->layers[0].motion) {
-            if (!(t->layers[0].frame < 40.0f)) {
+        if (D_00707EBE[0] == t->motionTracks[0].motion) {
+            if (!(t->motionTracks[0].frame < 40.0f)) {
+                /* match: written with -=, the subtraction takes one instruction more. */
                 t->rot[1] = t->rot[1] - 0x8000;
-                flmatInit33((f32 *)(FIELD(t->model, u8 *, 0x824) + 0x40));
+                flmatInit33((f32 *)((FlBone **)t->model->blockTable)[1]->local);
             }
         }
         Thanatos_SetMotion(t, 0x10, 0, 0.0f, 10.0f);
@@ -49,8 +49,8 @@ void Thanatos_FlinchMotion10(Thing *t) {
         t->act[2] = 1;
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-        if ((s8)t->layers[0].unk4[9] & 0x40) {
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
+        if (t->motionTracks[0].event & 0x40) { /* the motion may end here */
             if (t->enemyFlags & 0x20) {
                 t->tellOthers = 0x58;
             }

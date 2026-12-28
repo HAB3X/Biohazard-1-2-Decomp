@@ -80,7 +80,7 @@ extern s16 D_00395EAE[];
 
 extern u8 gFrameStep;
 typedef struct {
-    u8 pad0[0xD6D];
+    u8 pad0[ENM(0xD6D)];
     u8 mode;
     s8 timer;
 } CamView;

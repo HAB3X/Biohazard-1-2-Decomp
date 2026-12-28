@@ -235,7 +235,7 @@ void initialize_numeric_action27_contact(DrawObjFull *o) {
 
 /* Moves the character sideways from the stance of step 0xCD: step 0xD0 one way, 0xD1 the other (the stance list's
    4th and 5th animations, D_006D57D0). Each frame it looks a quarter turn to that side (0xC000 or 0x4000 of the full
-   turn 0x10000) with a test of what is there (classify_rotated_side_offset_forward_probe_surface_bits_candidate),
+   turn 0x10000) with a test of what is there (Char_FindSideWallForRoll),
    which answers: 0 go on; 1 or 2, stop after one more set distance (D_0023BE50 or D_0023BE54, in game units; their
    values are kept in the main program, not here) and go on in steps 0xD2/0xD3 or 0xD4/0xD5; 3 blocked, so it plays
    the animation without moving. What each answer finds (an edge, a wall) is not known yet.
@@ -281,7 +281,7 @@ void Char_StepSideRoll(DrawObjFull *o) {
         break;
     case 2:
         /* Piece 2: probe a quarter turn to the side and act on its answer. */
-        side = VER(classify_rotated_side_offset_forward_probe_surface_bits_candidate, Char_FindSideOfRoomModel)(
+        side = VER(Char_FindSideWallForRoll, Char_FindSideOfRoomModel)(
             o, o->act[1] == 0xD0 ? 0xC000 : 0x4000);
         switch (side) {
         case 0:
@@ -414,11 +414,117 @@ void play_d2_d3_recovery_motion(DrawObjFull *o) {
     }
 }
 
-/* In the scenario Outbreak, room 0x17 (23), makes eight effects that slide along the room (scroll_room_work_effect),
-   one at each of eight places (the table D_006D5890), when at least eight effect slots are free (the free count,
-   D_0023BDC0). Each keeps `variant` (in its byte unk1FC[2]; what it changes is not shown here). What the player sees
-   is not shown here either: something moving steadily along the room's depth and starting over.
-   Runs when a room's effect set starts (Room_StartEffectSet). In: variant. Out: nothing.
+#ifdef VERSION_F1
+/* The surface bits that Grid_ShortenSegment gives back for a wall: the high half says how the wall is marked. */
+#define SURFACE_HAS_MARK 0x1000
+#define SURFACE_MARKS 0x700
+
+/* Finds how the wall ahead of a character's side is marked, for a character that moves sideways along it: looks
+   straight ahead for 100 units from 10 units to the given side (0x4000, or 0xC000 for the other side), 10 units above
+   the feet. Gives 1, 2 or 3 for a wall with mark 0x200, 0x400 or 0x100, and 0 for no wall or one with no mark. The
+   steps that move it (Char_StepSideRoll) go on, stop or change step by the answer.
+   Name: a guess from what it does, not checked.
+   Games: File 1 only.
+   Versions: Japanese. */
+u8 Char_FindSideWallForRoll(DrawObjFull *o, s16 side) {
+    s32 surface;
+    Vec3 hit;
+    Vec3 normal;
+    Vec3 from;
+    Vec3 to;
+    f32 x;
+
+    if (side == 0x4000) {
+        x = 10.0f;
+    } else {
+        x = -10.0f;
+    }
+    from.x = x;
+    from.y = 10.0f;
+    from.z = 0.0f;
+    to.x = x;
+    to.y = 10.0f;
+    to.z = 100.0f;
+    flvecRotY(&from.x, D_00239D30 * (s32)(u16)o->rot[1] / 65536.0f);
+    flvecRotY(&to.x, D_00239D30 * (s32)(u16)o->rot[1] / 65536.0f);
+    /* match: the two ends are read as arrays and the place as a Vec3. With plain members the addresses are kept in
+       registers (12 instructions more); with both as arrays, 20 differ. */
+    ((f32 *)&from)[0] += ((Vec3 *)o->pos)->x;
+    ((f32 *)&from)[1] += ((Vec3 *)o->pos)->y;
+    ((f32 *)&from)[2] += ((Vec3 *)o->pos)->z;
+    ((f32 *)&to)[0] += ((Vec3 *)o->pos)->x;
+    ((f32 *)&to)[1] += ((Vec3 *)o->pos)->y;
+    ((f32 *)&to)[2] += ((Vec3 *)o->pos)->z;
+    if (Grid_ShortenSegment(&from.x, &to.x, &hit.x, &normal.x, 0x700FFFF, 0, &surface)) {
+        if (!(surface & SURFACE_HAS_MARK)) {
+            return 0;
+        }
+        surface = ((u32)(surface & 0xFFFF0000) >> 16) & SURFACE_MARKS;
+        switch (surface) {
+        case 0x200:
+            return 1;
+        case 0x400:
+            return 2;
+        case 0x100:
+            return 3;
+        }
+    }
+    return 0;
+}
+#endif
+
+#ifdef VERSION_F1
+/* Moves a character back from a wall right in front of it. It looks along the way the character faces, from the
+   character's place to 100 units ahead, 10 units above its feet, for anything solid; when something is in the way, the
+   character is put 41 units back from the point that was hit, at the height it already had. Runs as the sideways
+   stance of step 0xCD begins (initialize_numeric_action27_contact), so that the character stands clear of the wall
+   instead of sinking into it.
+   Name: worked out from what it does.
+   How the games differ: File 2's copy (char_swept_push_and_door_steps_f2.c) looks 200 units ahead and stays 141 units
+   off an object of the room.
+   Games: File 1 only.
+   Versions: Japanese. */
+void Char_KeepOffWallAhead(DrawObjFull *o) {
+    Vec3 hit;
+    Vec3 normal;
+    Vec3 from;
+    Vec3 to;
+    Vec3 off;
+    s32 surface;
+
+    from.x = 0.0f;
+    from.y = 10.0f;
+    from.z = 0.0f;
+    to.x = 0.0f;
+    to.y = 10.0f;
+    to.z = 100.0f;
+    flvecRotY(&from.x, D_00239D30 * (s32)(u16)o->rot[1] / 65536.0f);
+    flvecRotY(&to.x, D_00239D30 * (s32)(u16)o->rot[1] / 65536.0f);
+    /* match: the points are filled as arrays and the character's place is read as a Vec3, here and below, as in
+       Char_FindSideWallForRoll. */
+    ((f32 *)&from)[0] += ((Vec3 *)o->pos)->x;
+    ((f32 *)&from)[1] += ((Vec3 *)o->pos)->y;
+    ((f32 *)&from)[2] += ((Vec3 *)o->pos)->z;
+    ((f32 *)&to)[0] += ((Vec3 *)o->pos)->x;
+    ((f32 *)&to)[1] += ((Vec3 *)o->pos)->y;
+    ((f32 *)&to)[2] += ((Vec3 *)o->pos)->z;
+    if (Grid_ShortenSegment(&from.x, &to.x, &hit.x, &normal.x, -1, 0, &surface)) {
+        ((f32 *)&off)[0] = 0.0f;
+        ((f32 *)&off)[1] = 0.0f;
+        ((f32 *)&off)[2] = 41.0f;
+        flvecRotY(&off.x, D_00239D30 * (s32)(u16)(o->rot[1] + 0x8000) / 65536.0f);
+        ((f32 *)&hit)[1] = o->pos[1];
+        ((Vec3 *)o->pos)->x = hit.x + off.x;
+        ((Vec3 *)o->pos)->y = hit.y + off.y;
+        ((Vec3 *)o->pos)->z = hit.z + off.z;
+    }
+}
+#endif
+
+/* In the scenario "Outbreak", room 0x17, makes eight scrolling effects (scroll_room_work_effect), one per place of
+   D_006D5890, when at least eight effects are free. Their variant is `variant`.
+   Runs when a room's effect set starts (Room_StartEffectSet). What the player sees is not shown here. In: variant.
+   Out: nothing.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -577,46 +683,43 @@ s32 func_00558A50(void) {
    Runs every frame beside action 1, step 0xBE (D_006DDB30 in File 1, D_0071ED30 in File 2); reaction slot 0x13
    starts the step. In: o, the character. Out: 1 when a player's press was sent, else 0.
    Name: worked out from what it does. The name is made of code words; it is listed for a rename.
-   Code note: a draft. It does what the original does, but it is one machine instruction longer (94 against 93),
-   because the original orders its last tests differently.
 
    Games: Both games.
    Versions: Japanese. */
-#ifdef NON_MATCHING
 s32 choose_step_3_or_4_by_chance_or_frames(DrawObjFull *o) {
     s32 level;
 
-    if (o->act[2] != 2) {
-        return 0;
-    }
-    if (o->isNpc != 0) {
-        if (o->status & 1) {
-            level = 4;
-        } else if (o->status & 2) {
-            level = 5;
-        } else {
-            level = Player_GetHealthLevel(o->kind);
-        }
-        if ((f32)(random_number(1) % 100) < D_006D58F0[(u8)o->motionGroup][level]) {
-            o->act[2] = 3;
-        } else {
-            o->act[2] = 4;
-        }
-    } else if (o->unk1E4 < 130.0f) {
-        if (o->ctrl.pressed & CTRL_CONFIRM) {
-            if (o->unk1E4 >= 120.0f && o->unk1E4 < 130.0f) {
+    switch (o->act[2]) {
+    case 2:
+        if (o->isNpc != 0) {
+            if (o->status & 1) {
+                level = 4;
+            } else if (o->status & 2) {
+                level = 5;
+            } else {
+                level = Player_GetHealthLevel(o->kind);
+            }
+            if ((f32)(random_number(1) % 100) < D_006D58F0[(u8)o->motionGroup][level]) {
                 o->act[2] = 3;
-                Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
+            } else {
+                o->act[2] = 4;
+            }
+        } else if (o->unk1E4 < 130.0f) {
+            if (o->ctrl.pressed & CTRL_CONFIRM) {
+                if (o->unk1E4 >= 120.0f && o->unk1E4 < 130.0f) {
+                    o->act[2] = 3;
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
+                } else {
+                    o->act[2] = 4;
+                    Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
+                }
                 return 1;
             }
-            o->act[2] = 4;
-            Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */
-            return 1;
         }
+        break;
     }
     return 0;
 }
-#endif
 
 /* The empty control check of action 1, step 0xBF (File 1's list of control checks, D_006DDB30, one per step; it
    runs every frame beside the step): it always answers 0, so no button breaks off this step: the in-time ending of the
@@ -984,16 +1087,17 @@ void Char_StartMotionOnTrack(DrawObjFull *o, s32 motion, s32 layer, s32 d, f32 s
 
 /* Looks up animation number `id` in the character's own animation set (its third set): File 1 with
    lookup_first_nonzero_motion_entry (by its name, the first entry of that number that is not empty), File 2 with
-   func_0055F9D0. What is done with the answer is inside those functions. pick_random_available_motion calls it.
+   MotionSet_FindMotion. What is done with the answer is inside those functions. pick_random_available_motion calls
+   it.
    Name: worked out from what it does.
 
-   How the games differ: File 2 uses func_0055F9D0, File 1 lookup_first_nonzero_motion_entry.
+   How the games differ: File 2 uses MotionSet_FindMotion, File 1 lookup_first_nonzero_motion_entry.
 
    Games: Both games.
    Versions: Japanese. */
 void Char_LookUpMotionVariant(DrawObjFull *o, s32 id) {
 #ifdef VERSION_F2
-    func_0055F9D0(o, o->motions[2], id);
+    MotionSet_FindMotion(o, o->motions[2], id);
 #else
     lookup_first_nonzero_motion_entry(o, o->motions[2], id);
 #endif
@@ -1113,7 +1217,7 @@ void set_status_bit_or_start_poison(DrawObjFull *o, s32 mode) {
 
 /* Sets which person a character is (`model`) and its form (`variant`: which version of the person's model it shows;
    form 1 shows model part 1, as Npc_NewFromModel's part test shows), with
-   costume 0 and a shadow. Its caller is func_005BF950 (in both games, not turned into C yet), so when it runs is not
+   costume 0 and a shadow. Its caller is Msg_PlaceCast (in both games, not turned into C yet), so when it runs is not
    shown here.
    Name: worked out from what it does.
 
@@ -1243,8 +1347,8 @@ s32 Virus_PointsForLevel(DrawObjFull *o, u8 level) {
     return actor_gauge_threshold(o, pct);
 }
 
-/* Clears status bit 0x200000 (what it marks is not known yet). Its callers are two File 1 functions not turned into C
-   yet (func_00546210, func_006C7B30), so when it runs is not shown here.
+/* Clears status bit 0x200000 (what it marks is not known yet). Its callers are the two lift menus of File 1
+   (Job_RunLiftMenu, Job_RunSevenStopLiftMenu), when the player cancels the choice of a stop.
    Name: worked out from what it does. The name says "command", which the code does not show; it is listed for a
    rename.
 
@@ -1550,7 +1654,7 @@ f32 Char_BlendTimeFactor(DrawObjFull *o) {
 }
 
 /* Empties the two queues of room-mark messages (D_0070F8B0: the queued messages and the owner changes) that
-   Claim_SendChanges sends. Runs from GamePhase_PlayMessage and Game_UpdateFrame.
+   Mark_SendChanges sends. Runs from GamePhase_PlayMessage and Game_UpdateFrame.
    Name: worked out from what it does.
 
    Games: Both games.

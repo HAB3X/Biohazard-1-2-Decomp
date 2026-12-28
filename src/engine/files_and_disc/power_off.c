@@ -15,6 +15,9 @@
 #include "kernel.h"
 #include "engine_movies_decls.h"
 
+/* Used by the US and PAL code below only. */
+void *scePowerOffHandler(void (*func)(void *), void *data);
+
 void ps2HddPowerOffSet(void);
 void PowerOffThread(void *arg);
 void PowerOffHandler(void *sema);
@@ -28,6 +31,11 @@ extern s32 gPowerOffSema;          /* its semaphore */
 extern s32 gPowerOffThread;          /* the thread */
 extern s32 _gp;
 void *sceCdPOffCallback(void (*func)(void *), void *data);
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL) || defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+#define SET_POWER_OFF_HANDLER scePowerOffHandler
+#else
+#define SET_POWER_OFF_HANDLER sceCdPOffCallback
+#endif
 
 /* Sets up the safe power-off: makes the semaphore (a signal one thread waits on and another gives), starts
    PowerOffThread waiting on it, and asks the CD/DVD library to call PowerOffHandler when the power button is pressed.
@@ -55,23 +63,29 @@ void ps2HddPowerOffSet(void) {
     gPowerOffThread = CreateThread(&tp);
     StartThread(gPowerOffThread, (void *)gPowerOffSema);
     /* When the power button is pressed, the library calls PowerOffHandler, which wakes the thread. */
-    sceCdPOffCallback(PowerOffHandler, (void *)gPowerOffSema);
+    SET_POWER_OFF_HANDLER(PowerOffHandler, (void *)gPowerOffSema);
 }
-
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_US)
 extern char D_0023DF98[], D_0023DFA0[], D_0023DFB8[]; /* the texts "hdd", "hdd:" and "cdrom0:" */
 extern s32 D_0024ADD4;         /* File 2: the power-off request's drive status */
+#ifdef VERSION_F2_PAL
+extern s32 gPowerOffRequested;
+#endif
 
 /* File 2's power-off thread. It waits until the power button is pressed, then stops the movie and its sound, closes the
    HDD's files (unless the HDD reports state 3, no HDD there), switches the expansion bay off and switches the console
    off. It never returns.
    Name: from Monster Hunter 1's symbols.
-   Games: File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA releases only. */
 void PowerOffThread(void *sema) {
     WaitSema((s32)sema);
+#ifdef VERSION_F2_PAL
+    gPowerOffRequested = 1;
+#else
     /* Woken: stop any movie and its sound. */
     Movie_StopAndSilence();
+#endif
     /* With the HDD driver ("hdd") loaded, ask the HDD's state ("hdd:", 0x4807). State 3 (no HDD there) only needs the
        bay off; otherwise close every file first and let the HDD driver switch the bay off. Each "while" repeats the
        request until it works. */
@@ -108,7 +122,7 @@ void PowerOffThread(void *sema) {
    HDD's files, switches the expansion bay off and switches the console off. It never returns.
    Name: from Monster Hunter 1's symbols.
    Games: File 1 only.
-   Versions: Japanese. */
+   Versions: Japanese; not in the USA releases. */
 void PowerOffThread(void *sema) {
     WaitSema((s32)sema);
     /* Woken: stop any movie and its sound, close every file on the HDD, and switch the bay off (repeated until it

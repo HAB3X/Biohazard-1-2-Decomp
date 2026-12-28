@@ -42,7 +42,7 @@ void Enemy45_Hurt(Thing *t);
 void Enemy45_HurtSecondSlot(Thing *t);
 
 /* Down. */
-void func_005E68C0(ActorD *a);
+void Enemy45_StepWalkToSpot();
 void Zombie_RunUnhittablePhase(Thing *t);
 void Enemy45_StepWalkUpToDoor();
 void Enemy45_StepLieAtSpot();
@@ -63,7 +63,7 @@ void Enemy45_ComeOutOfDoor(ActorD *a);
 /* Returning to the room. */
 void Zombie_ReturnThroughDoor(ActorD *a);
 void Enemy45_ReturnWalking(Thing *t);
-void Zombie_AppearAndRoute(Thing *t);
+void Enemy45_ReturnByMotion(Thing *t);
 
 /* Door sequence while down. */
 void advance_substep_and_start_tracks(ActorD *a);

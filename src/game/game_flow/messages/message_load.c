@@ -28,8 +28,8 @@ void Msg_ClearActors(void) {
     s32 i;
     DrawObjFull *o;
 
-    memset((void *)(gOptions.workMemory + 0x2FF000), 0, 0x20000);
-    gMsgWork.objs = (void *)(gOptions.workMemory + 0x31F000);
+    memset((void *)(gOptions.workMemory + WORK(0x2FF000)), 0, 0x20000);
+    gMsgWork.objs = (void *)(gOptions.workMemory + WORK(0x31F000));
     for (i = 0, o = gMsgWork.objs; i < 8; i++, o++) {
         memset(o, 0, sizeof(DrawObjFull));
         o->kind = i;
@@ -63,12 +63,12 @@ s32 Msg_LoadResources(void) {
         Room_ReleaseSpecialModels();
     }
     Room_LoadResourcesIfChanged(gMsgWork.room2[0], gMsgWork.room2[1], gMsgWork.room2[2]);
-    func_005BF950();
+    Msg_PlaceCast();
     load_room_lighting();
     Room_ClearWork();
     Scenario_StartRenderWorkers();
     load_demo_motions(gOptions.scenario, gMsgWork.a, gMsgWork.b, gMsgWork.who);
-    for (i = 0, t = gMsgWork.things; i < gMsgWork.unk18; i++, t++) {
+    for (i = 0, t = gMsgWork.things; i < gMsgWork.thingCount; i++, t++) {
         load_cutscene_texture_list_key_3000(i, t->id);
         load_slot_small_model(t, i, t->id);
         for (j = 0; j < 8; j++) {
@@ -169,7 +169,7 @@ s32 Msg_ReadEventFile(u8 *p) {
     }
     n = *(s32 *)p;
     p += 4;
-    gMsgWork.unk18 = n;
+    gMsgWork.thingCount = n;
     D_0023BD54 = p;
     for (i = 0; i < n; i++) {
         for (j = 0; j < 7; j++) {

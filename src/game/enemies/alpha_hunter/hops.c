@@ -459,3 +459,10 @@ void AlphaHunter_RiseAndDropIn(Thing *t) {
     }
 }
 #endif
+
+#ifndef VERSION_F2
+/* How fast it moves as it drops in.
+   Games: File 1 only.
+   Versions: Japanese. */
+Vec3 D_006DAF18 = { 0.0f, 0.0f, 10.0f };
+#endif

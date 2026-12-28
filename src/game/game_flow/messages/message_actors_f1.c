@@ -1,6 +1,6 @@
 /* FILE 1 ONLY | game > game flow > messages > message_actors_f1.c */
-/* The characters of a message (cutscene) in File 1: choosing the character each of its sets gets (a draft, under
-   NON_MATCHING) and doing one command to a character. The character record (CueActor) is in message_cue.h; File 2's
+/* The characters of a message (cutscene) in File 1: doing one command to a character (choosing the character each set
+   gets is in msg_reserve_characters_f1.c). The character record (CueActor) is in message_cue.h; File 2's
    code is in message_actors_f2.c.
    Games: File 1 only.
    Versions: Japanese. */
@@ -15,128 +15,6 @@
 #include "message.h"
 #include "gamedecl.h"
 #include "game_game_flow_messages_f1_decls.h"
-
-void configure_scene_actor(DrawObjFull *actor, MsgSet *set, s32 flag);
-#ifdef NON_MATCHING
-/* Gives character set i of a message (cutscene) its character chr. A message's characters come in sets: one record
-   per character the cutscene uses (gMsgWork.sets). It takes a free one of the message's 8 character places, marks chr
-   as taken and sets the place up from the set. Msg_ReserveCharacters and ReserveFirstFreeCharacter use it. Part of
-   the Msg_ReserveCharacters draft.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-static void ReserveListedCharacter(CastEntry *e, s32 i, u8 chr) {
-    DrawObjFull *actor = Players_FindFreeSlot();
-
-    actor->character = chr;
-    Msg_AddReservedCharacter(actor->character);
-    configure_scene_actor(actor, &gMsgWork.sets[i], e->flag ^ 1);
-}
-
-/* Gives character set i of a message the first of the game's players' characters that is not taken yet. Returns 1
-   when one was given, 0 when all are taken. Part of the Msg_ReserveCharacters draft.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-static s32 ReserveFirstFreeCharacter(CastEntry *e, s32 i) {
-    s32 k;
-
-    for (k = 0; k < gMsgWork.n; k++) {
-        if (Msg_IsCharacterReserved(gMsgWork.chr[k]) == 0) {
-            ReserveListedCharacter(e, i, gMsgWork.chr[k]);
-            return 1;
-        }
-    }
-    return 0;
-}
-
-/* Chooses the characters of a message (cutscene) as it starts (func_005BF950, not named yet and still in the
-   original machine code, calls it): each set entry of kind 0 (a fixed character) gets the character it names; each
-   of kind 3 (any player) gets a player's character, the item holder's first when it is free, else the first one
-   nobody has taken. The player sees the right people in the scene.
-   Code note: an unfinished draft that plays the same but does not yet rebuild the original exactly (the original
-   writes the free-character search out four times over), so the game uses the original's code.
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-void Msg_ReserveCharacters(void) {
-    s8 ids[32];
-    s32 i;
-    s32 used = 0;
-    s32 kinds = 0;
-    s32 placed;
-    s8 nIds;
-    CastEntry *e;
-    DrawObjFull *actor;
-
-    /* Which kinds of set entry the message has: 0 (a named character) and 3 (a player's character). */
-    for (i = 0; i < gMsgWork.unk16; i++) {
-        e = D_00360E80[i][7];
-        if (e->time != 0xFFFF) {
-            switch (e->kind) {
-            case 0:
-                kinds |= 1;
-                break;
-            case 3:
-                kinds |= 2;
-                break;
-            }
-        }
-    }
-    if (kinds == 0) {
-        return;
-    }
-    placed = 1;
-    for (i = 0; i < gMsgWork.unk16; i++) {
-        e = D_00360E80[i][7];
-        if (e->time != 0xFFFF && e->kind == 3 && e->param == 0) {
-            placed = 0;
-        }
-    }
-    nIds = 0;
-    for (i = 0; i < gMsgWork.unk16; i++) {
-        e = D_00360E80[i][7];
-        if (e->time != 0xFFFF && e->kind == 0) {
-            ids[nIds] = e->param;
-            nIds++;
-        }
-    }
-    /* Start the lists with the named characters, then give each set its character. */
-    Msg_SetCharacterLists(ids, nIds);
-    for (i = 0; i < gMsgWork.unk16; i++) {
-        e = D_00360E80[i][7];
-        if (e->time == 0xFFFF) {
-            continue;
-        }
-        switch (e->kind) {
-        case 0:
-            actor = Players_FindFreeSlot();
-            actor->character = e->param;
-            configure_scene_actor(actor, &gMsgWork.sets[i], e->flag ^ 1);
-            Msg_AddReservedCharacter(actor->character);
-            used++;
-            break;
-        case 3:
-            if (e->param == 0) {
-                if (gMsgWork.owner != 0 && Msg_IsCharacterReserved(gMsgWork.chr[gMsgWork.owner - 1]) == 0) {
-                    ReserveListedCharacter(e, i, gMsgWork.chr[gMsgWork.owner - 1]);
-                    placed = 1;
-                    used++;
-                } else if (ReserveFirstFreeCharacter(e, i)) {
-                    placed = 1;
-                    used++;
-                }
-            } else if (gMsgWork.n - (used + 1) >= 0 && placed != 0) {
-                if (ReserveFirstFreeCharacter(e, i)) {
-                    placed = 1;
-                    used++;
-                }
-            }
-            break;
-        }
-    }
-}
-#endif
 
 typedef struct {
     f32 v[3];

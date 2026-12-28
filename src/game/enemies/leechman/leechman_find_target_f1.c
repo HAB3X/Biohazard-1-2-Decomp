@@ -231,8 +231,8 @@ s8 Leechman_GetRememberedPlayer(Thing *t) {
 /* Removes one item of the kind the Leech Man goes for (item type 0x3200; which item that is in the game is not known
    yet) from a room.
 
-   When the game runs it: from func_0069C4C0, a helper not yet turned into C that dispatch_relocation_query
-   (player_25_f1.c) runs when a room's items are moved about; you see the item gone from that room.
+   When the game runs it: from func_0069C4C0 (leechman_change_room_f1.c), when the item timer of a leechman that no
+   player's machine runs is over; you see the item gone from that room.
    In: room, the room. Out: 1 when there was such an item that nobody carries (it is removed and the other players'
    machines are told), 0 when there was none.
 

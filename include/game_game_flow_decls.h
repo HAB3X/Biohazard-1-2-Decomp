@@ -12,7 +12,6 @@ extern u8 D_00360001[];
 extern char D_00751F90[];
 void Records_ClearForScenario(void);
 void func_0034B260(void);
-void func_005BC7D0(void);
 extern u8 gMsgPlayerAcks[];
 void trigger_scenario_event(s32 op);
 extern RecordNode D_0035D470[RECORD_POOL_SIZE];

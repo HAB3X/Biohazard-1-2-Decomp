@@ -471,3 +471,6 @@ void Caterpillar_StepRise(ActorF2 *o) {
         break;
     }
 }
+
+/* How fast the alpha hunter moves as it jumps in. */
+Vec3 D_0071CE68 = { 0.0f, 0.0f, 20.0f };

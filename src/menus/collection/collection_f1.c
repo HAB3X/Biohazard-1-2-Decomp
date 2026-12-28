@@ -14,6 +14,7 @@
    Games: File 1 only.
    Versions: Japanese. */
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/render_state.h"
 #include "ctrl_bits.h"
 #include "syssave.h"
@@ -40,6 +41,118 @@
 #include "lobby_rooms_and_floors_f1_decls.h"
 #include "menus_collection_f1_decls.h"
 #include "afs_files_decls.h"
+
+/* Used by the US and PAL code below only. */
+extern void *D_0023BE40;        /* the demo work */
+
+#ifdef VERSION_F1_PAL
+/* The PAL disc keeps the collection's text and prompts per language. */
+extern char ***D_0054D560[], ***D_0054D580[], ***D_0054D5A0[];
+extern char **D_0054D5C0[], **D_0054D5E0[], **D_0054D600[], **D_0054D620[], **D_0054D640[], **D_0054D660[];
+extern MenuText *D_0054D680[];
+
+/* The lines that describe record n.
+   PAL File 1 only.
+   Games: File 1 only.
+   Versions: The PAL release only. */
+char **Record_GetDescription(s32 n) {
+    return D_0054D560[gOptions.language][n];
+}
+
+/* The lines that describe costume n.
+   PAL File 1 only.
+   Games: File 1 only.
+   Versions: The PAL release only. */
+char **Costume_GetDescription(s32 n) {
+    return D_0054D580[gOptions.language][n];
+}
+
+/* The lines that say how costume n is used.
+   PAL File 1 only.
+   Games: File 1 only.
+   Versions: The PAL release only. */
+char **Costume_GetCondition(s32 n) {
+    return D_0054D5A0[gOptions.language][n];
+}
+
+/* The lines under a costume.
+   PAL File 1 only.
+   Games: File 1 only.
+   Versions: The PAL release only. */
+char **Costume_GetNote(void) {
+    return D_0054D5C0[gOptions.language];
+}
+
+/* The names of the groups of movies.
+   PAL File 1 only.
+   Games: File 1 only.
+   Versions: The PAL release only. */
+static char **Movie_GetGroupNames(void) {
+    return D_0054D5E0[gOptions.language];
+}
+
+/* The names of the movies.
+   PAL File 1 only.
+   Games: File 1 only.
+   Versions: The PAL release only. */
+static char **Movie_GetNames(void) {
+    return D_0054D600[gOptions.language];
+}
+
+/* The names of the sound tracks.
+   PAL File 1 only.
+   Games: File 1 only.
+   Versions: The PAL release only. */
+char **Sound_GetTrackNames(void) {
+    return D_0054D620[gOptions.language];
+}
+
+/* The collection's text.
+   PAL File 1 only.
+   Games: File 1 only.
+   Versions: The PAL release only. */
+char **Collection_GetText(void) {
+    return D_0054D640[gOptions.language];
+}
+
+/* The files of the prize pictures.
+   PAL File 1 only.
+   Games: File 1 only.
+   Versions: The PAL release only. */
+char **Prize_GetPictureFiles(void) {
+    return D_0054D660[gOptions.language];
+}
+
+/* The prompts' button pictures, from the nth on.
+   PAL File 1 only.
+   Games: File 1 only.
+   Versions: The PAL release only. */
+MenuText *Collection_GetPromptSprites(s32 n) {
+    return D_0054D680[gOptions.language] + n;
+}
+
+#define COLLECTION_TEXT(n) text[n]
+#define RECORD_DESCRIPTION(n) Record_GetDescription(n)
+#define COSTUME_DESCRIPTION(n) Costume_GetDescription(n)
+#define COSTUME_CONDITION(n) Costume_GetCondition(n)
+#define COSTUME_NOTE Costume_GetNote()
+#define MOVIE_GROUP_NAMES Movie_GetGroupNames()
+#define MOVIE_NAMES Movie_GetNames()
+#define COLLECTION_BOUGHT Collection_GetText()[5]
+#define COLLECTION_UNIT Collection_GetText()[14]
+#define COLLECTION_PROMPTS(n) Collection_GetPromptSprites((n) - 106)
+#else
+#define COLLECTION_TEXT(n) gCollectionStrings[n]
+#define RECORD_DESCRIPTION(n) gEntryDescriptions[n]
+#define COSTUME_DESCRIPTION(n) gCostumeCaptions[n]
+#define COSTUME_CONDITION(n) gCostumeNotes[n]
+#define COSTUME_NOTE gSameTypeWarning
+#define MOVIE_GROUP_NAMES gMovieGroupNames
+#define MOVIE_NAMES gMovieNames
+#define COLLECTION_BOUGHT gBoughtMark[0]
+#define COLLECTION_UNIT gPointsUnit[0]
+#define COLLECTION_PROMPTS(n) &gCollectionLayout[n]
+#endif
 
 /* File 1's demo menus: text items drawn with draw_collection_layout_sprites. */
 
@@ -261,7 +374,11 @@ extern char *gCollectionStrings[];
    Versions: Japanese. */
 void draw_collection_background_and_heading(void *m) {
     draw_collection_layout_sprites(&gCollectionLayout[1], gCollectionFonts, 5, -1);
+#ifdef VERSION_F1_PAL
+    create_text_message_unless_suppressed(0, 0x140, 0x2A, 1, 0x18, Collection_GetText()[0]);
+#else
     create_text_message_unless_suppressed(0, 0x140, 0x2A, 1, 0x18, gCollectionStrings[0]);
+#endif
 }
 
 /* Puts the COLLECTION screen back to the grid, waiting for the player's next choice (screen 2, step 2; c is the
@@ -548,7 +665,7 @@ void step_disc_source_screen(void *unused, u16 pressed) {
         break;
     case 2:
         /* Step 2: X keeps the choice (switch_file_source_hdd_or_disc) and leaves; left and right switch it. */
-        if (pressed & 0x10) {
+        if (pressed & PAD_BACK) {
             request_bank_twelve_sound_by_event(1);
             switch_file_source_hdd_or_disc(gFilesFromHddOption[0]);
             SUB->step = 3;
@@ -610,6 +727,20 @@ void step_disc_source_screen(void *unused, u16 pressed) {
 }
 
 
+#ifdef VERSION_F1_PAL
+char **get_records_page_labels(void);       /* 0x1B5CA0 */
+char **get_records_button_labels(void);     /* 0x1B5CC0 */
+void func_1B5090(char *s);
+#define RECORD_LABELS text
+#define RECORD_TEXT(s) func_1B5090(s)
+#define RECORD_TEXT_WIDTH(s) measure_text_width((const u8 *)(s))
+#else
+#define RECORD_LABELS gRecordsLines
+#define RECORD_TEXT(s) draw_text_at_cursor(s)
+#define RECORD_TEXT_WIDTH(s) strlen(s)
+#endif
+
+
 /* Draws the records screen's first menu: its frame, the two choices (SINGLE PLAY DATA and NETWORK PLAY DATA) with the
    chosen one lit, the heading and the help line. File 2's draw_records_menu does the same.
    Runs every frame while that menu is up.
@@ -622,6 +753,9 @@ void RecordsMenu_Draw(void *work) {
     s32 x;
     s32 y;
     s32 w;
+#ifdef VERSION_F1_PAL
+    char **text;
+#endif
 
     /* The menu's seven layout pictures, then its two choice boxes, the picked one lit. */
     MenuText_DrawList(gRecordsMenuBoxes, 7, -1);
@@ -633,28 +767,38 @@ void RecordsMenu_Draw(void *work) {
             MenuText_DrawList(&box, 1, gMenuBoxColour);
         }
     }
+#ifdef VERSION_F1_PAL
+    text = get_records_page_labels();
+#endif
     /* The heading at its place, in 24-pixel letters at normal colour. */
     set_active_font_draw_order(-2);
     set_font_square_size(0x18);
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(0x80808080);
     set_active_font_cursor_xy(gRecordsTextPlaces[0].x, gRecordsTextPlaces[0].y);
-    draw_text_at_cursor(gRecordsLines[0]);
+    RECORD_TEXT(RECORD_LABELS[0]);
     /* The two choices, each centred in a 320-pixel box (12 pixels a letter) from x 160. */
     for (i = 1; i < 3; i++) {
         char **line;
 
         x = 0xA0;
         y = gRecordsTextPlaces[i].y;
-        line = &gRecordsLines[i];
-        w = strlen(*line);
+        line = &RECORD_LABELS[i];
+        w = RECORD_TEXT_WIDTH(*line);
         x += (0x140 - w * 12) / 2;
         set_active_font_cursor_xy(x, y);
-        draw_text_at_cursor(*line);
+        RECORD_TEXT(*line);
     }
+#ifndef VERSION_F1_PAL
     set_active_font_cursor_xy(gRecordsTextPlaces[6].x, gRecordsTextPlaces[6].y);
     draw_text_at_cursor(gRecordsLines[6]);
+#endif
 }
+
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
+extern MenuPos gUsRecordLabelPlaces[];  /* where the five labels go */
+extern char *gUsRecordLabels[];         /* the five labels (US) */
+#endif
 
 /* Draws a records page: its frame with the tab of the page shown lit (five tabs), the scroll bar (drawn in pieces 16
    dots long), the kind of play as its title, the help lines, and the page's heading line with up to twelve lines below
@@ -672,6 +816,10 @@ void RecordsPage_Draw(DemoScreenWork *work) {
     s32 first;
     s16 down;
     s32 i;
+#ifdef VERSION_F1_PAL
+    char **text;
+    s32 x;
+#endif
 
     MenuText_DrawList(gRecordsPageBoxes, 0x14, -1);
     for (i = 0; i < 5; i++) {
@@ -680,7 +828,7 @@ void RecordsPage_Draw(DemoScreenWork *work) {
             MenuText_DrawList(&box, 1, gMenuBoxLitColour);
         }
     }
-    MenuText_DrawList(&gRecordsPageBoxes[25], 0xA, -1);
+    MenuText_DrawList(&gRecordsPageBoxes[25], JP_WEST(0xA, 5), -1);
     box = gRecordsPageBoxes[35];
     /* The scroll bar's handle: moved down by the lines scrolled, drawn 16 dots at a time. */
     n = (s32)gDemoWork->list.bar;
@@ -702,17 +850,26 @@ void RecordsPage_Draw(DemoScreenWork *work) {
             box.y += 0x10;
         }
     }
+#ifdef VERSION_F1_PAL
+    text = get_records_page_labels();
+#endif
     set_active_font_draw_order(-2);
     set_font_square_size(0x18);
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(0x80808080);
     i = (&gDemoWork->records)->kind;
+#ifdef VERSION_F1_PAL
+    n = measure_text_width((const u8 *)(text[i + 1]));
+    set_active_font_cursor_xy((0x280 - n * 12) / 2, gRecordsTextPlaces[i + 8].y);
+    func_1B5090(text[i + 1]);
+#else
     set_active_font_cursor_xy(gRecordsTextPlaces[i + 8].x, gRecordsTextPlaces[i + 8].y);
     draw_text_at_cursor(gRecordsLines[i + 1]);
+#endif
     set_font_square_size(0x14);
     for (i = 4; i < 6; i++) {
         set_active_font_cursor_xy(gRecordsTextPlaces[i].x, gRecordsTextPlaces[i].y);
-        draw_text_at_cursor(gRecordsLines[i]);
+        RECORD_TEXT(RECORD_LABELS[i]);
     }
     set_font_square_size(0x14);
     /* The heading line, then up to twelve lines of the page (gRecordPageLines) from the scroll place. */
@@ -732,6 +889,27 @@ void RecordsPage_Draw(DemoScreenWork *work) {
         draw_text_with_colour_tags(gRecordPageLines[line], 0x28, y, 0x14);
         y += 0x14;
     }
+#ifdef VERSION_F1_US
+    /* The US discs write five labels of their own over the page. */
+    for (i = 0; i < 5; i++) {
+        set_active_font_cursor_xy(gUsRecordLabelPlaces[i].x, gUsRecordLabelPlaces[i].y);
+        set_active_font_packed_rgba(0x80808080);
+        draw_text_at_cursor(gUsRecordLabels[i]);
+    }
+#endif
+#ifdef VERSION_F1_PAL
+    /* The PAL disc centres them. */
+    text = get_records_button_labels();
+    set_font_square_size(0x12);
+    set_active_font_packed_rgba(0x80808080);
+    for (i = 0; i < 5; i++) {
+        x = gUsRecordLabelPlaces[i].x;
+        y = gUsRecordLabelPlaces[i].y;
+        n = (0x68 - measure_text_width((const u8 *)(text[i])) * 9) / 2;
+        set_active_font_cursor_xy(x + n, y);
+        func_1B5090(text[i]);
+    }
+#endif
 }
 
 /* Clears the COLLECTION screen's state (gCollectionMenuState) before it opens, so it starts at its first screen.
@@ -1271,7 +1449,7 @@ void step_options_menu(DemoTask *w, u16 pressed, u16 held) {
     case 3:
         /* Step 3: the player chooses. */
         /* X: jump to EXIT; X on EXIT fades out and leaves. */
-        if (pressed & 0x10) {
+        if (pressed & PAD_BACK) {
             request_bank_twelve_sound_by_event(1);
             if (OPT->cursor != OPT->itemCount - 1) {
                 OPT->cursor = OPT->itemCount - 1;
@@ -1284,7 +1462,7 @@ void step_options_menu(DemoTask *w, u16 pressed, u16 held) {
             }
         }
         /* O: open the line chosen. */
-        if (pressed & 0x20) {
+        if (pressed & PAD_OK) {
             request_bank_twelve_sound_by_event(4);
             OPT->timer = 10;
             AreaFade_Start(9);
@@ -1517,7 +1695,7 @@ void step_pad_settings_screen(DemoTask *w, u16 pressed, u16 held) {
         break;
     case 2:
         /* Step 2: read the buttons. */
-        if (pressed & 0x10) {
+        if (pressed & PAD_BACK) {
             request_bank_twelve_sound_by_event(1);
             SUB->step++;
         } else if (pressed & 0x4000) {
@@ -1743,7 +1921,7 @@ void step_sound_settings_screen(DemoTask *w, u16 pressed, u16 held) {
         /* falls through */
     case 3:
         /* Step 3: read the buttons. */
-        if (pressed & 0x10) {
+        if (pressed & PAD_BACK) {
             request_bank_twelve_sound_by_event(1);
             stop_three_stream_channels();
             SUB->step++;
@@ -1950,7 +2128,7 @@ void step_brightness_screen(DemoTask *w, u16 pressed, u16 held) {
         break;
     case 3:
         /* Step 3: read the buttons. */
-        if (pressed & 0x10) {
+        if (pressed & PAD_BACK) {
             request_bank_twelve_sound_by_event(1);
             SUB->step++;
         } else if (pressed & 0x4000) {
@@ -2025,6 +2203,9 @@ void step_brightness_screen(DemoTask *w, u16 pressed, u16 held) {
     }
     /* Use the brightness being set, so the player sees it now. */
     gOptions.brightness = SUB->brightness;
+#ifdef VERSION_F1_US
+    Title_DrawColourGrid();    /* the US discs do this before the sprites, and write two more texts below */
+#endif
     for (t = gBrightnessBoxes, i = 0; i < 17; i++, t++) {
         if (t->kind == 0) {
             MenuText_DrawList(t, 1, -1);
@@ -2053,13 +2234,15 @@ void step_brightness_screen(DemoTask *w, u16 pressed, u16 held) {
     for (i = 0; i < 2; i++, t++) {
         MenuText_DrawList(t, 1, -1);
     }
+#ifndef VERSION_F1_US
     /* The colour grid, the words and the value (0, +n or -n). */
     Title_DrawColourGrid();
+#endif
     set_active_font_draw_order(-2);
     set_font_square_size(0x18);
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(0x80808080);
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < JP_US(5, 7); i++) {
         set_active_font_cursor_xy(gBrightnessTextPlaces[i].x, gBrightnessTextPlaces[i].y);
         draw_text_at_cursor(gBrightnessLines[i]);
     }
@@ -2134,7 +2317,7 @@ void step_position_screen(DemoTask *w, u16 pressed, u16 held) {
         break;
     case 2:
         /* Step 2: read the buttons and move the picture (set_screen_adjust). */
-        if (pressed & 0x10) {
+        if (pressed & PAD_BACK) {
             request_bank_twelve_sound_by_event(1);
             SUB->step++;
         } else {
@@ -2277,6 +2460,12 @@ MenuText gCardBusyFrame[16] = {
 };
 extern char *gSaveLoadLines[];          /* the lines */
 
+#ifdef VERSION_F1_US
+/* The DNAS data loading of src/engine/starting_up/bootinit.c, which the US discs also run after a load here. */
+void PatchLoadinDNAS_Init(void);
+s32 UpdatePatch_LoadStep(void);            /* runs it one step; not 0 once it is done */
+#endif
+
 /* The SAVE/LOAD screen, once a frame: up and down pick SAVE, LOAD or AUTO SAVE. O on SAVE or LOAD runs the memory card
    screen; on AUTO SAVE, right turns auto save on (and saves at once), left turns it off (marked to be saved). X leaves.
    While the card is in use, the screen shows only what is being done.
@@ -2308,10 +2497,10 @@ void step_save_data_screen(DemoTask *w, u16 pressed, u16 held) {
         break;
     case 2:
         /* Step 2: read the buttons. */
-        if (pressed & 0x10) {
+        if (pressed & PAD_BACK) {
             request_bank_twelve_sound_by_event(1);
             SUB->step = 8;
-        } else if (pressed & 0x20) {
+        } else if (pressed & PAD_OK) {
             switch (SUB->line) {
             case 0:
                 request_bank_twelve_sound_by_event(4);
@@ -2380,7 +2569,13 @@ void step_save_data_screen(DemoTask *w, u16 pressed, u16 held) {
     case 7:
         if (SaveScreen_Run() == 0) {
             Title_SaveDemoOptions();
+#ifdef VERSION_F1_US
+            /* The US discs load the DNAS data again after a load, before going back to the list. */
+            SUB->step = 10;
+            PatchLoadinDNAS_Init();
+#else
             SUB->step = 2;
+#endif
         }
         break;
     case 8:
@@ -2395,6 +2590,13 @@ void step_save_data_screen(DemoTask *w, u16 pressed, u16 held) {
             return;
         }
         break;
+#ifdef VERSION_F1_US
+    case 10:
+        if (UpdatePatch_LoadStep() != 0) {
+            SUB->step = 2;
+        }
+        break;
+#endif
     }
     /* Drawing: while choosing, the three lines (the chosen one lit) and the auto save mark; while the card is in use, a
        frame with the job's name. */
@@ -2439,6 +2641,9 @@ void step_save_data_screen(DemoTask *w, u16 pressed, u16 held) {
     case 5:
     case 6:
     case 7:
+#ifdef VERSION_F1_US
+    case 10:
+#endif
         MenuText_DrawList(gCardBusyFrame, 0xF, -1);
         set_active_font_draw_order(-2);
         set_font_square_size(0x18);
@@ -2461,6 +2666,9 @@ void HddInstall_RunScreen(DemoTask *w) {
 
     switch (w->sub) {
     case 0:
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
+        set_active_font_no_shadow(1);   /* the US and PAL discs draw these pages' text without its shadow */
+#endif
         /* Sub 0: set the work up with the title's four pictures; a short fade in. */
         gDemoWork = (DemoScreenWork *)w->demo;
         memset(gDemoWork, 0, 0x188);
@@ -2501,6 +2709,9 @@ void HddInstall_RunScreen(DemoTask *w) {
     case 4:
         /* Sub 4: after 10 frames, stop the sounds, put the title's sounds back and go back to the main menu. */
         if (--(&gDemoWork->menu)->wait == 0) {
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
+            set_active_font_no_shadow(0);
+#endif
             flSndAllStop();
             Fade_ResetAll();
             load_start_sound_bank();
@@ -3346,7 +3557,7 @@ void handle_collection_grid_category(MenuState *m) {
         }
     }
     /* O: view what was bought, or offer what is on sale. */
-    if (gMenuPad.pressed & 0x20) {
+    if (gMenuPad.pressed & PAD_OK) {
         list = gRecordLists[m->list];
         if (test_collection_entry_purchased_bit(list[m->pick].who, list[m->pick].bit)) {
             switch (m->list) {
@@ -3372,7 +3583,7 @@ void handle_collection_grid_category(MenuState *m) {
             m->sub = 0;
         }
         request_bank_twelve_sound_by_event(1);
-    } else if (gMenuPad.pressed & 0x10) {
+    } else if (gMenuPad.pressed & PAD_BACK) {
         m->screen = 8;
         m->step = 0;
         request_bank_twelve_sound_by_event(7);
@@ -3468,7 +3679,7 @@ void run_collection_purchased_soundtrack(MenuState *m) {
                     gSoundRowPages[m->cursor].page = 0;
                 }
             }
-            if (gMenuPad.pressed & 0x20) {
+            if (gMenuPad.pressed & PAD_OK) {
                 request_bank_twelve_sound_by_event(1);
                 m->unk30[4] = 1;
                 r = gSoundTracks[(s16)gSoundRows[m->cursor].id];
@@ -3480,7 +3691,7 @@ void run_collection_purchased_soundtrack(MenuState *m) {
                 } else {
                     play_collection_picture_sound(r->pic[gSoundRowPages[m->cursor].page]);
                 }
-            } else if (gMenuPad.pressed & 0x10) {
+            } else if (gMenuPad.pressed & PAD_BACK) {
                 request_bank_twelve_sound_by_event(7);
                 m->step++;
                 m->sub = 0;
@@ -3731,6 +3942,9 @@ void MenuText_DrawGradientBoxes(MenuText *t, MenuFont *unused, s32 n, u32 c0, u3
    Versions: Japanese. */
 void draw_collection_return(MenuState *m) {
     MenuText t;
+#ifdef VERSION_F1_PAL
+    char **text;
+#endif
 
     switch ((u8)m->unk35) {
     case 1:
@@ -3744,9 +3958,12 @@ void draw_collection_return(MenuState *m) {
             t.x += 0x80;
         }
         draw_collection_layout_sprites(&t, gCollectionFonts, 1, -1);
-        create_text_message_unless_suppressed(0, 0x80, 0xC8, 1, 0x14, gCollectionStrings[2]);
-        create_text_message_unless_suppressed(0, 0xEE, 0xDC, 1, 0x14, gCollectionStrings[3]);
-        create_text_message_unless_suppressed(0, 0x16E, 0xDC, 1, 0x14, gCollectionStrings[4]);
+#ifdef VERSION_F1_PAL
+        text = Collection_GetText();
+#endif
+        create_text_message_unless_suppressed(0, 0x80, 0xC8, 1, 0x14, COLLECTION_TEXT(2));
+        create_text_message_unless_suppressed(0, 0xEE, 0xDC, 1, 0x14, COLLECTION_TEXT(3));
+        create_text_message_unless_suppressed(0, 0x16E, 0xDC, 1, 0x14, COLLECTION_TEXT(4));
         break;
     }
 }
@@ -4130,6 +4347,9 @@ extern char *gSameTypeWarning[];
    Games: File 1 only.
    Versions: Japanese. */
 void draw_collection_purchase_yes_no_price(MenuState *m) {
+#ifdef VERSION_F1_PAL
+    char **text = Collection_GetText();
+#endif
     MenuText t;
     char tmp[256];
     char **line;
@@ -4149,16 +4369,16 @@ void draw_collection_purchase_yes_no_price(MenuState *m) {
             t.x += 0x80;
         }
         draw_collection_layout_sprites(&t, gCollectionFonts, 1, -1);
-        create_text_message_unless_suppressed(0, 0x80, 0xE8, 1, 0x14, gCollectionStrings[6]);
-        create_text_message_unless_suppressed(0, 0xEE, 0xFC, 1, 0x14, gCollectionStrings[3]);
-        create_text_message_unless_suppressed(0, 0x16E, 0xFC, 1, 0x14, gCollectionStrings[4]);
+        create_text_message_unless_suppressed(0, 0x80, 0xE8, 1, 0x14, COLLECTION_TEXT(6));
+        create_text_message_unless_suppressed(0, 0xEE, 0xFC, 1, 0x14, COLLECTION_TEXT(3));
+        create_text_message_unless_suppressed(0, 0x16E, 0xFC, 1, 0x14, COLLECTION_TEXT(4));
         list = gRecordLists[m->list];
         for (line = gEntryDescriptions[list[m->pick].bit], y = 0xA8; *line != NULL; line++, y += 0x14) {
             strcpy(gNumberText, gColourTags[0]);
             strcat(gNumberText + 4, *line);
             create_text_message_unless_suppressed(0, 0x78, y, 1, 0x14, gNumberText);
         }
-        create_text_message_unless_suppressed(0, 0x1E0, 0xA8, 1, 0x14, gCollectionStrings[13]);
+        create_text_message_unless_suppressed(0, 0x1E0, 0xA8, 1, 0x14, COLLECTION_TEXT(13));
         cost = list[m->pick].cost;
         x = 0x1CC;
         if (cost <= 0) {
@@ -4169,7 +4389,7 @@ void draw_collection_purchase_yes_no_price(MenuState *m) {
             strcpy(tmp, gNumberText);
             strcpy(gNumberText, gCollectionDigits[(s16)(cost % 10)]);
             strcat(gNumberText, tmp);
-            x -= 0x14;
+            x -= JP_PAL_F1(0x14, 0xA);
             cost /= 10;
         } while (cost > 0);
         strcpy(tmp, gNumberText);
@@ -4180,7 +4400,8 @@ void draw_collection_purchase_yes_no_price(MenuState *m) {
     }
     if (m->shortOfPoints) {
         draw_collection_layout_sprites(&gCollectionLayout[57], gCollectionFonts, 6, -1);
-        create_text_message_unless_suppressed(0, 0x148, 0x114, 1, 0x14, gCollectionStrings[1]);
+        create_text_message_unless_suppressed(0, JP_US_PAL_F1(JP_US(0x148, 0x12A), 0x12A, 0x10C), 0x114, 1, 0x14,
+                                              COLLECTION_TEXT(1));
     }
 }
 
@@ -4209,7 +4430,7 @@ void draw_collection_costume_preview(MenuState *m) {
         for (line = gCostumeNotes[m->pick], y = 0xEA; *line != NULL; line++, y += 0x14) {
             create_text_message_unless_suppressed(0, 0x158, y, 1, 0x14, *line);
         }
-        for (line = gSameTypeWarning, y = 0x138; *line != NULL; line++, y += 0x14) {
+        for (line = COSTUME_NOTE, y = 0x138; *line != NULL; line++, y += 0x14) {
             create_text_message_unless_suppressed(0, 0x158, y, 1, 0x14, *line);
         }
         break;
@@ -4232,6 +4453,9 @@ void draw_collection_sound_browser_track_rows(MenuState *m) {
     s16 x;
     s32 y;
     s8 k;
+#ifdef VERSION_F1_PAL
+    char **text;
+#endif
 
     switch ((u8)m->unk35) {
     case 1:
@@ -4258,9 +4482,22 @@ void draw_collection_sound_browser_track_rows(MenuState *m) {
             if (k >= m->lines) {
                 break;
             }
+#ifdef VERSION_F1_PAL
+            /* the third language's names are longer */
+            if (gOptions.language == 3) {
+                r = &gSoundRows[k];
+                y = i * 24 + 0xA9;
+                create_text_message_unless_suppressed(0, 0x90, y, 1, 0x14, Sound_GetTrackNames()[(s16)r->id]);
+            } else {
+                r = &gSoundRows[k];
+                y = i * 24 + 0xA9;
+                create_text_message_unless_suppressed(0, 0xAE, y, 1, 0x14, Sound_GetTrackNames()[(s16)r->id]);
+            }
+#else
             r = &gSoundRows[k];
             y = i * 24 + 0xA9;
             create_text_message_unless_suppressed(0, 0xAE, y, 1, 0x14, gSoundNames[(s16)r->id]);
+#endif
             n = r->unk2;
             x = 0x1AA;
             if (n < 0) {
@@ -4272,7 +4509,7 @@ void draw_collection_sound_browser_track_rows(MenuState *m) {
                 strcpy(num, gNumberText);
                 strcpy(gNumberText, gCollectionDigits[(s16)(n % 10)]);
                 strcat(gNumberText, num);
-                x -= 0x14;
+                x -= JP_PAL_F1(0x14, 0xA);
                 n /= 10;
             } while (n > 0);
             strcpy(num, gNumberText);
@@ -4280,11 +4517,14 @@ void draw_collection_sound_browser_track_rows(MenuState *m) {
             strcat(gNumberText, num);
             create_text_message_unless_suppressed(0, x, y, 0, 0x14, gNumberText);
         }
-        draw_collection_layout_sprites(&gCollectionLayout[110], gCollectionFonts, 4, -1);
-        create_text_message_unless_suppressed(0, 0x98, 0x108, 1, 0x12, gCollectionStrings[7]);
-        create_text_message_unless_suppressed(0, 0x128, 0x108, 1, 0x12, gCollectionStrings[8]);
-        create_text_message_unless_suppressed(0, 0xBC, 0x118, 1, 0x12, gCollectionStrings[18]);
-        create_text_message_unless_suppressed(0, 0x154, 0x118, 1, 0x12, gCollectionStrings[10]);
+        draw_collection_layout_sprites(COLLECTION_PROMPTS(110), gCollectionFonts, 4, -1);
+#ifdef VERSION_F1_PAL
+        text = Collection_GetText();
+#endif
+        create_text_message_unless_suppressed(0, 0x98, 0x108, 1, 0x12, COLLECTION_TEXT(7));
+        create_text_message_unless_suppressed(0, JP_US_PAL_F1(0x128, 0x120, 0x134), 0x108, 1, 0x12, COLLECTION_TEXT(8));
+        create_text_message_unless_suppressed(0, JP_WEST(0xBC, 0xB0), 0x118, 1, 0x12, COLLECTION_TEXT(18));
+        create_text_message_unless_suppressed(0, JP_WEST(0x154, 0xA4), 0x118, 1, 0x12, COLLECTION_TEXT(10));
         break;
     }
 }
@@ -4373,17 +4613,25 @@ void Records_RunScreen(DemoTask *w, u16 pressed, u16 held) {
     case 0:
         /* Step 0: nothing to set up. Go to step 1 in this same frame. */
         (*step)++;
+#ifdef VERSION_F1_PAL
+        /* The PAL disc has single-play records only, so it opens them without asking which. */
+        RECORDS->page = 0;
+        RECORDS->scroll = 0;
+        RECORDS->step = 2;
+        build_single_play_record_page((MenuList *)D_0023BE40, RECORDS->page);
+        break;
+#endif
         /* falls through */
     case 1:
         /* Step 1: the menu of record kinds. RECORDS->kind is the row the cursor is on. */
-        if (pressed & CTRL_MENU_CANCEL) {
+        if (pressed & PAD_BACK) {
             /* Cancel: back to the title's main menu, with the back sound. */
             request_bank_twelve_sound_by_event(1);
             set_active_font_no_shadow(0);
             return_to_main_menu(w);
             break;
         }
-        if (pressed & CTRL_CONFIRM) {
+        if (pressed & PAD_OK) {
             /* Confirm: open the chosen kind's page at its first category, scrolled to the top, with the confirm
                sound. Each kind has a step of its own and builds its list of lines now. */
             request_bank_twelve_sound_by_event(4);
@@ -4418,10 +4666,17 @@ void Records_RunScreen(DemoTask *w, u16 pressed, u16 held) {
     case 2:
         /* Step 2: the single play page. RECORDS->page is the category on show (0 to 4) and RECORDS->scroll is the
            first line shown; a screenful is 13 lines. */
-        if (pressed & CTRL_MENU_CANCEL) {
+        if (pressed & PAD_BACK) {
+#ifdef VERSION_F1_PAL
+            request_bank_twelve_sound_by_event(1);
+            set_active_font_no_shadow(0);
+            return_to_main_menu(w);
+            break;
+#else
             /* Cancel: back to the menu of kinds, with the back sound. */
             *step = 1;
             request_bank_twelve_sound_by_event(1);
+#endif
         }
         if (pressed & CTRL_MENU_NEXT_PAGE) {
             /* Next category (after the fifth comes the first again): build its lines and show them from the top. */
@@ -4461,7 +4716,7 @@ void Records_RunScreen(DemoTask *w, u16 pressed, u16 held) {
     case 3:
         /* Step 3: the network play page. The same as step 2, but its lines come from
            build_network_play_record_page. */
-        if (pressed & CTRL_MENU_CANCEL) {
+        if (pressed & PAD_BACK) {
             request_bank_twelve_sound_by_event(1);
             RECORDS->step = 1;
         }
@@ -4497,7 +4752,7 @@ void Records_RunScreen(DemoTask *w, u16 pressed, u16 held) {
     case 4:
         /* Step 4 (not reachable, see above): a page that is only drawn. Cancel goes back to the menu, without a
            sound. */
-        if (pressed & CTRL_MENU_CANCEL) {
+        if (pressed & PAD_BACK) {
             *step = 1;
         }
         RecordsPage_Draw(gDemoWork);
@@ -4548,10 +4803,19 @@ MenuText gGridHelpButtons[3] __attribute__((aligned(4))) = {
    Games: File 1 only.
    Versions: Japanese. */
 void draw_collection_catalogue_navigation(MenuState *m) {
+#ifdef VERSION_F1_PAL
+    char **text;
+#endif
     draw_collection_layout_sprites(gGridHelpButtons, gCollectionFonts, 3, -1);
-    create_text_message_unless_suppressed(0, 0xC8, 0x1A8, 1, 0x12, gCollectionStrings[15]);
-    create_text_message_unless_suppressed(0, 0x160, 0x1A8, 1, 0x12, gCollectionStrings[16]);
-    create_text_message_unless_suppressed(0, 0x1B8, 0x1A8, 1, 0x12, gCollectionStrings[17]);
+#ifdef VERSION_F1_PAL
+    text = Collection_GetText();
+#endif
+    create_text_message_unless_suppressed(0, JP_US_PAL_F1(0xC8, 0xC0, 0x82), JP_WEST(0x1A8, 0x1A0), 1, 0x12,
+                                          COLLECTION_TEXT(15));
+    create_text_message_unless_suppressed(0, JP_US_PAL_F1(0x160, 0x168, 0x15A), JP_WEST(0x1A8, 0x1A0), 1, 0x12,
+                                          COLLECTION_TEXT(16));
+    create_text_message_unless_suppressed(0, JP_US_PAL_F1(0x1B8, 0x1BE, 0x1D4), JP_WEST(0x1A8, 0x1A0), 1, 0x12,
+                                          COLLECTION_TEXT(17));
 }
 
 extern void (*gGridSteps[])(MenuState *m);
@@ -4589,7 +4853,8 @@ void update_collection_catalogue(MenuState *m) {
         create_text_message_unless_suppressed(0, 0x1C, y, 1, 0x14, *line);
     }
     if (test_collection_entry_purchased_bit(list[m->pick].who, list[m->pick].bit)) {
-        create_text_message_unless_suppressed(0, 0x124, 0x168, 1, 0x14, gBoughtMark[0]);
+        create_text_message_unless_suppressed(0, JP_WEST(JP_US(0x124, 0x98), 0x98), JP_US(0x168, 0x178), 1, 0x14,
+                                              COLLECTION_BOUGHT);
     }
     cost = list[m->pick].cost;
     for (limit = 1, i = 0; i < 6; i++) {
@@ -4604,10 +4869,10 @@ void update_collection_catalogue(MenuState *m) {
         strcpy(tmp, out);
         strcpy(out, gCollectionDigits[cost % 10]);
         strcat(out, tmp);
-        x -= 0x14;
+        x -= JP_PAL_F1(0x14, 0xA);
         cost /= 10;
     } while (cost > 0);
-    strcat(out, gPointsUnit[0]);
+    strcat(out, COLLECTION_UNIT);
     create_text_message_unless_suppressed(0, x, 0x12C, 1, 0x14, out);
 }
 
@@ -4715,7 +4980,7 @@ void dispatch_collection_purchase_dialogue(MenuState *m) {
 void animate_collection_points_deduction(MenuState *m) {
     RecordEntry *e;
 
-    if ((m->value -= m->rate) <= m->low || (gMenuPad.pressed & 0x20)) {
+    if ((m->value -= m->rate) <= m->low || (gMenuPad.pressed & PAD_OK)) {
         m->step = 6;
         m->wait = 10;
         gSystemSave.value = m->low;
@@ -4743,7 +5008,7 @@ void handle_collection_purchase_yes_no(MenuState *m) {
         m->unk5 ^= 1;
         request_bank_twelve_sound_by_event(0);
     }
-    if (gMenuPad.pressed & 0x20) {
+    if (gMenuPad.pressed & PAD_OK) {
         if (m->unk5 == 0) {
             RecordEntry *list = gRecordLists[m->list];
 
@@ -4760,7 +5025,7 @@ void handle_collection_purchase_yes_no(MenuState *m) {
                 request_bank_twelve_sound_by_event(1);
             } else {
                 m->step += 2;
-                m->wait = 30;
+                m->wait = JP_PAL_F1(30, 45);
                 m->shortOfPoints = 1;
                 request_bank_twelve_sound_by_event(8);
             }
@@ -4770,7 +5035,7 @@ void handle_collection_purchase_yes_no(MenuState *m) {
             m->wait = 5;
             request_bank_twelve_sound_by_event(7);
         }
-    } else if (gMenuPad.pressed & 0x10) {
+    } else if (gMenuPad.pressed & PAD_BACK) {
         m->step = 6;
         m->sub = 0;
         m->wait = 5;
@@ -4807,7 +5072,7 @@ void run_collection_costume_information_modal(MenuState *m) {
         }
         break;
     case 3:
-        if (gMenuPad.pressed & 0x10) {
+        if (gMenuPad.pressed & PAD_BACK) {
             m->step++;
             m->sub = 0;
             m->wait = 5;
@@ -4871,6 +5136,9 @@ void draw_collection_movie_group_or_clip_list(MenuState *m) {
     u16 k;
     s32 id;
     s32 n;
+#ifdef VERSION_F1_PAL
+    char **text;
+#endif
 
     switch ((u8)m->unk35) {
     case 1:
@@ -4890,7 +5158,7 @@ void draw_collection_movie_group_or_clip_list(MenuState *m) {
                 if (id == -1) {
                     break;
                 }
-                create_text_message_unless_suppressed(0, 0x12E, i * 24 + 0xA8, 1, 0x14, gMovieGroupNames[(s16)id]);
+                create_text_message_unless_suppressed(0, 0x12E, i * 24 + 0xA8, 1, 0x14, MOVIE_GROUP_NAMES[(s16)id]);
             }
             t = gCollectionLayout[105];
             t.y += (s16)((m->movieGroup - m->firstGroup) * 24);
@@ -4898,9 +5166,13 @@ void draw_collection_movie_group_or_clip_list(MenuState *m) {
             t = gCollectionLayout[125];
             t.y += (s16)((m->movieGroup - m->firstGroup) * 24);
             MenuText_DrawGradientBoxes(&t, gCollectionFonts, 1, 0xFFFF0000, 0, 0xFFFF0000, 0);
-            draw_collection_layout_sprites(&gCollectionLayout[106], gCollectionFonts, 2, -1);
-            create_text_message_unless_suppressed(0, 0x98, 0x108, 1, 0x14, gCollectionStrings[11]);
-            create_text_message_unless_suppressed(0, 0x128, 0x108, 1, 0x14, gCollectionStrings[8]);
+            draw_collection_layout_sprites(COLLECTION_PROMPTS(106), gCollectionFonts, 2, -1);
+#ifdef VERSION_F1_PAL
+            text = Collection_GetText();
+#endif
+            create_text_message_unless_suppressed(0, 0x98, 0x108, 1, 0x14, COLLECTION_TEXT(11));
+            create_text_message_unless_suppressed(0, JP_US_PAL_F1(0x128, 0x120, 0x98), JP_PAL_F1(0x108, 0x118), 1,
+                                                  0x14, COLLECTION_TEXT(8));
         } else if (m->step == 8) {
             total = gMovieGroupLists[m->movieGroup].n - 4;
             if (total < 0) {
@@ -4913,8 +5185,13 @@ void draw_collection_movie_group_or_clip_list(MenuState *m) {
                 if (!(n < gMovieGroups[m->movieGroup].count)) {
                     break;
                 }
+#ifdef VERSION_F1_PAL
+                id = gMovieGroups[m->movieGroup].line[n];
+                create_text_message_unless_suppressed(0, 0x100, k * 24 + 0xA8, 1, 0x14, MOVIE_NAMES[(s16)id]);
+#else
                 create_text_message_unless_suppressed(0, 0x100, k * 24
-                        + 0xA8, 1, 0x14, gMovieNames[gMovieGroups[m->movieGroup].line[n]]);
+                        + 0xA8, 1, 0x14, MOVIE_NAMES[gMovieGroups[m->movieGroup].line[n]]);
+#endif
             }
             t = gCollectionLayout[105];
             t.y += (s16)((m->groupMovie - m->firstMovie) * 24);
@@ -4922,11 +5199,16 @@ void draw_collection_movie_group_or_clip_list(MenuState *m) {
             t = gCollectionLayout[125];
             t.y += (s16)((m->groupMovie - m->firstMovie) * 24);
             MenuText_DrawGradientBoxes(&t, gCollectionFonts, 1, 0xFFFF0000, 0, 0xFFFF0000, 0);
-            draw_collection_layout_sprites(&gCollectionLayout[108], gCollectionFonts, 4, -1);
-            create_text_message_unless_suppressed(0, 0x98, 0x108, 1, 0x12, gCollectionStrings[7]);
-            create_text_message_unless_suppressed(0, 0x128, 0x108, 1, 0x12, gCollectionStrings[12]);
-            create_text_message_unless_suppressed(0, 0xE0, 0x118, 1, 0x12, gCollectionStrings[9]);
-            create_text_message_unless_suppressed(0, 0x154, 0x118, 1, 0x12, gCollectionStrings[10]);
+            draw_collection_layout_sprites(COLLECTION_PROMPTS(108), gCollectionFonts, 4, -1);
+#ifdef VERSION_F1_PAL
+            text = Collection_GetText();
+#endif
+            create_text_message_unless_suppressed(0, 0x98, 0x108, 1, 0x12, COLLECTION_TEXT(7));
+            create_text_message_unless_suppressed(0, JP_US_PAL_F1(0x128, 0x120, 0x134), 0x108, 1, 0x12,
+                                                  COLLECTION_TEXT(12));
+            create_text_message_unless_suppressed(0, JP_WEST(0xE0, 0xB0), 0x118, 1, 0x12, COLLECTION_TEXT(9));
+            create_text_message_unless_suppressed(0, JP_WEST(0x154, 0xA4), 0x118, 1, 0x12,
+                                                  COLLECTION_TEXT(JP_PAL_F1(10, 19)));
         }
         break;
     }
@@ -4999,12 +5281,12 @@ void run_collection_purchased_movie_group(MenuState *m) {
                 m->firstGroup++;
             }
         }
-        if (gMenuPad.pressed & 0x20) {
+        if (gMenuPad.pressed & PAD_OK) {
             m->step = 8;
             m->firstMovie = 0;
             m->groupMovie = 0;
             request_bank_twelve_sound_by_event(1);
-        } else if (gMenuPad.pressed & 0x10) {
+        } else if (gMenuPad.pressed & PAD_BACK) {
             request_bank_twelve_sound_by_event(7);
             m->step = 10;
             m->sub = 0;
@@ -5037,12 +5319,12 @@ void run_collection_purchased_movie_group(MenuState *m) {
                 m->firstMovie++;
             }
         }
-        if (gMenuPad.pressed & 0x20) {
+        if (gMenuPad.pressed & PAD_OK) {
             m->step++;
             m->sub = 0;
             m->unk30[4] = 1;
             request_bank_twelve_sound_by_event(1);
-        } else if (gMenuPad.pressed & 0x10) {
+        } else if (gMenuPad.pressed & PAD_BACK) {
             m->step = 3;
             m->sub = 0;
             request_bank_twelve_sound_by_event(7);
@@ -5196,7 +5478,7 @@ void run_collection_exit_yes_no_modal(MenuState *m) {
             m->unk5 ^= 1;
             request_bank_twelve_sound_by_event(0);
         }
-        if (gMenuPad.pressed & 0x20) {
+        if (gMenuPad.pressed & PAD_OK) {
             if (m->unk5 != 0) {
                 m->step++;
                 m->sub = 0;
@@ -5210,7 +5492,7 @@ void run_collection_exit_yes_no_modal(MenuState *m) {
                 request_bank_twelve_sound_by_event(1);
                 AreaFade_Start(7);
             }
-        } else if (gMenuPad.pressed & 0x10) {
+        } else if (gMenuPad.pressed & PAD_BACK) {
             m->step++;
             m->sub = 0;
             m->wait = 5;
@@ -5268,7 +5550,7 @@ void run_collection_purchased_picture_viewer(MenuState *m) {
         } else if (gMenuPad.pressed & 4) {
             request_bank_twelve_sound_by_event(4);
             step_purchased_picture_pages(m, 1);
-        } else if (gMenuPad.pressed & 0x10) {
+        } else if (gMenuPad.pressed & PAD_BACK) {
             request_bank_twelve_sound_by_event(7);
             return_collection_to_interactive((u8 *)m);
         }
@@ -5277,18 +5559,35 @@ void run_collection_purchased_picture_viewer(MenuState *m) {
     draw_record_page_fraction(m);
 }
 
+#ifdef VERSION_F1_PAL
+/* The PAL save as far as these screens read it. */
+typedef struct {
+    u8 unk0[0x237C];
+    u32 seen[8];            /* 0x237C: the records bought, one set for all characters */
+    u32 unk239C;            /* 0x239C: the record page's money */
+} PalSave;
+#define PAL_SAVE ((PalSave *)&gSystemSave)
+#endif
+
 /* Marks COLLECTION entry `bit` as bought for save slot `who` (-1: for all three).
    Runs when the player buys an entry.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 void set_collection_entry_purchased_bit(s8 who, u16 bit) {
+#ifndef VERSION_F1_PAL
     u16 i;
 
+#endif
+
     if (who == -1) {
+#ifdef VERSION_F1_PAL
+        PAL_SAVE->seen[(u32)bit >> 5] |= 1 << (bit & 0x1F);
+#else
         for (i = 0; i < 3; i++) {
             gSystemSave.seen[i][(u32)bit >> 5] |= 1 << (bit & 0x1F);
         }
+#endif
     } else {
         gSystemSaveSeen[who][bit / 32] |= 1 << (bit & 0x1F);
     }

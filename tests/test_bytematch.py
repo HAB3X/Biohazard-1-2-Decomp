@@ -252,8 +252,8 @@ class ReportTests(unittest.TestCase):
                 return dict(us_gameplay.flight_tables(game, source, start - 128, 64, unique))
 
             self.assertEqual(locate(vectors + slots), {
-                name: 0x1080, "D_006DAD50": 0x1000, "D_006DADA0": 0x1050,
-                "D_006DADB0": 0x1060, "D_006DADC0": 0x1070})
+                name: 0x1080, "gEnemy30JumpInStep": 0x1000, "gEnemy30LetGoStep": 0x1050,
+                "gEnemy30LetGoOffset": 0x1060, "gEnemy30JumpStep": 0x1070})
             self.assertEqual(locate(slots + vectors * 2), {name: 0x1000})
             self.assertEqual(locate(slots + vectors, jp + vectors), {name: 0x1000})
             for invalid in (slots[:-1], vectors[:-1], b"x" + slots + vectors):

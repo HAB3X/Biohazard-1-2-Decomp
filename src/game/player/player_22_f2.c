@@ -148,33 +148,32 @@ s32 Scr_IfPlayerTestF2(u32 *args) {
     return 2;
 }
 
-/* Starts a monster's motion with a blend, unless that motion already plays; then it only moves the animation on one
-   frame. Before starting it sets how each animation layer plays, from row `set` of a table of layer settings. In:
-   motion (a number looked up in the monster's list of animation numbers), set, start (the first frame), blend
-   (animation frames to blend over). The player sees the monster change to that animation. Used by one monster
-   family's steps (player_9_f2.c, player_28_f2.c, player_34_f2.c, player_42_f2.c). The same as GMutant_SetMotion with
-   other tables.
+/* Starts a motion of an enemy of type 41 with a blend, unless that motion already plays; then it only moves the
+   animation on one frame. Before starting it sets how each animation layer plays, from row `set` of a table of layer
+   settings. In: motion (a row of D_0071A0A4, which gives the animation's number), set, start (the first frame), blend
+   (animation frames to blend over). The player sees the enemy change to that animation. The steps of the first kind of
+   type 41 use it (Enemy41_Update). The same as GMutant_SetMotion with other tables.
 
    Games: File 2 only.
    Versions: Japanese. */
-void func_00701F10(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
-    if (((DrawObjFull *)t)->motionTracks[0].motion != D_0071A0A4[motion][0]) {
+void Enemy41_StartMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
+    if (t->motionTracks[0].motion != D_0071A0A4[motion][0]) {
+        /* The original counts in the global D_24B2D0. */
         for (D_24B2D0 = 0; D_24B2D0 < t->anims->per; D_24B2D0++) {
-            t->layers[D_24B2D0].unk10[0xB] = D_00750000[set][D_24B2D0];
+            t->motionTracks[D_24B2D0].unk1B = D_00750000[set][D_24B2D0];
         }
         start_motion_on_unmarked_tracks(t, motion, blend, start);
         Actor_SetTrackRestartMarks(t);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
     }
 }
 
-/* Resets a monster for its next choice: clears two of its counters (fields unkD6B and unkD6E, not known yet) and its
-   knock-down build-up, sets its contact flag (bit 1 of contactFlags; File 2's entrance step clears it while the monster
-   appears and sets it again after), runs Enemy_ChaseOrPickStepA, and gives it its kind's shadow, hit shape
-   and body size from three tables of the monster kinds, the size copied to both hit spheres. Runs when the monster's
-   wait (func_006FE7E0) ends and from the animation steps of player_9_f2.c and player_28_f2.c. The player sees nothing
-   change.
+/* Resets an enemy of type 41 for its next choice: clears two of its counters (fields unkD6B and unkD6E, not known yet)
+   and its knock-down build-up, turns its contact off (bit 0 of contactFlags set: an attack of its own under way is
+   dropped), runs Enemy_ChaseOrPickStepA, and gives it its kind's shadow, hit shape and body size from three tables of
+   the monster kinds, the size copied to both hit spheres. Runs when the monster's wait (Enemy41_StepWaitUntouchable)
+   ends and from the animation steps of player_9_f2.c and player_28_f2.c. The player sees nothing change.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -191,21 +190,21 @@ void func_00701FE0(ActorF2 *a) {
     *(ThingVec4 *)a->prevSphere = *(ThingVec4 *)a->sphere;
 }
 
-/* The same as func_00701F10 with another table of layer settings, for a second set of the same monsters' steps (the
-   "B" copies in player_9_f2.c, player_28_f2.c, player_34_f2.c, player_42_f2.c). The player sees the monster change
-   to that animation.
+/* The same as Enemy41_StartMotion with another table of layer settings, for the steps of the second kind of type 41
+   (Enemy41_UpdateB and the functions that end in B).
 
    Games: File 2 only.
    Versions: Japanese. */
-void func_00708360(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
-    if (((DrawObjFull *)t)->motionTracks[0].motion != D_0071A0A4[motion][0]) {
+void Enemy41_StartMotionB(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
+    if (t->motionTracks[0].motion != D_0071A0A4[motion][0]) {
+        /* The original counts in the global D_24B2F8. */
         for (D_24B2F8 = 0; D_24B2F8 < t->anims->per; D_24B2F8++) {
-            t->layers[D_24B2F8].unk10[0xB] = D_007501F0[set][D_24B2F8];
+            t->motionTracks[D_24B2F8].unk1B = D_007501F0[set][D_24B2F8];
         }
         start_motion_on_unmarked_tracks(t, motion, blend, start);
         Actor_SetTrackRestartMarks(t);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
     }
 }
 

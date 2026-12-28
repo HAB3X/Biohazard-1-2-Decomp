@@ -21,6 +21,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Char_RunActionThree` | Runs a character's hurt action (action 3): being hit, knocked down, thrown, getting up |
 
+### [char_step_zero_hp_crawl_f1.c](char_step_zero_hp_crawl_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_StepCollapse` | Goes down with no health left and lies there: action 4, step 0 |
+
 ### [hurt.c](hurt.c)
 
 | Function | What it does |
@@ -41,7 +49,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 **File 1 only.**
 
-Drafts that do not match the game yet: `Actor_StepFall`.
+| Function | What it does |
+|---|---|
+| `Actor_StepFall` | A character falls off an edge |
 
 ### [hurt_blown_away.c](hurt_blown_away.c)
 

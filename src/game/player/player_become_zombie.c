@@ -39,7 +39,7 @@ void Player_BecomeZombie(DrawObjFull *o) {
             o->status &= ~VER(0x4000, 0x1000000);
             o->unkCB0 = 0;
             if (o->room == gOptions.room) {
-                if (VER(Grid_FindUnder, Grid_FindOccupantUnder)(&area, o->pos) != 0) {
+                if (VER(Grid_FindUnder((s8 *)&area, o->pos), Grid_FindOccupantUnder(&area, o->pos)) != 0) {
 #ifdef VERSION_F2
                     func_0068AA90(area, o->kind);
 #else
@@ -49,7 +49,11 @@ void Player_BecomeZombie(DrawObjFull *o) {
             }
         }
     }
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+    if (!(o->status & 4) && !(o->flags & 0x20000000)) {
+#else
     if (!(o->status & VER(4, 0x200))) {
+#endif
         o->status &= ~VER(0x18, 8);
         VER(Char_Recover, Char_Heal)(o, 5);
         o->status &= ~VER(0x80, 0x20);

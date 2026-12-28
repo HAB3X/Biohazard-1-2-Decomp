@@ -70,11 +70,11 @@ typedef struct {
 
 #ifdef VERSION_F2
 typedef struct {
-    u8 unk0[0x1180];
+    u8 unk0[CHR(0x1180)];
 } Actor1170;
 #else
 typedef struct {
-    u8 unk0[0x1170];
+    u8 unk0[NPC_SIZE];
 } Actor1170;
 #endif
 
@@ -87,7 +87,7 @@ s32 Npc_PlaceFromScenario(void);
 void Zone_CheckFloorSwitches(Npc *n);
 void Char_UpdateHeldItem(Npc *n);
 void VER(Char_RemapStep, Char_SwapWadingWalkF2)(Npc *n);
-void Char_UpdateFace(Npc *n);
+void Char_UpdateFace(DrawObjFull *o);
 void Char_LinkFace(Person *n);
 void Zone_Trigger(f32 r, f32 *pos, void *o, s32 a);
 void Char_UpdateMatrix(void *o);
@@ -208,7 +208,11 @@ Npc *Npc_NewFromModel(u16 model) {
     n->unk1A8 = D_006E7C30[0];
     *(Vec4f *)n->unk1AC = *(Vec4f *)*D_006E7C50[0];
     *(Vec4f *)n->unk1BC = *(Vec4f *)n->unk1AC;
+#ifdef VERSION_F1_PAL
+    FIELD(n, s32, CHR(0xCB8)) = (s32)*D_006E7C50[0];
+#else
     n->unkCB8 = (s32)*D_006E7C50[0];
+#endif
     n->unkAB0 = D_0023AE88[0];
     n->unk1D8 = D_006E2480[info->unk4];
     n->unk1DC = n->unkAEC;
@@ -287,9 +291,21 @@ void func_005E91A0(Npc *n) {
 
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 2; j++) {
+#ifdef VERSION_F1_PAL
+            /* SLES_515.89 keeps these 0x10 further on, as File 2 does. */
+            typedef struct {
+                u8 pad[CHR(0xE58)];
+                s32 drift[4][2][9];
+            } PalNpcEyes;
+
+            ((PalNpcEyes *)n)->drift[i][j][0] = 0;
+            ((PalNpcEyes *)n)->drift[i][j][1] = 0;
+            ((PalNpcEyes *)n)->drift[i][j][2] = 0;
+#else
             n->unkE58[i][j][0] = 0;
             n->unkE58[i][j][1] = 0;
             n->unkE58[i][j][2] = 0;
+#endif
         }
     }
 }
@@ -576,7 +592,7 @@ void Actors_UpdateInOurRoom(void) {
             Char_UpdateHeldItem(n);
         }
         VER(Char_RemapStep, Char_SwapWadingWalkF2)(n);
-        Char_UpdateFace(n);
+        Char_UpdateFace((DrawObjFull *)n);
         n = n->next;
     }
 }
@@ -711,8 +727,13 @@ void Npcs_RunFrame(void) {
         }
         /* four of its per-frame numbers cleared for the next frame, among them whether it has a target */
         n->unk1028[2] = 0;
+#ifdef VERSION_F1_PAL
+        FIELD(n, u8, CHR(0x1112)) = 0;
+        FIELD(n, u8, CHR(0x1113)) = 0;
+#else
         *(u8 *)&n->unk104C[0xC6] = 0;
         n->unk104C[0xC7] = 0;
+#endif
         n->hasTarget = 0;
         n = n->next;
     }

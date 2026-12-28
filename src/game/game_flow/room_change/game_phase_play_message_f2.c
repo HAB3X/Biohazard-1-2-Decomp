@@ -83,7 +83,7 @@ void GamePhase_PlayMessage(void) {
         }
         break;
     case 4:
-        if (g->unk29 != 0) {
+        if (g->endScenario != 0) {
             MsgPlay_End();
             g->unkA6 = 1;
             g->ownCharOut = 0;
@@ -95,7 +95,7 @@ void GamePhase_PlayMessage(void) {
         if (g->ownCharOut != 0) {
             MsgPlay_End();
             g->unkA6 = 1;
-            g->unk29 = 1;
+            g->endScenario = 1;
             gOptions.scenario = D_0035FFFB[0];
             GamePhase_Enter(GAME_PHASE_SCENARIO_END);
             stop_pad0_vibration();
@@ -118,13 +118,13 @@ void GamePhase_PlayMessage(void) {
             g->unk65 = 0;
             Players_RestoreRooms();
         } else {
-            g->unk2B = 1;
+            g->charactersSetUp = 1;
         }
         if (gGame.unk37 == 0) {
             g->unk37 = 3;
         }
         Room_Reload();
-        gOptions.unk18 = 0;
+        gOptions.doorTaken = 0;
         for (p = gPlayers, i = 0; i < 8; p++, i++) {
             WeaponSound_LoadBank(p);
         }
@@ -138,7 +138,7 @@ void GamePhase_PlayMessage(void) {
         select_font6_reset_text_workspace();
         ItemSlot_ClearAllReservations();
         Grid_ClearPushes();
-        Claim_SendChanges();
+        Mark_SendChanges();
         break;
     }
 }

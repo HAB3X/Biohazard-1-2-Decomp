@@ -128,11 +128,11 @@ s32 Yn_NetcnfMenuMove(void) {
             return -2;
         }
         /* Cancel: tell the caller, which asks "leave?". */
-        if (gMenuPad.pressed & CTRL_MENU_CANCEL) {
+        if (gMenuPad.pressed & NET_PAD_BACK) {
             return -1;
         }
         /* Confirm: act on the row under the cursor, with the confirm sound. */
-        if (gMenuPad.pressed & CTRL_CONFIRM) {
+        if (gMenuPad.pressed & NET_PAD_OK) {
             switch (W->listDetail) {
             case 0:
                 /* "Make new settings": ask first (step 19), with the cursor on the first answer, No. */
@@ -249,10 +249,10 @@ s32 Yn_NetcnfMenuMove(void) {
         break;
     case NETLIST_STEP_PICK_SLOT:
         /* Step 4: the player picks a memory card slot. unk11 is the slot the cursor is on (0 or 1). */
-        if (gMenuPad.pressed & CTRL_MENU_CANCEL) {
+        if (gMenuPad.pressed & NET_PAD_BACK) {
             /* Cancel: ask the leave question (step 14). */
             go_to_settings_screen(NETLIST_STEP_ASK_ABANDON);
-        } else if (gMenuPad.pressed & CTRL_CONFIRM) {
+        } else if (gMenuPad.pressed & NET_PAD_OK) {
             /* Confirm: use this slot and start checking the game's file on its card (step 5). */
             W->step++;
             request_net_menu_sound_0a();
@@ -322,10 +322,10 @@ s32 Yn_NetcnfMenuMove(void) {
         W->screen = YN_SCREEN_PROXY_USE;
         W->help = YN_HELP_PROXY_USE;
         W->helpVariant = 0;
-        if (gMenuPad.pressed & CTRL_MENU_CANCEL) {
+        if (gMenuPad.pressed & NET_PAD_BACK) {
             /* Cancel: ask the leave question (step 14). */
             go_to_settings_screen(NETLIST_STEP_ASK_ABANDON);
-        } else if (gMenuPad.pressed & CTRL_CONFIRM) {
+        } else if (gMenuPad.pressed & NET_PAD_OK) {
             /* Confirm: take the row under the cursor. Row 0 is "use" (proxyUse 1), row 1 is "do not" (0). */
             W->proxyUse = 1 - W->proxyCursor;
             request_net_menu_sound_0a();
@@ -364,10 +364,10 @@ s32 Yn_NetcnfMenuMove(void) {
         W->screen = YN_SCREEN_PROXY_FIELDS;
         W->help = YN_HELP_PROXY_HOST;
         W->helpVariant = W->menuCursor;
-        if (gMenuPad.pressed & CTRL_MENU_CANCEL) {
+        if (gMenuPad.pressed & NET_PAD_BACK) {
             /* Cancel: ask the leave question (step 14). */
             go_to_settings_screen(NETLIST_STEP_ASK_ABANDON);
-        } else if (gMenuPad.pressed & CTRL_CONFIRM) {
+        } else if (gMenuPad.pressed & NET_PAD_OK) {
             /* Confirm: change the row under the cursor. An address opens the on-screen keyboard (step 11) on that
                address's text; a port opens the number editor (step 12) on that port's number. The four are kept in
                the settings work: the address and port for plain web pages (HTTP) and for secure ones (HTTPS). */
@@ -419,12 +419,12 @@ s32 Yn_NetcnfMenuMove(void) {
     case NETLIST_STEP_ASK_SAVE:
         /* Step 8: the question "save the proxy settings?" with two answers: the first (W->answer 0) is No, the
            second (1) is Yes. */
-        if (gMenuPad.pressed & CTRL_MENU_CANCEL) {
+        if (gMenuPad.pressed & NET_PAD_BACK) {
             /* Cancel: take the question away and go back to the first proxy page, with the back sound. */
             W->step = NETLIST_STEP_PROXY_USE;
             W->msg = YN_MSG_NONE;
             request_network_menu_sound_event_one();
-        } else if (gMenuPad.pressed & CTRL_CONFIRM) {
+        } else if (gMenuPad.pressed & NET_PAD_OK) {
             if (W->answer != 0) {
                 /* Yes: save the proxy settings and show "saved" (step 10), with the confirm sound. The step++ is
                    overwritten, so step 9 is skipped. */
@@ -487,7 +487,7 @@ s32 Yn_NetcnfMenuMove(void) {
     case NETLIST_STEP_SAVED:
         /* Step 10: the "saved" message is up. Confirm closes it with the confirm sound, puts the list back to step
            0 and tells the caller to read the list again. */
-        if (gMenuPad.pressed & CTRL_CONFIRM) {
+        if (gMenuPad.pressed & NET_PAD_OK) {
             W->step = NETLIST_STEP_START;
             W->msg = YN_MSG_NONE;
             request_net_menu_sound_0a();
@@ -506,13 +506,13 @@ s32 Yn_NetcnfMenuMove(void) {
            place (1 for the units, 10 for the tens, up to 10000) and W->numDigitPos counts the same place from the
            right for the drawing. W->numTarget is the address of the number itself. */
         W->numEditing = 2;      /* tells the drawing code a number is being changed */
-        if (gMenuPad.pressed & CTRL_MENU_CANCEL) {
+        if (gMenuPad.pressed & NET_PAD_BACK) {
             /* Cancel: put the number back as it was, go back to the page, with the back sound. */
             W->step = W->backStep;
             *W->numTarget = W->numBackup;
             W->numDigitPos = 0;
             request_network_menu_sound_event_one();
-        } else if (gMenuPad.pressed & CTRL_CONFIRM) {
+        } else if (gMenuPad.pressed & NET_PAD_OK) {
             /* Confirm: keep the new number and go back to the page, with the confirm sound. */
             W->step = W->backStep;
             W->numDigitPos = 0;
@@ -561,7 +561,7 @@ s32 Yn_NetcnfMenuMove(void) {
     case NETLIST_STEP_MESSAGE:
         /* Step 13: a message is up. Confirm or cancel closes it with the confirm sound and goes to the step noted
            in W->backStep. */
-        if ((gMenuPad.pressed & CTRL_CONFIRM) || (gMenuPad.pressed & CTRL_MENU_CANCEL)) {
+        if ((gMenuPad.pressed & NET_PAD_OK) || (gMenuPad.pressed & NET_PAD_BACK)) {
             W->step = W->backStep;
             W->msg = YN_MSG_NONE;
             request_net_menu_sound_0a();
@@ -570,12 +570,12 @@ s32 Yn_NetcnfMenuMove(void) {
     case NETLIST_STEP_ASK_ABANDON:
         /* Step 14: the yes/no question shown after cancel on a proxy page or the slot page (go_to_settings_screen
            puts it up as message 1). */
-        if (gMenuPad.pressed & CTRL_MENU_CANCEL) {
+        if (gMenuPad.pressed & NET_PAD_BACK) {
             /* Cancel: back to the page, with the back sound. */
             W->step = W->backStep;
             W->msg = YN_MSG_NONE;
             request_network_menu_sound_event_one();
-        } else if (gMenuPad.pressed & CTRL_CONFIRM) {
+        } else if (gMenuPad.pressed & NET_PAD_OK) {
             if (W->answer != 0) {
                 /* Yes: drop the changes. Put the list back to step 0 and tell the caller to read it again. */
                 W->step = NETLIST_STEP_START;
@@ -603,7 +603,7 @@ s32 Yn_NetcnfMenuMove(void) {
     case NETLIST_STEP_ERROR:
         /* Step 15: an error message is up. Confirm closes it with the confirm sound, puts the list back to step 0
            and tells the caller to read the list again. */
-        if (gMenuPad.pressed & CTRL_CONFIRM) {
+        if (gMenuPad.pressed & NET_PAD_OK) {
             W->step = NETLIST_STEP_START;
             W->msg = YN_MSG_NONE;
             request_net_menu_sound_0a();
@@ -612,12 +612,12 @@ s32 Yn_NetcnfMenuMove(void) {
         break;
     case NETLIST_STEP_ASK_FORMAT:
         /* Step 16: the question "format the memory card?" (formatting wipes a card so it can be used). */
-        if (gMenuPad.pressed & CTRL_MENU_CANCEL) {
+        if (gMenuPad.pressed & NET_PAD_BACK) {
             /* Cancel: back to opening the proxy pages (step 2), with the back sound. */
             W->step = NETLIST_STEP_PROXY_OPEN;
             W->msg = YN_MSG_NONE;
             request_network_menu_sound_event_one();
-        } else if (gMenuPad.pressed & CTRL_CONFIRM) {
+        } else if (gMenuPad.pressed & NET_PAD_OK) {
             if (W->answer != 0) {
                 /* Yes: show the "formatting" message, start the card check afresh and format (step 17). */
                 W->step = NETLIST_STEP_FORMATTING;
@@ -738,12 +738,12 @@ s32 Yn_NetcnfMenuMove(void) {
         break;
     case NETLIST_STEP_ASK_GUIDE:
         /* Step 19: the question "start the setup guide?" after picking "make new settings". */
-        if (gMenuPad.pressed & CTRL_MENU_CANCEL) {
+        if (gMenuPad.pressed & NET_PAD_BACK) {
             /* Cancel: back to the list, with the back sound. */
             W->step = NETLIST_STEP_LIST;
             W->msg = YN_MSG_NONE;
             request_network_menu_sound_event_one();
-        } else if (gMenuPad.pressed & CTRL_CONFIRM) {
+        } else if (gMenuPad.pressed & NET_PAD_OK) {
             if (W->answer != 0) {
                 /* Yes: tell the caller, which leaves the game for the disc's guide. */
                 W->step = NETLIST_STEP_START;

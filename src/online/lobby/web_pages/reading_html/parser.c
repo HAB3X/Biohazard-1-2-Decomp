@@ -884,3 +884,6 @@ void restart_html_parse(void) {
 }
 
 #pragma pop
+
+/* A text this file uses. */
+char gStrCommentEnd[] = "-->";

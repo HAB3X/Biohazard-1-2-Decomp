@@ -11,6 +11,9 @@
 #include "text_decls.h"
 #include "menus_collection_decls.h"
 
+/* Used by the US and PAL code below only. */
+extern char **gExtraNamesByLanguage[];  /* per language: the extra characters' names */
+
 #ifdef VERSION_F2
 #define LANGUAGE gOptions.language
 #endif
@@ -153,6 +156,11 @@ char *decode_event_list_text(s32 file, s32 item) {
     decode_ff_xor_message_string(p, D_00308F30);
     return D_00308F30;
 }
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
+#define DESCRIPTION_SIZE 0x100
+#else
+#define DESCRIPTION_SIZE 0x108
+#endif
 
 /* Answers the decoded name of description number n from the description list file (264 bytes, 0x108, a description; the
    name starts 4 bytes in). It answers nothing (NULL, no text) when that file is not loaded. The COLLECTION's record
@@ -164,7 +172,7 @@ char *decode_description_name(s32 n) {
     if (gMessageTable[0] == 0) {
         return NULL;
     }
-    decode_ff_xor_message_string(gMessageTable[0] + n * 0x108 + 4, gMessageText);
+    decode_ff_xor_message_string(gMessageTable[0] + n * DESCRIPTION_SIZE + 4, gMessageText);
     return gMessageText;
 }
 
@@ -180,6 +188,11 @@ char *get_alternate_character_name(s32 n) {
         return NULL;
     }
     return D_0021ECC0[LANGUAGE][n];
+#elif defined(VERSION_F1_PAL)
+    if (n < 0 || n >= 90) {
+        return NULL;
+    }
+    return gExtraNamesByLanguage[gOptions.language][n];
 #else
     if (n < 0 || n >= 90) {
         return NULL;

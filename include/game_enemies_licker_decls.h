@@ -17,11 +17,11 @@ extern void (*gLickerMoveSteps[])(Thing *t);
 s32 advance_track_and_extract_motion(DrawObjFull *o, u16 layer, f32 speed);
 extern u32 D_0048ADA0[];
 void Licker_SetStepTimers(Thing *t);
-/* The step tables. File 2's (F2) are typed by its own enemy record. */
-extern void (*gLickerAttackStepsF2[])(ActorD *a);
-extern void (*gLickerHurtStepsF2[])(ActorD *a);
-extern void (*gLickerDownStepsF2[])(ActorD *a);
-extern void (*gLickerHiddenStepsF2[])(ActorD *a);
+/* The step tables; File 2 has its own (F2). */
+extern void (*gLickerAttackStepsF2[])(Thing *t);
+extern void (*gLickerHurtStepsF2[])(Thing *t);
+extern void (*gLickerDownStepsF2[])(Thing *t);
+extern void (*gLickerHiddenStepsF2[])(Thing *t);
 extern void (*gLickerAttackSteps[])(Thing *t);
 extern void (*gLickerHurtSteps[])(Thing *t);
 extern void (*gLickerDownSteps[])(Thing *t);

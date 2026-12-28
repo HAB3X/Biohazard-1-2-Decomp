@@ -156,3 +156,7 @@ void Enemy48_StepFlyRoute(ActorF2 *o) {
         break;
     }
 }
+
+/* The place type 48 flies about, and how far it flies in a frame. */
+Vec3 D_0074E948 = { 8204.0f, 0.0f, 4074.0f };
+Vec3 D_0074E958 = { 0.0f, 0.0f, 30.0f };

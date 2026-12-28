@@ -31,9 +31,9 @@ void request_spatial_actor_sound_bank12(ActorF2 *a, s32 bank, s32 id);
 /* match: (kept this way to rebuild the original exactly) declared with no inputs, because the original calls it
    without passing any (the monster from the call before is still in place). */
 void Enemy_WakeHiddenEnemy(void);
-void func_00701F10(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
+void Enemy41_StartMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 void func_00701FE0(ActorF2 *a);
-void func_00708360(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
+void Enemy41_StartMotionB(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 void Enemy_ResetShapesAndDecide(ActorF2 *a);
 s32 Char_FindPosePlace(s32 id, ActorF2 *a, void *pos, void *yaw, s32 z);
 s32 Enemy_IsWayToPointBlockedA(ActorF2 *a, f32 range);
@@ -754,12 +754,12 @@ void Enemy_PlayActionMotion(ActorF2 *a) {
     switch (a->act[2]) {
     case 0xFF:
         a->act[2] = 1;
-        func_00701F10(a, a->act[1], 0, 0.0f, 20.0f);
+        Enemy41_StartMotion(a, a->act[1], 0, 0.0f, 20.0f);
         a->unkC54 = 0x3D;
         break;
     case 0:
         a->act[2] = 1;
-        func_00701F10(a, a->act[1], 0, 0.0f, 20.0f);
+        Enemy41_StartMotion(a, a->act[1], 0, 0.0f, 20.0f);
         break;
     case 1:
         D_24B2CC = Actor_AdvanceMotionTracks(a, 1.0f);
@@ -817,7 +817,7 @@ void Enemy_FindDoorPlace(ActorF2 *a) {
             if (a->unk1F2 == 0x6E || a->unk1F2 == 0x6F) {
                 Actor_AdvanceMotionTracks(a, 1.0f); /* move the animation on by one frame */
             } else {
-                func_00701F10(a, 5, 0, 0.0f, 10.0f);
+                Enemy41_StartMotion(a, 5, 0, 0.0f, 10.0f);
             }
         }
         break;
@@ -850,7 +850,7 @@ void Enemy_LeaveByDoor(ActorF2 *a) {
         a->act[2] = 1;
         a->timer1 = 0xB4 / gFrameStep;
         if (a->unk1F2 != 0x64) {
-            func_00701F10(a, 5, 0, 0.0f, 10.0f);
+            Enemy41_StartMotion(a, 5, 0, 0.0f, 10.0f);
         }
         break;
     /* 1: when the time is up, gone from the room */
@@ -875,9 +875,9 @@ void Enemy_LeaveByDoor(ActorF2 *a) {
 }
 
 /* Steps 0 to 2 of the step list D_00750150, the second File 2 monster that walks through doors (the one whose
-   once-a-frame choice of what to do is Npc_UpdateBrainA): the same as Enemy_PlayActionMotion, with its own
-   animation starter (func_00708360) and its own choice of what to do next (Enemy_ResetShapesAndDecide).
-   Every piece ends with a break. Runs every frame while the step lasts.
+   once-a-frame choice of what to do is Npc_UpdateBrainA): the same as Enemy_PlayActionMotion, with its own animation
+   starter (Enemy41_StartMotionB) and its own choice of what to do next (Enemy_ResetShapesAndDecide). Every piece ends
+   with a break. Runs every frame while the step lasts.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -888,12 +888,12 @@ void Enemy_PlayActionMotionB(ActorF2 *a) {
     switch (a->act[2]) {
     case 0xFF:
         a->act[2] = 1;
-        func_00708360(a, a->act[1], 0, 0.0f, 20.0f);
+        Enemy41_StartMotionB(a, a->act[1], 0, 0.0f, 20.0f);
         a->unkC54 = 0x3D;
         break;
     case 0:
         a->act[2] = 1;
-        func_00708360(a, a->act[1], 0, 0.0f, 20.0f);
+        Enemy41_StartMotionB(a, a->act[1], 0, 0.0f, 20.0f);
         break;
     case 1:
         D_24B2F4 = Actor_AdvanceMotionTracks(a, 1.0f);
@@ -951,7 +951,7 @@ void Enemy_FindDoorPlaceB(ActorF2 *a) {
                 /* move the animation on by one frame */
                 Actor_AdvanceMotionTracks(a, gEnemySpeeds[((ActorAltF2 *)a)->unkBB9].speed);
             } else {
-                func_00708360(a, 3, 0, 0.0f, 10.0f);
+                Enemy41_StartMotionB(a, 3, 0, 0.0f, 10.0f);
             }
         }
         break;
@@ -983,7 +983,7 @@ void Enemy_LeaveByDoorB(ActorF2 *a) {
         a->act[2] = 1;
         a->timer1 = 0xB4 / gFrameStep;
         if (a->unk1F2 != 0x64) {
-            func_00708360(a, 3, 0, 0.0f, 10.0f);
+            Enemy41_StartMotionB(a, 3, 0, 0.0f, 10.0f);
         }
         break;
     /* 1: when the time is up, gone from the room */

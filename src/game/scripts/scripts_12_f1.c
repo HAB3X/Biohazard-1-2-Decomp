@@ -48,14 +48,6 @@ typedef struct {
 } Pair;
 
 typedef struct {
-    s8 used;
-    u8 pad1;
-    u8 id;
-    u8 pad3[0x24 - 3];
-    s16 count;
-} OwnedSlot;
-
-typedef struct {
     u8 pad0[8];
     s16 max;
 } InfoView;
@@ -66,10 +58,9 @@ extern u8 D_0048C01E[];
 
 void Zone_ResetKind5(Zone *z);
 s32 Char_IsOutOfGame(DrawObjFull *o, s32 a);
-OwnedSlot *ItemSlot_FindOwned(s16 id, u16 *who);
+ItemSlot *ItemSlot_FindOwned(s16 id, s16 *who);
 ItemInfo *ItemSlot_GetInfo(u8 item);
 s32 Char_FindItemSlot(DrawObjFull *obj, u16 a, u8 who);
-void Player_LeaveRoomTemporarily(DrawObjFull *p);
 void bind_model_slot_to_pose(s32 slot, void *pose);
 void SceneCurve_StepSlotMatrix(void *task);
 
@@ -471,7 +462,7 @@ s32 script_op_update_record_transform(u32 *args) {
    Games: File 1 only.
    Versions: Japanese. */
 s32 script_op_set_item_count_capped(u16 *args) {
-    OwnedSlot *slot;
+    ItemSlot *slot;
     u16 who;
     u16 id;
     s16 n;
@@ -481,13 +472,13 @@ s32 script_op_set_item_count_capped(u16 *args) {
     if (is_session_offline() == 1 && (gRuleBits[0] & 1) && id == 0x1F) {
         return 0;
     }
-    slot = ItemSlot_FindOwned((s16)id, &who);
+    slot = ItemSlot_FindOwned((s16)id, (s16 *)&who);
     if (slot != NULL) {
-        if (slot->used != 0) {
-            if (ItemSlot_GetInfo(slot->id)->max < n) {
-                n = ItemSlot_GetInfo(slot->id)->max;
+        if (slot->active != 0) {
+            if (ItemSlot_GetInfo(slot->index)->max < n) {
+                n = ItemSlot_GetInfo(slot->index)->max;
             }
-            if (ItemSlot_TestFlags(slot->id, 0x40000) != 0 && n == 0) {
+            if (ItemSlot_TestFlags(slot->index, 0x40000) != 0 && n == 0) {
                 Item_TakeFromHolder((s16)id);
             } else {
                 slot->count = n;
@@ -525,53 +516,55 @@ s32 Scr_SetFlagIfHasItem(u32 *args) {
     return 0;
 }
 
-/* A hit-reaction step of the room script's Thanatos (the first two entries of its list of reaction steps). Its own
-   step number (act[2]) runs: 255 (0xFF) or 0 to start, 1, 2, 3. To start, it picks by the motion now playing: when
-   that is one particular motion (the first of a small fixed list), it plays motion 5 first (blended over 5 motion
-   frames), then motion 25 or 26 (0x19 or 0x1A, by the action's sub-number: 0 picks 25); otherwise it plays 25 or 26
-   at once (blended over 10 frames). While that plays, it notes when the target comes into Thanatos's view (within
-   0x1554 of his heading, about 30 degrees; 0x10000 is a full turn) by setting his first timer to -1. When the motion
-   ends it hands over to Enemy_RecoverFromHit. Starting from 255 also tells the other players (message 0x3C). Runs
-   every frame while Thanatos is in this action: you see him reel from the hit.
+/* The first two attacks of the Thanatos a room's script drives, steps 0 and 1 of his action 2 (attack): he attacks with
+   one of two motions. Runs every frame while he is in one of these steps (Enemy_RunActionWithTimer).
+   Pieces (act[2]):
+     255 (0xFF)  start, and tell the other players (message 0x3C)
+     0           start, telling no one
+     1           the lead-in motion, which only follows his motion 4; then the attack: motion 25 in step 0, 26 in
+                 step 1 (act[1])
+     2           the attack, until it ends; then Enemy_RecoverFromHit. When his target comes into view (within 0x1554
+                 of his heading, about 30 degrees; 0x10000 is a full turn) timer0 is set to -1
+     3           as piece 2, without watching for the target; this step never sets it
    Games: File 1 only.
    Versions: Japanese. */
 void func_006D1360(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
         t->act[2] = 2;
-        if (D_0070951C[0] != (u16)t->layers[0].motion) {
-            Enemy_StartMotionForSet(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
+        if (D_00709500[4].motion != (u16)t->layers[0].motion) {
+            Enemy_StartMotionForSet(t, t->act[1] == 0 ? 25 : 26, 0, 0.0f, 10.0f);
         } else {
             t->act[2] = 1;
             Enemy_StartMotionForSet(t, 5, 0, 0.0f, 5.0f);
-            t->parts[33] |= 1;
+            t->contactFlags |= 1;
         }
         t->tellOthers = 0x3C;
         break;
     case 0:
         t->act[2] = 2;
-        if (D_0070951C[0] != (u16)t->layers[0].motion) {
-            Enemy_StartMotionForSet(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
+        if (D_00709500[4].motion != (u16)t->layers[0].motion) {
+            Enemy_StartMotionForSet(t, t->act[1] == 0 ? 25 : 26, 0, 0.0f, 10.0f);
             break;
         }
         t->act[2] = 1;
         Enemy_StartMotionForSet(t, 5, 0, 0.0f, 5.0f);
-        t->parts[33] |= 1;
+        t->contactFlags |= 1;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            t->act[2]++; /* on to the next piece */
-            Enemy_StartMotionForSet(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
+            t->act[2]++;
+            Enemy_StartMotionForSet(t, t->act[1] == 0 ? 25 : 26, 0, 0.0f, 10.0f);
         }
         break;
     case 2:
-        if (Enemy_IsInView(&t->actor, D_0023C028->pos, 0x1554)) {
-            t->act[2] = 2;
+        if (Enemy_IsInView(&t->actor, gScriptedThanatosTarget->pos, 0x1554)) {
+            t->act[2] = 2; /* it is 2 already; the original stores it again */
             t->timer0 = -1;
         }
-    /* Step 2 runs on into step 3 (no break): it keeps playing the animation. */
+        /* fallthrough */
     case 3:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             Enemy_RecoverFromHit(t);
         }
         break;
@@ -590,8 +583,8 @@ extern Vec4f **D_006F4D2C[];
    Games: File 1 only.
    Versions: Japanese. */
 void func_006D0150(Thing *t) {
-    t->target = D_0023C028 = (Thing *)&gPlayers[Enemy_FindFirstPlayerInPlay(t)];
-    t->targetIndex = D_0023C028->kind;
+    t->target = gScriptedThanatosTarget = (Thing *)&gPlayers[Enemy_FindFirstPlayerInPlay(t)];
+    t->targetIndex = gScriptedThanatosTarget->kind;
     t->unkD45 = 0;
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     t->visible = 1; /* drawn */

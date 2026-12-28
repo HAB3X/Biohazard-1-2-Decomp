@@ -144,7 +144,7 @@ Built into the main executable, NETWK.BIN. A file whose name ends in `_f1` or `_
 | [thread_0_iSuspendThread.c](thread_0_iSuspendThread.c) | Both games | `iGetThreadId`, `iSuspendThread` |
 | [thread_0_iWakeupThread.c](thread_0_iWakeupThread.c) | Both games | `iGetThreadId`, `iWakeupThread` |
 | [thread_0_topThread.c](thread_0_topThread.c) | Both games | `topThread` |
-| [timer.c](timer.c) | Both games | `SetT2_COUNT`, `SetT2_MODE`, `SetT2_COMP`, `InitTimer`, `EndTimer` and 24 more |
+| [timer.c](timer.c) | Both games | `SetT2_COUNT`, `SetT2_MODE`, `SetT2_COMP`, `InitTimer`, `EndTimer` and 26 more |
 | [timer_port.c](timer_port.c) | Both games | `sceTimerFreq2BusClock` |
 | [timeralarm_0_AlarmHandler.c](timeralarm_0_AlarmHandler.c) | Both games | `AlarmHandler` |
 | [timeralarm_0_ReleaseTimerAlarm.c](timeralarm_0_ReleaseTimerAlarm.c) | Both games | `ReleaseTimerAlarm` |
@@ -160,7 +160,7 @@ Built into the main executable, NETWK.BIN. A file whose name ends in `_f1` or `_
 | [tlbfunc_5.c](tlbfunc_5.c) | Both games | `iProbeTLBEntry` |
 | [tlbfunc_6.c](tlbfunc_6.c) | Both games | `iPutTLBEntry` |
 | [tlbfunc_7.c](tlbfunc_7.c) | Both games | `iSetTLBEntry` |
-| [tlbfunc_8.c](tlbfunc_8.c) | Both games |  |
+| [tlbfunc_8.c](tlbfunc_8.c) | Both games | `InitTLB32MB` |
 | [tty_0_QueuePeekReadDone.c](tty_0_QueuePeekReadDone.c) | Both games | `QueuePeekReadDone` |
 | [tty_0_QueuePeekWriteDone.c](tty_0_QueuePeekWriteDone.c) | Both games | `QueuePeekWriteDone` |
 | [tty_0_sceTtyHandler.c](tty_0_sceTtyHandler.c) | Both games | `sceTtyHandler` |

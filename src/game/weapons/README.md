@@ -66,6 +66,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 **File 2 only.**
 
+### [hit_leave_mark_behind_f2.c](hit_leave_mark_behind_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_LeaveTracedMark` | Leaves a mark on the wall behind the one who was hit, a little to one side at random; with no wall within 300 units along `dir`, on the floor within 300 units ... |
+
 ### [repeat_shot_f2.c](repeat_shot_f2.c)
 
 **File 2 only.**
@@ -77,6 +85,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_GetLastFrame` | The frame at which the motion before the last one may end |
 | `Char_StepSixShotsF2` | Action 2: fires again and again, up to six times, with a motion between two shots, and stops when the weapon meets something or the last one is out |
 | `Char_StepWaitForTouchF2` | Action 1: holds a pose until something touches the character; then it goes to action 2, step 0x24, or, when that is too early, plays one more motion and stands ... |
+
+### [shot_fly_straight.c](shot_fly_straight.c)
+
+| Function | What it does |
+|---|---|
+| `Shot_FlyStraightThenReplace` | Lets a shot of kind 15 fly straight on, 50 game units a frame along its facing, for up to 60 frames (2 seconds) |
 
 ### [shot_offsets.c](shot_offsets.c)
 
@@ -90,12 +104,28 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `count_own_shot` | Counts a blow of our own character |
 | `Char_StepRowOfBlows` | Strikes up to three times, each blow from its own frame on, high, ahead or low as it aims; a blow that hits a wall ends the row |
 | `Char_StepSingleShot` | Fires or throws once, then puts the weapon in place again; with empty hands it stands |
-| `Char_StepAimWhileWalking` | Step 0x32: walks with the weapon drawn, follows the target with it, and fires, again and again with a weapon that can |
+| `Char_StepAimWhileWalking` | Walks with the weapon drawn: action 1, step 0x32 |
 
 ### [weapon_motion_tables_f1.c](weapon_motion_tables_f1.c)
 
 **File 1 only.**
 
 ### [weapon_tables.c](weapon_tables.c)
+
+### [weapon_update_held_flame_f1.c](weapon_update_held_flame_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Weapon_UpdateHeldFlame` | Moves an effect that belongs to an item with that item, each frame: its place and turn from the item's matrix, whether it shows, its size and how see-through ... |
+
+### [weapon_update_held_flame_f2.c](weapon_update_held_flame_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Weapon_UpdateHeldFlame` | Keeps the flame on the weapon in the hand: at its tip, larger when it is used, and out when the weapon is put away |
 
 Made by `tools/signs.py`.

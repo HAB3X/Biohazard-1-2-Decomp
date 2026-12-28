@@ -25,6 +25,7 @@
 #include "enemy.h"
 #include "job.h"
 #include "savedtarget.h"
+#include "char_update_msg.h"
 #include "motion_bind_and_door_walk_decls.h"
 #include "enums/actor_type.h"
 #include "enums/condition.h"
@@ -336,35 +337,23 @@ void Char_WalkOutThroughDoor(DrawObjFull *o) {
 }
 
 #ifdef VERSION_F1
-/* (Online) tells the other players' machines what our own character is doing.
-
-   When the game runs it: whenever our character changes action, and when it does something with an item.
-   In: o, the character; kind, which message. Out: nothing. Only online, and only for the player this machine plays.
-        kind 1: the character's action and step, room, place, heading, health, status, the item in its hand and in
-                use, its aim, the room object it stands on, the enemy it aims at, its virus level, and four small
-                numbers the code copies without showing what they are (44 bytes in all; a byte holds one small
-                number, 0 to 255)
-        kind 7: what it did with items this frame (12 bytes)
-        kind 0, or any other character: nothing is sent
-        any other kind: a message is still sent, with nothing filled in but its two spare opening bytes (both 0)
-   The player sees nothing here; the other players see our character move and act on their screens.
+/* Online, tells the other players' machines what our own character is doing, so that they show it move and act. Kind 1
+   is its whole state, sent when it changes action; kind 7 is what it did with items this frame; kind 0 sends nothing.
+   Any other kind sends a message with only its two spare bytes filled in. Only the player of this machine is sent.
    Name: worked out from what it does.
+   How the games differ: File 2 has its own copy (char_send_update_f2.c).
 
    Games: File 1 only.
    Versions: Japanese. */
 void Char_SendOwnUpdate(DrawObjFull *o, u8 kind) {
-    struct {
-        u8 kind;
-        u8 len;
-        u8 unk2;
-        u8 unk3;
-        u8 data[60];
-    } m;
+    CharUpdateMsg m;
     s32 pri = 4;
 
     if (!is_session_submode_1_or_2()) {
         return;
     }
+    /* match: a switch for one test; as an if, 4 instructions fewer. Below, the priority is set again in each case:
+       set once, 7 fewer. */
     switch (o->type) {
     case ACTOR_TYPE_PLAYER:
         if (o->kind != gGame.playerNo) {
@@ -374,59 +363,55 @@ void Char_SendOwnUpdate(DrawObjFull *o, u8 kind) {
     default:
         return;
     }
-    /* Two spare bytes at the message's start, before its contents, always 0 here. */
     m.unk3 = 0;
     m.unk2 = 0;
     switch (kind) {
     case 0:
         return;
     case 1:
-        /* The full report. Status mark 0x8000000 comes off as it is sent (what it marks is not known yet). */
         pri = 4;
         o->status &= ~0x8000000;
         m.kind = kind;
-        m.len = 0x2C;
-        m.data[0] = o->act[0];
-        m.data[1] = o->act[1];
-        m.data[2] = o->act[2];
-        m.data[3] = o->act[3];
-        m.data[0x20] = o->room;
-        *(f32 *)&m.data[4] = o->pos[0];
-        *(f32 *)&m.data[8] = o->pos[1];
-        *(f32 *)&m.data[0xC] = o->pos[2];
-        *(s16 *)&m.data[0x10] = o->rot[1];
-        *(s16 *)&m.data[0x12] = o->hp;
-        *(s32 *)&m.data[0x14] = o->status;
-        m.data[0x18] = o->handItem;
-        m.data[0x19] = o->useItem;
-        m.data[0x1A] = o->unk_C80; /* (not known yet) */
-        m.data[0x1B] = o->unkCB0; /* the room object it stands on */
-        *(s16 *)&m.data[0x1C] = o->aimPitch;
-        *(s16 *)&m.data[0x1E] = o->aimPitchAdd;
-        m.data[0x21] = o->unkCDC; /* the enemy it aims at (0xFF: none) */
-        m.data[0x23] = Player_GetVirusBandLocal();
-        m.data[0x24] = o->unk_CAA; /* two more bytes (not known yet) */
-        m.data[0x25] = o->unkCAB;
-        /* 1 when mark 0x20000000 of flags is on */
+        m.len = 44;
+        m.u.state.act[0] = o->act[0];
+        m.u.state.act[1] = o->act[1];
+        m.u.state.act[2] = o->act[2];
+        m.u.state.act[3] = o->act[3];
+        m.u.state.room = o->room;
+        m.u.state.x = o->pos[0];
+        m.u.state.y = o->pos[1];
+        m.u.state.z = o->pos[2];
+        m.u.state.heading = o->rot[1];
+        m.u.state.hp = o->hp;
+        m.u.state.status = o->status;
+        m.u.state.handItem = o->handItem;
+        m.u.state.useItem = o->useItem;
+        m.u.state.unkC80 = o->unk_C80;
+        m.u.state.unkCB0 = o->pushObject;
+        m.u.state.aimPitch = o->aimPitch;
+        m.u.state.aimPitchAdd = o->aimPitchAdd;
+        m.u.state.unkCDC = o->aimedAt;
+        m.u.state.virusBand = Player_GetVirusBandLocal();
+        m.u.state.unkCAA[0] = o->loadItem;
+        m.u.state.unkCAA[1] = o->loadWith;
         if (o->flags & 0x20000000) {
-            m.data[0x26] = 1;
+            m.u.state.flag29 = 1;
         } else {
-            m.data[0x26] = 0;
+            m.u.state.flag29 = 0;
         }
         break;
     case 7:
-        /* The item report. */
         m.kind = kind;
-        m.len = 0xC;
+        m.len = 12;
         pri = 4;
-        *(u16 *)&m.data[0] = o->itemEvents;
-        m.data[2] = o->itemA;
-        m.data[3] = o->itemB;
-        m.data[4] = o->itemHolder;
-        m.data[5] = o->unkDA5; /* (not known yet) */
-        m.data[6] = o->useItem;
+        m.u.item.events = o->itemEvents;
+        m.u.item.itemA = o->itemA;
+        m.u.item.itemB = o->itemB;
+        m.u.item.holder = o->itemHolder;
+        m.u.item.unkDA5 = o->unkDA5;
+        m.u.item.useItem = o->useItem;
         break;
     }
-    Session_SendMessage(o->kind + 1, (u8 *)&m, 0, pri); /* send it (the first number is the player's number plus 1) */
+    Session_SendMessage(o->kind + 1, &m, 0, pri);
 }
 #endif

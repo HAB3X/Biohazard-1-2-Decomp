@@ -54,9 +54,9 @@ void approach_scenario29_fixed_position(Thing *t);
 void rotate_then_relocate_actor(Thing *t);
 
 typedef struct {
-    u8 pad0[0xBA0];
+    u8 pad0[CHR(0xBA0)];
     u32 flags;
-    u8 padBA4[0xFB7 - 0xBA4];
+    u8 padBA4[CHR(0xFB7) - CHR(0xBA4)];
     u8 held;
     s8 heldB;
     u8 padFB9[0xFCC - 0xFB9];
@@ -153,7 +153,7 @@ void Npc_InitRoomRouteCommandStep1(Npc *n) {
 void NpcCE_Start(Npc *n) {
     n->state = 2;
     n->visible = 1; /* drawn */
-    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
+    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + CHR(0x10A4)));
 }
 
 /* State 5 of NpcCE_Update: puts the character back in its saved pose (Npc_StepRestoreSavedPose).
@@ -185,7 +185,7 @@ void NpcCE_WaitForLife(Npc *n) {
    Games: File 1 only.
    Versions: Japanese. */
 void NpcCE_ConversationTurn(Npc *n) {
-    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
+    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + CHR(0x10A4)));
 }
 
 /* State 4 of NpcCE_Update (dead): does nothing.
@@ -353,7 +353,7 @@ void initialize_room_route_command_reset(Npc *n) {
 void NpcCB_Start(Npc *n) {
     n->state = 2;
     n->visible = 1; /* drawn */
-    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
+    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + CHR(0x10A4)));
 }
 
 /* NpcCB_RestorePose: CB stands for callback.
@@ -389,7 +389,7 @@ void NpcCB_WaitForLife(Npc *n) {
    Games: File 1 only.
    Versions: Japanese. */
 void NpcCB_ConversationTurn(Npc *n) {
-    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + 0x10A4));
+    Npc_StepConversationTurn(n, (NpcCycle *)((u8 *)n + CHR(0x10A4)));
 }
 
 /* State 4 of NpcCB_Update (dead): does nothing.

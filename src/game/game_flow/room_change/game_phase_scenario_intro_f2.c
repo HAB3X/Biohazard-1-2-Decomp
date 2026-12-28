@@ -22,7 +22,7 @@ void GamePhase_ScenarioIntro(void) {
     switch (g->step) {
     case 0:
         Scenario_SetFromBootInfo(g);
-        gGame.unk29 = 0;
+        gGame.endScenario = 0;
         Game_InitSession();
         Scenario_LoadData();
         g->unkA = 0;

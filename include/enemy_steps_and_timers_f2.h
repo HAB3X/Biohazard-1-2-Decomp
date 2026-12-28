@@ -62,7 +62,7 @@ void Enemy_RunHitReaction();
 void Caterpillar_SetMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 void Caterpillar_ChooseNextF2();
 s32 Enemy_IsRunHere();
-s32 func_006D0CA0();
+s32 Thanatos_CompareDoorFloor();
 s32 Thanatos_PickRoomNode();
 
 void Enemy12_ReachForHead(ActorF2 *o, s32 step, f32 from, f32 to);
@@ -81,8 +81,11 @@ extern BiteSizes D_00717D70;
 void Actor_PlayMotionOnAllTracks();
 void func_0056A330(ActorF2 *a, u8 act, u8 step);
 void *create_callback_task();
-void func_0054CF20();
+void Task_PinPartToTargetHead();
 void request_spatial_actor_sound_bank12();
 void Enemy12_StepHoldAndBite(ActorF2 *o);
+void Sound_StartFromBank();
+s32 Enemy_TakeCachedTarget();
+void Enemy12_StepStretchToTarget(ActorF2 *o);
 
 #endif

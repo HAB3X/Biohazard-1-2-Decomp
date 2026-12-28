@@ -8,6 +8,7 @@
    Versions: Japanese. */
 
 #include "common.h"
+#include "script_args.h"
 #include "world_state.h"
 #include "ver.h"
 #include "actor_f2.h"
@@ -531,10 +532,10 @@ s32 script_op_restart_kind5_zone(u32 *args) {
     u16 w;
     u16 v;
 
-    id = args[0];
-    v = args[1];
-    b = args[2];
-    w = args[3];
+    id = SCR_NEXT(args, 0);
+    v = SCR_NEXT(args, 1);
+    b = SCR_NEXT(args, 2);
+    w = SCR_NEXT(args, 3);
     if (gFreeZoneCount == 0x80) {
         return 0;
     }
@@ -629,35 +630,7 @@ s32 Scr_PlaySound(s32 *op) {
     }
     return 0;
 }
-#ifdef NON_MATCHING
 
-/* Room script op 0x8E: takes NPC args[0] (200 and up: one of the room's own) out of the room. First it switches off
-   the NPC's record of kind args[1] (func_00663960); only when there is such a record does the NPC leave. Returns 0
-   (the script goes on).
-   Code note: a draft (written but not yet rebuilding the original exactly); the normal build uses the original code.
-   It differs only in which working slots of the processor hold the numbers.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 Script_RemoveNpc(u32 *op) {
-    u32 id;
-    s32 i;
-
-    id = op[0];
-    if (id >= 0xC8) {
-        id = gRoomNpcIds[id] + 0xC8;
-    }
-    if (func_00663960(id, op[1]) != 0) {
-        for (i = 0; i < 64; i++) {
-            if (gNpcRecords[i].unk4 == id) {
-                unregister_first_room_actor_matching(1, i);
-                break;
-            }
-        }
-    }
-    return 0;
-}
-#endif
 
 /* Room script op 0x93: starts a task (a small job the game runs every frame until it ends) that moves one of the
    room's models along a set path (SceneCurve_StepSlotMatrix): you see a door, lift or other room part move. args[0]
@@ -864,15 +837,15 @@ s32 Scr_SetDoorStandPoint(u32 *op) {
     s32 who;
     ActorF2 *player;
 
-    who = op[0];
+    who = SCR_NEXT(op, 0);
     if (who == 4) {
         who = gGamePlayerNo[0];
     }
     player = (ActorF2 *)(gPlayers + who * 0x1100);
-    player->standPos[0] = (f32)op[1];
-    player->standPos[1] = (f32)op[2];
-    player->standPos[2] = (f32)op[3];
-    player->standHeading = (s16)op[4];
+    player->standPos[0] = (f32)SCR_NEXT(op, 1);
+    player->standPos[1] = (f32)SCR_NEXT(op, 2);
+    player->standPos[2] = (f32)SCR_NEXT(op, 3);
+    player->standHeading = (s16)SCR_NEXT(op, 4);
     return 0;
 }
 
@@ -930,10 +903,10 @@ s32 Script_StartRandomContactZone(u32 *args) {
     s32 packed;
     s32 b;
 
-    id = args[0];
-    a = args[1];
-    packed = args[2];
-    c = args[3];
+    id = SCR_NEXT(args, 0);
+    a = SCR_NEXT(args, 1);
+    packed = SCR_NEXT(args, 2);
+    c = SCR_NEXT(args, 3);
     b = (packed & 0xFFFF) + ((((u32)packed & 0xFF000000) >> 24) & random_number(0));
     if (gFreeZoneCount == 0x80) {
         return 0;
@@ -977,11 +950,11 @@ s32 Scr_RestartKind5ZoneFull(u32 *args) {
     s32 c;
     u16 t;
 
-    id = args[0];
-    x = args[1];
-    t = args[2];
-    w = args[3];
-    h = args[4];
+    id = SCR_NEXT(args, 0);
+    x = SCR_NEXT(args, 1);
+    t = SCR_NEXT(args, 2);
+    w = SCR_NEXT(args, 3);
+    h = SCR_NEXT(args, 4);
     if (gFreeZoneCount == 0x80) {
         return 0;
     }
@@ -1092,11 +1065,11 @@ s32 Scr_IfNpcAnswer(s32 *op) {
     u32 i;
     NpcRecord *rec;
 
-    id = op[0];
-    kind = op[1];
-    type = op[2];
-    room = op[3];
-    want = op[4];
+    id = SCR_NEXT(op, 0);
+    kind = SCR_NEXT(op, 1);
+    type = SCR_NEXT(op, 2);
+    room = SCR_NEXT(op, 3);
+    want = SCR_NEXT(op, 4);
     gScriptIfDepth[D_00491291]++;
     rec = gNpcRecords;
     for (i = 0; i < 64; rec++, i++) {
@@ -1170,27 +1143,69 @@ s32 Script_SetBit(u32 *args) {
     gWorldState.setFlags[n >> 5] |= 1 << (n & 0x1F);
     return 0;
 }
+#ifdef VERSION_F2_PAL
+/* The PAL build reads the list into locals through a stepping copy of its pointer.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+s32 func_00673B40(u32 *args) {
+    u32 *q = args;
+    u8 a0;
+    u8 a1;
+    u8 a2;
+
+    a0 = args[0];
+    a1 = args[1];
+    q++;
+    q++;
+    a2 = q[0];
+
+    set_first_matching_record2e(a0, a1, a2);
+    return 0;
+}
+#else
 
 /* Room script op 0x166: changes a setting of an enemy group the room places. It finds the first entry of the room's
    enemy list with group args[0] and number args[1], sets its setting at 0x2E to args[2] (what that setting does to
    the enemies is not known yet), and tells the other players' machines (set_first_matching_record2e). Returns 0 (the
    script goes on).
    Games: File 2 only.
-   Versions: Japanese. */
+   Versions: Japanese; not in the PAL release. */
 s32 func_00673B40(u32 *args) {
     set_first_matching_record2e((u8)args[0], (u8)args[1], (u8)args[2]);
     return 0;
 }
+#endif
+#ifdef VERSION_F2_PAL
+/* The PAL build reads the list into locals through a stepping copy of its pointer.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+s32 func_00673B70(u32 *args) {
+    u32 *q = args;
+    u8 a0;
+    u8 a1;
+    u8 a2;
+
+    a0 = args[0];
+    a1 = args[1];
+    q++;
+    q++;
+    a2 = q[0];
+
+    EnemySet_SetReleased(a0, a1, a2);
+    return 0;
+}
+#else
 
 /* Room script op 0x16A: lets waiting enemies start: for the first enemy group with scene flag args[0] and group
    number args[1], sets its "released" mark to args[2] (1: its enemies may start moving; EnemySet_SetReleased).
    Returns 0 (the script goes on).
    Games: File 2 only.
-   Versions: Japanese. */
+   Versions: Japanese; not in the PAL release. */
 s32 func_00673B70(u32 *args) {
     EnemySet_SetReleased((u8)args[0], (u8)args[1], (u8)args[2]);
     return 0;
 }
+#endif
 
 /* Room script op 0x168: moves the first enemy set (a group of enemies placed together) whose flag is args[0] and group
    number args[1] to the point args[2], args[3], args[4] (game units), facing args[5] (0x1000 is a full turn). The

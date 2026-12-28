@@ -103,7 +103,14 @@ typedef struct PhaseView {
     f32 unkD24;
     f32 unkD28;
 } PhaseView;
+/* The sliding model's speeds.
+   Games: File 1 only.
+   Versions: Japanese. */
+#ifdef VERSION_F2
 extern Vec3 D_006D5F38;
+#else
+Vec3 D_006D5F38 = { 500.0f, 400.0f, 150.0f };
+#endif
 
 Obj250L *Effect_SpawnStandard();
 void Sound_StartFromBank(DrawObjFull *o, s32 a, s32 b);
@@ -122,7 +129,7 @@ s32 Zone_Contains(void *z, f32 *p);
 void Job_End(Job *r, DrawObjFull *o);
 void Job_FinishPose(Job *j, void *a);
 void create_text_message_unless_suppressed(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
-void func_00547AA0(Obj250L *e);
+void Effect_StepSplashPieces(Obj250L *e);
 void Camera_ForceRoomCamera(u8 id, u16 duration);
 void Licker_AlignAndMove(void *a);
 #ifdef VERSION_F2
@@ -151,7 +158,7 @@ s32 Char_ItemStepRepeatUseNarrow(DrawObjFull *o);
 s32 Char_ItemStepLeaveOnControl(DrawObjFull *o);
 s32 actor_action_two_default_zero_stub(DrawObjFull *o);
 s32 Char_MayBreakOffActionNarrow(DrawObjFull *o);
-s32 Item_SelectUseAction(DrawObjFull *o);
+s32 Item_SelectUseAction();
 s32 Char_StartOwnSpecialStep(DrawObjFull *o);
 void Char_StartMotionRef(DrawObjFull *o, void *m);
 void Enemy_SendChangedMessage(Thing *t, s32 a);
@@ -187,7 +194,7 @@ void EnemySet_ApplyToEnemy();
 void EnemySet_ApplyToEnemy();
 #endif
 
-extern u8 gEnemyPool[][VER(0xD90, 0xDB0)];
+extern u8 gEnemyPool[][VER(ENEMY_SIZE, 0xDB0)];
 extern u8 D_0071A006[];
 extern u8 gNetMsg[];
 extern u16 D_0071A00C[];
@@ -323,7 +330,11 @@ void Effect_RunStepOrEndIfTargetGone(Obj250L *e) {
     if (p == NULL || gOptionsRoom[0] != p->room) {
         e->act[0] = 2;
         if (p != NULL) {
+#ifdef VERSION_F1_PAL
+            FIELD(p, u8, ENM(0xD33)) = 0;       /* the target is an enemy: 0x18 further on */
+#else
             p->unkD33[0] = 0;
+#endif
         }
     }
     jtbl_006D4EC0[e->act[0]](e);
@@ -413,7 +424,7 @@ void Effect_StartWithNoMotion(Obj250L *e) {
     FIELD(e, s32, 0xC8) = 0;
     FIELD(e, s32, 0xC4) = 0;
     FIELD(e, s32, 0xC0) = 0;
-    func_00547AA0(e);
+    Effect_StepSplashPieces(e);
 }
 
 /* Creates a burst effect at a point, then drops the point down to the floor and emits a short delayed burst there.
@@ -1323,28 +1334,28 @@ void Enemy_AlignToFloorByType(Thing *t) {
         break;
     }
 }
-/* 73 words: the four clamps branch the other way round (beqz/blez here, bnez on slt in the original) */
-#ifdef NON_MATCHING
-
+#ifdef VERSION_F1
 /* Lets the player edit a four-digit code: up and down change the digit under the cursor (0 up to a limit,
    wrapping), left and right move the cursor, confirm moves on and cancel goes back to a step; then draws the code
    under a message.
+   match: each limit is tested the original's way round (limit <= digit, 0 >= digit), and max is passed as an s32 and
+   cut to 16 bits where it is compared.
    Runs when Job_RunLetterLock calls it.
    Name: worked out from what it does.
-   Games: Both games.
+   Games: File 1 only.
    Versions: Japanese. */
-void CodeInput_EditDigits(CodeInput *e, s16 max, s8 back, s32 msg) {
+void CodeInput_EditDigits(CodeInput *e, s32 max, s32 back, s32 msg) {
     if ((gMenuPadRepeat[0] & 3) || (gMenuPad.pressed & 0xC)) {
         play_bank_sound_default(0xB, 0);
     }
     if (gMenuPadRepeat[0] & 1) {
-        e->digit[e->cursor] = e->digit[e->cursor] < max ? e->digit[e->cursor] + 1 : 0;
+        e->digit[e->cursor] = ((s16)max <= e->digit[e->cursor]) ? 0 : e->digit[e->cursor] + 1;
     } else if (gMenuPadRepeat[0] & 2) {
-        e->digit[e->cursor] = e->digit[e->cursor] > 0 ? e->digit[e->cursor] - 1 : max;
+        e->digit[e->cursor] = (0 >= e->digit[e->cursor]) ? (s16)max : e->digit[e->cursor] - 1;
     } else if (gMenuPad.pressed & 4) {
-        e->cursor = e->cursor > 0 ? e->cursor - 1 : 0;
+        e->cursor = (0 >= e->cursor) ? 0 : e->cursor - 1;
     } else if (gMenuPad.pressed & 8) {
-        e->cursor = e->cursor < 3 ? e->cursor + 1 : 3;
+        e->cursor = (e->cursor >= 3) ? 3 : e->cursor + 1;
     } else if (D_0048C020[0] & 0x20) {
         e->step++;
         play_bank_sound_default(0xC, 0);
@@ -1366,66 +1377,13 @@ void Job_SpawnEffectsOnPlayer(Job *j) {
 
     flmatInit(m);
     *(s32 *)m = 0;
-    spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate(
+    Effect_SpawnWeaponHit(
         &gPlayers[gGame.playerNo], m, &pos, 1);
     Job_Clear(j);
 }
 
 /* 21 words off: only the saved registers differ (the original keeps the loop index in s5, the job in s1 and the
    matrix, then the effect, in s4) */
-#ifdef NON_MATCHING
-u16 random_number(s32 n);
-
-/* For each player in this room (unk1E2 the room's id) not flagged 0x160, counts its timer in the job (unkC, one
-   s16 a player) down; past 0 it spawns effect 0x1F at (0, -10, 20) turned by the player's model matrix and
-   following the player, and sets the timer again to half the effect's unk240 plus 0 to 15 frames.
-   Runs as entry 3 of the table that ScenarioTask_RunTypeHandlerB reads.
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
-void Job_SpawnEffectOnRoomPlayers(Job *j) {
-    Vec3 at;
-    f32 *py = &at.y;
-    f32 *pz = &at.z;
-    s32 i;
-    DrawObjFull *p;
-    f32 *m;
-    Obj250L *e;
-    s16 *t;
-
-    for (i = 0; i < 4; i++) {
-        p = &gPlayers[i];
-        if (p->room != *(u16 *)VER(0x3065AC, 0x3137BC)) {
-            continue;
-        }
-        if (FIELD(p, u32, 0xBA0) & 0x160) {
-            continue;
-        }
-        t = &(&j->unkC)[i];
-        if (--*t >= 0) {
-            continue;
-        }
-        m = FIELD(FIELD(p, u8 *, 0x34), f32 *, 0x874);
-        at.x = 0.0f;
-        *py = -10.0f;
-        *pz = 20.0f;
-        flvecApplyMat33_2(&at, m);
-        at.x += m[12];
-        *py += m[13];
-        *pz += m[14];
-        if ((e = Effect_SpawnStandard(0, &at, 0, 0x1F, 0, 0x1A193)) != NULL) {
-            e->visible = 0; /* not drawn */
-            e->target = p;
-            e->kind = 0x16;
-            e->unk4 = 0;
-            *t = e->unk240 / 2 + (random_number(1) & 0xF);
-        }
-    }
-}
-
-/* Waits for one of eight random times and then sets a player flag; a time of 0 ends the job without the flag.
-   File 1 only. */
-#endif
 
 /* Waits for one of eight random times and then sets a player flag; a time of 0 ends the job without the flag.
    File 1 only. */
@@ -1734,7 +1692,7 @@ void Effect_SpawnContactByKind(DrawObjFull *o, Mat44 *m, f32 *pos, s32 kind) {
         break;
     case 6:
         if (o != NULL) {
-            spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate(o, (f32 *)m,
+            Effect_SpawnWeaponHit(o, (f32 *)m,
                 (Vec3 *)pos, o->hitWeapon);
         }
         break;
@@ -1755,7 +1713,7 @@ void Effect_SpawnContactByKind(DrawObjFull *o, Mat44 *m, f32 *pos, s32 kind) {
     case 9:
         break;
     case 10:
-        spawn_category_selected_effect8f_and_seeded90_cloud_candidate(o, m, pos);
+        Effect_SpawnSmokeCloudOnChar(o, m, pos);
         break;
     case 12:
         i = 0;
@@ -1786,7 +1744,7 @@ void Effect_NewHiddenPerPlayer(void) {
         if (e != NULL) {
             e->active = 1;
             e->visible = 0; /* not drawn */
-            e->update = func_005B9E50;
+            e->update = Effect_UpdateBigBodySplashes;
 #ifdef VERSION_F2
             e->draw = Actor_DrawByKind;
 #else

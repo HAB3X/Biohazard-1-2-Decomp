@@ -75,4 +75,8 @@ void SlidingModel_FinishCycle(DrawObjFull *o);
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void bind_model_slot_to_pose(u8 k, Mat44 *m);
 
+#ifdef VERSION_F1
+s32 average_joint_points(DrawObjFull *o, s8 *joints, f32 (*offsets)[3], f32 *out);
+#endif
+
 #endif

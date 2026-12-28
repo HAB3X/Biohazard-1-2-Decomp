@@ -13,10 +13,13 @@ typedef struct Knock {
     s16 dz;             /* 0x0A */
     u8 unkC[4];
     u8 state;           /* 0x10: 0 off, 1 waiting (timer), 2 start, 3 running */
-    u8 arg;             /* 0x11 */
+    u8 arg;             /* 0x11: the body part it turns */
     u8 timer;           /* 0x12 */
     u8 pad13;
 } Knock;                /* 0x14 */
+
+/* The two knockbacks in an enemy's record (0xCD8, File 2 0xCF0), for the types that use them. */
+#define ENEMY_KNOCKS(t) ((Knock *)(t)->knockSlots)
 
 /* A knockback's strength (along x and z) and how many frames it lasts. */
 typedef struct {

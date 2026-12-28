@@ -7,17 +7,17 @@
 #include "thing.h"
 #include "cri/adxb.h"
 
-/* Its jumps: what its speed gains a frame (0xCC), its speed (0xD58), that it has landed (0xD6D) and its route step
-   (0xD6F, as Enemy_StepToWaypoint keeps it). */
+/* Its jumps: what its speed gains a frame, its speed, the camera's shake as it lands and its route step (as
+   Enemy_StepToWaypoint keeps it). */
 typedef struct {
     u8 pad0[0xCC];
     f32 accel[3];           /* 0xCC */
-    u8 padD8[VER(0xD58, 0xD74) - 0xD8];
-    f32 vel[3];             /* 0xD58 */
+    u8 padD8[ENM_VER(0xD58, 0xD74) - 0xD8];
+    f32 vel[3];             /* 0xD58 / 0xD74 */
     u8 padD64[0xD6D - 0xD64];
-    u8 landed;              /* 0xD6D */
+    u8 cameraShake;         /* 0xD6D / 0xD89: 1 starts three jolts of the camera (Actor_StepCameraSequence) */
     u8 padD6E;
-    u8 step;                /* 0xD6F */
+    u8 step;                /* 0xD6F / 0xD8B */
 } LeapsView;
 
 extern s8 D_0023B3B8[4];
@@ -42,5 +42,6 @@ extern s16 D_00709522[];
 
 
 void Enemy_StepToWaypoint(Thing *t);
+void Player_LeaveRoomTemporarily(DrawObjFull *p);
 
 #endif

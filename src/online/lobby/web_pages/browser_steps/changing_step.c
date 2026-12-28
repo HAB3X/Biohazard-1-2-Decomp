@@ -107,6 +107,9 @@ void To_QuitMain_Init(u8 mode) {
    Versions: Japanese; not in File 1's PAL release. */
 void empty_network_screen_step(void) {
 }
+#ifdef VERSION_F1_US
+void load_online_overlay(s32 which);
+#endif
 
 /* Leaves File 1's network screens for another part of the program (an overlay, a block of code loaded over the
    screens): mode 0 the web browser (overlay 5, NETHTTP), mode 1 the disc check (overlay 4, NETDNAS), mode 2 neither.
@@ -128,6 +131,14 @@ s32 Net_LoadOverlay(s32 mode) {
             gNetCommonFlags[0] = 0;
             load_overlay_5_and_record();
             break;
+#ifdef VERSION_F1_US    /* US File 1 has one loader for the two other programs */
+        case 1:
+            load_online_overlay(0);
+            break;
+        case 2:
+            load_online_overlay(1);
+            break;
+#else
         case 1:
             reset_net_screens(0);
             Net_work_init_all();
@@ -136,6 +147,7 @@ s32 Net_LoadOverlay(s32 mode) {
             break;
         case 2:
             break;
+#endif
         }
         done = 1;
     }

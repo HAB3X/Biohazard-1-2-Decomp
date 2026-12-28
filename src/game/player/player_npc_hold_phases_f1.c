@@ -18,7 +18,7 @@
 /* The NPC's fields these two jobs use, under the same names the NPC's own type gives them (include/npc.h). It stays a
    separate list because the last field, the variant, has no name there yet. */
 typedef struct {
-    u8 pad[0xFB7];
+    u8 pad[CHR(0xFB7)];
     u8 way; /* how it is moving */
     s8 wayStep; /* how far through that way of moving it is */
     u8 padFB9[0xFCC - 0xFB9];

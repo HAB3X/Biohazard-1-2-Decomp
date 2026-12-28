@@ -101,7 +101,7 @@ void Enemy41_StepChase(ActorF2 *o) {
         c->unkD66 = 0;
         c->frames = 0;
         if (D_0071A110[0] != o->unk1F2) {
-            func_00701F10((Thing *)o, 0x12, 0, 0.0f, 10.0f);
+            Enemy41_StartMotion((Thing *)o, 0x12, 0, 0.0f, 10.0f);
         }
         o->contactFlags = 0;
         Sound_StartFromBank(o, 0xA7, 1);
@@ -126,7 +126,7 @@ void Enemy41_StepChase(ActorF2 *o) {
         if (Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f)) {
             o->act[2]++;
             o->contactFlags |= 1;
-            func_00701F10((Thing *)o, 0x1B, 0, 0.0f, 10.0f);
+            Enemy41_StartMotion((Thing *)o, 0x1B, 0, 0.0f, 10.0f);
             Actor_ClearTrackRestartMarks(o);
         }
         return;
@@ -178,7 +178,7 @@ void Enemy41_StepChaseB(ActorF2 *o) {
         c->unkD66 = 0;
         c->frames = 0;
         if (D_0071A140[0] != o->unk1F2) {
-            func_00708360((Thing *)o, 0x1A, 0, 0.0f, 10.0f);
+            Enemy41_StartMotionB((Thing *)o, 0x1A, 0, 0.0f, 10.0f);
         }
         request_spatial_actor_sound_bank12(o, 0x33, 0);
         break;
@@ -187,7 +187,7 @@ void Enemy41_StepChaseB(ActorF2 *o) {
             ((u8)Enemy_PickTarget(o, 250) == 0 || (s8)Enemy_IsInView((Actor *)o, o->unkC60, 0x9C68) == 0)) {
             o->act[2] = 2;
             o->contactFlags |= 1;
-            func_00708360((Thing *)o, 0x1B, 0, 0.0f, 10.0f);
+            Enemy41_StartMotionB((Thing *)o, 0x1B, 0, 0.0f, 10.0f);
             Actor_ClearTrackRestartMarks(o);
             return;
         }
@@ -247,7 +247,7 @@ void Enemy41_StepAttack(ActorF2 *o) {
     switch (o->act[2]) {
     case 0xFF:
     case 0:
-        func_00701F10((Thing *)o, o->act[1] + 0x13, 0, 0.0f, 10.0f);
+        Enemy41_StartMotion((Thing *)o, o->act[1] + 0x13, 0, 0.0f, 10.0f);
         Actor_ClearTrackRestartMarks(o);
         if (o->act[2] == 0xFF) {
             o->unkC54 = 60;
@@ -263,7 +263,7 @@ void Enemy41_StepAttack(ActorF2 *o) {
                 o->act[2]++;
                 o->timer0 = 2 / gFrameStep;
                 o->rot[1] ^= 0x8000;
-                func_00701F10((Thing *)o, 0, 0, 0.0f, 0.0f);
+                Enemy41_StartMotion((Thing *)o, 0, 0, 0.0f, 0.0f);
             } else {
                 func_00701FE0(o);
             }
@@ -315,7 +315,7 @@ void Enemy41_StepAttackB(ActorF2 *o) {
     case 0xFF:
     case 0:
         o->act[3] = 0;
-        func_00708360((Thing *)o, o->act[1] + 0xC, 0, 0.0f, 10.0f);
+        Enemy41_StartMotionB((Thing *)o, o->act[1] + 0xC, 0, 0.0f, 10.0f);
         if (o->act[2] == 0xFF) {
             o->unkC54 = 60;
         }
@@ -335,7 +335,7 @@ void Enemy41_StepAttackB(ActorF2 *o) {
                 o->act[2]++;
                 o->timer0 = 2 / gFrameStep;
                 o->rot[1] ^= 0x8000;
-                func_00708360((Thing *)o, 0, 0, 0.0f, 0.0f);
+                Enemy41_StartMotionB((Thing *)o, 0, 0, 0.0f, 0.0f);
                 break;
             }
         }

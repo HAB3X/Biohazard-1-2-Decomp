@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | game > rooms > door_slot_motion_f1.c */
 /* Doors that move as a character goes through them (File 1).
 
@@ -5,10 +6,10 @@
    moves: turn, slide sideways, lift or slide forward. Each move follows a curve: key values (an angle or a distance)
    at set frames, with the value in between worked out each frame. A "task" is a small job the game runs once a
    frame until it ends. The functions here:
-   - start a slot's program for a character (a draft), and the empty spot where File 2 starts one;
-   - the tasks that carry a move out frame by frame (swinging, sliding along the door's own z in a draft, sliding in
+   - start a slot's program for a character, and the empty spot where File 2 starts one;
+   - the tasks that carry a move out frame by frame (swinging, sliding along the door's own z, sliding in
      two moves), each playing its sounds as the frames pass;
-   - put a slot's model at the first part of its curve (a draft).
+   - put a slot's model at the first part of its curve.
 
    Games: File 1 only.
    Versions: Japanese.
@@ -36,6 +37,8 @@ static inline f32 Offset(f32 base, f32 by) {
     return base + by;
 }
 
+#pragma push
+#pragma opt_propagation off
 /* Claims the slot of the door model for the character going through it and starts the program the character's door
    action asks for. It does nothing when the room's state bit for this door is set (what that bit is for is not known)
    or when the slot is busy; a player takes a busy slot over when it is this machine's own player.
@@ -48,25 +51,25 @@ static inline f32 Offset(f32 base, f32 by) {
    A program (D_006ED840) is a list of numbers: the first is the slot's mode (how the model moves: 0 turn, 1 slide
    sideways, 2 lift, 3 slide forward), the next picks the model part (D_006ED780, two bytes for each number) and the
    curve (for people: by the character's shared animation set, and two further on in Danger).
-   @bug: a door action that no case lists leaves the slot's program as it was and the script then runs from it; the
-   draft's switch has no default, as the original's seems not to (not checked in the assembly).
+   @bug: a door action that no case lists leaves the slot's program as it was and the script then runs from it.
    Name: worked out from what it does.
-
-   Code note: not yet rebuilt exactly (NON_MATCHING): one compiled instruction more, and the character, slot and model
-   sit in other places the compiler keeps numbers in, so the game uses the original's own code.
+   match: opt_propagation off, and the second name for the character, keep the character, slot and model where the
+   original keeps them.
 
    Games: File 1 only.
    Versions: Japanese. */
-#ifdef NON_MATCHING   /* 258 instructions against 257: character, slot and model are in s2, s0, s1, not s0, s1, s2 */
-void start_door_slot_program_for_character(Character *o, s8 model) {
+void start_door_slot_program_for_character(Character *chr, s32 model) {
     DoorSlot *slot;
+    Character *o = chr;
     u8 *script;
     u16 room;
     u8 id;
+    s32 mask;
 
     id = Room_FindModelIndex(model);
     room = gOptionsScenario[1];
-    if (gRoomState[room][2] & (1 << id)) {
+    mask = gRoomState[room][2];
+    if (mask & (1 << id)) {
         return;
     }
     slot = &((RoomDoorTables *)&D_00470090)->doorSlot[id];
@@ -107,9 +110,9 @@ void start_door_slot_program_for_character(Character *o, s8 model) {
         slot->cursor++;
         slot->unk1 = D_006ED780[script[slot->cursor] * 2]; /* the slot's byte 1: the model part to move */
         if (o->condition != CONDITION_DANGER) {
-            slot->curve = o->motionGroup + script[slot->cursor] * 4;
+            slot->curve = (u8)o->motionGroup + script[slot->cursor] * 4;
         } else {
-            slot->curve = o->motionGroup + (script[slot->cursor] * 4 + 2);
+            slot->curve = (u8)o->motionGroup + (script[slot->cursor] * 4 + 2);
         }
         break;
     case ACTOR_TYPE_ENEMY:
@@ -134,7 +137,7 @@ void start_door_slot_program_for_character(Character *o, s8 model) {
         break;
     }
 }
-#endif
+#pragma pop
 
 /* Does nothing in File 1. The player's door step calls it as it opens a door (player_start_action_steps.c); File 2
    starts the door slot's program from the same place.
@@ -157,20 +160,27 @@ void Door_EmptySlotStartHook(Character *o, u8 model) {
    half-rate play), move along the curve; 2 done: keep the door's new place (set 0 only), free the slot and the task.
    Name: worked out from what it does.
 
-   Code note: not yet rebuilt exactly (NON_MATCHING): three compiled instructions fewer; the original writes two of
-   the three numbers to memory and reads one back from there, so the game uses the original's own code.
+   match: the y and z of the slide are written and read back through pointers of their own, and Offset adds the z in the
+   original's order.
 
    Games: File 1 only.
    Versions: Japanese. */
-#ifdef NON_MATCHING   /* 208 instructions against 211: the original stores local[1], [2] and reads step[2] by address */
 void task_slide_door_slot_along_z(DoorCurveTask *t) {
-    s32 i;
     DoorSoundCue **schedules;
-    Character *owner = t->owner;
-    s32 count;
-    DoorCurveKey *key;
     DoorSoundCue *sounds;
+    DoorCurveKey *key;
+    DoorSoundCue *due;
     RoomDoorTables *tables = (RoomDoorTables *)&D_00470090;
+    Room *room = (Room *)tables;
+    Character *owner = t->owner;
+    f32 step[3];
+    f32 local[3];
+    f32 *localY;
+    f32 *localZ;
+    f32 *stepZ;
+    s32 i;
+    s32 count;
+    f32 z;
 
     switch (t->step) {
     case 0:
@@ -181,28 +191,25 @@ void task_slide_door_slot_along_z(DoorCurveTask *t) {
         *(Mat44 *)t->pose = tables->homeMtx[t->slot];
         /* fall through */
     case 1:
-        schedules = D_006EF060[D_00472F10[t->slot]]; /* the door kind's sound lists */
         count = gOptionsHalfRate[0] ? 2 : 1; /* two steps a frame at 30 frames a second, one at 60 */
-        for (i = 0; i < count; i++) {
-            f32 local[3];
-            f32 step[3];
-            f32 z;
-            DoorSoundCue *due;
-
+        schedules = D_006EF060[D_00472F10[t->slot]];
+        for (i = 0, localY = &local[1]; i < count; i++) {
+            key = &D_0023AF80[(u8)owner->motionGroup + t->set * 2][t->key];
             /* the curve's value at this frame: the share of the way from this key to the next */
-            key = &D_0023AF80[owner->motionGroup + t->set * 2][t->key];
             z = (key[1].value - key[0].value) * (f32)(t->time - key[0].frame) / (f32)(key[1].frame - key[0].frame);
             z += key[0].value;
             *(Mat44 *)t->pose = tables->homeMtx[t->slot];
-            local[1] = 0.0f;
-            local[0] = 0.0f;
-            local[2] = z;
             /* slide that far along the door's own forward line */
+            *localY = 0.0f;
+            localZ = &local[2];
+            local[0] = 0.0f;
+            *localZ = z;
             flvecApplyMat33(step, local, t->pose);
+            stepZ = &step[2];
             t->pose[12] += step[0];
-            t->pose[14] += step[2];
+            t->pose[14] = Offset(t->pose[14], *stepZ);
             /* the next sound of the list, once its frame has passed (frame -1 ends the list) */
-            sounds = schedules[owner->motionGroup + t->set * 2];
+            sounds = schedules[(u8)owner->motionGroup + t->set * 2];
             if (sounds != NULL && t->cue != -1 && (due = &sounds[t->cue])->frame < t->time) {
                 request_bank2_sound_remapped(&t->pose[12], due->sound);
                 if (due[1].frame == -1) {
@@ -211,7 +218,6 @@ void task_slide_door_slot_along_z(DoorCurveTask *t) {
                     t->cue++;
                 }
             }
-            /* past the next key: on to the following part of the curve; frame -1 ends the curve */
             t->time++;
             if (key[1].frame < t->time) {
                 t->key++;
@@ -223,15 +229,15 @@ void task_slide_door_slot_along_z(DoorCurveTask *t) {
         }
         break;
     case 2:
-        if (t->set == 0) { /* keep the door where it ended, in the room's model places (D_00470090) */
-            D_00470090.partMtx[t->slot] = *(Mat44 *)t->pose;
+        /* keep the door where it ended, in the room's model places */
+        if (t->set == 0) {
+            room->partMtx[t->slot] = *(Mat44 *)t->pose;
         }
         Model_ClearSlotFlag(t->slot);
         Task_Free(t);
         break;
     }
 }
-#endif
 
 /* A task that swings the door's model about the up-down line by the curve the character's motion group picks,
    playing the curve's sounds as the frames pass. The swing ends when the last key passes or, for set 1, when the

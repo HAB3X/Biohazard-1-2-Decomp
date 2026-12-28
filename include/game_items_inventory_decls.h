@@ -9,7 +9,7 @@ s8 Combine_ChangeRemove(ItemSlot *a, ItemSlot *b, s16 arg);
 s8 Combine_ChangeUseUp(ItemSlot *a, ItemSlot *b, s32 arg);
 s8 Combine_MergeStacks(ItemSlot *a, ItemSlot *b);
 s8 Combine_TopUp(ItemSlot *a, ItemSlot *b);
-s8 ItemSlot_CanUseByTypeFlag(u8 slot);
+s32 ItemSlot_CanUseByTypeFlag(u8 slot, DrawObjFull *o);
 s32 ItemSlot_ChangeItem(u8 i, s16 id);
 s32 ItemSlot_ChangeWithFollowUp(ItemSlot *a, ItemSlot *b, s16 id);
 s32 ItemSlot_CombinePair(u8 first, u8 second);

@@ -43,7 +43,7 @@ void Dog_IdleWaitStepF2(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             left = t->timer1 - 1;
             t->timer1 = left;
             if ((s16)left <= 0) {
@@ -87,7 +87,7 @@ void Dog_SearchIdleStepF2(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             left = t->timer1 - 1;
             t->timer1 = left;
             if ((s16)left <= 0) {
@@ -102,7 +102,7 @@ void Dog_SearchIdleStepF2(Thing *t) {
         Dog_ChangeMotion(t, 0xE, 0.0f);
         break;
     case 11:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2] = 0;
         }
         break;

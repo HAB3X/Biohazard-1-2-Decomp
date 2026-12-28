@@ -1,6 +1,6 @@
 /* FILE 2 ONLY | game > other characters > commands > commands_retry_f2.c */
-/* File 2: states 3 to 7 of the computer-run characters whose updates are func_006A44C0 and func_006A4A10
-   (commands_f2.c), and their scenes. Words used here (state, way, request, held) are explained in
+/* File 2: states 3 to 7 of two computer-run characters, NPC models 0xCC and 0xCD, whose updates are func_006A44C0 and
+   func_006A4A10 (commands_f2.c), and their scenes. Words used here (state, way, request, held) are explained in
    ../command_steps/command_steps.c.
    Games: File 2 only.
    Versions: Japanese. */
@@ -18,7 +18,7 @@
 #include "enemy.h"
 
 void Npc_StepRestoreSavedPose(Npc *n);
-void func_00600A70(Npc *n);
+void Npc_WalkRouteToNextRoom(Npc *n);
 void Npc_WaitForLifeToSettle(Npc *n);
 void Npc_StepConversationTurn(Thing *n, void *turn);
 void func_006A4CE0(ActorF2 *t);
@@ -37,12 +37,12 @@ void func_006A4650(Npc *n) {
     Npc_StepRestoreSavedPose(n);
 }
 
-/* File 2: state 6 of func_006A44C0: walks the character along its route into the next room (func_00600A70, still in
-   assembly: File 2's walk, as File 1's Npc_WalkRouteToNextRoom). Runs every frame while the character is in that state.
+/* State 6 of func_006A44C0: walks the character along its route into the next room. Runs every frame while the
+   character is in that state.
    Games: File 2 only.
    Versions: Japanese. */
-void func_006A4660(Npc *n) {
-    func_00600A70(n);
+void NpcCC_WalkRoute(Npc *n) {
+    Npc_WalkRouteToNextRoom(n);
 }
 
 /* State 3 of func_006A44C0: waits while a hurt character's health settles (Npc_WaitForLifeToSettle).
@@ -65,14 +65,13 @@ void f2_func_006A4680(Thing *n) {
 void func_006A4690(void) {
 }
 
-/* File 2: the scene of func_006A44C0's character, every frame while it lives: runs the step for its phase: 0 stand,
-   then move on (idle_then_advance_script_phase); 1 walk to a set place (func_006A4820); 2 Npc_StandByThenHide (still in
-   assembly; File 1's copy of this scene turns the character and moves it to another room here,
-   rotate_then_relocate_actor).
+/* The scene of NPC model 0xCC, every frame while it lives: runs the step for its phase: 0 stand, then move on
+   (idle_then_advance_script_phase); 1 walk to a set place (func_006A4820); 2 stand by, then be hidden
+   (Npc_StandByThenHide).
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A4720(ActorF2 *t) {
-    switch (t->unk1168) {
+    switch (t->scriptPhase) {
     case 0:
         idle_then_advance_script_phase(&t->actor);
         break;
@@ -92,12 +91,12 @@ void func_006A4BA0(Npc *n) {
     Npc_StepRestoreSavedPose(n);
 }
 
-/* File 2: state 6 of func_006A4A10: walks the character along its route into the next room (func_00600A70, still in
-   assembly: File 2's walk, as File 1's Npc_WalkRouteToNextRoom). Runs every frame while the character is in that state.
+/* State 6 of func_006A4A10: walks the character along its route into the next room. Runs every frame while the
+   character is in that state.
    Games: File 2 only.
    Versions: Japanese. */
-void func_006A4BB0(Npc *n) {
-    func_00600A70(n);
+void NpcCD_WalkRoute(Npc *n) {
+    Npc_WalkRouteToNextRoom(n);
 }
 
 /* State 3 of func_006A4A10: waits while a hurt character's health settles (Npc_WaitForLifeToSettle).
@@ -118,7 +117,7 @@ void func_006A4BE0(void) {
    Games: File 2 only.
    Versions: Japanese. */
 void f2_func_006A4C70(ActorF2 *t) {
-    switch (t->unk1168) {
+    switch (t->scriptPhase) {
     case 0:
         func_006A4CE0(t);
         break;
@@ -136,11 +135,11 @@ void f2_func_006A4C70(ActorF2 *t) {
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A4CE0(ActorF2 *a) {
-    switch (a->unkFEE) {
+    switch (a->scriptStep[2]) {
     case 0:
         ActorF2_EnterState(a, 0);
         if (D_0048FFF4[0] & 0x4000) {
-            a->unkFEE++;
+            a->scriptStep[2]++;
         }
         break;
     case 1:

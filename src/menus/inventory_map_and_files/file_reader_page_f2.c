@@ -111,3 +111,6 @@ void FileReader_DrawTextPageF2(void) {
         }
     }
 }
+
+/* A text this file uses. */
+char D_00755248[] = "\201u%s\201v";   /* 「%s」: the text in quotation marks */

@@ -39,6 +39,15 @@ s32 ADXT_EntryAfs(void *adxt, s32 pt, s32 fid);
 extern u8 D_48C001[], D_48C002[], D_48C003[], D_48C004[], D_48C005[]; /* (SUBMAIN.BIN) */
 
 extern s8 gSavedOptions[0x10];        /* options as saved */
+#if defined(VERSION_F2_PAL)
+#define LOAD_REGIONAL_OPTIONS() (gOptions.unkEC = gSavedOptions[8], gOptions.language = gSavedOptions[9])
+#elif defined(VERSION_F2_US)
+#define LOAD_REGIONAL_OPTIONS() (gOptions.unkEC = gSavedOptions[8])
+#elif defined(VERSION_F1_PAL)
+#define LOAD_REGIONAL_OPTIONS() (gOptions.language = gSavedOptions[8])
+#else
+#define LOAD_REGIONAL_OPTIONS() ((void)0)
+#endif
 s8 D_00231B30[16] = { 0, 7, 7, 0, 1, -128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 void func_001B6970(void);
@@ -161,10 +170,15 @@ void clamp_saved_options(void) {
     if (o->seVol > 7) {
         o->seVol = 7;
     }
-    if (o->adjustX < -10 || o->adjustX > 10) {
+#if defined(VERSION_F1_PAL) || defined(VERSION_F2_PAL)
+#define ADJUST_MAX 16
+#else
+#define ADJUST_MAX 10
+#endif
+    if (o->adjustX < -ADJUST_MAX || o->adjustX > ADJUST_MAX) {
         o->adjustX = 0;
     }
-    if (o->adjustY < -10 || o->adjustY > 10) {
+    if (o->adjustY < -ADJUST_MAX || o->adjustY > ADJUST_MAX) {
         o->adjustY = 0;
     }
     if (o->brightness < 0x38 || o->brightness > 0xA4) {
@@ -389,6 +403,65 @@ void apply_saved_effect_gain(void) {
 void clear_all_four_room_sound_work_records(void) {
     memset(gRoomSounds, 0, sizeof(gRoomSounds));
 }
+#ifdef VERSION_F2_PAL   /* in the language of the setup screen, else English */
+/* Sets up the running options for a new game, as the copy below does for the other releases; the language is the one
+   saved from the setup screen.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+void start_session_options(void) {
+    Options *o;
+
+    gOptions.language = gSavedOptions[9];
+    gOptions.unkF = 1;
+    gOptions.halfRate = 1;
+    gOptions.unkB5 = 1;
+    o = &gOptions;
+    if (gOptions.language == 0) {
+        o->language = 1;
+    }
+    o->unk3 = 2;
+    o->unk4 = 1;
+    o->unk7 = 0;
+    o->unk8 = 0;
+    o->unk2 = 1;
+    o->unk1 = 0;
+    o->unk6 = 1;
+    o->sound = gSavedOptions[0];
+    o->bgmVol = gSavedOptions[1];
+    o->seVol = gSavedOptions[2];
+    o->buttonType = gSavedOptions[3];
+    o->vibration = gSavedOptions[4];
+    o->adjustX = gSavedOptions[6];
+    o->adjustY = gSavedOptions[7];
+    o->brightness = gSavedOptions[5];
+    o->unkB = 1;
+    clamp_saved_options();
+    o->online = 0;
+    o->unk18 = 0;
+    o->unk19 = 0;
+    o->scenario = 0;
+    o->room = 0;
+    o->roomVariant = 0;
+    o->unk20 = 0;
+    o->nextRoom = 0;
+    o->unk24 = 0;
+    o->unk26 = 0;
+    o->unk28 = 0;
+    o->unk29 = 0;
+    o->unk2A = 0;
+    o->sessionReady = 0;
+    o->unk3B = 0;
+    o->scenario = 0xFFFF;
+    func_001B6990(0x1B);
+    func_001B6990(0x50);
+    func_001B6990(0x51);
+    func_001B6990(0x54);
+    set_screen_adjust(o->adjustX, o->adjustY);
+    apply_stereo_mono_option(gOptions.sound);
+    apply_se_volume(gOptions.seVol);
+    apply_bgm_volume(gOptions.bgmVol);
+}
+#else
 
 /* Sets up the running options for a new game. It runs at start-up (the boot sequence and reset_game_start_state) and
    when the game's scene is released (release_scene_subsystems). It sets the options the player cannot change (language
@@ -400,9 +473,31 @@ void clear_all_four_room_sound_work_records(void) {
    How the games differ: File 2 sets the first six values in another order and sets unkB5 to 1 (File 1: 0).
 
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 2's PAL release. */
 void start_session_options(void) {
-#ifdef VERSION_F2   /* match: File 2 sets these in another order */
+#ifdef VERSION_F2_US
+    gOptions.unkF = 1;
+    gOptions.halfRate = 1;
+    gOptions.unkB5 = 1;
+    gOptions.language = 1;
+    gOptions.unk3 = 1;
+    gOptions.unk4 = 1;
+#elif defined(VERSION_F1_US)
+    gOptions.unkB5 = 0;
+    gOptions.unkF = 1;
+    gOptions.halfRate = 1;
+#ifndef VERSION_F1_US_V2_00
+    gOptions.language = 1;
+#endif
+    gOptions.unk3 = 1;
+    gOptions.unk4 = 1;
+#elif defined(VERSION_F1_PAL)
+    gOptions.unkB5 = 0;
+    gOptions.unkF = 1;
+    gOptions.unk3 = 2;
+    gOptions.halfRate = 1;
+    gOptions.unk4 = 1;
+#elif defined(VERSION_F2)
     gOptions.language = 0;
     gOptions.unk3 = 0;
     gOptions.unkF = 1;
@@ -423,6 +518,9 @@ void start_session_options(void) {
     gOptions.unk2 = 1;
     gOptions.unk1 = 0;
     gOptions.unk6 = 1;
+#ifdef VERSION_F1_US_V2_00
+    gOptions.language = 1;
+#endif
     gOptions.unkB = 1;
     /* The saved settings, put in range. */
     gOptions.sound = gSavedOptions[0];
@@ -454,13 +552,16 @@ void start_session_options(void) {
     func_001B6990(0x1B);
     func_001B6990(0x50);
     func_001B6990(0x51);
+#ifndef VERSION_F1_PAL
     func_001B6990(0x54);
+#endif
     /* Apply the screen shift, stereo or mono and the volumes. */
     set_screen_adjust(gOptions.adjustX, gOptions.adjustY);
     apply_stereo_mono_option(gOptions.sound);
     apply_se_volume(gOptions.seVol);
     apply_bgm_volume(gOptions.bgmVol);
 }
+#endif
 
 /* Takes the saved settings into the running options and applies the screen shift, stereo or mono and both volumes. When
    the game runs it: after the OPTIONS menu or a load changes them.
@@ -895,7 +996,9 @@ void Session_SendMessage(s32 to, void *msg, s32 kind, s32 a3) {
         func_00821170(to, msg, kind, a3);
         break;
     case 1:
+#ifndef VERSION_F1_PAL
         func_00820860(to, msg, kind, a3);
+#endif
         break;
     case 2:
     case 3:
@@ -915,7 +1018,9 @@ void announce_own_player_left_room(s32 player) {
         func_00821B10(player, 0, 0);
         break;
     case 1:
+#ifndef VERSION_F1_PAL
         func_008212F0(player, 0, 0);
+#endif
         break;
     case 2:
     case 3:
@@ -933,7 +1038,11 @@ s32 is_session_up(void) {
     case 0:
         return func_00821750();
     case 1:
+#ifdef VERSION_F1_PAL
+        return 1;
+#else
         return func_00820F20();
+#endif
     case 2:
     case 3:
         break;
@@ -952,7 +1061,11 @@ s32 is_player_in_session(s32 i) {
     case 0:
         return func_00821D00(i);
     case 1:
+#ifdef VERSION_F1_PAL
+        return 1;
+#else
         return func_00821570(i);
+#endif
     case 2:
     case 3:
         break;
@@ -971,7 +1084,11 @@ s32 get_first_room_owner(s32 room) {
     case 0:
         return func_00821D20(room);
     case 1:
+#ifdef VERSION_F1_PAL
+        return 0;
+#else
         return func_00821590(room);
+#endif
     case 2:
     case 3:
         break;
@@ -991,7 +1108,9 @@ void route_session_op_8101D0_or_811BB0(s32 a) {
         func_008201D0(a);
         break;
     case 1:
+#ifndef VERSION_F1_PAL
         func_00821B50(a);
+#endif
         break;
     case 2:
     case 3:
@@ -1016,7 +1135,9 @@ void route_session_op_810200_or_811DE0(void) {
         }
         break;
     case 1:
+#ifndef VERSION_F1_PAL
         func_00821D60();
+#endif
         break;
     case 2:
     case 3:
@@ -1041,7 +1162,9 @@ void route_session_op_810840_or_812920(void) {
         }
         break;
     case 1:
+#ifndef VERSION_F1_PAL
         func_00822760();
+#endif
         break;
     case 2:
     case 3:
@@ -1055,9 +1178,13 @@ void route_session_op_810840_or_812920(void) {
    Games: Both games.
    Versions: Japanese. */
 void invoke_overlay_810F40_in_mode1(void) {
+#ifdef VERSION_F1_PAL
+    get_session_mode_byte();
+#else
     if (get_session_mode_byte() == 1) {
         func_00820F30();
     }
+#endif
 }
 
 /* Tells the game mode program that a player is in the room now (the enter message: the player number and two zeros;
@@ -1072,7 +1199,9 @@ void route_session_op_two_zero_args(u8 player) {
         func_00821950(player, 0, 0);
         break;
     case 1:
+#ifndef VERSION_F1_PAL
         func_00821130(player, 0, 0);
+#endif
         break;
     case 2:
     case 3:
@@ -1093,7 +1222,9 @@ void route_session_op_810AC0_or_812B80(void) {
         func_00820AA0();
         break;
     case 1:
+#ifndef VERSION_F1_PAL
         func_008229C0();
+#endif
         break;
     case 2:
     case 3:
@@ -1642,7 +1773,9 @@ void announce_player_left_room(s32 player) {
         func_00821B10(player, 0, 0);
         break;
     case 1:
+#ifndef VERSION_F1_PAL
         func_00821400(player, 0, 0);
+#endif
         break;
     case 2:
     case 3:
@@ -1661,7 +1794,11 @@ s32 test_first_room_owner_by_session_mode(s32 player) {
     case 0:
         return func_00821C30(player);
     case 1:
+#ifdef VERSION_F1_PAL
+        return 1;
+#else
         return func_008214A0(player);
+#endif
     case 2:
     case 3:
     default:
@@ -1680,7 +1817,11 @@ s32 test_any_room_owner_by_session_mode(s32 player) {
     case 0:
         return func_00821C80(player);
     case 1:
+#ifdef VERSION_F1_PAL
+        return 0;
+#else
         return func_008214F0(player);
+#endif
     case 2:
     case 3:
     default:
@@ -1710,6 +1851,9 @@ void Options_CopyToSave(void) {
     gSavedOptions[6] = f;
     gSavedOptions[7] = gOptions.adjustY;
     gSavedOptions[5] = gOptions.brightness;
+#ifdef VERSION_F1_PAL
+    gSavedOptions[8] = gOptions.language;
+#endif
 }
 
 /* Starts stream n's seamless playlist (a list of files CRI's library plays one after another with no gap) from its

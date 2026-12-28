@@ -134,6 +134,10 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 **File 2 only.**
 
+### [enemy_step_lists_f2.c](enemy_step_lists_f2.c)
+
+**File 2 only.**
+
 ### [engine_const_tables_f1.c](engine_const_tables_f1.c)
 
 **File 1 only.**
@@ -354,7 +358,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `apply_bgm_volume` | Sets the music volume (0 to 7) from the OPTIONS menu: the music stream (0) and the sound effects' master volume |
 | `apply_saved_effect_gain` | Sets the sound effects' master volume ("gain", how loud they play) from the effect volume in the options, and clears the room sound records |
 | `clear_all_four_room_sound_work_records` | Clears the four room sound records (gRoomSounds: each one is a sound placed somewhere in the room, whose volume follows the camera; see ... |
-| `start_session_options` | Sets up the running options for a new game |
+| `start_session_options` | Sets up the running options for a new game, as the copy below does for the other releases; the language is the one saved from the setup screen |
 | `apply_saved_options` | Takes the saved settings into the running options and applies the screen shift, stereo or mono and both volumes |
 | `stop_three_stream_channels` | Stops the three sound streams (music, voices, other long sounds) |
 | `init_audio_streams` | Sets up the three ADX sound streams (stream 0 music, 1 and 2 voices and long sounds) |
@@ -408,6 +412,10 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `test_any_room_owner_by_session_mode` | Says whether player is in the current room, from the game mode program: 1 yes, 0 no |
 | `Options_CopyToSave` | Copies the settings the save keeps (sound, volumes, buttons, vibration, brightness, screen shift) from the running options into gSavedOptions, ready to be saved |
 | `restart_stream_backend` | Starts stream n's seamless playlist (a list of files CRI's library plays one after another with no gap) from its first file, at loudest x loudest / 127: it ... |
+
+### [result_page_layout_f2.c](result_page_layout_f2.c)
+
+**File 2 only.**
 
 ### [room_links_f2.c](room_links_f2.c)
 

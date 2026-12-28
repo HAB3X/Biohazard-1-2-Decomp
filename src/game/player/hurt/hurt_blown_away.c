@@ -6,9 +6,9 @@
    How the games differ: File 2's "is hit" step is Char_StepStruckF2 in struck_f2.c.
 
    Words used below: animations 0x1021 and 0x1022 are the stagger on the spot (from behind, from the front) and 0x1045
-   one of the deep-water ones; unk_C32 keeps the hit animation chosen (select_hit_response_motion); unk14C is the hit's
-   own angle, in 256ths of a turn, added to the attacker's heading; "hit flag 1" is a mark some hits carry that lets
-   the next hit land at once and gives the cries 8 and 9 (which attacks carry it is not traced yet).
+   one of the deep-water ones; struckMotion keeps the hit animation chosen (select_hit_response_motion); unk14C is the
+   hit's own angle, in 256ths of a turn, added to the attacker's heading; "hit flag 1" is a mark some hits carry that
+   lets the next hit land at once and gives the cries 8 and 9 (which attacks carry it is not traced yet).
 
    Games: Both games.
    Versions: Japanese. */
@@ -93,7 +93,19 @@ void Char_StepStruck(DrawObjFull *o) {
            record. */
         switch (o->hitterType) {
         case 9:
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+            switch (o->hitterOwnerType) {    /* SLES_515.89 looks up who owns the thing that hit, as File 2 does */
+            case 0:
+            case 1:
+                by = Char_Get(o->hitterOwnerType, o->hitterOwnerIndex);
+                break;
+            default:
+                by = o->partner;
+                break;
+            }
+#else
             by = o->partner;
+#endif
             break;
         default:
             by = Char_Get(o->hitterType, o->hitterIndex); /* who did it, from its hit record */
@@ -160,8 +172,8 @@ void Char_StepStruck(DrawObjFull *o) {
             if (o->act[1] == 0x4A) {
                 o->act[3] = random_number(1) & 1;
             }
-            o->unk_C32 = select_hit_response_motion(o, o->act[3] != 0);
-            motion = o->unk_C32;
+            o->struckMotion = select_hit_response_motion(o, o->act[3] != 0);
+            motion = o->struckMotion;
             if (o->act[1] != 0x40 && o->hitStrength == 0) {
                 condition = o->condition;
                 o->condition = CONDITION_FINE;
@@ -386,8 +398,8 @@ void Char_StepBlownAway(DrawObjFull *o) {
             Char_StartMotion(o, facing < 0.0f ? (s16)0x1021 : (s16)0x1022, 0.0f, 10.0f);
             return;
         }
-        o->unk_C32 = select_hit_response_motion(o, (facing < 0.0f) ^ 1);
-        Char_StartMotion(o, o->unk_C32, 0.0f, 10.0f);
+        o->struckMotion = select_hit_response_motion(o, (facing < 0.0f) ^ 1);
+        Char_StartMotion(o, o->struckMotion, 0.0f, 10.0f);
         Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         o->act[3] = (facing < 0.0f) ^ 1; /* 1 thrown forwards, 0 backwards */
         break;

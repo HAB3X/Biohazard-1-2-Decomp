@@ -3,6 +3,7 @@
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 #include "common.h"
+#include "netwk_ver.h"
 #include "netwk_lobby_screens.h"
 #include "lobby_rooms_and_floors_f1_decls.h"
 
@@ -24,7 +25,7 @@ typedef struct {
 /* One of the four players. */
 typedef struct {
     s8 used;                        /* 0x000 */
-    u8 unk1[0x1C - 1];
+    u8 unk1[US_F1(0x24, 0x1C) - 1];
     NetPickRecord record;           /* 0x01C */
     u8 unkE8[0x3A8 - 0xE8];
 } NetPick;
@@ -33,7 +34,7 @@ typedef struct {
     u8 unk0[4];
     s16 cursor;                     /* 0x0004 */
     u8 unk6[0x1A - 6];
-    NetPickChoice choice[(0x2C24 - 0x1A) / 4];
+    NetPickChoice choice[(US_F1(0x2E34, 0x2C24) - 0x1A) / 4];
     u8 unk2C22[2];
     NetPick pick[4];                /* 0x2C24 */
 } NetPickList;

@@ -53,6 +53,7 @@
 #include "curve_matrix.h"
 #include "enums/actor_type.h"
 #include "game_player_types.h"
+#include "enums/condition.h"
 
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 void Actor_SetTrackRestartMarks(DrawObjFull *o);
@@ -941,7 +942,8 @@ s8 Actor_AdvanceTrackAndEvaluate(DrawObjFull *o, u16 layer, f32 speed, s32 which
 }
 
 /* Looks up the first animation entry that is not 0 for x in the character's own animation table (at 0x518), for the
-   hurt and edge steps: File 1 through lookup_first_nonzero_motion_entry, File 2 through func_0055F9D0 (not named yet).
+   hurt and edge steps: File 1 through lookup_first_nonzero_motion_entry, File 2 through
+   MotionSet_FindMotion.
    In: o, the character; x, the entry asked for. Out: the animation found.
    Name: worked out from what it does.
 
@@ -949,7 +951,7 @@ s8 Actor_AdvanceTrackAndEvaluate(DrawObjFull *o, u16 layer, f32 speed, s32 which
    Versions: Japanese. */
 s32 Char_LookUpMotionVariantEntry(DrawObjFull *o, s32 x) {
 #ifdef VERSION_F2
-    return func_0055F9D0(o, FIELD(o, s32, 0x518), x);
+    return MotionSet_FindMotion(o, FIELD(o, s32, 0x518), x);
 #else
     return lookup_first_nonzero_motion_entry(o, FIELD(o, s32, 0x518), x);
 #endif
@@ -1429,7 +1431,89 @@ void start_actor_ce8_highbyte_increase(DrawObjFull *o, s32 a, s32 b) {
     o->fadeStep = ((0xFF - k) / (u32)o->fadeTime) << 24;
 }
 
-/* Asks admit_related_actor_and_update_shared_distance_bound_candidate (not named yet; bound is the reach) about each
+#ifdef VERSION_F1
+/* The target test of pick_related_actor: other, when it is in use and shown, no farther than *bound (measured flat)
+   and passes the mode's test, becomes the pick and its distance the new bound. Mode 1 wants it in front of o, 2 also
+   not down or dying, 3 also more than 20 apart in height, 4 not dead, within 30 in height and in front (and, for an o
+   in
+   danger, only a dying one), 5 a form 0x1B or 0x3C one below sub-step 40 and more than 20 apart in height, 6 none of
+   the
+   0x28942F8 states; other modes take anyone. 0 when other is not taken.
+   Name: a guess from what it does, not checked.
+   Games: File 1 only.
+   Versions: Japanese. */
+s32 Char_TestPickTarget(DrawObjFull *o, DrawObjFull *other, f32 *bound,
+    s32 mode) {
+    DrawObjFull *found = NULL;
+    Vec3 p;
+    f32 d;
+
+    if (other->active == 0 || other->visible == 0) {
+        return 0;
+    }
+    *(Vec3 *)&p = *(Vec3 *)o->pos;
+    p.y = other->pos[1];
+    d = flvecCalcDistance(&p, other->pos);
+    if (!(d <= *bound)) {
+        return 0;
+    }
+    switch ((u8)mode) {
+    case 0:
+    default:
+        *bound = d;
+        found = other;
+        break;
+    case 4:
+        if (other->status & 0x10000E0) {
+            break;
+        }
+        if (other->pos[1] <= o->pos[1] + 30.0f && !(other->pos[1] < o->pos[1] - 30.0f)) {
+            if (Char_IsInFrontOf(o, other, 1)) {
+                *bound = d;
+                found = other;
+            }
+            if (found != NULL && o->condition == CONDITION_DANGER && !(other->status & 0x10)) {
+                found = NULL;
+            }
+        }
+        break;
+    case 2:
+        if (other->status & 0x10001E0) {
+            break;
+        }
+    case 1:
+        if (Char_IsInFrontOf(o, other, 1)) {
+            *bound = d;
+            found = other;
+        }
+        break;
+    case 3:
+        if (!(other->status & 0x10001E0) && Char_IsInFrontOf(o, other, 1) &&
+            !(flAbs(other->pos[1] - o->pos[1]) <= 20.0f)) {
+            *bound = d;
+            found = other;
+        }
+        break;
+    case 5:
+        if (!(other->status & 0x10001E0) &&
+            (other->motionKind == 0x1B || other->motionKind == 0x3C) && other->act[2] < 0x28 &&
+            Char_IsInFrontOf(o, other, 1) && !(flAbs(other->pos[1] - o->pos[1]) <= 20.0f)) {
+            *bound = d;
+            found = other;
+        }
+        break;
+    case 6:
+        if (!(other->status & 0x28942F8) && Char_IsInFrontOf(o, other, 1)) {
+            *bound = d;
+            found = other;
+        }
+        break;
+    }
+    return (s32)found;
+}
+#endif
+
+/* Asks Char_TestPickTarget (not named yet; bound is the reach) about each
    other player in turn, and gives the last answer that was not 0. Nothing names this function in the C yet.
    In: o, the character; mode, passed on; bound, the reach. Out: the last answer that was not 0.
    Name: worked out from what it does.
@@ -1443,7 +1527,7 @@ s32 pick_related_actor_in_slots(DrawObjFull *o, s32 mode, f32 bound) {
 
     for (i = 0; i < gCharacterCount; i++) {
         if (o->kind != gPlayers[i].kind) {
-            r = admit_related_actor_and_update_shared_distance_bound_candidate(o, &gPlayers[i], &bound, mode);
+            r = Char_TestPickTarget(o, &gPlayers[i], &bound, mode);
             if (r != 0) {
                 found = r;
             }
@@ -1467,14 +1551,14 @@ s32 pick_related_actor(DrawObjFull *o, s32 mode, f32 bound) {
 
     for (i = 0; i < gCharacterCount; i++) {
         if (o->kind != gPlayers[i].kind) {
-            r = admit_related_actor_and_update_shared_distance_bound_candidate(o, &gPlayers[i], &bound, mode);
+            r = Char_TestPickTarget(o, &gPlayers[i], &bound, mode);
             if (r != 0) {
                 found = r;
             }
         }
     }
     for (p = gNpcList; p != NULL; p = p->next) {
-        r = admit_related_actor_and_update_shared_distance_bound_candidate(o, p, &bound, mode);
+        r = Char_TestPickTarget(o, p, &bound, mode);
         if (r != 0) {
             found = r;
         }
@@ -1760,7 +1844,7 @@ void set_actor_xyz_and_clear_delta(DrawObjFull *o, Vec3 *pos) {
     o->rootMove[0] = 0;
     o->rootMove[1] = 0;
     o->rootMove[2] = 0;
-    if (o->type == ACTOR_TYPE_PLAYER && FIELD(o, u8, 0xFF0) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && FIELD(o, u8, CHR(0xFF0)) != 0) {
         Partner_SetGoal(o, 0);
         Partner_SetAction(o, 0);
     }
@@ -2191,7 +2275,7 @@ void copy_entire_room_entity_registry_state(void *buf, s8 fromCaller) {
    Games: Both games.
    Versions: Japanese. */
 void bind_effect_resource_id_model_index(Thing *t, s16 id, s16 variant) {
-    u8 *catalogue = (u8 *)(*(s32 *)VER(0x3065DC, 0x3137FC) + 0x301100);
+    u8 *catalogue = (u8 *)(*(s32 *)VER(0x3065DC, 0x3137FC) + WORK(0x301100));
 
     FIELD(t, s16, 0x204) = id;
     FIELD(t, s16, 0x23A) = IdList_IndexOf(id);

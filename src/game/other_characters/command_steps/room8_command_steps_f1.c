@@ -20,11 +20,11 @@ void Npc_SendActionToOthers(Npc *o, u8 kind);
 void wait_global4_then_resolve_target_enqueue(Npc *n);
 
 typedef struct {
-    u8 pad[0xBA0];
+    u8 pad[CHR(0xBA0)];
     s32 bits;        /* 0xBA0 */
     u8 padBA4[0xBB4 - 0xBA4];
     u16 unkBB4;
-    u8 padBB6[0xFB7 - 0xBB6];
+    u8 padBB6[CHR(0xFB7) - CHR(0xBB6)];
     u8 mode;
     s8 sub;
     u8 padFB9[0xFCC - 0xFB9];
@@ -49,7 +49,7 @@ void classify_command_admission_or_tick_room8(Npc *n) {
 
     if (life == 0) {
         dispatch_room8_four_demo_phases(n);
-        Npc_StepConversationTurn(n, (u8 *)n + 0x10A4);
+        Npc_StepConversationTurn(n, (u8 *)n + CHR(0x10A4));
         return;
     }
     if (life == 1) {
@@ -102,7 +102,7 @@ void gate_actor_6c_command_adapter(Npc *n) {
 
     if (life == 0) {
         admit_actor_6c_command_sequence(n);
-        Npc_StepConversationTurn(n, (u8 *)n + 0x10A4);
+        Npc_StepConversationTurn(n, (u8 *)n + CHR(0x10A4));
         return;
     }
     if (life == 1) {

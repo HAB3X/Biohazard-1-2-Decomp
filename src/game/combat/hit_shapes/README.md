@@ -19,10 +19,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Actors_UpdatePushing` | Runs once a frame, after every actor has registered itself: gives each registered actor its hit shape and shadow, pushes the actors that overlap apart, keeps ... |
+| `resolve_body_overlap` | File 2 has its own in resolve_body_overlap_f2.c |
 | `push_actor_pair_apart` | Pushes registered actors ki and kj apart by `push` (the move that takes ki out of kj), and adds what they moved to gHitPushes |
 | `Actor_GetPushWeight` | Gives how heavy an actor is: of two overlapping actors the lighter is pushed away |
 
-Drafts that do not match the game yet: `resolve_body_overlap`.
+### [ball_in_cone.c](ball_in_cone.c)
+
+| Function | What it does |
+|---|---|
+| `Hit_FindBallInCone` | Tells whether a cone touches a ball, and where |
 
 ### [hit_shape_building.c](hit_shape_building.c)
 
@@ -62,15 +67,22 @@ Drafts that do not match the game yet: `resolve_body_overlap`.
 |---|---|
 | `set_push_wall` | Turns on a wall of the given kind where actor \*obj stands |
 | `clear_push_wall` | Turns the wall off when it is of the given kind |
-| `clear_push_walls` | File 1's copy of the same call: turns every wall off |
+| `clear_push_walls` | Empties the table of walls (turns every wall off); run when a room is set up |
+| `push_players_behind_wall` | Keeps the players from walking through a moving wall: a player whose height (y) is under -870 game units and who has got past the line 200 game units before ... |
 | `run_push_wall` | Runs the wall once a frame: keeps the players behind it while it is on |
 
-Drafts that do not match the game yet: `push_players_behind_wall`.
+### [resolve_body_overlap_f2.c](resolve_body_overlap_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `resolve_body_overlap` | Finds the body that is deepest inside this one, and pushes the two apart, or puts this one back where it was |
 
 ### [segment_and_ball.c](segment_and_ball.c)
 
 | Function | What it does |
 |---|---|
-| `Hit_FindPointOnBall` | Finds the point at which a ball of radius `r` around `mid` is met by the segment from `from` to `to`, when they are no more than `more` apart |
+| `Hit_FindPointOnBall` | Tells whether the segment from `from` to `to`, made `margin` thick all round, touches a ball, and where: returns 1 and puts the point in `out`, or returns 0 |
 
 Made by `tools/signs.py`.

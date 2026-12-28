@@ -239,8 +239,8 @@ void Zombie_MoveThroughDoor(ActorF2 *a, s8 node, void *rec) {
    laid out as Zombie_ResetHeadLook's block (which bones they turn is not known yet), so its body is no longer bent
    by them.
    Called by Zombie_SetMotionBlend and Zombie_SetMotionFromFrame whenever a motion blends in, and by the test step
-   func_006829C0.
-   match: opt_propagation off (the #pragma above); with it on, the stores would use a register holding 0 instead of z.
+   Zombie_HeadTurnTestStep. match: opt_propagation off (the #pragma above); with it on, the stores would use a register
+   holding 0 instead of z.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00688410(Thing *t) {

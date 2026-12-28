@@ -38,7 +38,10 @@ typedef struct {
 typedef struct {
     f32 frame;          /* 0x00: the frame it is on */
     f32 endFrame;       /* 0x04: its last frame */
-    f32 unk8;           /* 0x08 */
+    union {
+        f32 unk8;       /* (the old name, for files not yet moved over) */
+        f32 loopFrame;  /* 0x08: the frame it loops back to (flGetMotionSetLoopInfo) */
+    };
     s8 restart;         /* 0x0C: start it over (set_animation_layer_flags) */
     s8 event;           /* 0x0D: the event its frame carries */
     u16 motion;         /* 0x0E: which motion */
@@ -46,7 +49,11 @@ typedef struct {
     f32 weight;         /* 0x14 */
     s16 unk18;          /* 0x18 */
     u8 unk1A;
-    s8 unk1B;           /* 0x1B */
+    union {
+        s8 unk1B;       /* 0x1B */
+        s8 keepMotion;  /* not 0: a new motion for the whole body leaves this track alone
+                           (start_motion_on_unmarked_tracks) */
+    };
     u8 unk1C[4];
 } MotionTrack;          /* 0x20 */
 

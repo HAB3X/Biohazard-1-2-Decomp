@@ -7,7 +7,7 @@
 
 s8 Grid_GetFewestPushers(u8 type);
 
-s8 *Grid_ResolveRotatedCells(RoomExtraSlot *g);
+PlaceCells *Grid_ResolveRotatedCells(RoomExtraSlot *g);
 extern u16 D_00395E68[];
 void Grid_AddAllCollision(void);
 

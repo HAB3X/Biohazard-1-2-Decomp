@@ -129,6 +129,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `GMutant_SetMotion` | Start one of the G mutant's animations: each of its animation layers is first set to the animation set its variation uses (a table gives one animation set for ... |
+| `GMutant_SwayHitParts` | Sways up to two of the G mutant's parts after a hit: each leans away from where the hit came from, by as much as its row of D_006E0580 allows, and comes ... |
 | `GMutant_RunHitEffect` | Runs the effect of the hit the G mutant took (from the list of hit effects; 0x1D is its enemy type, 29), calls effect_family_noop (which does nothing), and ... |
 | `GMutant_StartNextPatternStep` | The G mutant takes the next move of its pattern (a table of four patterns; each row lists moves such as stand and walk) |
 | `GMutant_IsInDeathRouteStep` | Tells whether the G mutant is in step 2 at piece 2 or 3, or in step 4 at piece 0 or 1, whatever its action |
@@ -157,6 +158,24 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `GMutant_SwellJoint` | Moves one joint's swelling on by a frame and stretches its bone to match |
+
+### [g_mutant_update_f1.c](g_mutant_update_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `GMutant_Update` | Runs the G-Mutant for a frame: how far its target is, a hit, its action, the parts a hit pushed, the swelling of its joints, the G-Larva it brings in from time ... |
+
+### [g_mutant_update_f2.c](g_mutant_update_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `part_of` | A bone of a model |
+| `GMutant_SwayHitParts` | Lets the two parts that were hit give way to the blow and come back |
+| `GMutant_Update` | Runs it for a frame: its target, a hit, its action, its joints, the small ones it throws, its sounds, and what it tells the others |
 
 ### [hit_shapes.c](hit_shapes.c)
 

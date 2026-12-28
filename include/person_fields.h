@@ -1,7 +1,21 @@
 /* BOTH GAMES | include > person_fields.h */
 /* What Character and Npc share after actor_fields.h (0xB1C to 0xDA1). Included inside those two structs only. */
-#ifdef VERSION_F1_PAL
-    u8 unk_B1C[0x30];
+#if defined(VERSION_F1_PAL)
+    u8 unk_B1C_2;                    /* 0xB1C */
+    u8 unkB1D[23];                   /* 0xB1D..0xB33 */
+    union {
+        struct {
+#include "person_grab_fields.h"
+        };
+        struct {
+            u8 pad_grab_pal[8];      /* 0xB34..0xB3B */
+        };
+    };
+    union {
+        struct Character *unkB24;    /* 0xB3C */
+        struct Character *holder;    /* who holds it (or whom it holds) in a grab */
+    };
+    u8 unk_B40[12];
 #elif defined(VERSION_F2)
     u8 unk_B1C_2;                    /* 0xB1C */
     u8 unkB1D[23];
@@ -10,12 +24,25 @@
     u8 unk_B40[12];
 #else
 #include "person_grab_fields.h"
-    struct Character *unkB24;        /* 0xB24 */
+    union {
+        struct Character *unkB24;    /* 0xB24 */
+        struct Character *holder;    /* who holds it (or whom it holds) in a grab */
+    };
     u8 unkB28[12];
 #endif
     u8 serverAnswer;                 /* 0xB34 / 0xB4C: (online) to its request: 1 yes, 2 no */
     u8 serverAnswerTo;               /* 0xB35 / 0xB4D: (online) which request */
-    u8 unkB36[0xA];
+    union {
+        u8 unkB36[0xA];
+        struct {
+            u8 unkB36a[2];
+            s8 cueState;             /* 0xB38 / 0xB50: (action 6, a message's or script's motions) its step: 0 waits,
+                                        1 is shown, 2 plays them (Char_StepAction6) */
+            u8 unkB39[3];
+            u8 cueKinds[4];          /* 0xB3C / 0xB54: (a u32, as CueActor reads it) one bit
+                                        per kind of command it has had from the message */
+        };
+    };
     s8 unkB40;                       /* 0xB40 / 0xB58: scripted motions run at half speed while it is set */
     u8 unkB41[0x7];
     s32 lookAtKind;                  /* 0xB48 / 0xB60: what look mode 4 looks at: 0 the point, 1 lookAtChar */
@@ -27,7 +54,8 @@
     void *unkB74;                    /* 0xB74 / 0xB8C */
     u8 unkB78[9];
     u8 unkB81;                       /* 0xB81 / 0xB99 */
-    u8 unkB82[10];
+    u8 unkB82[9];
+    u8 keepsSize;                    /* 0xB8B / 0xBA3: (in a message) its size is not set back to 1 */
     void *unkB8C;                    /* 0xB8C / 0xBA4 */
     f32 tilt;                        /* 0xB90 / 0xBA8: how far tilted to the ground (0 to 1) */
     f32 tiltStep;                    /* 0xB94 / 0xBAC: per frame */
@@ -41,7 +69,13 @@
 #ifdef VERSION_F2
     u8 isNpc;                        /* 0xBB4 (File 2 only): (players) a computer-controlled partner */
 #endif
-    u8 unkB9D[0x3];
+    union {
+        u8 unkB9D[0x3];
+        struct {
+            u8 unk_B9D[0x2];
+            u8 grabSubFlag;          /* 0xB9F / 0xBB7: cleared as an enemy's hold begins; its use is not known */
+        };
+    };
     /* 0xBA0 / 0xBB8: 1 bleeding, 2 poisoned, 8 and 0x10 dying, 0x20 dead, 0x120 down, 0x800 cannot be hurt */
     s32 status;
     s32 flags;                       /* 0xBA4 / 0xBBC: 0x1000 infected for good */
@@ -61,7 +95,8 @@
     };
     u8 virusRate;                    /* 0xBBE / 0xBD2: (NPCs) low 3 bits: row of D_006E6BF0 */
 #ifdef VERSION_F2
-    u8 f2_unkBD3[0x1];
+    /* 0xBD3 (File 2 only): eight rolls of its weapon's chance of double damage, a bit each (roll_eight_chances) */
+    u8 doubleDamageRolls;
     f32 critChance;                  /* 0xBD4 (File 2 only): added to a weapon's chance of a critical hit */
 #else
     u8 unk_BBF;
@@ -86,7 +121,7 @@
 #endif
     f32 headMtx[16];                 /* 0xBF0 / 0xC00: the head bone's matrix */
     s16 lookWait;                    /* 0xC30 / 0xC40: frames before it looks for someone else */
-    u16 unk_C32;                     /* 0xC32 / 0xC42 */
+    u16 struckMotion;                /* 0xC32 / 0xC42: the motion of its last hit (select_hit_response_motion) */
     f32 moveStart[3];                /* 0xC34 / 0xC44: (going through a door) where it started */
     f32 moveSum[3];                  /* 0xC40 / 0xC50: its motion's moves since */
     s16 moveHeading;                 /* 0xC4C / 0xC5C: the heading it started on */

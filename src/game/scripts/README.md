@@ -35,11 +35,20 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Actor_FindPlayerBehind` | Finds the first of the four players behind actor t: one t would notice if it faced the other way, within 500 game units and a 0x5550 angle (a third of a turn; ... |
 
+### [job_fade_room_parts_f2.c](job_fade_room_parts_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Job_FadeRoomParts` | Fades up to four models of the room in while an event flag is set, and out while it is not |
+
 ### [motion_step_floor_effects.c](motion_step_floor_effects.c)
 
 | Function | What it does |
 |---|---|
-| `Scr_MotionStepSpawningFloorEffects` | A hit-reaction step of the room script's Thanatos (the third entry of its list of reaction steps) |
+| `RaiseDustUnderBone` | Raises dust on the floor under one bone of his model |
+| `Scr_MotionStepSpawningFloorEffects` | The scripted Thanatos's third attack: partway through its motion dust rises under two of his bones and the camera shakes |
 
 ### [room_model_turn.c](room_model_turn.c)
 
@@ -107,8 +116,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `script_op_set_flag_on_actor_pair_match` | Room script instruction 0xEB (235): sets an event flag (the script's third number) when some player was last hit by a character of the kind the script names ... |
+| `ScriptOp_MoveEnemySetToPlayer` | Room script instruction 0x169 (361), in The Hive only (scenario 28): moves the leech-man enemy set the script names into the room of a living player, when the ... |
 
-Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
+### [script_remove_npc_f2.c](script_remove_npc_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Game_SetPlaceMark` | Sets one of the marks a place has in the state of the game: a bit of its own byte, places counted from 1 |
+| `Script_RemoveNpc` | Script step: takes an NPC out of the room and out of the list |
 
 ### [script_update_f2.c](script_update_f2.c)
 
@@ -133,7 +150,7 @@ Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
 | `Scr_IfEventFlag` | Room script op 0x08, an if: passes when event flag args[0] (a story switch, such as "this door was opened") is set and args[1] is 1, or is clear and args[1] is ... |
 | `Scr_LoopBackAndYield` | Room script op 0x0A: jumps back to the loop start, as op 0x02 does; the interpreter stops this script for the frame |
 | `Scr_FlagOp` | Room script op 0x0B: sets (args[2] 1) or clears (0) flag args[1] |
-| `Scr_SetFlag` | Room script op 0x0C: sets (args[2] not 0) or clears (0) flag number args[1] of the game-wide flags (args[0] 0), or of the world state's fourth group of flags ... |
+| `Scr_SetFlag` | The PAL build reads the list into locals through a stepping copy of its pointer |
 | `Scr_NextRoutineAndYield` | Room script op 0x0D: jumps to the start of the next routine, as op 0x07 does; the interpreter stops this script for the frame |
 | `Scr_CameraOn` | Room script op 0x10: lets room camera args[0] be used (its "on" mark set to 1): the view can now cut to it when you walk into its area |
 | `Scr_CameraOff` | Room script op 0x11: stops room camera args[0] being used |
@@ -304,8 +321,8 @@ Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
 | `Scr_IfNpcAnswer` | Room script op 0x15A, an if on the NPC record (the game's list of the 64 computer-run people) with number args[0] and kind args[1], as the room data numbers ... |
 | `Scr_MoveEnemy` | Room script op 0x160: moves an enemy already in the room: the first active one whose two numbers from the room's enemy list (the set it was placed from, and ... |
 | `Script_SetBit` | Room script op 0x164: turns on mark args[0] of the world state's set flags (gWorldState.setFlags: on/off marks kept 32 to a number; what each marks depends on ... |
-| `func_00673B40` | Room script op 0x166: changes a setting of an enemy group the room places |
-| `func_00673B70` | Room script op 0x16A: lets waiting enemies start: for the first enemy group with scene flag args[0] and group number args[1], sets its "released" mark to ... |
+| `func_00673B40` | The PAL build reads the list into locals through a stepping copy of its pointer |
+| `func_00673B70` | The PAL build reads the list into locals through a stepping copy of its pointer |
 | `script_op_update_record_transform` | Room script op 0x168: moves the first enemy set (a group of enemies placed together) whose flag is args[0] and group number args[1] to the point args[2], ... |
 | `Script_SetItemCount` | Room script op 0x170: sets how many are left of the carried item args[0] (such as bullets) to args[1], at most the item's full count |
 | `Script_SetItemNoGlint` | Room script op 0x171: stops (args[1] 1) or lets (args[1] 0) the item at place args[0] sparkle (ItemPlace_SetNoGlint; the sparkle shows an item you can pick up) |
@@ -328,8 +345,6 @@ Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
 | `func_006DE5A0` | Answers 1 when this game runs the enemy, as Enemy_IsRunHere does, else 0 |
 | `func_006DEF60` | The check for a character's action 1, step 0xE1 (row 225 of the step-check table gActionOneStepChecks, run every frame a character is in that step): it has ... |
 | `Scr_GiveCindyExtraItems` | Script op: gives the character who plays Cindy (character 7) as many of item args[0] (300 to 302) as args[1], up to three in all, if she carries item 0x19D. ... |
-
-Drafts that do not match the game yet: `Script_RemoveNpc`.
 
 ### [scripts_2.c](scripts_2.c)
 
@@ -378,13 +393,13 @@ Drafts that do not match the game yet: `Script_RemoveNpc`.
 | `Script_SetZone4Value` | Room script op 0x107: sets one value of every kind 4 zone (one sort of the room's invisible areas; what it does is not known yet) whose second number is ... |
 | `script_op_set_global_byte_4bae89_bit1` | Room script op 0x10A: switches on the lowest mark (bit 0, value 1) of one game byte (at address 0x48C019; File 2's job runner sets the same byte to 3 for a ... |
 | `Script_ShowTimedText` | Room script op 0x132: shows text message args[0] on screen for 60 frames (2 seconds) |
-| `script_op_store_banked_halfword_4ba420` | Room script op 0x140: sets place args[1] of area list args[0] to args[2] |
+| `script_op_store_banked_halfword_4ba420` | The PAL build reads the list into locals through a stepping copy of its pointer |
 | `Scr_ReleaseEnemyGroup` | Room script op 0x165: switches enemy group args[0] off: it clears the group's mark in the world state's list of switched-on enemy groups (gWorldState.setFlags; ... |
 | `Script_PutBackItem` | Room script op 0x174: puts the item back at item place args[0] (a spot in the room where an item lies), with args[1] handed on to ItemPlace_PutBack (what that ... |
 | `Script_SetRoomVariantAndRefresh` | Room script op 0x5A: sets room args[0]'s variant (which version of the room loads) to args[1], then sets the rooms up again from the room script (func_00825E30 ... |
 | `func_006D0360` | Action 1 of the room script's Thanatos: sends his scenario message once (a message to the other players, sent the first time only), then runs this frame's ... |
 | `Enemy_StepTurnToPoint` | A step of the room script's Thanatos (action 1): turns him toward his goal point (motion 7 to turn one way, 8 the other, whichever is shorter) until the point ... |
-| `Enemy_RunActionWithTimer` | Action 2 of the room script's Thanatos: runs this frame's sub-step from his list of action-2 steps (by act[1]; his hit reactions and attacks) and counts down a ... |
+| `Enemy_RunActionWithTimer` | Action 2 of the room script's Thanatos: runs this frame's sub-step from his list of action-2 steps (by act[1]; his attacks) and counts down a timer of his ... |
 | `Enemy_IsTargetClose` | Tells whether the room script Thanatos's target is close enough to strike: within 200 game units when the target's condition (its health state) is 2 or 3, or a ... |
 | `Enemy_StartRandomAttack` | Picks a random row (0 to 15) for the next action pick, keeping it in the shared place Scr_PickRangeAction reads, and puts the room script's Thanatos in action ... |
 | `Enemy_ClassifyMotion` | Sorts the motion the room script's Thanatos is playing, for his hit step (Thanatos_TakeHitB): it looks at two particular motions (the first entries of two ... |
@@ -466,7 +481,7 @@ Drafts that do not match the game yet: `Script_RemoveNpc`.
 | `Scr_FlagIfCharacterIn` | Room script op 0xEB: sets our event flag args[2] when some player was last hit by a character of kind args[0] whose record holds args[1] as its second number ... |
 | `func_00671410` | Room script op 0xF0: switches off mark args[0] of the upper row of the drawing marks (a row of on/off marks that picks which room parts are drawn; door-sliding ... |
 | `func_00671690` | Room script op 0xF7: stores args[0] in one 16-bit number of the room's work area (at address 0x475078; what reads it is not known yet) |
-| `Scr_SetDoorZone` | Room script op 0xF8: on the door zone with id args[0], when it is kind 0, sets one of its values to args[1] and one of its marks to args[2] |
+| `Scr_SetDoorZone` | The PAL build reads the list into locals through a stepping copy of its pointer |
 | `Scr_MakeCharacterReact` | Room script op 0x100: our character plays reaction args[0] (a reaction is a short action the character plays, such as a flinch, by its number), with no number ... |
 | `func_00671810` | Room script op 0x103: sets one byte of player args[0]'s record to args[1] (what that byte does is not known yet) |
 | `Scr_CloseMenus` | Room script op 0x108: gives our character flag 0x400 (what it does is not known yet), stops the map and the status screen opening (two marks of the game's ... |
@@ -494,7 +509,7 @@ Drafts that do not match the game yet: `Script_RemoveNpc`.
 | `Enemy_IsTargetBlocked` | Tells whether something stands between Thanatos and his target: a wall of the room's collision shapes on the line between them (0x20FFFF picks which kinds of ... |
 | `Enemy_IsInBusyAction` | Tells whether the enemy's saved action (the action it saved before it slid away, which Enemy_StepReturnToPost takes up again) is 1, 5 or 6: the actions after ... |
 | `Thanatos_PlayMotionEvents` | Thanatos's animation events (enemy type 43): the sounds and attacks tied to frames of each animation |
-| `func_006D8C10` | Room script op 0xF8 in the per-player table (used in single play), the same steps as Scr_SetDoorZone: on the door zone with id args[0], when it is kind 0, sets ... |
+| `func_006D8C10` | The PAL build reads the list into locals through a stepping copy of its pointer |
 | `func_006D97F0` | Room script op 0x1A8 (424, found only in the per-player table used in single play): sets the partner mode of every computer-controlled partner to args[0] when ... |
 | `Script_SetPlayerStatusFlag` | Room script op 0x1AD (429, found only in the per-player table used in single play): for player args[0] (0 to 2) when in the game, sets one of the player's ... |
 | `Enemy_StepTurnAround` | A step of the room script's Thanatos (File 2's copy of func_006D0C00): plays motion 10 (0xA, his turn-round animation); when it ends it waits 2 sixtieths of a ... |
@@ -522,7 +537,7 @@ Drafts that do not match the game yet: `Script_RemoveNpc`.
 | `script_op_update_record_transform` | Room script op 0x168: moves the first enemy set (a group of enemies placed together) whose flag is args[0] and group number args[1] to the point args[2], ... |
 | `script_op_set_item_count_capped` | Room script op 0x170: sets how many are left of the carried item args[0] (such as bullets) to args[1], at most the item's full count |
 | `Scr_SetFlagIfHasItem` | Room script op 0x172: sets scene flag args[1] (a flag kept in the world state for this play-through) when our character carries item args[0], and clears it ... |
-| `func_006D1360` | A hit-reaction step of the room script's Thanatos (the first two entries of its list of reaction steps) |
+| `func_006D1360` | The first two attacks of the Thanatos a room's script drives, steps 0 and 1 of his action 2 (attack): he attacks with one of two motions |
 | `func_006D0150` | Sets up the room script's Thanatos as he appears: he targets the first player in play (kept in a shared place the steps read), gets his place and turn (the 4x4 ... |
 
 ### [scripts_12_f2.c](scripts_12_f2.c)
@@ -551,7 +566,7 @@ Drafts that do not match the game yet: `Script_RemoveNpc`.
 | `Scr_RemovePartner` | Room script op 0x1A9 (425, found only in the per-player table used in single play): takes computer-controlled partner args[0] out of the game: it sets five of ... |
 | `Enemy_StepWaitThenAct` | Waits out the enemy's second timer (frames, counting down by 1 each frame at 30 a second) in its current motion, then runs Enemy_RecoverFromHit |
 | `func_006DB4C0` | The room script Thanatos's version of Thanatos_StepMain: once his own step number (act[2]) is past its start, and a mark of his is clear (not known yet), he ... |
-| `func_006D1360` | File 2's copy of the room script Thanatos's hit-reaction step (File 1's func_006D1360, scripts_12_f1.c, has the same steps) |
+| `func_006D1360` | The first two attacks of the Thanatos a room's script drives, steps 0 and 1 of his action 2 (attack): he attacks with one of two motions |
 | `func_006DCF50` | Starts motion 5 (a reaction motion, by its number; blended over 5 motion frames) on the room script's Thanatos and plays it to its end, then hands over to ... |
 | `func_006DDFB0` | Picks a new action (four numbers) for the room script's Thanatos from a random row (0 to 15) of a fixed table, and starts its wait, unless another player's ... |
 | `func_006D4380` | When another player's game runs this enemy (online, each enemy is run by one player's PlayStation and the others copy it), sends it to action 5 (waiting) with ... |
@@ -618,8 +633,6 @@ Drafts that do not match the game yet: `Script_RemoveNpc`.
 |---|---|
 | `Script_ClearPlayerTally` | Room script op 0x115: sets the four players' points to 0 |
 | `Script_SumPlayerTally` | Room script op 0x116: adds up the four players' points (their scores, see op 0x115) into script counter args[0] (a number the room's script keeps) |
-
-Drafts that do not match the game yet: `task_slide_door_slot_along_z`.
 
 ### [scripts_22_f2.c](scripts_22_f2.c)
 
@@ -704,6 +717,7 @@ Drafts that do not match the game yet: `task_slide_door_slot_along_z`.
 |---|---|
 | `WaitIsOver` | Answers 1 when a script thread has no frames left to wait (wait is 0) |
 | `interpret_context_filtered_room_script` | Runs room script thread t (a thread: one of the script's parts that run side by side) until it waits or ends this frame |
+| `Script_RunForAllPlayers` | Runs room script thread t (Script_RunThread calls it) |
 | `query_first_context_selected_script_flag` | Answers whether story flag n of the first set is on for the character the script is running as (gScriptPlayerNo; 0 the room itself): for the room, the first ... |
 | `script_op_e3_condition_first_context` | Room script op 0xE3, an if: passes when story flag args[0] of the first set (see the file top) of the player the script is running as (gScriptPlayerNo; 0 the ... |
 | `script_op_ed_condition_first_flag` | Room script op 0xED, an if: with args[1] 1 it passes when story flag args[0] of the first set is on and the same flag of the second set (see the file top) off, ... |
@@ -713,19 +727,19 @@ Drafts that do not match the game yet: `task_slide_door_slot_along_z`.
 | `set_second_script_flag_in_selected` | Turns story flag n of the second set on, as set_first_script_flag_in_selected does for the first: for the room in all three characters' banks (3, 4 and 5; ... |
 | `clear_first_script_flag_in_selected` | Turns story flag n of the first set off (for the room, in all three characters' banks), the opposite of set_first_script_flag_in_selected |
 | `clear_second_script_flag_in_selected` | Turns story flag n of the second set off (for the room, in all three characters' banks), the opposite of set_second_script_flag_in_selected |
-| `script_op_route_global` | Room script op 0x0B in the per-player run: turns flag args[1] on (args[2] 1) or off (0) |
-| `script_op_route_second_context` | Room script op 0x0C in the per-player run: turns flag args[1] on (args[2] not 0) or off |
+| `script_op_route_global` | The PAL build reads the list into locals through a stepping copy of its pointer |
+| `script_op_route_second_context` | The PAL build reads the list into locals through a stepping copy of its pointer |
 | `script_op_1a1_set_single_actor_weight` | Room script op 0x1A1: gives a partner (a computer-run player) the behaviour profile args[2] (Partner_SetProfile): the partner in player slot args[1] (args[0] ... |
 | `script_op_1a4_set_active_single_actor` | Room script op 0x1A4: stops (args[1] 1) or restarts (args[1] 0) the brain of the computer-run partner in player slot args[0]: while stopped (its byte unkFF1 is ... |
 | `script_op_1a5_set_eight_active_single` | Room script op 0x1A5: with args[0] 1, every computer-run partner keeps running to the end of the way it follows (unk1034 1); with anything else it slows to a ... |
-| `script_op_1a6_set_single_actor` | Room script op 0x1A6: makes the partner in player slot args[0] want one thing above all while it carries item args[1] |
+| `script_op_1a6_set_single_actor` | The PAL build reads the list into locals through a stepping copy of its pointer |
 | `script_op_1a7_clear_single_actor` | Room script op 0x1A7: ends the rule op 0x1A6 gave the partner in slot args[0] (no item, no wish), so it chooses by its normal wishes again; then it picks its ... |
 | `script_op_1a8_set_eight_active_single` | Room script op 0x1A8: sets how hard the rooms are on every computer-run partner while you cannot see it: args[0] 0, 1 or 2 (any other value 0; kept in unk10A8) ... |
 | `script_op_1a9_deactivate_single_actor` | Room script op 0x1A9: the partner in slot args[0] leaves play, as when a scene takes it away: its status gets the values 0x20, 0x40, 0x80, 0x100 and 0x400 ... |
 | `script_op_1aa_condition_single_actor` | Room script op 0x1AA, an if: passes when the partner in slot args[0] is in room args[1] at wait place args[2] and within 30 game units of that place |
 | `BitTest` | Answers whether flag n of the list of flags a is on (not 0) or off (0); flags are kept 32 to a number |
 | `script_op_1ab_deactivate_selected_single` | Room script op 0x1AB: when the player the script runs as (gGame.playerNo, which Script_RunForAllPlayers sets to each character in turn) is a computer-run ... |
-| `script_op_1a0_select_single_resource` | Room script op 0x1A0: changes the partners' map of a room |
+| `script_op_1a0_select_single_resource` | The PAL build reads the list into locals through a stepping copy of its pointer |
 | `ScriptOp_SetZoneValue` | Room script op 0x50 in the per-player run: changes the key of a door: sets the item that opens it (args[1]; -2 none) on the room's door zones (a zone: an ... |
 | `script_op_f3_set_scene_half_66` | Room script op 0xF3: sets how hard the door with id args[0] is to pick: the row of lock-pick limits it uses (args[1]; kept at 0x66 of the door zone) |
 | `script_op_f0_clear_room_mask_byte` | Room script op 0xF0: the opposite of op 0xF1: turns off mark args[0] of the room it runs in, in the partners' map (the ways a partner may take test these ... |
@@ -741,8 +755,6 @@ Drafts that do not match the game yet: `task_slide_door_slot_along_z`.
 | `Script_StartPartnerThread` | For one of the first three characters: starts its script thread on the script of its room |
 | `Script_RunOwnRoomThread` | Starts the first character's script thread on room's script and runs it at once as our own player (gScriptOwner 2, player 1) |
 
-Drafts that do not match the game yet: `Script_RunForAllPlayers`.
-
 ### [start_zone_interaction.c](start_zone_interaction.c)
 
 | Function | What it does |
@@ -755,6 +767,47 @@ Drafts that do not match the game yet: `Script_RunForAllPlayers`.
 |---|---|
 | `Thanatos_ScriptedLeapAlongRoute` | A scripted Thanatos's run of leaps: like Thanatos_ScriptedJumpAtTarget it crouches, leaps up and comes down, but each time it comes down on the next waypoint ... |
 | `Thanatos_ScriptedJumpAtTarget` | The second Thanatos leaps up out of sight and comes down where its target stands, once, then goes on |
+
+### [thanatos_pick_action_from_table_f1.c](thanatos_pick_action_from_table_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Thanatos_PickActionFromTable` | Picks the actor's next action from D_007092F0 by whether its target is past 300 units, sets its wait timer, and starts motion 4 when entering action 6, step 1 ... |
+
+### [thanatos_scripted_chase_walk_step_f1.c](thanatos_scripted_chase_walk_step_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Thanatos_ScriptedChaseWalkStep` | A scripted Thanatos's chase walk (a step from its tables): like Thanatos_ChaseWalkStep it walks after its target, by the route map (Nav_NextPoint) while ... |
+
+### [thanatos_scripted_jump_at_target_f1.c](thanatos_scripted_jump_at_target_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Thanatos_ScriptedJumpAtTarget` | A scripted Thanatos's leap onto its target: it crouches (motion 5) unless already standing in motion 4, jumps up and forward with motion 0x11 (rising at 150, ... |
+
+### [thanatos_scripted_patrol_walk_step_f1.c](thanatos_scripted_patrol_walk_step_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Thanatos_ScriptedPatrolWalkStep` | A scripted Thanatos's patrol walk: it walks (motion 3) from route node to node, each time taking the neighbour most nearly ahead, steering at its own turn ... |
+
+### [thanatos_scripted_route_run_f1.c](thanatos_scripted_route_run_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Thanatos_ScriptedRouteAheadStep` | A scripted Thanatos walks the route ahead: from route point to route point, each time to the neighbour most nearly ahead (Nav_NeighbourToward), with motion 4 |
+| `Thanatos_ScriptedChaseRunStep` | A scripted Thanatos runs after its target for up to 4 seconds (then rests: action 2, step 3), steering at four times its turn speed |
 
 ### [thanatos_scripted_steps.c](thanatos_scripted_steps.c)
 

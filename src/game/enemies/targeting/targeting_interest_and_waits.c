@@ -63,7 +63,6 @@ void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b) {
     }
 }
 
-#ifdef NON_MATCHING   /* 7 of 77 instructions differ: the two factors' float registers (f1 and f2) are swapped */
 /* Returns a random wait, such as how long an enemy lies down after a hit, in frames (at least 1).
 
    When the game runs it: as an enemy's down or lying step starts (Licker_SetStepTimers, Dog_StartStepTimers and
@@ -72,23 +71,28 @@ void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b) {
    difficulty and kind, one of eight at random), turned into 60ths of a second (times 60), scaled by the percentage the
    weapon table D_006F79E0 holds for the weapon that hit the enemy, and halved by gFrameStep.
 
-   Code note: this C does what the original does, but does not yet rebuild the same machine code (two numbers sit in
-   swapped places), so the build uses the original's code here.
    Name: worked out from what it does (first given by a fan's label list).
 
    Games: Both games.
    Versions: Japanese. */
 s16 Enemy_RollWaitByDifficulty(Thing *t, u8 kind) {
     u16 r = random_number(1) & 7;
-    s16 n = (s16)(s32)(D_006F7740[gGameDifficulty[0] & 3][kind][r] * 60.0f * (D_006F79E0[t->hitWeapon] / 100.0f));
+    f32 scale;
+    f32 wait;
+    s16 n;
 
+    wait = D_006F7740[gGameDifficulty[0] & 3][kind][r];
+    wait *= 60.0f;
+    scale = D_006F79E0[t->hitWeapon];
+    scale /= 100.0f;
+    wait *= scale;
+    n = (s32)wait;
     n /= gFrameStep;
     if (n == 0) {
         n = 1;
     }
     return n;
 }
-#endif
 
 /* Returns a random short count from one row of the table D_006F7840 (1 to 4 in its rows), divided by gFrameStep (at
    least 1). Enemies' steps use it for how long or how many times an idle lasts (the alpha hunter's and the crow's,

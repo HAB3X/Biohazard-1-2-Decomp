@@ -405,3 +405,9 @@ void Char_HeldByZombie(DrawObjFull *o) {
         *(Vec3 *)by->carryMove = *(Vec3 *)o->lastMove;
     }
 }
+
+/* The motion of kicking a zombie off. */
+MotRef gKickOffMotions[1] = { { { 0x20, 0, 304, 304 } } };
+
+/* When the zombie's bites hurt while it holds on: three rows, each ended by 0xFF. */
+u8 gZombieBiteOrder[24] = { 6, 0, 1, 0, 1, 0, 1, 0xFF, 6, 0, 1, 0, 1, 0, 1, 0xFF, 6, 0, 1, 0, 1, 0, 1, 0xFF };

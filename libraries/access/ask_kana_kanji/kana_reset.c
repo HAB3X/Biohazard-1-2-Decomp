@@ -84,6 +84,10 @@ extern u8 D_006907CE[];
 extern void *hash_tab[80];
 
 void *memset(void *, int, u32);
+#ifdef VERSION_F1_US    /* in US File 1 the words after entry2code and roman_japan are variables of their own */
+extern s32 D_us_006100F0;
+extern s16 D_us_00610248;
+#endif
 
 /* Clears all of the typing engine's memory before it is set up: its settings, the dictionary's header, index and
    held pages, the short-term word list (the words the player picked lately), the typed text and every work area. The
@@ -99,15 +103,29 @@ void *memset(void *, int, u32);
 void reset_typing_engine(void) {
     s32 i;
 
+#ifdef VERSION_F1_US    /* US File 1 sets the two the other way round */
+    lock_mode = 1;
+    dic_fd = -1;
+#else
+
     /* The engine's settings and counters. Names are MH1's. Each D_ word is an engine value whose name and use are not
        known yet (MH1's list has no name for it either); each is set to 0. */
     dic_fd = -1;
     lock_mode = 1;
+#endif
     dic_rw = 0x8002;
     entry2code = (s32)D_006907CE;
+#ifndef VERSION_F1_US
     (&entry2code)[1] = 1;
+#endif
+#ifdef VERSION_F1_US
+    D_us_00610248 = 0x4000;
+#else
     *(s16 *)(&roman_japan + 1) = 0x4000;
+#endif
+#ifndef VERSION_F1_US
     roman_japan = 1;
+#endif
     kana_buf_size = 0x24;
     func_mode = 0;
     D_0023C1B4 = 0;
@@ -123,6 +141,10 @@ void reset_typing_engine(void) {
     suji_mode = 0;
     entry2upd = 0;
     henkan_mode = 0;
+#ifdef VERSION_F1_US    /* US File 1 sets these two after the zeroes */
+    D_us_006100F0 = 1;
+    roman_japan = 1;
+#endif
     ikkatsu_mode = 0;
     /* The reading and word areas first, then the dictionary's areas: header, index, held pages, the links and index
        of the short-term list, and its pages. */

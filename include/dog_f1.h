@@ -61,6 +61,11 @@ u16 Enemy_GetBearingToPlayer(Thing *t, s8 player);
 u16 Enemy_GetAngleFromPlayer(Actor *t, s8 player);
 s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 
+f32 flAbs(f32 x);
+void Dog_PickIdleStep(Thing *t);
+void Dog_StartStepTimers(Thing *t);
+s32 Enemy_ChooseAnswerToTarget(Thing *t, s32 range, s32 a, f32 far);
+
 void Dog_BiteHeldTarget(Thing *t);
 void Dog_StepBallisticRecoil(Thing *t);
 void Dog_LieDownAndTwitch();

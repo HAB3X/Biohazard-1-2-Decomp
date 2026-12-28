@@ -7666,10 +7666,14 @@ D_0023AC58 = 0x00249C50;
 D_0023AC60 = 0x00249C58;
 D_0023AC78 = 0x00249C90;
 D_0023AC80 = 0x00249C98;
-D_0023ACD8 = 0x00249D10;
-D_0023ACE0 = 0x00249D18;
-D_0023ACE8 = 0x00249D20;
-D_0023ACF0 = 0x00249D28;
+// src: BEHAVIOUR eight motions the G mutant flinches with in turn when it was hit on side 1 (GMutant_Flinch)
+gGMutantFlinchMotionsSide1 = 0x00249D10;
+// src: BEHAVIOUR the same for the other side
+gGMutantFlinchMotionsSide2 = 0x00249D18;
+// src: BEHAVIOUR eight motions the G mutant staggers with in turn when it was hit on side 1 (GMutant_Stagger)
+gGMutantStaggerMotionsSide1 = 0x00249D20;
+// src: BEHAVIOUR the same for the other side (GMutant_Stagger)
+gGMutantStaggerMotionsSide2 = 0x00249D28;
 D_0023AD10 = 0x00249D48;
 D_0023AD11 = 0x00249D49;
 D_0023AD18 = 0x00249D50;
@@ -8087,8 +8091,8 @@ D_0023BE74 = 0x0024B0BC;
 D_0023BE78 = 0x0024B0C0;
 // src: BEHAVIOUR game_setup.c comment 'the message (D_0035FFD0)', typed MsgWork *; func_005BDD10 reads ->frames, ->ended, ->scene
 gMsgWorkPtr = 0x0024B0C8;
-D_0023BE80 = 0x0024B0CC;
-D_0023BE84 = 0x0024B0D0;
+gMsgTakenCount = 0x0024B0CC;
+gMsgNamedCount = 0x0024B0D0;
 D_0023BE88 = 0x0024B0D4;
 D_0023BE8C = 0x0024B0D8;
 D_0023BE90 = 0x0024B0DC;
@@ -8176,7 +8180,8 @@ D_0023C018 = 0x0024B288;
 D_0023C01C = 0x0024B28C;
 D_0023C020 = 0x0024B290;
 D_0023C024 = 0x0024B294;
-D_0023C028 = 0x0024B298;
+// src: BEHAVIOUR the character the room script's Thanatos is after: its update copies its target here each frame (thanatos_f1.c)
+gScriptedThanatosTarget = 0x0024B298;
 D_0023C02C = 0x0024B29C;
 D_0023C034 = 0x0024B2A4;
 D_0023C038 = 0x0024B2FC;
@@ -10087,3 +10092,8 @@ D_00363910 = 0x00365090;
 D_003632F0 = 0x00364A70;
 D_00363310 = 0x00364A90;
 D_0037B9B0 = 0x00380130;
+ps2psj_sjiop_wk = 0x00209D80; // size:0x80
+ps2psj_sjiop_buf = 0x00209E00; // size:0x80
+dtx_svr = 0x00202C50; // size:0x220
+atanf_one = 0x00221B84; // size:0x4
+atanf_huge = 0x00221B88; // size:0x4

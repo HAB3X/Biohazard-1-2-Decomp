@@ -19,7 +19,7 @@ int GsPutIMR(unsigned long long imr);
 
 void SetGsCrt(short interlace, short omode, short ffmode);
 
-extern GsGParam gp;
+GsGParam gp = { 1, 2, 1, 3 };
 
 /* Resets the graphics chip and sets the kind of TV picture. The game calls it at start-up and when it changes screen
    mode.

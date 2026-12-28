@@ -42,7 +42,7 @@ typedef struct {
 extern Thing gEnemyPool[50];
 
 s32 apply_item_use_result(DrawObjFull *o, u8 item);
-s8 ItemSlot_CanUseByTypeFlag(u8 item, DrawObjFull *o);
+s32 ItemSlot_CanUseByTypeFlag(u8 item, DrawObjFull *o);
 s32 Char_PickAimTarget(DrawObjFull *o);
 
 /* Keeps a copy of last frame's collision sphere (its centre and size), and, while a change of sphere is under way,
@@ -86,71 +86,6 @@ void Actor_QueueTagged(Actor *o) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
-#ifdef NON_MATCHING   /* 202 instructions against 209, 170 differ: registers, and where the loop is set up */
-/* Finds the nth enemy a character can see, nearest first, or nothing (NULL). The enemy must be up and about (its
-   enemy flag 1 clear), within range (game units), at most 300 game units above and 100 below, not hidden, and within
-   half of fov (the width of the character's view, an angle; 0x10000 a full turn) of the character's heading: by the
-   direction kept in the relation tables (for each character and enemy, the distance and direction between them), or
-   with mode 1 by the line from the character's bone 11 to the bone others look at on the enemy.
-   Char_UpdateHeadLook and Player_SetStickButtons call it, so a character turns its head toward an enemy it sees.
-   Not finished: this C does not rebuild the original yet, so the build uses the original's machine code (170 of its
-   instructions differ: the compiler keeps values in other working places and sets the search up elsewhere).
-   Name: worked out from what it does.
-   How the games differ: File 2 has its own copy, not yet written as C.
-   Games: File 1 only.
-   Versions: Japanese. */
-Thing *Char_FindEnemyInView(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range) {
-    Vec3 eye;
-    Vec3 to;
-    s32 half;
-    u8 n;
-    u8 i;
-    Relation *rel;
-    Thing *t;
-    u8 *list;
-
-    i = 0;
-    n = 0;
-    if (o->type == ACTOR_TYPE_PLAYER) {
-        list = gEnemiesNearPlayer[o->kind];
-        rel = gPlayerRelations[o->kind];
-    } else {
-        list = gEnemiesNearNpc[o->kind];
-        rel = gNpcRelations[o->kind];
-    }
-    for (half = fov / 2; list[i] != 0xFF && i < 50; i++) {
-        t = &gEnemyPool[list[i]];
-        if (t == NULL || t->active == 0 || t->model == NULL || (t->enemyFlags & 1)) {
-            continue;
-        }
-        if (!(rel[list[i]].dist <= range) || !(t->pos[1] - o->pos[1] <= 300.0f) ||
-            !(o->pos[1] - t->pos[1] <= 100.0f) || (u8)rel[list[i]].hidden != 0) {
-            continue;
-        }
-        if (mode != 1) {
-            if (!(flAbs((s16)(rel[list[i]].angle - o->rot[1])) <= flAbs(half))) {
-                continue;
-            }
-        } else {
-            eye = *(Vec3 *)ACTOR_BONES(o)[0xB]->world[3];
-            if (((FlBone **)t->model->blockTable)[0] != NULL) {
-                to = *(Vec3 *)((FlBone **)t->model->blockTable)[t->lookBone]->world[3];
-            } else {
-                to = *(Vec3 *)t->pos;
-            }
-            if (!(flAbs((s16)((s16)Geom_HeadingTo(&eye.x, &to.x) - o->rot[1])) <= flAbs(half))) {
-                continue;
-            }
-        }
-        if (n == nth) {
-            return t;
-        }
-        n++;
-    }
-    return NULL;
-}
-#endif
 
 /* Moves a character by its speed for this frame (game units a frame, given along its own forward, sideways and up
    lines): turned by its angles, scaled by its width and depth unless movement flag 8 ("skip the size scaling") is on
@@ -221,8 +156,8 @@ void Char_UpdateMatrix(DrawObjFull *o) {
 /* Uses the item in hand. First it clears the top status mark (0x80000000; this function clears it every frame). Our
    own player uses the item when apply_item_use_result allows; a computer-run person first asks whether it may
    (ItemSlot_CanUseByTypeFlag: 0 plays a refusal sound, 1 needs apply_item_use_result too); another player's character
-   (online) uses it at once. The use itself is func_0062CF10 (not turned into
-   C yet). Players_AfterUpdate and Actors_UpdateInOurRoom call it every frame.
+   (online) uses it at once. The use itself is Char_FireHeldWeapon. Players_AfterUpdate and Actors_UpdateInOurRoom call
+   it every frame.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -235,11 +170,18 @@ void Char_UpdateHeldItem(DrawObjFull *o) {
     }
     if (o->type == ACTOR_TYPE_PLAYER && o->kind == gGame.playerNo) {
         if (apply_item_use_result(o, item) != 0) {
-            func_0062CF10(o, item);
+            Char_FireHeldWeapon(o, item);
         }
     } else {
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+        /* SLES_515.89, as File 2: another player's item that could not be used (its flag 0x40, Item_UseOne). */
+        if (o->type == ACTOR_TYPE_PLAYER && (gRoomItems[item].flags & 0x40) != 0) {
+            request_actor_sound_or_class1_remap(o, 1);
+            return;
+        }
+#endif
         if (o->type == ACTOR_TYPE_NPC) {
-            switch (ItemSlot_CanUseByTypeFlag(item, o)) {
+            switch ((s8)ItemSlot_CanUseByTypeFlag(item, o)) {
             case 0:
                 request_actor_sound_or_class1_remap(o, 1);
                 return;
@@ -250,7 +192,7 @@ void Char_UpdateHeldItem(DrawObjFull *o) {
                 break;
             }
         }
-        func_0062CF10(o, item);
+        Char_FireHeldWeapon(o, item);
     }
 }
 

@@ -260,12 +260,12 @@ s32 run_settings_screens(void) {
            (answer 1) is Yes. gMenuPad.pressed holds the buttons that went down this frame, one bit (an on/off switch
            inside the number) for each button; "& CTRL_..." tests one of them. */
         gNetSettingsWork->timer++;
-        if (gMenuPad.pressed & CTRL_MENU_CANCEL) {
+        if (gMenuPad.pressed & NET_PAD_BACK) {
             /* Cancel button: take the question away, play the "back" sound and return to the list. */
             gNetSettingsWork->msg = YN_MSG_NONE;
             request_network_menu_sound_event_one();
             gNetSettingsStep = NETSET_STEP_LIST;
-        } else if (gMenuPad.pressed & CTRL_CONFIRM) {
+        } else if (gMenuPad.pressed & NET_PAD_OK) {
             /* Confirm button. On Yes: play the "confirm" sound, close the screens and tell the caller the player
                left (-1). */
             if (gNetSettingsWork->answer != 0) {
@@ -296,7 +296,7 @@ s32 run_settings_screens(void) {
            "confirm" sound, closes the screens, puts the cursor the online menus share back at 0, and tells the
            caller the player left (-1). */
         gNetSettingsWork->timer++;
-        if ((gMenuPad.pressed & CTRL_CONFIRM) || (gMenuPad.pressed & CTRL_MENU_CANCEL)) {
+        if ((gMenuPad.pressed & NET_PAD_OK) || (gMenuPad.pressed & NET_PAD_BACK)) {
             request_net_menu_sound_0a();
             end_settings_screens();
             gNetCommonCursor[0] = 0;
@@ -306,7 +306,7 @@ s32 run_settings_screens(void) {
     case NETSET_STEP_ERROR_LIST:
         /* Step 9: the "damaged file" message is on screen over the list. Confirm or cancel takes it away, with the
            "confirm" sound, and the list (step 5) takes over. */
-        if ((gMenuPad.pressed & CTRL_CONFIRM) || (gMenuPad.pressed & CTRL_MENU_CANCEL)) {
+        if ((gMenuPad.pressed & NET_PAD_OK) || (gMenuPad.pressed & NET_PAD_BACK)) {
             gNetSettingsStep = NETSET_STEP_LIST;
             gNetSettingsWork->msg = YN_MSG_NONE;
             request_net_menu_sound_0a();

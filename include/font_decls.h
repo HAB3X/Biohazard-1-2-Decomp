@@ -34,7 +34,9 @@ s32 cluts;
 s32 glyphs;
 s32 glyphBytes;
 s32 fontSize;
-s32 pad[3];
+s32 glyphCount;     /* 0x28: with a Unicode font only (the US and PAL discs): see DrawList */
+s32 pages;          /* 0x2C */
+s32 unicode;        /* 0x30 */
 } FontInfo;
 typedef struct {
 s16 used;

@@ -19,6 +19,11 @@
 #include "options.h"
 #include "object.h"
 #include "model.h"
+#ifdef VERSION_F1_PAL
+#define MODEL_WORK 0x3FF000
+#else
+#define MODEL_WORK 0x2FF000
+#endif
 #include "collection_f2.h"
 #include "game_setup.h"
 #include "engine_controllers_and_keyboard_decls.h"
@@ -344,7 +349,7 @@ void load_scenario_effects(void) {
     D_00363950.unk20 = 0;
     D_00363950.unk24 = 0;
     D_00363950.model = &D_00389750;
-    buf = (u8 *)(gOptions.workMemory + 0x2FF000);
+    buf = (u8 *)(gOptions.workMemory + MODEL_WORK);
     memset(name, 0, 0x20);
     sprintf(name, D_002382E0, gOptions.scenario);
     if (gOptions.useArchives != 0) {
@@ -768,7 +773,7 @@ void load_file_list_screen_model(void) {
     sprintf(model, D_00238310, language);
     sprintf(picture, D_00238320, language);
     /* The model's slot, and the data's block that draws with it (no entries yet; its table at 0x301100 in). */
-    slot = (Slot1468 *)(gOptions.workMemory + 0x2FF000);
+    slot = (Slot1468 *)(gOptions.workMemory + MODEL_WORK);
     slot->buf = record_pool_reserve(0x200, 0xA);
     slot->unk818 = NULL;
     screen = (EffectData *)(gOptions.workMemory + 0x301000);

@@ -37,28 +37,24 @@ s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
    When the game runs it: before its leap (Neptune_WaitForPlayerStep). In: t, the shark. Out: nothing.
    Name: worked out from what it does.
 
-   Code note: this C does what the original does, but it does not yet rebuild the same machine code (9 small
-   differences: the original keeps its random numbers in other places and sets one value a step later), so the
-   build uses the original's code here.
-
    Games: File 1 only.
    Versions: Japanese. */
-#ifdef NON_MATCHING /* 9 places differ: the random numbers are kept elsewhere, and one value is set a step later */
 void Neptune_PickStartPosition(Thing *t) {
-    u32 pick;
-    u32 n;
+    u16 pick;
+    u16 place;
 
-    FIELD(t, u32, 0x38) = 0x43E10000; /* its x place (pos[0]) = 450.0, written as the raw number the game stores for
-                                         450.0, as the original does */
+    t->pos[0] = 450.0f;
     t->pos[2] = gNeptuneTarget->pos[2];
     t->rot[1] = 0x4000;
-    pick = ((random_number(1) & 0xFFFF) % 3U) & 0xFFFF;
-    if (pick != 0) {
-        n = ((random_number(1) & 0xFFFF) % 20U) & 0xFFFF;
-        t->pos[2] = (f32)0x1644 + 100.0f * (f32)n;
+    pick = random_number(1);
+    pick %= 3u;
+    if (pick == 0) {
+        return;
     }
+    place = random_number(1);
+    place %= 20u;
+    t->pos[2] = 5700 + 100.0f * place;
 }
-#endif
 
 /* Action 3, steps 0 to 2: the shark flinches from a hit.
 

@@ -179,9 +179,15 @@ DrawObjFull *user;
     ItemSlot *s;
 
     s = &gRoomItems[(u8)item];
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+    s->flags &= ~0x40;    /* SLES_515.89 and the US discs mark (0x40) an item that could not be used */
+#endif
     r = 0;
     res = 0;
     if (s->active == 0 || s->count <= 0) {
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+        s->flags |= 0x40;
+#endif
         return 0; /* empty slot, or nothing left */
     }
     if (s->owner != 0) {
@@ -191,6 +197,11 @@ DrawObjFull *user;
         }
         if (s->count > 0 && r) {
             if (r == 1) {
+#ifdef VERSION_F1_PAL
+                if (disabled_feature_query_zero(0x4E) != 0) {    /* SLES_515.89: a setting that keeps the count */
+                    s->count++;
+                }
+#endif
                 s->count--;
             }
             res = 1;
@@ -257,6 +268,11 @@ DrawObjFull *user;
         /* It worked: take one off, and the last one goes when the item gets used up. */
         if (s->count > 0 && r) {
             if (r == 1) {
+#ifdef VERSION_F1_PAL
+                if (disabled_feature_query_zero(0x4E) != 0) {    /* SLES_515.89: a setting that keeps the count */
+                    s->count++;
+                }
+#endif
                 s->count--;
             }
             res = 1;
@@ -863,79 +879,5 @@ s32 Char_TickTimedItems(DrawObjFull *o) {
         }
     }
     return r;
-}
-#endif
-#ifdef NON_MATCHING   /* the original's jump table is indexed with addi, ours with addiu */
-
-/* Records a combination in the player's file (the game's log of what each player did; Log_EventRecordWithValues),
-   for the ones the file lists.
-
-   Not finished: this C does not rebuild the original yet (the original reaches its list of item cases with a
-   slightly different instruction), so the build uses the original's machine code.
-   When the game runs it: after Item_Combine combined two items.
-   In: kind, the combination kind; arg, the item made; x, the item that went in (for George's medicines); o, the
-   character. Out: nothing. Only the player at this machine records anything.
-   George (kinds 15 and 16) records each medicine he mixes, one event each: 19 recovery medicine, 20 antidote, 21
-   hemostat, 22 large recovery medicine, 23 antivirus, 24 large antivirus (0x13-0x18). David (kinds 17-19) records each
-   weapon he makes: 26 spear, 27 flame spray, 28 hammer, 29 a handgun (handgun or handgun SG), 30 shotgun
-   (0x1A-0x1E). Anyone making the firebomb (kinds 9 and 10) records event 25 (0x19).
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
-void Item_RecordCombineInFile(s16 kind, s16 arg, s16 x, DrawObjFull *o) {
-    u8 c;
-
-    if (is_locally_controlled_actor(o) == 0) {
-        return;
-    }
-    c = o->character;
-    if (c == CHARACTER_GEORGE && (kind == 15 || kind == 16)) {
-        switch (arg) {
-        case 0x136:
-            Log_EventRecordWithValues(0x13, (u16)x, 0);
-            return;
-        case 0x13A:
-            Log_EventRecordWithValues(0x14, (u16)x, 0);
-            return;
-        case 0x137:
-            Log_EventRecordWithValues(0x15, (u16)x, 0);
-            return;
-        case 0x13B:
-            Log_EventRecordWithValues(0x16, (u16)x, 0);
-            return;
-        case 0x13C:
-            Log_EventRecordWithValues(0x17, (u16)x, 0);
-            return;
-        case 0x13D:
-            Log_EventRecordWithValues(0x18, (u16)x, 0);
-            return;
-        }
-        return;
-    }
-    if (c == CHARACTER_DAVID && ((u32)(kind - 0x11) < 2 || kind == 0x13)) {
-        switch (arg) {
-        case 0x71:
-            Log_EventRecordWithValues(0x1A, 0, 0);
-            return;
-        case 0x1D:
-            Log_EventRecordWithValues(0x1B, 0, 0);
-            return;
-        case 0x73:
-            Log_EventRecordWithValues(0x1C, 0, 0);
-            return;
-        case 1:
-        case 0:
-            Log_EventRecordWithValues(0x1D, 0, 0);
-            return;
-        case 0xB:
-            Log_EventRecordWithValues(0x1E, 0, 0);
-            return;
-        }
-        return;
-    }
-    if ((kind == 9 || kind == 10) && arg == 0x72) {
-        Log_EventRecordWithValues(0x19, 0, 0);
-    }
 }
 #endif

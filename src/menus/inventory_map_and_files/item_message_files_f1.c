@@ -7,6 +7,7 @@
    Versions: Japanese. */
 
 #include "common.h"
+#include "menu_ver.h"
 #include "object.h"
 #include "thing.h"
 #include "gamedecl.h"
@@ -63,11 +64,6 @@ s32 open_map_view(void *map);
 
 void collect_unowned_flagged_item_positions(void);
 
-extern PosPoolEntry gPositionRecords[];
-
-/* Stores a position record in the 64-entry pool, reusing the slot of an active record with the same id, or the first
-   free slot, or the last slot after shifting the others down. */
-void store_position_record(PosPoolEntry *rec);
 u8 *ItemSlot_GetInfo(u8 id, void *base);
 
 
@@ -79,10 +75,19 @@ u8 *ItemSlot_GetInfo(u8 id, void *base);
 s32 test_room_seen(s32 unused, s32 room) {
     MapData *m = &gMapData;
 
+#ifdef VERSION_F1_PAL
+    /* SLES_515.89 has File 2's form. */
+    if (gMapData.loaded == 0) {
+        return 0;
+    }
+    return m->seen[room] != 0;
+#else
+
     if (gMapData.loaded != 0 && m->seen[room] != 0) {
         return 1;
     }
     return 0;
+#endif
 }
 
 /* Loads the item message files: itmsg.dat (into D_0023BFC0), the scenario's itmsg<number>.dat (D_0023BFC4; from the
@@ -245,7 +250,7 @@ u8 *SpecialItem_CopyName(s32 n) {
     if (D_0023BFD0 == NULL) {
         return NULL;
     }
-    String_CopyInverted((s8 *)D_0023BFD0 + n * 0x108 + 4, (s8 *)D_00720770);
+    String_CopyInverted((s8 *)D_0023BFD0 + n * JP_WEST(0x108, 0x100) + 4, (s8 *)D_00720770);
     return D_00720770;
 }
 
@@ -257,7 +262,7 @@ u8 *copy_special_item_description(s32 n) {
     if (D_0023BFD0 == NULL) {
         return NULL;
     }
-    String_CopyInverted((s8 *)D_0023BFD0 + n * 0x108 + 0x18, (s8 *)D_00720680);
+    String_CopyInverted((s8 *)D_0023BFD0 + n * JP_WEST(0x108, 0x100) + JP_WEST(0x18, 0x2E), (s8 *)D_00720680);
     return D_00720680;
 }
 
@@ -289,12 +294,15 @@ void remember_far_player_position(s32 p) {
 }
 
 /* Clears an object's notes (372 bytes) and marks it in use. Which objects is not known yet; the menu's opener
-   (func_006AE420, not named yet) calls it.
+   (Menu_Open) calls it.
    Games: File 1 only.
    Versions: Japanese. */
 void func_006AE3D0(u8 *o) {
     memset(o, 0, 0x174);
     FIELD(o, u8, 4) = 1;
+#ifdef VERSION_F1_PAL
+    FIELD(o, s16, 6) = -1;
+#endif
 }
 
 /* Answers the open menu page's number, counted from 0. Name: worked out from what it does.
@@ -339,7 +347,7 @@ s32 ItemMenu_GetCellListKind(s32 idx, u8 *base) {
    Called every frame of the item page, for each item.
    Games: File 1 only.
    Versions: Japanese. */
-s32 item_shows_count(s32 flags, s32 id) {
+s32 item_shows_count(u32 flags, s32 id) {
     if (!(gRuleBits[0] & 1)) {
         if (((flags & 1) && (id < 0x64 || (u32)(id - 0x190) <= 1)) || (flags & 0xC02)) {
             return 1;
@@ -378,50 +386,6 @@ void draw_menu_backdrop_and_border(void) {
    Versions: Japanese. */
 void empty_context_callback(void) {
 }
-#ifdef NON_MATCHING /* 1 word: the original leaves a nop in the delay slot of the type-5 test; ours fills it */
-
-/* Puts a position record (a place on the map to mark) into the table of 64: a kind 5 record goes in as kind 4; a record
-   with the same id is replaced when it is kind 4 (else the new one is dropped); when the table is full, the oldest
-   record is dropped to make room. The kind's top mark (0x80) marks a record in use. Which map marks kinds 4 and 5 are
-   is not known yet. Name: worked out from what it does.
-   Called when an item's place is noted for the map.
-   Games: File 1 only.
-   Versions: Japanese. */
-void store_position_record(PosPoolEntry *rec) {
-    PosPoolEntry *e;
-    s32 i;
-    PosPoolEntry *src;
-    s32 n;
-
-    if (rec->type == 5) {
-        rec->type = 4;
-    }
-    for (i = 0, e = gPositionRecords; i < 64; i++, e++) {
-        if (e->type & 0x80) {
-            if (e->id == rec->id) {
-                if ((e->type & 0x7F) != 4) {
-                    return;
-                }
-                deactivate_first_position_record(e->id);
-                break;
-            }
-        } else {
-            break;
-        }
-    }
-    if (i >= 0x40) {
-        e = gPositionRecords;
-        src = &gPositionRecords[1];
-        for (n = 0; n < 63; n++) {
-            *e = *src;
-            src++;
-            e++;
-        }
-    }
-    *e = *rec;
-    e->type = (e->type & 0x7F) | 0x80;
-}
-#endif
 
 /* Gathers the places of the items nobody holds, for the map (collect_unowned_flagged_item_positions). Name: worked out
    from what it does.

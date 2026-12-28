@@ -22,14 +22,14 @@
 
 extern NpcRecord gNpcRecords[];
 
-void func_00600A70(Npc *n);
+void Npc_WalkRouteToNextRoom(Npc *n);
 /* match: (kept this way to rebuild the original exactly) a function the original calls without handing it anything is
    declared with no list of what it takes. */
 
-/* File 2: state 0 of the first kind of NPC (its update is func_006A07D0), once, when it is placed. It sets marks 1 and
-   8 on its saved record (what they stand for is not known yet), clears its scene steps and actions, sets its way to 0
-   (standing), and moves it on to state 1 (start). Its scene starts at step 0, 20 or 40 by its setting at byte 0x105C
-   (3, 6 or 9; what that setting is is not known yet).
+/* File 2: state 0 of the first kind of NPC (models 0x12, 0x66 and 0x6A; its update is func_006A07D0), once, when it is
+   placed. It sets marks 1 and 8 on its saved record (what they stand for is not known yet), clears its scene steps and
+   actions, sets its way to 0 (standing), and moves it on to state 1 (start). Its scene starts at step 0, 20 or 40 by
+   its setting at byte 0x105C (3, 6 or 9; what that setting is is not known yet).
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A08C0(ActorF2 *a) {
@@ -37,28 +37,28 @@ void func_006A08C0(ActorF2 *a) {
 
     npc = &gNpcRecords[a->unkFD1];
     npc->flags |= 9;
-    a->unkFEF = 0;
-    a->unkFEE = 0;
-    a->unkFED = 0;
-    a->unkFEC = 0;
+    a->scriptStep[3] = 0;
+    a->scriptStep[2] = 0;
+    a->scriptStep[1] = 0;
+    a->scriptStep[0] = 0;
     a->act[0] = 0;
     a->act[1] = 0;
     a->act[2] = 0;
     a->act[3] = 0;
-    a->unkFD4 = 0;
-    a->unkFD3 = 0;
-    a->unkFEB = 1;
+    a->wayStep = 0;
+    a->way = 0;
+    a->state = 1;
     ActorF2_EnterState(a, 0);
     switch (a->unk105C) {
     case 3:
     default:
-        a->unk1168 = 0;
+        a->scriptPhase = 0;
         break;
     case 6:
-        a->unk1168 = 20;
+        a->scriptPhase = 20;
         break;
     case 9:
-        a->unk1168 = 40;
+        a->scriptPhase = 40;
         break;
     }
 }
@@ -76,7 +76,7 @@ void func_006A09C0(Npc *n) {
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A09D0(Npc *n) {
-    func_00600A70(n);
+    Npc_WalkRouteToNextRoom(n);
 }
 
 /* State 3 of the first kind of NPC (dying): waits to see whether it recovers or dies.
@@ -94,12 +94,12 @@ void func_006A09E0(Npc *n) {
 void func_006A0A00(void) {
 }
 
-/* State 6 of the second kind of NPC: it walks to the end of its route and into the next room.
+/* State 6 of the second kind of NPC (model 0x2F): it walks to the end of its route and into the next room.
 
    Games: File 2 only.
    Versions: Japanese. */
-void func_00712FB0(Npc *n) {
-    func_00600A70(n);
+void Npc2F_WalkRoute(Npc *n) {
+    Npc_WalkRouteToNextRoom(n);
 }
 
 /* State 3 of the second kind of NPC (dying): waits to see whether it recovers or dies.
@@ -119,7 +119,7 @@ void func_00712FE0(void) {
 
 /* File 2: takes an NPC out of the scene: its saved record is marked not placed (bit 0 of the record's byte 7 cleared),
    its way goes back to 0 (standing; ActorF2_EnterState sets the way, not the NPC's state at byte 0xFEB), and it is
-   hidden. Called from File 2 code still in assembly.
+   hidden.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

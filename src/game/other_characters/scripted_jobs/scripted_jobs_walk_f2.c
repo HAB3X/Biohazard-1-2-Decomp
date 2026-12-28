@@ -30,7 +30,7 @@ void reset_command_steps_to_two_and_send(Npc *n);
 void func_006F8380(Npc *n);
 void func_006F8350(Npc *n);
 void func_006F8330(Npc *n);
-void func_006F8340(Npc *n);
+void Npc37_WalkRoute(Npc *n);
 void func_006F8360(Npc *n);
 void func_006F8370(Npc *n);
 
@@ -81,7 +81,7 @@ void func_006F80B0(Npc *n) {
         func_006F8330(n);
         break;
     case 6:
-        func_006F8340(n);
+        Npc37_WalkRoute(n);
         break;
     case 7:
         func_006F8360(n);

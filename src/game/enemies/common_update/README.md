@@ -14,6 +14,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [char_step_paired_grab_f1.c](char_step_paired_grab_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_HeldFacingEnemy` | Being held (action 5), step 2: the character stands turned to the enemy that holds it |
+
 ### [common_update.c](common_update.c)
 
 | Function | What it does |
@@ -190,6 +198,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Enemy_ApplyMessage` | Applies the message `msg` to its enemy set, by its kind; one that we sent ourselves is left alone |
 | `Enemy_WriteMessage` | Writes the message of kind `kind` about an enemy, by its kind, and counts it; not for one that is only ours, or that is in another room than its set |
+
+### [enemy_pack_interest_rows_f1.c](enemy_pack_interest_rows_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_PackInterestRows` | Keeps the four highest player and NPC interest scores on an enemy and packs their slot and kind bits |
 
 ### [enemy_packed_place_messages_f2.c](enemy_packed_place_messages_f2.c)
 

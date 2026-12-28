@@ -29,8 +29,8 @@
 #include "game_enemies_licker_decls.h"
 #include "game_enemies_regis_licker_decls.h"
 
-
-
+/* The bone of its model that its tongue hangs on. */
+#define REGIS_TONGUE_BONE 28
 
 /* Action 1: idle. Runs the current step (0 idle, 1 turn to face the target, 2 wait safe from hits) from its table of
    idle steps (jtbl_006D64A8). Its update (RegisLicker_Update) runs it every frame it is in action 1.
@@ -61,7 +61,7 @@ void RegisLicker_IdleStep(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (t->timer1 > 0) {
             t->timer1--;
         } else if (Enemy_PickTarget(t, 0xFA)) {
@@ -93,7 +93,7 @@ void RegisLicker_WaitInvulnerableStep(Thing *t) {
         if (--t->timer1 < 0) {
             RegisLicker_SetAction(t, 1, 0);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -114,13 +114,11 @@ void RegisLicker_RunAttackAction(Thing *t) {
    When the game runs it: once a frame while it is in action 2, step 0.
    In: t, the licker. Out: nothing; when the animation ends it goes back to idling.
 
-   The pieces, by the number in act[2]: 0 aims (RegisLicker_AimTongueSlash), makes the tongue able to hurt and plays
-   its cry (sound 0x3E of its bank); 1 plays a single animation; 2 plays the mix of two animations. In 1 and 2 the
-   tongue's bone (the second of its model's bone list at 0x890) is stretched along its length by the amount worked
-   out when aiming.
+   The pieces, by the number in act[2]: 0 aims (RegisLicker_AimTongueSlash), makes the tongue able to hurt and plays its
+   cry (sound 0x3E of its bank); 1 plays a single animation; 2 plays the mix of two animations. In 1 and 2 the tongue's
+   bone is stretched along its length by the amount worked out when aiming (tongueStretch). The slash is played at the
+   attack speed of its speed row (gEnemySpeedsColumn2[speedRow][0]).
    Name: worked out from what it does.
-
-   How the games differ: the stretch is kept at 0xC40 in File 1 and 0xC5C in File 2.
 
    Games: Both games.
    Versions: Japanese. */
@@ -129,25 +127,25 @@ void RegisLicker_PitchedAttackStep(Thing *t) {
     case 0:
         t->act[2]++; /* on to the next piece */
         RegisLicker_AimTongueSlash(t);
-        t->parts[33] &= 0xFE; /* the byte at 0x115 (contactFlags): mark 1 off, so its attack may touch someone */
+        t->contactFlags &= 0xFE; /* contact on: its tongue can touch someone */
         Sound_StartFromBank(t, 0x3E, 1); /* its cry: sound 0x3E of its bank */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
             RegisLicker_SetAction(t, 1, 0);
         }
-        if (FIELD(t, f32, VER(0xC40, 0xC5C)) != 1.0f) {
-            flmatScaleFactor33((Mat44 *)(*(u8 **)((u8 *)t->model + 0x890) + 0x40), 1.0f, 1.0f,
-                               FIELD(t, f32, VER(0xC40, 0xC5C)));
+        if (t->tongueStretch != 1.0f) {
+            flmatScaleFactor33((Mat44 *)((FlBone **)t->model->blockTable)[REGIS_TONGUE_BONE]->local, 1.0f, 1.0f,
+                               t->tongueStretch);
         }
         break;
     case 2:
         if (RegisLicker_TickBlendedMotion((DrawObjFull *)t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
             RegisLicker_SetAction(t, 1, 0);
         }
-        if (FIELD(t, f32, VER(0xC40, 0xC5C)) != 1.0f) {
-            flmatScaleFactor33((Mat44 *)(*(u8 **)((u8 *)t->model + 0x890) + 0x40), 1.0f, 1.0f,
-                               FIELD(t, f32, VER(0xC40, 0xC5C)));
+        if (t->tongueStretch != 1.0f) {
+            flmatScaleFactor33((Mat44 *)((FlBone **)t->model->blockTable)[REGIS_TONGUE_BONE]->local, 1.0f, 1.0f,
+                               t->tongueStretch);
         }
         break;
     }
@@ -178,7 +176,7 @@ void RegisLicker_Flinch(Thing *t) {
         RegisLicker_StartMotion(t, t->act[3] + 0xB, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             RegisLicker_AfterHitStep(t);
         }
         break;

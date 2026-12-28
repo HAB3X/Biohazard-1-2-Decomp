@@ -33,7 +33,6 @@
 #include "ctrl_bits.h"
 #include "enums/actor_type.h"
 
-s32 Grid_FindUnder(u8 *area, f32 *pos);
 void Char_SendOwnUpdate();
 #ifdef VERSION_F2
 void Grid_ResetPush(u8 i);
@@ -42,5 +41,6 @@ void Char_Heal();
 #include "row_views_f2.h"
 extern PlayerByte D_47C9F0[];
 #endif
+s32 Grid_FindUnder(s8 *out, f32 *pos);
 
 #endif

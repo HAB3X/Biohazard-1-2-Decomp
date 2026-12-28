@@ -51,6 +51,25 @@
 #include "enums/actor_type.h"
 #include "game_not_sorted_yet_types.h"
 
+/* Puts o's floor under the spot at, keeping o where it is.
+   File 1 only. */
+static inline void Char_FloorUnder(DrawObjFull *o, f32 *at) {
+    Vec3 keep;
+
+    keep = *(Vec3 *)o->pos;
+    *(Vec3 *)o->pos = *(Vec3 *)at;
+    o->pos[1] = keep.y;
+    Char_UpdateFloor(o);
+    *(Vec3 *)o->pos = keep;
+}
+
+/* File 1 only. */
+static inline void Vec_AddTo(f32 *d, f32 *a, f32 *b) {
+    d[0] = a[0] + b[0];
+    d[1] = a[1] + b[1];
+    d[2] = a[2] + b[2];
+}
+
 /* An effect's part lists (Obj250L.partIds and parts).
    match: (kept this way to rebuild the original exactly) both are reached through one pointer, as in the original;
    the game plays the same. */
@@ -124,7 +143,7 @@ void MotEvent_Footstep(s32 frame, DrawObjFull *o, s32 se, f32 speed);
 void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed);
 void request_sound_on_frame_crossing(s32 frame, DrawObjFull *o, s32 unused, s32 se, f32 speed);
 void MotEvent_Attack(s32 frame, DrawObjFull *o, s32 what, s32 b, f32 speed);
-void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
+void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, u16 b, s32 c, f32 speed);
 
 /* One channel group of a camera chunk: the channels in the mask share these keys. */
 typedef struct CutEntry {
@@ -157,7 +176,6 @@ extern Obj250L *gRoomModelList;
 void Effect_PushPartTowardCamera(Obj250L *p, EffectPart *part, f32 dist);
 void Effect_InitParts(Obj250L *p, void *def, void *parts, s32 mask);
 void Effect_UpdateStandard(Obj250L *p);
-
 
 void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 color, s32 size, u8 *text);
 
@@ -1026,8 +1044,8 @@ void func_00547F30(Thing *t) {
     jtbl_006D53C8[t->act[0]](t);
 }
 
-/* The every-frame update of a room effect (func_00548520 makes them; what they look like is not known yet): runs the
-   step it is in from the room-effect step table (jtbl_006D5480, the same table as D_006D5480: 0 set up
+/* The every-frame update of a room effect (Effect_SpawnThrownLiquid makes them; what they look like is not known yet):
+   runs the step it is in from the room-effect step table (jtbl_006D5480, the same table as D_006D5480: 0 set up
    (func_005488D0), 1 wait, then show (Effect_WaitThenShow), 2 follow its animation track, 3 free).
    Games: Both games.
    Versions: Japanese. */
@@ -1373,7 +1391,7 @@ s32 Char_HasItem198(DrawObjFull *o) {
     return 1;
 }
 
-/* Each frame of a burst piece made by spawn_table_counted_directional_type19_effect_burst_candidate: runs the step it
+/* Each frame of a burst piece made by Effect_SpawnBurstForward: runs the step it
    is in from its step table jtbl_006D5BD8. What the pieces look like is not known yet.
    Games: Both games.
    Versions: Japanese. */
@@ -1946,6 +1964,113 @@ void create_delayed_sample_effect(Mat44 *basis, f32 *pos, u8 variant) {
     }
 }
 
+#ifdef VERSION_F1
+/* Makes the contact effect of a style (0 to 8) at pos, following a copy of m when given: styles 3 and 7 are made by
+   Effect_CreateOwnedByMode (modes 0 and 4); the others are a standard effect of resource 0xA, 0xB, 0xC, 0xE, 0x11
+   or (style 5 with src's timer0 set) 0x13, whose first part is drawn plainly and the rest with flag 0x800; style 6
+   adds a second, turned half round, at D_006D7B18 from pos in m's frame.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
+void Effect_SpawnContactStyle(Obj250L *src, Mat44 *m, f32 *pos, s32 style) {
+    Vec3 v = D_006D7B18;
+    void *table[2];
+    Mat44 rot;
+    Obj250L *p;
+    PartTab *tab;
+    ContactDef *def;
+    ContactPartDef *parts;
+    ContactPart *e;
+    s16 id;
+    s32 i;
+
+    switch (style) {
+    case 5:
+        if (src->timer0 != 0) {
+            id = 0x13;
+            break;
+        }
+    case 0:
+        id = 0xA;
+        break;
+    case 1:
+        id = 0xC;
+        break;
+    case 2:
+        id = 0xB;
+        break;
+    case 3:
+        Effect_CreateOwnedByMode(src, (f32 *)m, pos, 0, 0);
+        return;
+    case 7:
+        Effect_CreateOwnedByMode(src, (f32 *)m, pos, 4, 0);
+        return;
+    case 6:
+        flmatInit(&rot);
+        Mtx_SetAngles(0, 0x8000, 0, &rot);
+        flmatMul33_2(&rot, m);
+        flvecApplyMat33_2(&v, m);
+        v.x += pos[0];
+        v.y += pos[1];
+        v.z += pos[2];
+        Effect_SpawnStandard(&rot, &v.x, 1, 0xE, -1, 0x1A193);
+    case 4:
+        id = 0xE;
+        break;
+    case 8:
+        id = 0x11;
+        break;
+    default:
+        return;
+    }
+    if ((p = Effect_AllocForId(id)) == NULL) {
+        return;
+    }
+    Effect_SelectVariant(p, id, -1);
+    Effect_FindDefinition((s32)p, table, (u16)p->unk206);
+    def = table[0];
+    parts = table[1];
+    p->active = 1;
+    p->update = Effect_UpdateStandard;
+    p->unk4 = 0;
+    p->draw = Effect_DrawQueuedPart;
+    p->unk1FF = 1;
+    *(Vec3 *)p->ofs = *(Vec3 *)pos;
+    p->mtx = NULL;
+    if (m != NULL) {
+        flmatCopy((f32 *)&p->mtxCopy, (f32 *)m);
+        p->mtx = &p->mtxCopy;
+    }
+    p->timer0 = 0;
+    p->timer1 = def->unk12;
+    p->timer2 = 0;
+    p->timer3 = 0;
+    p->nparts = 0;
+    p->unk1F4 = D_00363950;
+    p->unk1F8 = *(s32 *)((u8 *)p->unk1F4 + 0x18);
+    p->flags = 0x1A193;
+    tab = (PartTab *)p->partIds;
+    for (i = 0; i < def->nparts; i++, parts++) {
+        if ((e = Effect_TakePart()) != NULL) {
+            e->owner = p;
+            e->unk2 = Effect_FindModelIndex(parts->unk4);
+            e->unk1 = parts->unk5;
+            tab->ids[i] = parts->unk6;
+            tab->parts[i] = e;
+            p->nparts++;
+            if (i == 0) {
+                e->unk4 = 0x1A193;
+            } else {
+                e->unk4 = 0x1A993;
+            }
+        } else {
+            tab->ids[i] = -1;
+            tab->parts[i] = NULL;
+        }
+    }
+}
+#endif
+
 /* When player 1's shot or blow hits something (only for an owner whose kind, its player number, is 0): builds the
    direction the hit effect faces and makes the hit effect. Kind 1 faces the hit surface and always makes the normal
    effect. Kind 2 faces back along the shot; on a floor of kind 0x81 (water, both bits set) it makes the table hit with
@@ -1969,7 +2094,7 @@ void Eff_SpawnPlayerHitByFloor(ContactBasisHit *h, f32 *pos, f32 *nrm,
             m.m[3][2] = 0.0f;
             m.m[3][1] = 0.0f;
             m.m[3][0] = 0.0f;
-            spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate(
+            Effect_SpawnWeaponHit(
                 (Character *)h->owner, (f32 *)&m, &h->pos, h->effectKind);
             break;
         case 2:
@@ -1987,7 +2112,7 @@ void Eff_SpawnPlayerHitByFloor(ContactBasisHit *h, f32 *pos, f32 *nrm,
                 Effect_SpawnTableHitWithSound(
                     h->owner, 0, up, h->effectKind);
             } else {
-                spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate(
+                Effect_SpawnWeaponHit(
                     (Character *)h->owner, (f32 *)&m, (Vec3 *)pos, h->effectKind);
             }
             break;
@@ -2111,8 +2236,179 @@ void Eff_SpawnAtItemSlotOffset(ItemObj *item, s32 slot, s32 resId) {
     }
 }
 
-#ifndef VERSION_F2
+#ifdef VERSION_F1
+/* Walks on through a doorway: steps forward for the spot's walk-on distance (motion kind 0x44, 0xA for action 0x68),
+   the model's root pulled back by what is left of it, keeping the floor of the spot; action 0x68 first plays the door's
+   model program and motion 0x2051 for 60 frames (30 at double speed). Then it stands.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
+void Char_WalkOnThroughDoorway(DrawObjFull *o) {
+    Vec3 v;
+    u8 *model;
 
+    o->moveFlags |= 0xD;
+    o->flags |= 0x10000;
+    o->unk31[1] = 0xFF;
+    if ((FIELD(o, u32, CHR(0xCE8)) & 0xFF000000) != 0xFF000000) {
+        o->castsShadow = 0;
+    }
+    if (o->doorAction == 0x31) {
+        o->flags |= 0x4000000;
+    }
+    if (Char_TakeMotionChange(o)) {
+        o->act[3] = 0;
+    }
+    switch (o->act[3]) {
+    case 0:
+        o->act[2] = 0;
+        Player_SetHealthClass(o);
+        o->unkD10[0] = 1;
+        Char_SaveStart(o);
+        o->motionSpeed = 1.0f;
+        o->motion = 0;
+        o->rot[1] = o->standHeading;
+        start_actor_ce8_highbyte_increase(o, 0, gOptions.halfRate ? 15 : 30);
+        o->castsShadow = 0;
+        v.x = 0.0f;
+        v.y = 0.0f;
+        v.z = o->walkOn;
+        flvecRotY(&v, D_00239D30 * (f32)(s32)(u16)o->rot[1] / 65536.0f);
+        Vec_AddTo(o->pos, o->pos, (f32 *)&v);
+        *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
+        o->moveSum[2] = o->walkOn;
+        switch (o->act[1]) {
+        case 0x68:
+            o->motionKind = 0xA;
+            Actor_StartDoorModelProgram(o, o->doorModel);
+            or_primary_motion_track_flags_82(o);
+            Char_StartMotion(o, 0x2051, 0.0f, 0.0f);
+            Actor_SetTrackRestartMarks(o);
+            o->act[3] = 1;
+            o->timer0 = gOptions.halfRate ? 30 : 60;
+            break;
+        default:
+            o->motionKind = 0x44;
+            Char_StepWalk(o);
+            o->act[3] = 2;
+            o->timer0 = 0;
+            break;
+        }
+        Char_FloorUnder(o, o->standPos);
+        o->moveSum[2] -= flAbs(o->rootMove[2]);
+        if (!(o->moveSum[2] <= 0.0f)) {
+            model = (u8 *)o->model;
+            *(f32 *)(*(u8 **)(model + 0x828) + 0x124) -= o->moveSum[2];
+            *(f32 *)(*(u8 **)(model + 0x828) + 0x78) -= o->moveSum[2];
+            o->rootMove[0] = 0.0f;
+            o->rootMove[1] = 0.0f;
+            o->rootMove[2] = 0.0f;
+        } else {
+            o->unk31[1] = gOptions.halfRate ? 30 : 60;
+            o->rootMove[0] = 0.0f;
+            o->rootMove[1] = 0.0f;
+            o->rootMove[2] = 0.0f;
+            o->motionKind = 0;
+            o->actionFlags &= ~1;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[2] = 1;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+            Actor_SetTrackRestartMarks(o);
+        }
+        break;
+    case 1:
+        if (o->timer0 == 0) {
+            o->act[3] = 2;
+            o->act[2] = 0;
+            o->flags |= 2;
+            or_primary_motion_track_flags_82(o);
+            o->motionKind = 1;
+            Char_StepWalk(o);
+            o->motionKind = 0x44;
+        } else {
+            o->timer0--;
+            Actor_AdvanceMotionTracks(o, 1.0f);
+        }
+        if (o->act[1] == 0x68) {
+            o->motionKind = 0xA;
+        }
+        Char_FloorUnder(o, (f32 *)(*(u8 **)((u8 *)o->model + 0x828) + 0x30));
+        o->moveSum[2] -= flAbs(o->rootMove[2]);
+        if (!(o->moveSum[2] <= 0.0f)) {
+            model = (u8 *)o->model;
+            *(f32 *)(*(u8 **)(model + 0x828) + 0x124) -= o->moveSum[2];
+            *(f32 *)(*(u8 **)(model + 0x828) + 0x78) -= o->moveSum[2];
+            o->rootMove[0] = 0.0f;
+            o->rootMove[1] = 0.0f;
+            o->rootMove[2] = 0.0f;
+        } else {
+            o->unk31[1] = gOptions.halfRate ? 30 : 60;
+            o->rootMove[0] = 0.0f;
+            o->rootMove[1] = 0.0f;
+            o->rootMove[2] = 0.0f;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+            Char_SendUpdate(o, 1);
+            o->motionKind = 0;
+            o->actionFlags &= ~1;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[2] = 1;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+            Actor_SetTrackRestartMarks(o);
+        }
+        break;
+    case 2:
+        o->motionKind = 1;
+        Char_StepWalk(o);
+        o->motionKind = 0x44;
+        if (o->act[1] == 0x68) {
+            o->motionKind = 0xA;
+        }
+        Char_FloorUnder(o, (f32 *)(*(u8 **)((u8 *)o->model + 0x828) + 0x30));
+        o->moveSum[2] -= flAbs(o->rootMove[2]);
+        if (!(o->moveSum[2] <= 0.0f)) {
+            model = (u8 *)o->model;
+            *(f32 *)(*(u8 **)(model + 0x828) + 0x124) -= o->moveSum[2];
+            *(f32 *)(*(u8 **)(model + 0x828) + 0x78) -= o->moveSum[2];
+            o->rootMove[0] = 0.0f;
+            o->rootMove[1] = 0.0f;
+            o->rootMove[2] = 0.0f;
+        } else {
+            o->unk31[1] = gOptions.halfRate ? 30 : 60;
+            o->rootMove[0] = 0.0f;
+            o->rootMove[1] = 0.0f;
+            o->rootMove[2] = 0.0f;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+            Char_SendUpdate(o, 1);
+            o->motionKind = 0;
+            o->actionFlags &= ~1;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[2] = 1;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+            Actor_SetTrackRestartMarks(o);
+        }
+        break;
+    }
+}
+#endif
+
+#ifndef VERSION_F2
 /* Step 1 of a pose job (D_006D5E70; the pose job is kind 12 of the job table of Outbreak and Hellfire), once: for
    args[0] 0x30, 0x31, 0x33 or 0x34 gives the character one of four fixed spots to walk to (place in game units,
    heading where 0x10000 is a full turn, and how near counts as there: 200 or 210 game units) and queues reaction 0x18
@@ -2157,4 +2453,27 @@ void Job_InitFourTargetPoses(Job *j, Character *o) {
         }
     }
 }
+#endif
+
+#ifndef VERSION_F2
+/* func_0055F560's steps: start, move, end. */
+void (*jtbl_006D5BD8[3])(Thing *t) = {
+    (void (*)(Thing *t))Effect_InitSpinningParticle, (void (*)(Thing *t))Effect_UpdateScatteredFragment,
+    (void (*)(Thing *t))Effect_Release,
+};
+#endif
+
+#ifdef VERSION_F2
+/* func_0055F560's steps: start, move, end. */
+void (*jtbl_006D5BD8[3])(Thing *t) = {
+    (void (*)(Thing *t))Effect_InitSpinningParticle, (void (*)(Thing *t))Effect_UpdateScatteredFragment,
+    (void (*)(Thing *t))Effect_ReturnToPool,
+};
+#endif
+
+#ifndef VERSION_F2
+/* Where Effect_SpawnContactStyle puts its effect.
+   Games: File 1 only.
+   Versions: Japanese. */
+Vec3 D_006D7B18 = { 0.0f, 0.0f, -106.362f };
 #endif

@@ -6,6 +6,7 @@
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #include "common.h"
+#include "menu_ver.h"
 #include "keyboard_functions.h"
 #include "online_lobby_menus_decls.h"
 #include "cri/string_2.h"
@@ -140,10 +141,10 @@ s32 ConfigName_ConfirmOrRename(NameScreen *screen, NameEditor *w) {
         if (cursor_nav_byte(&screen->choice, 1, 2) != 0) {
             break;
         }
-        if (input_pressed(0x20)) {
+        if (input_pressed(PAD_OK)) {
             request_bank12_sound_by_event(1);
             w->step++;
-        } else if (input_pressed(0x10)) {
+        } else if (input_pressed(PAD_BACK)) {
             request_bank12_sound_by_event(2);
             clear_overlay_callback_pool();
             create_overlay_layout_lists(9);

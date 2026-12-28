@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* BOTH GAMES | game > combat > hit shapes > actor_pushing.c */
 /* Characters, NPCs and enemies pushing each other apart when they overlap.
 
@@ -92,6 +93,16 @@ void Actors_UpdatePushing(void) {
     CharRequest_ClearQueue();
 }
 
+/* match: the shape's middle read as a struct, so the compiler keeps the addresses of two of its members on the stack */
+typedef struct {
+    f32 v[3];
+} Vec3Wrap;
+
+typedef struct {
+    u8 pad[0x28];
+    Vec3Wrap mid; /* HitShape.middle */
+} MidWrap;
+
 /* Finds the registered actor of the kinds in `mask` that actor o (registered as entry i, with hit shape `shape`)
    overlaps most, and pushes the pair apart (push_actor_pair_apart) when o is a character, an NPC or an enemy. Returns 1
    when the exact test says the two overlap; when it does not, a character or an enemy has its pair counter
@@ -100,32 +111,34 @@ void Actors_UpdatePushing(void) {
    (hasTarget and targetId, which the partners' thinking reads).
    Each pair of shapes is tested by what they are (`how`): sphere against sphere, capsule against sphere either way
    round, or capsule against capsule.
-   Draft: the C is not exact (the original keeps the address of two members of the shape on the stack).
-   Both games. */
-#ifdef NON_MATCHING   /* registers and the stack: the original keeps two members of the shape on the stack */
+   Games: File 1 only.
+   Versions: Japanese. */
+#ifndef VERSION_F2 /* File 2 has its own in resolve_body_overlap_f2.c */
 u8 resolve_body_overlap(DrawObjFull *o, HitShape *shape, u16 mask, s8 i) {
-    f32 centre[3];
-    f32 end2[3];
     f32 end1[3];
+    f32 end2[3];
+    f32 centre[3];
     f32 push[3];
     f32 toCentre[3];
     HitShape otherShape;
-    ShadowDef *def;
-    DrawObjFull *other;
+    DrawObjFull *hit;
     s32 k;
     s32 best;
-    s32 how;
     s32 bestHow;
     u8 overlap = 0;
+    f32 dist;
+    f32 reach;
     f32 most;
     f32 gap;
-    f32 reach;
-    f32 dist;
 
     best = -1;
     bestHow = best;
     most = kEpsilon;
     for (k = 0; k < D_0023BD94; k++) {
+        DrawObjFull *other;
+        ShadowDef *def;
+        s32 how;
+
         if (!(mask & D_00386650[k].kind)) {
             continue;
         }
@@ -162,8 +175,8 @@ u8 resolve_body_overlap(DrawObjFull *o, HitShape *shape, u16 mask, s8 i) {
         }
         if (D_00386650[i].kind == HIT_KIND_CHARACTER) {
             toCentre[0] = centre[0] - shape->middle[0];
-            toCentre[1] = centre[1] - shape->middle[1];
-            toCentre[2] = centre[2] - shape->middle[2];
+            toCentre[1] = centre[1] - ((MidWrap *)shape)->mid.v[1];
+            toCentre[2] = centre[2] - ((MidWrap *)shape)->mid.v[2];
             if (flvecInnerProduct(o->forward, toCentre) < 0.0f) {
                 continue;
             }
@@ -175,30 +188,18 @@ u8 resolve_body_overlap(DrawObjFull *o, HitShape *shape, u16 mask, s8 i) {
     if (best < 0) {
         return 0;
     }
-    other = D_00386650[best].obj;
-    build_hit_shape(other, &otherShape, best);
+    hit = D_00386650[best].obj;
+    build_hit_shape(hit, &otherShape, best);
     memset(push, 0, sizeof(push));
     switch (bestHow) {
     case 0:
-#ifdef VERSION_F2
-        overlap = test_sphere_overlap(shape->middle, otherShape.middle, shape->radius, otherShape.radius, push);
-#else
         overlap = test_sphere_overlap(shape->radius, otherShape.radius, shape->middle, otherShape.middle, push);
-#endif
         break;
     case 1:
-#ifdef VERSION_F2
         overlap = test_capsule_sphere_overlap(shape, otherShape.middle, push, otherShape.radius);
-#else
-        overlap = test_capsule_sphere_overlap(otherShape.radius, shape, otherShape.middle, push);
-#endif
         break;
     case 2:
-#ifdef VERSION_F2
         overlap = test_capsule_sphere_overlap(&otherShape, shape->middle, push, shape->radius);
-#else
-        overlap = test_capsule_sphere_overlap(shape->radius, &otherShape, shape->middle, push);
-#endif
         Vec3_Scale(push, push, -1.0f);
         break;
     case 3:
@@ -208,19 +209,19 @@ u8 resolve_body_overlap(DrawObjFull *o, HitShape *shape, u16 mask, s8 i) {
     if (overlap) {
         if (o->type == ACTOR_TYPE_PLAYER) {
             o->hasTarget = 1;
-            o->targetId = (s32)other;
+            o->targetId = (s32)hit;
         }
-        if (other->type == ACTOR_TYPE_PLAYER) {
-            other->hasTarget = 1;
-            other->targetId = (s32)o;
+        if (hit->type == ACTOR_TYPE_PLAYER) {
+            hit->hasTarget = 1;
+            hit->targetId = (s32)o;
         }
     }
     if (D_00386650[i].kind == HIT_KIND_CHARACTER || D_00386650[i].kind == HIT_KIND_ENEMY) {
         if (overlap) {
             push_actor_pair_apart(i, best, push);
-            return overlap;
+        } else {
+            o->unk1E0[1] = 0;
         }
-        o->unk1E0[1] = 0;
     } else if (overlap) {
         o->pos[0] = o->prevPos[0];
         o->pos[2] = o->prevPos[2];
@@ -307,11 +308,18 @@ void push_actor_pair_apart(s8 ki, s8 kj, f32 *push) {
    90 in File 2, and an enemy what its type does (gEnemyWeightsOffline offline, gEnemyWeightsOnline online).
    Both games. */
 u8 Actor_GetPushWeight(void *actor) {
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+    /* match: SLES_515.89 needs the weight declared before the copy of the table */
+    DrawObjFull *obj = actor;
+    u8 weight = 0;
+    Bytes8 partnerWeights = gPartnerWeights;
+#else
     DrawObjFull *obj = actor;
     /* Written this way so it rebuilds the original exactly; the game plays the same. match: the table is copied into
        a local first, as the original does */
     Bytes8 partnerWeights = gPartnerWeights;
     u8 weight = 0;
+#endif
 
     switch (obj->type) {
     case ACTOR_TYPE_PLAYER:

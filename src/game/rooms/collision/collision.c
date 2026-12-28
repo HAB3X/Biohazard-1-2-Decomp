@@ -51,8 +51,6 @@ typedef struct {
     f32 v[3];
 } CollVec;
 
-extern u8 D_004747C0[0x10][0x60];   /* the room's door switches (0x60 bytes each, part of D_00470090); byte 1 is 2
-                                       when the door is shut, byte 0x14 is 2 when it is fully open */
 #ifdef VERSION_F2   /* File 2's names for the lock state and lock group tables */
 #define D_00470928 D_00475078
 #define D_00472FB0 D_477700
@@ -60,12 +58,11 @@ extern u8 D_004747C0[0x10][0x60];   /* the room's door switches (0x60 bytes each
 extern s16 D_00472FB0[][VER(24, 32)]; /* 2-bit lock groups by room and kind; File 2 has wider rows */
 extern u16 D_00470928[];
 
-s32 Coll_TriangleCounts(CollTri *t, u32 want, u32 skip, s32 open);
 s16 Coll_ResolveHits(CollSweep *s, f32 *push);
 s32 Coll_DoorLockAhead(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal);
 
 s32 Coll_SweepCrossesPlane(CollSweep *s, const f32 *n, const f32 *p, f32 *out);
-void func_00340630(const f32 *a, const f32 *b, const f32 *p, f32 *out);
+s32 func_00340630(const f32 *a, const f32 *b, const f32 *p, f32 *out);
 s32 Coll_SphereVsTriangle(CollSweep *s, CollTri *t, f32 *hit, f32 *n);
 s8 Coll_PushOutVector(CollSweep *s, f32 *out, s8 k);
 
@@ -182,79 +179,6 @@ s32 Coll_IsPointInTriangle(CollTri *t, const f32 *p) {
     }
     return 0;
 }
-/* Coll_TriangleCounts: Coll_ stands for collision.
-   Whether wall triangle t counts for this test: 1 yes, 0 no.
-   In: want and skip each hold kinds (one bit per kind, in the low half: the low 16 of the 32 bits) and flags (the
-   high half); open is 1 when a door that is opening should still count as solid.
-   When the game runs it: for each wall near a moving character (Coll_SweepSphereContacts) and each wall a line is
-   tested against (Coll_CellTriangleBlocksSegment).
-   A triangle counts when its kind is one want asks for, it has one of want's flags, it has none of skip's kinds or
-   flags, and its flags are not switched off (gCollGrids.offFlags[0]). A door triangle (kind 1) is solid while its
-   door is shut; with open, also while the door is moving.
-   Name: worked out from what it does.
-   Code note: not yet rebuilt exactly (NON_MATCHING): the compiled code differs in where it keeps its numbers, and in
-   the number of the 0xFFFF test, so the game uses the original's own code.
-   Games: Both games.
-   Versions: Japanese. */
-#ifdef NON_MATCHING
-s32 Coll_TriangleCounts(CollTri *t, u32 want, u32 skip, s32 open) {
-    s32 ok = 0;
-    s32 i;
-    u32 k;
-    s32 j;
-    u32 info;
-    u32 hi;
-
-    /* its kind must be one of want's (a one-byte value is never 0xFFFF, so this test always passes, as written in the
-       original) */
-    if ((u8)want != 0xFFFF) {
-        for (i = 0; i < 16; i++) {
-            if (((u16)want & (1 << i)) && *(u8 *)&t->info == i) {
-                ok = 1;
-            }
-        }
-    }
-    if (ok == 0) {
-        return 0;
-    }
-    /* it must have one of want's flags */
-    info = t->info;
-    hi = info & 0xFFFF0000;
-    if (!(hi & want)) {
-        return 0;
-    }
-    /* none of skip's kinds or flags, and not switched off */
-    if ((u8)skip != 0xFFFF) {
-        for (j = 0; j < 16; j++) {
-            if (((u16)skip & (1 << j)) && (info & 0xFF) == j) {
-                return 0;
-            }
-        }
-    }
-    if (hi & skip) {
-        return 0;
-    }
-    if (hi & gCollGrids.offFlags[0]) {
-        return 0;
-    }
-    /* a door: its switch number is in bits 24 to 27 of the info word (the triangle's packed description) */
-    if ((info & 0xFF) == 1) {
-        k = ((hi >> 16) & 0xF00) >> 8;
-        /* D_004747C0, the room's door switches: byte 0x14 is 2 when the door is fully open */
-        if (open != 0 && D_004747C0[k][0x14] != 2) {
-            return 1;
-        }
-        /* byte 1 is 2 when the door is shut: then only a triangle with flag 0x40 counts */
-        if (D_004747C0[k][1] == 2) {
-            if (!((hi >> 16) & 0x40)) {
-                return 0;
-            }
-        }
-    }
-    return 1;
-}
-#endif
-
 /* Turns a triangle's info word (its packed description: the kind in the lowest bits, the flags in the high half, the
    top 16 of its 32 bits) into the form the wall tests take: its flags with its kind (0 to 15) as one of 16 on/off
    marks, so it can be compared with a "want" or "skip" word.
@@ -481,39 +405,51 @@ s32 Coll_DoorLockAhead(u8 *o, f32 *off, u16 ang, f32 *hit, f32 *normal) {
     }
     return 0;
 }
+/* How many of the walls it tried last Coll_SweepSphereContacts remembers. */
+#define RECENT_WALLS 20
+
+/* Whether wall t is one of the n in list.
+   Games: Both games.
+   Versions: Japanese. */
+static inline s32 is_listed(CollTri *t, CollTri **list, s32 n) {
+    s32 i;
+    s32 found = 0;
+
+    for (i = 0; i < n; i++) {
+        if (t == list[i]) {
+            found = 1;
+        }
+    }
+    return found;
+}
+
 /* Tests a moving character, as a ball of radius r going from "from" to "to", against the walls, and works out the
    push that keeps it out of them. The game runs it each time a character moves (Char_MoveCollSphere).
    In: want, skip and open, which walls count (see Coll_TriangleCounts).
-   Out: push, the push back out of the walls; n and q, the point and facing of the last wall touched; the number of
-   walls hit (0 when "to" is outside the room's grid).
-   Step by step: the walls in the four grid squares round "to" (the quarter of its square it is in picks which
-   four, or more squares for a big ball), then the room objects' own triangles; each wall counts once (a short list
-   of recent ones and the list of hits); Coll_SphereVsTriangle notes each touch; Coll_ResolveHits turns them into
-   the push.
+   Out: push, the push back out of the walls; hitPoint and hitNormal, the point and facing of the last wall touched; the
+   number of walls hit (0 when "to" is outside the room's grid).
+   It tests the walls in four grid squares, two by two, round "to" (for a small ball the quarter of its square it is in
+   picks which four), then the room objects' own triangles; each wall counts once (a short list of recent ones and the
+   list of hits). Coll_SphereVsTriangle notes each touch and Coll_ResolveHits turns them into the push.
    Name: worked out from what it does (first given by a fan's label list).
-   Code note: not yet rebuilt exactly (NON_MATCHING): 141 of the original's 427 compiled instructions differ, so the
-   game uses the original's own code.
    Games: Both games.
    Versions: Japanese. */
-#ifdef NON_MATCHING
-s32 Coll_SweepSphereContacts(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *q,
-                                                           u32 want, u32 skip, s32 open) {
+s32 Coll_SweepSphereContacts(f32 *from, f32 *to, f32 *hitPoint, f32 r, f32 *push, f32 *hitNormal, u32 want,
+                             u32 skip, s32 open) {
     CollSweep sw;
     CollVec p;
-    CollTri *recent[20];
+    CollTri *recent[RECENT_WALLS];
+    s32 i;
     CollTri **list;
-    CollTri *t;
-    f32 *off;
+    s32 quad;
+    s32 found;
     s32 nrecent;
     s32 nhit;
-    s32 found;
-    s32 cells;
-    s32 quad;
-    s32 half;
-    s32 i;
     s32 j;
+    s32 cells;
+    CollTri *t;
     s32 k;
-    s32 m;
+    u32 width;
 
     if (Coll_IsOverGrid0(to) == 0) {
         return 0;
@@ -531,27 +467,28 @@ s32 Coll_SweepSphereContacts(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *
     *(CollVec *)sw.from = *(CollVec *)from;
     sw.r = r;
     sw.len = flvecCalcDistance(sw.pos, sw.from);
-    /* how many squares across the ball covers (2 for a small ball: then the quarter of the square picks the four) */
-    if (gCollGrids.g[0].cellDepth >= gCollGrids.g[0].cellWidth) {
-        cells = (s32)(2.0f * r / (f32)gCollGrids.g[0].cellWidth) + 2;
+    /* How many squares across the ball covers: 2 for a ball no wider than a square.
+       match: the width is stored inside the test; stored before it, 9 registers differ. */
+    if ((width = gCollGrids.g[0].cellWidth) <= gCollGrids.g[0].cellDepth) {
+        cells = (s32)(2.0f * r / (f32)width) + 2;
     } else {
         cells = (s32)(2.0f * r / (f32)gCollGrids.g[0].cellDepth) + 2;
     }
     if (cells == 2) {
         quad = Coll_CellQuarter(to);
     }
-    /* D_006DB1C0: for each quarter of a square, which way (in squares, x and z) the four squares to test lie */
-    off = D_006DB1C0[quad];
-    half = cells / 2;
+    /* D_006DB1C0: for each quarter of a square, which way (in squares, x and z) the four squares to test lie.
+       @bug: a ball wider than a square starts the four squares one or more back, but still tests only two by two, so
+       it can miss a wall on its far side. */
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
             p = *(CollVec *)to;
             if (cells == 2) {
-                p.v[0] += (f32)gCollGrids.g[0].cellWidth * off[0];
-                p.v[2] += (f32)gCollGrids.g[0].cellDepth * off[1];
+                p.v[0] += (f32)gCollGrids.g[0].cellWidth * D_006DB1C0[quad][0];
+                p.v[2] += (f32)gCollGrids.g[0].cellDepth * D_006DB1C0[quad][1];
             } else {
-                p.v[0] -= (f32)half * (f32)gCollGrids.g[0].cellWidth;
-                p.v[2] -= (f32)half * (f32)gCollGrids.g[0].cellDepth;
+                p.v[0] -= (f32)(cells / 2) * (f32)gCollGrids.g[0].cellWidth;
+                p.v[2] -= (f32)(cells / 2) * (f32)gCollGrids.g[0].cellDepth;
             }
             p.v[0] += (f32)(gCollGrids.g[0].cellWidth * i);
             p.v[2] += (f32)(gCollGrids.g[0].cellDepth * j);
@@ -565,69 +502,49 @@ s32 Coll_SweepSphereContacts(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *
                     continue;
                 }
                 if (nrecent != 0) {
-                    found = 0;
-                    for (m = 0; m < nrecent; m++) {
-                        if (t == recent[m]) {
-                            found = 1;
-                        }
-                    }
+                    found = is_listed(t, recent, nrecent);
                     if (found) {
                         continue;
                     }
                 }
                 if (nhit != 0) {
-                    found = 0;
-                    for (m = 0; m < nhit; m++) {
-                        if (t == D_0070F120[m]) {
-                            found = 1;
-                        }
-                    }
+                    found = is_listed(t, gHitWalls, nhit);
                 }
                 if (found) {
                     continue;
                 }
-                if (Coll_SphereVsTriangle(&sw, t, n, q)) {
-                    D_0070F120[nhit++] = t;
+                if (Coll_SphereVsTriangle(&sw, t, hitPoint, hitNormal)) {
+                    gHitWalls[nhit++] = t;
                 }
                 recent[nrecent++] = t;
-                if (nrecent >= 20) {
+                if (nrecent >= RECENT_WALLS) {
                     nrecent = 0;
                 }
             }
         }
     }
     /* then the room objects' triangles, the same way */
-    for (k = 0, t = gObjectTris; k < gObjectTriCount; k++, t++) {
+    for (i = 0, t = gObjectTris; i < gObjectTriCount; t++, i++) {
         if (!Coll_TriangleCounts(t, want, skip, 0)) {
             continue;
         }
         if (nrecent != 0) {
-            found = 0;
-            for (m = 0; m < nrecent; m++) {
-                if (t == recent[m]) {
-                    found = 1;
-                }
-            }
+            found = is_listed(t, recent, nrecent);
             if (found) {
                 continue;
             }
         }
         if (nhit != 0) {
-            found = 0;
-            for (m = 0; m < nhit; m++) {
-                if (t == D_0070F120[m]) {
-                    found = 1;
-                }
-            }
+            found = is_listed(t, gHitWalls, nhit);
         }
         if (found) {
             continue;
         }
-        if (Coll_SphereVsTriangle(&sw, t, n, q)) {
-            D_0070F120[nhit++] = t; /* D_0070F120: the list of walls this move has touched */
+        if (Coll_SphereVsTriangle(&sw, t, hitPoint, hitNormal)) {
+            gHitWalls[nhit++] = t;
         }
         recent[nrecent++] = t;
-        if (nrecent >= 20) {
+        if (nrecent >= RECENT_WALLS) {
             nrecent = 0;
         }
     }
@@ -635,70 +552,67 @@ s32 Coll_SweepSphereContacts(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *
     Coll_ResolveHits(&sw, push);
     return nhit;
 }
-#endif
-/* Whether moving ball s goes through the flat of a wall (the plane through point p facing n), and where.
-   Out: 1 when the ball's goal is in front of the wall and its start behind, 2 the other way round, 0 when both are
-   on one side; out gets the point where the move crosses the wall.
-   When the game runs it: for each wall the ball is tested against (Coll_SphereVsTriangle), when the ball is further
-   from the wall than its radius.
+
+/* Tells whether a moving ball goes through the flat of a wall (the plane through point p that faces along n), and
+   where.
+   When it runs: while the game works out how far something can move before it hits a wall (Coll_SphereVsTriangle
+   calls it);
+   the player sees characters stop at walls.
+   In: s, the move (from, where it starts; pos, where it wants to end); n, the way the wall faces; p, a point on it.
+   Out: 1 when the goal is in front of the wall and the start behind, 2 the other way round, 0 when both are on one
+   side. For 1, out gets the point where the move crosses the wall; for 2 as well, except when the move runs along
+   the wall (then out is left as it was).
+   Code note (match): the two directions of the move sit in one two-row array, and one use takes a row's address
+   through a cast; both give the original's code.
    Name: worked out from what it does.
-   Code note: not yet rebuilt exactly (NON_MATCHING): the compiled code keeps its numbers in other places, so the game
-   uses the original's own code.
    Games: Both games.
    Versions: Japanese. */
-#ifdef NON_MATCHING
 s32 Coll_SweepCrossesPlane(CollSweep *s, const f32 *n, const f32 *p, f32 *out) {
-    f32 w[4];
-    f32 fwd[3];
-    f32 back[3];
+    f32 w[3];
+    f32 dir[2][3]; /* the move's direction: [0] from the goal to the start, [1] from the start to the goal */
     f32 da;
     f32 db;
     f32 k;
     s32 side;
 
-    PointToPoint(back, s->from, s->pos);
-    PointToPoint(fwd, s->pos, s->from);
-    /* which side of the wall each end is on, as two marks added together: 1 the goal is in front, 2 the start is */
+    PointToPoint(dir[0], s->from, s->pos);
+    PointToPoint(dir[1], s->pos, s->from);
+    /* which side of the wall each end is on (bit 1 the goal, bit 2 the start: set when in front) */
     side = 0;
-    PointToPoint(w, (f32 *)s->pos, (f32 *)p);
+    PointToPoint(w, s->pos, (f32 *)p);
     if (!((da = flvecInnerProduct(w, n)) < 0.0f)) {
         side |= 1;
     }
-    PointToPoint(w, (f32 *)s->from, (f32 *)p);
+    PointToPoint(w, s->from, (f32 *)p);
     if (!((db = flvecInnerProduct(w, n)) < 0.0f)) {
         side |= 2;
     }
     switch (side) {
-    default:
-        return side;
     case 0:
     case 3:
         side = 0;
         break;
     case 1: /* goal in front: go back from the goal along the move to the wall */
-        k = flvecInnerProduct(fwd, n);
-        /* k is 0 when the move runs along the wall (both halves of this test say the same thing, as written in the
-           original): then go straight back along the wall's facing instead */
+        k = flvecInnerProduct(dir[1], n);
         if (k == 0.0f || !(k != 0.0f)) {
             Vec3_Scale(w, n, da);
         } else {
-            Vec3_Scale(w, fwd, da / k);
+            Vec3_Scale(w, (f32 *)&dir[1], da / k);
         }
         PointToPoint(out, s->pos, w);
         break;
     case 2: /* start in front: go from the start along the move to the wall */
-        k = flvecInnerProduct(back, n);
-        if (k == 0.0f || !(k != 0.0f)) { /* the move runs along the wall: go along its facing instead */
+        k = flvecInnerProduct(dir[0], n);
+        if (k == 0.0f || !(k != 0.0f)) {
             Vec3_Scale(w, n, db);
         } else {
-            Vec3_Scale(w, back, db / k);
+            Vec3_Scale(w, dir[0], db / k);
             PointToPoint(out, s->from, w);
         }
         break;
     }
     return side;
 }
-#endif
 
 /* Whether point p, on the flat of the triangle with corners v (nine numbers) facing n, is inside it: 1 yes, 0 no.
    For each edge it checks that p is on the inner side: the edge helper (the code at 0x00340630 in File 1, its copy
@@ -934,7 +848,6 @@ s32 Coll_SphereVsTriangle(CollSweep *s, CollTri *t, f32 *hit, f32 *n) {
    (k times 12 bytes) once and keeps it, which this C does not, so the game uses the original's own code.
    Games: Both games.
    Versions: Japanese. */
-#ifdef NON_MATCHING
 s8 Coll_PushOutVector(CollSweep *s, f32 *out, s8 k) {
     f32 n[3];
     f32 b[3];
@@ -944,7 +857,9 @@ s8 Coll_PushOutVector(CollSweep *s, f32 *out, s8 k) {
     f32 *p;
     s32 i = k;
 
-    if (gWallTouchIsEdge[i] != 1) {
+    switch (gWallTouchIsEdge[i]) {
+    case 0:
+    default:
         /* a face: the spot one radius out from the touch point, along the wall's facing; the push is the way from
            where the ball came from to that spot */
         n[0] = gTouchedWalls[i].n[0];
@@ -956,7 +871,8 @@ s8 Coll_PushOutVector(CollSweep *s, f32 *out, s8 k) {
         l = flvecCalcLength(b);
         flvecNormalize(b);
         Vec3_Scale(a, b, l);
-    } else {
+        break;
+    case 1:
         /* an edge: away from the edge point, from the ball (or from the crossing point when the move went through the
            flat), to one radius off; the push is the way from where the ball came from to there */
         switch (gWallTouchSide[i]) {
@@ -983,13 +899,13 @@ s8 Coll_PushOutVector(CollSweep *s, f32 *out, s8 k) {
         }
         flvecNormalize(b);
         Vec3_Scale(a, b, l);
+        break;
     }
     out[0] = a[0];
     out[1] = a[1];
     out[2] = a[2];
     return 1;
 }
-#endif
 
 /* Takes push v into the push box acc, which keeps the biggest push each way along each axis (the room's three
    directions: x across, y up, z front to back): acc[0] to [2] the biggest forwards (x, y, z), acc[3] to [5] the
@@ -1145,6 +1061,28 @@ void Coll_GrowPushBox(const f32 *v, f32 *acc) {
    Games: Both games.
    Versions: Japanese. */
 s16 Coll_ResolveHits(CollSweep *s, f32 *push) {
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+    /* match: the disc's code needs this order of the locals */
+    f32 out[3];
+    f32 v[3];
+    s32 k;
+    s8 face[MOST_HITS];
+    s8 edge[MOST_HITS];
+    s8 kind[MOST_HITS];
+    s8 res[MOST_HITS];
+    s8 nface;
+    s8 nedge;
+    s8 nres;
+    s32 i;
+    f32 acc[6];
+    s32 a;
+    s32 b;
+    s8 dup = 0;     /* match: set here though both loops set it first */
+    s32 found;
+    f32 len;
+    f32 most;
+    s8 no;
+#else
     f32 out[3];
     f32 v[3];
     f32 acc[6];
@@ -1165,6 +1103,7 @@ s16 Coll_ResolveHits(CollSweep *s, f32 *push) {
     f32 len;
     f32 most;
     s8 no;
+#endif
 
     switch (gTouchedWallCount) {
     case 0:

@@ -109,17 +109,16 @@ void actor_action_one_states21_22_motion(DrawObjFull *o) {
     }
 }
 
-/* Moves an NPC's conversation on to its next phase (the NPC keeps its phase number in unk1168) and clears three of
-   the NPC's numbers that the phases use (at 0xFEC, 0xFEE and 0xFEF; what each holds is not known yet). Called by the
-   two phases below.
+/* Moves an NPC's conversation on to its next phase (phase) and sets the counters of its scripted action (scriptStep)
+   back to the start, so that the next phase's action begins afresh. Called by phases 0 to 2.
 
    Games: File 2 only.
    Versions: Japanese. */
-static void func_00703840(ActorF2 *a) {
-    a->unkFEC = 0;
-    a->unk1168++;
-    a->unkFEE = 0;
-    a->unkFEF = 0;
+static void func_00703840(Npc *n) {
+    n->scriptStep[0] = 0;
+    n->phase++;
+    n->scriptStep[2] = 0;
+    n->scriptStep[3] = 0;
 }
 
 /* Phase 0 of an NPC's conversation: the NPC waits for the story to reach the talk. Each frame it sets the NPC's status
@@ -135,7 +134,7 @@ void Npc_StartConversation(ActorF2 *a) {
     a->unkBB8 |= 0x4000;
     ActorF2_EnterState(a, 0);
     if (gWorldState.flags[1] & 0x400) {
-        func_00703840(a);
+        func_00703840((Npc *)a);
         Npc_SaveRecordPlace();
     }
 }
@@ -161,6 +160,6 @@ void func_007038F0(ActorF2 *a) {
     a->unkFD3 = 0xFF;
     ActorF2_EnterState(a, 8);
     a->hp = 2;
-    func_00703840(a);
+    func_00703840((Npc *)a);
     Npc_SaveRecordPlace();
 }

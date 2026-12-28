@@ -30,6 +30,17 @@ typedef struct {
     f32 landY;          /* 0xD28 / 0xD40 */
 } ScissortailLeapView;
 
+#ifndef VERSION_F2
+/* Two leap lengths as one value. */
+typedef struct {
+    f32 v[2];
+} RangePair __attribute__((aligned(8)));
+
+/* The leap's reach for act[3] 0 and 1 (300 and 700 game units).
+   match: read as one 8-byte pair, as the original copies it. */
+extern RangePair D_0023ACB8;
+#endif
+
 extern u8 gFrameStep;
 extern f32 kTwoPi;
 extern Vec3 D_006DE6F0;

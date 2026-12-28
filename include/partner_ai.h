@@ -37,7 +37,7 @@ s8 find_group_zero_node_with_segment_filter(f32 *pos, s32 id);
 s8 find_nearest_group_zero_room_node(f32 *pos, s32 id);
 #endif
 
-void memcpy(void *dst, const void *src, s32 n);
+void *memcpy(void *dst, const void *src, u32 n);
 void *memset(void *p, s32 c, u32 n);
 extern DrawObjFull gPlayers[8];   /* the players */
 s32 Player_GetHealthLevel(s32 player);

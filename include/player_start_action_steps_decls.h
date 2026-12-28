@@ -23,7 +23,7 @@ void Door_EmptySlotStartHook(Character *o, u8 model);
 s32 Player_GetHealthLevel(s32 i);
 void Grid_AddAllCollision(void);
 #ifdef VERSION_F2
-void func_0055F9D0(DrawObjFull *o, void *table, s32 id);
+u16 MotionSet_FindMotion();
 #endif
 #ifdef VERSION_F2
 void func_00590380(DrawObjFull *o); /* File 2's InteractionJob_FinishForPlayer */
@@ -36,4 +36,5 @@ void func_00566DA0(void);
 void Items_RunTimers(void);
 #endif
 
+s32 Grid_ShortenSegment(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
 #endif

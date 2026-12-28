@@ -22,6 +22,7 @@ void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 kind);
 s16 Angle_GetTurnStep();
 void Char_MoveCollSphere(DrawObjFull *o);
+void Face_UpdateEyes(DrawObjFull *o, u8 n);
 u16 RoomSound_FindAtPoint(f32 *p);
 s32 Char_PoisonGivesOffEffect(DrawObjFull *o);
 void Char_SendUpdate(DrawObjFull *o, u8 kind);
@@ -114,4 +115,5 @@ void func_005C8A00(DrawObjFull *o);
 void Char_PeriodicSync(DrawObjFull *o);
 #endif
 
+extern f32 D_2492C0;
 #endif

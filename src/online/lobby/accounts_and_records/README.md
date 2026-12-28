@@ -141,7 +141,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `advance_screen_sub_step` | The server's answer to the match data that Room_SendMatchData sends: moves that screen's sub-step (byte 0x12 of the lobby's work) on one, unless the ... |
 | `Handoff_RunMemberScreen` | The hand-over screen's member page (the screen before a match where the room's players are listed), every frame while it is up |
 | `RoomSlot_FindNextListed` | Finds the next of the room's four member slots after slot i that holds a player other than the one named in D_00631CF4 (the name that slot is compared with; ... |
-| `func_005B3B30` | A hand-over screen step, run every frame by the hand-over screens (dispatch_handoff_phases, File 2's Room_SubpageDispatcher) |
+| `func_005B3B30` | Ends the hand-over screen (the screen between the room and the game) |
 | `handle_room_member_slots_answer` | The server's answer to "send the room's member list", asked when the player enters or refreshes a room (Room_EnterScreen, refresh_joined_room_directory) |
 | `handle_room_property_answer` | The server's answer to "send the room's property" (a 4-byte value the server keeps for the room), asked when the room screen refreshes ... |
 | `handle_room_user_count_answer` | The server's answer to "how many players are in this room", asked when the player enters or refreshes a room |
@@ -150,7 +150,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `handle_room_join_info_answer` | The server's answer to "send our room's join information", asked when the player enters or refreshes a room: keeps the five numbers the server gives ... |
 | `Room_TakeRulesAnswer` | The server's answer to "send our room's rules" (request 0x15; File 2 0x16), asked when the room screen refreshes: goes on to the next part, whether the rules ... |
 | `RoomPropertyOn_OnResult` | The server's answer to setting the room's property to 1 (request 0x16; File 2 0x17), sent by JoinedRoom_AskMatchEntry when the host opens the room's match for ... |
-| `RoomPropertyOff_OnResult` | The server's answer to setting the room's property back to 0 (request 0x17; File 2 0x18), sent by func_005B2660 when the host closes the match's entry |
+| `RoomPropertyOff_OnResult` | The server's answer to setting the room's property back to 0 (request 0x17; File 2 0x18), sent by JoinedRoom_CancelMatchEntry when the host closes the match's ... |
 | `Room_TakeLeaveAnswer` | The server's answer to "leave the room" (request 0x18; File 2 0x19), sent by Room_ShowMessageThenLeave after a message: success opens the room list again; a ... |
 | `handle_timing_value_answer` | The server's answer to Room_RequestTiming (request 0x20; File 2 0x21), the request sent before a match starts to line up the players' start time |
 | `go_to_screen_9` | Sends the lobby to its screen 9 (the account page's way out, func_005BC370) from its first step |

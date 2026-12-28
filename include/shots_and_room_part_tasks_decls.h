@@ -6,14 +6,14 @@
 #include "motion_ref.h"
 #include "shot.h"
 
-s32 func_005510C0(u8 id, DrawObjFull *o, f32 *pos, s32 *angle);
+s32 Char_FindDoorPose(u8 id, DrawObjFull *o, f32 *pos, s32 *angle, u8 sub);
 extern MotRef D_006F2780[]; /* the motions */
 extern u16 D_006F26D0[]; /* ids 0x1nnn: one motion each */
 extern u16 D_006F2250[][4]; /* ids 0x3nnn: four (by condition) each */
 extern f32 D_0023A8E0;
 void Char_OrMotionTrackEvents(DrawObjFull *o, s8 packed);
-void func_005534E0(Shot *s);
-void func_005539F0(Shot *s);
+void Shot_UpdateThrownBottle();
+void Shot_UpdateThrownItem(Shot *s);
 extern u32 D_0048AC14[]; /* flags 0x20 and up of gWorldState */
 extern u8 D_0023A820;
 extern u8 D_0023A821;

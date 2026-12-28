@@ -47,7 +47,7 @@ void UserSearch_Close(NetF2Work *work, s32 how) {
     work->step4 = 0;
     work->menuCursor = 0;
     work->unk900 = work->unk44C;
-    work->unk901 = 0;
+    work->keptCursor = 0;
 }
 
 /* Takes the player back into the automatic room choice's room stage (step 3): when how is 0, at part 3 (Room_StepLeave,
@@ -154,7 +154,7 @@ void Room_UiBuildTasks(void *owner) {
     NetWidget *w;
     s32 i;
 
-    w = allocate_first_free_overlay_callback();
+    w = (NetWidget *)allocate_first_free_overlay_callback();
     if (w != 0) {
         w->inUse = 1;
         w->drawn = 1;
@@ -163,7 +163,7 @@ void Room_UiBuildTasks(void *owner) {
         w->unk10 = owner;
         w->unk34 = -0x1F;
         for (i = 0; i < 2; i++) {
-            w = allocate_first_free_overlay_callback();
+            w = (NetWidget *)allocate_first_free_overlay_callback();
             w->inUse = 1;
             w->drawn = 1;
             w->channel = i;

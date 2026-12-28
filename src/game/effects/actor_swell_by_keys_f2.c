@@ -82,3 +82,6 @@ void Task_SwellActorByKeys(ActorF2 *t) {
         break;
     }
 }
+
+/* The size changes for each of the three directions. */
+SizeKey *D_00717378[3] = { D_00715CD0, D_00716460, D_00716BF0 };

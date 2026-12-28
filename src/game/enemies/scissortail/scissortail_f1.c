@@ -36,6 +36,8 @@
 #include "game_enemies_scissortail_file_types.h"
 #include "enums/act_scissortail.h"
 #include "scissortail_update_decls.h"
+#include "scissortail_f1_decls.h"
+#include "surface_walker.h"
 
 /* A kind of weapon (0x44 bytes): its flags. */
 typedef struct {
@@ -101,7 +103,7 @@ void Scissortail_FadeOut(Thing *t) {
         }
         break;
     }
-    Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
 }
 
 /* Action 5 (coming back), step 6: a scissortail that died waits to come back. It is hidden with full health, its
@@ -174,7 +176,7 @@ void Scissortail_Respawn(Thing *t) {
 }
 
 /* Picks the next action from what it can do to its target. The shared helper
-   (select_interaction_response_code_from_actor_policy_and_contact_candidate) answers a code, looking within an angle
+   (Enemy_ChooseAnswerToTarget) answers a code, looking within an angle
    of 0x2AA8 (about 60 degrees; 0x19, 25, is passed on, not known yet):
    - 1, chase: 10 times in 16 step 6 (chase walking), else step 7 (chase running);
    - 2: step 9 (turn away);
@@ -197,7 +199,7 @@ s32 Scissortail_ChooseActionFromResponse(Thing *t) {
     }
     t->act[2] = 0;
     t->act[3] = 0;
-    code = (s8)select_interaction_response_code_from_actor_policy_and_contact_candidate(t, 0x2AA8, 0x19,
+    code = (s8)Enemy_ChooseAnswerToTarget(t, 0x2AA8, 0x19,
                                                                                         ((DrawObjFull *)t)->walkScale);
     switch (code) {
     case 1:
@@ -319,6 +321,81 @@ void Scissortail_PickVariant(Thing *t) {
         }
     } else if (t->act[0] == SCISSORTAIL_ACT_RUN_DOWN_ACTION && t->act[1] == 3) {
         t->act[3] = random_number(1) & 7;
+    }
+}
+
+/* Turns the scissortail square to the edge it is about to cross, by at most its turn speed, so that it steps straight
+   onto the next surface. It looks ahead along its movement, 202 units times its size, for the edge:
+   - on a wall, with the floor ahead: straight down;
+   - with a climbable wall ahead: straight at the wall;
+   - past an outside corner, where a second look back along a line 20 units behind its surface meets the next wall: the
+     way that wall faces.
+   Within an eighth of a half turn (0x1000) of that way it turns all the way there; from there to a quarter turn
+   (0x4000) it stops 45 degrees (0x2000) short; farther off it does not turn. It does nothing while it heads for a goal
+   of its own (hasGoal) or while unkC37 is set.
+   Name: a guess from what it does, not checked.
+   Games: File 1 only.
+   Versions: Japanese. */
+void Scissortail_SteerOffSurface(Thing *t) {
+    ScissortailWalker *s = (ScissortailWalker *)t;
+    s32 kind;
+    f32 to[3];
+    f32 hit[3];
+    f32 normal[3];
+    f32 sideFrom[3];
+    f32 sideTo[3];
+    f32 speed;
+    f32 reach;
+    f32 side; /* match: in a local, as the original multiplies by it second; written in place 4
+                 instructions have their operands the other way round */
+    s16 turned;
+    s16 turn;
+
+    turned = 0;
+    if (t->hasGoal == 1) {
+        return;
+    }
+    if (t->unkC37 != 0) {
+        return;
+    }
+    speed = flvecCalcLength(t->vel);
+    if (speed <= 0.0f) {
+        return;
+    }
+    reach = 2.0f * (STEER_LOOK_AHEAD * t->scale[2]);
+    Vec3_Scale(to, t->vel, reach / speed);
+    Vec3_Add(to, to, t->pos);
+    side = STEER_SIDE;
+    sideFrom[0] = t->pos[0] - s->normal[0] * side;
+    sideFrom[1] = t->pos[1];
+    sideFrom[2] = t->pos[2] - s->normal[2] * side;
+    sideTo[0] = to[0] - s->normal[0] * side;
+    sideTo[1] = to[1];
+    sideTo[2] = to[2] - s->normal[2] * side;
+    if (t->posture == SURFACE_WALL && to[1] < s->floorY) {
+        turned = 1;
+        *(Vec3 *)to = *(Vec3 *)t->pos;
+        to[1] -= reach;
+    } else if (Grid_ShortenSegment(t->pos, to, hit, normal, -1, 0, &kind) != 0 && (kind & 1) &&
+               (kind & SURFACE_CLIMBABLE)) {
+        Vec3_Scale(to, normal, -reach);
+        Vec3_Add(to, to, t->pos);
+        turned = 1;
+    } else if (Grid_ShortenSegment(sideTo, sideFrom, hit, normal, -1, 0, &kind) != 0 && (kind & 1) &&
+               (kind & SURFACE_CLIMBABLE)) {
+        Vec3_Scale(to, normal, reach);
+        Vec3_Add(to, to, t->pos);
+        turned = 1;
+    }
+    if (turned) {
+        turn = heading_to_target_aligned(t, to) - t->rot[1];
+        if (turn >= -0x1000 && turn <= 0x1000) {
+            t->rot[1] += S16_ClampAbs(turn, t->turnSpeed);
+        } else if (turn > -0x4000 && turn < -0x1000) {
+            t->rot[1] += S16_ClampAbs(turn + 0x2000, t->turnSpeed);
+        } else if (turn > 0x1000 && turn < 0x4000) {
+            t->rot[1] += S16_ClampAbs(turn - 0x2000, t->turnSpeed);
+        }
     }
 }
 
@@ -447,6 +524,6 @@ void Scissortail_AlignToSurfaceAndMove(Thing *t) {
         t->mtx[13] = t->pos[1];
         t->mtx[14] = t->pos[2];
     }
-    Quat_AlignToAxis((u8 *)t + 0xD18, (u8 *)t + 0xD00, (s8)t->posture);
+    Quat_AlignToAxis((u8 *)t + ENM(0xD18), (u8 *)t + ENM(0xD00), (s8)t->posture);
     Scissortail_BuildMatrixAndMove(t);
 }

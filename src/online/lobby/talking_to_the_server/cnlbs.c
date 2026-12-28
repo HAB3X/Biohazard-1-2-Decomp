@@ -394,15 +394,18 @@ int Cnet_GetLobbyStatusAt(int idx, u8 *d) {
     *d = CnetSys_w.lobby[(u16)idx - 1].status;
     return 0;
 }
+#ifndef VERSION_F1_US /* a US File 1 table entry holds no explanation */
 
 /* Copies out a lobby's explanation text. The game calls it from LobbyList_TakeReply, handle_lobby_list_answer.
    Name: worked out from what it does.
    Games: File 1 only.
-   Versions: Japanese; not in the PAL release. */
+   Versions: Japanese; not in the PAL release.
+   Not in the USA and PAL releases. */
 int Lobby_CopyExplanation(int idx, char *d) {
     strcpy(d, CnetSys_w.lobby[(u16)idx - 1].explain);
     return 0;
 }
+#endif
 
 /* The server answers with the number of rooms. Runs when that message from the server arrives (the connection code
    finds it by the message's number in gLobbyCmdHandler).
@@ -810,7 +813,7 @@ int Lobby_AskRoomTimeLeft(int room, int cb) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 int __cnet_SendReq_RoomRestTime(int id) {
-    int seq = (u16)SetSendCommand(&send_work, LOBBY_CMD_ROOM_REST_TIME);
+    int seq = (u16)SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ROOM_REST_TIME, 0x88));
 
     SetSendData16(&send_work, id);
     SetSendCommandLen(&send_work);
@@ -1170,7 +1173,7 @@ int Mail_RequestSend(int user_id, int text, int cb) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AC010
 int __cnet_SendReq_MatchEntry(int enter) {
-    int cmd = SetSendCommand(&send_work, LOBBY_CMD_MATCH_ENTRY) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_MATCH_ENTRY, 0x9A)) & 0xFFFF;
     SetSendData8(&send_work, enter);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -1240,7 +1243,7 @@ int cnLBS_Read_RoomRuleAllocation(int room, int cb) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A60E0
 int __cnet_SendReq_RoomMember(int room) {
-    int cmd = SetSendCommand(&send_work, LOBBY_CMD_ROOM_MEMBER) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ROOM_MEMBER, 0x8A)) & 0xFFFF;
     SetSendData16(&send_work, room);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -2017,7 +2020,7 @@ int Annex_RequestPlayerCount(int cb) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A2EA0 (same shape as MH1's cnLBS_AnswerAdminMessage; sends 0x6915 GAMESESSION (query))
 void __cnet_SendReq_MatchBattleCode(void) {
-    SetSendCommand(&send_work, LOBBY_CMD_MATCH_BATTLE_CODE);
+    SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_MATCH_BATTLE_CODE, 0xAD));
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
 }
@@ -2030,7 +2033,7 @@ void __cnet_SendReq_MatchBattleCode(void) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: guess in Capcom's pattern; the same shape as MH1 0x005A3470
 int __cnet_SendReq_AnnexExit(void) {
-    int cmd = SetSendCommand(&send_work, LOBBY_CMD_ANNEX_EXIT) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ANNEX_EXIT, 0xDA)) & 0xFFFF;
 
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -2044,7 +2047,7 @@ int __cnet_SendReq_AnnexExit(void) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A5170 (same shape as MH1's __cnet_SendReq_RoomJoinInfo)
 int __cnet_SendReq_RoomProperty(int room) {
-    int cmd = SetSendCommand(&send_work, LOBBY_CMD_ROOM_PROPERTY) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ROOM_PROPERTY, 0x97)) & 0xFFFF;
 
     SetSendData16(&send_work, room);
     SetSendCommandLen(&send_work);
@@ -2170,7 +2173,7 @@ s32 Room_GetRestTime(u16 a, u16 *out) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A2B50
 int __cnet_SendReq_SendMail(int user_id, int text) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_SEND_MAIL) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_SEND_MAIL, 0xED)) & 0xFFFF;
     SetSendStringData2(&send_work, user_id, 6);
     SetSendStringData2(&send_work, text, strlen(text) & 0xFFFF);
     SetSendCommandLen(&send_work);
@@ -2186,7 +2189,7 @@ int __cnet_SendReq_SendMail(int user_id, int text) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A2D50
 int __cnet_SendReq_SearchUser(int user_id) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_SEARCH_USER) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_SEARCH_USER, 0xE5)) & 0xFFFF;
     SetSendStringData2(&send_work, user_id, 6);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -2227,7 +2230,7 @@ int cb; {
 void __cnet_SendSet_PersonalDataName(void) {
     CNET_PDATA *pd = &CnetSys_w.pdata;
 
-    SetSendCommand(&send_work, LOBBY_CMD_PERSONAL_DATA_NAME);
+    SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_PERSONAL_DATA_NAME, 0xB3));
     SetSendEncodeStringData(&send_work, pd->name, strlen(pd->name) & 0xFFFF);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -2242,7 +2245,7 @@ void __cnet_SendSet_PersonalDataName(void) {
 void __cnet_SendSet_PersonalDataZip(void) {
     CNET_PDATA *pd = &CnetSys_w.pdata;
 
-    SetSendCommand(&send_work, LOBBY_CMD_PERSONAL_DATA_ZIP);
+    SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_PERSONAL_DATA_ZIP, 0xB4));
     SetSendEncodeStringData(&send_work, pd->zip, strlen(pd->zip) & 0xFFFF);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -2258,7 +2261,7 @@ void __cnet_SendSet_PersonalDataZip(void) {
 void __cnet_SendSet_PersonalDataAddress(void) {
     CNET_PDATA *pd = &CnetSys_w.pdata;
 
-    SetSendCommand(&send_work, LOBBY_CMD_PERSONAL_DATA_ADDRESS);
+    SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_PERSONAL_DATA_ADDRESS, 0xB5));
     SetSendEncodeStringData(&send_work, pd->address, strlen(pd->address) & 0xFFFF);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -2274,7 +2277,7 @@ void __cnet_SendSet_PersonalDataAddress(void) {
 void __cnet_SendSet_PersonalDataTelephone(void) {
     CNET_PDATA *pd = &CnetSys_w.pdata;
 
-    SetSendCommand(&send_work, LOBBY_CMD_PERSONAL_DATA_TELEPHONE);
+    SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_PERSONAL_DATA_TELEPHONE, 0xB6));
     SetSendEncodeStringData(&send_work, pd->tel, strlen(pd->tel) & 0xFFFF);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -2287,7 +2290,7 @@ void __cnet_SendSet_PersonalDataTelephone(void) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A3730
 void __cnet_SendSet_PersonalDataAge(void) {
-    SetSendCommand(&send_work, LOBBY_CMD_PERSONAL_DATA_AGE);
+    SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_PERSONAL_DATA_AGE, 0xB7));
     SetSendData8(&send_work, CnetSys_w.pdata.age);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -2303,7 +2306,7 @@ void __cnet_SendSet_PersonalDataAge(void) {
 void __cnet_SendSet_PersonalDataMailAddress(void) {
     CNET_PDATA *pd = &CnetSys_w.pdata;
 
-    SetSendCommand(&send_work, LOBBY_CMD_PERSONAL_DATA_MAIL_ADDRESS);
+    SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_PERSONAL_DATA_MAIL_ADDRESS, 0xB8));
     SetSendEncodeStringData(&send_work, pd->mail, strlen(pd->mail) & 0xFFFF);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -2316,7 +2319,7 @@ void __cnet_SendSet_PersonalDataMailAddress(void) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A37F0
 int __cnet_SendReq_PersonalDataRegisted(void) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_PERSONAL_DATA_REGISTED) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_PERSONAL_DATA_REGISTED, 0xB9)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return seq;
@@ -2407,13 +2410,15 @@ void _cnet_RecvFromLbs_BothPlazaStatus(void) {
     }
     _cnet_Return_CallBack(0x10);
 }
+#ifndef VERSION_F1_US /* a US File 1 table entry holds no explanation */
 
 /* _cnet_RecvFromLbs_BothPlazaExplain: _cnet_RecvFromLbs_ stands for message from the lobby server.
    A plaza's explanation: stores it in the plaza table. Runs when that message from the server arrives (the connection
    code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Versions: Japanese; not in File 1's PAL release.
+   Not in File 1's USA and PAL releases. */
 // src: MH1 0x005A4070
 void _cnet_RecvFromLbs_BothPlazaExplain(void) {
     char buf[264];
@@ -2427,6 +2432,7 @@ void _cnet_RecvFromLbs_BothPlazaExplain(void) {
     }
     _cnet_Return_CallBack(0x11);
 }
+#endif
 
 /* _cnet_RecvFromLbs_AnswerLobbyName: _cnet_RecvFromLbs_ stands for message from the lobby server.
    A lobby's name: stores it in the lobby table and as the last received item. Runs when that message from the server
@@ -2488,13 +2494,15 @@ int cnLBS_Read_LobbyExplain(int lobby, int cb) {
     }
     return -1;
 }
+#ifndef VERSION_F1_US /* a US File 1 table entry holds no explanation */
 
 /* _cnet_RecvFromLbs_AnswerLobbyExplain: _cnet_RecvFromLbs_ stands for message from the lobby server.
    A lobby's explanation: stores it in the lobby table. Runs when that message from the server arrives (the connection
    code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Versions: Japanese; not in File 1's PAL release.
+   Not in File 1's USA and PAL releases. */
 // src: MH1 0x005A4800
 void _cnet_RecvFromLbs_AnswerLobbyExplain(void) {
     char buf[264];
@@ -2508,6 +2516,7 @@ void _cnet_RecvFromLbs_AnswerLobbyExplain(void) {
     }
     _cnet_Return_CallBack(0x16);
 }
+#endif
 
 /* _cnet_RecvFromLbs_BothRoomStatus: _cnet_RecvFromLbs_ stands for message from the lobby server.
    A room's status: stores it in the room table and as the last received item. Runs when that message from the server
@@ -2552,13 +2561,15 @@ void _cnet_RecvFromLbs_BothRoomName(void) {
     }
     _cnet_Return_CallBack(0x18);
 }
+#ifndef VERSION_F1_US /* a US File 1 table entry holds no explanation */
 
 /* _cnet_RecvFromLbs_BothRoomExplain: _cnet_RecvFromLbs_ stands for message from the lobby server.
    A room's explanation: stores it in the room table. Runs when that message from the server arrives (the connection
    code finds it by the message's number in gLobbyCmdHandler).
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
-   Versions: Japanese; not in File 1's PAL release. */
+   Versions: Japanese; not in File 1's PAL release.
+   Not in File 1's USA and PAL releases. */
 // src: MH1 0x005A4FD0
 void _cnet_RecvFromLbs_BothRoomExplain(void) {
     char buf[264];
@@ -2572,6 +2583,7 @@ void _cnet_RecvFromLbs_BothRoomExplain(void) {
     }
     _cnet_Return_CallBack(0x1B);
 }
+#endif
 
 /* Gives the five numbers of a room's join information (each a 2-byte number; what each counts is not known yet). Code
    note: written in the old C style, as in Monster Hunter's source. The game calls it from PlazaList_OnResult,
@@ -2649,7 +2661,7 @@ int cnLBS_Get_RoomLeaveUser(CNET_B5C *d) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A5DC0
 int __cnet_SendReq_RoomPasswordPermission(int room) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_ROOM_PASSWORD_PERMISSION) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ROOM_PASSWORD_PERMISSION, 0x5A)) & 0xFFFF;
     SetSendData16(&send_work, room);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -2793,7 +2805,7 @@ void _cnet_RecvFromLbs_AnswerRoomRestTime(void) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 int __cnet_SendSet_ChatBinaryTU(int to, int data, int size) {
-    int seq = (u16)SetSendCommand(&send_work, LOBBY_CMD_CHAT_BINARY_TU);
+    int seq = (u16)SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_CHAT_BINARY_TU, 0xF7));
 
     SetSendStringData2(&send_work, to, 6);
     SetSendStringData2(&send_work, data, size);
@@ -2832,7 +2844,7 @@ void _cnet_RecvFromLbs_NoticeChatBinaryTU(void) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A2EA0 (same shape as MH1's cnLBS_AnswerAdminMessage; sends 0x6916 GSINFO (query))
 void __cnet_SendReq_MatchMcsIpAddr(void) {
-    SetSendCommand(&send_work, LOBBY_CMD_MATCH_MCS_IP_ADDR);
+    SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_MATCH_MCS_IP_ADDR, 0xAF));
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
 }
@@ -2845,7 +2857,7 @@ void __cnet_SendReq_MatchMcsIpAddr(void) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A3470 (same shape as MH1's __cnet_SendReq_PersonalDataChange; sends 0x6212 AGLPLAYERCNT (query))
 int __cnet_SendReq_AnnexJoinUser(void) {
-    int cmd = SetSendCommand(&send_work, LOBBY_CMD_ANNEX_JOIN_USER) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ANNEX_JOIN_USER, 0xDC)) & 0xFFFF;
 
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -2859,7 +2871,7 @@ int __cnet_SendReq_AnnexJoinUser(void) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A5170 (same shape as MH1's __cnet_SendReq_RoomJoinInfo)
 int __cnet_SendReq_SetRoomProperty(int property) {
-    int cmd = SetSendCommand(&send_work, LOBBY_CMD_SET_ROOM_PROPERTY) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_SET_ROOM_PROPERTY, 0x95)) & 0xFFFF;
 
     SetSendData32(&send_work, property);
     SetSendCommandLen(&send_work);
@@ -2906,7 +2918,7 @@ void _cnet_RecvFromLbs_AnswerLobbyMatchEntry(void) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A2EA0 (same shape as MH1's cnLBS_AnswerAdminMessage; sends 0x6914 GAMEDIFF (query))
 void __cnet_SendReq_MatchGameRule(void) {
-    SetSendCommand(&send_work, LOBBY_CMD_MATCH_GAME_RULE);
+    SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_MATCH_GAME_RULE, 0xA6));
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
 }
@@ -2919,7 +2931,7 @@ void __cnet_SendReq_MatchGameRule(void) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A3470 (same shape as MH1's __cnet_SendReq_PersonalDataChange; sends 0x660C UNKN660C (query))
 int __cnet_SendReq_RoomSetFinish(void) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_ROOM_SET_FINISH) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ROOM_SET_FINISH, 0x70)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return seq;
@@ -2932,7 +2944,7 @@ int __cnet_SendReq_RoomSetFinish(void) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A5170 (same shape as MH1's __cnet_SendReq_RoomJoinInfo)
 int __cnet_SendReq_RoomJoinInfo(int room) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_ROOM_JOIN_INFO) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ROOM_JOIN_INFO, 0x8C)) & 0xFFFF;
     SetSendData16(&send_work, room);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -2959,7 +2971,7 @@ void __cnet_Recv_RoomMember(void) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A3470 (same shape as MH1's __cnet_SendReq_PersonalDataChange; sends 0x6213 AGLSTATS (query))
 int __cnet_SendReq_AnnexMember(void) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_ANNEX_MEMBER) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ANNEX_MEMBER, 0xDF)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return seq;
@@ -2973,7 +2985,7 @@ int __cnet_SendReq_AnnexMember(void) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A5170 (same shape as MH1's __cnet_SendReq_RoomJoinInfo)
 int __cnet_SendReq_RoomNamePermission(int room) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_ROOM_NAME_PERMISSION) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ROOM_NAME_PERMISSION, 0x58)) & 0xFFFF;
     SetSendData16(&send_work, room);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -2988,7 +3000,7 @@ int __cnet_SendReq_RoomNamePermission(int room) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A3470 (same shape as MH1's __cnet_SendReq_PersonalDataChange; sends 0x6125 PATCHFINISH (answer))
 int __cnet_Send_PatchFinish(void) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_PATCH_FINISH) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_PATCH_FINISH, 0xC3)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return seq;
@@ -3001,7 +3013,7 @@ int __cnet_Send_PatchFinish(void) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A5170 (same shape as MH1's __cnet_SendReq_RoomJoinInfo)
 int __cnet_SendReq_RoomPasswordInfo(int room) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_ROOM_PASSWORD_INFO) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ROOM_PASSWORD_INFO, 0x85)) & 0xFFFF;
     SetSendData16(&send_work, room);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -3015,7 +3027,7 @@ int __cnet_SendReq_RoomPasswordInfo(int room) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 int __cnet_SendReq_RuleListHeadWord(int room, int rule) {
-    int seq = (u16)SetSendCommand(&send_work, LOBBY_CMD_RULE_LIST_HEAD_WORD);
+    int seq = (u16)SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_RULE_LIST_HEAD_WORD, 0x5E));
 
     SetSendData16(&send_work, room);
     SetSendData8(&send_work, rule);
@@ -3031,7 +3043,7 @@ int __cnet_SendReq_RuleListHeadWord(int room, int rule) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 int __cnet_SendReq_RuleNumOfChoice(int room, int rule) {
-    int seq = (u16)SetSendCommand(&send_work, LOBBY_CMD_RULE_NUM_OF_CHOICE);
+    int seq = (u16)SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_RULE_NUM_OF_CHOICE, 0x64));
 
     SetSendData16(&send_work, room);
     SetSendData8(&send_work, rule);
@@ -3047,7 +3059,7 @@ int __cnet_SendReq_RuleNumOfChoice(int room, int rule) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 int __cnet_SendReq_RuleListNow(int room, int rule) {
-    int seq = (u16)SetSendCommand(&send_work, LOBBY_CMD_RULE_LIST_NOW);
+    int seq = (u16)SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_RULE_LIST_NOW, 0x62));
 
     SetSendData16(&send_work, room);
     SetSendData8(&send_work, rule);
@@ -3062,7 +3074,7 @@ int __cnet_SendReq_RuleListNow(int room, int rule) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 int RoomRule_AskEditable(int room, int rule) {
-    int seq = (u16)SetSendCommand(&send_work, LOBBY_CMD_RULE_EDITABLE);
+    int seq = (u16)SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_RULE_EDITABLE, 0x60));
 
     SetSendData16(&send_work, room);
     SetSendData8(&send_work, rule);
@@ -3078,7 +3090,7 @@ int RoomRule_AskEditable(int room, int rule) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A3470 (same shape as MH1's __cnet_SendReq_PersonalDataChange; sends 0x6881 UNKN6881 (query))
 int Lbs_RequestFileList(void) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_DL_LIST) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_DL_LIST, 0xCE)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return seq;
@@ -3092,7 +3104,7 @@ int Lbs_RequestFileList(void) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A5170 (same shape as MH1's __cnet_SendReq_RoomJoinInfo)
 int __cnet_SendReq_NumOfRule(int room) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_NUM_OF_RULE) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_NUM_OF_RULE, 0x5C)) & 0xFFFF;
     SetSendData16(&send_work, room);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);

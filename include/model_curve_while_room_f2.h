@@ -6,12 +6,7 @@
 #include "clearbytes.h"
 #include "common.h"
 #include "caterpillar_init_f1.h"
-
-/* A key: which value at which frame. */
-typedef struct {
-    f32 value;
-    s32 frame;
-} ModelCurveKey;
+#include "model_curve_key.h"
 
 /* Where the keys of a curve are. */
 typedef struct {

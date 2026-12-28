@@ -60,9 +60,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Moth_HurtMotion` | Which reeling motion the moth plays for a hit in the air |
 | `Moth_SideStep` | The moth drops off its wall, to the side with more room |
 | `Moth_ProbeWall` | Is there a wall near the moth, in a given direction? When the game runs it: whenever the moth needs to find a wall: to cling to, to land on, or to keep clear of |
+| `Moth_StayOutsideWalls` | Keeps the moth from flying through three extra walls of the pit room: it stays on the room's side of them |
 | `Moth_EmitEffectAndShot` | Now and then the moth lets off an effect and a shot |
-
-Drafts that do not match the game yet: `Moth_StayOutsideWalls`.
 
 ### [pit_f1.c](pit_f1.c)
 

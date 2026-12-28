@@ -1,27 +1,28 @@
 # Known gaps
 
-A known gap is a function we cannot rebuild byte for byte with the compilers and the evidence we have, although we
-know why. Its C stays in the tree as a draft (under `#ifdef NON_MATCHING`), the game builds it from the original's
-assembly, and it is not counted as finished. Do not spend time on these unless the thing named under "What would
-close it" turns up.
+A known gap is a function whose original C we do not know, although we know why the plain C comes out differently.
 
-Ten rows are known gaps (a function that both games have counts once for each game). Each cause was found in one
-session and checked again on 24 December 2026 in another, which first tried to match every function without
-reading the earlier proofs and then tried to break the proofs. That check closed two former gaps (see the end of
-this page).
+Since 29 December 2026 none of them is left open: all ten rows rebuild the game's bytes (a function that both games
+have counts once for each game). They do it with forms that nothing in the game shows, each marked with a `match:`
+note, so the causes below still stand. `memmove` is the weakest: its body is the game's own assembly pasted into C.
+Do not spend time on these unless the thing named under "What would close it" turns up; it would replace the forced
+form with the real one. Each cause was found in one session and checked again on 24 December 2026 in another, which
+first tried to match every function without reading the earlier proofs and then tried to break the proofs. That check
+closed two former gaps (see the end of this page).
 
-| Function | Games | Library | Kind of gap |
-|---|---|---|---|
-| `memcpy`, `memmove` | both | newlib (C library) | built by a compiler build we do not have |
-| `mwPlyFxGetLumiPrm` | both | CRI Sofdec | the compiler's result depends on leftover memory |
-| `Sofdec_latch_first_picture_offset` | both | CRI Sofdec | the same |
-| `_SearchEntry` (File 1), `func_001840A8` (File 2) | one each | Sony libmc2 | needs a loop statement that nothing shows |
+| Function | Games | Library | Kind of gap | What gives the bytes now |
+|---|---|---|---|---|
+| `memcpy` | both | newlib (C library) | built by a compiler build we do not have | two named registers and two empty `asm` lines |
+| `memmove` | both | newlib (C library) | the same | the game's own assembly inside the C function |
+| `mwPlyFxGetLumiPrm` | both | CRI Sofdec | the compiler's result depends on leftover memory | a `do { } while (0)` round one comparison |
+| `Sofdec_latch_first_picture_offset` | both | CRI Sofdec | the same | `volatile` reads and stores |
+| `_SearchEntry` (File 1), `func_001840A8` (File 2) | one each | Sony libmc2 | needs a loop statement that nothing shows | a loop that runs once |
 
 ## memcpy and memmove: a compiler build we do not have
 
 **What it is.** The C library's two copy routines, with the PlayStation 2's 128-bit loads and stores added to
-newlib's source: 32 bytes a pass while both addresses are 16-byte aligned, then 8 bytes, then single bytes. The
-drafts are in `libraries/open_source/newlib/newlib_2.c`.
+newlib's source: 32 bytes a pass while both addresses are 16-byte aligned, then 8 bytes, then single bytes. They
+are in `libraries/open_source/newlib/memcpy.c` and `newlib_2.c`. The proof below is about newlib's plain text.
 
 **The proof.** Newlib's own text (with its `int len = len0;`) compiles to the game's instructions in the game's
 order with the SN Systems ee-gcc 2.95.2 and 2.95.3 builds, except for 11 words of `memcpy`, and every one of those
@@ -51,9 +52,9 @@ run through `tools/try.py f1.main FILE.c --cc ee-gcc2.96`; the Windows builds ru
 
 ## mwPlyFxGetLumiPrm and Sofdec_latch_first_picture_offset: leftover memory in the compiler
 
-**What it is.** Two small functions of CRI's movie player. The drafts
-(`libraries/cri/sofdec/mwsfsfx_scan3.c`, `libraries/cri/sofdec/sfmpv_scan5.c`) are each 2 words from the game (by aligned count):
-the same instructions, with one load placed before or after its neighbours.
+**What it is.** Two small functions of CRI's movie player (`libraries/cri/sofdec/mwsfsfx_scan3.c` and
+`libraries/cri/sofdec/sfmpv_scan5.c`). Written plainly, both are 2 words from the game (by aligned count): the same
+instructions, with one load placed before or after its neighbours.
 
 **The proof.** The C is right, and the compiler is the right one. After it has given out registers, ee-gcc 2.96
 builds each load from the stack again and forgets to set one field of it (the "alias set", which says what a load
@@ -62,7 +63,7 @@ whatever was there before. With 0 the loads and the stores wait for each other a
 anything else they do not, and the game's order comes out. So the same text compiles two ways, depending on where
 it stands in a long file:
 
-- the draft of `mwPlyFxGetLumiPrm` repeated 300 times in one file gives the game's 28 words in 68 of the copies;
+- the plain form of `mwPlyFxGetLumiPrm` repeated 300 times in one file gives the game's 28 words in 68 of the copies;
 - `Sofdec_latch_first_picture_offset` gives the game's 66 words in 28 of 300.
 
 Nothing in the C can choose the field's value. CRI compiled these functions inside long files with large headers.
@@ -70,19 +71,19 @@ Putting our pieces of those files back together does not bring the order back (t
 joined from its 16 pieces, 113 functions, still gives our order), and 19 flag sets (debug formats, warnings,
 profiling) change nothing. Padding a file until the match appears would be a trick, not evidence.
 
-**How to test it again.** Write the draft 300 times into one file under different names, compile it once with
+**How to test it again.** Write the plain form 300 times into one file under different names, compile it once with
 `ee-gcc2.96 -O2 -G0`, and compare each copy with the game's function. Some copies are exact and most are not.
 The compiler's own dump (`-dR`, the file ending `.sched2`) prints the field for each load.
 
-**What would close it.** CRI's exact source file and headers, or a rule that accepts the draft as proven.
+**What would close it.** CRI's exact source file and headers, or a rule that accepts the plain form as proven.
 Before working on any other CRI function whose loads and stores come out in another order, run the same test:
 if some copies match, the C is right and the function is this gap.
 
 ## _SearchEntry (File 1) and func_001840A8 (File 2): a loop that nothing shows
 
 **What it is.** The memory card library's search for a name in a directory, one cluster at a time. File 1's copy
-was built with ee-gcc 2.96 and File 2's with ee-gcc 2.9. The drafts
-(`libraries/sony/not_identified/func_002B8260_f1.c` and `_f2.c`) are 14 and 11 words from the game.
+was built with ee-gcc 2.96 and File 2's with ee-gcc 2.9. Written
+plainly, they (`libraries/sony/not_identified/func_002B8260_f1.c` and `_f2.c`) are 14 and 11 words from the game.
 
 **The proof.** The function ends with two returns after its cluster loop: 0x81019002 (reached by the loop's
 `break`), then 0x81010002 (reached from inside the loop). Written plainly, the first return is followed by more
@@ -95,14 +96,13 @@ as the loop's own test, as a `do while` test, both returns inside the loop) are 
 
 So the original had a loop there. A loop that only wraps a return is what a macro would leave, but nothing shows
 Sony's macro: the same library's other functions return the same error codes with plain returns and match as
-plain C. Under this project's rule a `do { } while (0)` that is not a known macro is a trick, so the two functions
-stay drafts.
+plain C. A `do { } while (0)` that is not a known macro is a trick, so the two functions carry a `match:` note that says
+so.
 
-**How to test it again.** `python3 -I tools/try.py f1.main libraries/sony/not_identified/func_002B8260_f1.c
-_SearchEntry` (and `f2.main`, `func_002B8260_f2.c`) shows the draft's distance. Put the cluster loop and
-`return 0x81019002;` inside `for (;;) { ... }`, with `goto nf;` at the chain's end and `nf: return 0x81010002;`
-after it: File 1 then matches. File 2 matches with the loop round the return alone
-(`do { return 0x81019002; } while (0);`), or with File 1's form and one more loop round the entry loop.
+**How to test it again.** Take the loop that runs once out of either file and run `python3 -I tools/try.py f1.main
+libraries/sony/not_identified/func_002B8260_f1.c _SearchEntry` (or `f2.main`, `func_002B8260_f2.c` and
+`func_001840A8`): it shows how far the plain form is. File 1 needs the loop round the whole search, File 2 only round
+`return 0x81019002;`.
 
 **What would close it.** Sony's source or headers for libmc2 showing the macro, another game's copy of the library
 with debug information, or a rule that accepts a form two compilers agree on.

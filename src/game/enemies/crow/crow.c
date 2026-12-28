@@ -54,6 +54,14 @@
 #include "game_enemies_crow_decls.h"
 #include "crow_flight_steps_decls.h"
 
+/* How fast a diving crow gains height: the US and PAL discs read it from memory. */
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
+extern f32 D_00239D7C;
+#define CROW_DIVE_ACCEL_Y D_00239D7C
+#else
+#define CROW_DIVE_ACCEL_Y 0.2f
+#endif
+
 s8 Enemy_Notices(Thing *t, void *p, s32 range, s32 b, f32 far);
 
 /* Action 1, moving about: updates how interested the crow is in each player (how near they are and whether it can see
@@ -110,7 +118,7 @@ void Crow_MoveStep0(Thing *t) {
         }
         /* Move the motion on by one frame. Each time it comes round (the answer 2: the animation has looped), count
            the wait down; when it is over, pick the next step. */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             n = t->timer1 - 1;
             t->timer1 = n;
             if (n < 0) {
@@ -142,7 +150,7 @@ void Crow_MoveStep0(Thing *t) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* keep the motion going */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* keep the motion going */
         break;
     }
 }
@@ -175,7 +183,7 @@ void Crow_MoveStep1(Thing *t) {
             Crow_TakeOffOrChooseNextStep(t);
             break;
         }
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             Crow_ChooseNextMoveStep(t);
             break;
         }
@@ -199,7 +207,7 @@ void Crow_MoveStep1(Thing *t) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -231,7 +239,7 @@ void Crow_MoveStep2(Thing *t) {
             Crow_TakeOffOrChooseNextStep(t);
             break;
         }
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             Crow_ChooseNextMoveStep(t);
             break;
         }
@@ -255,7 +263,7 @@ void Crow_MoveStep2(Thing *t) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -288,7 +296,7 @@ void Crow_MoveStep6(Thing *t) {
             Crow_TakeOffOrChooseNextStep(t);
             break;
         }
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             n = t->timer1 - 1;
             t->timer1 = n;
             if (n < 0) {
@@ -316,7 +324,7 @@ void Crow_MoveStep6(Thing *t) {
                 }
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -343,7 +351,7 @@ void Crow_TakeOffStep(Thing *t) {
     case 1:
         /* Piece 1: play it. From frame 20 on the crow is in the air: the motion may move it again, and step 8 begins.
            */
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         if (!(t->layers[0].frame < 20.0f)) {
             t->skipRootMotion = 0;
             Crow_StartAction(t, 1, 8);
@@ -381,7 +389,7 @@ void Crow_ChaseFlyStep(Thing *enemy) {
     f32 dx;
     f32 dz;
 
-    Actor_AdvanceMotionTracks((Thing *)t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     /* Look for a target. On the frame it loses one, remember where the crow was: it flies back there. */
     if (Enemy_PickTarget((Thing *)t, 0xFA)) {
         t->lostTarget = 0;
@@ -512,7 +520,7 @@ void Crow_ChaseFlyStep(Thing *enemy) {
         if (--t->e.timer2 <= 0) {
             t->e.timer2 = 180;
             if ((random_number(1) & 0xF) != 0) {
-                Effect_SpawnFallingSpinners((Thing *)t, 2);
+                Crow_SpawnFeathers((Thing *)t, 2);
             }
         }
         if (--t->e.timer1 <= 0) { /* time is up: choose the next action */
@@ -592,7 +600,7 @@ void Crow_ClimbAwayStep(Thing *t) {
                 t->rot[2] = 0;
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* keep the motion going */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* keep the motion going */
         break;
     }
 }
@@ -629,7 +637,7 @@ void Crow_GlideToSentPose(Thing *t) {
     case 1:
         /* Piece 1: move and turn by one share a frame. After the last, take the exact place and heading that were sent,
            and the action, step and timers that go with them. */
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         Vec3_Add(t->pos, t->slideStep, t->pos);
         t->rot[1] += t->slideTurn;
         if (--t->slideTime <= 0) {
@@ -716,7 +724,7 @@ void Crow_DivePeckStep(CrowDiveView *t) {
             t->e.pos[1] = D_0047092C[0] - 20.0f;
         }
         t->e.rot[1] = t->e.rot[1] + S16_ClampAbs(t->e.targetAngle, t->e.turnSpeed2);
-        Actor_AdvanceMotionTracks((Thing *)t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->e.timer1 < 0) {
             t->e.act[2]++;
             Crow_SetMotion((Thing *)t, 10, 0.0f);
@@ -724,7 +732,7 @@ void Crow_DivePeckStep(CrowDiveView *t) {
         }
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks((Thing *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->e.act[2]++;
             /* The dive's speed: 20 game units a frame along the line to the target's bone 11. Then point the crow down
                that line. */
@@ -744,7 +752,7 @@ void Crow_DivePeckStep(CrowDiveView *t) {
         }
         break;
     case 3:
-        Actor_AdvanceMotionTracks((Thing *)t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->e.pos, t->e.pos, t->speed);
         /* Never below the floor. */
         floorY = Crow_FindFloorBelow((DrawObjFull *)t);
@@ -784,7 +792,7 @@ void Crow_DivePeckStep(CrowDiveView *t) {
         if (--t->e.timer1 <= 0) {
             t->e.act[2]++;
             t->e.rot[0] = 0;
-            SetVector((Vec3 *)t->accel, 0.0f, 0.2f, 0.0f);
+            SetVector((Vec3 *)t->accel, 0.0f, CROW_DIVE_ACCEL_Y, 0.0f);
             SetVector((Vec3 *)t->speed, 0.0f, 0.0f, 0.0f);
             Crow_SetMotion((Thing *)t, 12, 0.0f);
             Actor_SetTrackRestartMarks((Thing *)t); /* mark every animation layer to start over */
@@ -798,7 +806,7 @@ void Crow_DivePeckStep(CrowDiveView *t) {
         if (!(floorY < t->e.pos[1])) {
             t->e.pos[1] = floorY;
         }
-        if (Actor_AdvanceMotionTracks((Thing *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->e.rot[1] -= 0x8000;
             Crow_SetMotion((Thing *)t, 7, 20.0f);
             Actor_SetTrackRestartMarks((Thing *)t); /* mark every animation layer to start over */
@@ -854,7 +862,7 @@ void Crow_DiveLatchStep(CrowDiveView *t) {
             t->e.pos[1] = D_0047092C[0] - 20.0f;
         }
         t->e.rot[1] = t->e.rot[1] + S16_ClampAbs(t->e.targetAngle, t->e.turnSpeed2);
-        Actor_AdvanceMotionTracks((Thing *)t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->e.timer1 < 0) {
             t->e.act[2]++;
             Crow_SetMotion((Thing *)t, 10, 0.0f);
@@ -862,7 +870,7 @@ void Crow_DiveLatchStep(CrowDiveView *t) {
         }
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks((Thing *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->e.act[2]++;
             /* The dive's speed: 20 game units a frame along the line to the target's bone 21. Then point the crow at
                bone 11. */
@@ -883,7 +891,7 @@ void Crow_DiveLatchStep(CrowDiveView *t) {
         }
         break;
     case 3:
-        Actor_AdvanceMotionTracks((Thing *)t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->e.pos, t->e.pos, t->speed);
         floorY = Crow_FindFloorBelow((DrawObjFull *)t);
         if (!(floorY < t->e.pos[1])) {
@@ -910,7 +918,7 @@ void Crow_DiveLatchStep(CrowDiveView *t) {
         break;
     case 4:
         /* Piece 4: carry on along the dive's line while the nose comes level. */
-        Actor_AdvanceMotionTracks((Thing *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         Vec3_Add(t->e.pos, t->e.pos, t->speed);
         Vec3_Add(t->speed, t->speed, t->accel);
         floorY = Crow_FindFloorBelow((DrawObjFull *)t);
@@ -921,7 +929,7 @@ void Crow_DiveLatchStep(CrowDiveView *t) {
         if (--t->e.timer1 <= 0) {
             t->e.act[2]++;
             t->e.rot[0] = 0;
-            SetVector((Vec3 *)t->accel, 0.0f, 0.2f, 0.0f);
+            SetVector((Vec3 *)t->accel, 0.0f, CROW_DIVE_ACCEL_Y, 0.0f);
             SetVector((Vec3 *)t->speed, 0.0f, 0.0f, 0.0f);
             Crow_SetMotion((Thing *)t, 12, 0.0f);
             Actor_SetTrackRestartMarks((Thing *)t); /* mark every animation layer to start over */
@@ -935,7 +943,7 @@ void Crow_DiveLatchStep(CrowDiveView *t) {
         if (!(floorY < t->e.pos[1])) {
             t->e.pos[1] = floorY;
         }
-        if (Actor_AdvanceMotionTracks((Thing *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->e.rot[1] -= 0x8000;
             Crow_SetMotion((Thing *)t, 7, 20.0f);
             Actor_SetTrackRestartMarks((Thing *)t); /* mark every animation layer to start over */
@@ -1026,7 +1034,7 @@ void Crow_TakeOffAfterHitStep(Thing *t) {
     case 1:
         /* Piece 1: when it ends, start the flying motion (7) at its frame 20, where the crow is already off the ground,
            and go to flying. */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Crow_SetMotion(t, 7, 20.0f);
             Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 #ifdef VERSION_F2
@@ -1057,19 +1065,19 @@ void Crow_HurtAndTakeOffStep(Thing *t) {
         Crow_SetMotion(t, 0x18, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             Crow_SetMotion(t, 0x14, 0.0f);
         }
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             Crow_SetMotion(t, 0x16, 0.0f);
         }
         break;
     case 3:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Crow_SetMotion(t, 7, 20.0f);
             Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             Crow_StartAction(t, 1, 8);
@@ -1116,7 +1124,7 @@ void Crow_LieStep(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 1;
@@ -1176,7 +1184,7 @@ void Crow_CircleStep(Thing *t) {
     case 1:
         /* Piece 1: fly, turning each frame by one of the set-up numbers the room gives it (its sixth), times 256
            (256 is about 1.4 degrees). */
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         t->rot[1] += (s16)((s8)t->params[5] << 8);
         break;
     }
@@ -1462,3 +1470,11 @@ void Crow_MoveByMotionStep(Thing *t) {
     t->pos[1] += move[1];
     t->pos[2] += move[2];
 }
+
+#ifndef VERSION_F2
+/* The crow's attack, step by step: dive to peck, dive to hold on, peck the player it holds. */
+void (*jtbl_006D7FE8[3])(Thing *t) = {
+    (void (*)(Thing *t))Crow_DivePeckStep, (void (*)(Thing *t))Crow_DiveLatchStep,
+    (void (*)(Thing *t))Crow_PeckGrabbedPlayer,
+};
+#endif

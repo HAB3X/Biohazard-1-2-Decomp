@@ -570,12 +570,25 @@ typedef union {
 
 /* The head of a packet of `n` quadwords of GS register writes: the DMA tag, the VIF codes (FLUSHA,
    DIRECT) and the GIF tag (packed, A+D). */
+#ifdef VERSION_F2_PAL
+#define GS_AD_PACKET_HEAD(p, n)                                     \
+    (p)->ud[0] = ((n) + 0x70000000) | 0x80000000;                   \
+    (p)->uw[2] = 0x13000000;                                        \
+    (p)->uw[3] = (n) | 0x50000000;                                  \
+    (p)++;                                                          \
+    (p)->ud[0] = (u64)((n) - 1) | 0x8000 | ((u64)0x10000000 << 32); \
+    (p)->ud[1] = 0xE;                                               \
+    (p)++
+#define GS_AD 0
+#else
 #define GS_AD_PACKET_HEAD(p, n)                                       \
     (p)[0].ud[0] = ((n) + 0x70000000) | 0x80000000;                   \
     (p)[0].uw[2] = 0x13000000;                                        \
     (p)[0].uw[3] = (n) | 0x50000000;                                  \
     (p)[1].ud[0] = (u64)((n) - 1) | 0x8000 | ((u64)0x10000000 << 32); \
     (p)[1].ud[1] = 0xE
+#define GS_AD 2
+#endif
 
 /* match: this one function was built at optimization level 4 (the order of each OR in the value) */
 #pragma push
@@ -630,8 +643,8 @@ s32 flPS2SendRenderState_SCISSOR(s32 dx, s32 dy, s32 dw, s32 dh, u32 context) {
         flPs2State.scissor1Rect[2] = dx2;
         flPs2State.scissor1Rect[3] = dy2;
         flPs2State.scissor1 = GS_SCISSOR(dx, dx2, dy, dy2);
-        p[2].ud[0] = GS_SCISSOR(dx, dx2, dy, dy2);
-        p[2].ud[1] = 0x40;
+        p[GS_AD].ud[0] = GS_SCISSOR(dx, dx2, dy, dy2);
+        p[GS_AD].ud[1] = 0x40;
         break;
     case 1:
         flPs2State.scissor2Rect[0] = dx;
@@ -639,8 +652,8 @@ s32 flPS2SendRenderState_SCISSOR(s32 dx, s32 dy, s32 dw, s32 dh, u32 context) {
         flPs2State.scissor2Rect[2] = dx2;
         flPs2State.scissor2Rect[3] = dy2;
         flPs2State.scissor2 = GS_SCISSOR(dx, dx2, dy, dy2);
-        p[2].ud[0] = GS_SCISSOR(dx, dx2, dy, dy2);
-        p[2].ud[1] = 0x41;
+        p[GS_AD].ud[0] = GS_SCISSOR(dx, dx2, dy, dy2);
+        p[GS_AD].ud[1] = 0x41;
         break;
     case 2:
         flPs2State.scissor1Rect[0] = dx;
@@ -653,8 +666,8 @@ s32 flPS2SendRenderState_SCISSOR(s32 dx, s32 dy, s32 dw, s32 dh, u32 context) {
         flPs2State.scissor2Rect[2] = dx2;
         flPs2State.scissor2Rect[3] = dy2;
         flPs2State.scissor2 = GS_SCISSOR(dx, dx2, dy, dy2);
-        p[2].ud[0] = GS_SCISSOR(dx, dx2, dy, dy2);
-        p[2].ud[1] = 0x40;
+        p[GS_AD].ud[0] = GS_SCISSOR(dx, dx2, dy, dy2);
+        p[GS_AD].ud[1] = 0x40;
         p[3].ud[0] = GS_SCISSOR(dx, dx2, dy, dy2);
         p[3].ud[1] = 0x41;
         break;
@@ -698,16 +711,16 @@ s32 flPS2SendRenderState_ZBUF(u32 state, u32 context) {
        context 1); then queue the packet. */
     switch (context) {
     case 0:
-        p[2].ud[0] = flPs2State.zbuf[0] = zbuf;
-        p[2].ud[1] = 0x4E;
+        p[GS_AD].ud[0] = flPs2State.zbuf[0] = zbuf;
+        p[GS_AD].ud[1] = 0x4E;
         break;
     case 1:
-        p[2].ud[0] = flPs2State.zbuf[1] = zbuf;
-        p[2].ud[1] = 0x4F;
+        p[GS_AD].ud[0] = flPs2State.zbuf[1] = zbuf;
+        p[GS_AD].ud[1] = 0x4F;
         break;
     case 2:
-        p[2].ud[0] = flPs2State.zbuf[1] = flPs2State.zbuf[0] = zbuf;
-        p[2].ud[1] = 0x4E;
+        p[GS_AD].ud[0] = flPs2State.zbuf[1] = flPs2State.zbuf[0] = zbuf;
+        p[GS_AD].ud[1] = 0x4E;
         p[3].ud[0] = zbuf;
         p[3].ud[1] = 0x4F;
         break;
@@ -809,16 +822,16 @@ s32 flPS2SendRenderState_TEST(u32 state, u32 context) {
        packet. */
     switch (context) {
     case 0:
-        p[2].ud[0] = flPs2State.test[0] = test;
-        p[2].ud[1] = 0x47;
+        p[GS_AD].ud[0] = flPs2State.test[0] = test;
+        p[GS_AD].ud[1] = 0x47;
         break;
     case 1:
-        p[2].ud[0] = flPs2State.test[1] = test;
-        p[2].ud[1] = 0x48;
+        p[GS_AD].ud[0] = flPs2State.test[1] = test;
+        p[GS_AD].ud[1] = 0x48;
         break;
     case 2:
-        p[2].ud[0] = flPs2State.test[1] = flPs2State.test[0] = test;
-        p[2].ud[1] = 0x47;
+        p[GS_AD].ud[0] = flPs2State.test[1] = flPs2State.test[0] = test;
+        p[GS_AD].ud[1] = 0x47;
         p[3].ud[0] = test;
         p[3].ud[1] = 0x48;
         break;
@@ -1123,16 +1136,16 @@ s32 flPS2SendRenderState_ALPHA(u32 state, u32 context) {
        queue the packet. */
     switch (context) {
     case 0:
-        p[2].ud[0] = alpha;
-        p[2].ud[1] = 0x42;
+        p[GS_AD].ud[0] = alpha;
+        p[GS_AD].ud[1] = 0x42;
         break;
     case 1:
-        p[2].ud[0] = alpha;
-        p[2].ud[1] = 0x43;
+        p[GS_AD].ud[0] = alpha;
+        p[GS_AD].ud[1] = 0x43;
         break;
     case 2:
-        p[2].ud[0] = alpha;
-        p[2].ud[1] = 0x42;
+        p[GS_AD].ud[0] = alpha;
+        p[GS_AD].ud[1] = 0x42;
         p[3].ud[0] = alpha;
         p[3].ud[1] = 0x43;
         break;
@@ -1149,6 +1162,22 @@ s32 flPS2SendRenderState_ALPHA(u32 state, u32 context) {
 // src: sf3-3s-decomp flps2render.c flPS2SendRenderState_FOGCOL
 s32 flPS2SendRenderState_FOGCOL(u32 fogcol) {
     PktQw *p;
+#ifdef VERSION_F2_PAL
+    u32 keep;
+
+    p = (PktQw *)flPS2GetSystemTmpBuff(0x30, 0x10);
+    keep = (u32)p;
+    p->ud[0] = (2 + 0x70000000) | 0x80000000;
+    p->uw[2] = 0x13000000;
+    p->uw[3] = 2 | 0x51000000;
+    p++;
+    p->ud[0] = (u64)1 | 0x8000 | ((u64)0x10000000 << 32);
+    p->ud[1] = 0xE;
+    p++;
+    p->ud[0] = (u64)((fogcol >> 16) & 0xFF) | ((u64)((fogcol >> 8) & 0xFF) << 8) | ((u64)(fogcol & 0xFF) << 16);
+    p->ud[1] = 0x3D;
+    DmaQueue_AddChain(0, keep & 0x0FFFFFFF, (u32 *)keep, &flPs2VIF1Control);
+#else
 
     p = (PktQw *)flPS2GetSystemTmpBuff(0x30, 0x10);
     /* The packet's headings: the copier's (0x70000000 "end", 2 units long, 0x80000000 "signal when done"); the data
@@ -1159,9 +1188,10 @@ s32 flPS2SendRenderState_FOGCOL(u32 fogcol) {
     p[0].uw[3] = 2 | 0x51000000;
     p[1].ud[0] = (u64)1 | 0x8000 | ((u64)0x10000000 << 32);
     p[1].ud[1] = 0xE;
-    p[2].ud[0] = (u64)((fogcol >> 16) & 0xFF) | ((u64)((fogcol >> 8) & 0xFF) << 8) | ((u64)(fogcol & 0xFF) << 16);
-    p[2].ud[1] = 0x3D; /* setting 0x3D: the fog colour (FOGCOL) */
+    p[GS_AD].ud[0] = (u64)((fogcol >> 16) & 0xFF) | ((u64)((fogcol >> 8) & 0xFF) << 8) | ((u64)(fogcol & 0xFF) << 16);
+    p[GS_AD].ud[1] = 0x3D; /* setting 0x3D: the fog colour (FOGCOL) */
     DmaQueue_AddChain(0, (u32)p & 0x0FFFFFFF, (u32 *)p, &flPs2VIF1Control);
+#endif
     return 1;
 }
 

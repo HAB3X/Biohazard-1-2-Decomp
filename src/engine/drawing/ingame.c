@@ -285,6 +285,11 @@ extern s32 gSortedPartCount;    /* how many are held back (at most 256) */
 extern u8 gGlowPass;            /* the glow pass (0-7) */
 extern DrawObj *gEnemyList;     /* (GAME.BIN) objects of 0xD90 bytes in use */
 extern DrawObj *gNpcList;     /* (GAME.BIN) objects of 0x1170 bytes in use */
+#ifdef VERSION_F1_PAL
+#define PLAYER_SIZE 0x10F0
+#else
+#define PLAYER_SIZE 0x10E0
+#endif
 extern s8 D_0048BF88[];
 
 s32 disabled_feature_query_zero(s32 slot);
@@ -299,6 +304,11 @@ void Ingame_RunEmptyHook(void);
 
 #include "ingame_decls.h"
 #include "game_player_decls.h"
+#ifdef VERSION_F1_PAL
+#define SKIN_WORK_AREA 0x3BF000
+#else
+#define SKIN_WORK_AREA 0x2BF000
+#endif
 /* Draws one in-game frame, once a frame while playing: everything the player sees in a room. The order matters: the
    room first, then the shadows, then the characters, then see-through things, then the screen-wide tints on top.
 
@@ -318,7 +328,7 @@ void Ingame_RenderFrame(void) {
     /* Start the frame. The sorted parts' list goes in the work memory, 64 KiB in. */
     begin_render_pass_once();
     /* match: the two offsets are added one after the other, as the original does. */
-    area = gOptions.workMemory + 0x2BF000;
+    area = gOptions.workMemory + SKIN_WORK_AREA;
     gSortedPartArea = (u32)((u8 *)area + 0x10000);
     gSortedPartCount = 0;
     memset((void *)gSortedPartArea, 0, 0x6000);
@@ -345,7 +355,7 @@ void Ingame_RenderFrame(void) {
         enemy = gEnemyList;
         npc = gNpcList;
         p = gPlayers[0];
-        for (i = 0; i < 8; i++, p += 0x10E0) {
+        for (i = 0; i < 8; i++, p += PLAYER_SIZE) {
             draw_object_shadow(p);
         }
         while (npc != NULL) {
@@ -510,7 +520,7 @@ s32 Model_GetSkinWorkArea(u8 n) {
     if (n >= 8) {
         return 0;
     }
-    return gOptions.workMemory + 0x2BF000 + (n << 13);
+    return gOptions.workMemory + SKIN_WORK_AREA + (n << 13);
 }
 
 void set_model_render_defaults(void);
@@ -751,6 +761,12 @@ void Character_QueueHeldItemParts(s8 *held, void *tbl, void *obj) {
 }
 #pragma pop
 
+#ifdef VERSION_F1_PAL       /* the colour sits 8 bytes further on */
+#define COLOR(o) ((o)->color + 8)
+#else
+#define COLOR(o) ((o)->color)
+#endif
+
 #define OBJ_COLOR(o) ((o)->color[2] | ((o)->color[1] << 8 | ((o)->color[3] << 24 | (o)->color[0] << 16)))
 
 #include "ingame_decls.h"
@@ -921,10 +937,15 @@ void draw_room_parts(void *obj) {
     for (g = 0; g < r->nGroups; g++) {
         /* Light the group from where it is. */
         scan_sixty_four_auxiliary_lights((f32 *)&D_00470090.groupPos[g], D_00470090.groupArg[g]);
+#ifdef VERSION_F2_PAL
+        for (j = 0; j < r->groupCount[g]; j++) {
+            part = r->groupFirst[g] + j;
+#else
         first = &r->groupFirst[g];
         count = &r->groupCount[g];
         for (j = 0; j < *count; j++) {
             part = *first + j;
+#endif
             /* Skip parts that are not shown (the part's flags: 1 clear, or 0x80 set) or have nothing to draw. */
             if (!(r->partFlags[part] & 1) || (r->partFlags[part] & 0x80)) {
                 continue;
@@ -1768,6 +1789,9 @@ void open_shadow_packet(void) {
     PutGsReg(x1 | (((u64)0x8E00 << 16) | ((u64)0x80000000 << 32)), 4);
     PutGsReg(0x70000, 0x47);            /* TEST_1 */
 }
+#ifdef VERSION_F2_PAL
+extern u8 D_0034363E[];     /* not 0: the picture is always drawn into the second buffer */
+#endif
 
 /* Lays the shadow picture over the frame. It first darkens and lightens the shadow area with two grey rectangles (one
    blend each way), then draws the shadow picture over the frame on screen, blended by alpha (how dark the shadows are).
@@ -1829,12 +1853,24 @@ void Shadow_LayBufferOverScreen(u32 alpha) {
     PutGsReg(0xC0C0C0, 1);
     PutGsReg(xy0, 4);
     PutGsReg(xy1, 4);
+#ifdef VERSION_F2_PAL
+    if (D_0034363E[0] == 0) {
+        if (flPs2State.dispBuffer == 0) {
+            fbp = flPs2State.fbp[0];
+        } else {
+            fbp = flPs2State.fbp[1];
+        }
+    } else {
+        fbp = flPs2State.fbp[1];
+    }
+#else
     /* Draw into the frame on show. */
     if (flPs2State.dispBuffer == 0) {
         fbp = flPs2State.fbp[0];
     } else {
         fbp = flPs2State.fbp[1];
     }
+#endif
     tbw = w / 64;
     PutGsReg((fbp >> 5) | (tbw << 16) | ((u64)psm << 24), 0x4C);     /* FRAME_1 */
     /* The shadow picture as a texture, over the same rectangle. */
@@ -1907,8 +1943,13 @@ void compute_shadow_normals(void *obj) {
     s32 k;
     s32 n;
     s32 base;
+#ifdef VERSION_F2_PAL
+    ShadowPoint *points;
+    ShadowPart *part;
+#else
     u16 *nstrips;
     ShadowPoint *points;
+#endif
     ShadowPoint *a;
     ShadowPoint *b;
 
@@ -1921,10 +1962,17 @@ void compute_shadow_normals(void *obj) {
 #endif
     /* Each part, each strip, each of its four sides. */
     for (i = 0; i < 19; i++) {
+#ifdef VERSION_F2_PAL
+        part = &parts[i];
+        if (part->nstrips != 0) {
+            base = part->first;
+            for (j = 0; j < part->nstrips; base += 0xD, j++) {
+#else
         nstrips = &parts[i].nstrips;
         if (*nstrips != 0) {
             base = parts[i].first;
             for (j = 0; j < *nstrips; base += 0xD, j++) {
+#endif
                 n = 0;
                 for (k = 0; k < 4; k++) {
                     n++;
@@ -1994,6 +2042,9 @@ s32 draw_drop_shadow(DrawObjFull *o) {
     ShadowPart *parts;
     f32 h;
     ShadowPoint *points;
+#ifdef VERSION_F2_PAL
+    ShadowPart *part;
+#endif
     ShadowModel **model;
 
     parts = (*(ShadowModel **)&o->model)->parts;
@@ -2025,12 +2076,20 @@ s32 draw_drop_shadow(DrawObjFull *o) {
     sceVu0DropShadowMatrix(gShadowMatrix, gShadowLightPos, 0.0f, gShadowHeightScale, 0.0f, 0);
     /* Each shadow part, at its bone: draw each strip. */
     for (i = 0; i < 19; i++) {
+#ifdef VERSION_F2_PAL
+        part = &parts[i];
+        if (part->nstrips != 0) {
+            k = part->first;
+            flmatCopy((Mat44 *)gShadowPartBone, (Mat44 *)(*model)->bone[part->bone]);
+            for (j = 0; j < part->nstrips; j++) {
+#else
         u16 *n = &parts[i].nstrips;
 
         if (*n != 0) {
             k = parts[i].first;
             flmatCopy((Mat44 *)gShadowPartBone, (Mat44 *)(*model)->bone[parts[i].bone]);
             for (j = 0; j < *n; j++) {
+#endif
                 Shadow_DrawStripVolume(&points[k]);
                 k += 13;
             }

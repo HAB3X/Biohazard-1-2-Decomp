@@ -98,7 +98,7 @@ void Rat_IdleStep(Thing *t) {
         if (--t->timer1 < 0) {
             t->act[2] = 1; /* time for another idle animation */
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -155,7 +155,7 @@ void Rat_Wander(Thing *t) {
         }
         t->rot[1] += t->spin[1]; /* turn */
         /* move the animation on by one frame, at the rat's speed */
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][0]);
         break;
     }
 }

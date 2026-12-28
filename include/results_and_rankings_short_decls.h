@@ -115,7 +115,6 @@ s32 MemberView_Step();
 s32 MemberList_ShiftShown();
 s32 softkbd_try_open(void);
 void PlayRecord_FillPage();
-void func_005B00C0();    /* File 2: what its hand-over screen builds in place of MatchDetails_Build */
 extern s16 D_0023C1C4;              /* the lines of the shown member's record */
 extern s16 D_0023C1C8;              /* the first of them shown */
 extern s8 gMemberLineCount[];

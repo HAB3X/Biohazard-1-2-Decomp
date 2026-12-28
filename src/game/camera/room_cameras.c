@@ -65,10 +65,10 @@ typedef struct {
 
 /* One face of a camera's zone, for RoomCam_IsPlayerInside. It takes three of the box's corners, works out which way
    that face points and keeps one point on it (face number k), then copies the player's place, raised by 10 game
-   units, ready for the test. */
-#define CAM_FACE(k, a, b, c_)                                                               \
+   units, ready for the test. The last two arguments say where the first corner's height and the raised height go. */
+#define CAM_FACE(k, a, b, c_, ydst, pyexpr)                                                 \
     t[0].x = c->zone[a][0];                                                                \
-    t[0].y = c->zone[a][1];                                                                \
+    (ydst) = c->zone[a][1];                                                                \
     t[0].z = c->zone[a][2];                                                                \
     t[1].x = c->zone[b][0];                                                                \
     t[1].y = c->zone[b][1];                                                                \
@@ -80,8 +80,8 @@ typedef struct {
         return 0;                                                                           \
     }                                                                                       \
     q[k] = t[0];                                                                            \
-    pt = *(CamVec *)p->pos;                                                               \
-    pt.v[1] += 10.0f
+    pt = *(CamVec *)p->pos;                                                                 \
+    (pyexpr) += 10.0f
 
 /* The game's view matrix and camera settings together, so both can be copied at once (16 bytes at a time). */
 
@@ -96,9 +96,11 @@ typedef union {
 
 void RoomCam_Load(RoomCamFile *f);
 void RoomCam_BuildZoneEdges(RoomCam *c, s32 which);
-s16 RoomCam_IsPlayerInside(u16 i, RoomCam *c);
+s8 RoomCam_IsPlayerInside(u16 i, RoomCam *c);
 f32 RoomCam_PointRatio(f32 *ends, s32 which, f32 x, f32 z);
 void bezier_point_xyz(Vec3 *from, f32 *tan, Vec3 *to, Vec3 *out, f32 t);
+void RoomCam_SetFixed(RoomCam *c);
+void RoomCam_SetRail(RoomCam *c);
 void RoomCam_SetPath(RoomCam *c);
 
 /* Sets up the room's cameras from the room's camera file.
@@ -296,6 +298,118 @@ void RoomCam_BuildZoneEdges(RoomCam *c, s32 which) {
     flvecNormalize(c->dirs[which * 2 + 1]);
 }
 
+/* Chooses the room camera for this frame and points the game's camera with it.
+
+   When the game runs it: once a frame during play.
+   What the player sees: the view changes as the character walks from one camera's zone into another's.
+
+   How it chooses: a camera the room's script holds wins (room jobs set and clear a hold word for it). Otherwise, of
+   the cameras that are switched on and whose
+   zone the player is in, the one with the highest priority; among equals the present camera is kept. With no camera
+   found, the present one stays (or camera 0 at the very start). A change to a camera of lower priority waits up to 8
+   frames, so the view does not flicker at a zone's edge. On a change the new camera's light is set, the room parts it
+   shows are switched on and the others off. Every frame, change or not, the chosen camera's four switches are copied
+   for the room's script to read.
+   RoomCamera_UpdateOverride and RoomCamera_ReleaseForced call it.
+
+   Name: worked out from what it does.
+   match: it stands before RoomCam_IsPlayerInside, and idx is a wide copy of the counter: the original does not cut the
+   counter down again at each use.
+   Games: File 1 only.
+   Versions: Japanese. */
+#ifdef VERSION_F1
+void RoomCam_ChooseAndUpdate(void) {
+    u16 i;
+    RoomCams *t = &gRoomCameras;
+    u16 k;
+    u8 sel;
+    u8 best;
+    Room *r;
+    s32 idx;
+
+    gRoomCameras.unk4 = 0;
+    if (gRoomCameras.unk0 == 0) {
+        return;
+    }
+    sel = 0xFF;
+    if (gRoomCameras.unk6 != 0) {
+        sel = gRoomCameras.cur;
+    } else {
+        for (i = 0, best = sel; i < t->count; i++) {
+            if (t->cams[i].on == 0 || RoomCam_IsPlayerInside(i, &t->cams[i]) != 1) {
+                continue;
+            }
+            if (best == 0xFF) {
+                best = t->cams[i].priority;
+                sel = i;
+            } else if (best == t->cams[i].priority) {
+                if (t->unk3 == i) {
+                    sel = i;
+                }
+            } else if (best < t->cams[i].priority) {
+                best = t->cams[i].priority;
+                sel = i;
+            }
+        }
+    }
+    if (sel == 0xFF) {
+        if (t->unk3 == 0xFF) {
+            sel = 0;
+        } else {
+            Camera_SendToRenderer();
+            return;
+        }
+    }
+    if (t->unk3 == sel) {
+        if (t->sameFrames < 0xFF) {
+            t->sameFrames++;
+        }
+    } else {
+        if (t->unk3 != 0xFF) {
+            if (t->cams[t->unk3].priority > t->cams[sel].priority && t->sameFrames < 8) {
+                t->sameFrames++;
+                Camera_SendToRenderer();
+                return;
+            }
+            t->unk4 = 1;
+        }
+        t->unk3 = sel;
+        t->sameFrames = 0;
+        RoomLight_SetCurrent(t->cams[sel].light);
+        r = &D_00470090;
+        for (k = 0; k < r->nParts; k++) {
+            idx = k;
+            r->partFlags[idx] &= ~1;
+            if (t->cams[sel].parts[(u32)idx >> 5] & (1 << (k % 32))) {
+                r->partFlags[idx] |= 1;
+            }
+        }
+        memcpy(gRoomCameras.unk1C, t->cams[sel].unk188, 8);
+    }
+    for (k = 0; k < 4; k++) {
+        idx = k;
+        if (t->cams[sel].switches & (1 << idx)) {
+            gWorldState.cameraSwitch[idx] = 1;
+        } else {
+            gWorldState.cameraSwitch[idx] = 0;
+        }
+    }
+    switch (t->cams[sel].type) {
+    case 1:
+        gRoomCameras.lastCam = &t->cams[sel];
+        RoomCam_SetFixed(&t->cams[sel]);
+        break;
+    case 8:
+        RoomCam_SetPath(&t->cams[sel]);
+        break;
+    default:
+        RoomCam_SetRail(&t->cams[sel]);
+        break;
+    }
+    Camera_SendToRenderer();
+}
+#endif
+
 /* Works out which way a triangle faces: a direction of length 1 at right angles to it.
 
    In: a, b, p, the three corners. Out: out, the direction; returns 0 when the three points lie in a line (no
@@ -336,44 +450,42 @@ s32 Plane_IsInFront(f32 *p, f32 *q, f32 *n) {
    How it works: the zone is a box with six faces. The character's place, raised by 10 game units, must be behind all
    six.
 
-   Code note: not matched yet. 44 of the original's 418 steps differ, only in which of the processor's working slots
-   hold three addresses.
-
    Name: worked out from what it does.
+   match: t0y and py hold the addresses of two heights, so those two are worked out ahead of the corners'.
    Games: File 1 only.
    Versions: Japanese. */
-#ifdef NON_MATCHING
-s16 RoomCam_IsPlayerInside(u16 i, RoomCam *c) {
+s8 RoomCam_IsPlayerInside(u16 i, RoomCam *c) {
     DrawObjFull *p = &gPlayers[gRoomCameras.playerNo];
     CamVec pt;
     f32 n[6][3];
     Vec3 q[6];
     Vec3 t[3];
+    f32 *t0y;
+    f32 *py;
 
-    CAM_FACE(0, 0, 3, 1);
+    CAM_FACE(0, 0, 3, 1, *(t0y = &t[0].y), *(py = &pt.v[1]));
     if (Plane_IsInFront(pt.v, &q[0].x, n[0])) {
         return 0;
     }
-    CAM_FACE(1, 0, 1, 4);
+    CAM_FACE(1, 0, 1, 4, *t0y, *py);
     if (Plane_IsInFront(pt.v, &q[1].x, n[1])) {
         return 0;
     }
-    CAM_FACE(2, 0, 4, 3);
+    CAM_FACE(2, 0, 4, 3, *t0y, *py);
     if (Plane_IsInFront(pt.v, &q[2].x, n[2])) {
         return 0;
     }
-    CAM_FACE(3, 6, 7, 5);
+    CAM_FACE(3, 6, 7, 5, *t0y, *py);
     if (Plane_IsInFront(pt.v, &q[3].x, n[3])) {
         return 0;
     }
-    CAM_FACE(4, 6, 2, 7);
+    CAM_FACE(4, 6, 2, 7, *t0y, *py);
     if (Plane_IsInFront(pt.v, &q[4].x, n[4])) {
         return 0;
     }
-    CAM_FACE(5, 6, 5, 2);
+    CAM_FACE(5, 6, 5, 2, *t0y, *py);
     return !Plane_IsInFront(pt.v, &q[5].x, n[5]);
 }
-#endif
 
 /* Points the game's camera for a fixed room camera (type 1).
 
@@ -661,117 +773,6 @@ void RoomCam_SetPath(RoomCam *c) {
     gCamera.target.z = out[2];
     gCamera.target.y = out[1];
 }
-
-/* Chooses the room camera for this frame and points the game's camera with it.
-
-   When the game runs it: once a frame during play.
-   What the player sees: the view changes as the character walks from one camera's zone into another's.
-
-   How it chooses: a camera the room's script holds wins (room jobs set and clear a hold word for it). Otherwise, of
-   the cameras that are switched on and whose
-   zone the player is in, the one with the highest priority; among equals the present camera is kept. With no camera
-   found, the present one stays (or camera 0 at the very start). A change to a camera of lower priority waits up to 8
-   frames, so the view does not flicker at a zone's edge. On a change the new camera's light is set, the room parts it
-   shows are switched on and the others off. Every frame, change or not, the chosen camera's four switches are copied
-   for the room's script to read.
-   RoomCamera_UpdateOverride and RoomCamera_ReleaseForced call it.
-
-   Code note: not matched yet. It comes out 2 steps shorter than the original's 228. The original keeps the chosen
-   camera's place in two of the processor's working slots and works out one address once before a loop instead of
-   inside it; the rest matches in order.
-
-   Name: worked out from what it does.
-   Games: Both games.
-   Versions: Japanese. */
-#ifdef NON_MATCHING
-void RoomCam_ChooseAndUpdate(void) {
-    RoomCam *c;
-    u16 i;
-    RoomCams *t = &gRoomCameras;
-    u16 k;
-    u8 sel;
-    u8 best;
-
-    gRoomCameras.unk4 = 0;
-    if (gRoomCameras.unk0 == 0) {
-        return;
-    }
-    sel = 0xFF;
-    if (gRoomCameras.unk6 != 0) {
-        sel = gRoomCameras.cur;
-    } else {
-        for (i = 0, best = sel; i < t->count; i++) {
-            if (t->cams[i].on == 0 || RoomCam_IsPlayerInside(i, &t->cams[i]) != 1) {
-                continue;
-            }
-            if (best == 0xFF) {
-                best = t->cams[i].priority;
-                sel = i;
-            } else if (best == t->cams[i].priority) {
-                if (t->unk3 == i) {
-                    sel = i;
-                }
-            } else if (best < t->cams[i].priority) {
-                best = t->cams[i].priority;
-                sel = i;
-            }
-        }
-    }
-    if (sel == 0xFF) {
-        if (t->unk3 == 0xFF) {
-            sel = 0;
-        } else {
-            Camera_SendToRenderer();
-            return;
-        }
-    }
-    if (t->unk3 == sel) {
-        if (t->sameFrames < 0xFF) {
-            t->sameFrames++;
-        }
-    } else {
-        if (t->unk3 != 0xFF) {
-            if (t->cams[sel].priority < t->cams[t->unk3].priority && t->sameFrames < 8) {
-                t->sameFrames++;
-                Camera_SendToRenderer();
-                return;
-            }
-            t->unk4 = 1;
-        }
-        t->unk3 = sel;
-        t->sameFrames = 0;
-        RoomLight_SetCurrent(t->cams[sel].light);
-        for (k = 0; k < D_00470090.nParts; k++) {
-            D_00470090.partFlags[k] &= ~1;
-            if (((s32 *)t->cams[sel].parts)[(u32)k >> 5] & (1 << (k % 32))) {
-                D_00470090.partFlags[k] |= 1;
-            }
-        }
-        memcpy(t->unk1C, t->cams[sel].unk188, 8);
-    }
-    c = &t->cams[sel];
-    for (k = 0; k < 4; k++) {
-        if (c->switches & (1 << k)) {
-            gWorldState.cameraSwitch[k] = 1;
-        } else {
-            gWorldState.cameraSwitch[k] = 0;
-        }
-    }
-    switch (c->type) {
-    case 1:
-        t->lastCam = c;
-        RoomCam_SetFixed(c);
-        break;
-    case 8:
-        RoomCam_SetPath(c);
-        break;
-    default:
-        RoomCam_SetRail(c);
-        break;
-    }
-    Camera_SendToRenderer();
-}
-#endif
 
 /* Moves the camera through a message scene, from key frames.
 

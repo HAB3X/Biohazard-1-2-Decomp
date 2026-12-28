@@ -20,6 +20,10 @@
 #include "engine_starting_up_decls.h"
 #include "src/game/game_flow/room_change/game_phases.h"
 
+/* Used by the US and PAL code below only. */
+#include "options.h"
+void func_0019FEC0(void);
+
 #ifdef VERSION_F2
 void MemcardInit(void);
 #else
@@ -27,8 +31,15 @@ void MemcardInit(void);
 #endif
 void reset_front_end_graphics(void);
 
+#ifdef VERSION_F1_US
+#define LAST_BOOT_STEP 12
+#else
+#define LAST_BOOT_STEP 10
+#endif
+
 void init_boot_task(Task *t);
 void run_boot_step(Task *t);
+#define NETDNAS_ARG
 
 /* The boot task's function, run once a frame by the frame loop (run_system_frame_step): the set-up on the first frame,
    then the boot sequence.
@@ -58,6 +69,9 @@ void run_boot_task(Task *t) {
 void init_boot_task(Task *t) {
     t->step++;
     t->sub = 0;
+#ifdef VERSION_F2_PAL
+    func_0019FEC0();
+#endif
     load_overlay(0);
 #ifdef VERSION_F2
     set_callback_slot_cleanup(0, release_list_screen_assets);
@@ -70,6 +84,13 @@ void init_boot_task(Task *t) {
     gPlayerCount = 1;
     select_font6_reset_text_workspace();
     load_common_sound_bank();
+#if defined(VERSION_F2_PAL)
+    gOptions.unkCE = 1;
+#elif defined(VERSION_F1_US_V2_00) || defined(VERSION_F1_PAL)
+    if (gOptions.unk3 == 2) {
+        gOptions.unkCE = 1;
+    }
+#endif
 #ifdef VERSION_F2
     flSetRenderState(RS_BG_COLOR, 0xFF000000);
 #endif
@@ -92,7 +113,7 @@ void UpdatePatch_Poll(void) {
    Games: File 1 only.
    Versions: Japanese. */
 void load_dnas_overlay_and_reset_patch(void) {
-    load_netdnas_overlay();
+    load_netdnas_overlay(NETDNAS_ARG);
     PatchLoadinDNAS_Init();
 }
 
@@ -164,6 +185,71 @@ void run_boot_sequence(Task *t) {
             t->sub++;
         }
         break;
+#ifdef VERSION_F1_US   /* five logos on an unchanged background */
+    case 7:
+        if (--t->count != 0) {
+            if (t->count == 20) {
+                AreaFade_Start(7);
+            }
+            Logo_Draw(1);
+            Backdrop_DrawBarsAndFade();
+        } else {
+            t->sub++;
+            t->count = 0x80;
+            AreaFade_Start(8);
+        }
+        break;
+    case 8:
+        if (--t->count != 0) {
+            if (t->count == 20) {
+                AreaFade_Start(7);
+            }
+            Logo_Draw(2);
+            Backdrop_DrawBarsAndFade();
+        } else {
+            t->sub++;
+            t->count = 0x80;
+            AreaFade_Start(8);
+        }
+        break;
+    case 9:
+        if (--t->count != 0) {
+            if (t->count == 20) {
+                AreaFade_Start(7);
+            }
+            Logo_Draw(4);
+            Backdrop_DrawBarsAndFade();
+        } else {
+            t->sub++;
+            t->count = 0x80;
+            AreaFade_Start(8);
+        }
+        break;
+    case 10:
+        if (--t->count != 0) {
+            if (t->count == 20) {
+                AreaFade_Start(7);
+            }
+            Logo_Draw(5);
+            Backdrop_DrawBarsAndFade();
+        } else {
+            t->sub++;
+            t->count = 0x80;
+            AreaFade_Start(8);
+        }
+        break;
+    case 11:
+        if (--t->count != 0) {
+            if (t->count == 20) {
+                AreaFade_Start(7);
+            }
+            Logo_Draw(3);
+            Backdrop_DrawBarsAndFade();
+        } else {
+            t->sub++;
+        }
+        break;
+#else
     case 7:
         /* Step 7: logo 3 on black for 128 frames; a fade starts 20 frames before the end. */
         if (--t->count != 0) {
@@ -209,7 +295,8 @@ void run_boot_sequence(Task *t) {
             t->sub++;
         }
         break;
-    case 10:
+#endif
+    case LAST_BOOT_STEP:
         /* Step 10: once the patch has loaded, start the session options and the title (the front end task); the boot
            task ends. */
         if (gUpdatePatchResult == 0) {
@@ -217,14 +304,16 @@ void run_boot_sequence(Task *t) {
             return;
         }
         start_session_options();
+#ifndef VERSION_F1_US
         flSetRenderState(RS_BG_COLOR, 0xFF000000);
+#endif
         Fade_ResetAll();
         start_front_end_task();
         remove_resident_callback_slot(0);
         break;
     }
     /* While the logos show, the patch loads a step a frame. */
-    if (t->sub >= 7 && t->sub < 10) {
+    if (t->sub >= 7 && t->sub < LAST_BOOT_STEP) {
         UpdatePatch_Poll();
     }
 }

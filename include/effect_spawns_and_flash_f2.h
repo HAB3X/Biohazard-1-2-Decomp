@@ -6,11 +6,12 @@
 #include "row_views_f2.h"
 #include "enemy_f2_steps.h"
 #include "effect.h"
+#include "effect_table.h"
 
-/* A kind of fragment: its effect and colour. */
+/* A kind of fragment: its effect and which of its looks. */
 typedef struct {
     u8 id;
-    u8 colour;
+    u8 look;
 } FragmentKind;
 
 /* The eight kinds a set rolls from. */
@@ -23,11 +24,25 @@ typedef struct {
     ThreeSizes v[3];
 } ThreeTints;
 
-extern u8 D_00363950[];
+/* The task of a light that flickers and then fades (Light_SpawnActionFlash makes it). */
+typedef struct {
+    u8 unk0[8];
+    u8 act[4];          /* 0x08 */
+    u8 unkC[2];
+    s16 flicker;        /* 0x0E: counts down, over and over */
+    s16 fadeLeft;       /* 0x10: frames */
+    s16 fadeTime;       /* 0x12 */
+    u8 unk14[0x24 - 0x14];
+    ActorF2 *who;       /* 0x24 */
+    LightColour *light; /* 0x28 */
+    u8 unk2C[0x80 - 0x2C];
+    f32 from[3];        /* 0x80: the colour the fade starts at */
+} FlickerThenFadeTask;
+
 extern u8 gOptionsHalfRate[];
 extern FragmentSet D_00719F20[];
 extern FragmentKind D_00719F10[];
-extern u8 D_0071F5D2[];    /* the effect of kind 0x92 */
+extern u8 gEffectMasks[];
 
 u16 random_number(s32 n);
 void Vec3_Add();
@@ -48,6 +63,6 @@ Obj250L *Effect_SpawnSurfaceEffect();
 
 void Effect_SpawnForEnemy(ActorF2 *o);
 Obj250L *Effect_SpawnRolledFragment(Vec3 *at, s32 set);
-void Task_FlickerLightThenFade(ActorF2 *t);
+void Task_FlickerLightThenFade(FlickerThenFadeTask *t);
 
 #endif

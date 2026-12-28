@@ -36,9 +36,19 @@ typedef struct {
     s32 channel[1];
 } PieceChanList;
 
+/* The channels of one part of a model: how many, and their numbers in the channel table. */
+typedef struct {
+    u8 unk0[4];
+    u32 count;          /* 0x04 */
+    s32 channel[36];    /* 0x08 */
+} PartChannelList;      /* 0x98 */
+
 typedef struct {
     u8 pad0[0x808];
-    u8 *lists;
+    union {
+        u8 *lists;
+        PartChannelList *channelLists; /* 0x808: table says which one a part uses */
+    };
     u8 pad80C[0x1024 - 0x80C];
     s16 table[16][16];
 } PieceTrackSetA;
@@ -59,7 +69,10 @@ typedef struct {
     u8 row;
     u16 block;
     u8 pad4[0x50 - 4];
-    f32 scale[1];
+    union {
+        f32 scale[1];
+        f32 fade[1];    /* 0x50: by material: 1 solid, 0 not seen */
+    };
 } PieceScalePart;
 
 typedef struct {

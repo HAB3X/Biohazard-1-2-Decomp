@@ -76,8 +76,8 @@ void Npc_StartAction1Step80(DrawObjFull *o) {
    Games: File 1 only.
    Versions: Japanese. */
 void Npc_QueueCommandSelector(void *o, u8 sel) {
-    FIELD(o, u8, 0x114C) = 1;
-    FIELD(o, u8, 0x114D) = sel;
+    FIELD(o, u8, CHR(0x114C)) = 1;
+    FIELD(o, u8, CHR(0x114D)) = sel;
 }
 
 /* Reaction 5: a script takes the character's controls (unkBD0, the "script holds its controls" mark) and a

@@ -28,15 +28,7 @@
 #include "shared_decls.h"
 #include "game_game_flow_messages_decls.h"
 #include "message_data_decls.h"
-
-extern char D_0070A1E0[];
-extern char D_0070A210[];
-extern u8 *gMsgData;
-extern u8 D_0048D990[];
-extern u8 D_0048CD00[];
-void release_model_and_node_ownership(void *m);
-void flReleaseMotionSetHandle(u16 h);
-void release_all_motion_handles(void *p);
+#include "enums/scenario.h"
 
 /* Releases the NPC and thing models and motions of the last message and clears the pools and effects before the next
    one loads.
@@ -58,7 +50,7 @@ void Msg_ReleaseForNext(void) {
             release_model_and_node_ownership(p->model);
             h = p->motionHandle;
             if (h != 0) {
-                flReleaseMotionSetHandle(h);
+                flReleaseMotionSetHandle((u16)h);
             }
         }
     }
@@ -86,6 +78,128 @@ void Msg_ReleaseForNext(void) {
     trim_model_part_arena_tail();
     flCompact();
 }
+
+#ifdef VERSION_F1
+/* Empties the room for a message (cutscene) and lists who takes part. It frees the file list's model, the effects and
+   the last message's things and motions, and hides every player. The players still in play are then written into the
+   message's list: all of them, or, for a message of kind 4, 5 or 6 (who2), only those in the room of the player who has
+   the item. owner is changed from a player's number to a place in that list.
+   Runs before a message's own files load (Msg_PlayQueued) and when a message ends (MsgPlay_End).
+   Name: worked out from what it does.
+   How the games differ: File 2's copy is message_room_release_f2.c; its "out of play" status bits are 0x1F0.
+   Games: File 1 only.
+   Versions: Japanese. */
+void Msg_ReleaseRoomAndListChars(void) {
+    s32 i;
+    s32 j;
+    Slot1468 *listModel;
+    MsgThing *t;
+    s32 n;
+    s32 cnt;
+    s32 st;
+    s32 room;
+    s32 h;
+    DrawObjFull *o;
+
+    release_asset_key_range_from_pair_table(0xC);
+    listModel = (Slot1468 *)(gOptions.workMemory + WORK(ROOM_LIST_MODEL_AT));
+    release_model_parts_and_motion(listModel);
+    if (listModel->buf != NULL) {
+        clear_model_part_span(listModel->buf);
+        listModel->buf = NULL;
+    }
+    Effect_FreeAllInList(0);
+    D_0023BDBC = 256; /* all the effect parts are free again */
+    memset(gOptions.unk84, 0, 0x10000);
+    t = gMsgWork.things;
+    if (t != NULL) {
+        for (i = 0; i < gMsgWork.thingCount; i++, t++) {
+            destroy_model_nodes_and_parts(t->model);
+        }
+    }
+    cnt = gCharacterCount;
+    gMsgWork.n = 0;
+    for (i = 0, n = 0; i < cnt; i++) {
+        o = &gPlayers[i];
+        o->visible = 0;
+        st = o->status;
+        if (st & 0x5E0) { /* out of play: dead, down or gone */
+            continue;
+        }
+        if (gMsgWork.who2 == 4 || gMsgWork.who2 == 5) {
+            if (gMsgWork.owner == 0) {
+                continue;
+            }
+            room = gPlayers[gMsgWork.owner - 1].room;
+            if (room != o->room) {
+                continue;
+            }
+        } else if (gMsgWork.who2 == 6) {
+            if (gMsgWork.owner - 1 != i && gWorldState.players[gMsgWork.owner - 1].room != o->room) {
+                continue;
+            }
+        }
+        gMsgWork.chr[n] = o->character;
+        gMsgWork.status[n] = st;
+        gMsgWork.pl[n] = o->kind;
+        n++;
+        gMsgWork.n++;
+    }
+    if (gOptions.scenario == SCENARIO_BELOW_FREEZING_POINT && gMsgWork.who2 == 6 && gMsgWork.n == 1) {
+        /* Nobody else is in the owner's room: take somebody from room 19. */
+        for (i = 0; i < cnt; i++) {
+            if (gPlayers[i].room == 19) {
+                gMsgWork.chr[1] = gPlayers[i].character;
+                gMsgWork.status[1] = gPlayers[i].status;
+                gMsgWork.pl[1] = gPlayers[i].kind;
+                gMsgWork.n++;
+                break;
+            }
+        }
+    }
+    if (gMsgWork.owner != 0) {
+        for (i = 0; i < gMsgWork.n; i++) {
+            if (gMsgWork.pl[i] == gMsgWork.owner - 1) {
+                gMsgWork.owner = i + 1;
+                break;
+            }
+        }
+    }
+    release_asset_key_range_from_pair_table(0x10);
+    t = gMsgWork.things;
+    if (t != NULL) {
+        for (j = 0; j < 16; j++, t++) {
+            if (t->modelLoaded != 0) {
+                release_model_and_node_ownership(t->model);
+            }
+            h = t->motionHandle;
+            if (h != 0) {
+                flReleaseMotionSetHandle((u16)h);
+            }
+        }
+    }
+    release_all_char_motion_families();
+    release_all_motion_handles(D_004B9AF4);
+    D_004B9AF0[0] = 0;
+    D_004B9AF0[1] = 0;
+    release_all_motion_handles(D_0048D994);
+    D_0048D990[0] = 0;
+    D_0048D990[1] = 0;
+    release_all_motion_handles(D_0048CD04);
+    D_0048CD00[0] = 0;
+    D_0048CD00[1] = 0;
+    release_all_motion_handles(D_0048C074);
+    D_0048C070[0] = 0;
+    D_0048C070[1] = 0;
+    Msg_ClearActors();
+    Npcs_ReleaseModels(0);
+    if (D_0023BB98 == 1) {
+        Room_ReleaseModelsForChange(0);
+    }
+    trim_model_part_arena_tail();
+    func_0064A670();
+}
+#endif
 
 /* Loads the message's dm event file for its part (loose or from the archive), ends it with -1 and reads it. Returns 1
    when it cannot be loaded.

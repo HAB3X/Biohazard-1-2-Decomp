@@ -14,12 +14,37 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [color_prog_tick_global_f1.c](color_prog_tick_global_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `ColorProg_TickGlobal` | Runs one of the room's coloured lights for a frame: steps the colour curves of its active group and, while its bit of the light mask (D_003AEF70) is set, gives ... |
+
 ### [directions.c](directions.c)
+
+### [light_key_interpolate_f1.c](light_key_interpolate_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `LightKey_Interpolate` | Moves a cutscene light's work on by one frame: between its key and the next one (position by a curve, colours, radius and the last value in even steps), or ... |
+
+### [light_set_from_keys_f2.c](light_set_from_keys_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Light_SetFromKeys` | Sets a light for this frame: between two keys its place follows a bent way, and its colours, reach and strength change evenly |
 
 ### [lights.c](lights.c)
 
 | Function | What it does |
 |---|---|
+| `Lights_Init` | Puts the scene's lighting back to its starting values: the six light slots (three in set a, three in set b), the fog, the ambient and tint colours, and the ... |
 | `clamp_color` | Adds a value to one part of a colour (red, green, blue or alpha, each 0 to 255) and keeps the result within 0 to 255 (a sum below 0 becomes 0, above 255 ... |
 | `publish_primary_scene_light_directions` | Lighting mode 0: points the lights from their angles and hands the fog to the renderer |
 | `Lights_ApplyPrimaryColour` | Lighting mode 1: sends color1 plus its offsets (offset1[], each part kept within 0 to 255) as the renderer's ambient colour (render state 0xE), and the first ... |
@@ -42,8 +67,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `route_global_light_publication` | Lights group g of the room for drawing: with own 1, by the scene's own lights (publish_global_light_parameter_blocks); otherwise by the brightest of the room's ... |
 | `allocate_lighting_auxiliary_record` | Makes a light of the room's own list (Light_AllocRecord: one of the 64 lights of D_007131A0, which light the scenery): src, when given, fills it from its ... |
 | `Weapon_SelectMotionSet` | Starts one of the held gun's own animations (its moving parts, from the weapon's motion file, loaded into the player's 0x800-byte area D_00713FC0) and sets it ... |
-
-Drafts that do not match the game yet: `Lights_Init`.
 
 ### [lights_f1.c](lights_f1.c)
 
@@ -76,8 +99,6 @@ Drafts that do not match the game yet: `Lights_Init`.
 
 **File 1 only.**
 
-Drafts that do not match the game yet: `LightKey_Interpolate`.
-
 ### [lights_drafts_f2.c](lights_drafts_f2.c)
 
 **File 2 only.**
@@ -85,6 +106,14 @@ Drafts that do not match the game yet: `LightKey_Interpolate`.
 | Function | What it does |
 |---|---|
 | `LightKey_Bind` | Takes a cutscene's light key m for light i (File 2's copy of File 1's LightKey_Bind in lights_f1.c) |
+
+### [lights_init_f2.c](lights_init_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Lights_Init` | Sets the lights and the fog to the game's first values: white and grey lights and a dark fog; empties the lists of lights |
 
 ### [lights_light_sets.c](lights_light_sets.c)
 
@@ -131,7 +160,15 @@ Drafts that do not match the game yet: `LightKey_Interpolate`.
 
 | Function | What it does |
 |---|---|
-| `Identity_S32` | The number itself; it goes second in a sum then |
-| `ColorProg_TickGlobal` | Runs the curves of a light and, while its bit is set, gives the room its colours; black otherwise |
+| `Identity_S32` | The number itself |
+| `ColorProg_TickGlobal` | Colours all of the room's light, so that the room glows or pulses: moves the colour one frame along its program (a list of changes over time) and, while the ... |
+
+### [room_light_fade_task_f1.c](room_light_fade_task_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Task_FadeOutRoomLights` | The task the transient lights above make: it fades its two lights (primary at 0x28, auxiliary at 0x24) over three frames along a curve (bezier_point_xz through ... |
 
 Made by `tools/signs.py`.

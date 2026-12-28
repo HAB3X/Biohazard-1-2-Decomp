@@ -9,7 +9,7 @@
 s32 read_zone_link_endpoint(u8 id, u8 *kind, u8 *room, u8 *bit);
 s32 Npc_IsRecordModelLoaded(s32 i, s32 scenario);
 s32 Room_NodeNamesNeighbour(s8 from, s8 id);
-s32 Char_FindPosePlace(u8 id, Character *o, f32 *pos, s32 *angle, s32 flag);
+s32 Char_FindPosePlace(u8 id, DrawObjFull *o, f32 *pos, s32 *angle, u8 side);
 void queue_pair_actor_message(u8 id, s32 b, s32 c);
 void Npc_QueueTransitionMessage(Npc *n, u8 kind);
 void func_00347240(f32 a, f32 *pos, u16 b);

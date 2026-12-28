@@ -11,10 +11,10 @@
    The "Runs every frame it is in" and "Where it sits" lines give each function's place in the enemy's tables: act[0] is
    the action, act[1] the step of that action, act[2] the piece of that step (docs/GLOSSARY.md, "action"). Steps and
    pieces are numbered from 0. *(s16 *)t->unkC and *(s16 *)t->unk10 are the zombie's first and third timers (timer0 and
-   timer2), written by place. unkD45 is the slope it stands on (1 uphill, -1 downhill, 0 flat). unkC37 is its
-   fast-walk mark: 1 while it uses its faster walk (motion 8), and the slope chases then pick their faster motion and
-   full turning speed. Motion kind 0xB0 is a character's "held by an enemy" kind: a grab ends when its target leaves
-   it (the target got free).
+   timer2), written by place. slope is the floor it stands on (1 uphill, -1 downhill, 0 flat). unkC37 is its fast-walk
+   mark: 1 while it uses its faster walk (motion 8), and the slope chases then pick their faster motion and full turning
+   speed. Motion kind 0xB0 is a character's "held by an enemy" kind: a grab ends when its target leaves it (the target
+   got free).
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -59,7 +59,7 @@ typedef struct {
 } StreamView;
 
 typedef struct {
-    u8 pad0[0xC44];
+    u8 pad0[ENM(0xC44)];
     Vec3 nav;
 } WalkNavView;
 
@@ -151,7 +151,7 @@ void Zombie_ReadScriptCommand(StreamView *v) {
 }
 
 /* Action 1, step 2, piece 1: walks up a slope and ends the action (to pick its next one) when its wait, counted in
-   loops of the motion, runs out or it leaves the slope (unkD45 back to 0); when it has a target (enemy flag 0x800) it
+   loops of the motion, runs out or it leaves the slope (slope back to 0); when it has a target (enemy flag 0x800) it
    goes on to piece 2 with a short random wait (Enemy_RollWaitFrames).
    Runs every frame it is in action 1 (Zombie_Move), step 2 (Zombie_WalkSlopePlus), piece 1.
    Name: worked out from what it does.
@@ -160,7 +160,7 @@ void Zombie_ReadScriptCommand(StreamView *v) {
 void Zombie_WalkSlopePlusLoop(Thing *t) {
     u8 profile = t->speedRow;
 
-    if (Actor_AdvanceMotionTracks(t, gEnemySpeeds[profile][0]) == 2) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[profile][0]) == 2) {
         if (--t->timer1 < 0) {
             Enemy_SaveOldActionAndEnd(t);
         }
@@ -170,14 +170,14 @@ void Zombie_WalkSlopePlusLoop(Thing *t) {
             *(s16 *)t->unkC = Enemy_RollWaitFrames(t->waitRow);
             return;
         }
-        if (t->unkD45 == 0) {
+        if (t->slope == 0) {
             Enemy_SaveOldActionAndEnd(t);
         }
     }
 }
 
 /* Action 1, step 3, piece 1: walks down a slope and ends the action (to pick its next one) when its wait, counted in
-   loops of the motion, runs out or it leaves the slope (unkD45 back to 0); when it has a target (enemy flag 0x800) it
+   loops of the motion, runs out or it leaves the slope (slope back to 0); when it has a target (enemy flag 0x800) it
    goes on to piece 2 with a short random wait (Enemy_RollWaitFrames).
    Runs every frame it is in action 1 (Zombie_Move), step 3 (Zombie_WalkSlopeMinus), piece 1.
    Name: worked out from what it does.
@@ -186,7 +186,7 @@ void Zombie_WalkSlopePlusLoop(Thing *t) {
 void Zombie_WalkSlopeMinusLoop(Thing *t) {
     u8 profile = t->speedRow;
 
-    if (Actor_AdvanceMotionTracks(t, gEnemySpeeds[profile][0]) == 2) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[profile][0]) == 2) {
         if (--t->timer1 < 0) {
             Enemy_SaveOldActionAndEnd(t);
         }
@@ -196,7 +196,7 @@ void Zombie_WalkSlopeMinusLoop(Thing *t) {
             *(s16 *)t->unkC = Enemy_RollWaitFrames(t->waitRow);
             return;
         }
-        if (t->unkD45 == 0) {
+        if (t->slope == 0) {
             Enemy_SaveOldActionAndEnd(t);
         }
     }
@@ -220,7 +220,7 @@ void Zombie_ChaseSlopePlusStart(Thing *t) {
 }
 
 /* Action 1, step 7, piece 1: turns towards its target as it goes, at half its turning speed unless its fast-walk mark
-   is on, until its wait runs out or it is no longer going uphill (unkD45 not 1); then it picks what to do next.
+   is on, until its wait runs out or it is no longer going uphill (slope not 1); then it picks what to do next.
    Runs every frame of action 1 (Zombie_Move), step 7 (Zombie_ChaseSlopePlus), piece 1.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -229,7 +229,7 @@ void Zombie_ChaseSlopePlusLoop(Thing *t) {
     u8 profile = t->speedRow;
     s32 step;
 
-    if (Actor_AdvanceMotionTracks(t, gEnemySpeeds[profile][0]) == 2) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[profile][0]) == 2) {
         if (--t->timer1 < 0) {
             Enemy_EndAction(t);
         }
@@ -240,7 +240,7 @@ void Zombie_ChaseSlopePlusLoop(Thing *t) {
             step = t->turnSpeed / 2;
         }
         t->rot[1] += S16_ClampAbs(t->targetAngle, step);
-        if (t->unkD45 != 1) {
+        if (t->slope != 1) {
             Enemy_EndAction(t);
         }
     }
@@ -264,7 +264,7 @@ void Zombie_ChaseSlopeMinusStart(Thing *t) {
 }
 
 /* Action 1, step 8, piece 1: turns towards its target as it goes, at half its turning speed unless its fast-walk mark
-   is on, until its wait runs out or it is no longer going downhill (unkD45 not -1); then it picks what to do next.
+   is on, until its wait runs out or it is no longer going downhill (slope not -1); then it picks what to do next.
    Runs every frame of action 1 (Zombie_Move), step 8 (Zombie_ChaseSlopeMinus), piece 1.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -273,7 +273,7 @@ void Zombie_ChaseSlopeMinusLoop(Thing *t) {
     u8 profile = t->speedRow;
     s32 step;
 
-    if (Actor_AdvanceMotionTracks(t, gEnemySpeeds[profile][0]) == 2) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[profile][0]) == 2) {
         if (--t->timer1 < 0) {
             Enemy_EndAction(t);
         }
@@ -284,31 +284,31 @@ void Zombie_ChaseSlopeMinusLoop(Thing *t) {
             step = t->turnSpeed / 2;
         }
         t->rot[1] += S16_ClampAbs(t->targetAngle, step);
-        if (t->unkD45 != -1) {
+        if (t->slope != -1) {
             Enemy_EndAction(t);
         }
     }
 }
 
-/* Action 1, step 10, piece 1: turns to the next point of its route (route group unkB9D) while its first motion plays,
-   then starts the motion the patrol's first piece picked for it (kept at 0xD62); on a slope it starts step 2 or 3
+/* Action 1, step 10, piece 1: turns to the next point of its route (of its route group) while its first motion plays,
+   then starts the motion the patrol's first piece picked for it (chaseMotion); on a slope it starts step 2 or 3
    (Zombie_WalkSlopePlus or Zombie_WalkSlopeMinus) instead.
    Runs every frame it is in action 1 (Zombie_Move), step 10 (Zombie_Patrol), piece 1.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_PatrolEntry(Thing *t) {
-    Enemy_UpdateRouteGoal(t, 1, t->unkB9D);
+    Enemy_UpdateRouteGoal(t, 1, t->routeGroup);
     Enemy_TurnTowardPoint(t, t->goalPos, t->turnSpeed);
-    if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
         t->act[2]++; /* on to the next piece */
-        Zombie_SetMotionBlend(t, FIELD(t, s16, 0xD62), 0);
+        Zombie_SetMotionBlend(t, t->chaseMotion, 0);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         return;
     }
-    if (t->unkD45 == 1) {
+    if (t->slope == 1) {
         Enemy_EnterAction(t, 1, 2); /* to Zombie_WalkSlopePlus */
-    } else if (t->unkD45 == -1) {
+    } else if (t->slope == -1) {
         Enemy_EnterAction(t, 1, 3); /* to Zombie_WalkSlopeMinus */
     }
 }
@@ -366,9 +366,9 @@ void Zombie_ChaseAroundStart(Thing *t) {
     t->timer1 = (u8)t->timer1;
 }
 
-/* Action 1, step 13, piece 4: chases, its motion slowing by a small fixed amount each frame (D_00239E78) down to
-   normal speed, and attacks its target when it can; picks what to do next when its wait runs out or it comes onto a
-   slope (unkD45 not 0).
+/* Action 1, step 13, piece 4: chases, its motion slowing by a small fixed amount each frame (D_00239E78) down to normal
+   speed, and attacks its target when it can; picks what to do next when its wait runs out or it comes onto a slope
+   (slope not 0).
    Runs every frame it is in action 1 (Zombie_Move), step 13 (Zombie_ChaseAround), piece 4.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -381,11 +381,11 @@ void Zombie_ChaseAroundLoop(Thing *t) {
     }
     if (Zombie_CanChaseTarget(t) == 0 ||
         Zombie_ChooseActionByTargetHeight(t) == 0) {
-        if (Actor_AdvanceMotionTracks(t, t->unkC40) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, t->unkC40) == 2) {
             if (--t->timer1 <= 0) {
                 Enemy_EndAction(t);
             }
-        } else if (t->unkD45 != 0) {
+        } else if (t->slope != 0) {
             Enemy_EndAction(t);
         }
     }
@@ -398,7 +398,7 @@ void Zombie_ChaseAroundLoop(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ActAtMarkNext(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
         t->act[2]++; /* on to the next piece */
         Zombie_SetMotionBlend(t, 0xA, 0);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
@@ -412,7 +412,7 @@ void Zombie_ActAtMarkNext(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ActAtMarkCycles(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
         if (--t->timer1 <= 0) {
             t->act[2]++; /* on to the next piece */
             Zombie_SetMotionBlend(t, 0x36, 0);
@@ -443,7 +443,7 @@ void Zombie_LieAfterGrabStart(Thing *t) {
 void Zombie_GoToTargetNodeLoop(Thing *t) {
     DrawObjFull *p = t->target;
 
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
         /* @bug: this keeps mark 1 of parts[33] and clears the others; the same step elsewhere
            (Zombie_ApproachObstacleNext) clears mark 1 instead. */
@@ -506,7 +506,7 @@ void Zombie_SlideBackToSavedPlace(Thing *t) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->slideStep, t->pos);
         t->rot[1] += t->slideTurn;
         n = t->slideTime - 1;
@@ -574,7 +574,7 @@ void Zombie_GrabA(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_GrabAStartBites(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
         t->timer1 = 4;
         Zombie_SetMotionBlend(t, 0x5F, 0);
@@ -592,7 +592,7 @@ void Zombie_GrabAStartBites(Thing *t) {
    Versions: Japanese. */
 void Zombie_GrabABite(Thing *t) {
     t->moveFlags &= 0xFFDF;
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         Enemy_StartAction1ByOnline(t);
         return;
     }
@@ -619,7 +619,7 @@ void Zombie_GrabAFollowTarget(Thing *t) {
     flvecRotY(kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f, &off.x, &off.x);
     t->pos[0] = other->pos[0] + off.x;
     t->pos[2] = other->pos[2] + off.z;
-    if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
         t->act[2] = 6;
         Zombie_SetMotionBlend(t, 0x52, 0);
     }
@@ -668,7 +668,7 @@ void Zombie_GrabBStart(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_GrabBStartBites(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
         t->timer1 = 4;
         Zombie_SetMotionBlend(t, 0x5F, 0);
@@ -685,7 +685,7 @@ void Zombie_GrabBStartBites(Thing *t) {
    Versions: Japanese. */
 void Zombie_GrabBBite(Thing *t) {
     t->moveFlags &= 0xFFDF;
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         Enemy_StartAction1ByOnline(t);
         return;
     }
@@ -712,7 +712,7 @@ void Zombie_GrabBFollowTarget(Thing *t) {
     flvecRotY(kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f, &off.x, &off.x);
     t->pos[0] = other->pos[0] + off.x;
     t->pos[2] = other->pos[2] + off.z;
-    if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
         t->act[2] = 6;
         Zombie_SetMotionBlend(t, 0x52, 0);
     }
@@ -760,7 +760,7 @@ void Zombie_GrabCStart(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_GrabCStartBites(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
         t->timer1 = 4;
         Zombie_SetMotionBlend(t, 0x63, 0);
@@ -776,7 +776,7 @@ void Zombie_GrabCStartBites(Thing *t) {
    Versions: Japanese. */
 void Zombie_GrabCFinish(Thing *t) {
     t->moveFlags &= 0xFFDF;
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         Enemy_EnterAction(t, 1, 0x24);
     }
 }
@@ -805,7 +805,7 @@ void Zombie_LungeStart(Thing *t) {
 void Zombie_LungeGrab(Thing *t) {
     u8 profile = t->speedRow;
 
-    if (Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn2[profile][0]) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn2[profile][0]) > 0) {
         Enemy_StartAction1ByOnline(t);
         return;
     }
@@ -826,7 +826,7 @@ void Zombie_LungeGrab(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ReachGrabCatch(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         Enemy_EndAction(t);
         return;
     }
@@ -843,7 +843,7 @@ void Zombie_ReachGrabCatch(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_HalfTurnGrabTurn(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
         t->rot[1] += (s16)0x8000;
         Zombie_SetMotion(t, 0x72, 0);
@@ -856,7 +856,7 @@ void Zombie_HalfTurnGrabTurn(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_HalfTurnGrabLunge(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (t->layers[0].frame >= 12.0f) {
         t->act[2]++; /* on to the next piece */
         Zombie_SetMotionBlend(t, 0x3D, 0);
@@ -872,7 +872,7 @@ void Zombie_HalfTurnGrabLunge(Thing *t) {
 void Zombie_HalfTurnGrabCatch(Thing *t) {
     u8 profile = t->speedRow;
 
-    if (Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn2[profile][0]) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn2[profile][0]) > 0) {
         Enemy_StartAction1ByOnline(t);
         return;
     }
@@ -933,7 +933,7 @@ void Zombie_PlacedGrabEnd(Thing *t) {
 
     t->skipRootMotion = 0;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-    if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
         p->unkB1C[2] = 2;
         Enemy_EnterAction(t, 5, 0x11);
         t->unkC2B = 0x11;
@@ -948,7 +948,7 @@ void Zombie_PlacedGrabEnd(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_TurnAttackTurn(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
         t->rot[1] += (s16)0x8000;
         Zombie_SetMotion(t, 0x72, 0);
@@ -961,7 +961,7 @@ void Zombie_TurnAttackTurn(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_TurnAttackStrike(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (t->layers[0].frame >= 12.0f) {
         t->act[2]++; /* on to the next piece */
         Zombie_SetMotionBlend(t, 0x6D, 0);
@@ -975,7 +975,7 @@ void Zombie_TurnAttackStrike(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_TurnAttackFace(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (Enemy_TurnYawLimited(&t->actor, (s16)(*(s16 *)t->unk10 - t->rot[1]),
                                                                    0x800) != 0) {
         t->act[2]++; /* on to the next piece */
@@ -989,7 +989,7 @@ void Zombie_TurnAttackFace(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_TurnSwipeTurn(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++; /* on to the next piece */
         t->rot[1] += (s16)0x8000;
         Zombie_SetMotion(t, 0x72, 0);
@@ -1002,7 +1002,7 @@ void Zombie_TurnSwipeTurn(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_TurnSwipeStrike(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (t->layers[0].frame >= 12.0f) {
         t->act[2]++; /* on to the next piece */
         Zombie_SetMotionBlend(t, 0x73, 0);
@@ -1016,7 +1016,7 @@ void Zombie_TurnSwipeStrike(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_TurnSwipeFace(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.5f); /* move the animation on by one and a half frames */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.5f); /* move the animation on by one and a half frames */
     if (Enemy_TurnYawLimited(&t->actor, (s16)(*(s16 *)t->unk10 - t->rot[1]),
                                                                    0x800) != 0) {
         t->act[2]++; /* on to the next piece */
@@ -1038,7 +1038,7 @@ void Zombie_PlayHitMotion(Thing *t) {
         Zombie_SetMotionBlend(t, 0x1B, 0);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Enemy_EndAction(t);
         }
         break;
@@ -1061,15 +1061,15 @@ void Zombie_GetUpNoBlend(Thing *t) {
         t->act[2]++; /* on to the next piece */
         t->posture = 1;
         Zombie_SetMotion(t, 0x36, 0);
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         gEnemySetTimer[t->set] = 0xFF;
         t->knockDown = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->posture = 0;
             Enemy_EnterAction(t, 1, 0); /* to Zombie_Idle */
-        } else if (t->unkD45 != 0 && !(t->layers[0].frame <= 50.0f)) {
+        } else if (t->slope != 0 && !(t->layers[0].frame <= 50.0f)) {
             Zombie_DecayPushes(t);
         }
         break;
@@ -1124,15 +1124,15 @@ void Zombie_GetUpBlend(Thing *t) {
         t->act[2]++; /* on to the next piece */
         t->posture = 1;
         Zombie_SetMotionBlend(t, 0x36, 0);
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         gEnemySetTimer[t->set] = 0xFF;
         t->knockDown = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->posture = 0;
             Enemy_EnterAction(t, 1, 0); /* to Zombie_Idle */
-        } else if (t->unkD45 != 0 && !(t->layers[0].frame <= 50.0f)) {
+        } else if (t->slope != 0 && !(t->layers[0].frame <= 50.0f)) {
             Zombie_DecayPushes(t);
         }
         break;
@@ -1170,7 +1170,7 @@ void Zombie_WaitHiddenThenLieStill(Thing *t) {
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             Enemy_ClearAndSendEvent(t, 0);
             t->act[0] = ZOMBIE_ACT_MOVE;
@@ -1199,7 +1199,7 @@ void Zombie_LeaveByDoor(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 <= 0) {
         if (read_zone_link_endpoint(v->link, &bank, &id, &unused) == 0) {
             Enemy_EnterAction(t, 7, 2); /* to Zombie_DoorDelay */
@@ -1224,7 +1224,7 @@ void Zombie_OpenDoorAfterWait(Thing *t) {
     t->moveFlags = 0xF;
     t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 <= 0) {
         t->act[2] = 3;
         t->timer1 = 0x3C;
@@ -1259,7 +1259,7 @@ void Zombie_ProbeZoneAhead(Thing *t) {
         switch (t->doorAction) {
         case 7:
             t->act[2]++; /* on to the next piece */
-            dir = t->unkD45;
+            dir = t->slope;
             if (dir == 1) {
                 t->act[3] = 1;
                 Zombie_SetMotionBlend(t, 0xC, 0);
@@ -1331,30 +1331,30 @@ void Zombie_ProbeBlockedZoneAhead(Thing *t) {
         Enemy_EndAction(t);
         return;
     }
-    if (Actor_AdvanceMotionTracks(t, 1.0f) == 1 &&
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1 &&
         Zombie_CanChaseTarget(t) != 0) {
         Zombie_ChooseActionByTargetHeight(t);
     }
 }
 
-/* Action 7, steps 4 and 6, piece 7: waits on the door its enemy set names (Switch_GetStatus). In status 1 (locked
-   from this side) or 6 (the door's open byte is 2) it shows its shadow, sets its mark 0xD7A, starts its fast walk and
-   goes back to piece 1 with a wait of 2 to 6 seconds (60 to 180 frames, from the table D_006E56E0, row by its set's
-   wait row). In status 2 (locked), 3 (in use) or 4 (shut) it goes on to piece 4 with motion 0x57. In status 0 (no
-   such door) or 5 it waits.
+/* Action 7, steps 4 and 6, piece 7: waits on the door its enemy set names (its states are listed at the top of
+   zombie_enemy45_f2.c). With the way open (1 or 6) it shows its shadow, starts its fast walk and goes back to piece 1
+   to come through, for 2 to 6 seconds (60 to 180 frames, from the table D_006E56E0, row by the halfword at 0x3E of its
+   set). Shut (2, 3 or 4) it goes on to piece 4 with motion 0x57. With no such door (0) or a door it waits at (5) it
+   keeps waiting.
    Runs every frame it is in action 7 (Zombie_UseDoor), step 4 (Zombie_ComeInDoor), piece 7; action 7 (Zombie_UseDoor),
    step 6 (Zombie_ComeInLinkedDoor), piece 7.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_WaitForDoorSwitch(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-    switch (Switch_GetStatus(gEnemySets[t->set].unk23[1])) {
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
+    switch (Switch_GetStatus(gEnemySets[t->set].unk23[1])) { /* the door its set names */
     case 1:
     case 6:
         t->act[2] = 1;
         t->shadow = 1;
-        FIELD(t, s8, 0xD7A) = 1;
+        t->cameThrough = 1;
         t->timer1 = D_006E56E0[D_0071A06E[t->set].v];
         Zombie_SetMotionBlend(t, 8, 0);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
@@ -1364,6 +1364,7 @@ void Zombie_WaitForDoorSwitch(Thing *t) {
     case 4:
         t->act[2] = 4;
         Zombie_SetMotionBlend(t, 0x57, 0);
+    /* match: these run on to a return; with a break above and no empty cases the code is 5 instructions too long. */
     case 0:
     case 5:
     default:
@@ -1397,7 +1398,7 @@ void Zombie_ChooseIdleStep(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Zombie_ChooseGoToTargetStep(Thing *t) {
-    s8 mode = t->unkD45;
+    s8 mode = t->slope;
 
     if (mode == 1) {
         t->act[1] = 7;

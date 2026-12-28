@@ -206,8 +206,8 @@ void Char_StepStruckF2(DrawObjFull *o) {
                 }
                 /* In hurt step 0x4A the side is picked at random again. Then the hit animation for this hit and
                    side, kept in byte 0xC32 too. */
-                o->unk_C32 = select_hit_response_motion(o, o->act[3] != 0);
-                motion = o->unk_C32;
+                o->struckMotion = select_hit_response_motion(o, o->act[3] != 0);
+                motion = o->struckMotion;
                 /* A light hit outside step 0x40: first start animation 0x2051 as if the character were fine, then
                    put its real condition back. */
                 if (o->act[1] != 0x40 && o->hitStrength == 0) {

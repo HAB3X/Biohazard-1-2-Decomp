@@ -545,7 +545,7 @@ void Player_LeaveRoomTemporarily(DrawObjFull *o) {
    Versions: Japanese. */
 void tick_delayed_effect_spawner(Obj250L *e) {
     if (e->timer0-- < 0) {
-        instantiate_table_driven_render_effect_or_delayed_effect_spawner(e->unk23E, (s32)e->mtx, (f32 *)&e->pos,
+        Effect_StartFromTable(e->unk23E, (s32)e->mtx, (f32 *)&e->pos,
                                                                          (s16 *)e->unk90);
         e->timer0 = e->timer1;
     }

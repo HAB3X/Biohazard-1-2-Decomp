@@ -29,7 +29,7 @@ typedef struct {
             s16 prevTurnStep;   /* 0x9C */
             u8 pad9E[0xCC - 0x9E];
             f32 climbVec[3];    /* 0xCC */
-            u8 padD8[0xBA5 - 0xD8];
+            u8 padD8[ENM(0xBA5) - 0xD8];
             u8 noFloor;         /* 0xBA5 */
             u8 padBA6[0xBE8 - 0xBA6];
             u8 prevAct0;        /* 0xBE8 */
@@ -59,12 +59,14 @@ typedef struct {
             f32 accel[3];       /* 0xCC */
             u8 padD8[0x115 - 0xD8];
             u8 hitOff;          /* 0x115 */
-            u8 pad116[0xC82 - 0x116];
+            u8 pad116[ENM(0xC82) - 0x116];
             u8 pushActive;      /* 0xC82 */
             u8 padC83[0xD00 - 0xC83];
             f32 speed[3];       /* 0xD00 */
         };
     };
 } CrowDiveView;
+
+void Crow_PeckGrabbedPlayer();
 
 #endif

@@ -234,6 +234,14 @@ void hk_key_backspace(void) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void hk_key_dakuten(void) {
+#if defined(NETFRONT_REGIONAL) && defined(VERSION_F2)
+    /* no voiced marks on the US and PAL discs */
+    if (lpSKey->converting == 0) {
+        if (!hk_kanainp_ck()) {
+            sk_cmd_input((u8 *)lpSKey->key);
+        }
+    }
+#else
     if (lpSKey->converting == 0) {
         if (hk_kanainp_ck()) {
             cmd_dakuten();
@@ -241,6 +249,7 @@ void hk_key_dakuten(void) {
         }
         sk_cmd_input((u8 *)lpSKey->key);
     }
+#endif
 }
 
 /* hk_key_handakuten: hk_ stands for hard keyboard, handakuten for half-voicing mark.
@@ -251,6 +260,14 @@ void hk_key_dakuten(void) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void hk_key_handakuten(void) {
+#if defined(NETFRONT_REGIONAL) && defined(VERSION_F2)
+    /* no voiced marks on the US and PAL discs */
+    if (lpSKey->converting == 0) {
+        if (!hk_kanainp_ck()) {
+            sk_cmd_input((u8 *)lpSKey->key);
+        }
+    }
+#else
     if (lpSKey->converting == 0) {
         if (hk_kanainp_ck()) {
             cmd_handakuten();
@@ -258,6 +275,7 @@ void hk_key_handakuten(void) {
         }
         sk_cmd_input((u8 *)lpSKey->key);
     }
+#endif
 }
 
 /* The F1 key: the on-screen keyboard's next page of letters; sound 5 instead while choosing a kanji. Runs when the

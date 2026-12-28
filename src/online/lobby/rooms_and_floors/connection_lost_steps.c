@@ -9,6 +9,7 @@
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/types_4.h"
 #include "capcom/sk_g.h"
 #include "netwk_front.h"
@@ -46,6 +47,9 @@ void show_connection_ended_message(s8 kind) {
         break;
     case 5:
     case 7:
+#ifdef VERSION_F1_US    /* US File 1 has one more kind that shows the server's text */
+    case 8:
+#endif
         create_modal_for_tagged_text(0, (s32)gNetFrontServerMessage);
         break;
     }
@@ -72,6 +76,9 @@ void route_connection_ended_steps(u8 *o) {
     case 5:
     case 6:
     case 7:
+#ifdef VERSION_F1_US
+    case 8: /* SLUS_207.65 has one more way to end (its table at 0x624BC0) */
+#endif
         ConnError_RunSteps((NetFrontWork *)o);
         break;
     }
@@ -254,7 +261,7 @@ void ConnError_RunSteps(NetFrontWork *w) {
         break;
     case 8:
         /* Step 8: wait for the confirm button. */
-        if (input_pressed(0x20) != 0) {
+        if (input_pressed(PAD_OK) != 0) {
             w->step4 = 0xA;
             request_bank12_sound_by_event(1);
             fade_screen_out(0, 0xA);
@@ -379,7 +386,7 @@ void ConnError_RunSteps(NetFrontWork *w) {
         break;
     case 8:
         /* Step 8: wait for the confirm button. */
-        if (input_pressed(0x20) != 0) {
+        if (input_pressed(PAD_OK) != 0) {
             w->step4 = 0xA;
             request_bank12_sound_by_event(1);
             fade_screen_out(0, 0xA);
@@ -445,6 +452,7 @@ void ConnEnded_DrawCaption(s32, u8);
    (ConnEnded_DrawCaption). Returns 1 when done. The connection-ended and error steps run it every frame while the
    game leaves the lobby. The request number awaited is the logout's (31 in File 1, 32 in File 2).
    Name: worked out from what it does.
+   How the games differ: reasons 1 and 3 to 6 wait for the network in File 1, only 1 and 3 in File 2.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 ConnectionEnded_RunLeaveSteps(NetFrontWork *w, u8 kind) {
@@ -470,13 +478,18 @@ s32 ConnectionEnded_RunLeaveSteps(NetFrontWork *w, u8 kind) {
         case 3:
         case 4:
         case 5:
+#if defined(NETFRONT_REGIONAL) && defined(VERSION_F2)
+        case 6:     /* the US and PAL discs leave the lobby for this kind too */
+#endif
             w->unk429 = 2;
             w->awaitedRequest = BY_GAME(0x1F, 0x20);
             Lobby_RequestShutDown(handle_logout_answer);
             break;
+#if !(defined(NETFRONT_REGIONAL) && defined(VERSION_F2))
         case 6:
             w->unk429 = 3;
             break;
+#endif
         }
         break;
     case 2:
@@ -502,18 +515,26 @@ s32 ConnectionEnded_RunLeaveSteps(NetFrontWork *w, u8 kind) {
         ConnEnded_DrawCaption(0, kind);
         break;
     case 5:
-        /* Step 5: done for a logout; else wait for the network connection to be down, with the second caption. */
+        /* Step 5: done for a logout (in File 2 also for reasons 4 to 6); else wait for the network connection to be
+           down, with the second caption. */
         switch (kind) {
         case 0:
         case 2:
         case 7:
+#ifdef VERSION_F2
+        case 4:
+        case 5:
+        case 6:
+#endif
             r = 1;
             break;
         case 1:
         case 3:
+#ifndef VERSION_F2
         case 4:
         case 5:
         case 6:
+#endif
             if (poll_lobby_network_down() != 0) {
                 r = 1;
             } else {
@@ -656,7 +677,7 @@ void InetDisconnect_Run(void) {
         break;
     case 5:
         /* Step 5: wait for the confirm button, then lobby screen 9. */
-        if (input_pressed(0x20) != 0) {
+        if (input_pressed(PAD_OK) != 0) {
             go_to_screen_9();
         }
         invoke_overlay_callbacks();
@@ -708,7 +729,7 @@ void ConnEnded_DrawCaption(s32 other, u8 kind) {
         switch (kind) {
         case 1:
         case 3:
-            y = 0x11B;
+            y = F2_WEST(0x11B, 352.0f);
             break;
         case 5:
             y = 352.0f;
@@ -720,13 +741,13 @@ void ConnEnded_DrawCaption(s32 other, u8 kind) {
 #ifdef VERSION_F2
         ui_draw_set_size(0x14);
 #endif
-        draw_lobby_text(0xBE, y, 2, D_005FA1B0);
+        draw_lobby_text(JP_US(0xBE, 0xFF), y, 2, D_005FA1B0);
     } else {
         /* The second caption, in the same places. */
         switch (kind) {
         case 1:
         case 3:
-            y = 0x11B;
+            y = F2_WEST(0x11B, 352.0f);
             break;
         case 5:
             y = 352.0f;
@@ -738,6 +759,6 @@ void ConnEnded_DrawCaption(s32 other, u8 kind) {
 #ifdef VERSION_F2
         ui_draw_set_size(0x14);
 #endif
-        draw_lobby_text(0xDC, y, 2, D_005FA1D0);
+        draw_lobby_text(JP_US(0xDC, 0xFF), y, 2, D_005FA1D0);
     }
 }

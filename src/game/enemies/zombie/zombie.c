@@ -40,7 +40,16 @@
 #include "enums/act_zombie.h"
 #include "zombie_decls.h"
 
-#define BIT(a, n) ((a)[(n) >> 5] & (1 << ((n) & 0x1F)))
+/* Tells whether an event flag is set (not 0 when it is). Only the low 8 bits of id count.
+   Games: Both games.
+   Versions: Japanese. */
+static inline s32 EvFlag_IsSet(s32 id) {
+    u8 flag = id;
+    u32 word = gEventFlags[flag >> 5];
+
+    return word & (1 << (flag & 0x1F));
+}
+
 
 typedef struct {
     f32 x, y, z;
@@ -460,7 +469,7 @@ void Zombie_MoveStepOffFloor(Thing *t) {
    Games: Both games.
    Versions: Japanese. */
 void Zombie_IdleLoop(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
         if (--t->timer1 < 0) {
             Enemy_SaveOldActionAndEnd(t);
         }
@@ -485,7 +494,7 @@ void Zombie_WaitThenReact(Thing *t) {
             t->act[2] = 1;
         }
     }
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
 }
 
 /* Action 1, step 1 (walking its route): runs the function of its current piece (gZombieWalkRoutePieces).
@@ -565,7 +574,8 @@ void Zombie_WalkRouteTurnTimer(Thing *t) {
             }
         }
     }
-    Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* move the animation on by one frame */
+    /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
 }
 
 /* Action 1, step 1, piece 3: walks along its route, turning to the next point, until this motion ends; then the
@@ -578,7 +588,7 @@ void Zombie_WalkRouteLoop(Thing *t) {
     t->timer1--;
     Enemy_UpdateRouteGoal(t, 1, (s8)t->unkB9D);
     Enemy_TurnTowardPoint(t, t->goalPos, t->turnSpeed);
-    if (Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed) > 0) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed) > 0) {
         t->act[2] = 1;
         Zombie_SetMotionBlend(t, VER(5, 2), 0);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
@@ -659,7 +669,7 @@ void Zombie_HoldPose(Thing *t) {
    Games: Both games.
    Versions: Japanese. */
 void Zombie_HoldPoseRecheck(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (--*(s16 *)t->unkC <= 0) {
         if (t->enemyFlags & 0x800) {
             Zombie_StartWander(t);
@@ -692,7 +702,7 @@ void Zombie_LieStill(Thing *t) {
    Games: Both games.
    Versions: Japanese. */
 void Zombie_LieStillThenGetUp(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 <= 0) {
         Enemy_EnterAction(t, 4, 4); /* to Zombie_GetUpPoseB */
     } else if (t->enemyFlags & 0x800) {
@@ -708,7 +718,7 @@ void Zombie_LieStillThenGetUp(Thing *t) {
    Games: Both games.
    Versions: Japanese. */
 void Zombie_LieStillRecheck(Thing *t) {
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (--*(s16 *)t->unkC < 0) {
         if (t->enemyFlags & 0x800) {
             Enemy_EnterAction(t, 4, 4); /* to Zombie_GetUpPoseB */
@@ -788,7 +798,7 @@ void Zombie_ApproachObstacleTurn(Thing *t) {
         Zombie_SetMotionBlend(t, VER(0x57, 0x32), 0);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     }
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
 }
 
 /* Action 1, step 18, piece 2: when its approach motion ends, its attack is switched on (the lowest mark of byte 33 of
@@ -799,7 +809,7 @@ void Zombie_ApproachObstacleTurn(Thing *t) {
    Games: Both games.
    Versions: Japanese. */
 void Zombie_ApproachObstacleNext(Thing *t) {
-    if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+    if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
         t->act[2]++; /* on to the next piece */
         t->parts[33] &= 0xFE;
         Zombie_SetMotionBlend(t, VER(0x58, 0x33), 0);
@@ -910,7 +920,7 @@ void Zombie_ReachChaseLoop(Thing *t) {
     s16 err;
     s16 lim;
 
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     Enemy_UpdateChaseGoal(t, 1);
     Enemy_TurnTowardPoint(t, t->goalPos, 0x40); /* by at most 0x40 a frame (about a third of a degree) */
     lim = (u32)t->sightAngle >> 1;
@@ -975,7 +985,7 @@ void Zombie_LieInWaitStart(Thing *t) {
 void Zombie_LieInWaitForTarget(Thing *t) {
     s16 yaw;
 
-    Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
     if ((t->enemyFlags & 0x800) && t->target != NULL && t->targetDist <= 150.0f) {
         yaw = t->targetAngle;
         if (yaw <= 0x1000 && yaw >= -0x1000) {
@@ -1136,10 +1146,10 @@ void Zombie_WaitForSetThenStand(Thing *t) {
             t->timer1 = (s16)gEnemySets[t->set].startDelay * 60 / gFrameStep;
             Enemy_ClearAndSendEvent(t, 0);
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         if (--t->timer1 <= 0) {
             Enemy_EnterAction(t, 4, 5); /* to Zombie_GetUpPoseC */
         }
@@ -1174,10 +1184,10 @@ void Zombie_WaitLyingThenRise(Thing *t) {
             t->timer1 = (s16)gEnemySets[t->set].startDelay * 60 / gFrameStep;
             Enemy_ClearAndSendEvent(t, 0);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer1 <= 0) {
             Enemy_EnterAction(t, 4, 4); /* to Zombie_GetUpPoseB */
         }
@@ -1199,15 +1209,26 @@ void Zombie_HideInPlace(Thing *t) {
     t->enemyFlags |= 8; /* the 8 enemy mark on (not known yet) */
 }
 
-#ifdef NON_MATCHING   /* the event flag tests (the original masks the flag number first) */
-/* Action 5, step 24: the zombie stands in its waiting motion (0x58, from a random frame 0 to 79) at its own speed
-   until the event flag its set-up names (params[5]) is set; then it plays motion 0x25 or 0x10 at random, backs off
-   (4 game units a frame backwards, D_006E5670) and hides. With the flag already set it stays hidden. Its speed: its
-   set-up's params[6] tenths (unkCC; at least 1) for walking off, and that over 2.5 (unkD0) for the waiting motion.
-   Not rebuilt exactly yet: the original masks the flag number first.
-   Runs every frame it is in action 5 (Zombie_RunSpecialStep), step 24 in File 1, and action 5 (Zombie_WaitToAppear),
-   step 24 in File 2.
+/* Action 5, step 24: the zombie stands swaying in its waiting motion until an event flag is set, then walks off
+   and is hidden.
+   When it runs: every frame the zombie is in action 5, step 24 (Zombie_RunSpecialStep in File 1,
+   Zombie_WaitToAppear in File 2). The player sees a zombie idling on the spot, then leaving when the story moves on.
+   In: t, the zombie. Its set's parameters give the event flag (params[5]; 0: never leaves) and its speed in tenths
+   (params[6] in File 1, params[7] in File 2; 0 or less counts as 1.0). While it waits nothing can hit it and
+   nobody aims at it.
+   Step map (act[2]):
+     0. Flag already set: hide and go to 3. Else work out the speeds, start the waiting motion at a random frame
+        (0 to 79) and go to 1.
+     1. Play the waiting motion at 1/2.5 of its speed. Once the flag is set, start one of two leaving motions (a coin
+        toss) and go to 2.
+     2. Move one step forward (D_006E5670 turned to its heading) each frame while the leaving motion plays; when the
+        motion ends, hide and go to 3.
+     3. Stay hidden.
+   Code note (match): the flag is tested through EvFlag_IsSet, which keeps only the low 8 bits of the flag's number
+   first, as the original does.
    Name: worked out from what it does.
+   How the games differ: the speed's parameter and the three motion numbers (0x58, 0x25, 0x10 in File 1; 0x33, 0x3E,
+   0x36 in File 2).
    Games: Both games.
    Versions: Japanese. */
 void Zombie_WaitForEventThenLeave(Thing *t) {
@@ -1215,42 +1236,42 @@ void Zombie_WaitForEventThenLeave(Thing *t) {
 
     t->moveFlags = 5; /* for this frame: walls do not stop it (1) and nothing can hit it (4) */
     t->noFloor = 1; /* it is not put on the floor */
-    t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
+    t->noHitTimer = 0xFF;
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     t->enemyFlags |= 8; /* the 8 enemy mark on (not known yet) */
     switch (t->act[2]) {
     case 0:
-        if (t->params[5] != 0 && BIT(gWorldState.flagBanks[6], t->params[5])) {
+        if (t->params[5] != 0 && EvFlag_IsSet(t->params[5])) {
             t->act[2] = 3;
             t->visible = 0; /* not drawn */
             break;
         }
         t->act[2]++; /* on to the next piece */
-        if ((t->unkCC = (f32)(u32)t->params[6] / 10.0f) <= 0.0f) {
+        if ((t->unkCC = (f32)(u32)t->params[VER(6, 7)] / 10.0f) <= 0.0f) {
             t->unkCC = 1.0f;
         }
         t->unkD0 = t->unkCC / 2.5f;
-        Zombie_SetMotionFromFrame(t, 0x58, 0, (random_number(1) & 0xFFFF) % 80);
+        Zombie_SetMotionFromFrame(t, VER(0x58, 0x33), 0, (random_number(1) & 0xFFFF) % 80);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, t->unkD0); /* move the animation on by one frame */
-        if (t->params[5] != 0 && BIT(gWorldState.flagBanks[6], t->params[5])) {
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, t->unkD0); /* move the animation on by one frame */
+        if (t->params[5] != 0 && EvFlag_IsSet(t->params[5])) {
             t->act[2]++; /* on to the next piece */
             if (random_number(1) & 0xFFFF & 1) {
-                Zombie_SetMotionBlend(t, 0x25, 0);
+                Zombie_SetMotionBlend(t, VER(0x25, 0x3E), 0);
             } else {
-                Zombie_SetMotionBlend(t, 0x10, 0);
+                Zombie_SetMotionBlend(t, VER(0x10, 0x36), 0);
             }
         }
         break;
     case 2:
         d = D_006E5670;
-        flvecRotY(&d.x, kTwoPi * (u16)t->rot[1] / 65536.0f);
+        flvecRotY(&d.x, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
         t->pos[0] += d.x;
         t->pos[2] += d.z;
-        if (Actor_AdvanceMotionTracks(t, t->unkCC) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, t->unkCC) > 0) {
             t->act[2]++; /* on to the next piece */
             t->visible = 0; /* not drawn */
         }
@@ -1260,7 +1281,6 @@ void Zombie_WaitForEventThenLeave(Thing *t) {
         break;
     }
 }
-#endif
 
 /* Action 7 (door): runs the function of its current step.
    Runs every frame it is in action 7, in both games.

@@ -29,6 +29,16 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
+| `Record_GetDescription` | The lines that describe record n |
+| `Costume_GetDescription` | The lines that describe costume n |
+| `Costume_GetCondition` | The lines that say how costume n is used |
+| `Costume_GetNote` | The lines under a costume |
+| `Movie_GetGroupNames` | The names of the groups of movies |
+| `Movie_GetNames` | The names of the movies |
+| `Sound_GetTrackNames` | The names of the sound tracks |
+| `Collection_GetText` | The collection's text |
+| `Prize_GetPictureFiles` | The files of the prize pictures |
+| `Collection_GetPromptSprites` | The prompts' button pictures, from the nth on |
 | `draw_collection_background_and_heading` | Draws the COLLECTION screen's top bar (five pictures) and its heading "COLLECTION". Runs every frame the COLLECTION is open |
 | `return_collection_to_interactive` | Puts the COLLECTION screen back to the grid, waiting for the player's next choice (screen 2, step 2; c is the screen's state) |
 | `draw_collection_reward_points_decimal` | Draws the player's points (m->value) in the COLLECTION screen's corner, one digit picture at a time from the right, 16 pixels apart (the digit pictures are ... |
@@ -176,8 +186,8 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `MovieSubtitles_Start` | MovieSubtitles_Start: gets a movie's subtitles ready before the movie plays |
 | `SubtitlePack_Append` | Appends the source list's subtitle records (24 bytes each) to the joined list and moves each record's time (at byte 2) on by the joined list's base (the sum of ... |
 | `SubtitlePack_ReadHeader` | Reads a subtitle file's header into t: where its lists start (the place kept at byte 32, 0x20), then it steps past the file's groups of lists to the number of ... |
-| `MovieSubtitles_RunFrame` | Once a frame while a COLLECTION movie plays: when the movie's frame count reaches the next record's time, it shows that record's lines for the record's length, ... |
-| `MovieSubtitles_Tick` | Once a frame while a COLLECTION movie plays: counts the movie's frames (two a frame at the half rate, so it counts 60 a second either way), runs the subtitles, ... |
+| `MovieSubtitles_RunFrame` | The US build has an empty function here |
+| `MovieSubtitles_Tick` | Once a frame: counts frames (two at 30 fps) and runs the notice's timer, a second time when PAL plays at 60 Hz |
 | `CardMessageBox_Draw` | Draws the card message box, a box on the title menu that shows lines of the quit question's texts: its 15 picture pieces (from loaded picture 12, 0xC), then ... |
 
 ### [collection_unlocks_f2.c](collection_unlocks_f2.c)
@@ -287,7 +297,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Travel` | Out: how far the brightness marker moves for v steps (a fixed number of screen dots a step) |
 | `func_0055D0C0` | Draws the brightness option every frame: its boxes, the marker on the bar moved by the value (a step below the middle counts half), the colour test picture, ... |
 | `step_data_screen` | The data option, one frame at a time: save the options to the memory card (line 0), load them (line 1), and autosave on or off (line 2) |
-| `func_0055DF80` | Draws the sound option every frame: its boxes (the chosen line lit), the two volume bars (lit up to each volume, music then effects), and the words: the title ... |
+| `func_0055DF80` | PAL's sound screen: the choices' boxes are as wide as their texts, which differ by language |
 | `draw_data_screen` | Draws the data option every frame |
 | `func_0055EF20` | The hard disk option (on the longer options list), one frame at a time: whether the game reads its files from the hard disk or from the disc |
 | `draw_file_source_prompt` | Draws the hard disk option every frame: its boxes, the mark on the chosen answer, and its lines (the line for the other answer is left out), with the two lines ... |

@@ -179,6 +179,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `check_and_latch_start_pressed` | Out: 1 when the player pressed START this frame (the START button's value 0x8000 in the pressed buttons), and it notes the press in w->skip; else 0 |
 | `draw_title_picture` | Draws one title picture: sprite s (a flat 2D picture) from the texture tex (a picture loaded for the graphics chip), with see-through edges, and without noting ... |
 | `DrawPicAt` | Draws title picture src in the given colour (0xAARRGGBB: the first byte is how solid it is), copying the sprite into s first |
+| `DrawPicCentred` | As DrawPicAt, with the picture in the middle of the screen: PAL File 1's "PRESS START". Games: File 1 PAL only |
 | `draw_title_logo` | Draws the title pictures: which 0 is the company logo of the splash; 1 is the title screen itself, in three parts (a dark background, the grey logo, and the ... |
 | `run_splash_screen` | Intro part 0: the logo splash |
 | `Title_RestartAtSub1` | Sends File 1's intro to part 1 (the attract movies) and clears the step and the part's counters (the timer, the "PRESS START" pulse, and the unread notes unk3 ... |
@@ -220,10 +221,10 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `show_scenario_item_list` | Shows the chosen scenario's event list in place of the wheel: hides the wheel's pictures, shows the list's and the scenario's own heading (83 to 87), sizes the ... |
 | `step_scenario_wheel_turn` | One frame of a turn of the scenario wheel: each picture still moving slides on, grows or shrinks toward its new place, stands on the same floor line (0x110: ... |
 | `ScenarioWheel_FadeArrow` | Makes a wheel arrow pulse: it fades in, stays for 16 frames (about half a second), fades out, and starts again |
-| `draw_scenario_step` | Draws the scenario step: the scenario pictures around the one in front (the picture of a scenario that is not opened yet animates), the screen's other ... |
+| `draw_scenario_step` | Draws the scenario step, as the copy below does for the other releases of File 1 |
 | `Sprite2D_DrawTexRectAtDepth` | Draws a textured rectangle at depth z, so that pictures on the select screen can sit in front of or behind each other |
 | `Title_DrawColourGrid` | Draws the brightness chart of the options' BRIGHTNESS ADJUST screen (step_brightness_screen): 8 rows of 7 colour boxes, each 92 by 16 dots (0x5C by 0x10; ... |
-| `draw_select_pictures` | Draws n of the select screen's pictures (elements), starting at e, skipping hidden ones |
+| `draw_select_pictures` | Draws n of the select screen's pictures, as the copy below does for the other releases |
 | `Title_HideArrowsAndHighlights` | Hides the character wheel's two arrows and the eight characters' highlights, and stops their pulsing |
 | `go_to_scenario_step` | Goes to the select screen's scenario step (state 8), at its start |
 | `go_to_partner_step` | Goes to the select screen's partner step (state 10), at its start |
@@ -236,13 +237,13 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `run_character_step` | Select step 9 (File 1): the player chooses a character on the wheel, and a costume (or which extra character) with up and down |
 | `reset_character_wheel` | Sets the character wheel at rest with the first character in front: the cursor and the costume back to 0, each portrait's place on the wheel, and its place on ... |
 | `start_character_wheel_turn` | Starts a turn of the character wheel by one place (sub 0: to the right) |
-| `draw_character_step` | Draws the character step: the wheel, the chosen character's big picture and profile (five lines of text), the cursor's shine, and the costume name (or the ... |
+| `draw_character_step` | Draws the character step, as the copy below does for the other releases of File 1 |
 | `run_partner_step` | Select step 10 (File 1): asks whether the player wants partners |
 | `go_to_difficulty_step` | Goes to the select screen's difficulty step (state 11), at its start |
 | `run_difficulty_step` | Select step 11 (File 1): the player chooses the difficulty: EASY and NORMAL at first, HARD and VERY HARD once unlocked (the marks worth 4 and 8 in ... |
 | `SelectOpen` | Moves n of the select screen's boxes on by one frame: a box opening (anim 1) grows by a fifth, a box closing (anim 2) shrinks by a fifth, each between 0 and 1 |
-| `draw_partner_step` | Draws the partner step: the player's character, the boxes (opening and closing, a fifth a frame), and while the player chooses, the cursor on Yes or No with ... |
-| `draw_difficulty_step` | Draws the difficulty step: the player's character, the heading boxes, the four row boxes (each as wide as it is open), and while the player chooses, the cursor ... |
+| `draw_partner_step` | Draws the partner step, as the copy below does for the other releases of File 1 |
+| `draw_difficulty_step` | Draws the difficulty step, as the copy below does for the other releases of File 1 |
 | `start_chosen_game` | The title is done: leaves for what the player chose |
 | `Title_ApplyDemoOptions` | Puts the options the options screen kept (16 bytes of its work) back into the game's saved options and applies them |
 | `request_launch_of_entry_one` | Main menu entry 1, the network game: sets the launch mark (w->launch, "start now") at once, so the title leaves for the network screens at the end of this frame |

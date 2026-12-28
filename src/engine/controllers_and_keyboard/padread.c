@@ -114,6 +114,38 @@ static s32 scale_stick_axis(u32 v) {
 
 #pragma push
 #pragma opt_propagation off
+#ifdef VERSION_F2_PAL
+/* Works out a stick's angle and how far it is pushed, as the copy below does for the other releases.
+
+   match: the PAL disc also needs `#pragma opt_propagation off`, as the copy below.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+void compute_stick_angle_and_magnitude(PadStick *s, s16 dead) {
+    f32 rad;
+
+    if ((s->y | s->x) == 0) {
+        rad = 0.0f;
+    } else {
+        rad = atan2(-s->y, s->x);
+        if (rad < 0.0f) {
+            rad += kGpTwoPi;
+        }
+    }
+    s->rad = rad;
+    s->angle = 360.0f * (rad / kGpTwoPi);
+    s->mag = sqrt((double)(s->x * s->x) + (double)(s->y * s->y));
+    if (s->mag > 0x7F) {
+        s->mag = 0x7F;
+    }
+    if (s->mag < dead) {
+        s->x = 0;
+        s->y = 0;
+        s->rad = 0;
+        s->angle = 0;
+        s->mag = 0;
+    }
+}
+#else
 /* Works out a stick's angle (in radians, the maths unit where a full turn is about 6.28, and in degrees 0 to 360) and
    how far it is pushed (0 to 127). Pushed less than dead, it counts as centred: everything is 0. Name: worked out from
    what it does (first given by a fan's label list).
@@ -122,7 +154,7 @@ static s32 scale_stick_axis(u32 v) {
 
    Runs every frame for each stick of the first controller.
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 2's PAL release. */
 void compute_stick_angle_and_magnitude(PadStick *s, s16 dead) {
     f32 zero;
     f32 rad;
@@ -151,7 +183,13 @@ void compute_stick_angle_and_magnitude(PadStick *s, s16 dead) {
         s->mag = 0;
     }
 }
+#endif
 #pragma pop
+
+/* The direction buttons for each of the 16 slices of a stick's angle (22.5 degrees each, from the right). */
+u8 gStickDirectionBits[16] = {
+    8, 9, 9, 1, 1, 5, 5, 4, 4, 6, 6, 2, 2, 10, 10, 8,
+};
 
 /* Answers which directions a stick is pushed in, as the same button codes the d-pad uses (gStickDirectionBits gives the
    code for each of the 16 slices of the stick's angle, 22.5 degrees each), so the stick can act as the direction
@@ -405,11 +443,22 @@ s32 decode_controller_packet(s32 port) {
     case 0x08:
     case 0x10:
     case 0x20:
+#ifdef VERSION_F2_PAL
+        b = 0;
+        map = gPadButtonMaps[port];
+#else
         map = gPadButtonMaps[port];
         b = 0;
+#endif
+#ifndef VERSION_F2_PAL
         btn = &gPadRawData[port].buttons;
+#endif
         for (i = 0; i < 16; i++) {
+#ifdef VERSION_F2_PAL
+            if (gPadRawData[port].buttons & map[i].mask) {
+#else
             if (*btn & map[i].mask) {
+#endif
                 b |= gPadButtonBits[i];
             }
         }
@@ -481,5 +530,14 @@ s32 poll_pad_identify(void) {
         }
     }
     flPADFixedAnalogSelectSwitch(1);
+#ifdef VERSION_F1_PAL
+    /* only a pad of type 1 with both sticks will do */
+    if (gPadInputPorts[0].type == 0) {
+        return -2;
+    }
+    if (gPadInputPorts[0].type != 1 || gPadInputPorts[0].flags != 0x73) {
+        return -2;
+    }
+#endif
     return (s8)is_known_pad_in_port0();
 }

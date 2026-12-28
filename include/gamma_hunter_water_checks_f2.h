@@ -13,6 +13,6 @@ s32 Coll_IsBlockedOnGrid0();
 u16 random_number(s32 n);
 f32 flAbs(f32 x);
 
-s32 GammaHunter_TryStepByWater(ActorF2 *o);
+s32 GammaHunter_TryLeapByWater(ActorF2 *o);
 
 #endif

@@ -46,7 +46,7 @@
    Games: File 1 only.
    Versions: Japanese. */
 void ErrorPicture_Release(void) {
-    release_assets_by_key_range(0x4000, 1);
+    release_assets_by_key_range(ERROR_PICTURE, 1);
     flCompact();
 }
 
@@ -117,8 +117,13 @@ void ResultScreen_DrawFrame(void) {
     flSetRenderState(0x6C, 0);
     ScreenSprites_Draw(D_006D98A8, 1, 0, 0);
     ScreenSprites_Draw(D_006D9580, 0x16, -1, 0);
+#ifdef VERSION_F1_US
+    /* The US frame has no coloured pair and two sprites fewer. */
+    ScreenSprites_Draw(D_006D96A0, 8, -1, 0);
+#else
     ScreenSprites_Draw(D_006D9688, 2, 0xFFB712FF, 0);
     ScreenSprites_Draw(D_006D96A0, 0xA, -1, 0);
+#endif
     ScreenSprites_Draw(&D_006D9540[gResultWork->page], 1, -1, 1);
     set_active_font_draw_order(-2);
     set_font_square_size(0x12);

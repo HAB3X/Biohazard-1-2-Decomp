@@ -2,6 +2,7 @@
 #ifndef ONLINE_FRONT_END_SMALL_EXTERNS_H
 #define ONLINE_FRONT_END_SMALL_EXTERNS_H
 
+#include "online/cnet_west.h"
 #include "common.h"
 #include "netwk_arealist.h"
 #include "model.h"
@@ -397,7 +398,7 @@ typedef struct CNET_RES { s8 val; s8 id; u8 _pad02[6]; } CNET_RES;
 
 extern u8 *lpSKey;          /* the soft keyboard (keyboard.h's SoftKeyboard; this file cannot include it) */
 int cnLBS_Read_TopInformation();
-void FrontEnd_OnAnswerSubStepOr7(CNET_RES res);   /* the answer to cnLBS_Read_TopInformation */
+void FrontEnd_OnAnswerSubStepOr7(CNET_RES_T res);   /* the answer to cnLBS_Read_TopInformation */
 extern char gVersionStamp[];    /* the game's build date string */
 extern char gAccountTexts[], D_008B5BC1[];
 #ifdef VERSION_F2
@@ -416,11 +417,11 @@ void mark_mode_five_session_notice_state_one(void);
 void mark_mode5_notice_state2(CNET_RES res);
 void latch_mode3_event(CNET_RES res);
 void latch_mode_3_4_13_event(CNET_RES res);
-void Annex_AddArrivingMember(NetResult r);
-void RoomMember_Leave(NetResult res);
+void Annex_AddArrivingMember(NET_RES_T r);
+void RoomMember_Leave(NET_RES_T res);
 void ChatBinary_OnReceive(CNET_RES res);
-void FrontEnd_OnAnswerSubStepOn(NetResult res);
-void PersonalRecord_OnAnswer(NetResult res);
+void FrontEnd_OnAnswerSubStepOn(NET_RES_T res);
+void PersonalRecord_OnAnswer(NET_RES_T res);
 s32 dispatch_config_selection_modes(u8 *w);
 u8 cnetGet_Login_NoOfUserAccount();
 int cnetGet_Login_UserID(u8 i, char *d);
@@ -464,7 +465,7 @@ extern u8 D_0062FA30[];
 #else
 void ServerMessage_BlockOnScreens(void);
 void Chat_FetchMessage(CNET_RES res);
-void func_0054DA20(NetResult res);
+void func_0054DA20(NET_RES_T res);
 void store_plaza_joined_users(void);
 void store_lobby_joined_users(void);
 void store_room_name(void);
@@ -476,7 +477,7 @@ void Room_TakeJoiner();
 void Room_RemoveLeaver(void);
 void MatchEntry_ReadJoin(CNET_RES res);
 void Annex_ReadPlayerCount(void);
-void Download_TakeList(NetResult res);
+void Download_TakeList(NET_RES_T res);
 void record_battle_result();
 extern u8 D_0062FC28[];
 #endif
@@ -490,5 +491,8 @@ extern char **D_005DCDE8[], **D_005DCD80[], **D_005DCDEC[];
 extern char f2_D_005F1268[];
 #endif
 extern char D_005FFF42[];
+
+extern char D_005F2AF8[];
+extern char D_005F2B00[];
 
 #endif

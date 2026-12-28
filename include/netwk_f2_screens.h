@@ -20,7 +20,7 @@ extern s32 D_00313814[];
 extern NetMenuPos D_005EBAC0[], D_005EBD40[];  /* where the menu widgets go */
 
 /* The widget pool. */
-NetWidget *allocate_first_free_overlay_callback(void);
+u8 *allocate_first_free_overlay_callback(void);
 void clear_overlay_callback_pool(void);
 /* match: the function takes its last parameter as s32; its callers here were built against this declaration. */
 void spawn_menu_widgets_from_table(s32, s32, void *, s8);

@@ -64,19 +64,19 @@ void set_shadow_from_hit_shape(DrawObjFull *o, HitShape *shape);
 void set_shadow_from_shadow_def(DrawObjFull *o);
 
 /* overlap_tests.c: each test returns 1 when the shapes overlap, and then writes the push that moves the first
-   shape out of the second (test_capsule_capsule_overlap, a draft, moves the second out of the first). File 2's first
-   two take their arguments in another order, as its own code does. */
+   shape out of the second (test_capsule_capsule_overlap, a draft, moves the second out of the first). File 2's
+   test_sphere_overlap takes its arguments in another order, as its own code does. */
 #ifdef VERSION_F2
 s32 test_sphere_overlap(const f32 *centerA, const f32 *centerB, f32 radiusA, f32 radiusB, f32 *push);
 s32 test_capsule_sphere_overlap(HitShape *capsule, const f32 *center, f32 *push, f32 radius);
 #else
 u8 test_sphere_overlap(f32 radiusA, f32 radiusB, f32 *centerA, f32 *centerB, f32 *push);
-u8 test_capsule_sphere_overlap(f32 radius, HitShape *capsule, const f32 *center, f32 *push);
+u8 test_capsule_sphere_overlap(HitShape *capsule, const f32 *center, f32 *push, f32 radius);
 #endif
 u8 test_capsule_capsule_overlap(HitShape *a, HitShape *b, f32 *push);
 void scale_push_to_depth(f32 reach, f32 distance, f32 *direction, f32 *push);
 void find_closest_point_on_segment(f32 length, f32 *start, f32 *end, f32 *dir, f32 *point, f32 *out);
-s32 Vec3_PushPastSphere(f32 *p, f32 *center, f32 *dir, f32 *out, f32 radius);
+s32 Vec3_PushPastSphere(f32 radius, f32 *p, f32 *center, f32 *dir, f32 *out);
 
 /* push_walls.c (enemy_ai.h still declares set_push_wall and clear_push_wall under their old names) */
 void set_push_wall(s8 kind, DrawObjFull **actor);

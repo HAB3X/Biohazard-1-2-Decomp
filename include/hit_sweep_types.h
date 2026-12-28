@@ -7,6 +7,28 @@
 
 /* The way of a swing or a shot through the room's targets. */
 
+/* What an attack can hit (HitSweep.targets): the bit of each type of actor, as gTargetBitOfType lists them. */
+#define HIT_TARGET_PLAYER 0x01
+#define HIT_TARGET_ENEMY 0x02       /* enemies, and players that are dying (status bit 0x80, File 2: 0x20) */
+#define HIT_TARGET_NPC 0x04
+#define HIT_TARGET_ATTACKER 0x80    /* (File 2) also who made the attack, and its holder */
+
+/* AttackData.flags */
+#define ATTACK_NO_MARK 0x01         /* leaves no mark on the wall behind its target */
+#define ATTACK_WALLS_STOP 0x20      /* walls stop it */
+
+/* gRuleBits */
+#define RULE_UNLIMITED_ITEMS 0x01   /* ammunition and other counted items never run out */
+#define RULE_HIT_PLAYERS 0x02       /* an attack on enemies hits players too */
+
+/* Who hits whom, as Coll_GetPairKind tells it. */
+enum HitPair {
+    HIT_PAIR_PLAYER_ON_ENEMY = 0,
+    HIT_PAIR_ENEMY_ON_PLAYER = 1,
+    HIT_PAIR_PLAYER_ON_PLAYER = 2,
+    HIT_PAIR_ENEMY_ON_ENEMY = 3
+};
+
 /* What a swing or a shot does to what it hits (0x1C bytes). */
 typedef struct {
     u8 unk0[2];
@@ -23,7 +45,7 @@ typedef struct {
     u8 kind;            /* 0x12: row of gHitEffects */
     u8 weapon;          /* 0x13 */
     u8 unk14[2];
-    u8 flags;           /* 0x16: bit 0 leaves no mark, bit 5 walls stop it */
+    u8 flags;           /* 0x16: ATTACK_* */
     u8 hitFlags;        /* 0x17 */
     u8 stagger;         /* 0x18 */
     u8 unk19[0x1B - 0x19];
@@ -34,7 +56,8 @@ typedef struct {
 typedef struct HitTarget {
     u8 unk0[2];
     u8 type;            /* 0x002: 0 a character, 2 an enemy, 9 an actor's weapon */
-    u8 unk3[0x28 - 3];
+    u8 kind;            /* 0x003: an enemy's type */
+    u8 unk4[0x28 - 4];
     struct HitTarget *holder;   /* 0x028: who holds it (type 9) */
     u8 unk2C[0x11C - 0x2C];
     struct HitTarget *hitBy;    /* 0x11C */
@@ -80,7 +103,7 @@ typedef struct {
     u8 unkC[0x14 - 0xC];
     AttackData *rec;    /* 0x14 */
     u8 unk18;
-    u8 targets;         /* 0x19: what it can hit: bit 0 characters, bit 1 those with status bit 0x80 */
+    u8 targets;         /* 0x19: what it can hit: HIT_TARGET_* */
     u8 unk1A[0x2C - 0x1A];
     s32 unk2C;          /* 0x2C */
 } HitSweep;

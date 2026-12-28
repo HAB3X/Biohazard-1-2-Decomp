@@ -21,6 +21,9 @@
 #include "game_enemies_decls.h"
 #include "game_enemies_g_mutant_decls.h"
 #include "enums/act_g_mutant.h"
+#ifndef VERSION_F2
+#include "g_mutant_update_f1.h"
+#endif
 
 extern void *gGMutantAttacker; /* who hit it */
 
@@ -46,6 +49,90 @@ void GMutant_SetMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
     start_motion_on_unmarked_tracks(t, motion, blend, start);
     Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
 }
+
+#ifndef VERSION_F2 /* File 2 has its own in g_mutant_update_f2.c */
+/* Sways up to two of the G mutant's parts after a hit: each leans away from where the hit came from, by as much as its
+   row of D_006E0580 allows, and comes upright again over that row's number of frames.
+
+   When the game runs it: once a frame from GMutant_Update. In: t, the G mutant. Out: nothing.
+   Name: worked out from what it does (its twin in File 2 has it).
+
+   Games: File 1 only.
+   Versions: Japanese. */
+void GMutant_SwayHitParts(GMutantUpdate *t) {
+    Vec3 localDir;
+    f32 inv[16];
+    s8 i;
+    f32 ax;
+    f32 az;
+    f32 *pz;
+
+    for (i = 0, pz = &localDir.z; i < 2; i++) {
+        switch (t->knocks[i].state) {
+        case 0:
+            return;
+        case 1:
+            if (--t->knocks[i].timer == 0) {
+                t->knocks[i].state++;
+            }
+            break;
+        case 2:
+            flmatInvert(inv, t->thing.mtx);
+            flvecApplyMat33(&localDir.x, t->thing.hitDir, inv);
+            t->knocks[i].state++;
+            ax = localDir.x;
+            az = *pz;
+            if (ax < 0.0f) {
+                ax *= -1.0f;
+            }
+            if (az < 0.0f) {
+                az *= -1.0f;
+            }
+            t->knocks[i].vx = D_006E0580[t->knocks[i].arg].x;
+            t->knocks[i].vz = D_006E0580[t->knocks[i].arg].z;
+            if (ax > az) {
+                t->knocks[i].vx = (s16)(s32)((f32)t->knocks[i].vx * localDir.x);
+                t->knocks[i].vz = (s16)(s32)((f32)t->knocks[i].vz * *pz);
+            } else {
+                t->knocks[i].vz = (s16)(s32)((f32)t->knocks[i].vz * localDir.x);
+                t->knocks[i].vx = (s16)(s32)((f32)t->knocks[i].vx * *pz);
+            }
+            t->knocks[i].dx = -(t->knocks[i].vx / D_006E0580[t->knocks[i].arg].frames);
+            t->knocks[i].dz = -(t->knocks[i].vz / D_006E0580[t->knocks[i].arg].frames);
+            t->knocks[i].dx /= (s16)gFrameStep;
+            t->knocks[i].dz /= (s16)gFrameStep;
+            break;
+        case 3:
+            t->knocks[i].vx += t->knocks[i].dx;
+            t->knocks[i].vz += t->knocks[i].dz;
+            if (t->knocks[i].dx > 0) {
+                if (t->knocks[i].vx >= 0) {
+                    t->knocks[i].vx = 0;
+                }
+            } else {
+                if (t->knocks[i].vx <= 0) {
+                    t->knocks[i].vx = 0;
+                }
+            }
+            if (t->knocks[i].dz > 0) {
+                if (t->knocks[i].vz >= 0) {
+                    t->knocks[i].vz = 0;
+                }
+            } else {
+                if (t->knocks[i].vz <= 0) {
+                    t->knocks[i].vz = 0;
+                }
+            }
+            if (t->knocks[i].vx == 0 && t->knocks[i].vz == 0) {
+                t->knocks[i].state = 0;
+                return;
+            }
+            break;
+        }
+        Model_SetPartRotation((DrawObjFull *)t, t->knocks[i].arg, &t->knocks[i].vx);
+    }
+}
+#endif
 
 /* NOT USED BY FILE 2: its own is in game/enemies/g_mutant/g_mutant_hit_effect_f2.c. */
 /* Runs the effect of the hit the G mutant took (from the list of hit effects; 0x1D is its enemy type, 29), calls

@@ -24,6 +24,9 @@
 #include "engine_starting_up_decls.h"
 #include "engine_text_decls.h"
 
+/* Used by the US and PAL code below only. */
+void load_big_font(void);
+
 /* SUBMAIN.BIN: the game's movie player on CRI Sofdec. Movies come from the AFS archives; each
    decoded frame (RGBA, 16x16 macroblocks one after another) is uploaded to GS memory and drawn
    as a sprite. */
@@ -88,6 +91,18 @@ extern s32 D_00281DC0[];    /* display height */
 extern void *D_0028217C[];  /* the GIF DMA channel */
 
 u32 Vram_AllocBlock(u32 size);
+#define MOVIE_SPEED_UP(on)
+#if defined(VERSION_F1_PAL) || defined(VERSION_F2_PAL)
+extern u8 gOptionsPictureRate[];    /* 1: the player chose the 60 Hz picture */
+s32 mwPlySetSpeed(MwPly *ply, s32 speed);   /* in thousandths */
+#endif
+#ifdef VERSION_F2_PAL
+void func_00197A90(void);
+#endif
+#ifdef VERSION_F1_PAL
+extern u8 gOptionsLanguage[];
+extern char *D_00206A50[];          /* per language, the letters its movie file names end with */
+#endif
 
 void Movie_ClearSlots(void);
 void Movie_SetFullScreenVram(void);
@@ -138,6 +153,10 @@ void Movie_FreeGsMemory(void) {
 #ifdef VERSION_F2
 extern s32 D_0024B004;      /* File 2: cleared whenever the picture's memory is asked for */
 #endif
+#ifdef VERSION_F2_PAL
+extern s32 pal_movie_D_00281DBC[];
+#define D_00281DBC pal_movie_D_00281DBC
+#endif
 
 /* Takes a screen-sized block of graphics memory for the in-game pictures (drop shadows and the like), if none is
    held, and empties the 20 slots (Movie_ClearSlots). Its size is the screen's width in pixels (D_00281DBC) times
@@ -171,6 +190,9 @@ void Movie_SetFullScreenVram(void) {
     }
 #endif
 }
+#ifdef VERSION_F2_PAL
+#undef D_00281DBC
+#endif
 
 
 /* Drops every texture kept in graphics memory. Runs when the title screen moves on to the character or scenario
@@ -179,6 +201,10 @@ void Movie_SetFullScreenVram(void) {
    Games: File 1 only.
    Versions: Japanese. */
 void Vram_DeleteAllTextures(void) {
+#if defined(VERSION_F1_PAL) || defined(VERSION_F2_PAL)
+    flPS2DmaWait();
+    Frame_RunSystemFrames(1);
+#endif
     flPS2DeleteAllVramList();
 }
 
@@ -197,7 +223,12 @@ void alloc_movie_gs_memory(s32 w, s32 h) {
 
 #endif
     if (disabled_feature_query_zero(0xE) == 0) {
+#if !defined(VERSION_F1_PAL) && !defined(VERSION_F2_PAL)
         Frame_RunSystemFrames(3);
+#endif
+#ifdef VERSION_F1_US_V2_00
+        flPS2DmaWait();
+#endif
         if (gOptionsVramKind[0] != 0) {
             release_vram_block(gOptionsVramBlock[0]);
             gOptionsVramKind[0] = 0;
@@ -244,6 +275,60 @@ void release_movie_gs_memory(void) {
         }
     }
 }
+#ifdef VERSION_F2_PAL
+/* Builds the packet that copies a w by h picture into graphics memory, as the copy below does for the other releases.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+u32 *build_movie_upload_packet(u32 *p, u32 src, s32 dbp, s32 psm, s32 w, s32 h) {
+    s32 x;
+    s32 bh;
+    s32 bw;
+    s32 y;
+    s32 fbw = gMovieWidth / 64;  /* match: read before the header's stores; declaration order sets the registers */
+
+    *p++ = 0x10000004;
+    *p++ = 0;
+    *p++ = 0;
+    *p++ = 0;
+    *((u64 *)p)++ = 0x8003 | ((u64)0x10000000 << 32);
+    *((u64 *)p)++ = 0xE;
+    *((u64 *)p)++ = 0;
+    *((u64 *)p)++ = 0x3F;
+    *((u64 *)p)++ = ((u64)psm << 56) | (((u64)dbp << 32) | ((u64)fbw << 48));
+    *((u64 *)p)++ = 0x50;
+    *((u64 *)p)++ = 0x10 | ((u64)0x10 << 32);
+    *((u64 *)p)++ = 0x52;
+    x = 0;
+    gMovieMem->blocks = p;
+    bh = h / 16;
+    bw = w / 16;
+    for (; x < bw; x++) {
+        for (y = 0; y < bh; y++) {
+            *p++ = 0x10000004;
+            *p++ = 0;
+            *p++ = 0;
+            *p++ = 0;
+            *((u64 *)p)++ = 2 | ((u64)0x10000000 << 32);
+            *((u64 *)p)++ = 0xE;
+            *((u64 *)p)++ = ((u64)(x * 16) << 32) | ((u64)(y * 16) << 48);
+            *((u64 *)p)++ = 0x51;
+            *((u64 *)p)++ = 0;
+            *((u64 *)p)++ = 0x53;
+            *((u64 *)p)++ = 0x8040 | ((u64)0x08000000 << 32);
+            *((u64 *)p)++ = 0;
+            *p++ = 0x30000040;
+            *p++ = src;
+            *p++ = 0;
+            *p++ = 0x51000040;
+        }
+    }
+    *p++ = 0x70000000;
+    *p++ = 0;
+    *p++ = 0;
+    *p++ = 0;
+    return p;
+}
+#else
 
 /* Builds the packet that copies a w by h picture into graphics memory at dbp (the place in graphics memory, in the
    chip's 256-byte units; psm is its colour format, the chip's number for how a pixel is stored). It is one copy per
@@ -253,7 +338,7 @@ void release_movie_gs_memory(void) {
    reads what follows) and GS register numbers, each said in words at its step.
    Name: worked out from what it does.
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 2's PAL release. */
 u32 *build_movie_upload_packet(u32 *p, u32 src, s32 dbp, s32 psm, s32 w, s32 h) {
     s32 x;
     s32 bh;
@@ -322,6 +407,7 @@ u32 *build_movie_upload_packet(u32 *p, u32 src, s32 dbp, s32 psm, s32 w, s32 h) 
     p[3] = 0;
     return p + 4;
 }
+#endif
 
 /* Points the upload packet's square copies at a new frame (src), square by square. A 480-line movie skips two squares'
    worth (2 KB) after each column, so only its middle 448 lines are sent. Runs every frame a new movie picture is
@@ -339,8 +425,14 @@ void point_movie_upload_at_frame(u32 *p, u32 src, s32 w, s32 h) {
     for (; x < bw; x++) {
         for (y = 0; y < bh; y++) {
             p[21] = src;
+#ifdef VERSION_F2_PAL
+            p = (u32 *)((u64 *)p + 11);
+            src += 0x400;
+            p = (u32 *)((u64 *)p + 1);
+#else
             p += 24;
             src += 0x400;
+#endif
         }
         if (gMovieHeight == 0x1E0) {
             src += 0x800;
@@ -356,6 +448,11 @@ void point_movie_upload_at_frame(u32 *p, u32 src, s32 w, s32 h) {
 static inline u64 GsXyz(s32 x, s32 y, s32 z) {
     return ((s64)z << 32) | ((s64)x | ((s64)y << 16));
 }
+#ifdef VERSION_F2_PAL     /* centred on the screen's own height, which differs between 50 and 60 Hz */
+#define SPRITE_Y(y) (oy + (y))
+#else
+#define SPRITE_Y(y) ((y) + 0x7200)
+#endif
 
 /* Builds the packet that draws the movie picture as one rectangle at (x, y), w by h pixels on screen. Returns the end
    of the packet. Runs when the movie's packets are built again for a new picture size (rebuild_movie_packets). The
@@ -379,6 +476,10 @@ u32 *build_movie_sprite_packet(u32 *p, s32 x, s32 y, s32 z, s32 w, s32 h) {
     s32 v;
     s32 th;
     s32 ox;
+#ifdef VERSION_F2_PAL
+    s32 oy;
+    s32 th2;
+#endif
     s32 tv;
 
     /* The texture's size as powers of two (the GS needs them); a height between 256 and 512 counts as 512. */
@@ -402,6 +503,27 @@ u32 *build_movie_sprite_packet(u32 *p, s32 x, s32 y, s32 z, s32 w, s32 h) {
     if (r != 0) {
         th++;
     }
+#ifdef VERSION_F2_PAL
+    *p++ = 0xF000000A;
+    *p++ = 0;
+    *p++ = 0;
+    *p++ = 0x5100000A;
+    *((u64 *)p)++ = 5 | ((u64)0x10000000 << 32);
+    *((u64 *)p)++ = 0xE;
+    *((u64 *)p)++ = 0x44;
+    *((u64 *)p)++ = 0x42;           /* ALPHA_1 */
+    *((u64 *)p)++ = 5;
+    *((u64 *)p)++ = 8;              /* TEST_1 */
+    *((u64 *)p)++ = 0;
+    *((u64 *)p)++ = 0x3F;           /* TEXFLUSH */
+    *((u64 *)p)++ = gMovieMem->vram | ((u64)(gMovieWidth / 64) << 14) | ((u64)tw << 26) | ((u64)th << 30)
+        | ((u64)1 << 35);
+    *((u64 *)p)++ = 6;             /* TEX0_1 */
+    *((u64 *)p)++ = 0x20;
+    *((u64 *)p)++ = 0x14;          /* TEX1_1 */
+    *((u64 *)p)++ = 0x8001 | ((u64)0x64000000 << 32);
+    *((u64 *)p)++ = 0x535310;
+#else
     /* DMA and VIF tags: send the next 10 rows of 16 bytes straight to the GS. GIF tag: five register settings. */
     p[0] = 0xF000000A;
     p[1] = 0;
@@ -425,12 +547,23 @@ u32 *build_movie_sprite_packet(u32 *p, s32 x, s32 y, s32 z, s32 w, s32 h) {
        colour, then texture place and corner twice. */
     ((u64 *)p)[14] = 0x8001 | ((u64)0x64000000 << 32);
     ((u64 *)p)[15] = 0x535310;
+#endif
     /* The rectangle's corners in sixteenths of a pixel, moved to the middle of the GS's drawing area. */
     x0 = x * 16;
     x1 = (x + w) * 16;
     y0 = y * 16;
     y1 = (y + h) * 16;
     ox = (0x1000 - D_00281DBC[0]) / 2 * 16;
+#ifdef VERSION_F2_PAL
+    oy = (0x1000 - D_00281DC0[0]) / 2 * 16;
+    if (gMovieHeight == 0xF0) {
+        u = 0;
+        th2 = gMovieHeight;
+    } else {
+        th2 = h;
+        u = 0;
+    }
+#else
     /* The small movie shows its whole height. */
     if (gOptionsMovieKind[0] == 3) {
         u = 0;
@@ -438,15 +571,26 @@ u32 *build_movie_sprite_packet(u32 *p, s32 x, s32 y, s32 z, s32 w, s32 h) {
     } else {
         u = 0;
     }
+#endif
     tv = u * 16;
     u = gMovieWidth * 16;
+#ifdef VERSION_F2_PAL
+    *((u64 *)p)++ = 0x116;
+    *((u64 *)p)++ = (0x80808080) | ((u64)0x3F800000 << 32);
+    *((u64 *)p)++ = (u64)tv << 16;
+    *((u64 *)p)++ = GsXyz(ox + x0, SPRITE_Y(y0), z);
+    *((u64 *)p)++ = u | ((u64)(th2 * 16) << 16);
+    *((u64 *)p)++ = GsXyz(ox + x1, SPRITE_Y(y1), z);
+    return p;
+#else
     ((u64 *)p)[16] = 0x116;         /* the shape: a textured rectangle (sprite) */
     ((u64 *)p)[17] = (0x80808080) | ((u64)0x3F800000 << 32); /* colour 128 of 255 in each part: the picture as is */
     ((u64 *)p)[18] = (u64)tv << 16;
-    ((u64 *)p)[19] = GsXyz(ox + x0, y0 + 0x7200, z);
+    ((u64 *)p)[19] = GsXyz(ox + x0, SPRITE_Y(y0), z);
     ((u64 *)p)[20] = u | ((u64)(h * 16) << 16);
-    ((u64 *)p)[21] = GsXyz(ox + x1, y1 + 0x7200, z);
+    ((u64 *)p)[21] = GsXyz(ox + x1, SPRITE_Y(y1), z);
     return p + 44;
+#endif
 }
 
 /* Builds the upload packet and the two drawing packets again for the current picture size. The small movie is drawn
@@ -465,15 +609,26 @@ void rebuild_movie_packets(void) {
     gMovieMem->sprite[0] = (u128 *)((u32)gMovieMem->upload + gMovieMem->packetSize);
     gMovieMem->sprite[1] = (u128 *)((u32)gMovieMem->upload + gMovieMem->packetSize + 0xC0);
     h = gMovieHeight;
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL) || defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    /* match: written as a self-assigning ternary the branch keeps its delay slot empty. */
+    h = h > 0x1C0 ? 0x1C0 : h;
+#else
     if (h > 0x1C0) {
         h = 0x1C0;
     }
+#endif
     build_movie_upload_packet(gMovieMem->upload, (u32)zero, gMovieMem->vram, 0, gMovieWidth, h);
+#ifdef VERSION_F2_PAL
+    if (gMovieHeight == 0xF0) {
+        h = 0x140;
+    }
+#else
     if (gOptionsMovieKind[0] == 3) {
         build_movie_sprite_packet((u32 *)gMovieMem->sprite[0], 0, 0, 1, gMovieWidth * 2, gMovieHeight * 2);
         build_movie_sprite_packet((u32 *)gMovieMem->sprite[1], 0, 0, 1, gMovieWidth * 2, gMovieHeight * 2);
         return;
     }
+#endif
     build_movie_sprite_packet((u32 *)gMovieMem->sprite[0], 0, (D_00281DC0[0] - h) / 2, 1, D_00281DBC[0], h);
     build_movie_sprite_packet((u32 *)gMovieMem->sprite[1], 0, (D_00281DC0[0] - h) / 2, 1, D_00281DBC[0], h);
 }
@@ -493,6 +648,9 @@ void upload_and_draw_movie_frame(u32 frame, s32 w, s32 h, s32 justDraw) {
             rebuild_movie_packets();
         }
         if (justDraw != 1) {
+#ifdef VERSION_F1_US_V2_00
+            flPS2DmaWait();
+#endif
             /* A new frame: point the upload at it and send it to the GS. */
             if (frame != 0) {
                 /* A 480-line movie starts one square (16 lines, 1 KB) in, so its middle 448 lines show. */
@@ -564,12 +722,20 @@ void setup_movie_player_memory(s16 w, s16 h) {
     /* The memory's size and place by movie kind: 0 and 3 in the work memory, 1 and 2 in their own big block. */
     switch (gOptionsMovieKind[0]) {
     case 0:
+#ifdef VERSION_F1_PAL
+        size = 0x3C0000;
+#else
         size = 0x2C0000;
+#endif
         packets = 0x10000;
         gMovieMem = (MovieMem *)gOptionsWorkMemory[0];
         break;
     case 3:
+#ifdef VERSION_F1_PAL
+        size = 0x2C0000;
+#else
         size = 0x1C0000;
+#endif
         packets = 0x10000;
         gMovieMem = (MovieMem *)(gOptionsWorkMemory[0] + 0x100000);
         break;
@@ -621,8 +787,21 @@ void create_movie_player(s16 w, s16 h) {
     switch (gOptionsMovieKind[0]) {
     case 0:
     case 3:
+#if defined(VERSION_F1_PAL)
+        c->maxBps = 3000000;
+        c->nfrmPool = 2;
+#elif defined(VERSION_F2_PAL)
+        if (gOptionsPictureRate[0] == 1) {
+            c->maxBps = 1500000;
+            c->nfrmPool = 2;
+        } else {
+            c->maxBps = 1500000;
+            c->nfrmPool = 1;
+        }
+#else
         c->maxBps = 1500000;
         c->nfrmPool = 1;
+#endif
         break;
     default:
         if (gOptions.inGame == 0) {
@@ -643,6 +822,9 @@ void create_movie_player(s16 w, s16 h) {
     c->workSize = mwPlyCalcWorkCprmSfd(c);
     if (c->workSize >= gMovieMem->workSize) {
         gMovieMem = NULL;
+#ifdef VERSION_F2_PAL
+        func_00197A90();
+#endif
         return;
     }
     D_0023BC74 = gMovieMem->work;
@@ -663,6 +845,11 @@ void create_movie_player(s16 w, s16 h) {
         D_003065A5[0] = 0;
         return;
     }
+#if defined(VERSION_F1_PAL) || defined(VERSION_F2_PAL)
+    if (gOptionsPictureRate[0] == 1) {
+        mwPlySetSpeed(gMovie->ply, 1198);
+    }
+#endif
     gMovie->unk91 = 0;
     gMovie->errFrames = 0;
     gMovieFileName[0] = 0;
@@ -695,6 +882,7 @@ void Movie_PlayOpening(void) {
     if (disabled_feature_query_zero(0xE) != 0) {
         return;
     }
+    MOVIE_SPEED_UP(1)
     gMovie = &gMovieWork;
     if (gMovie->ply == NULL) {
 #ifdef VERSION_F2
@@ -797,7 +985,11 @@ s32 Movie_FindMessageMovieId(const char *name) {
    Games: File 1 only.
    Versions: Japanese. */
 s32 Movie_QueueContinue(void) {
+#ifdef VERSION_F1_PAL
+    sprintf((char *)gMovieFileName, D_0035BA50, D_00206A50[gOptionsLanguage[0]]);
+#else
     strcpy((char *)gMovieFileName, D_0035BA50);
+#endif
     mwPlyEntryAfs(gMovie->ply, 3, lookup_sound_archive_name((char *)gMovieFileName));
     return 1;
 }
@@ -879,6 +1071,7 @@ void Movie_PlayMessageMovies(void) {
    Versions: Japanese. */
 void Movie_StopPlayback(void) {
     gMovie = &gMovieWork;
+    MOVIE_SPEED_UP(0)
     if (gMovie->ply != NULL) {
         gMovie->ply->vtbl->stop(gMovie->ply);
     }
@@ -905,6 +1098,7 @@ void Movie_Destroy(void) {
     gOptionsMovieKind[0] = 0;
     release_movie_gs_memory();
     gMovieMem = NULL;
+    MOVIE_SPEED_UP(0)
 }
 
 typedef struct {
@@ -950,6 +1144,9 @@ void update_movie(void) {
             }
             break;
         case 2:
+#if defined(VERSION_F1_US_V2_00) || defined(VERSION_F1_PAL)
+            frm.bufadr = 0;
+#endif
             /* Playing: draw the frame and keep its size and number. */
             mwPlyGetCurFrm(gMovie->ply, &frm);
             draw_movie_frame(frm.bufadr, (u16)gMovie->width, (u16)gMovie->height);
@@ -1007,7 +1204,7 @@ void update_movie(void) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
-u8 Movie_GetState(void) {
+s32 Movie_GetState(void) {
     if (disabled_feature_query_zero(0xE) != 0) {
         return 2;
     }
@@ -1048,6 +1245,7 @@ void Movie_PlayTitle(void) {
     if (disabled_feature_query_zero(0xE) != 0) {
         return;
     }
+    MOVIE_SPEED_UP(0)
     gOptionsMovieKind[0] = 2;
     gMovie = &gMovieWork;
     if (gMovie->ply == NULL) {
@@ -1088,6 +1286,7 @@ void Movie_StartMenuLoop(void) {
     s32 fid;
 
     if (disabled_feature_query_zero(0xE) == 0) {
+        MOVIE_SPEED_UP(0)
         gOptionsMovieKind[0] = 2;
         gMovie = &gMovieWork;
         if (gMovie->ply == NULL) {
@@ -1169,6 +1368,7 @@ void Movie_StartSelectLoop(void) {
     s32 fid;
 
     if (disabled_feature_query_zero(0xE) == 0) {
+        MOVIE_SPEED_UP(0)
         gOptionsMovieKind[0] = 2;
         gMovie = &gMovieWork;
         if (gMovie->ply == NULL) {
@@ -1216,7 +1416,11 @@ void load_font_and_start_text_list(u32 mode);
    Versions: Japanese. */
 void Movie_EndAndLoadFont(void) {
     Movie_Destroy();
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
+    load_big_font();
+#else
     load_font_and_start_text_list(7);
+#endif
     set_active_font_render_flag(1);
 }
 
@@ -1239,6 +1443,7 @@ void Movie_StartOptionsLoop(void) {
     s32 fid;
 
     if (disabled_feature_query_zero(0xE) == 0) {
+        MOVIE_SPEED_UP(0)
 #ifdef VERSION_F2   /* File 2 plays it full size */
         gOptionsMovieKind[0] = 2;
 #else
@@ -1347,6 +1552,11 @@ s32 Movie_CreateFixedPlayer(s16 w, s16 h) {
         D_003065A5[0] = 0;
         return -1;
     }
+#ifdef VERSION_F1_PAL
+    if (gOptionsPictureRate[0] == 1) {
+        mwPlySetSpeed(gMovie->ply, 1198);
+    }
+#endif
     gMovie->unk91 = 1;
     gMovie->errFrames = 0;
     gMovieFileName[0] = 0;
@@ -1363,6 +1573,7 @@ void Movie_PlayDemo(s32 which) {
     s32 fid;
 
     if (disabled_feature_query_zero(0xE) == 0) {
+        MOVIE_SPEED_UP(1)
         gOptionsMovieKind[0] = 2;
         gMovie = &gMovieWork;
         if (gMovie->ply == NULL) {
@@ -1403,6 +1614,7 @@ void Movie_PlayEnding(s32 english) {
     if (disabled_feature_query_zero(0xE) != 0) {
         return;
     }
+    MOVIE_SPEED_UP(1)
     gOptionsMovieKind[0] = 2;
     if (english == 0) {
         gMovie = &gMovieWork;
@@ -1452,8 +1664,12 @@ void Movie_PlayEnding(s32 english) {
    Versions: Japanese. */
 void Movie_PlayGameOver(void) {
     s32 fid;
+#ifdef VERSION_F1_PAL
+    char name[128];
+#endif
 
     if (disabled_feature_query_zero(0xE) == 0) {
+        MOVIE_SPEED_UP(1)
         gOptionsMovieKind[0] = 0;
         gMovie = &gMovieWork;
         if (gMovie->ply == NULL) {
@@ -1462,7 +1678,12 @@ void Movie_PlayGameOver(void) {
                 return;
             }
         }
+#ifdef VERSION_F1_PAL
+        sprintf(name, D_0035BB78, D_00206A50[gOptionsLanguage[0]]);
+        fid = lookup_sound_archive_name(name);
+#else
         fid = lookup_sound_archive_name(D_0035BB78);
+#endif
         if (fid == -1) {
             Movie_Destroy();
         } else {
@@ -1487,6 +1708,9 @@ void Movie_PlayGameOver(void) {
    Versions: Japanese. */
 void Movie_PlayContinue(void) {
     s32 fid;
+#ifdef VERSION_F1_PAL
+    char name[128];
+#endif
 
     if (disabled_feature_query_zero(0xE) == 0) {
         gOptionsMovieKind[0] = 0;
@@ -1497,7 +1721,12 @@ void Movie_PlayContinue(void) {
                 return;
             }
         }
+#ifdef VERSION_F1_PAL
+        sprintf(name, D_0035BA50, D_00206A50[gOptionsLanguage[0]]);
+        fid = lookup_sound_archive_name(name);
+#else
         fid = lookup_sound_archive_name(D_0035BA50);
+#endif
         if (fid == -1) {
             Movie_Destroy();
         } else {

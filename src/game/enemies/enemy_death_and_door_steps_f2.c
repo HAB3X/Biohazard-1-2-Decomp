@@ -285,12 +285,12 @@ void Enemy_StepGoThroughDoor(ActorF2 *o) {
         o->unkC54 = 0x3C;
     case 0:
         o->act[2] = 1;
-        func_00701F10((Thing *)o, 0x13, 0, 0.0f, 10.0f);
+        Enemy41_StartMotion((Thing *)o, 0x13, 0, 0.0f, 10.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(o, 1.0f) != 0) {
             o->act[2]++;
-            func_00701F10((Thing *)o, 0x11, 0, 290.0f, 10.0f);
+            Enemy41_StartMotion((Thing *)o, 0x11, 0, 290.0f, 10.0f);
         }
         break;
     case 2:

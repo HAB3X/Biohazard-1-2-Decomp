@@ -13,6 +13,6 @@ typedef struct PoolEntry {
     u8 padding[0xDB0 - 2];
 } PoolEntry;
 extern PoolEntry gEnemyPool[];
-void func_007101B0(PoolEntry *e, u8 id, s32 a, u8 b);
+void Enemy44_HurtByStruggle();
 
 #endif

@@ -10,10 +10,10 @@ extern u8 D_003AEF77[];
 extern s16 D_003AEF7C[];
 extern s16 D_003AEF7E[];
 extern f32 D_003AEF80[];
-void Effect_UpdateRoomMotionTrack(DrawObjFull *o);
+void Effect_UpdateRoomMotionTrack();
 extern u8 D_0023A7D0;
 extern u8 D_0023A7D8;
-void push_shape_contacts_outside_sliding_model_xz_rectangle_candidate(Thing *t);
+void SlidingModel_PushActorsOut(Thing *t);
 void spawn_fade_effect51(s32 id, s16 flag);
 extern f32 D_006D7AC0[3]; /* (kind 1) what it looks at: up from the player's model */
 extern f32 D_006D7ACC[3]; /* the eye from there (D_006D7AD8 in danger) */

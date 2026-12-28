@@ -585,3 +585,46 @@ char D_005FE0D0[24] = "\203Z\203J\203\223\203_\203\212\202c\202m\202r  %s";
 char D_005FE5F0[48] = "[fatal error] c_sema in netcnfif(type=%d)\n";
 
 char lit_230_00541190[16] = "BISLPM-65286NET";
+
+/* The rows of number characters the typing engine picks from: full-width digits, kanji digits (with a circle for
+   nought), and the kanji units from ten up. */
+char *num_chars[2] = { D_005F8150, D_005F8170 };
+
+char D_005FA970[] = "\335";   /* a half-width kana "n" */
+
+/* Short texts the lists of the menus point at. */
+char D_005F0F48[] = "\202g\202m";   /* ＨＮ: handle name */
+char D_005F1158[] = "\223\374  \216\272";   /* 入  室: enter the room */
+char D_005F12C8[] = "ID";
+char D_005F13B8[] = "HEADS";
+char D_005F13F8[] = "ID:";
+char D_005F1448[] = "\223o\230^\220\330\202\350\221\326\202\246";   /* 登録切り替え: change the registration */
+char D_005F1458[] = "\223o\230^\215\317\202\335";   /* 登録済み: registered */
+char D_005F1468[] = " HN\225\317\215X";   /*  HN変更: change the handle name */
+char D_005F14A8[] = "\202\240\202\350";   /* あり: there is one */
+char D_005F14D8[] = "\224\255\214\276\216\322\210\352\227\227";   /* 発言者一覧: list of speakers */
+/* 特定の人を捜す: look for one person */
+char D_005F14E8[] = "\223\301\222\350\202\314\220l\202\360\221{\202\267";
+char D_005F1518[] = "\203l\203b\203g\217I\227\271";   /* ネット終了: leave the network */
+char D_005F1528[] = "\202d\202w\202h\202s";   /* ＥＸＩＴ: exit */
+char D_005F1538[] = "\203\213\201[\203\213";   /* ルール: rules */
+char D_005F2B98[] = "\202\240\202\350\202\252\202\306\202\244";   /* ありがとう: thank you */
+char D_005F2BA8[] = "\225\224\211\256\215\354\202\350\202\334\202\267";   /* 部屋作ります: I will make a room */
+char D_005F2BB8[] = "\203p\203X\203\217\201[\203h\202\315";   /* パスワードは: the password is */
+char D_005F2BE8[] = "\212J\216n\202\265\202\334\202\267\202\346";   /* 開始しますよ: I am about to start */
+/* お疲れ様でした: good game, thank you */
+char D_005F2BF8[] = "\202\250\224\346\202\352\227l\202\305\202\265\202\275";
+char D_005F35E8[] = "file://";
+char D_005F3BB0[] = "<AREA";
+char D_005F3D20[] = "USEMAP";
+char D_005F42C0[] = "BOTTOM";
+char D_005FB3F8[] = "\214\210\222\350";   /* 決定: decide */
+char D_005FE120[] = "cdrom0:\\SLPM_654.28;1";
+char D_005FE138[] = "1";
+char D_005FE780[] = "TYPE-C";
+
+/* Empty texts: the first two for the browser's page items, then for a line of its text and for the end of the lobby. */
+const u8 kEmptyString[1] = { 0 };
+const char gStrEmpty[1] = "";
+const char D_005F35B8[1] = "";
+const char D_005FEBF8[1] = "";

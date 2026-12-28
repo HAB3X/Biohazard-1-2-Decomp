@@ -385,6 +385,31 @@ void Browser_GoBack(void) {
 void Page_ReloadOrShow(void) {
     char *url;
 
+#if defined(NETFRONT_REGIONAL) && defined(VERSION_F2)
+    if (BsRouteReloadCheck() != 0) {
+        /* the US and PAL discs do not reload during a fade either */
+        if (gBrowserState->styleWait != 0) {
+            return;
+        }
+        switch (gBrowserState->fade) {
+        case 0:
+            break;
+        default:
+            return;
+        }
+        url = BrowserReq_Reload();
+        if (url == NULL) {
+            To_BodyMain_ActDsp();
+        } else {
+            gBrowserWork->dlgMenuState = 0;
+            gBrowserSub->dlgMode = 0;
+            gBrowserSub->listCount = 0;
+            SetNextURL(url);
+            To_BodyMain_RcvSrc();
+        }
+    }
+#else
+
     if (BsRouteReloadCheck() != 0) {
         /* Only when no style wait runs (0). Code note: written as a switch on the one value, as the original's code
            is; an if gives shorter code. */
@@ -405,6 +430,7 @@ void Page_ReloadOrShow(void) {
             return;
         }
     }
+#endif
 }
 
 /* Scrolls a lobby web page that has the right scroll bar (PAGE_STYLE_VSCROLL). Runs every frame while such a page is

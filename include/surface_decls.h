@@ -10,7 +10,7 @@
 #include "thing.h"
 
 void GiantSpider_PlayMotion(Thing *t, s32 motion, f32 start);
-s8 Actor_AdvanceMotionTracks(Enemy *t, f32 speed);
+s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 extern f32 D_00239E14;
 extern f32 D_00239E58;
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);

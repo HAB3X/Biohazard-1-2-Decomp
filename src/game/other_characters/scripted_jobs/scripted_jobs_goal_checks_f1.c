@@ -21,7 +21,7 @@ f32 Char_GetDistance(u8 *o, f32 *pos);
    Games: File 1 only.
    Versions: Japanese. */
 s32 Npc_IsAtScriptGoal(u8 *o) {
-    return Char_GetDistance(o, (f32 *)(o + 0x1124)) < 20.0f;
+    return Char_GetDistance(o, (f32 *)(o + CHR(0x1124))) < 20.0f;
 }
 
 /* Answers 1 when test_near_script_position passes or event flag 0x11 is set (bit 0x20000 of the first word of the event

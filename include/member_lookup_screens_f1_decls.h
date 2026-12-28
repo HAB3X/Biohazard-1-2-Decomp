@@ -11,4 +11,9 @@ void init_dir3_room_frontend(void);
 int LobbyReq_EnterLevels(u16 plaza, u16 lobby, u16 room, void (*done)());
 void MemberList_FillFromChat(u8 *);
 
+void FriendList_DrawSaved();
+void FriendWidget_Light();
+void MailView_Draw();
+void func_005B9290();
+
 #endif

@@ -155,7 +155,7 @@ void Player_RoomStartOwn(DrawObjFull *p) {
      4. In the room shown: in step 0xD7 flag 1 is dropped. With flag 1 it stands, unless it is dead (action 4) or in
         step 0x60 (both carry on: flag 4), or in action 6 (a scripted motion) or 7 (the empty action), which are left
         as they are. Without flag 1 it carries on (flag 4).
-     5. Otherwise flag 1 (with status bit 0x40) or flags 1 and 0x80 are dropped.
+     5. In another room: flag 1 (with status bit 0x40) or flags 1 and 0x80 are dropped.
    In: p, the player. Out: nothing.
    Name: worked out from what it does.
 
@@ -207,11 +207,11 @@ void Player_RoomStartOther(DrawObjFull *p) {
             switch (p->act[0]) {
             case 4:
                 p->flags |= 4;
-                return;
+                break;
             case 1:
                 if (p->act[1] == 0x60) {
                     p->flags |= 4;
-                    return;
+                    break;
                 }
                 /* fall through: any other step of action 1 stands */
             case 0:
@@ -224,18 +224,16 @@ void Player_RoomStartOther(DrawObjFull *p) {
                 p->act[2] = 0;
                 p->act[3] = 0;
                 Char_SaveStart(p); /* remember where it stands as this begins */
-                return;
+                break;
             case 6:
             case 7:
                 break;
             }
         } else {
             p->flags |= 4;
-            return;
         }
-    }
-    /* 5. Drop the start-point flag. */
-    if (p->status & 0x40) {
+    /* 5. In another room: drop the start-point flag. */
+    } else if (p->status & 0x40) {
         p->flags &= ~1;
     } else {
         p->flags &= ~0x81;
@@ -502,7 +500,7 @@ void Players_Update(void) {
             p->itemEvents = 0;
         }
         p->hasTarget = 0;
-        FIELD(p, u8, 0x10D1) = 0;   /* (its unk10A9: File 2's fields past 0xFB0 aren't all mapped) */
+        FIELD(p, u8, CHR(0x10D1)) = 0;   /* (its pushedBack: File 2's fields past 0xFB0 aren't all mapped) */
         if (disabled_feature_query_zero(8)) {
             p->status |= 0x10000000;
         } else {
@@ -632,111 +630,18 @@ void Players_Update(void) {
             p->itemEvents = 0;
         }
         p->hasTarget = 0;
-        p->unk10A9 = 0;
+        p->pushedBack = 0;
+#ifdef VERSION_F1_PAL
+        if (disabled_feature_query_zero(8)) {    /* SLES_515.89 asks, as File 2 does, with File 1's bit */
+            p->status |= 0x400000;
+        } else {
+            p->status &= 0xFFBFFFFF;
+        }
+#else
         p->status &= 0xFFBFFFFF;
+#endif
         if (p->kind == gGame.playerNo) {
             gGame.unkB9 = 0;
-        }
-    }
-    if (is_session_offline() == 1) {
-        gGame.playerNo = 0; /* offline, "us" is player 0 again */
-    }
-}
-#endif
-
-#ifdef NON_MATCHING
-/* Once a frame after the players' update: for each player in the room shown it checks the floor switches under it, its
-   head look (where it turns its head, by what it is doing) and its face; for this machine's player it keeps the play
-   record (distance moved; frames spent bleeding, poisoned, and frames by health: fine at 75% or more, caution from
-   25% to under 75%, danger below; the code counts both 50-75% and 25-50% as caution).
-   Head look, for a player in action 1 that is not status bit 0x80: standing still (motion kind 0) in step 0, walking
-   or running (kinds 1 and 3) and kind 25 look about (Char_UpdateHeadLook, mode 1); kind 2 looks about too, except in
-   animations 0x2011 and 0x2014; standing in any other step of action 1, and every other move, reads the head turn from
-   the animation itself (Char_ReadHeadTurn).
-   When it runs: once a frame while you play (game_phase_playing.c, game_setup.c).
-   Name: worked out from what it does.
-   Code note: a draft. It does what the original does, but many of its machine instructions differ (File 1: 99 of
-   225; File 2: 193 of 238). File 1's matching copy is in player_25_f1.c.
-
-   Games: Both games.
-   Versions: Japanese. */
-void Players_AfterUpdate(void) {
-    DrawObjFull *p;
-    f32 h;
-    u32 i;
-
-    for (i = 0; i < 8; i++) {
-        p = &gPlayers[i];
-        if (p->active == 0) {
-            continue;
-        }
-        if (is_session_offline() == 1) {
-            gGame.playerNo = p->kind;
-        }
-        p->flags &= ~0x80;
-        if (p->status & 0x80000000) {
-            Char_UpdateHeldItem(p);
-        }
-        if (p->room != gOptions.room) {
-            continue;
-        }
-        /* In the room shown: floor switches, then the head look by what it is doing. */
-        Zone_CheckFloorSwitches(p);
-        VER(Char_RemapStep, Char_SwapWadingWalkF2)(p);
-        if (p->type == ACTOR_TYPE_PLAYER) {
-            if (p->act[0] == 1 && !(p->status & 0x80)) {
-                switch (p->motionKind) {
-                case 0:
-                    if (p->act[1] != 0) {
-                        Char_ReadHeadTurn(p, 1);
-                    } else {
-                        Char_UpdateHeadLook(p, 1);
-                    }
-                    break;
-                case 1:
-                case 3:
-                case 25:
-                    Char_UpdateHeadLook(p, 1);
-                    break;
-                case 2:
-                    switch (p->motion) {
-                    default:
-                        Char_UpdateHeadLook(p, 1);
-                        break;
-                    case 0x2011:
-                    case 0x2014:
-                        Char_ReadHeadTurn(p, 1);
-                        break;
-                    }
-                    break;
-                default:
-                    Char_ReadHeadTurn(p, 1);
-                    break;
-                }
-            } else {
-                Char_ReadHeadTurn(p, 1);
-            }
-        }
-        Char_UpdateFace(p);
-        /* The play record of this machine's player: distance, and a frame in its condition. */
-        if (is_locally_controlled_actor(p) == 1 && !(p->status & 4)) {
-            gScoreRecords.dist += flAbs(*(f32 *)&p->unk4E4[2]);
-            if (p->status & 1) {
-                gScoreRecords.status1++;
-            } else if (p->status & 2) {
-                gScoreRecords.status2++;
-            } else {
-                h = (f32)p->hp / (f32)(p->maxHp < p->hp ? p->hp : p->maxHp);
-                if (h >= 0.75f) {
-                    gScoreRecords.fine++;
-                } else if (h >= 0.5f) {
-                    gScoreRecords.caution++;
-                } else if (h >= 0.25f) {
-                    gScoreRecords.caution++;
-                } else {
-                    gScoreRecords.danger++;
-                }
-            }
         }
     }
     if (is_session_offline() == 1) {

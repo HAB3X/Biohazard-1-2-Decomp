@@ -12,7 +12,40 @@ struct HttpMethod {
     int flag;
 };
 
-extern struct HttpMethod D_00714E40[15]; /* the request methods */
+extern char D_00719FD0[];
+extern char D_00719FD8[];
+extern char D_00719FE0[];
+extern char D_00719FE8[];
+extern char D_00719FF0[];
+extern char D_00719FF8[];
+extern char D_0071A008[];
+extern char D_0071A018[];
+extern char D_0071A020[];
+extern char D_0071A028[];
+extern char D_0071A030[];
+extern char D_0071A038[];
+extern char D_0071A040[];
+extern char D_0071A048[];
+extern char D_0071A050[];
+
+/* A web request's methods: number, name, and a number (0, 2 or 3) whose use is not worked out yet. */
+struct HttpMethod D_00714E40[15] __attribute__((section(".data.D_00714E40"))) = {
+    { 0, D_0071A050, 2 },   /* OPTIONS */
+    { 1, D_0071A048, 3 },   /* GET */
+    { 2, D_0071A040, 3 },   /* HEAD */
+    { 3, D_0071A038, 0 },   /* POST */
+    { 4, D_0071A030, 2 },   /* PUT */
+    { 5, D_0071A028, 2 },   /* DELETE */
+    { 6, D_0071A020, 2 },   /* TRACE */
+    { 7, D_0071A018, 0 },   /* CONNECT */
+    { 8, D_0071A008, 0 },   /* PROPFIND */
+    { 9, D_00719FF8, 0 },   /* PROPPATCH */
+    { 10, D_00719FF0, 0 },   /* MKCOL */
+    { 11, D_00719FE8, 0 },   /* COPY */
+    { 12, D_00719FE0, 0 },   /* MOVE */
+    { 13, D_00719FD8, 0 },   /* LOCK */
+    { 14, D_00719FD0, 0 },   /* UNLOCK */
+};
 extern const char crlf[3];
 const char D_0071A190[] = "HTTPS";
 const char D_0071A198[] = "?";

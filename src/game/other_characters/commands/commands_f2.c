@@ -26,7 +26,7 @@ void func_006A4630(Npc *n);
 void func_006A46A0(Npc *n);
 void func_006A4670(Npc *n);
 void func_006A4650(Npc *n);
-void func_006A4660(Npc *n);
+void NpcCC_WalkRoute(Npc *n);
 void f2_func_006A4680(Npc *n);
 void func_006A4690(Npc *n);
 void func_006A4B00(Npc *n);
@@ -34,7 +34,7 @@ void func_006A4B80(Npc *n);
 void func_006A4BF0(Npc *n);
 void func_006A4BC0(Npc *n);
 void func_006A4BA0(Npc *n);
-void func_006A4BB0(Npc *n);
+void NpcCD_WalkRoute(Npc *n);
 void func_006A4BD0(Npc *n);
 void func_006A4BE0(Npc *n);
 
@@ -60,7 +60,7 @@ extern NpcRecord gNpcRecords[];
    Decisions (stand, walk to a place, then turn and go; see func_006A4720). File 2's code that hands it out by NPC model
    is still in assembly, so which model gets it is not shown here. Its states: 0 reset (func_006A45B0), 1 start
    (func_006A4630), 2 its scene while it lives (func_006A46A0), 3 hurt (func_006A4670), 4 dead (func_006A4690), 5 back
-   to its saved pose (func_006A4650), 6 walk its route to the next room (func_006A4660), 7 a turn in a conversation
+   to its saved pose (func_006A4650), 6 walk its route to the next room (NpcCC_WalkRoute), 7 a turn in a conversation
    (f2_func_006A4680). After the state it moves its body (Player_StepReduced), plays any message waiting for it, sends
    its actions to the other players online, and runs an empty step the original keeps.
    Games: File 2 only.
@@ -83,7 +83,7 @@ void func_006A44C0(Npc *n) {
         func_006A4650(n);
         break;
     case 6:
-        func_006A4660(n);
+        NpcCC_WalkRoute(n);
         break;
     case 7:
         f2_func_006A4680(n);
@@ -182,9 +182,9 @@ void func_006A4820(ActorF2 *n) {
    0x2E, walk to a place, then leave the game). File 2's code that hands it out by NPC model is still in assembly, so
    which model gets it is not shown here. Its states: 0 reset (func_006A4B00), 1 start (func_006A4B80), 2 its scene
    while it lives (func_006A4BF0), 3 hurt (func_006A4BC0), 4 dead (func_006A4BE0), 5 back to its saved pose
-   (func_006A4BA0), 6 walk its route to the next room (func_006A4BB0), 7 a turn in a conversation (func_006A4BD0). After
-   the state it moves its body (Player_StepReduced), plays any message waiting for it, sends its actions to the other
-   players online, and runs an empty step the original keeps.
+   (func_006A4BA0), 6 walk its route to the next room (NpcCD_WalkRoute), 7 a turn in a conversation (func_006A4BD0).
+   After the state it moves its body (Player_StepReduced), plays any message waiting for it, sends its actions to the
+   other players online, and runs an empty step the original keeps.
    Games: File 2 only.
    Versions: Japanese. */
 void func_006A4A10(Npc *n) {
@@ -205,7 +205,7 @@ void func_006A4A10(Npc *n) {
         func_006A4BA0(n);
         break;
     case 6:
-        func_006A4BB0(n);
+        NpcCD_WalkRoute(n);
         break;
     case 7:
         func_006A4BD0(n);

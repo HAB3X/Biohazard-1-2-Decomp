@@ -62,10 +62,10 @@ void Enemy41_TurnHeadToTargetB();
 void Enemy_AddToHittableList();
 void Npc_ApplyBoneAngles2();
 void Enemy_SendChangedMessage();
-void func_00701F10(Thing *, s32, u8, f32, f32);
+void Enemy41_StartMotion(Thing *, s32, u8, f32, f32);
 u8 Enemy_FindFirstPlayerInPlay(Thing *t);
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
-void func_00708360(Thing *, s32, u8, f32, f32);
+void Enemy41_StartMotionB(Thing *, s32, u8, f32, f32);
 void Actor_ClearTrackRestartMarks();
 
 void Enemy41_UpdateB(ActorF2 *o);

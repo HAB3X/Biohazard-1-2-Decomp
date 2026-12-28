@@ -14,7 +14,10 @@ typedef char *va_list;
 #define va_arg(ap, type) (*(type *)((ap += 8) - 8))
 #define PAD_MAX 31
 
-extern void (*putchar_hook)(int c);
+void serialPutchar();
+
+/* the function that prints one character */
+void (*putchar_hook)(int c) = (void (*)(int c))serialPutchar;
 
 void printfloat(double value);
 

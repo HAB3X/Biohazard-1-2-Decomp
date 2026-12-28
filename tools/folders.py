@@ -106,6 +106,8 @@ ABOUT = {                                    # what a folder is, by its path bel
     "engine/memory": "Handing out memory",
     "engine/memory_cards": "Saving to and loading from memory cards",
     "engine/models_and_animation": "3D models and how they move",
+    "engine/models_and_animation/vu1": "The small programs that VU1, the PS2's second vector unit, runs to turn a model's "
+                                       "corner points into triangles on the screen",
     "engine/movies": "Playing the movies (CRI Sofdec)",
     "engine/pictures_and_textures": "Pictures, textures and video memory",
     "engine/sound": "Sound effects and music",

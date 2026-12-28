@@ -60,7 +60,7 @@ void Enemy41_StepDie(ActorF2 *o) {
             o->rot[1] += -0x8000;
             flmatInit33(((PartsModel *)o->model)->part[1] + 1);
         }
-        func_00701F10((Thing *)o, 10, 0, 0.0f, 10.0f);
+        Enemy41_StartMotion((Thing *)o, 10, 0, 0.0f, 10.0f);
         Actor_ClearTrackRestartMarks(o);
         break;
     case 1:
@@ -120,7 +120,7 @@ void Enemy41_StepDieB(ActorF2 *o) {
             o->rot[1] += -0x8000;
             flmatInit33(((PartsModel *)o->model)->part[1] + 1);
         }
-        func_00708360((Thing *)o, 10, 0, 0.0f, 10.0f);
+        Enemy41_StartMotionB((Thing *)o, 10, 0, 0.0f, 10.0f);
         Actor_ClearTrackRestartMarks(o);
         break;
     case 1:

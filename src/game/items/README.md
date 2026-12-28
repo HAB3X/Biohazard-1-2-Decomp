@@ -16,11 +16,45 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [inventory/](inventory) | Carried items: picking up, swapping, using up, sending to other players | 130 |
-| [item_actions/](item_actions) | Giving, taking and swapping items between characters and the room | 52 |
-| [room_items/](room_items) | Items lying in the room: setting them up, placing and drawing them | 51 |
+| [inventory/](inventory) | Carried items: picking up, swapping, using up, sending to other players | 132 |
+| [item_actions/](item_actions) | Giving, taking and swapping items between characters and the room | 60 |
+| [room_items/](room_items) | Items lying in the room: setting them up, placing and drawing them | 52 |
 
 ## Files here
+
+### [actor_enter_item_step_f2.c](actor_enter_item_step_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `MsgSet_LoadMoves` | Loads the moves of a set of messages: up to fifteen, each with its kind and what it does |
+
+### [char_throw_held_item_f2.c](char_throw_held_item_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_ThrowHeldItem` | Lets the held item go: where it leaves the hand, how fast and turned how, by the kind of item and the aim |
+
+### [char_throw_item_of_npc_f2.c](char_throw_item_of_npc_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_ThrowItem198` | Takes one of item 0x198 from the character and lets it fly, as Char_ThrowHeldItem does with the held one |
+
+### [char_throw_items_f1.c](char_throw_items_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Weapon_ThrowRow` | Gives weapon k's row in the table of throws (D_006E6A90) |
+| `Char_ThrowHeldItem` | Lets the held item go: where it leaves the hand, how fast and turned how, by the kind of item and the aim |
+| `Char_ThrowItem198` | Takes one wrench (item 0x198) from the character's bag and lets it fly, as Char_ThrowHeldItem does with the held item |
 
 ### [item_log_place_use_f2.c](item_log_place_use_f2.c)
 
@@ -29,6 +63,22 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Item_LogPlaceUse` | Notes in the log of events which item George or David used, when he is ours, at one of the places where that counts |
+
+### [item_step_weapon_parts_f1.c](item_step_weapon_parts_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Item_StepWeaponParts` | Moves the moving parts of a carried weapon for one frame |
+
+### [item_step_weapon_parts_f2.c](item_step_weapon_parts_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Item_StepWeaponParts` | Moves the parts of a weapon that lies in the room or is held, by its six channels of keys |
 
 ### [item_things_and_reports_f2.c](item_things_and_reports_f2.c)
 
@@ -78,17 +128,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Attack_CalcEnemyDamage` | Works out the damage a character's attack does to an enemy |
 | `Attack_CalcPlainDamage` | Attack_CalcEnemyDamage for a target that is no enemy: the percentage depends on the weapon and the distance alone, and rule bit 8 doubles the damage |
+| `Char_StartItemStep` | Starts the character's step for using one of a few special items, by the item: the coin (0x193) starts step 0xB6 (two animations one after the other, ... |
 | `interpolate_key_pairs_and_mark_end` | Reads a value off a curve made of points (value, time), joined by straight lines |
-
-Drafts that do not match the game yet: `func_0061FFC0`.
 
 ### [items_2.c](items_2.c)
 
 | Function | What it does |
 |---|---|
 | `func_00682750` | Loads the motion file of weapon w (data/rom/motion/weapon/wpNN.wmd, the file name the program builds from its own text) for player kind, into that player's own ... |
-
-Drafts that do not match the game yet: `Item_StepWeaponParts`.
 
 ### [reserve_item_slot_for_player_f2.c](reserve_item_slot_for_player_f2.c)
 
@@ -103,5 +150,21 @@ Drafts that do not match the game yet: `Item_StepWeaponParts`.
 | Function | What it does |
 |---|---|
 | `ItemActor_ResetPool` | Empties the pool of 64 item things (the objects drawn for items on the ground): clears them all, marks all 64 free, and empties the list of those in use |
+
+### [shot_update_thrown_item_f1.c](shot_update_thrown_item_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Shot_UpdateThrownItem` | Moves a thrown item each frame for up to 60 counts: it falls, turns, bounces off what it meets and slows |
+
+### [shot_update_thrown_item_f2.c](shot_update_thrown_item_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Shot_UpdateThrownItem` | Lets a thrown item fly, turn and bounce; one that breaks makes its sound and shot when it lands |
 
 Made by `tools/signs.py`.

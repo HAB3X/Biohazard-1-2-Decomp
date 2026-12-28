@@ -7,4 +7,6 @@
 extern s32 gConnSocket[];
 extern s32 D_008B910C[];
 
+struct Character; /* (object.h; named here so files that do not include it can still read this header) */
+s32 func_0063A750(struct Character *o, s32 mode, f32 bound);
 #endif

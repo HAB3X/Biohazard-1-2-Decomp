@@ -669,3 +669,4 @@ ItemSlot_SwapContents = 0x005863B0; // type:func
 Char_GetItemPlace = 0x005C5EC0; // type:func
 // src: BEHAVIOUR raised each time a character gives an item to another (report_item_transfer), beside gItemsTakenCount; the file notes count (read-names)
 gItemsGivenCount = 0x0038AE10;
+D_007F26D8 = 0x007F26D8;

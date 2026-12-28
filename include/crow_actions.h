@@ -61,7 +61,7 @@ void Net_ReportHit(DrawObjFull *o);
 void Enemy_StartReactionTimerAtStep(Thing *t, s32 keep);
 /* match: empty parameter list passes the third zero argument ignored by sebank.c while agreeing with its definition. */
 void request_spatial_actor_sound_bank12();
-void Effect_SpawnFallingSpinners();
+void Crow_SpawnFeathers();
 void *Enemy_FindAttacker(Thing *t);
 
 void Crow_IdlePeckOrLook(Thing *t);

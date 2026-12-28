@@ -78,7 +78,7 @@ void Map_DrawDoors(s32 floor, s32 x, s32 y, f32 size, f32 scale) {
         }
         /* Each part of the floor: skip rooms you have not seen. */
         for (i = 0; i < nparts; part++, i++) {
-#ifndef VERSION_F2
+#if !defined(VERSION_F2) && !defined(VERSION_F1_PAL)
             if (part->room == 0) {
                 continue;
             }

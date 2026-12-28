@@ -10,6 +10,9 @@
 #include "netwk_browser.h"
 #include "collection_f2.h"
 #include "setting_up_the_lists_decls.h"
+#ifdef VERSION_F1_US
+extern s8 D_us_0067C230;
+#endif
 
 
 /* BrowserCache_Init: empties the lobby web page viewer's memory of pages when the viewer opens (Browser_Start calls
@@ -68,4 +71,7 @@ void BrowserCache_Init(void) {
     memset(BcCurrentPage, 0, sizeof(BcCurrentPage));
     Url_ClearBase();
     clear_form_query();
+#ifdef VERSION_F1_US
+    D_us_0067C230 = 0;
+#endif
 }

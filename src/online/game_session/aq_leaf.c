@@ -49,8 +49,11 @@ s8 D_00824640[64] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
 #endif
+#ifdef VERSION_F2_PAL
+s8 get_language_byte(u16 id);           /* the lines of a record's text in the language chosen */
+#endif
 
-void *memcpy(void *, const void *, int);
+void *memcpy(void *dst, const void *src, u32 n);
 void *memset(void *, int, int);
 char *strcpy(char *, const char *);
 int strncmp(const char *, const char *, u32);
@@ -138,12 +141,20 @@ void apply_room_table_update(u8 *msg) {
 
     /* Copy each entry's four players into that room's row. */
     for (i = 0; i < n; i++) {
+#ifdef VERSION_F2_PAL
+        u8 *e = gRoomPlayers[*p++];
+        *e++ = *p++;
+        *e++ = *p++;
+        *e++ = *p++;
+        *e++ = *p++;
+#else
         u8 *e = gRoomPlayers[p[0]];
         e[0] = p[1];
         e[1] = p[2];
         e[2] = p[3];
         e[3] = p[4];
         p += 5;
+#endif
     }
 }
 
@@ -479,7 +490,11 @@ s32 count_result_record_lines(u8 *e) {
             n++;
             break;
         case 2:
+#ifdef VERSION_F2_PAL
+            n += get_language_byte(*(u16 *)(e + 4));
+#else
             n += D_00824640[*(u16 *)(e + 4)];
+#endif
             break;
         default:
             i = 0x80;           /* any other kind ends the list */
@@ -883,7 +898,7 @@ void MatchPlayer_Set(int id, int code, int coded, void *name, void *second) {
         lbShop[n].state = 1;
         lbShop[n].coded = coded;
         lbShop[n].code = code;
-        memcpy(e->name, name, 8);
+        memcpy(e->name, name, MATCH_NAME_LEN);
         memcpy(e->handle, second, 0x14);
     }
 }
@@ -899,7 +914,7 @@ void MatchPlayer_Set(int id, int code, int coded, void *name, void *second) {
 s32 MatchPlayer_Get(s8 id, s8 *a, s8 *b, void *name, void *second) {
     *a = lbShop[id].code;
     *b = lbShop[id].coded;
-    memcpy(name, lbShop[id].name, 8);
+    memcpy(name, lbShop[id].name, MATCH_NAME_LEN);
     memcpy(second, lbShop[id].handle, 0x10);
     return lbShop[id].flag;
 }
@@ -914,7 +929,7 @@ s32 MatchPlayer_GetNames(s8 id, void *a, void *b) {
 
     for (i = 0; i < 4; i++) {
         if (id == lbShop[i].id && lbShop[i].used != 0) {
-            memcpy(a, lbShop[i].name, 8);
+            memcpy(a, lbShop[i].name, MATCH_NAME_LEN);
             memcpy(b, lbShop[i].handle, 0x10);
             return 1;
         }
@@ -1013,9 +1028,15 @@ s32 lookup_session_name(const char *name, const char *second) {
     AQSLOT *p = CNFile;
 
     for (i = 0; i < 50; i++, p++) {
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)    /* the 16-byte name alone is looked up */
+        if (strncmp((char *)&p->used, second, 0x10) == 0) {
+            return 1;
+        }
+#else
         if (p->used != 0 && strncmp((char *)p, name, 8) == 0) {
             return strncmp((char *)p + 8, second, 0x10) != 0 ? 2 : 1;
         }
+#endif
     }
     return 0;
 }

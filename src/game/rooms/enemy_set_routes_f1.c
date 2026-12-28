@@ -7,6 +7,7 @@
    - run_hellfire_enemy_set_operation is Hellfire's call into the route code (its mode
      picks the step; the name is the original's, the game's own description of it is not known);
    - start_enemy_set_route puts a set on its route at the room's respawn point;
+   - EnemySet_RunRouteSteps runs one step of the walk;
    - poll_enemy_set_door_gate and poll_enemy_set_two_way_door say whether the set may go through the next door. The
      step that sets a set up for its next walk is in scenario_room_tasks_f1.c: the original compiled it there, with
      another declaration of the door lookup. */
@@ -14,8 +15,10 @@
 #include "common.h"
 #include "world_state.h"
 #include "enemy_set_routes.h"
+#include "enemy_set_run_route_steps_f1_decls.h"
 #include "gamedecl.h"
 #include "vu0.h"
+
 
 
 /* While the gate byte is 0, mode 0 chooses the enemy set's interaction step and mode 1 runs its route step; returns the
@@ -36,7 +39,7 @@ s32 run_hellfire_enemy_set_operation(s32 a, s32 b, s32 gate, s32 mode) {
         if (gate & 0xFF) {
             return ret;
         }
-        ret = service_record_route_substates_waits_point_progress_and_pose_transitions((void *)a, (void *)b);
+        ret = Leechman_MoveToNextRoom((void *)a, (void *)b);
         return ret;
     }
     return ret;
@@ -85,6 +88,143 @@ void start_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place) {
             }
         }
     }
+}
+
+/* Runs one step of an enemy set's walk along its route of rooms, for a set that is not in our room: it waits at each
+   point, passes doors and breaks those that are shut, and when it has died or was left behind it comes back at the
+   right place. Returns 1 when it has gone on to another room, else 0.
+   Name: worked out from what it does (its twin in File 2 has it).
+   File 1 only. */
+s32 EnemySet_RunRouteSteps(void *set, void *work) {
+    EnemySetRouteWork *w = work;
+    s8 tri[3];
+    f32 pos[3];
+    EnemySet *rec = set;
+    s32 ret = 0;
+    s8 *p2;
+    s8 at;
+    s8 *seq;
+
+    if ((seq = EnemySet_FindRouteList(rec)) == NULL) {
+        return 0;
+    }
+    switch (w->step) {
+    case 0:
+        if (rec->released == 0) {
+            w->step = 8;
+            break;
+        }
+        if (rec->dead & 1) {
+            if (EnemySet_Respawns(rec)) {
+                w->step = 0x14;
+            } else {
+                w->step = 0x15;
+            }
+            break;
+        }
+        if (rec->dead & 2) {
+            w->step = 0x16;
+            break;
+        }
+        if (D_0048BF88[0] != 0) {
+            w->step = 0xA;
+            break;
+        }
+        if (w->endPoint < 0) {
+            return 0;
+        }
+        if (rec->routeNode == 0xFF) {
+            return 0;
+        }
+        Route_RoomsEitherSide((u8 *)rec, seq, (s8)rec->routeNode, tri);
+        if (--w->wait <= 0) {
+            EnemySet_StartRouteWait(rec, w);
+            if (w->endPoint == 0) {
+                w->nearestPoint = (u16)w->nearestPoint + 1; /* match: read without its sign */
+                w->endPoint = Route_PickPointNearby(
+                    pos, tri[1], tri[2], tri[0], (s8)w->nearestPoint);
+                EnemySet_MoveAndTell(rec, pos);
+            } else {
+                w->step++;
+                w->wait = 0x5A;
+            }
+        }
+        break;
+    case 1:
+        Route_RoomsEitherSide((u8 *)rec, seq, (s8)rec->routeNode, tri);
+        p2 = &tri[2];
+        switch ((s8)poll_enemy_set_door_gate(rec, w, *p2)) {
+        case 1:
+            advance_enemy_set_route(rec, w, *p2, seq);
+            w->step = 0;
+            ret = 1;
+            break;
+        case -1:
+            w->step++;
+            break;
+        }
+        break;
+    case 2:
+        Route_RoomsEitherSide((u8 *)rec, seq, (s8)rec->routeNode, tri);
+        p2 = &tri[2];
+        if (poll_enemy_set_two_way_door(rec, w, *p2)) {
+            advance_enemy_set_route(rec, w, *p2, seq);
+            w->step = 0;
+            ret = 1;
+        }
+        break;
+    case 8:
+        if (rec->released != 0) {
+            EnemySet_PlaceOnRoute(rec, w);
+        }
+        break;
+    case 0xA:
+        if (D_0048BF88[0] == 0) {
+            EnemySet_PlaceOnRoute(rec, w);
+        }
+        break;
+    case 0x14:
+        if (EnemySet_DeadRespawnsNoTimer(rec)) {
+            w->step = 0;
+            start_enemy_set_route(rec, w);
+        }
+        break;
+    case 0x15:
+        if ((seq = EnemySet_FindRouteList(rec)) == NULL) {
+            return 0;
+        }
+        at = Route_FindRoom((s8)rec->room, seq);
+        if (at < 0) {
+            return 0;
+        }
+        Route_RoomsEitherSide((u8 *)rec, seq, (s8)rec->routeNode, tri);
+        if (rec->room == tri[1]) {
+            at = (s8)rec->routeNode;
+        }
+        Route_RoomsEitherSide((u8 *)rec, seq, at, tri);
+        if (gEnemySetTimer[rec->index] == 0xFF) {
+            EnemySet_StartRouteWork(rec, w, rec->maxHp, 0, tri, at);
+            w->step = 0;
+        }
+        break;
+    case 0x16:
+        if ((seq = EnemySet_FindRouteList(rec)) == NULL) {
+            return 0;
+        }
+        at = Route_FindRoom((s8)rec->room, seq);
+        if (at < 0) {
+            return 0;
+        }
+        Route_RoomsEitherSide((u8 *)rec, seq, (s8)rec->routeNode, tri);
+        if (rec->room == tri[1]) {
+            at = (s8)rec->routeNode;
+        }
+        Route_RoomsEitherSide((u8 *)rec, seq, at, tri);
+        EnemySet_StartRouteWork(rec, w, rec->hp, rec->dead & ~2, tri, at);
+        w->step = 0;
+        break;
+    }
+    return ret;
 }
 
 /* The gate of an enemy set walking along a route to room `to`: counts its wait down. While the wait still runs, or when

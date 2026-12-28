@@ -387,16 +387,22 @@ void start_dma_send(void) {
    Versions: Japanese. */
 // src: MH1 0x0016EFD0
 s32 flPS2DmaWait(void) {
+#ifdef VERSION_F2_PAL
+    s32 b = flPs2State.bufIndex ^ 1;
+
+    while (*(volatile u32 *)&flPs2VIF1Control.count[b] != 0) {
+    }
+#else
     volatile u32 *count = &flPs2VIF1Control.count[flPs2State.bufIndex ^ 1];
 
     while (*count != 0) {
     }
+#endif
     while (sceDmaSync(flPs2State.dmaChan[1], 1, 0) != 0) {
     }
     return 1;
 }
-
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_US)
 #endif
 
 /* flPS2DmaTerminate: flPS2 stands for Capcom's PS2 hardware code, Dma for DMA copy. Finishes everything queued: waits
@@ -421,7 +427,7 @@ s32 flPS2DmaTerminate(void) {
     start_dma_send();
     flPS2DmaWait();
     flPS2SystemTmpBuffFlush();
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_US)
     D_0024AC1C = 2;
 #endif
     return 1;

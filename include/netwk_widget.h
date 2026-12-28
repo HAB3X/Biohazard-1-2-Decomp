@@ -38,8 +38,8 @@ typedef struct NetWidget {
     s16 y;                  /* 0x28 */
     u8 unk2A[2];
     u32 colour;                  /* 0x2C: a colour */
-    s32 unk30;                  /* 0x30 */
-    s32 unk34;                  /* 0x34 */
+    s32 unk30;                  /* 0x30: the drawing pass it is drawn in (MenuTask.layer) */
+    s32 unk34;                  /* 0x34: the depth it is drawn at (NetOverlayTask.z) */
     s8 unk38;                   /* 0x38 */
     u8 unk39;
     s16 fadeSpeed;                  /* 0x3A: how far unk40 moves back each frame */

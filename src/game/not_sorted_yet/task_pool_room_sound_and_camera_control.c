@@ -31,7 +31,6 @@
 #include "game_not_sorted_yet_types.h"
 #include "room_sound_and_camera_control_decls.h"
 #include "world_state.h"
-s32 func_00340630(const f32 *a, const f32 *b, const f32 *p, f32 *out);
 
 typedef struct {
     u8 unk0[0x1F0];
@@ -167,7 +166,7 @@ typedef struct {
     u8 unk0;            /* 0x00 */
     u8 used;            /* 0x01 */
     s16 unk2;           /* 0x02 */
-    u8 data[0x60];      /* 0x04 */
+    s32 data[8][3];     /* 0x04: the eight corners of its box (x, y, z in whole game units) */
     u8 unk64[4];
 } SoundSrc;             /* 0x68 */
 
@@ -196,23 +195,25 @@ typedef struct {
     f32 v[3];
 } AreaVec;
 
-/* One face (corners a, b, c of area z's box) of SoundSource_BoxContainsPoint's test. */
+/* One face (corners a, b, c of area z's box) of SoundSource_BoxContainsPoint's test: the face's three corners as
+   floats, the way the face points (n[k]; a flat face with no direction ends the test with 0), a corner to measure
+   from (q[k]), and the point raised 10 game units. */
 #define AREA_FACE(k, a, b, c)                                                               \
-    t[0][0] = box[a][0];                                                                    \
-    t[0][1] = box[a][1];                                                                    \
-    t[0][2] = box[a][2];                                                                    \
-    t[1][0] = box[b][0];                                                                    \
-    t[1][1] = box[b][1];                                                                    \
-    t[1][2] = box[b][2];                                                                    \
-    t[2][0] = box[c][0];                                                                    \
-    t[2][1] = box[c][1];                                                                    \
-    t[2][2] = box[c][2];                                                                    \
-    if (func_00340630(t[0], t[1], t[2], n[k]) == 0) {                                       \
+    t[0].v[0] = z->data[a][0];                                                              \
+    *t0y = z->data[a][1];                                                                   \
+    t[0].v[2] = z->data[a][2];                                                              \
+    t[1].v[0] = z->data[b][0];                                                              \
+    t[1].v[1] = z->data[b][1];                                                              \
+    t[1].v[2] = z->data[b][2];                                                              \
+    t[2].v[0] = z->data[c][0];                                                              \
+    t[2].v[1] = z->data[c][1];                                                              \
+    t[2].v[2] = z->data[c][2];                                                              \
+    if (VER_LABEL(func_00340630, func_343630)(t[0].v, t[1].v, t[2].v, n[k]) == 0) {       \
         return 0;                                                                           \
     }                                                                                       \
-    q[k] = *(AreaVec *)t[0];                                                                \
+    q[k] = t[0];                                                                            \
     pt = *(AreaVec *)p;                                                                     \
-    pt.v[1] += 10.0f
+    *py += 10.0f
 
 typedef struct {
     s32 unk0;
@@ -278,7 +279,7 @@ extern u8 D_003AEF52[];
 SndSlot *SoundSlot_Alloc(s32 last);
 void Camera_ClearForcedCamera(void);
 void draw_choice_cursor(void);
-void render_registered_timer_digits_or_pulsing_status_glyph_candidate(void);
+void Timer_Draw(void);
 s32 SoundSource_BoxContainsPoint(f32 *p, SoundSrc *z);
 void Enemy_HideAndSetResetCode(Thing *t);
 void Job_UnregisterDrawFunctions(void);
@@ -483,30 +484,49 @@ s32 Plane_IsPointInFront(f32 *p, f32 *q, f32 *n) {
     return flvecInnerProduct(w, n) > 0.0f;
 }
 
-/* Answers 1 when the point p, raised 10 game units, is inside a sound area's box (z: eight corners, six sides), else
-   0. It tests the point against each side in turn and answers 0 at the first side it is outside of; it also answers
-   0 when no point or no area is given. RoomSound_FindAtPoint calls it for each sound area.
-   Not finished: a first draft that does not rebuild the original yet (the processor's registers are used in another
-   order: the original reaches the box's corners from the area's own place), so the game uses the original's code.
+/* Answers 1 when point p, raised 10 game units, is inside sound area z's box (eight corners), testing it against
+   each of the box's six faces in turn; 0 at the first face it is in front of (or when a face is flat, or either
+   argument is missing).
+   When it runs: RoomSound_FindAtPoint calls it for each sound area when the game needs the area a point is in; the
+   player hears the sound of the area they stand in.
+   Code note (match): the first face is written out (the later five use AREA_FACE), and the heights of the first
+   corner and of the point are reached through pointers; that gives the original's code.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
-#ifdef NON_MATCHING   /* registers (the original indexes the box from z itself) */
 s32 SoundSource_BoxContainsPoint(f32 *p, SoundSrc *z) {
+    f32 *t0y;
+    f32 *py;
     AreaVec pt;
     f32 n[6][3];
     AreaVec q[6];
-    f32 t[3][3];
-    s32 (*box)[3];
+    AreaVec t[3];
 
     if (p == NULL || z == NULL) {
         return 0;
     }
-    box = (s32 (*)[3])z->data;
-    AREA_FACE(0, 0, 3, 1);
+    /* Face 0 (corners 0, 3, 1), written out; the point is raised by 10 units once its copy is made. */
+    t[0].v[0] = z->data[0][0];
+    t0y = &t[0].v[1];
+    *t0y = z->data[0][1];
+    t[0].v[2] = z->data[0][2];
+    t[1].v[0] = z->data[3][0];
+    t[1].v[1] = z->data[3][1];
+    t[1].v[2] = z->data[3][2];
+    t[2].v[0] = z->data[1][0];
+    t[2].v[1] = z->data[1][1];
+    t[2].v[2] = z->data[1][2];
+    if (VER_LABEL(func_00340630, func_343630)(t[0].v, t[1].v, t[2].v, n[0]) == 0) {
+        return 0;
+    }
+    q[0] = t[0];
+    pt = *(AreaVec *)p;
+    py = &pt.v[1];
+    *py += 10.0f;
     if (Plane_IsPointInFront(pt.v, q[0].v, n[0])) {
         return 0;
     }
+    /* The other five faces. */
     AREA_FACE(1, 0, 1, 4);
     if (Plane_IsPointInFront(pt.v, q[1].v, n[1])) {
         return 0;
@@ -524,9 +544,8 @@ s32 SoundSource_BoxContainsPoint(f32 *p, SoundSrc *z) {
         return 0;
     }
     AREA_FACE(5, 6, 5, 2);
-    return Plane_IsPointInFront(pt.v, q[5].v, n[5]) == 0;
+    return Plane_IsPointInFront(pt.v, q[5].v, n[5]) ? 0 : 1;
 }
-#endif
 
 /* Answers the sound number of the room at a place: that of the highest-ranked sound area whose box holds the place,
    else the room's own number (also when no place is given). What each number sounds like is in the room's sound files,
@@ -727,7 +746,7 @@ void Job_RunAndCleanAll(void) {
    Versions: Japanese. */
 void Job_UnregisterDrawFunctions(void) {
     unregister_render_callback(draw_choice_cursor);
-    unregister_render_callback(render_registered_timer_digits_or_pulsing_status_glyph_candidate);
+    unregister_render_callback(Timer_Draw);
     memset(gJobHooks, 0, sizeof(gJobHooks));
 }
 
@@ -859,6 +878,9 @@ void Room_ClearWork(void) {
     gWorldState.effectTint[3] = 0;
     gWorldState.effectFlags = 0;
     gGame.unk3A = 0;
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+    gGame.unkBD = 0;
+#endif
     Camera_ClearForcedCamera();
 }
 

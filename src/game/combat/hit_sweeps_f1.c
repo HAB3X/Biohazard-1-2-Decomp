@@ -110,6 +110,27 @@
    @bug: the damage of the nearest target is added, but the last target's is the one kept in range.
    File 1 only. */
 s32 Hit_SweepBall(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to) {
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+    /* match: the disc's code needs this order of the locals */
+    Vec3 *center;
+    HitTarget *t;
+    HitTarget *nearest;
+    TargetBall *ball;
+    HitTarget *attacker;
+    Vec3 pos;
+    u32 i;
+    u8 strength;
+    f32 distance;
+    f32 best;
+    s32 bestShape;
+    s32 hits;
+    Vec3 bestPos;
+    s32 done;
+    s32 found;
+    s32 still;
+    u32 shape;
+    f32 crit;
+#else
     Vec3 *center;
     HitTarget *t;
     HitTarget *attacker;
@@ -128,6 +149,7 @@ s32 Hit_SweepBall(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to) {
     s32 still;
     u32 shape;
     f32 crit;
+#endif
 
     hits = 0;
     crit = 1.0f;
@@ -207,7 +229,27 @@ s32 Hit_SweepBall(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to) {
 /* Hits the targets in a part of a ball: within a distance and two opening angles of a direction. As Hit_SweepBall else.
    @bug: as in Hit_SweepBall, the last target's damage is kept in range instead of the nearest's.
    File 1 only. */
-s32 Hit_SweepAngle(f32 openA, f32 openB, HitSweep *h, Vec3 *from, s32 aim) {
+s32 Hit_SweepAngle(f32 openA, f32 openB, HitSweep *h, Vec3 *from, Vec3 *aim) {
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+    /* match: the disc's code needs this order of the locals */
+    Vec3 *center;
+    HitTarget *t;
+    HitTarget *nearest;
+    TargetBall *ball;
+    HitTarget *attacker;
+    s32 wall;
+    Vec3 pos;
+    u32 i;
+    u8 strength;
+    f32 distance;
+    f32 best;
+    s32 bestShape;
+    s32 hits;
+    Vec3 bestPos;
+    s32 done;
+    u32 shape;
+    f32 crit;
+#else
     Vec3 *center;
     HitTarget *t;
     HitTarget *attacker;
@@ -225,6 +267,7 @@ s32 Hit_SweepAngle(f32 openA, f32 openB, HitSweep *h, Vec3 *from, s32 aim) {
     s32 done;
     u32 shape;
     f32 crit;
+#endif
 
     hits = 0;
     nearest = NULL;
@@ -242,8 +285,8 @@ s32 Hit_SweepAngle(f32 openA, f32 openB, HitSweep *h, Vec3 *from, s32 aim) {
                                                                       &wall) == 1) {
                     continue;
                 }
-                if (resolve_directed_angular_volume_contact_point_candidate(ball->radius, (f32 *)center,
-                        (f32 *)from, aim, openB, openA, (f32 *)&pos) == 1) {
+                if (Hit_FindBallInCone(ball->radius, (f32 *)center,
+                        (f32 *)from, (f32 *)aim, openB, openA, (f32 *)&pos) == 1) {
                     distance = flAbs(flvecCalcDistance(from, &pos));
                     if (h->rec->hitsAll & 1) {
                         done = 1;
@@ -410,7 +453,7 @@ s32 Hit_SweepLine(f32 radius, HitSweep *h, Vec3 *from, Vec3 *to, Vec3 *outPos) {
             } else {
                 flvecNormalize(&pos);
             }
-            create_traced_surface_mark_with_forward_and_downward_fallback_candidate((f32 *)outPos, (f32 *)&pos);
+            Effect_LeaveTracedMark((f32 *)outPos, (f32 *)&pos);
         }
     }
     return hits;

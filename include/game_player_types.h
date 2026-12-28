@@ -73,4 +73,9 @@ typedef struct CurveRef {
     s32 count;
 } CurveRef;
 
+typedef struct {
+    s16 ids[16];
+    void *parts[16];
+} PartTable;
+
 #endif

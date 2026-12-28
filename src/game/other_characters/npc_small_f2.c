@@ -1,7 +1,7 @@
 /* FILE 2 ONLY | game > other characters > npc_small_f2.c */
 /* File 2: the every-frame update of two kinds of computer-run character (NPC), and small helpers. Which NPC models are
-   of each kind is decided by File 2's NPC code (Npc_PlaceFromScenario, still in assembly). Words used here (state, way,
-   request, held) are explained in command_steps/command_steps.c.
+   of each kind is decided by File 2's NPC code (Npc_PlaceFromScenario). Words used here (state, way, request, held) are
+   explained in command_steps/command_steps.c.
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -31,10 +31,10 @@ void func_00712EB0(Npc *n);
 void func_00712FF0(Npc *n);
 void func_00712FC0(Npc *n);
 void func_00712FA0(Npc *n);
-void func_00712FB0(Npc *n);
+void Npc2F_WalkRoute(Npc *n);
 void func_00712FD0(Npc *n);
 void func_00712FE0(Npc *n);
-void func_00713BB0(Npc *n);
+void Npc81_Init(Npc *n);
 void func_00713C90(Npc *n);
 void run_npc_commands_while_alive(Npc *n);
 void func_00713CD0(Npc *n);
@@ -69,8 +69,8 @@ void func_006A0A10(Npc *n) {
 
 /* File 2: runs the second kind of NPC for one frame: the step for its state, then the updates every such character gets
    (it moves its body with Player_StepReduced, plays any message waiting for it, sends its actions to the other players
-   online, and runs an empty step the original keeps). File 2's NPC code (Npc_PlaceFromScenario, still in assembly)
-   runs it every frame for each NPC of that kind.
+   online, and runs an empty step the original keeps). File 2's NPC code (Npc_PlaceFromScenario) runs it every frame for
+   each NPC of that kind.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00712D10(Npc *n) {
@@ -91,7 +91,7 @@ void func_00712D10(Npc *n) {
         func_00712FA0(n);
         break;
     case 6:
-        func_00712FB0(n);
+        Npc2F_WalkRoute(n);
         break;
     case 7:
         func_00712FD0(n);
@@ -107,14 +107,13 @@ void func_00712D10(Npc *n) {
 }
 
 /* File 2: runs the third kind of NPC for one frame: the step for its state, then the same updates every such character
-   gets as func_00712D10. File 2's NPC code (Npc_PlaceFromScenario, still in assembly) runs it every frame for each NPC
-   of that kind.
+   gets as func_00712D10. File 2's NPC code (Npc_PlaceFromScenario) runs it every frame for each NPC of that kind.
    Games: File 2 only.
    Versions: Japanese. */
 void func_00713AC0(Npc *n) {
     switch (n->state) {
     case 0:
-        func_00713BB0(n);
+        Npc81_Init(n);
         break;
     case 1:
         func_00713C90(n);
@@ -144,13 +143,13 @@ void func_00713AC0(Npc *n) {
     actor_command_post_update_original_noop(n);
 }
 
-/* File 2: moves the third kind of NPC's scene on to its next step: adds one to its scene step (byte 0x1168) and clears
-   the three bytes of the step's own progress. func_00713D80 calls it when the character's motion starts.
+/* File 2: moves the scene of NPC model 0x81 on to its next phase, and clears the counters of the phase's own steps.
+   Npc81_RunScript calls it when the character's motion starts.
    Games: File 2 only.
    Versions: Japanese. */
-void func_00713EA0(ActorF2 *a) {
-    a->unkFEC = 0;
-    a->unk1168++;
-    a->unkFEE = 0;
-    a->unkFEF = 0;
+void Npc81_AdvancePhase(ActorF2 *a) {
+    a->scriptStep[0] = 0;
+    a->scriptPhase++;
+    a->scriptStep[2] = 0;
+    a->scriptStep[3] = 0;
 }

@@ -3,26 +3,15 @@
 #define PLAY_PHASE_F2_H
 
 #include "common.h"
+#include "game.h"
 #include "effect.h"
 
 extern DrawObjFull gPlayers[];
-extern u8 gGamePlayerNo[];
-extern u8 D_4912CA[];
-extern u8 D_491364[];
-extern u8 D_491371[];
-extern s8 D_491347[];
-extern s8 D_491346[];
+extern u8 D_491371[];               /* gGame.mapOpen as the frame began */
+extern u8 D_0048C024[];             /* gGame.mapOpen, by its own address */
 extern s16 D_0024ADA8;
-extern s32 D_4912B8[];
-extern s32 D_491368[];
-extern u8 D_3137B8[];
-extern u8 D_4912CB[];
-extern u8 D_313867[];
-extern s8 D_4912C9[];
-extern u8 D_0048C01D[];
+extern u8 gFilesFromHddOption[];
 
 s32 get_session_mode_byte(void);
-
-void GamePhase_RunPlay(void);
 
 #endif

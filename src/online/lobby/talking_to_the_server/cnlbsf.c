@@ -130,7 +130,7 @@ int cnLBS_Get_TopInformation(CNET_B1004 *d) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AC9E0 (same shape as MH1's __cnet_SendReq_MatchOpponentStatus)
 void __cnet_SendReq_MatchOpponentStatus(int index) {
-    SetSendCommand(&send_work, LOBBY_CMD_MATCH_OPPONENT_STATUS);
+    SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_MATCH_OPPONENT_STATUS, 0xAA));
     SetSendData8(&send_work, index);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);

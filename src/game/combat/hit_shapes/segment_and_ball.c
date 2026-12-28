@@ -1,74 +1,78 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* BOTH GAMES | game > combat > hit shapes > segment_and_ball.c */
-/* Where a segment meets a ball. */
+/* Where a thick segment, such as the way of a shot or a swing, touches a ball of a target's body. */
 
 #include "common.h"
 #include "segment_and_ball.h"
 
-/* Finds the point at which a ball of radius `r` around `mid` is met by the segment from `from` to `to`, when they
-   are no more than `more` apart. Returns 0 when they are further apart.
+/* Tells whether the segment from `from` to `to`, made `margin` thick all round, touches a ball, and where: returns 1
+   and puts the point in `out`, or returns 0. When the segment itself goes into the ball, `out` is where it goes in, or
+   its start when that is inside already. When only its thickness touches, `out` is the point of the ball nearest to it.
    Both games. */
-s32 Hit_FindPointOnBall(f32 r, f32 *from, f32 *to, f32 *mid, f32 *out, f32 more) {
+s32 Hit_FindPointOnBall(f32 radius, const f32 *from, const f32 *to, const f32 *center, f32 *out, f32 margin) {
     f32 a[3];
     f32 b[3];
-    f32 near[3];
-    f32 d0;
-    f32 d1;
-    f32 d;
+    f32 near[3];        /* the point of the segment's line nearest to the centre */
+    f32 pastFrom;       /* below 0: the centre lies before the segment */
+    f32 pastTo;         /* below 0: the centre lies past its end */
+    f32 distance;       /* from the centre; then from `near` to where the line leaves the ball */
 
-    PointToPoint(a, mid, from);
+    PointToPoint(a, center, from);
     PointToPoint(b, to, from);
-    d0 = flvecInnerProduct(a, b);
-    PointToPoint(a, mid, to);
+    pastFrom = flvecInnerProduct(a, b);
+    PointToPoint(a, center, to);
     PointToPoint(b, from, to);
-    d1 = flvecInnerProduct(a, b);
-    if (d0 >= 0.0f && d1 >= 0.0f) {
-        find_nearest_point_on_line_3d(from, to, mid, near);
-        d = flvecCalcDistance(mid, near);
-        if (d > more + r) {
+    pastTo = flvecInnerProduct(a, b);
+    if (pastFrom >= 0.0f && pastTo >= 0.0f) {
+        /* The centre is beside the segment. */
+        find_nearest_point_on_line_3d(from, to, center, near);
+        distance = flvecCalcDistance(center, near);
+        if (distance > margin + radius) {
             return 0;
         }
-        if (d < r) {
-            d = Math_SafeSqrt(r * r - d * d);
-            if (flvecCalcDistance(from, near) < d) {
+        if (distance < radius) {
+            distance = Math_SafeSqrt(radius * radius - distance * distance);
+            if (flvecCalcDistance(from, near) < distance) {
                 out[0] = from[0];
                 out[1] = from[1];
                 out[2] = from[2];
             } else {
                 PointToPoint(a, from, near);
-                Vec3_AddScaledDirection(a, near, d, out);
+                Vec3_AddScaledDirection(a, near, distance, out);
             }
         } else {
-            PointToPoint(a, near, mid);
-            Vec3_AddScaledDirection(a, mid, r, out);
+            PointToPoint(a, near, center);
+            Vec3_AddScaledDirection(a, center, radius, out);
         }
-    } else if (d0 < 0.0f) {
-        d = flvecCalcDistance(mid, from);
-        if (d > more + r) {
+    } else if (pastFrom < 0.0f) {
+        /* The centre is before the segment: only its start can touch. */
+        distance = flvecCalcDistance(center, from);
+        if (distance > margin + radius) {
             return 0;
         }
-        if (d < r) {
+        if (distance < radius) {
             out[0] = from[0];
             out[1] = from[1];
             out[2] = from[2];
         } else {
-            PointToPoint(a, from, mid);
-            Vec3_AddScaledDirection(a, mid, r, out);
+            PointToPoint(a, from, center);
+            Vec3_AddScaledDirection(a, center, radius, out);
         }
     } else {
-        d = flvecCalcDistance(mid, to);
-        if (d > more + r) {
+        /* The centre is past the segment: only its end can touch. */
+        distance = flvecCalcDistance(center, to);
+        if (distance > margin + radius) {
             return 0;
         }
-        if (d < r) {
-            find_nearest_point_on_line_3d(from, to, mid, near);
-            d = flvecCalcDistance(mid, near);
-            d = Math_SafeSqrt(r * r - d * d);
+        if (distance < radius) {
+            find_nearest_point_on_line_3d(from, to, center, near);
+            distance = flvecCalcDistance(center, near);
+            distance = Math_SafeSqrt(radius * radius - distance * distance);
             PointToPoint(a, from, to);
-            Vec3_AddScaledDirection(a, near, d, out);
+            Vec3_AddScaledDirection(a, near, distance, out);
         } else {
-            PointToPoint(a, to, mid);
-            Vec3_AddScaledDirection(a, mid, r, out);
+            PointToPoint(a, to, center);
+            Vec3_AddScaledDirection(a, center, radius, out);
         }
     }
     return 1;

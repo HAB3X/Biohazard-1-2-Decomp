@@ -1094,3 +1094,11 @@ s32 Enemy_ZeroHandlerC(Thing *t) {
    Versions: Japanese. */
 void Enemy_EmptyHandlerD(Thing *t) {
 }
+
+/* A number for each enemy type, read when an enemy changes the player it goes for. What it counts is not known yet. */
+u8 D_00737A90[64] = {
+    0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 5, 5, 0, 0, 0, 0, 0, 5, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+};

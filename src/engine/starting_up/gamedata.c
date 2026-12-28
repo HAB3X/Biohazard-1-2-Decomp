@@ -193,7 +193,11 @@ void zero_motion_stores_reset_id_map(void) {
     for (i = 0; i < 6; i++) {
         clear_500_motion_store(&D_0048E620[i]);
     }
+#ifdef VERSION_F2_PAL
+    for (i = 0; i < 66; i++) {
+#else
     for (i = sizeof(D_0048C030) - 1; i >= 0; i--) {
+#endif
         D_0048C030[i] = 0xFF;
     }
 }
@@ -326,7 +330,11 @@ void clr_shell_work(void) {
    Games: Both games.
    Versions: Japanese. */
 void clear_two_scene_state_blocks(void) {
+    #ifdef VERSION_F1_PAL
+    memset(&gGame, 0, 0xD4);
+#else
     memset(&gGame, 0, VER(sizeof(gGame), 0xD4));
+#endif
     memset(&gWorldState, 0, sizeof(gWorldState));
 }
 
@@ -643,6 +651,12 @@ void release_scene_caches_variant(void) {
     Fade_ResetAll();
 }
 
+#ifdef VERSION_F1_PAL
+#define OVL_FRONT_END 5
+#else
+#define OVL_FRONT_END 3
+#endif
+
 /* Ends a game and goes back to the title's front end. When the game runs it: as the player leaves a game. It stops the
    sound, runs three frames to let things finish, stops the pad's vibration, clears the game's work and the shared
    parts, then starts the front end. D_0023BB94 and D_0023BB98 are flags whose use is not worked out yet (D_0023BB98 1
@@ -666,14 +680,16 @@ void return_to_front_end(void) {
             clr_shell_work();
         }
     }
-    if (is_overlay_loaded(3, 0)) {
+    if (is_overlay_loaded(OVL_FRONT_END, 0)) {
         clr_shell_work();
     }
     /* The shared parts, then start the front end. */
     release_scene_subsystems();
     D_0023BB98 = 0;
     empty_room_archive_hook();
+#if !defined(VERSION_F1_US_V2_00) && !defined(VERSION_F1_PAL)
     func_001B69B0();
+#endif
     reset_front_end_graphics();
     start_front_end_task();
 }
@@ -1033,7 +1049,11 @@ void release_motion_store_pairs(void) {
         set2->unk0 = 0;
         set2->unk1 = 0;
     }
+#ifdef VERSION_F2_PAL
+    for (i = 0; i < 66; i++) {
+#else
     for (i = sizeof(D_0048C030) - 1; i >= 0; i--) {
+#endif
         D_0048C030[i] = 0xFF;
     }
 }

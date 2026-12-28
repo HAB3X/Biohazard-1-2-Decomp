@@ -852,7 +852,7 @@ void SlidingModel_Update(Thing *t) {
     Phase6 phases = D_006D5FF0; /* the six phases (see the code note) */
 
     phases.f[t->act[1]](t);
-    push_shape_contacts_outside_sliding_model_xz_rectangle_candidate(t);
+    SlidingModel_PushActorsOut(t);
 }
 
 /* Action 3 of the sliding model, at the end of one run: clears event flag 0x60 when it is set (what else reads that
@@ -961,132 +961,6 @@ void Char_StartPush(Person *o, f32 *pos, s32 frames) {
    of 204).
    Games: Both games.
    Versions: Japanese. */
-#ifdef NON_MATCHING
-void RoomCamera_UpdateOverride(void) {
-    ItemUse *f = &gRoomCameras;
-    DrawObjFull *p = &gPlayers[gRoomCameras.player];
-    u8 *o;
-
-    switch (gRoomCameras.mode) {
-    case 1: /* follow the player while they are busy at a door */
-        switch (f->step) {
-        case 0: /* wait for the door move to begin */
-            if (p->motionKind != 0xA && p->motionKind != 0x3A) {
-                break;
-            }
-            f->step++;
-        case 1: /* (step 0 runs on into this one) start the following camera and the door light */
-            if (p->motionKind != 0xA && p->motionKind != 0x3A) {
-                f->mode = 0;
-                break;
-            }
-            o = create_callback_task(0, RoomCamera_RunItemOrDoorView);
-            if (o != NULL) {
-                o[4] = 1; /* the view's kind: 1, behind the player */
-                create_callback_task(0, Task_PlaceDoorLight);
-                f->unk3 = 0xFF; /* set to 0xFF as the view starts (what it does is not known yet) */
-                f->step++;
-            } else {
-                f->mode = 0;
-            }
-            Camera_SendToRenderer();
-            return;
-        case 2: /* hold the view until the door move ends */
-            if (p->motionKind == 0xA || p->motionKind == 0x3A) {
-                Camera_SendToRenderer();
-                return;
-            }
-            f->mode = 0;
-            break;
-        default:
-            Camera_SendToRenderer();
-            return;
-        }
-        break;
-    case 2: /* look through the door the player opens */
-        switch (f->step) {
-        case 0: /* one frame of the normal camera first */
-            f->step++;
-            RoomCam_ChooseAndUpdate();
-        case 1: /* (runs on from step 0) once the door move begins, start the door view and the door light */
-            if (p->motionKind == 0xA) {
-                o = create_callback_task(0, RoomCamera_RunItemOrDoorView);
-                if (o != NULL) {
-                    o[4] = 2; /* the view's kind: 2, through the door */
-                    create_callback_task(0, Task_PlaceDoorLight);
-                    f->unk3 = 0xFF;
-                    f->step++;
-                } else {
-                    f->mode = 0;
-                }
-            }
-            Camera_SendToRenderer();
-            return;
-        case 2: /* hold the view until the door move ends */
-            if (p->motionKind == 0xA) {
-                Camera_SendToRenderer();
-                return;
-            }
-            f->mode = 0;
-            break;
-        default:
-            Camera_SendToRenderer();
-            return;
-        }
-        break;
-    case 3: /* end the forced camera at once */
-        if (f->timer != 0) {
-            f->entries[f->cur].active = 0;
-            f->cur = 0xFF;
-            f->timer = 0;
-            f->mode = 0;
-            break;
-        }
-        Camera_SendToRenderer();
-        f->mode = 0;
-        return;
-    case 4: /* a forced camera with a time */
-        if (f->timer != 0) {
-            gGame.unkB9 = 1; /* the map cannot be opened meanwhile */
-            if (f->timer != 0xFFFF && f->timer != 0xFFFE) {
-                gRoomCameras.timer--;
-            }
-            if (f->timer != 0xFFFE && (p->status & 0x20000)) {
-                f->timer = 0;
-            }
-            if (f->timer == 0) {
-                f->entries[f->cur].active = 0;
-                f->cur = 0xFF;
-                f->mode = 0;
-            }
-        } else {
-            f->mode = 0;
-            f->unk3 = 0xFF;
-        }
-        break;
-    case 5: /* the camera height curve */
-        switch (f->step) {
-        case 0:
-            o = create_callback_task(0, Task_StepCamHeightCurve);
-            if (o != NULL) {
-                /* hand over Camera_AskForKind5View's four values */
-                o[4] = f->unk27;                    /* which curve */
-                *(s16 *)(o + 0x10) = f->unk2C;      /* the wait before it starts (frames) */
-                *(s16 *)(o + 0x12) = f->unk2E;      /* how long it runs (frames; -1 no end) */
-                *(f32 *)(o + 0x70) = f->unk30;      /* how strongly it moves the camera */
-                f->step++;
-            } else {
-                f->mode = 0;
-            }
-            break;
-        case 1:
-            break;
-        }
-        break;
-    }
-    RoomCam_ChooseAndUpdate();
-}
-#endif
 
 /* Asks for the room camera's height-curve view (special view 5), which starts on the next frame: after `a` frames
    (the wait), the camera's height follows curve `b` (0 or 1 of D_0023A91C, a list of heights at set frames) times `d`

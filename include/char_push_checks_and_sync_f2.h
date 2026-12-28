@@ -20,16 +20,6 @@ typedef struct {
     s8 place;
 } WaitPlace;
 
-/* A character, as far as the item it uses. */
-typedef struct {
-    u8 unk0[0x204];
-    f32 frame2;         /* 0x204: the frame its second motion is at */
-    u8 unk208[0xC88 - 0x208];
-    u8 asked;           /* 0xC88 */
-    u8 unkC89[6];
-    u8 item;            /* 0xC8F */
-} ItemUser;
-
 /* A word of a weapon (0x44 bytes). */
 typedef struct {
     u32 v;
@@ -59,8 +49,6 @@ s32 is_session_offline();
 void *create_callback_task();
 void Char_StartMotion(DrawObjFull *, s16, f32, f32);
 void Actor_SetTrackRestartMarks();
-void Eff_StepBonePeriodicD0(Obj250L *fxIn);
-void tick_item_action_nine_task();
 s8 func_7D70C0(f32 *pos, u16 room, s32 a);
 s32 func_7D6770(DrawObjFull *o, f32 *pos, u16 room);
 void clear_answer_and_send_item_message(DrawObjFull *o, u8 kind, u8 item);
@@ -69,7 +57,6 @@ s32 printf(const char *fmt, ...);
 
 s32 Char_CheckPushAnswer(DrawObjFull *o);
 s32 Char_CheckPushTogether(DrawObjFull *o);
-void Char_StepUseHandItem(DrawObjFull *o);
 s32 Char_NeedsPeriodicSync(DrawObjFull *o);
 void Char_PlaceInNewRoom(DrawObjFull *o);
 

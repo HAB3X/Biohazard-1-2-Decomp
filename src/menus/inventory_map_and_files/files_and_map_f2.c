@@ -42,7 +42,7 @@ extern u8 D_0070D868[];
 extern u8 D_0070D878[];
 extern u8 D_0070D888[];
 
-s32 strcmp(const s8 *a, const s8 *b);
+s32 strcmp(const char *a, const char *b);
 s8 *strcpy(s8 *dst, const s8 *src);
 s32 find_demo_stream_name(u8 *key);
 extern void (*D_0073F160[])(Thing *);
@@ -222,18 +222,6 @@ s32 MapView_DiffersFromCurrent(s32 id) {
     return cur == 0xFF;
 }
 
-/* Returns 1 in the Underbelly scenario's room 4 when the local player is Jim (character 2), else 0. The map asks each
-   frame (Map_RunScreen, Map_DrawScreen): there the floor buttons do nothing.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 is_jim_in_underbelly_room_4(void) {
-    if (gOptions.scenario == SCENARIO_UNDERBELLY && gOptions.room == 4 && gPlayers[gGamePlayerNo[0]].character == 2) {
-        return 1;
-    }
-    return 0;
-}
-
 /* Adds copy orders that send an item icon's colour lists (palettes) to the graphics chip, one block of 16 by 16 colours
    each, and gives where the next order goes. Runs when the item pictures' memory is set up
    (setup_image_packet_buffers, both games).
@@ -399,7 +387,7 @@ void split_text_at_tag(s8 *text, s8 *out, s8 *tag) {
             out[1] = text[1];
             out[2] = text[2];
             out[3] = 0;
-            if (strcmp(out, tag) == 0) {
+            if (strcmp((const char *)out, (const char *)tag) == 0) {
                 strcpy(out, text + 3);
                 *text = 0;
                 return;
@@ -427,7 +415,7 @@ void func_006BDE30(u8 *p) {
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-s32 item_shows_count(s32 flags, s32 id) {
+s32 item_shows_count(u32 flags, s32 id) {
     if (!(gRuleBits[0] & 1)) {
         if (id == 0x13) {
             return 0;

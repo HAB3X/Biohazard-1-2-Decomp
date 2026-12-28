@@ -20,7 +20,6 @@
 
 void cnLBS_Get_RoomLeaveUser(char *);
 int find_first_name_row(void *, s32, char *);
-char *strncpy(char *, const char *, unsigned int);
 
 /* a received message as cnLBS_Get_RecvMessage fills it */
 typedef struct {
@@ -172,9 +171,17 @@ void draw_id_and_handle_windows(LobbyLayoutWork *w) {
                 ui_draw_set_color(e[1].color);
                 ui_draw_set_size(e[1].size);
                 sprintf(buf, D_005F2A18, e[1].text, D_005FFF42);
+#ifdef VERSION_F1_US    /* half-width text */
+                x = 0x140 - (s32)strlen(buf) * 10 / 2;
+#else
                 x = 0x140 - (s32)(strlen(buf) >> 1) * 0x14 / 2;
+#endif
                 draw_lobby_text(x, 0xD3, 2, e[1].text);
+#ifdef VERSION_F1_US
+                x += e[1].size / 2 * 0xC;
+#else
                 x += e[1].size / 2 * 0xB;
+#endif
                 ui_draw_set_color(0x12);
                 draw_lobby_text(x, 0xD3, 2, D_005FFF42);
                 break;
@@ -195,7 +202,8 @@ void draw_id_and_handle_windows(LobbyLayoutWork *w) {
    when that news arrives, any time after the login (LobbyLogin_RunStep sets it to hear event 3).
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void func_0054DA20(NetResult res) {
+void func_0054DA20(NET_RES(res)) {
+    NET_RES_TAKE(res)
     F1Recv m;
     s32 j;
     s32 i;
@@ -236,7 +244,8 @@ typedef struct {
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void RoomMember_Leave(NetResult res) {
+void RoomMember_Leave(NET_RES(res)) {
+    NET_RES_TAKE(res)
     char id[272];
     s32 i;
     s32 j;
@@ -670,3 +679,6 @@ void func_005511B0(NetWidget *w) {
         break;
     }
 }
+
+/* A text this file uses. */
+char D_005F2A18[] = "%s %s";

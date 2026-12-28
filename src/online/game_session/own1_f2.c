@@ -4,9 +4,13 @@
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
+#include "menu_ver.h"
 #include "shared_decls.h"
 #include "online_game_session_f2_decls.h"
 #include "own1_f2_decls.h"
+
+/* Used by the US and PAL code below only. */
+extern u16 gMatchClearedRoom[];
 char *Character_GetName(s32 kind);
 
 /* func_007D4EC0: keeps two of the online option screen's values (the screen's own D_0062E298 and D_0062E299, passed in
@@ -52,7 +56,7 @@ char *MatchPlayer_GetCharacterName(s32 flags) {
    Versions: Japanese. */
 void MatchPlayer_ClearAll(void) {
     /* The four players' records (lbShop: 144 bytes, 36 for each player). */
-    memset(lbShop, 0, 0x90);
+    memset(lbShop, 0, JP_WEST_F2(0x90, 0xB0));
     /* Values kept with them that nothing decompiled reads yet (D_0024B53C, D_0024B538, D_0024B544), a block of 2,048
        bytes (D_008B4C40) that aq_leaf.c copies out whole, and the two option values func_007D4EC0 keeps. */
     D_0024B53C = 0;
@@ -61,4 +65,7 @@ void MatchPlayer_ClearAll(void) {
     D_0024B544 = 0;
     D_0024B540 = 0;
     D_0024B541 = 0;
+#ifdef NETFRONT_REGIONAL
+    gMatchClearedRoom[0] = 0;
+#endif
 }

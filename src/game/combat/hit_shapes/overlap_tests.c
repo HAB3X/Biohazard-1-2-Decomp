@@ -5,8 +5,9 @@
 
    Every test returns 1 when the shapes overlap and then writes in `push` the move that takes the first shape out of the
    second (test_capsule_capsule_overlap moves the second out of the first). The caller,
-   resolve_body_overlap in actor_pushing.c, picks the test by what the two actors' shapes are. File 2's versions of the
-   first two tests take their arguments in another order, which is why hit_shapes.h declares them twice. */
+   resolve_body_overlap in actor_pushing.c, picks the test by what the two actors' shapes are. File 2's version of
+   the first test takes its arguments in another order, and its second returns a word, which is why hit_shapes.h
+   declares both twice. */
 
 #include "common.h"
 #include "gamedecl.h"
@@ -77,9 +78,9 @@ u8 test_sphere_overlap(f32 radiusA, f32 radiusB, f32 *centerA, f32 *centerB, f32
 #ifdef VERSION_F2
 s32 test_capsule_sphere_overlap(HitShape *capsule, const f32 *center, f32 *push, f32 radius) {
 #else
-/* File 1's: the same test, with the radius first and a byte for the result.
+/* File 1's: the same test, with a byte for the result.
    File 1 only. */
-u8 test_capsule_sphere_overlap(f32 radius, HitShape *capsule, const f32 *center, f32 *push) {
+u8 test_capsule_sphere_overlap(HitShape *capsule, const f32 *center, f32 *push, f32 radius) {
 #endif
     f32 axis[3];
     f32 toCenter[3];
@@ -444,13 +445,12 @@ void find_closest_point_on_segment(f32 length, f32 *start, f32 *end, f32 *dir, f
     Vec3_Add(out, start, &offset.x);
 }
 
-/* Vec3_PushPastSphere: collision, push out of sphere along.
-   Works out how to push a point forward along `dir` until it is clear of a sphere (radius `radius`, centre `center`):
-   writes the push in `out` and returns 1, or returns 0 when the point is already past the sphere (further along `dir`
-   than the centre by more than the radius). The only caller, Face_UpdateEyes (player.c), uses it to push an eye's
-   look-target out of the head sphere (bone 0x15).
+/* Vec3_PushPastSphere: collision, push out of sphere along. Works out how to push a point forward along `dir` until it
+   is clear of a sphere (radius `radius`, centre `center`): writes the push in `out` and returns 1, or returns 0 when
+   the point is already past the sphere (further along `dir` than the centre by more than the radius). The only caller,
+   Face_UpdateEyes (face_update_eyes.c), uses it to push an eye's look-target out of the head sphere (bone 0x15).
    Both games. */
-s32 Vec3_PushPastSphere(f32 *p, f32 *center, f32 *dir, f32 *out, f32 radius) {
+s32 Vec3_PushPastSphere(f32 radius, f32 *p, f32 *center, f32 *dir, f32 *out) {
     f32 toCenter[3];
     f32 unitDir[3];
     f32 along;

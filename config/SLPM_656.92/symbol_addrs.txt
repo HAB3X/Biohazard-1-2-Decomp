@@ -589,7 +589,7 @@ fill_save_flag_sets = 0x001B0150; // type:func guess
 fill_and_sign_save_image = 0x001C6BE0; // type:func guess
 write_and_sign_save_part = 0x001C6B00; // type:func guess
 draw_list_entries_in_column = 0x001C6030; // type:func guess
-start_save_of_file_n = 0x001BFCB0; // type:func guess
+McAct_PickExtraFile = 0x001BFCB0; // type:func guess
 // src: BEHAVIOUR own3_f2.c comment: File 2's version of File 1's draw_screen_effects
 draw_screen_effects_f2 = 0x001BB890; // type:func
 // src: BEHAVIOUR own3_f2.c: draws the save screen's yes/no choice with the chosen one in red
@@ -652,7 +652,7 @@ restore_saved_options_from_block = 0x001C6C80; // type:func guess
 blend_layer_motion = 0x00193210; // type:func guess
 blend_layer_pose = 0x00193270; // type:func guess
 copy_game_state_from_block = 0x001C6CB0; // type:func guess
-verify_save_block_84d0 = 0x001C6E20; // type:func guess
+SaveData_VerifyScenarioPart = 0x001C6E20; // type:func guess
 // src: BEHAVIOUR own1_f2.c: verifies a 0x10050 block, restores the update patches
 verify_and_restore_update_patch_block = 0x001C6E50; // type:func
 verify_and_restore_flag_block = 0x001C6EA0; // type:func guess
@@ -1263,3 +1263,37 @@ MWSTM_Stop = 0x001643C0; // type:func
 PS2RNA_ClearBuf = 0x0013E920; // type:func
 // src: TWIN File 1's SFX_GetForceSplit (0x0017CF78): the same code, 0x80 bytes earlier like the rest of this library in File 2
 SFX_GetForceSplit = 0x0017CEF8; // type:func
+// src: BEHAVIOUR the VU1 microprograms, src/engine/models_and_animation/vu1/*.vu; named for what each draws (Vu1Pkt_ functions build the headers)
+Vu1Prog_Plain = 0x001DF990;
+Vu1Prog_PlainNoTexture = 0x001DFCB0;
+Vu1Prog_Fade = 0x001DFFB0;
+Vu1Prog_FadeNoTexture = 0x001E02A0;
+Vu1Prog_ScrollFlat = 0x001E0550;
+Vu1Prog_Scroll = 0x001E0890;
+Vu1Prog_FadeScroll = 0x001E0B80;
+Vu1Prog_FadeScrollFog = 0x001E0E80;
+Vu1Prog_Dir3ScrollFog = 0x001ED750;
+Vu1Prog_Dir3Scroll = 0x001EDB50;
+Vu1Prog_LitFog = 0x001DE880;
+Vu1Prog_LitFogBones = 0x001DEE50;
+Vu1Prog_LitFadeFogScrollCull = 0x001E11E0;
+Vu1Prog_LitFadeFogScrollBonesCull = 0x001E1880;
+Vu1Prog_LitFadeFogScroll = 0x001E2500;
+Vu1Prog_LitFadeFogScrollBones = 0x001E2AF0;
+Vu1Prog_LitFadeFog = 0x001E36A0;
+Vu1Prog_LitFadeFogBones = 0x001E3C10;
+Vu1Prog_LitFogScrollBones = 0x001E7300;
+Vu1Prog_Dir3ScrollFogBones = 0x001ECC20;
+Vu1Prog_FadeView = 0x001DDB80;
+Vu1Prog_PointFadeFogScrollView = 0x001E47D0;
+Vu1Prog_PointFadeScrollView = 0x001E5740;
+Vu1Prog_FadeScrollView = 0x001E65A0;
+Vu1Prog_FadeScrollFogView = 0x001E7E30;
+Vu1Prog_LitFogViewBones = 0x001E8C90;
+Vu1Prog_LitFogView = 0x001EA400;
+Vu1Prog_Dir3BonesCull = 0x001EB540;
+Vu1Prog_Dir3Bones = 0x001EC180;
+// src: TWIN File 1 D_0023C010 in Thanatos_UpdateScripted
+gThanatosMoved = 0x0024B280;
+// src: TWIN File 1 D_0023C014 in Thanatos_UpdateScripted
+gThanatosUseMotionStep = 0x0024B284;

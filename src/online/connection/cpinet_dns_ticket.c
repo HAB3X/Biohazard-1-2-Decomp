@@ -23,7 +23,9 @@ s16 CpInetDnsGetTicket(char *name) {
     s16 r = Ave_DnsGetTicket(name);
 
     switch (r) {
+#ifndef VERSION_F1_US
     case AVE_ERR_RPC:
+#endif
     case -1:
         r = -1;
         break;
@@ -42,7 +44,9 @@ s16 CpInetDnsReleaseTicket(s16 id) {
     s16 r = Ave_DnsReleaseTicket(id);
 
     switch (r) {
+#ifndef VERSION_F1_US
     case AVE_ERR_RPC:
+#endif
     case -1:
         r = -1;
         break;

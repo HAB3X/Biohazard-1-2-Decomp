@@ -78,4 +78,12 @@ static inline void stand_again(DrawObjFull *o, f32 blend) {
     Actor_SetTrackRestartMarks(o);
 }
 
+/* Clears the motion's own movement of this frame.
+   Both games. */
+static inline void stop_root(DrawObjFull *o) {
+    o->rootMove[0] = 0.0f;
+    o->rootMove[1] = 0.0f;
+    o->rootMove[2] = 0.0f;
+}
+
 #endif

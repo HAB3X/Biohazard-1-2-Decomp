@@ -103,6 +103,7 @@ void leave_joined_room_after_fade(NetFrontWork *w) {
             start_request_timeout();
             /* Ask to leave (request 0x18); the server's answer moves the step on (func_005D3450). */
             w->awaitedRequest = 0x18;
+            NET_ROOMS_STEP(w);
             Room_RequestLeave(func_005D3450);
         }
         break;
@@ -110,10 +111,17 @@ void leave_joined_room_after_fade(NetFrontWork *w) {
         wait_request_or_leave();
         break;
     case 3:
+#ifdef VERSION_F1_US
+        gNetFront.step2 = 0;
+        gNetFront.step = 1;
+        gNetFront.unk970 = 0x708;
+        gNetFront.step3 = 0;
+#else
         gNetFront.step3 = 0;
         gNetFront.step = 1;
         gNetFront.step2 = 1;
         gNetFront.unk970 = 0x708;   /* the quick entry's timer: 1800 frames, a minute */
+#endif
         gNetFront.step4 = 0;
         NetFront_ResetBackground(w);
         clear_overlay_callback_pool();

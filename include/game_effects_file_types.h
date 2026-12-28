@@ -7,9 +7,9 @@
 /* A bone that makes splashes. */
 typedef struct {
     s32 bone;
-    f32 lo;             /* 0x04: the band, from the water */
-    f32 hi;             /* 0x08 */
-    f32 vel[3];         /* 0x0C: the splash's */
+    f32 lo;             /* 0x04: it is in the water from this height, */
+    f32 hi;             /* 0x08: to this one; both from the water's surface */
+    f32 size[3];        /* 0x0C: how big its splashes are, 1 for their own size */
 } SplashBone;
 
 #endif

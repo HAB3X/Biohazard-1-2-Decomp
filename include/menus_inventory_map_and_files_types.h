@@ -3,6 +3,7 @@
 #define MENUS_INVENTORY_MAP_AND_FILES_TYPES_H
 
 #include "common.h"
+#include "menu_ver.h"
 #include "ver.h"
 
 /* A picture of the menu's textures. */
@@ -110,9 +111,13 @@ typedef struct {
 /* The subtitle window: how long it is still shown, the glyph buffers of its two lines and their texts. */
 typedef struct {
     s32 active;         /* 0x00 */
-    u8 pad4[4];
+    s32 count;          /* 0x04: how many texts the load message file has */
     s32 timer;          /* 0x08 */
-    u8 padC[0x20 - 0xC];
+    s32 index;          /* 0x0C: the text of that file that is shown */
+    u8 *rooms;          /* 0x10: per text of the file, its room */
+    u8 *kinds;          /* 0x14: per text of the file, its kind */
+    char *en;           /* 0x18: the file's English texts, 0x40 bytes each */
+    char *jp;           /* 0x1C: the file's Japanese texts, 0x80 bytes each */
     s32 speakerGlyphs;  /* 0x20 */
     s32 textGlyphs;     /* 0x24 */
     char speaker[0x40]; /* 0x28 */
@@ -128,7 +133,7 @@ typedef struct {
     u8 pad4D;
     s8 unk4E;
     s8 unk4F;
-    u8 pad50[0x94 - 0x50];
+    u8 pad50[0x94 + INVCELL_EXTRA - 0x50];
     u8 *mark;           /* 0x94: bit 0 of its third byte marks the cell */
 } StorageCell;
 
@@ -229,9 +234,9 @@ typedef struct {
 typedef struct {
     u8 pad0[0x1E2];
     u16 room;           /* 0x1E2: the room the player is in */
-    u8 pad1E4[VER(0xBA0, 0xBB8) - 0x1E4];
+    u8 pad1E4[CHR_VER(0xBA0, 0xBB8) - 0x1E4];
     u32 status;         /* 0xBA0 / 0xBB8: the actor's status bits */
-    u8 padBA4[VER(0x10E0, 0x1100) - VER(0xBA4, 0xBBC)];
+    u8 padBA4[CHARACTER_SIZE - CHR_VER(0xBA4, 0xBBC)];
 } PlayerRecord;
 
 

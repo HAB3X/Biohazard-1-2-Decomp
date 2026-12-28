@@ -6,13 +6,13 @@
 #include "thing.h"
 #include "actord.h"
 
-s16 Angle_TurnStepToward(s16 from, s16 to, s16 limit);
+s32 Angle_TurnStepToward(s16 from, s16 to, s32 limit);
 extern f32 gBestTargetDist;
 extern u8 gBestTargetKind;
 extern u8 gBestTargetIndex;
 void Effect_StartContactEffect0(f32 *pos, s16 *angles);
 s16 Enemy_GetRandomLongWait(void);
-s16 Enemy_GetTurnStep(s16 cur, u16 target, s16 step);
+s16 Enemy_GetTurnStep(s16 cur, s16 target, s16 step);
 s32 Enemy_IsPointInHeadingRange(ActorD *a, f32 *to, u32 range);
 void Enemy_ListActive(void);
 void Vec_StepForward10(f32 *out, s32 unused1, s32 unused2, s32 ang);

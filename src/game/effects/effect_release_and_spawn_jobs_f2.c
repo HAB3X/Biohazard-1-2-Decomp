@@ -19,7 +19,7 @@ typedef struct {
 extern Vec3 D_0074E580[];
 void Job_Clear(void *j);
 struct Shot *Shot_CreateAt();
-void func_005B14E0(Vec3 *pos, s32 a, s32 b);
+void Effect_SpawnWithFloorMarkFullSize(Vec3 *pos, s32 a, s32 b);
 
 /* Ends an effect: frees its parts' records and gives its slot back to the effect pool. Many effects' end steps use
    it.
@@ -31,11 +31,11 @@ void Effect_Release(Obj250L *e) {
     Effect_Free(e);
 }
 
-/* Starts up to four room effects at once. Each of the job's values 1 to 4 that is not 0xFF (none) is a number in
-   three tables of the game's data: a place, and two values that go with it. It hands each place and its two values to
-   func_005B14E0, which passes them on, with a size of 1.0, to code that starts an effect there (that code is not
-   decompiled yet, so what the player sees is not known yet). It is job 9 of End of the Road's table of scenario
-   jobs, which a room's script starts with its command number 0xD0; the job ends as soon as it has run once.
+/* Starts up to four room effects at once. Each of the job's values 1 to 4 that is not 0xFF (none) is a number in three
+   tables of the game's data: a place, and two values that go with it. It hands each place and its two values to
+   Effect_SpawnWithFloorMarkFullSize, which passes them on, with a size of 1.0, to code that starts an effect there
+   (that code is not decompiled yet, so what the player sees is not known yet). It is job 9 of End of the Road's table
+   of scenario jobs, which a room's script starts with its command number 0xD0; the job ends as soon as it has run once.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -46,7 +46,7 @@ void EffectJob_StartListedEffects(EffectJob *job) {
     for (i = 1; i < 5; i++) {
         id = job->w[i];
         if (id != 0xFF) {
-            func_005B14E0(&D_0074E490[id], D_24A3D8[id], D_0074E4C0[id]);
+            Effect_SpawnWithFloorMarkFullSize(&D_0074E490[id], D_24A3D8[id], D_0074E4C0[id]);
         }
     }
     Job_Clear(job);

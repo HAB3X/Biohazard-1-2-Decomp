@@ -40,4 +40,8 @@ void *Char_Get(u8 type, u8 n);
 void Dog_RunAttackActionF2(ActorF2 *t);
 void Dog_LeapAndFallStepF2(ActorF2 *t);
 
+void Dog_BiteHeldTarget();
+void Dog_StepLeap();
+void Dog_StepTurnAndLunge();
+
 #endif

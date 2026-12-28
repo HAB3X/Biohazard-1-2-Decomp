@@ -2,6 +2,7 @@
 /* File 1 online lobby menu, dialog, and network settings parameter arrays. */
 
 #include "common.h"
+#include "lobby_param_tables_f1_decls.h"
 
 s32 D_005D6080[24] = {
     -2139062144, -2147483648, -2147483520, -2139062272, -2147450752, -2147450752, -2139095040, -2143272896,
@@ -49,12 +50,14 @@ s32 D_005DF1A0[4] = {
     166, 346, 166, 346,
 };
 
-u16 D_005DF1B0[38] = {
+u16 D_005DF1B0[36] = {
     0, 0, 0, 0, 0, 32768, 218, 0, 0, 222, 0, 71,
     107, 125, 0, 0, 0, 0, 221, 0, 0, 0, 137, 133,
     134, 135, 136, 0, 72, 0, 0, 29, 28, 112, 111, 0,
-    11072, 95,
 };
+
+/* The numbers 0, 1 and 2 as text, with a space on each side. No code uses this list. */
+char *D_005DF1F8[3] = { D_005F2B40, D_005F2B48, D_005F2B50 };
 
 s32 gNetPageLineCounts[16] = {
     4, 3, 5, 2, 2, 2, 3, 2,

@@ -7,6 +7,7 @@
    Games: File 1 only.
    Versions: Japanese; not in the PAL release (it has no online play). */
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/types_4.h"
 #include "capcom/sk_g.h"
 #include "netwk_front.h"
@@ -34,7 +35,7 @@ void RoomListMenu_Run(NetFrontWork *w) {
     /* The four-entry menu. */
     if (w->unk94E != 0) {
         cursor_nav_byte(&l->choice, 3, 3);
-        if (input_pressed(0x20) != 0) {
+        if (input_pressed(PAD_OK) != 0) {
             switch (l->choice) {
             case 0:
                 /* Join: refused when the room has no free place; else go to step 4. */
@@ -62,13 +63,14 @@ void RoomListMenu_Run(NetFrontWork *w) {
                 w->step4 ^= 1;
                 l->unk8D8 = l->choice;
                 w->unk962 = 0;
-                memcpy((void *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
+                memcpy((void *)(gScreenWorkMem[0] + BY_GAME(US_F1(0xDD740, 0xDD6C0), 0xC9180)), l->rec[l->cur].info,
+                       F1_US(0xD0, 0xD4));
                 memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
                 break;
             }
             request_bank12_sound_by_event(1);
             w->countdown = 1;
-        } else if (input_pressed(0x10) != 0 && l->choice != 2) {
+        } else if (input_pressed(PAD_BACK) != 0 && l->choice != 2) {
             /* Cancel: the cursor to the "next step" entry. */
             request_bank12_sound_by_event(2);
             l->choice = 2;
@@ -77,7 +79,7 @@ void RoomListMenu_Run(NetFrontWork *w) {
     } else {
         /* The three-entry menu (no join). */
         cursor_nav_byte(&l->choice, 2, 3);
-        if (input_pressed(0x20) != 0) {
+        if (input_pressed(PAD_OK) != 0) {
             switch (l->choice) {
             case 0:
                 request_bank12_sound_by_event(5);
@@ -93,11 +95,12 @@ void RoomListMenu_Run(NetFrontWork *w) {
                 w->step3 = 0;
                 w->step4 ^= 1;
                 l->unk8D8 = l->choice;
-                memcpy((void *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
+                memcpy((void *)(gScreenWorkMem[0] + BY_GAME(US_F1(0xDD740, 0xDD6C0), 0xC9180)), l->rec[l->cur].info,
+                       F1_US(0xD0, 0xD4));
                 memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
                 break;
             }
-        } else if (input_pressed(0x10) != 0 && l->choice != 1) {
+        } else if (input_pressed(PAD_BACK) != 0 && l->choice != 1) {
             request_bank12_sound_by_event(2);
             l->choice = 1;
             w->unk962 = 0;
@@ -217,6 +220,11 @@ void Annex_RequestLists(s8 *w) {
         break;
     }
 }
+#ifdef VERSION_F1_US
+#define SHOWN_NAME unk288
+#else
+#define SHOWN_NAME name
+#endif
 
 /* Moves the shown member with the page buttons on the room's pages: the previous-page button (0x800) to the member
    before, the next-page button (0x400) to the member after, wrapping round the room's four places. Runs every frame
@@ -238,10 +246,10 @@ s32 MemberView_Step(NetListedView *w) {
             w->cur = i;
             moved = 1;
             request_bank12_sound_by_event(0);
-        } else if (w->rec[w->cur].name[0] == 0) {
+        } else if (w->rec[w->cur].SHOWN_NAME[0] == 0) {
             w->cur = RoomSlot_FindNextListed(w->cur, 0);
             moved = 1;
-        } else if (strcmp(w->picked.name, w->rec[w->cur].name) != 0) {
+        } else if (strcmp(w->picked.SHOWN_NAME, w->rec[w->cur].SHOWN_NAME) != 0) {
             moved = 1;
         }
     } else if (input_pressed(0x400) != 0) {
@@ -252,15 +260,15 @@ s32 MemberView_Step(NetListedView *w) {
             w->cur = i;
             moved = 1;
             request_bank12_sound_by_event(0);
-        } else if (w->rec[w->cur].name[0] == 0) {
+        } else if (w->rec[w->cur].SHOWN_NAME[0] == 0) {
             w->cur = RoomSlot_FindNextListed(w->cur, 1);
             moved = 1;
-        } else if (strcmp(w->picked.name, w->rec[w->cur].name) != 0) {
+        } else if (strcmp(w->picked.SHOWN_NAME, w->rec[w->cur].SHOWN_NAME) != 0) {
             moved = 1;
         }
     }
     /* No member picked yet: take the first listed one. */
-    if (w->picked.name[0] == 0) {
+    if (w->picked.SHOWN_NAME[0] == 0) {
         w->cur = RoomSlot_FindNextListed(w->cur, 0);
     }
     w->unk448 = w->cur;
@@ -497,7 +505,7 @@ void MatchDetails_Build(NetFrontWork *w) {
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void select_preview_icon(s8 *w) {
-    NetMiniData *info = (NetMiniData *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180));
+    NetMiniData *info = (NetMiniData *)(gScreenWorkMem[0] + BY_GAME(US_F1(0xDD740, 0xDD6C0), 0xC9180));
     s32 kind;
     s32 side;
     s16 x;
@@ -692,3 +700,10 @@ void RoomDetail_DrawText(NetWidget *o) {
         break;
     }
 }
+
+/* The picture numbers for an entry of the room's list, three (one a side) for each of its nine kinds. */
+s16 D_005E9AD0[27] = {
+    165, 166, 165, 167, 168, 167, 169, 170, 169, 171, 172, 171,
+    173, 174, 173, 175, 176, 177, 178, 179, 180, 181, 182, 183,
+    184, 184, 184,
+};

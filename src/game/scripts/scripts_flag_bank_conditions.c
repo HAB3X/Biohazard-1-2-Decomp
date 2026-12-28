@@ -22,6 +22,7 @@
    Versions: Japanese. */
 
 #include "common.h"
+#include "script_args.h"
 #include "script.h"
 #include "ver.h"
 #include "effect.h"
@@ -153,9 +154,9 @@ s32 Script_ArmZones(u32 *args) {
     s32 id2;
     Zone *z;
 
-    kind = args[0];
-    id = args[1];
-    id2 = args[2];
+    kind = SCR_NEXT(args, 0);
+    id = SCR_NEXT(args, 1);
+    id2 = SCR_NEXT(args, 2);
     /* gFreeZoneCount is 0x80 (128) when every zone is free: the room has none, so there is nothing to do. */
     if (gFreeZoneCount == 0x80) {
         return 0;
@@ -263,9 +264,9 @@ s32 Script_DisarmZones(u32 *args) {
     s32 id2;
     Zone *z;
 
-    kind = args[0];
-    id = args[1];
-    id2 = args[2];
+    kind = SCR_NEXT(args, 0);
+    id = SCR_NEXT(args, 1);
+    id2 = SCR_NEXT(args, 2);
     /* gFreeZoneCount is 0x80 (128) when every zone is free: the room has none, so there is nothing to do. */
     if (gFreeZoneCount == 0x80) {
         return 0;
@@ -422,9 +423,9 @@ s32 script_op_set_zone_value(u32 *args) {
     s32 i;
     SglSwitch *e;
 
-    id = args[0];
-    v = args[1];
-    w = args[2];
+    id = SCR_NEXT(args, 0);
+    v = SCR_NEXT(args, 1);
+    w = SCR_NEXT(args, 2);
     /* Our own player's script: change the live zones. No zones in the room: stop here. */
     if (gScriptOwner == 0) {
         if (gFreeZoneCount == 0x80) {

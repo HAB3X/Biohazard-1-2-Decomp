@@ -42,7 +42,7 @@ EnemyStep D_006DE5E0[20] = {
 /* Attacks. */
 EnemyStep jtbl_006DE630[4] = {
     Scissortail_AttackTarget,
-    func_00626050,
+    Scissortail_StepLeap,
     Scissortail_LeapDownAttack,
     Scissortail_GrabTarget,
 };

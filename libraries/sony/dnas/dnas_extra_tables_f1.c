@@ -432,3 +432,137 @@ unsigned int D_00779618[38] = {
     0x32302564U, 0x252E646CU, 0x005A646CU, 0x00000000U, 0x6C343025U, 0x30253A64U, 0x3A646C32U, 0x6C323025U,
     0x30253A64U, 0x3A646C32U, 0x6C323025U, 0x30253A64U, 0x00646C32U, 0x00000000U,
 };
+
+/* Texts of the libraries: where a fault was found (a file), a cipher's or certificate field's name, or how a number
+   is written. */
+char D_00774D80[] = "%02x";
+char D_00774D88[] = "%d%s";
+char D_00774DC0[] = "0123456789";
+char D_00774E00[] = "%s%s%s";
+char D_00775048[] = "SSLv2";
+char D_00775050[] = "SSLv3";
+char D_00775058[] = "TLSv1";
+char D_00775398[] = "<UNKNOWN>";
+char D_007753A8[] = "commonName";
+char D_007753B8[] = "%d.%ld";
+char D_007753C0[] = ".%ld";
+char D_00775FC0[] = "./pubkey/dh/../../pubkey/dh/dh_meth.c";
+char D_00775FE8[] = "DSA part of RCOM 1.1.0 06-Mar-2001";
+char D_007770E0[] = "./evp/../evp/p_lib.c";
+char D_007775E0[] = "RC4 part of RCOM 1.1.0 06-Mar-2001";
+char D_00777618[] = "./pubkey/rsa/../../pubkey/rsa/rsa_pk.c";
+char D_00777F50[] = "./ssl/../ssl/ssl_lib.c";
+char D_00777F68[] = "./ssl/../ssl/ssl_lib.c";
+char D_00779728[] = "./crypto/x509/../../crypto/x509/x509_st.c";
+char D_007798F0[] = "aes";
+char D_007798F8[] = "des";
+char D_00779900[] = "desx";
+char D_00779908[] = "des_ede";
+char D_00779910[] = "rc5";
+char D_00779918[] = "rc5_64";
+char D_00779920[] = "rc6";
+char D_00779928[] = "rc2";
+char D_00779930[] = "gencrypt";
+char D_00779940[] = "cbc";
+char D_00779948[] = "cbc_interleaved";
+char D_00779958[] = "ecb";
+char D_00779960[] = "ofb";
+char D_00779968[] = "ofb_pipelined";
+char D_00779978[] = "cfb";
+char D_00779980[] = "cfb_pipelined";
+char D_00779990[] = "nopad";
+char D_00779998[] = "pad";
+char D_007799A0[] = "stream";
+
+int func_006DA6A0();
+int func_006DA6B8();
+int func_006DA720();
+int func_006DA7C0();
+int func_006DA848();
+int func_006DA9B0();
+extern char D_00775B08[];
+
+/* SSL-C's functions for reading and writing a network socket, by task, after its type number and name. */
+unsigned int D_00754B00[10] = {
+    0x505, (unsigned int)D_00775B08, (unsigned int)func_006DA7C0, (unsigned int)func_006DA720,
+    (unsigned int)func_006DA9B0, 0, (unsigned int)func_006DA848, (unsigned int)func_006DA6A0,
+    (unsigned int)func_006DA6B8, 0,
+};
+
+int func_006FA010();
+int func_006FA040();
+int func_006FA048();
+int func_006FA080();
+int func_006FA090();
+int func_006FA0F8();
+int func_006FA168();
+int func_006FA1E8();
+int func_006FA1F0();
+int func_006FA1F8();
+int func_006FA310();
+int func_006FA360();
+int func_006FF240();
+int func_006FF780();
+int func_006FF7D0();
+int func_006FFEF8();
+
+/* SSL-C's functions for a connection by SSL 2.0 (version 2), by task. */
+unsigned int D_00758270[23] = {
+    2, (unsigned int)func_006FA090, (unsigned int)func_006FA168, (unsigned int)func_006FA0F8,
+    (unsigned int)func_006FEEF0, (unsigned int)func_006FEEF0, (unsigned int)func_006FF7D0,
+    (unsigned int)func_006FF780, (unsigned int)func_006FFEF8, (unsigned int)func_006FA360,
+    (unsigned int)func_006FF240, (unsigned int)func_006FF240, (unsigned int)func_006FA1E8,
+    (unsigned int)func_006FA1F0, (unsigned int)func_006FA1F8, (unsigned int)func_006FA310,
+    (unsigned int)func_006FA080, (unsigned int)func_006FA040, (unsigned int)func_006FA048,
+    (unsigned int)func_006FEF20, (unsigned int)func_006FA010, 0, 0,
+};
+
+/* The filling SSL 3.0 mixes with a key for the inner half of its message check. */
+const unsigned char D_007582D0[48] = {
+    0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36,
+    0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36,
+    0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36, 0x36,
+};
+
+/* The filling SSL 3.0 mixes with a key for the outer half of its message check. */
+const unsigned char D_00758300[48] = {
+    0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c,
+    0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c,
+    0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c, 0x5c,
+};
+
+int func_006F7D78();
+int func_006F7D80();
+int func_006F7DB0();
+int func_006F7DE0();
+int func_006F7E30();
+int func_006F7E98();
+int func_006F7ED0();
+int func_006F7FB0();
+extern char D_007776A0[];
+extern char D_007776D8[];
+
+/* SSL-C's functions for TLS 1.0 (version 0x301), by task; then the start of the next table. */
+unsigned int D_007580B0[31] = {
+    1, 0, (unsigned int)D_007776A0, 0, 0x301, (unsigned int)func_0070AFA0, (unsigned int)func_0070AFF0,
+    (unsigned int)func_0070AFE8, (unsigned int)func_006FEEF0, (unsigned int)func_006FEEF0,
+    (unsigned int)func_006F7ED0, (unsigned int)func_006FEEF0, (unsigned int)func_006F7FB0,
+    (unsigned int)func_006FEEF0, (unsigned int)func_006FEEF0, (unsigned int)func_006FF240,
+    (unsigned int)func_006FC478, (unsigned int)func_006FC688, (unsigned int)func_006F7E30,
+    (unsigned int)func_006F7E98, (unsigned int)func_006F7D78, (unsigned int)func_006F7DB0,
+    (unsigned int)func_006F7DE0, (unsigned int)func_006FEF20, (unsigned int)func_006F7D80, 0, 0, 0, 1, 0,
+    (unsigned int)D_007776D8,
+};
+
+extern char D_00777A10[];
+
+/* The version text of the SSL 3.0 code. No code uses this pointer. */
+char *D_00758340[1] = { (char *)D_00777A10 };
+
+/* The disc check library's version mark. No code uses it. */
+char D_00744100[] = "PsIIdnas2no 280mDnAsjpfermat20030708135338";
+
+/* The lowest and the highest value of each part of a certificate's date: year, month, day, hour, minute, second, and the
+   hours and minutes of the time zone. */
+int D_00754A30[8] = { 0, 1, 1, 0, 0, 0, 0, 0 };
+int D_00754A50[8] = { 99, 12, 31, 23, 59, 59, 12, 59 };

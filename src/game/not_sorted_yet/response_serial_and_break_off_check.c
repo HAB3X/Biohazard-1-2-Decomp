@@ -54,8 +54,8 @@ s32 Char_MayBreakOffActionNarrow(u8 *o) {
     if (o[2] == 0 && Char_CheckZonesAndIdle((DrawObjFull *)o) != 0) {
         return 1;
     }
-    if ((o[0xCE2] & 0x80) != 0) {
-        if ((FIELD(o, u32, 0xF80) & 0x440) == 0) {
+    if ((o[CHR(0xCE2)] & 0x80) != 0) {
+        if ((FIELD(o, u32, CHR(0xF80)) & 0x440) == 0) {
             return 0;
         }
         if (Char_StepReadyWeapon(o) != 0) {

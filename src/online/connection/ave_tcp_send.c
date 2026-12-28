@@ -13,6 +13,8 @@
 #include "collection_f2.h"
 #include "ave_tcp_send_decls.h"
 
+#ifndef VERSION_F1_US   /* in regional/network for the US and PAL builds */
+
 
 /* A tiny pause: seven "do nothing" instructions (nop) for the processor.
    match: the original has seven nops in the loop body; plain C has no way to ask for them. */
@@ -33,7 +35,7 @@
    Name: from Monster Hunter 1's symbols.
 
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 1's USA releases. */
 // src: MH1 0x00234180
 int Ave_TcpSend(s16 sock, u8 *buf, s16 len) {
     int r;
@@ -82,3 +84,4 @@ int Ave_TcpSend(s16 sock, u8 *buf, s16 len) {
     Ave_SifCallRpcSemaSignal();
     return r;
 }
+#endif

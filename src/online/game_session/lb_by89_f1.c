@@ -19,5 +19,9 @@
    Not in the PAL release. */
 // src: MH1 0x00536710
 void Lb_shop_init(void) {
+#ifdef VERSION_F1_US
+    memset(&lbShop, 0, 0xB0);           /* four slots with 16-byte user ids */
+#else
     memset(&lbShop, 0, LBSHOP_SIZE);
+#endif
 }

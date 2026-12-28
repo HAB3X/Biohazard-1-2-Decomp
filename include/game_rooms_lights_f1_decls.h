@@ -6,6 +6,6 @@
 
 void func_005A7D30(DrawObjFull*);
 void func_005A7D70(void);
-void func_005A7B30(void);
+void Task_FadeOutRoomLights(void);
 
 #endif

@@ -31,6 +31,13 @@
 #include "engine_drawing_decls.h"
 #include "font_decls.h"
 
+/* Used by the US and PAL code below only. */
+void draw_unicode_text(DrawList *dl, const u8 *s);
+u8 *expand_unicode_glyph(DrawList *dl, s32 g);
+extern s32 flHeight;
+extern s32 flWidth;             /* the frame buffer's size */
+u8 *get_next_glyph_buffer(DrawList *dl);
+
 void deactivate_queued_messages_by_text(u8 *t);
 
 u32 *append_gs_image_upload_dma_packet(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h);
@@ -44,11 +51,26 @@ void draw_tagged_text_runs(s32 x, s32 y, s32 size, u8 *text, u8 color);
 void clear_message_queue(void);
 #define SJIS_LEAD(c) (((c) >= 0x80 && (c) <= 0x9F) || ((c) >= 0xE0 && (c) <= 0xFF))
 void draw_text_at_cursor(char *s);
+#if defined(VERSION_F1_US_V2_00) || defined(VERSION_F1_PAL) || defined(VERSION_F2_PAL)
+static s32 is_glyph_in_range(DrawList *dl, u32 glyph);
+#endif
 u8 *expand_glyph_pixels_for_frame(DrawList *dl, s32 glyph);
 u32 *append_font_texture_glyph_packet(DrawList *dl, u32 *p, u8 *glyph, s32 half);
 s32 ascii2sjis_sce(u32 c);
 void draw_text_no_shadow(char *s);
 s32 set_up_picture_font_list(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp);
+#if defined(VERSION_F1_PAL) || defined(VERSION_F2_PAL)
+#define PACKET_BYTES 0x48170
+#define FONT_GLYPHS 0x400   /* how many glyphs one of them holds */
+#else
+#define PACKET_BYTES 0x24170
+#define FONT_GLYPHS 0x200
+#endif
+#ifdef VERSION_F1_US_V2_00
+#define TEXT_LENGTH(s) measure_text_width((const u8 *)((u8 *)(s)))
+#else
+#define TEXT_LENGTH(s) strlen(s)
+#endif
 
 /* Gets the second draw list (gFontDrawList, used for text drawn from ready-made letter pictures) ready over the font
    file at b, as font number a, with its pictures in graphics memory (VRAM) at the place gOptionsFontTbp holds. With no
@@ -58,11 +80,22 @@ s32 set_up_picture_font_list(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp);
    Games: Both games.
    Versions: Japanese. */
 s32 set_up_font_over_vram(s32 a, s32 b) {
+#ifdef VERSION_F2_PAL
+    gOptions.unk2A = 1;
+    return b;
+#else
+#if defined(VERSION_F1_US_V2_00) || defined(VERSION_F1_PAL)
+    if (gOptions.unk3 == 2) {
+        gOptions.unk2A = 1;
+        return b;
+    }
+#endif
     if (gOptionsFontTbp[0] == 0) {
         D_003065BA[0] = 0;
         return 0;
     }
     return set_up_picture_font_list(a, (u8 *)b, 0x80, gOptionsFontTbp[0]);
+#endif
 }
 
 /* Sets the letter size (width, also used as the step to the next line) and the letter height to the same number size,
@@ -131,6 +164,67 @@ void set_active_font_packed_rgba(u32 color) {
     gTextDrawList->color = color;
 }
 
+#ifdef VERSION_F2_PAL
+/* Writes an order to copy a w by h picture into the graphics chip's memory, as the copy below does for the other
+   releases.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+u32 *append_gs_image_upload_dma_packet(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h) {
+    u64 *q;
+    s32 nibbles;
+    u32 qwc;
+    u32 f;
+
+    f = psm & 7;
+    nibbles = 8;
+    if (f == 0) {
+        nibbles = 8;
+    }
+    if (f == 1) {
+        nibbles = 6;
+    }
+    if (f == 2) {
+        nibbles = 4;
+    }
+    if (f == 3) {
+        nibbles = 2;
+    }
+    if (f == 4) {
+        nibbles = 1;
+    }
+    f = nibbles * (w * h);
+    qwc = f >> 5;
+    if ((f & 0x1F) != 0) {
+        qwc = qwc + 1;
+    }
+    *p++ = 0x10000007;
+    *p++ = 0;
+    *p++ = 0;
+    *p++ = 0x51000007;
+    q = (u64 *)p;
+    *q++ = 5 | ((u64)0x10000000 << 32);
+    *q++ = 0xE;
+    *q++ = 0;
+    *q++ = 0x3F;
+    *q++ = ((u64)(u32)dbp << 32) | ((u64)(u32)dbw << 48) | ((u64)(u32)psm << 56);
+    *q++ = 0x50;   /* BITBLTBUF */
+    *q++ = ((u64)(u32)dx << 32) | ((u64)(u32)dy << 48);
+    *q++ = 0x51;   /* TRXPOS */
+    *q++ = (u32)w | ((u64)(u32)h << 32);
+    *q++ = 0x52;  /* TRXREG */
+    *q++ = 0;
+    *q++ = 0x53;  /* TRXDIR */
+    *q++ = (s64)(s32)qwc | (0x8000 | ((u64)0x08000000 << 32));
+    *q++ = 0;
+    p = (u32 *)q;
+    *p++ = qwc | 0x30000000;
+    *p++ = src;
+    *p++ = 0;
+    *p++ = qwc | 0x51000000;
+    return p;
+}
+#else
+
 /* Writes, at p, an order for the graphics chip (GS) to copy a w by h picture from main memory (src) into its own video
    memory at (dx, dy) in the picture area that starts at dbp (dbw wide, in units of 64 pixels). The font, map and
    COLLECTION picture code use it to send pictures and colour lists each frame they draw them. Answers the place after
@@ -141,7 +235,7 @@ void set_active_font_packed_rgba(u32 color) {
    Code note: every pixel format gets its own test, format 0 too, as in the same Capcom routine in Street Fighter III
    3rd Strike (make_img_pkt, read for its shape only).
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 2's PAL release. */
 u32 *append_gs_image_upload_dma_packet(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h) {
     s32 nibbles;
     u32 qwc;
@@ -193,13 +287,36 @@ u32 *append_gs_image_upload_dma_packet(u32 *p, u32 src, s32 dbp, s32 dbw, s32 ps
     p[35] = qwc | 0x51000000;
     return p + 36;
 }
+#endif
+#ifdef VERSION_F2_PAL
+/* Writes the first order of a text list, as the copy below does for the other releases.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+u32 *append_font_blend_and_clamp_packet(u32 *p, s32 size) {
+    u64 *q;
+    s32 m = size - 1;
+
+    *p++ = 0x10000003;
+    *p++ = 0;
+    *p++ = 0;
+    *p++ = 0x51000003;
+    q = (u64 *)p;
+    *q++ = 2 | ((u64)0x10000000 << 32);
+    *q++ = 0xE;
+    *q++ = 0x44;
+    *q++ = 0x42;
+    *q++ = ((s64)m << 14) | 0xA | ((s64)m << 34);
+    *q++ = 8;
+    return (u32 *)q;
+}
+#else
 
 /* Writes the first order of a text list for the graphics chip: how see-through letters mix with what is behind them
    (the chip's setting 0x42, its blend) and a limit that keeps each letter's picture to one letter's size, so the
    letters next to it in memory do not show (setting 0x08). The text lists call it when they are set up.
    Name: worked out from what it does.
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 2's PAL release. */
 u32 *append_font_blend_and_clamp_packet(u32 *p, s32 size) {
     s32 m = size - 1;
 
@@ -215,6 +332,7 @@ u32 *append_font_blend_and_clamp_packet(u32 *p, s32 size) {
     ((u64 *)p)[7] = 8;
     return p + 16;
 }
+#endif
 
 /* Writes the same first order as append_font_blend_and_clamp_packet, then one more setting: the depth buffer (the
    graphics chip's record of how near each dot is) stays as it is, so the letters do not hide what is drawn later.
@@ -276,7 +394,14 @@ void set_up_main_list_for_font(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) {
     memset(D_002C0FC0, 0, sizeof(D_002C0FC0));
     memset(D_0029CE40, 0, sizeof(D_0029CE40));
     gDrawList.mode = mode;
-    gDrawList.bufferBytes = 0x24170;
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
+    gDrawList.sendNow = 0;
+#endif
+    gDrawList.bufferBytes = PACKET_BYTES;
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
+    gDrawList.noShadow = 0;
+    gDrawList.unkA0 = 0;
+#endif
     f = &D_00216A80[gDrawList.mode];
     gDrawList.encoding = f->encoding;
     gDrawList.glyphSize = f->glyphSize;
@@ -287,6 +412,11 @@ void set_up_main_list_for_font(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) {
     gDrawList.glyphBytes = f->glyphBytes;
     gDrawList.cluts = f->cluts;
     gDrawList.maxGlyphs = maxGlyphs;
+#if defined(VERSION_F1_US_V2_00) || defined(VERSION_F1_PAL) || defined(VERSION_F2_PAL)
+    gDrawList.glyphCount = f->glyphCount;
+    gDrawList.unk90 = f->pages;
+    gDrawList.unicode = f->unicode;
+#endif
     gDrawList.font = font;
     font = (u8 *)(((u32)font + f->fontSize + 0x3F) & ~0x3F);
     for (b = 0; b < 2; b++) {
@@ -312,7 +442,11 @@ void set_up_main_list_for_font(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) {
                 D_00239F78[b]), dl->glyphSize));
     }
     dl->cur = 0;
+#ifdef VERSION_F2_PAL
+    dl->start = dl->ptr = dl->buf[0];
+#else
     dl->ptr = dl->buf[0];
+#endif
     dl->memoryBytes = font - dl->font;
     dl->size = dl->glyphSize;
     dl->x = 0;
@@ -354,6 +488,11 @@ s32 set_up_picture_font_list(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) {
     gFontDrawList.glyphBytes = f->glyphBytes;
     gFontDrawList.cluts = f->cluts;
     gFontDrawList.maxGlyphs = maxGlyphs;
+#if defined(VERSION_F1_US_V2_00) || defined(VERSION_F1_PAL)
+    gFontDrawList.glyphCount = f->glyphCount;
+    gFontDrawList.unk90 = f->pages;
+    gFontDrawList.unicode = f->unicode;
+#endif
     gFontDrawList.font = font;
     font = (u8 *)(((u32)font + 0x2703F) & ~0x3F);
     gFontDrawList.clut = (u32 *)font;
@@ -410,7 +549,14 @@ void set_up_main_list_in_own_memory(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) 
 
     memset(dl, 0, sizeof(DrawList) - 8);
     gDrawList.mode = mode;
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
+    gDrawList.sendNow = 0;
+#endif
     gDrawList.bufferBytes = 0x48170;
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
+    gDrawList.noShadow = 0;
+    gDrawList.unkA0 = 0;
+#endif
     f = &D_00216A80[gDrawList.mode];
     gDrawList.encoding = f->encoding;
     gDrawList.glyphSize = f->glyphSize;
@@ -421,6 +567,11 @@ void set_up_main_list_in_own_memory(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) 
     gDrawList.glyphBytes = f->glyphBytes;
     gDrawList.cluts = f->cluts;
     gDrawList.maxGlyphs = maxGlyphs;
+#ifdef VERSION_F2_PAL
+    gDrawList.glyphCount = f->glyphCount;
+    gDrawList.unk90 = f->pages;
+    gDrawList.unicode = f->unicode;
+#endif
     gDrawList.font = font;
     font = (u8 *)(((u32)font + f->fontSize + 0x3F) & ~0x3F);
     for (i = 0; i < 2; i++) {
@@ -450,7 +601,11 @@ void set_up_main_list_in_own_memory(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) 
         dl->buf[i] = pp;
     }
     dl->cur = 0;
+#ifdef VERSION_F2_PAL
+    dl->start = dl->ptr = dl->buf[0];
+#else
     dl->ptr = dl->buf[0];
+#endif
     dl->memoryBytes = font - dl->font;
     dl->size = dl->glyphSize;
     dl->x = 0;
@@ -460,16 +615,39 @@ void set_up_main_list_in_own_memory(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) 
     dl->color = 0x80808080;
     dl->unk88 = 0;
     select_draw_list(0);
+#ifdef VERSION_F2_PAL
+    set_active_font_no_shadow(1);
+#endif
 }
 
 #ifdef VERSION_F2
+#ifdef VERSION_F2_PAL
+/* Loads the network screens' font into its own block, as the copy below does; the PAL disc reads the first file of the
+   font list, not the eighth.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+void load_eighth_font_into_own_block(void) {
+    u8 *buf;
+
+    gOptions.fontReady = 0;
+    buf = gOptions.fontBuf;
+    if (gOptions.fontLoaded != 1 || gDrawList.mode != 0) {
+        if (gfx_decode_image_dispatch(D_00216C20[0], buf, 1, 0) > 0) {
+            gOptions.fontLoaded = 1;
+        }
+    }
+    set_up_main_list_for_font(0, buf, FONT_GLYPHS, gOptions.fontTbp);
+    gOptions.fontReady = 1;
+    set_active_font_render_flag(0);
+}
+#else
 
 /* Loads font file 7 (the eighth of the font list, D_0021C4E0) into its own 2.5 MB block and sets the main draw list up
    over it, for up to 1,536 (0x600) letters. File 2's network screens (FrontEnd_LoadAssets, Screen_GfxReset and the
    lobby) run it when they start; their text uses that font.
    Name: worked out from what it does.
    Games: File 2 only.
-   Versions: Japanese. */
+   Versions: Japanese; not in the PAL release. */
 void load_eighth_font_into_own_block(void) {
     void *buf;
 
@@ -489,6 +667,7 @@ void load_eighth_font_into_own_block(void) {
     set_up_main_list_in_own_memory(7, buf, 0x600, gOptionsFontTbp[0]);
 }
 #endif
+#endif
 
 /* match: opt_propagation off keeps the original's single masking of the mode. */
 #pragma push
@@ -504,6 +683,10 @@ void load_font_and_start_text_list(u32 mode) {
     s32 loaded;
     u8 *buf;
 
+#if defined(VERSION_F1_US_V2_00) || defined(VERSION_F1_PAL)
+    mode = (gOptions.unk3 == 2) ? 8 : mode;
+#endif
+
     gOptions.fontReady = 0;
     buf = gOptions.fontBuf;
     loaded = (mode & 0x80000000) != 0;
@@ -516,7 +699,7 @@ void load_font_and_start_text_list(u32 mode) {
             gOptions.fontLoaded = 1;
         }
     }
-    set_up_main_list_for_font(mode, buf, 0x200, gOptions.fontTbp);
+    set_up_main_list_for_font(mode, buf, FONT_GLYPHS, gOptions.fontTbp);
     gOptions.fontReady = 1;
     set_active_font_render_flag(0);
 }
@@ -678,7 +861,7 @@ void create_priority1_text_message_alpha(s32 x, s32 y, s32 timer, s32 size, u8 *
 
 
 /* Takes away every line that is timed and has a priority, and with it every other line showing the same text (through
-   deactivate_queued_messages_by_text). The game program's func_006AE420 calls it.
+   deactivate_queued_messages_by_text). The game program's Menu_Open calls it.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -748,6 +931,11 @@ void func_001B2C80(void) {
    Games: Both games.
    Versions: Japanese. */
 void select_font6_reset_text_workspace(void) {
+#ifdef VERSION_F1_PAL
+    if (gOptions.fontReady == 1) {
+        return;
+    }
+#endif
     load_font_and_start_text_list(6);
     start_message_queue();
 }
@@ -962,13 +1150,143 @@ s32 measure_first_line_half_width(u8 *s) {
     }
     return n;
 }
+#if defined(VERSION_F1_PAL) || defined(VERSION_F2_PAL)
+/* Draws one queued line of text at (x, y) and follows its colour and centring tags, as the copy below does for the
+   other releases.
+   Games: Both games.
+   Versions: File 1's PAL release only; File 2's PAL release only. */
+void draw_tagged_text_runs(s32 x, s32 y, s32 size, u8 *text, u8 alpha) {
+    u32 c;
+    s32 arg;
+    u8 buf[512];
+    char tag[8];
+    s32 done;
+    u8 *o;
+    s32 shift;
+    s32 centre;
+    s32 colorIndex;
+#ifdef VERSION_F1_PAL
+    char *tagArg = &tag[2];
+#else
+    char *tagArg;
+#endif
+    s32 half;
+    s32 i;
+    s32 span;
+    u32 alphaBits;
+    s32 width;
+    s32 cx;
+
+    if (text == NULL) {
+        return;
+    }
+    set_font_square_size(size);
+    set_active_font_palette_index(0);
+    colorIndex = 7;
+    cx = x;
+    buf[0] = 0;
+    o = buf;
+    centre = 0;
+    set_font_square_size(size);
+    set_active_font_palette_index(0);
+    alphaBits = (alpha & 0xFF) << 24;
+    set_active_font_packed_rgba(alphaBits | (D_0021699C[0] & 0xFFFFFF));
+    set_active_font_cursor_xy(x, y);
+    done = 0;
+    half = size / 2;
+    for (;;) {
+        if (done == 0 && centre != 0) {
+            width = measure_first_line_half_width(text);
+            if (width == 0) {
+                return;
+            }
+            cx = (640 - width * half) / 2;
+            set_active_font_cursor_xy(cx, y);
+            done = 1;
+        }
+        span = classify_font_char_span(text);
+        shift = !(span & 0x10);
+        switch (span & 3) {
+        case 1:
+            c = *text++;
+            if (c == 0 || c == '\r') {
+                goto finish;
+            }
+            if (c == '\n') {
+                cx = x;
+                y += size;
+                done = 0;
+                goto flush;
+            }
+            if (c < 0x80 && c == '<') {
+                tag[0] = c;
+                for (i = 1; i < 4; i++) {
+                    if (((char *)text)[i - 1] == 0) {
+                        break;
+                    }
+                    arg = text[(s32)(i - 1)];
+                    tag[i] = arg;
+                }
+                tag[i] = 0;
+#ifdef VERSION_F2_PAL
+                tagArg = &tag[2];
+#endif
+                if (*tagArg != 0) {
+                    arg = *tagArg;
+                    *tagArg = ' ';
+                }
+                if (strcmp((char *)tag, D_00231CB8) == 0) {
+                    text += 3;
+                    centre = arg - '0';
+                    goto flush;
+                }
+                if (strcmp((char *)tag, D_00231CC0) == 0) {
+                    text += 3;
+                    colorIndex = arg - '0';
+                    goto flush;
+                }
+            }
+            *o++ = c;
+            goto advance;
+        case 3:
+            *o++ = *text++;
+            /* fall through */
+        case 2:
+            o[0] = text[0];
+            o[1] = text[1];
+            text += 2;
+            o += 2;
+            goto advance;
+        default:
+            goto finish;
+        }
+    flush:
+        *o = 0;
+        if (measure_text_width((const u8 *)(buf)) != 0) {
+            draw_text_at_cursor((char *)buf);
+            buf[0] = 0;
+            o = buf;
+        }
+        set_active_font_packed_rgba(alphaBits | (D_00216980[colorIndex] & 0xFFFFFF));
+        set_active_font_cursor_xy(cx, y);
+        continue;
+    advance:
+        cx += size >> shift;
+    }
+finish:
+    *o = 0;
+    if (measure_text_width((const u8 *)(buf)) != 0) {
+        draw_text_at_cursor((char *)buf);
+    }
+}
+#else
 
 /* Draws one queued line of text at (x, y), in letters size pixels high; a new-line mark starts a new line at x. It
    starts in colour 7 of the colour list (D_0021699C is that entry). The tags: "<p n>" centres the following lines when
    n is not 0 and "<c n>" picks colour n. draw_queued_messages calls it for each line on screen.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 1's PAL release; not in File 2's PAL release. */
 void draw_tagged_text_runs(s32 x, s32 y, s32 size, u8 *text, u8 alpha) {
     char tag[8];
     char *tagArg = &tag[2]; /* the digit of "<p n>" or "<c n>" */
@@ -1069,7 +1387,7 @@ void draw_tagged_text_runs(s32 x, s32 y, s32 size, u8 *text, u8 alpha) {
         goto advance;
     flush:
         *o = 0;
-        if (strlen((char *)buf) != 0) {
+        if (TEXT_LENGTH((char *)buf) != 0) {
             draw_text_at_cursor((char *)buf);
             buf[0] = 0;
             o = buf;
@@ -1081,10 +1399,11 @@ void draw_tagged_text_runs(s32 x, s32 y, s32 size, u8 *text, u8 alpha) {
         cx += size >> shift;
     }
     *o = 0;
-    if (strlen((char *)buf) != 0) {
+    if (TEXT_LENGTH((char *)buf) != 0) {
         draw_text_at_cursor((char *)buf);
     }
 }
+#endif
 
 /* Gives the font's number for a one-byte letter (plain letters, digits and signs) in fonts that are not Shift JIS (the
    Japanese text code). It moves the letter into the part of the font where those letters sit: codes below 0x60 one way,
@@ -1154,12 +1473,23 @@ u32 map_char_pair_to_glyph_index(u32 c, s32 encoding) {
    Games: Both games.
    Versions: Japanese. */
 u8 *expand_glyph_pixels_for_frame(DrawList *dl, s32 glyph) {
+#if defined(VERSION_F1_US_V2_00) || defined(VERSION_F1_PAL)
+    u8 *src;
+#else
     u8 *src = dl->font + glyph * dl->glyphBytes;
+#endif
     u8 *dst;
     s32 i;
     s32 n;
     u8 *start;
     u8 b;
+
+#if defined(VERSION_F1_US_V2_00) || defined(VERSION_F1_PAL)
+    if (dl->encoding == 2) {
+        return expand_unicode_glyph(dl, glyph);
+    }
+    src = dl->font + glyph * dl->glyphBytes;
+#endif
 
     if (dl->packed == 0 && dl->unk14 == 1) {
         return src;
@@ -1235,12 +1565,79 @@ u8 *expand_glyph_2bit_to_4bit(DrawList *dl, u32 g, u8 *dst) {
     }
     return end + m->uploadBytes;
 }
+#ifdef VERSION_F2_PAL
+/* Writes the orders for one letter, as the copy below does for the other releases.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+u32 *append_font_texture_glyph_packet(DrawList *dl, u32 *p, u8 *glyph, s32 half) {
+    u64 *q;
+    s32 ox;
+    s32 oy;
+    s32 x;
+    s32 x0;
+    s32 y0;
+    s32 y;
+    u32 h;
+    f32 sx;
+    u32 adv;
+    u32 w;
+    u32 tw;
+    s64 xy0;
+    s64 xy1;
+    u32 u;
+    u32 v;
+
+    p = append_gs_image_upload_dma_packet(p, (u32)glyph, dl->tbp, 1, 20, 0, 0, dl->glyphSize, dl->glyphSize);
+    ox = (0x1000 - flWidth) / 2 * 16;
+    oy = (0x1000 - flHeight) / 2 * 16;
+    adv = dl->size >> half;
+    y = dl->y * 16;
+    h = dl->height * 16;
+    sx = flWidth / 640.0f;
+    x = 16.0f * (dl->x * sx);
+    w = 16.0f * (adv * sx);
+    if (flPs2State.field == 0) {
+        y >>= 1;
+        h >>= 1;
+    }
+    x0 = ox + x;
+    y0 = oy + y;
+    xy0 = (s64)x0 | ((s64)y0 << 16);
+    xy1 = (s64)(s32)(x0 + w) | ((s64)(s32)(y0 + h) << 16);
+    tw = dl->glyphSize * 16;
+    u = (tw >> half) + 8;
+    v = tw + 8;
+    *p++ = 0x10000008;
+    *p++ = 0;
+    *p++ = 0;
+    *p++ = 0x51000008;
+    q = (u64 *)p;
+    *q++ = 3 | ((u64)0x10000000 << 32);
+    *q++ = 0xE;
+    *q++ = 0;
+    *q++ = 0x3F; /* TEXFLUSH */
+    *q++ = (u64)(u32)dl->tbp | 0x55404000 | ((u64)5 << 32) |
+                    ((u64)(u32)(dl->cbp + dl->clutIndex) << 37) | ((u64)0x20000000 << 32);
+    *q++ = 6; /* TEX0_1 */
+    *q++ = 0x60;
+    *q++ = 0x14; /* TEX1_1 */
+    *q++ = 0x8001 | ((u64)0x64000000 << 32);
+    *q++ = 0x535310;
+    *q++ = 0x156; /* PRIM: sprite, textured, blended, UV */
+    *q++ = dl->color;
+    *q++ = 0x80008;
+    *q++ = ((u64)(u32)dl->z << 32) | xy0;
+    *q++ = (u64)u | ((u64)v << 16);
+    *q++ = ((u64)(u32)dl->z << 32) | xy1;
+    return (u32 *)q;
+}
+#else
 
 /* Writes the orders for one letter: send its picture to the graphics chip and draw it as a flat picture (a sprite) at
    the list's place, half width when half is set. The text drawing functions call it for every letter.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 2's PAL release. */
 u32 *append_font_texture_glyph_packet(DrawList *dl, u32 *p, u8 *glyph, s32 half) {
     s32 ox;
     s32 oy;
@@ -1301,6 +1698,22 @@ u32 *append_font_texture_glyph_packet(DrawList *dl, u32 *p, u8 *glyph, s32 half)
     ((u64 *)p)[17] = ((u64)(u32)dl->z << 32) | xy1;
     return p + 36;
 }
+#endif
+#ifdef VERSION_F2_PAL
+/* Adds a text's letters to the main list at the list's place, as the copy below does for the other releases.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+void draw_text_at_cursor(char *s) {
+    DrawList *dl = &gDrawList;
+
+    if ((gOptions.fontReady == 0 && gOptions.unk2A == 0) || gOptions.fontTbp == 0) {
+        return;
+    }
+    if (dl->encoding == 2) {
+        draw_unicode_text(dl, (const u8 *)s);
+    }
+}
+#else
 
 /* Adds a text's letters to the main list at the list's place, each with a black shadow unless the list's noShadow is
    set, the session mode is 3 (no code we know sets it) or debug switch 80 (0x50) is on (it is always off). It draws
@@ -1308,8 +1721,11 @@ u32 *append_font_texture_glyph_packet(DrawList *dl, u32 *p, u8 *glyph, s32 half)
    picture.
    Name: worked out from what it does.
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 2's PAL release. */
 void draw_text_at_cursor(char *s) {
+#ifdef VERSION_F2_US
+    s32 x;
+#endif
     /* Code note: the order of the locals follows the original. */
     s32 x0;
     u8 *glyph;
@@ -1328,6 +1744,12 @@ void draw_text_at_cursor(char *s) {
     if (gOptions.fontReady == 0 && gOptions.unk2A == 0) {
         return;
     }
+#if defined(VERSION_F1_US_V2_00) || defined(VERSION_F1_PAL)
+    if (dl->encoding == 2) {
+        draw_unicode_text(dl, (const u8 *)s);
+        return;
+    }
+#endif
     x0 = dl->x;
     p = dl->ptr;
     for (;;) {
@@ -1343,6 +1765,23 @@ void draw_text_at_cursor(char *s) {
             dl->y += dl->size;
             continue;
         }
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
+        if (c == ' ') {
+            dl->x += dl->size >> 1;
+            continue;
+        }
+#endif
+#ifdef VERSION_F2_US
+        x = dl->x;
+        if (dl->mode == 6) {    /* font 6: round brackets stand 2 closer to the text between them */
+            if (c == '(') {
+                dl->x = x - 2;
+            }
+            if (c == ')') {
+                dl->x += 2;
+            }
+        }
+#endif
         if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFF)) {
             c2 = *s++;
             if (c2 == 0) {
@@ -1378,10 +1817,14 @@ void draw_text_at_cursor(char *s) {
             p = append_font_texture_glyph_packet(dl, p, glyph, half);
             dl->count++;
         }
+#ifdef VERSION_F2_US
+        dl->x = x;
+#endif
         dl->x += dl->size >> half;
     }
     dl->ptr = p;
 }
+#endif
 
 
 /* Unpacks the letter pictures of text s, one after another, into the area at p, and returns its new end. Five marks are
@@ -1430,6 +1873,79 @@ u8 *expand_glyph_pictures(char *s, u8 *p) {
 }
 
 u32 *end_font_packet_segment(u32 *p, u32 n);
+#ifdef VERSION_F2_PAL
+/* Draws text s at once, without a shadow, as the copy below does for the other releases.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+void draw_text_immediately(char *s) {
+    s32 x0;
+    u32 g;
+    u32 *p;
+    s32 half;
+    DrawList *dl;
+    u32 *head;
+    u8 *glyph;
+    u32 c;
+
+    dl = &gDrawList;
+    if ((u32)gDrawList.bytesLeft < 0x170) {
+        return;
+    }
+    p = dl->ptr;
+    p = end_font_packet_segment(append_font_palette_uploads(dl, append_font_blend_and_clamp_packet(p, dl->glyphSize)),
+            (u32)p);
+    head = p;
+    dl->bytesLeft -= 0x170;
+    x0 = dl->x;
+    for (;;) {
+        if ((u32)dl->bytesLeft < 0x130) {
+            return;
+        }
+        half = 1;
+        c = utf82unicode((const u8 **)&s);
+        if (c == 0) {
+            break;
+        }
+        if (c == ' ') {
+            goto advance;
+        }
+        if (c == '\n') {
+            dl->x = x0;
+            dl->y += dl->size;
+            continue;
+        }
+        if (dl->unicode == 0) {
+            if (c < 0x10) {
+                half = 0;
+                glyph = get_next_glyph_buffer(dl);
+                goto draw;
+            }
+            if (c < 0x80) {
+                glyph = get_next_glyph_buffer(dl);
+                goto draw;
+            }
+        }
+        g = lookup_font_codepoint(dl, c);
+        half = is_glyph_in_range(dl, g);
+        if (g >= (u32)dl->glyphs) {
+            goto advance;
+        }
+        if (dl->count >= dl->maxGlyphs) {
+            break;
+        }
+        glyph = expand_unicode_glyph(dl, g);
+draw:
+        p = append_font_texture_glyph_packet(dl, p, glyph, half);
+        dl->bytesLeft -= 0x120;
+        dl->count++;
+advance:
+        dl->x += dl->size >> half;
+    }
+    p = end_font_packet_segment(p, (u32)head);
+    dl->bytesLeft -= 0x10;
+    dl->ptr = p;
+}
+#else
 
 /* Draws text s at the main list's place without a shadow, as its own set of orders sent to the graphics chip at once
    ("send-now" mode, used for text drawn outside the normal list), when there is room left: 368 bytes (0x170) for the
@@ -1437,7 +1953,7 @@ u32 *end_font_packet_segment(u32 *p, u32 n);
    half a letter. draw_text_no_shadow calls it in send-now mode.
    Name: worked out from what it does.
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 2's PAL release. */
 void draw_text_immediately(char *s) {
     u32 *p;
     s32 x0;
@@ -1471,6 +1987,12 @@ void draw_text_immediately(char *s) {
             dl->y += dl->size;
             continue;
         }
+#ifdef VERSION_F2_US
+        if (c == ' ') {
+            dl->x += dl->size >> 1;
+            continue;
+        }
+#endif
         if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFF)) {
             c2 = *s++;
             if (c2 == 0) {
@@ -1494,6 +2016,7 @@ void draw_text_immediately(char *s) {
     dl->bytesLeft -= 0x10;
     dl->ptr = p;
 }
+#endif
 
 /* Gives the letter picture for a Unicode character (Unicode: the world-wide numbering of characters). The font starts
    with a table of 256 places, one per block of 256 characters; each block lists the picture number + 1 of each
@@ -1519,6 +2042,10 @@ s32 lookup_font_codepoint(DrawList *dl, u32 c) {
        entry for '?', so every miss lands here again). No shipped font is known to lack it. */
     return lookup_font_codepoint(dl, '?');
 }
+#if defined(VERSION_F1_US_V2_00) || defined(VERSION_F1_PAL) || defined(VERSION_F2_PAL)
+/* match: static, so draw_unicode_text keeps the glyph number in a1 across the call. */
+static
+#endif
 
 /* Says whether a letter picture number is below the font's picture count: 1 yes, 0 no. The text measuring code asks it
    before it counts a letter.
@@ -1675,6 +2202,30 @@ void set_second_font_clut(s32 clut) {
 void set_second_font_color(u32 color) {
     gTextDrawList->color = color;
 }
+#ifdef VERSION_F2_PAL
+/* Draws text s at the main list's place without a shadow, as the copy below does for the other releases.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+void draw_text_no_shadow(char *s) {
+    DrawList *dl = &gDrawList;
+
+    if (gOptions.fontReady == 0 && gOptions.unk2A == 0) {
+        return;
+    }
+    if (dl->sendNow != 0) {
+        flSetRenderState(0x5F, 5);
+        flSetRenderState(0x60, 0);
+        if (dl->unkA0 != 0) {
+            flSetRenderState(0x6C, 1);
+        } else {
+            flSetRenderState(0x6C, 0);
+        }
+        draw_text_immediately(s);
+        return;
+    }
+    draw_unicode_text(dl, (const u8 *)s);
+}
+#else
 
 /* Draws text s at the main list's place without a shadow. In send-now mode (text sent to the graphics chip at once) it
    first sets the drawing settings: letters with no colour are not drawn (alpha test), and the depth is written only
@@ -1683,7 +2234,7 @@ void set_second_font_color(u32 color) {
    call it.
    Name: worked out from what it does.
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 2's PAL release. */
 void draw_text_no_shadow(char *s) {
     s32 x0;
     u32 *p;
@@ -1743,6 +2294,7 @@ void draw_text_no_shadow(char *s) {
     }
     dl->ptr = p;
 }
+#endif
 
 /* Draws a text built from a pattern and values (for example "%d" in the pattern becomes a number) with
    draw_text_no_shadow. The lobby, the on-screen keyboard and the countdown call it.
@@ -1771,13 +2323,28 @@ void begin_immediate_text_list(void) {
     gDrawList.ptr = (u32 *)gDrawList.head[0];
     gDrawList.bytesLeft = gDrawList.bufferBytes;
 }
+#ifdef VERSION_F2_PAL
+/* Ends the set of orders at p and queues it, as the copy below does for the other releases.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+u32 *end_font_packet_segment(u32 *p, u32 n) {
+    u32 *end = p;
+
+    *p++ = 0xF0000000;
+    *p++ = 0;
+    *p++ = 0;
+    *p++ = 0;
+    DmaQueue_AddChain(0, n & 0x0FFFFFFF, end, flPs2VIF1Control);
+    return p;
+}
+#else
 
 /* Ends the set of orders at p with an end mark, adds the set (from n to here) to the queue of transfers to vector unit
    1 (VU1, the chip that passes drawing orders to the graphics chip), and gives where the next orders go.
    draw_text_immediately calls it.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 2's PAL release. */
 u32 *end_font_packet_segment(u32 *p, u32 n) {
     p[0] = 0xF0000000;
     p[1] = 0;
@@ -1786,6 +2353,7 @@ u32 *end_font_packet_segment(u32 *p, u32 n) {
     DmaQueue_AddChain(0, n & 0x0FFFFFFF, p, flPs2VIF1Control);
     return p + 4;
 }
+#endif
 
 /* Draws text s from letter pictures already unpacked one after another in buf: each letter twice, first as a black
    shadow 2 pixels right and 2 down, one depth step behind (its colour cut to black with full alpha). Lines run across,
@@ -1937,13 +2505,34 @@ void draw_debug_text(const char *str) {
     f->row = y / f->ch;
     f->packet = p;
 }
+#ifdef VERSION_F2_PAL
+/* Writes the order for one letter of the debug letter sheet, as the copy below does for the other releases.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+u64 *append_atlas_glyph_sprite(u64 *p, s32 code, u32 color, s32 x, s32 y, s32 z, s32 w, s32 h) {
+    s32 u = (code % 16) * 8;
+    s32 v = (code / 16) * 8;
+    s32 x0 = (x << 4) + 0x6C00;
+    s32 y0 = (y << 4) + 0x7200;
+    s32 x1 = ((x + w) << 4) + 0x6C00;
+    s32 y1 = ((y + h) << 4) + 0x7200;
+
+    p++;
+    *p++ = color | ((u64)0x3F800000 << 32);
+    *p++ = (u << 4) | ((u64)(v << 4) << 16);
+    *p++ = (s64)x0 | ((s64)y0 << 16) | ((s64)z << 32);
+    *p++ = ((u + 8) << 4) | ((u64)((v + 8) << 4) << 16);
+    *p++ = (s64)x1 | ((s64)y1 << 16) | ((s64)z << 32);
+    return p;
+}
+#else
 
 /* Writes the order for one letter of the 8 by 8 debug letter sheet (16 letters per row) as a flat picture at screen
    pixels (x, y), w by h: its colour, then its two corners' places on the sheet and on the screen. Returns where the
    next order goes. draw_debug_text calls it for each letter.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 2's PAL release. */
 u64 *append_atlas_glyph_sprite(u64 *p, s32 code, u32 color, s32 x, s32 y, s32 z, s32 w, s32 h) {
     s32 u = (code % 16) * 8;
     s32 v = (code / 16) * 8;
@@ -1959,3 +2548,4 @@ u64 *append_atlas_glyph_sprite(u64 *p, s32 code, u32 color, s32 x, s32 y, s32 z,
     p[5] = (s64)x1 | ((s64)y1 << 16) | ((s64)z << 32);
     return p + 6;
 }
+#endif

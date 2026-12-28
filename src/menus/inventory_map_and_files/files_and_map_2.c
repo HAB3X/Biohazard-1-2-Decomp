@@ -133,31 +133,6 @@ s32 find_next_map_view(void) {
     return -1;
 }
 
-#ifdef VERSION_F1
-/* Writes the picture places (texture coordinates, in the picture's dots) of the item message window's scrolling
-   backdrop: across from scrollU to 512 dots further, down 0 to 512 (halved when the screen draws half its lines). The
-   item pages call it each frame they draw the backdrop. Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-void write_background_scroll_uv(FilesBackground *t, s64 *out) {
-    s32 u;
-    s32 u2;
-    s32 a;
-    s32 b;
-
-    u = t->scrollU;
-    a = 0;
-    b = 0x200;
-    u2 = u + 0x200;
-    if (D_00281DB4[0] == 0) {
-        a >>= 1;
-        b >>= 1;
-    }
-    out[0] = (s64)u | ((s64)a << 16);
-    out[2] = (s64)u2 | ((s64)b << 16);
-}
-#endif
-
 /* Moves the item message window's backdrop on by 16 dots, going back round once past 512 (its width). The window's
    background step calls it once a frame. Name: worked out from what it does.
    Games: Both games.
@@ -249,21 +224,6 @@ u32 *build_file_icon_packet(MapState *icon, u32 *p, u32 src, s32 clutIndex) {
     ((u64 *)p)[17] = ((u64)x1 | ((u64)y1 << 16)) | ((u64)-16 << 32);
     return p + 36;
 }
-
-#ifdef VERSION_F1
-/* Writes the 16-byte heading of a block of n 16-byte pieces for the graphics chip: an order to the console's copier
-   (DMA: it moves data without the main processor) to copy n pieces, and an order to pass them straight to the chip.
-   The menu's lists of drawing commands start with it (append_background_sprite).
-   Name: worked out from what it does.
-   Games: File 1 only.
-   Versions: Japanese. */
-void write_dma_tag(u32 *p, u32 n) {
-    p[0] = n | 0x10000000;
-    p[1] = 0;
-    p[2] = 0;
-    p[3] = n | 0x51000000;
-}
-#endif
 
 /* Keeps the menu's backdrop tinted for your virus level (0 to 3): it sets the tint's steps (4, 16, 24 or 32) and
    recolours the backdrop (colours 1 to 15 of its second colour list) only when the steps changed. Runs each frame
@@ -390,8 +350,8 @@ void load_door_records(void) {
 
 /* Puts the item screen's page back at its start: clears the menu's step and the two counters after it, and three of
    the item screen's numbers (from unk3044, not named yet). When reset is 0 it first sets one more mark of the item
-   screen (byte 0x303B, not named yet) to 2 if it was 3, else to 0. Runs when the menu opens a page (func_006AE420,
-   the menu's opener, not named yet). Name: worked out from what it does.
+   screen (byte 0x303B, not named yet) to 2 if it was 3, else to 0. Runs when the menu opens a page (Menu_Open,
+   the menu's opener). Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void reset_item_screen_marks(s32 reset) {
@@ -412,14 +372,14 @@ void reset_item_screen_marks(s32 reset) {
     }
 }
 
-/* Opens the menu on its files page for your player (through the menu's opener, func_006AE420, in mode 3), with a
+/* Opens the menu on its files page for your player (through the menu's opener, Menu_Open, in mode 3), with a
    (the file's number, as a guess) passed along in the upper half of the opener's input. It runs when
    you take the first choice of a pick-up question (item_use_prompt.c), just before a is marked done. Name: worked out
    from what it does (a guess: a is the file's number).
    Games: Both games.
    Versions: Japanese. */
 void show_obtained_file(s32 a) {
-    func_006AE420((a << 16) | 3, gGamePlayerNo[0]);
+    Menu_Open((a << 16) | 3, gGamePlayerNo[0]);
 }
 
 /* Resets the item page's cursor, choices and pop-ups to their start, and plays a menu sound. The item menu calls it
@@ -450,8 +410,8 @@ void draw_local_extra_storage_icon(DrawObjFull *o) {
 }
 
 /* Answers 1 when four of the item page's state bytes hold 1, 1, 1 and 16 (what each is not known yet), else 0. File
-   2's "Obtained" line is not shown then. The item screen's code asks (func_006B4C70, not named yet). Name: worked out
-   from what it does.
+   2's "Obtained" line is not shown then. The item screen's code asks (Menu_DrawItemPageText). Name:
+   worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 s32 is_item_page_ready(void) {
@@ -469,8 +429,8 @@ s32 is_item_page_ready(void) {
 
 /* Answers 1 for these items: pesticide spray, flame spray, firebomb, the coloured bottles (File 2 also the empty
    bottle), recovery medicine, hemostat, antidote, large recovery medicine, antivirus, large antivirus, wrench, vinyl
-   tape and junk parts; else 0. The item screen's code asks (func_006B4C70, not named yet). Name: worked out from what
-   it does (a guess: these are items with a count).
+   tape and junk parts; else 0. The item screen's code asks (Menu_DrawItemPageText). Name: worked out
+   from what it does (a guess: these are items with a count).
 
    How the games differ: File 2 also answers 1 for the empty bottle (0x9B).
 

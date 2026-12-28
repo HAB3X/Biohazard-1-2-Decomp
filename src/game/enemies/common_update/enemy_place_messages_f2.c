@@ -15,6 +15,7 @@
 #include "caterpillar_init_f1.h"
 #include "shared_decls.h"
 #include "enemy_set_routes_f2.h"
+#include "enemy_pack_interest_f2.h"
 
 /* A position message as received from the network. */
 typedef struct PosMsg {
@@ -43,7 +44,6 @@ extern s16 D_0071A00C[];
 extern s16 D_0071A00E[];
 extern u8 D_0071A00F[];
 ActorF2 *Enemy_FindActiveOfSet(NetRecord *rec);
-void func_006F04C0(ActorF2 *a, s16 *p);
 s32 Enemy_FollowPendingTargetF2();
 u8 *decode_int_xyz(s32 *out, u8 *src, s32 mode, u8 *flag);
 
@@ -269,7 +269,7 @@ ActorF2 *Enemy_ApplySetHealthFlagMsg(NetRecord *rec, u8 *src) {
 }
 
 /* Message 87, write: puts the enemy's position and heading in its set and the message, and in the message also its
-   action, step, one more value (not known yet) and target number; then func_006F04C0 (still machine code) adds the
+   action, step, one more value (not known yet) and target number; then Enemy_PackTopInterests adds the
    rest, its interest in each player and NPC.
    Runs online on the machine that runs the enemy, when it changes.
    Name: worked out from what it does.
@@ -289,7 +289,7 @@ void Enemy_WriteTargetActionMsg87(ActorF2 *a, NetRecord *rec) {
     D_00760618[0] = a->act[3]; /* @bug: overwritten at once by the next line. */
     D_00760618[0] = a->unkD8B;
     D_00760619[0] = a->targetIndex;
-    func_006F04C0(a, D_0071A00E);
+    Enemy_PackTopInterests((InterestedEnemy *)a, (u16 *)D_0071A00E);
 }
 
 /* Message 88, apply: finds the set's enemy, if it is in this room, gives the set the dead mark of the message (which

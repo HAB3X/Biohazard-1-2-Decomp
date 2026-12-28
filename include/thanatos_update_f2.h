@@ -4,37 +4,30 @@
 
 #include "common.h"
 #include "thing.h"
-#include "actor_f2.h"
 #include "row_views_f2.h"
 
-/* Thanatos, as far as two timers. */
-typedef struct {
-    u8 unk0[0xD60];
-    s16 unkD60;
-    s16 unkD62;
-} ThanatosTimers;
-
-extern u8 D_0024B280, D_0024B284;
-extern ActorF2 *D_0024B298;
+extern u8 gThanatosMoved;            /* 1 when he is not where he was last frame */
+extern u8 gThanatosUseMotionStep;    /* 1 moves him by his motion's step this frame */
+extern Thing *D_0024B298;            /* his target */
 extern FourFloats **D_007350EC[];
-extern void (*D_0074DA60[])(ActorF2 *);
+extern void (*D_0074DA60[])(Thing *);
 
-f32 Enemy_GetPlayerDistance();
+f32 Enemy_GetPlayerDistance(Thing *t, s8 p);
 void Enemy_UpdatePlayerInterest(Thing *, f32, s32, f32, s32);
-void Enemy_SpawnEffect80OnBody();
-s32 Thanatos_TakeHitB();
-void Enemy_DecayKnockDown();
+s32 Thanatos_TakeHitB(Thing *t);
+void Enemy_DecayKnockDown(Thing *t);
+void Enemy_SpawnEffect80OnBody(Thing *t);
 void Actor_MoveByMotionStep();
 void Char_RotatedDisplacement();
-void *memset();
-void Thanatos_TurnHeadToTarget();
-void Enemy_AddToHittableList();
-void Enemy_SendChangedMessage();
+void *memset(void *, s32, u32);
 void request_spatial_actor_sound_bank12();
-void Thanatos_StepRampValue();
+void Thanatos_TurnHeadToTarget(Thing *t, u8 mode);
+void Thanatos_StepRampValue(Thing *t);
+void Enemy_AddToHittableList(Thing *t);
 void Scr_StepNodeAnglePair();
-void Actor_StepCameraSequence();
+void Actor_StepCameraSequence(Thing *t);
+void Enemy_SendChangedMessage(Thing *t, s32 se);
 
-void Thanatos_UpdateScripted(ActorF2 *o);
+void Thanatos_UpdateScripted(Thing *t);
 
 #endif

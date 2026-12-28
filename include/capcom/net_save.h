@@ -33,6 +33,12 @@ typedef struct YnProxy {
     char http[0x100];           /* 0x008 */
     char https[0x100];          /* 0x108 */
 } YnProxy;
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)
+#define NET_SAVE_FRIENDS 0xAF0
+#else
+#define NET_SAVE_FRIENDS 0x960
+#endif
+#define NET_SAVE_SIZE (0x1BEC + NET_SAVE_FRIENDS - 0x960)       /* sizeof(NetSaveData) */
 
 /*
  * The online data kept in the NET file on the memory card: sub_main's
@@ -43,7 +49,7 @@ typedef struct YnProxy {
  * and proxies.
  */
 typedef struct NetSaveData {
-    u8 friends[0x960];          /* 0x0000: the friend list, 50 records of 0x30 bytes (gFriendList's saved copy) */
+    u8 friends[NET_SAVE_FRIENDS];          /* 0x0000: the friend list, 50 records of 0x30 bytes (gFriendList's saved copy) */
     char mmbbLoginId[0xB];      /* 0x0960: the MMBB login id the browser fills in */
     char mmbbPassword[9];       /* 0x096B: its password */
     YnProxy proxy;              /* 0x0974: the proxy settings (Yn_LoadProxy, Yn_StoreProxy) */
@@ -55,7 +61,7 @@ typedef struct NetSaveData {
     u8 blocked[0xC0];           /* 0x18B8: the blocked ids, 8 records of 0x18 bytes (gMailBlockList's saved copy) */
     u8 unk1978[0x1BEC - 0x1978];
 } NetSaveData;
-typedef char NetSaveData_size_check[(sizeof(NetSaveData) == 0x1BEC) ? 1 : -1];
+typedef char NetSaveData_size_check[(sizeof(NetSaveData) == NET_SAVE_SIZE) ? 1 : -1];
 
 extern NetSaveData gNetSaveData;
 

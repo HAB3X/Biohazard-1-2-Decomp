@@ -118,7 +118,7 @@ s32 Contact_SweepSegment(Hit *h, u8 *o,
 s32 Contact_SweepTrackedPoint(Hit *h, u8 *o, HitDef *d, s32 *k,
         s32 *done);
 s32 Contact_SweepSegmentWithMargin();
-s32 Contact_SweepCone(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
+s32 Contact_SweepCone();
 void restore_packet_response_serial(Hit *h);
 void route_packed_sound_byte(u8 *o, u8 sound);
 

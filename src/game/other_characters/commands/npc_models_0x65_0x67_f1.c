@@ -118,7 +118,7 @@ void Npc67_Update(Npc *n) {
 void Npc67_Start(Npc *n) {
     n->state = 2;
     n->visible = 1; /* drawn */
-    Npc_StepConversationTurn(n, (u8 *)n + 0x10A4);
+    Npc_StepConversationTurn(n, (u8 *)n + CHR(0x10A4));
 }
 
 /* State 2 of Npc67_Update, every frame: while the character lives it runs its room script (Npc67_RunRoomScript) and
@@ -131,7 +131,7 @@ void Npc67_UpdateNormal(Npc *n) {
 
     if (life == 0) {
         Npc67_RunRoomScript(n);
-        Npc_StepConversationTurn(n, (u8 *)n + 0x10A4);
+        Npc_StepConversationTurn(n, (u8 *)n + CHR(0x10A4));
         return;
     }
     if (life == 1) {
@@ -173,7 +173,7 @@ void Npc67_EndRoute(Npc *n) {
    Games: File 1 only.
    Versions: Japanese. */
 void Npc67_ConversationTurn(Npc *n) {
-    Npc_StepConversationTurn(n, (u8 *)n + 0x10A4);
+    Npc_StepConversationTurn(n, (u8 *)n + CHR(0x10A4));
 }
 
 /* State 4 of Npc67_Update: dead: does nothing.
@@ -309,7 +309,7 @@ void Npc65_Update(Npc *n) {
 void Npc65_Start(Npc *n) {
     n->state = 2;
     n->visible = 1; /* drawn */
-    Npc_StepConversationTurn(n, (u8 *)n + 0x10A4);
+    Npc_StepConversationTurn(n, (u8 *)n + CHR(0x10A4));
 }
 
 /* State 2 of Npc65_Update, every frame: while the character lives it runs its scenario scene
@@ -323,7 +323,7 @@ void Npc65_UpdateNormal(Npc *n) {
 
     if (life == 0) {
         Npc65_RunScenarioScript(n);
-        Npc_StepConversationTurn(n, (u8 *)n + 0x10A4);
+        Npc_StepConversationTurn(n, (u8 *)n + CHR(0x10A4));
         return;
     }
     if (life == 1) {
@@ -365,7 +365,7 @@ void Npc65_EndRoute(Npc *n) {
    Games: File 1 only.
    Versions: Japanese. */
 void Npc65_ConversationTurn(Npc *n) {
-    Npc_StepConversationTurn(n, (u8 *)n + 0x10A4);
+    Npc_StepConversationTurn(n, (u8 *)n + CHR(0x10A4));
 }
 
 /* State 4 of Npc65_Update: dead: does nothing.

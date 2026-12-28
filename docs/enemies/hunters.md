@@ -247,7 +247,7 @@ Source: File 1: `jtbl_006D6280` in `src/game/enemies/gamma_hunter/step_tables_f1
 
 | Step (act[1]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|
-| 0 (0x0) | `GammaHunter_BehindAttackStep` | same | While it has a target, turns to the target's back and attacks with one motion, reaching as far as the target is tall (at most 2.5 times); then goes back to action 1, step 3. |
+| 0 (0x0) | `GammaHunter_LeapAttackStep` | same | While it has a target, turns to face it and leaps up at it in one motion, the leap stretched to the height of the target's head (at most 2.5 times); then goes back to action 1, step 3. |
 | 1 (0x1) | `GammaHunter_LungeFromWaterStep` | `GammaHunter_LungeFromWaterStepF2` | File 1: Action 2, step 1: lunges out of the water at its target. File 2: Action 2, step 1: the gamma hunter lunges out of the water. |
 | 2 (0x2) | `GammaHunter_StepSwallowPull` | same | Action 2, step 2. |
 | 3 (0x3) | `GammaHunter_GrabAttackStep` | same | Action 2, step 3: reaches for its target with one attack motion and its sound; when the motion ends it goes back to idling, and when the target answers the grab it takes the target and goes to action 2, step 4. |
@@ -276,10 +276,10 @@ Source: File 1: `jtbl_006D62B0` in `src/game/enemies/gamma_hunter/gamma_hunter_d
 | 0 (0x0) | `GammaHunter_LieDownStep` | same | Action 4, step 0: lies on the ground until its wait ends and then gets up (action 4, step 1). |
 | 1 (0x1) | `GammaHunter_GetUpTurnedStep` | same | Action 4, step 1: gets up with its first get-up motion, first turning round when it was lying in the motion 0x2C, refilling its health if it had none; when the motion ends it chooses its next action. |
 | 2 (0x2) | `GammaHunter_CollapseStep` | `func_00581630` | Action 4, step 2: collapses with one motion, health set to 0, then goes to action 4, step 0 to lie there. (File 2: no C yet) |
-| 3 (0x3) | `GammaHunter_LieDownAgainStep` | `func_005817F0` | File 1: Action 4, step 3: lies in a second lying motion until its wait is over (or, with no wait, until its enemy set's timer is off), then gets up in action 4, step 4. File 2: Action 4, step 3: lies on the ground (motion 0x2F) until its wait ends, then gets up through action 4, step 4; sub-step 5 starts the motion again. |
+| 3 (0x3) | `GammaHunter_LieDownAgainStep` | `GammaHunter_LieDownAgainStep` | File 1: Action 4, step 3: lies in a second lying motion until its wait is over (or, with no wait, until its enemy set's timer is off), then gets up in action 4, step 4. File 2: Action 4, step 3: lies on the ground (motion 0x2F) until its wait ends, then gets up through action 4, step 4; sub-step 5 starts the motion again. |
 | 4 (0x4) | `GammaHunter_GetUpStep` | same | Action 4, step 4: gets up with its second get-up motion, refilling its health if it had none; when the motion ends it chooses its next action. |
 | 5 (0x5) | `GammaHunter_DieStep` | `f2_func_00581A00` | Action 4, step 5: dies: sets its health to 0, plays the fall, then lies still (action 4, step 3). (File 2: no C yet) |
-| 6 (0x6) | `GammaHunter_LieDownLastStep` | `func_00581BA0` | File 1: Action 4, step 6: lies in a third lying motion until its wait is over (or its enemy set's timer is off), then gets up in action 4, step 7. File 2: Action 4, step 6: lies face down (motion 0x32, turned round when it fell in motion 0x28) until its wait ends, then gets up through action 4, step 7; sub-step 5 starts the motion again. |
+| 6 (0x6) | `GammaHunter_LieDownLastStep` | `GammaHunter_LieDownLastStep` | File 1: Action 4, step 6: lies in a third lying motion until its wait is over (or its enemy set's timer is off), then gets up in action 4, step 7. File 2: Action 4, step 6: lies face down (motion 0x32, turned round when it fell in motion 0x28) until its wait ends, then gets up through action 4, step 7; sub-step 5 starts the motion again. |
 | 7 (0x7) | `GammaHunter_GetUpLastStep` | same | Action 4, step 7: gets up with the last of its three get-up motions, refilling its health if it had none; when the motion ends it chooses its next action. |
 | 8 (0x8) | `GammaHunter_DieInWaterStep` | `func_00581D90` | Action 4, step 8: dies as in step 5 but with the other fall motion (the one used in water), then lies still (action 4, step 6). (File 2: no C yet) |
 

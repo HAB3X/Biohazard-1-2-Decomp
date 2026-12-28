@@ -49,15 +49,6 @@ s32 Item_ReservePictureBuffers(void);
 s32 open_map_view();
 extern s32 D_0076A6EC[];
 
-/* An entry of the item list: its in-use byte, the flag at 0x4D and the pointer at 0x94 to the icon record. */
-typedef struct {
-    u8 used; /* 0x00 */
-    u8 pad01[0x4C];
-    u8 alternate; /* 0x4D */
-    u8 pad4E[0x94 - 0x4E];
-    u8 *icon; /* 0x94 */
-} IconEntry;
-
 /* The cell the item screen's cursor is on, and the one picked before. */
 typedef struct {
     s16 on;

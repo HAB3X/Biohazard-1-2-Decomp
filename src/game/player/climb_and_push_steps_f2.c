@@ -238,7 +238,7 @@ void Char_StepClimbOntoRoomModel(DrawObjFull *o) {
         o->standPos[0] = o->pos[0];
         o->standPos[2] = o->pos[2];
         o->actionAskedArg = o->act[3];
-        func_0068BF70(o, o->unkCB0);
+        Grid_SetClimbStart(o, o->unkCB0);
         goal_from_spot(o);
         if (flvecCalcDistance(o->moveStart, o->pos) <= 40.0f) {
             o->act[2] = 1;
@@ -702,3 +702,13 @@ void Char_StepHoldMotionUntilTold(DrawObjFull *o) {
         break;
     }
 }
+
+/* The motions of climbing onto a box, two ways, and of climbing down from it, two ways. */
+MotRef D_0071DF10[1] = { { { 16, -30208, -32222, 8738 } } };
+MotRef D_0071DF18[1] = { { { 16, 0, 567, 567 } } };
+MotRef D_0071DF20[1] = { { { 16, -26112, -28125, 547 } } };
+MotRef D_0071DF28[1] = { { { 16, 0, 566, 566 } } };
+
+/* Texts this file uses. */
+const char D_00752B48[] = "BOX MASTER";
+const char D_00752B58[] = " ";

@@ -16,6 +16,7 @@
    Frames: the online screens run at 30 frames a second.
    Games: File 2 only.
    Versions: Japanese. */
+#include "menu_ver.h"
 #include "capcom/lbnet_proto.h"
 #include "netwk_front.h"
 #include "netwk_widget.h"
@@ -90,6 +91,12 @@ void PlazaList_Step(NetF2Work *w) {
         PlazaList_StepEnterChosen(w);
         break;
     }
+#if defined(NETFRONT_REGIONAL)
+    {
+
+        ListRefresh_Take(w, 0);      /* the US and PAL discs' list refresh timer */
+    }
+#endif
 }
 
 /* The plaza list's first step: empties the plaza and lobby records and the chosen plaza, lobby and room, then asks the
@@ -108,6 +115,9 @@ void PlazaList_StepRequest(NetFrontWork *w) {
            last line clears a work byte whose use is not known yet. */
         Lb_mix_init_member();
         fade_screen_in(0, 0xA);
+#if defined(NETFRONT_REGIONAL) && defined(VERSION_F2)
+        ListRefresh_Start(w, 0);
+#endif
         clear_overlay_callback_pool();
         memset(w->unk8D0, 0, sizeof(w->unk8D0));
         w->unk8D0[7] = ClassInfo_by39[0] - 1;
@@ -118,7 +128,7 @@ void PlazaList_StepRequest(NetFrontWork *w) {
         gLobbyArea[0] = 0;
         gLobbyFloor[0] = 0;
         memset(f2_D_0062CAE0, 0, 10 * sizeof(NetPlazaInfo));
-        memset(gLobbyRecords, 0, 0x1464);
+        memset(gLobbyRecords, 0, F2_WEST(0x1464, 0x828));
         for (i = 9; i >= 0; i--) {
             ((NetPlazaInfo *)f2_D_0062CAE0)[i].status = 0;
         }
@@ -297,8 +307,11 @@ void PlazaList_Restart(void) {
     NetFront_ResetBackground(gNetFront);
     gLobbyArea[0] = 0;
     gLobbyFloor[0] = 0;
-    memset(gLobbyRecords, 0, 0x1464);
+    memset(gLobbyRecords, 0, F2_WEST(0x1464, 0x828));
     memset((s32 *)&gLobbySelection, 0, 0x20);
+#if defined(NETFRONT_REGIONAL) && defined(VERSION_F2)
+    ListRefresh_Start(gNetFront, 1);
+#endif
 }
 
 /* Takes the server's answer with the lobbies: numbers each lobby from 1 and copies its status, player count and name
@@ -354,7 +367,7 @@ void PlazaMenu_StepChoose(NetF2Work *w) {
         }
         /* Confirm (button 0x20): pick, with the confirm sound (sound 1). A lobby tab other than the first whose
            scenario is not set (0 or 0xFF) buzzes instead (sound 5) and is not picked; the first tab never buzzes. */
-        if (input_pressed(0x20) != 0) {
+        if (input_pressed(PAD_OK) != 0) {
             c = w->menuCursor;
             if (c > 0 && c < rows && (gLobbyRowScenarios[c] == 0xFF || gLobbyRowScenarios[c] == 0)) {
                 request_bank12_sound_by_event(5);
@@ -364,7 +377,7 @@ void PlazaMenu_StepChoose(NetF2Work *w) {
             w->step2 = 0;
             w->unk98A = 0;
             request_bank12_sound_by_event(1);
-        } else if (input_pressed(0x10) != 0) {
+        } else if (input_pressed(PAD_BACK) != 0) {
             /* Cancel (button 0x10): back, with the cancel sound (sound 2). */
             request_bank12_sound_by_event(2);
             PlazaMenu_Return(w, 0);
@@ -382,12 +395,12 @@ void PlazaMenu_StepChoose(NetF2Work *w) {
                 w->menuCursor++;
                 request_bank12_sound_by_event(0);
             }
-        } else if (w->menuCursor >= rows + 1 && w->menuCursor <= rows + 5) {
+        } else if (w->menuCursor >= rows + 1 && w->menuCursor <= rows + F2_WEST(5, 3)) {
             /* On an entry: up (0x10001) moves to the next entry, down (0x20002) to the one before; up stops at the
                fifth entry, and down from the first entry reaches the place past the tabs. */
             if (input_pressed(0x10001) != 0) {
-                if (w->menuCursor == rows + 5) {
-                    w->menuCursor = rows + 5;
+                if (w->menuCursor == rows + F2_WEST(5, 3)) {
+                    w->menuCursor = rows + F2_WEST(5, 3);
                 } else {
                     w->menuCursor++;
                     request_bank12_sound_by_event(0);
@@ -445,7 +458,7 @@ void Lobby_LeaveForChosen(NetF2Work *w, NetF2Dialog *d) {
 void Lobby_EnterChosenClass(NetF2Work *w) {
     /* Clear the join's refusal reason, and set a work byte not known yet to -1. */
     w->unk1044 = 0;
-    FIELD(w, s8, 0x9A1) = -1;
+    FIELD(w, s8, NF2(0x9A1)) = -1;
     if (w->cur.cls == 0) {
         reset_to_frontend_mode_11(w);
         return;
@@ -514,6 +527,14 @@ void Room_StepEnterPickedLobby(NetF2Work *w) {
         gLobbyArea[0] = w->picks + 1;
         start_request_timeout();
         w->request = 5;
+#if defined(NETFRONT_REGIONAL)
+        /* the US and PAL discs set the step before the request */
+        w->step2++;
+        w->unk4AF = 0;
+        w->unk998 = 0x708;
+        w->unk1045 = 0;
+        cnLBS_LobbyEntry((u16)cnLbc_CheckInFloorOrder(1), LobbyEnter_TakeAnswerF2);
+#else
         cnLBS_LobbyEntry((u16)cnLbc_CheckInFloorOrder(1), LobbyEnter_TakeAnswerF2);
         w->step2++;
         /* Clear a mark RoomEntry_Restart sets when a request was cut short, start the 1-minute limit, and clear the
@@ -521,6 +542,7 @@ void Room_StepEnterPickedLobby(NetF2Work *w) {
         w->unk4AF = 0;
         w->unk998 = 0x708;
         w->unk1045 = 0;
+#endif
         break;
     case 1:
         wait_request_or_leave();
@@ -570,7 +592,7 @@ void RoomList_Open(NetF2Work *w) {
         w->unk446[3] = 0;
         w->unk446[2] = 0;
         w->unk45A = 0;
-        w->unk976 = 0;
+        w->madeRoom = 0;
         break;
     case 1:
         /* Step 1: empty the thirty room records (kept in PlazaInfo, a name that fits poorly) and a table of 30

@@ -13,6 +13,22 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [char_swap_item_with_player_f1.c](char_swap_item_with_player_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_SwapItemWithPlayer` | Swaps an item between two characters, or with the room (owner 0): tells the game who holds which now, tidies both bags, counts the swap for the results and ... |
+
+### [char_swap_item_with_player_f2.c](char_swap_item_with_player_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_SwapItemWithPlayer` | Swaps an item with another player's, tells the game who holds which now, tidies both bags, and shows the words |
+
 ### [item_actions.c](item_actions.c)
 
 | Function | What it does |
@@ -29,6 +45,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `ItemMenu_LoadActions` | Fills the item screen's list of actions (the eight places gItemCursor[8] to [15]) for the chosen item: the item's action group (the byte item.h names loadKind, ... |
 | `ItemMenu_RunSelected` | Runs the action the player chose on the item screen: the action's own function, found in the game's table of action functions (D_006D8B30), gets character o ... |
 | `func_005C2370` | An item screen action that does nothing and is over at once: always 1 |
+| `ItemMenu_RunCombine` | The item menu's "combine" choice: with one item picked, pressing the confirm button on a second item mixes or loads the two |
 | `ItemAction_ShowText` | The item screen's "check" action: shows the item's description text for 120 frames (4 seconds at 30 a second) |
 | `Item_UseAtSpotWithServer` | Using an item on something in the room in an online game of File 1, where the server decides whether the use counts |
 | `ItemMenu_UseSelected` | The item screen's "use" action: uses the chosen item on character o or on someone near, unless o is too busy to use an item now |
@@ -99,8 +116,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Item_TakeConfirmed` | Character o takes the room item it chose to pick up (o->pickUpItem), after the player confirmed |
-
-Drafts that do not match the game yet: `take_from_owner`, `Item_CombineRoomAndHeld`.
+| `take_from_owner` | Takes the item away from the player who had it (owner: their number + 1): out of a downed player's left-behind list, or out of their slots |
+| `Item_CombineRoomAndHeld` | Combines the room item item with the carried item held (owner: the player who had the room item, number + 1) |
 
 ### [item_actions_use_and_drop.c](item_actions_use_and_drop.c)
 
@@ -111,11 +128,27 @@ Drafts that do not match the game yet: `take_from_owner`, `Item_CombineRoomAndHe
 | `Char_UseItem` | Character o uses item with other (as when ammunition fills a weapon): the count moves between them |
 | `func_005C41A0` | Lets player o move again once the map screen closes |
 
+### [item_select_use_action_f2.c](item_select_use_action_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Item_SelectUseAction` | Starts the action that goes with the item in the hand: a shot, a throw, a blow, loading, or something special to the character |
+
 ### [item_use_prompt.c](item_use_prompt.c)
 
 | Function | What it does |
 |---|---|
 | `Job_StepStoryFlagQuestion` | Asks the player a yes-or-no question, and on a yes sets a story flag |
+
+### [item_use_selected_f1.c](item_use_selected_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Item_UsePickedSlot` | Uses the item in slot `slot` on the one who holds it, or gives it to the character nearest to that one, who turns to it first |
 
 ### [item_use_selected_f2.c](item_use_selected_f2.c)
 
@@ -124,6 +157,14 @@ Drafts that do not match the game yet: `take_from_owner`, `Item_CombineRoomAndHe
 | Function | What it does |
 |---|---|
 | `Item_UsePickedSlot` | Uses the item in slot `slot` on the one who holds it, or gives it to the character nearest to that one, who turns to it first |
+
+### [menu_run_pick_up_question_f1.c](menu_run_pick_up_question_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Menu_RunPickUpQuestion` | Runs the question that comes up when a character reaches for an item, one frame at a time |
 
 ### [report_item_transfer_f2.c](report_item_transfer_f2.c)
 

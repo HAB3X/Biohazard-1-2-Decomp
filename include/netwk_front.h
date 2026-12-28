@@ -133,9 +133,9 @@ typedef struct NetFrontWork {
     u8 unk97F[0x981 - 0x97F];
     u8 unk981;                      /* 0x981: a message is waiting */
     s8 unk982;                      /* 0x982: frames it shows, counted up to 0 */
-    u8 unk983[0xF0A - 0x983 + NETFRONT_US(BY_GAME(0x50, 0x70))];
-    char memberId[0xF26 - 0xF0A];   /* 0xF0A: the member ID the user search typed or picked (8 bytes), then that
-                                       member's saved comment (at 0xF12) */
+    u8 unk983[0xF0A - 0x983 + NETFRONT_US(BY_GAME(0x48, 0x70))];
+    /* 0xF0A: the member ID the user search typed or picked (8 bytes), then that member's saved comment (at 0xF12) */
+    char memberId[0xF26 - 0xF0A + NETFRONT_US(BY_GAME(8, 0))];
     char messageText[0xFA6 - 0xF26]; /* 0xF26: the message the user search sends to that member */
     s8 lobbyListOpen;               /* 0xFA6: 1 while the lobby list is up, so a screen that returns goes back to it
                                        (gLobbyListOpen); signed, as the screens that test it read it */
@@ -166,7 +166,7 @@ typedef struct NetPlazaInfo {
 /* One room listed by a lobby screen (0x3A8 bytes). */
 typedef struct NetRoomRec {
     u8 unk0[0x280];
-    char name[8];                   /* 0x280 */
+    char name[US_F1(0x10, 8)];                   /* 0x280 */
     char unk288[0x14];              /* 0x288 */
     u8 info[0xF0];                  /* 0x29C: its first 0xD0 are copied to gScreenWorkMem + 0xDD6C0 for the match */
     u8 unk38C;                      /* 0x38C */
@@ -178,7 +178,7 @@ typedef struct NetRoomRec {
 typedef struct {
     char from[50][0x10];            /* 0x0 */
     char name[50][0x11];            /* 0x320 */
-    char line[50][0x29];            /* 0x672 */
+    char line[50][F2_WEST(0x29, 0x31)];            /* 0x672 */
     s32 next;                       /* 0xE74: the entry being filled (advance_chat_window_line moves it on) */
     s32 unkE78;
     s32 unkE7C;
@@ -192,16 +192,16 @@ typedef struct {
 typedef struct NetListedView {
     u8 unk0[0x448 + BY_GAME(0, 4)];
     s8 unk448;                      /* 0x448: the listed room picked */
-    u8 unk449[0x496 - 0x449];
+    u8 unk449[0x496 - 0x449 + NETFRONT_US(8)];
     s8 unk496;                      /* 0x496 */
     s8 unk497;                      /* 0x497: the member being sent our data */
-    u8 unk498[0x8D6 - 0x498 + BY_GAME(0, 0x25) + NETFRONT_US(8)];
+    u8 unk498[0x8D6 - 0x498 + BY_GAME(0, 0x25)];
     s8 choice;                      /* 0x8D6: the menu entry (RoomListMenu_Run) */
     s8 cur;                         /* 0x8D7: the room shown */
     s8 unk8D8;                      /* 0x8D8 */
-    u8 unk8D9[0x19DC - 0x8D9 + BY_GAME(0, 0x21F) + NETFRONT_US(BY_GAME(0x50, 0x70))];
+    u8 unk8D9[0x19DC - 0x8D9 + BY_GAME(0, 0x21F) + NETFRONT_US(BY_GAME(0x1F0, 0x210))];
     char own[0x10];                 /* 0x19DC: compared with the rooms' names to find ours (Room_FillOwnRecord) */
-    u8 unk19EC[0x1AC0 - 0x19EC];
+    u8 unk19EC[0x1AC0 - 0x19EC - US_F1(8, 0)];
     s16 unk1AC0;                    /* 0x1AC0: copied to the front work's unkC (take_match_characters) */
     s16 unk1AC2;                    /* 0x1AC2: to unk9 */
     s16 unk1AC4;                    /* 0x1AC4: to unk8 */
@@ -237,10 +237,14 @@ typedef struct {
     s16 kind;                       /* 0xCA */
     s16 sub;                        /* 0xCC */
     s16 scenario;                   /* 0xCE */
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)
+    s16 unkD0;                      /* 0xD0: US File 1 only, cleared by Room_Enter */
+    s16 unkD2;                      /* 0xD2 */
+#endif
 } NetMiniData;
 
 /* Where the front work keeps our short record (NetMiniData), sent when we enter or make a room. */
-#define NET_FRONT_MINI_DATA BY_GAME(0x19F8, 0x1C40)
+#define NET_FRONT_MINI_DATA BY_GAME(F1_US(0x19F8, 0x1BE8), 0x1C40)
 
 /* a player's character record in the match data (0x820 bytes each) */
 typedef struct {
@@ -248,7 +252,7 @@ typedef struct {
     u8 unk1;
     u8 unk2;
     s8 unk3;                        /* 0x03: set when the record is filled */
-    char name[0x10];                /* 0x04 */
+    char name[US_F1(0x20, 0x10)];               /* 0x04 */
     s32 sent;                       /* 0x14: bytes of unk20 sent (Room_SendMatchData) */
     u8 unk18[4];
     s32 unk1C;                      /* 0x1C */
@@ -292,14 +296,14 @@ typedef struct {
 /* A mail's line in the front work (0x9D bytes). */
 typedef struct {
     u8 unread;
-    char id[8];                     /* 0x01: the sender's id */
+    char id[F1_US(8, 0x10)];                     /* 0x01: the sender's id */
     char name[0x14];                /* 0x09: the sender's name */
     char text[0x80];                /* 0x1D: the body, four lines of 0x30 columns at most */
 } NetMailLine;
 
 /* The front end work as File 1's mail list sees it (the US layout is not checked). */
 typedef struct {
-    u8 unk0[0x980];
+    u8 unk0[NFU(0x980)];
     u8 count;                       /* 0x980: the mails listed */
     u8 unk981[3];
     NetMailLine line[8];            /* 0x984 */
@@ -315,7 +319,20 @@ typedef struct NetResult {
     s8 val;
     u8 unk1[5];
     u16 unk6;           /* 0x6: some callbacks use it as scratch for a room number */
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)
+    s32 us8;
+#endif
 } NetResult;
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)
+#define NET_RES_T NetResult *
+#define NET_RES(res) NetResult *res##_at
+#define NET_RES_TAKE(res) NetResult res = *res##_at;
+#else
+#define NET_RES_T NetResult
+#define NET_RES(res) NetResult res
+#define NET_RES_TAKE(res)
+#endif
+#define NET_ROOMS_STEP(w)
 
 /* A block of front-end values the original keeps as one object (0x0062EB90 in File 1, 0x0062E778 in File 2): the
    code reads its members again after a store, as MWCC does only for an object bigger than 8 bytes.
@@ -330,5 +347,14 @@ typedef struct NetFrontVars {
     f32 progress;       /* 0x0C the progress bar's value, 0 to 100; 255 dismisses it */
 } NetFrontVars;         /* 0x10 */
 extern NetFrontVars gNetFrontVars;
+
+#if defined(NETFRONT_REGIONAL) && defined(VERSION_F2)
+/* The US and PAL discs of File 2 ask the server for the shown list again at intervals
+   (regional/). */
+void ListRefresh_Tick(void *w);
+void ListRefresh_Start(void *w, s32 kind);
+void ListRefresh_Stop(void *w);
+void ListRefresh_Take(void *w, s32 which);
+#endif
 
 #endif

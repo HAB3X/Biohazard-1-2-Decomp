@@ -83,6 +83,106 @@ void Thanatos_SetUp(Thing *t) {
     D_0023B298[t->act[1]](t);
 }
 
+/* Action 0, step 0: sets it up when it appears. It targets the first player in play, builds its matrix, clears its
+   steps and timers, then starts the action its spawn kind (0xC2B) asks for: 0 waiting (action 5), 1 to 3 out of view
+   in action 9 or its current action (1 also sets three values of its enemy set), 4 hidden, any other waiting in
+   sub-step 1. Then it sets its first motion, its hp, its shadow, its hit spheres (D_0023B318) and collision.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
+void Thanatos_Init(Thing *t) {
+    t->enemyFlags &= ~0x20;
+    t->target = gThanatosTarget = &gPlayers[Enemy_FindFirstPlayerInPlay(t)];
+    FIELD(t, u8, VER(0xD25, 0xD3D)) = 0;
+    t->unkD68 = 0;
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
+    t->visible = 0;
+    t->castsShadow = 0;
+    t->unk_D4A = 1;
+    memset(t->prevAct, 0, 4);
+    memset(&t->timer0, 0, 8);
+    t->timer0 = (60 / gFrameStep) * gEnemySets[t->set].startDelay;
+    t->timer0 = 0xB4 / gFrameStep; /* the line above is overwritten at once */
+    t->enemyFlags |= 0x201;
+    t->turnSpeed = 0x71C;
+    t->turnSpeed2 = 0x71C;
+    FIELD(t, s16, VER(0xD52, 0xD6A)) = 1;
+    FIELD(t, s16, VER(0xD54, 0xD6C)) = 0;
+    switch (t->unkC2B) {
+    case 0:
+        t->act[0] = THANATOS_ACT_WAIT;
+        t->act[1] = 0;
+        t->act[2] = 0;
+        t->act[3] = 0;
+        t->visible = 1;
+        t->castsShadow = 1;
+        break;
+    case 1:
+        t->act[1] = 1;
+        t->act[2] = 0;
+        t->act[3] = 0;
+        t->moveFlags = 0xF;
+        t->noHitTimer = 0xFF;
+        t->timer0 = 0xA;
+        D_0071A040[t->set].v = 0x12C0;
+        D_0071A044[t->set].v = 0;
+        D_0071A048[t->set].v = 0x21FC;
+        break;
+    case 2:
+        t->act[0] = THANATOS_ACT_COME_INTO_ROOM;
+        t->act[1] = 0;
+        t->act[2] = 0;
+        t->act[3] = 0;
+        t->moveFlags = 0xF;
+        t->noHitTimer = 0xFF;
+        break;
+    case 3:
+        t->act[0] = THANATOS_ACT_COME_INTO_ROOM;
+        t->act[1] = 1;
+        t->act[2] = 0;
+        t->act[3] = 0;
+        t->moveFlags = 0xF;
+        t->noHitTimer = 0xFF;
+        break;
+    case 4:
+        Thanatos_Hide(t);
+        break;
+    default:
+        t->act[0] = THANATOS_ACT_WAIT;
+        t->act[1] = 0;
+        t->act[2] = 1;
+        t->act[3] = 0;
+        t->visible = 1;
+        t->castsShadow = 1;
+        break;
+    }
+    Thanatos_SetMotion(t, 0, 0, 0.0f, 0.0f);
+    t->moveScale = 1.0f;
+    t->unkC80 = 0;
+    FIELD(t, s16, 0x520) = -1;
+    t->knockDown = 0;
+    FIELD(t, u8, VER(0xD67, 0xD83)) = 0;
+    t->nextNode = 0;
+    t->node = 0;
+    t->targetIndex = 0;
+    t->maxHp = t->hp;
+    for (gSharedLoopCounter = 0; gSharedLoopCounter < ((u8 *)t->anims)[1]; gSharedLoopCounter++) {
+        t->motionTracks[gSharedLoopCounter].unk1B = 0;
+    }
+    FIELD(t, u8, VER(0xD31, 0xD49)) = 8;
+    FIELD(t, u8, VER(0xD43, 0xD5B)) = 0xC;
+    t->shadowDef = D_00707D70[0];
+    t->hitShape = D_0023B318[0];
+    *(Vec4f *)&t->postureQuat = **D_006F4D2C[0];
+    *(Vec4f *)t->sphere = *(Vec4f *)&t->postureQuat;
+    *(Vec4f *)t->prevSphere = *(Vec4f *)t->sphere;
+    t->collMask = 0x20FFFF;
+    t->collMask2 = 0;
+    t->unk551 = 0x10;
+    t->lookBone = 0x16;
+    t->unkC84 = 1;
+}
+
 /* Action 10, hidden: Thanatos is not drawn and nothing can touch it.
    Runs every frame it is in action 10 (Thanatos_Hide puts it there when its room is not the one being played).
    Name: worked out from what it does.
@@ -96,8 +196,8 @@ void Thanatos_Hidden(Thing *t) {
 }
 
 /* Action 1, roaming: runs its roam step, from the table jtbl_00707AE0: 0 Thanatos_WanderStep (walking its route),
-   1 Thanatos_TurnAndWaitStep (turning round), 2 and 3 func_006BFE80 and 4 func_006C0220 (still in machine code;
-   step 4 takes it to a jump spot, func_006C0840).
+   1 Thanatos_TurnAndWaitStep (turning round), 2 and 3 Thanatos_StepWalkAbout and 4 Thanatos_StepGoToSpot (step 4
+   takes it to a jump spot, func_006C0840).
    Runs every frame it is in action 1, from its action table; you see it stalk the room.
    Name: worked out from what it does.
    Games: File 1 only.
@@ -235,7 +335,7 @@ void Thanatos_BurstIntoRoom(Thing *t) {
     switch (t->act[2]) {
     /* Piece 0: play the burst; at frame 26, the room's flag and the camera. */
     case 0:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 26.0f)) {
             t->act[2]++; /* on to the next piece */
             switch (t->room) {
@@ -252,7 +352,7 @@ void Thanatos_BurstIntoRoom(Thing *t) {
         break;
     /* Piece 1: at the motion's 0x40 event mark (where it may end), stand (motion 3) for 2 seconds. */
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if ((s8)t->layers[0].unk4[9] & 0x40) {
             t->act[2]++; /* on to the next piece */
             t->timer0 = 120 / gFrameStep;
@@ -261,7 +361,7 @@ void Thanatos_BurstIntoRoom(Thing *t) {
         break;
     /* Piece 2: then choose again, forgetting everyone so it looks afresh. */
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (--t->timer0 <= 0) {
             Thanatos_ChooseNext(t);
             Enemy_ForgetTargets(t);
@@ -392,7 +492,7 @@ void Thanatos_SlideToSavedSpot(Thing *t) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->slideStep, t->pos);
         t->rot[1] += t->slideTurn;
         n = t->slideTime - 1;
@@ -411,13 +511,109 @@ void Thanatos_SlideToSavedSpot(Thing *t) {
     }
 }
 
+/* The update of a Thanatos with a def entry (a scripted one), once a frame. Like Thanatos_Update it saves where it
+   was (and notes in gThanatosMoved whether it moved), clears the frame's flags and motion move, measures how far its
+   target is, watches for the players (not in actions 3 and 4) and answers a pending hit (not in actions 0 and 4), but
+   it takes its collision sphere from the model's data until unkC80 is set, runs the functions of D_00709210, keeps
+   the dead flags (0x201) in step with its health, and counts down unkD48 and unk_D50. It roars every 30 frames.
+   File 2 also sets byte 0xC4A, notes in byte 0xD81 whether unkD48 is counting, and sends byte 0xC54 on itself.
+   Games: File 1 only.
+   Versions: Japanese. */
+/* match: the action tests are && chains, not switches.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
+void Thanatos_UpdateScripted(Thing *t) {
+#ifdef VERSION_F2
+    FIELD(t, u8, 0xC4A) = 1;
+#endif
+    gScriptedThanatosTarget = t->target;
+    if (t->pos[0] == t->prevPos[0] && t->pos[2] == t->prevPos[2]) {
+        gThanatosMoved = 0;
+    } else {
+        gThanatosMoved = 1;
+    }
+    *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
+    *(ThanatosRot4 *)t->prevRot = *(ThanatosRot4 *)t->rot;
+    t->moveFlags = 0x10;
+    t->tellOthers = 0;
+    t->enemyFlags &= ~0x201;
+    t->noHitTimer = 0;
+    t->noFloor = 0;
+    t->skipRootMotion = 0;
+    gThanatosUseMotionStep = 0;
+    t->rootMove[0] = t->rootMove[1] = t->rootMove[2] = 0.0f;
+    if ((s8)t->unkC80 == 0) {
+        *(Vec4f *)&t->postureQuat = *D_006F4D2C[0][1];
+        *(Vec4f *)t->sphere = *(Vec4f *)&t->postureQuat;
+        *(Vec4f *)t->prevSphere = *(Vec4f *)t->sphere;
+    }
+    if ((gScriptedThanatosTarget = t->target) != NULL) {
+        t->targetDist = Enemy_GetPlayerDistance(t, gScriptedThanatosTarget->kind);
+    }
+    if (t->act[0] != THANATOS_ACT_HURT && t->act[0] != THANATOS_ACT_SLIDE_TO_SAVED_SPOT) {
+        Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0);
+    }
+    if (t->act[0] != THANATOS_ACT_SET_UP && t->act[0] != THANATOS_ACT_SLIDE_TO_SAVED_SPOT && t->hitPending != 0) {
+        Thanatos_TakeHitB(t);
+    }
+    Enemy_DecayKnockDown(t);
+    if (t->hp <= 0) {
+        t->enemyFlags |= 0x201;
+    } else {
+        t->enemyFlags &= ~0x201;
+    }
+    D_00709210[t->act[0]](t);
+    if (t->unk_4 != 0) {
+        Enemy_SpawnEffect80OnBody(t);
+    }
+    if (t->skipRootMotion == 0) {
+        if (gThanatosUseMotionStep != 0) {
+            Actor_MoveByMotionStep((DrawObjFull *)t);
+        } else {
+            Char_RotatedDisplacement((DrawObjFull *)t);
+        }
+    } else {
+        memset(t->vel, 0, 12);
+    }
+    if (t->unkD48 > 0) {
+#ifdef VERSION_F2
+        FIELD(t, u8, 0xD81) = 1; /* File 2 also notes whether it is counting */
+#endif
+        t->unkD48--;
+    } else {
+#ifdef VERSION_F2
+        FIELD(t, u8, 0xD81) = 0;
+#endif
+        t->unkD48 = 0;
+    }
+    if (--t->unk_D4A <= 0) {
+        t->unk_D4A = 30;
+        request_spatial_actor_sound_bank12((DrawObjFull *)t, 6, 0);
+    }
+    if (t->unk_D50 != 0) {
+        if (--t->unk_D50 <= 0) {
+            t->unk_D50 = 0;
+        }
+    }
+    Thanatos_TurnHeadToTarget(t, 1);
+    Thanatos_StepRampValue(t);
+    Enemy_AddToHittableList(t);
+    Scr_StepNodeAnglePair(t);
+    Actor_StepCameraSequence(t);
+#ifdef VERSION_F2
+    /* File 2 copies byte 0xC54 to 0xBCC and sends it on itself */
+    FIELD(t, u8, 0xBCC) = FIELD(t, u8, 0xC54);
+    Enemy_SendChangedMessage(t, FIELD(t, s8, 0xC54));
+#else
+    func_006D34D0(t);
+#endif
+}
+
 
 f32 Enemy_GetPlayerDistance(Thing *t, s8 p);
-void Actor_MoveByMotionStep(Thing *t);
-void Char_RotatedDisplacement(Thing *t);
-void request_spatial_actor_sound_bank12(Thing *t, s32 se, s32 unused);
 void forward_actor_6f18a0_one(Thing *t);
-s32 Enemy_IsSetInOtherRoom(Thing *t);
+s32 Enemy_IsSetInOtherRoom(DrawObjFull *t);
 
 /* Thanatos's whole frame: everything it does starts here.
    Runs every frame for each Thanatos in play, from row 22 of the enemy update table D_006D7110.
@@ -498,9 +694,9 @@ void Thanatos_Update(Thing *t) {
     Thanatos_ShowModelParts(t);
     if (t->skipRootMotion == 0) {
         if (D_0023BFE0 != 0) {
-            Actor_MoveByMotionStep(t);
+            Actor_MoveByMotionStep((DrawObjFull *)t);
         } else {
-            Char_RotatedDisplacement(t);
+            Char_RotatedDisplacement((DrawObjFull *)t);
         }
     } else {
         memset(t->vel, 0, 12);
@@ -508,13 +704,14 @@ void Thanatos_Update(Thing *t) {
     if (t->act[0] != THANATOS_ACT_HIDDEN) {
         if (--t->unk_D4A <= 0) {
             t->unk_D4A = 30;
-            request_spatial_actor_sound_bank12(t, 6, 0);
+            request_spatial_actor_sound_bank12((DrawObjFull *)t, 6, 0);
         }
     }
     Thanatos_TurnHeadToTarget(t, 0);
     Enemy_AddToHittableList(t);
     forward_actor_6f18a0_one(t);
-    if (t->act[0] != THANATOS_ACT_SET_UP && t->act[0] != THANATOS_ACT_HIDDEN && Enemy_IsSetInOtherRoom(t)) {
+    if (t->act[0] != THANATOS_ACT_SET_UP && t->act[0] != THANATOS_ACT_HIDDEN &&
+        Enemy_IsSetInOtherRoom((DrawObjFull *)t)) {
         Thanatos_Hide(t);
     }
 }

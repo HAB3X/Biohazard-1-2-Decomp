@@ -214,11 +214,11 @@ void Enemy30_JumpIn(Enemy *t) {
             t->pos[1] = t->unk170;
             switch_motion_with_action_blend(t, 7);
         } else {
-            Actor_AdvanceMotionTracks(t, v->rate); /* move the animation on by one frame */
+            Actor_AdvanceMotionTracks((DrawObjFull *)t, v->rate); /* move the animation on by one frame */
         }
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             set_action_and_step_keeping_previous(t, 1, 1);
         }
         break;
@@ -273,11 +273,11 @@ void Enemy30_JumpAndLatch(Enemy *t) {
                 (s8)Enemy30_PickFreeSlot(t)) {
                 set_action_and_step_keeping_previous(t, 2, 1);
             }
-            Actor_AdvanceMotionTracks(t, v->rate); /* move the animation on by one frame */
+            Actor_AdvanceMotionTracks((DrawObjFull *)t, v->rate); /* move the animation on by one frame */
         }
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             set_action_and_step_keeping_previous(t, 1, 4);
         }
         break;
@@ -313,7 +313,7 @@ static inline void update_attachment(Enemy *t, Enemy *target) {
         t->act[2]++; /* on to the next piece */
     } else if (t->timer0 < 0) {
         t->act[2]++; /* on to the next piece */
-    } else if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+    } else if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
         if (--t->timer1 < 0) {
             t->act[2]++; /* on to the next piece */
         } else if (t->timer1 % 5 == 0) {
@@ -393,11 +393,11 @@ void Enemy30_HoldOn(Enemy *t) {
             t->pos[1] = t->unk170;
             switch_motion_with_action_blend(t, 7);
         } else {
-            Actor_AdvanceMotionTracks(t, v->rate); /* move the animation on by one frame */
+            Actor_AdvanceMotionTracks((DrawObjFull *)t, v->rate); /* move the animation on by one frame */
         }
         break;
     case 4:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 set_action_and_step_keeping_previous(t, 1, 4);
             } else {
@@ -533,7 +533,14 @@ typedef union {
     s32 bone[4];
 } PartnerBones;
 
+/* The second of the two bones each place sits between.
+   Games: File 1 only.
+   Versions: Japanese. */
+#ifdef VERSION_F2
 extern PartnerBones D_006DAE00;
+#else
+PartnerBones D_006DAE00 = { .bone = { 8, 5, 9, 6 } };
+#endif
 
 /* Tilts the enemy (rot[0]) to lie along a line on the target's body, so that it clings flat to an arm or the back:
    the line is first seen from the target's front (turned back by its heading), then its slope (flArcTan2, in radians,
@@ -722,7 +729,7 @@ void Enemy30_LeapAtTarget(Enemy *t) {
         switch_motion_with_action_blend(t, 5);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
         }
         break;
@@ -749,7 +756,7 @@ void Enemy30_LeapAtTarget(Enemy *t) {
         Vec3_Add(t->pos, t->pos, &v->velocity.x);
         v->velocity.y -= t->accel[1];
         floorY = t->floorY;
-        if (Actor_AdvanceMotionTracks(t, v->rate) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, v->rate) > 0) {
             t->act[2]++; /* on to the next piece */
         } else if (t->motionTracks[0].frame >= 14.0f) {
             if (t->timer3 == 0) {
@@ -776,7 +783,7 @@ void Enemy30_LeapAtTarget(Enemy *t) {
         switch_motion_with_action_blend(t, 7);
         break;
     case 5:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             set_action_and_step_keeping_previous(t, 1, 4);
         }
         break;
@@ -854,10 +861,10 @@ void Enemy30_FallOffTarget(Enemy *t) {
             t->act[2]++; /* on to the next piece */
             t->pos[1] = t->floorY;
         }
-        Actor_AdvanceMotionTracks(t, v->rate); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, v->rate); /* move the animation on by one frame */
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 set_action_and_step_keeping_previous(t, 4, 0);
             } else {

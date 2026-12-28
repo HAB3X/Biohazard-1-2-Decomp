@@ -4,9 +4,9 @@
 
 #include "common.h"
 
-extern s8 D_0023BE80; /* how many bytes D_0070E4F0 holds */
-extern s8 D_0070E4F0[];
-extern s8 D_0023BE84; /* how many bytes D_0070E510 holds */
-extern s8 D_0070E510[];
+extern s8 gMsgTakenCount; /* how many bytes gMsgTakenCharacters holds */
+extern s8 gMsgTakenCharacters[];
+extern s8 gMsgNamedCount; /* how many bytes gMsgNamedCharacters holds */
+extern s8 gMsgNamedCharacters[];
 
 #endif

@@ -245,7 +245,7 @@ u8 *read_usb_keyboard(void) {
     if (gUsbKbLibStarted == 0) {
         return NULL;
     }
-#ifdef VERSION_F2
+#if defined(VERSION_F2) && !defined(VERSION_F2_PAL)
     memset(gUsbKbLastRead, 0, sizeof(UsbKbData));
 #endif
     /* Not set up yet (a keyboard plugged in late): do one step of the second set-up list instead of reading. */
@@ -262,6 +262,9 @@ u8 *read_usb_keyboard(void) {
     sceUsbKbRead(0, &gUsbKbRead);
     memcpy(gUsbKbLastRead, &gUsbKbRead, sizeof(UsbKbData));
     sceUsbKbSync(0, &result);
+#ifdef VERSION_F2_PAL
+    memcpy(gUsbKbLastRead, gUsbKbLastRead, sizeof(UsbKbData));
+#endif
     /* No key is down. */
     if (gUsbKbRead.len == 0) {
         return NULL;
@@ -271,7 +274,11 @@ u8 *read_usb_keyboard(void) {
     D_00322598[0] = &D_0023BC98; /* the place of a word in the game's data (D_0023BC98, use not known yet) */
     gUsbKbKeys[0] = gUsbKbRead.mkey;
     gUsbKbKeys[1] = gUsbKbRead.led;
+#ifdef VERSION_F2_PAL
+    for (i = 0; i <= 6; i++) {
+#else
     for (i = 6; i >= 0; i--) {
+#endif
         gUsbKbKeys[2 + i] = gUsbKbRead.keycode[i];
     }
     return gUsbKbKeys;
@@ -302,3 +309,12 @@ s32 UsbKb_SkipStep(s8 *step) {
     (*step)++;
     return 1;
 }
+
+#ifndef VERSION_F2
+/* The set-up steps at start-up, in order.
+   Games: File 1 only.
+   Versions: Japanese. */
+KbStep jtbl_00219060[6] = {
+    UsbKb_SkipStep, UsbKb_StartLibrary, UsbKb_WaitForKeyboard, UsbKb_SetLeds, UsbKb_Configure, UsbKb_FinishSetup,
+};
+#endif

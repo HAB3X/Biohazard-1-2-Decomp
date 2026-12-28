@@ -84,18 +84,35 @@ s32 CpInetNdgSetConfig(s32 *addrMask) {
     return -(Ave_Ifconfig(addr, netmask, addr | ~(addr & netmask)) < 0);
 }
 
+#ifdef VERSION_F1_US
+/* CpInetNdgGetStatus: network layer, Ethernet (NDG) get status.
+   In the US and PAL builds the wrapper's result is the value itself: *buf gets it, and a negative one is an error.
+   Games: File 1 only.
+   Versions: The USA releases only. */
+s32 CpInetNdgGetStatus(void *buf) {
+    s16 result = Ave_DgGetOption();
+
+    if (result < 0) {
+        return -1;
+    }
+    *(s32 *)buf = result;
+    return 0;
+}
+#else
+
 /* CpInetNdgGetStatus (CpInet: the game's internet calls; Ndg: the network cable, Ethernet). Reads the cable link's
    status, AVE's setting number 8 (a 4-byte number), into buf. The Ethernet job (prot_01) reads it once the link is up:
    0 there stops the connection with an error, so a number other than 0 says the link works. Answers 0 when exactly 4
    bytes came back, else -1.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 1's USA releases. */
 // src: MH2 0x00308810
 // src: MH1 0x00236520
 s32 CpInetNdgGetStatus(void *buf) {
     return -(Ave_DgGetOption(8, sizeof(s32), buf) != 4);
 }
+#endif
 
 /* Reads the address and netmask that DHCP (the router handing out an address) gave the console: the address into
    addrMask[0], the netmask (which addresses count as the same home network) into addrMask[1]. The third value AVE gives

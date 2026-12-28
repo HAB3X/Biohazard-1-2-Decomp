@@ -23,10 +23,8 @@ typedef struct {
 typedef struct {
     u8 pad0[VER(0xD58, 0xD74)];
     f32 jump[3];        /* 0xD58 */
-#ifdef VERSION_F2
-    u8 unkD80[0xD88 - 0xD80];
-    u8 routeNode;       /* 0xD88 */
-#endif
+    u8 unkD64[8];       /* 0xD64, File 2 0xD80 */
+    u8 routeNode;       /* 0xD6C, File 2 0xD88 */
 } ThanatosJumpView;
 
 #endif

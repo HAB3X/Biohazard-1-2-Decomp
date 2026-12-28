@@ -161,7 +161,7 @@ Source: File 1: `gZombieGrabSteps` in `src/game/enemies/zombie/substeps_f1.c`; F
 | 9 (0x9) | `Zombie_TurnAttack` | same | Action 2, step 9, turning round to attack: runs its current piece (gZombieTurnAttackPieces). |
 | 10 (0xA) | `Zombie_Drop` | same | Action 2, step 0xA (dropping to the floor): sets its movement flags, marks it as off the floor, makes it unhittable and runs the function of its current sub-step. |
 | 11 (0xB) | `Zombie_Swipe` | same | Action 2, step 0xB (a swipe): sets its movement flags, makes it unhittable and runs the function of its current sub-step. |
-| 12 (0xC) | `Zombie_TurnSwipe` | `f2_func_0067C1A0` | File 1: Action 2, step 12, turning round to swipe: runs its current piece (gZombieTurnSwipePieces). File 2: Runs the step from jtbl_00726BE0: func_0067C1C0, func_0067C260, f2_func_0067C2D0, Zombie_TurnToSavedFacingFast and Zombie_FinishMotionFast. |
+| 12 (0xC) | `Zombie_TurnSwipe` | `f2_func_0067C1A0` | File 1: Action 2, step 12, turning round to swipe: runs its current piece (gZombieTurnSwipePieces). File 2: Runs the step from jtbl_00726BE0: func_0067C1C0, Zombie_TurnSwipeTurn, f2_func_0067C2D0, Zombie_TurnToSavedFacingFast and Zombie_FinishMotionFast. |
 
 ### The steps of action 3
 
@@ -247,7 +247,7 @@ Source: File 1: `gZombieHiddenSteps` in `src/game/enemies/zombie/step_tables_f1.
 | 38 (0x26) | `Zombie_LieThenStart` | same | Shows the actor in motion 0x13 until its enemy set is triggered, then counts down the set's wait and moves it to action 1, substate 0x22. |
 | 39 (0x27) | `Zombie_LieThenStartOtherPose` | same | Shows the actor in motion 0x12 until its enemy set is triggered, then counts down the set's wait and moves it to action 1, substate 0x23. |
 | 40 (0x28) | `Zombie_EndActionStep` | `func_006825F0` | For steps File 2 does not use: picks what to do next. (File 2: no C yet) |
-| 41 (0x29) | `Zombie_EndActionStep` | `func_006829C0` | File 1: For steps File 2 does not use: picks what to do next. File 2: Plays motion 0 and switches func_00688440's per-frame work on and off with pad button 0x100; switching it off runs func_00688410 and starts motion 2, then 0. |
+| 41 (0x29) | `Zombie_EndActionStep` | `Zombie_HeadTurnTestStep` | File 1: For steps File 2 does not use: picks what to do next. File 2: Plays motion 0 and switches func_00688440's per-frame work on and off with pad button 0x100; switching it off runs func_00688410 and starts motion 2, then 0. |
 | 42 (0x2A) | `Zombie_EndActionStep` | same | For steps File 2 does not use: picks what to do next. |
 | 43 (0x2B) | `Zombie_EndActionStep` | same | For steps File 2 does not use: picks what to do next. |
 | 44 (0x2C) | `Zombie_EndActionStep` | same | For steps File 2 does not use: picks what to do next. |

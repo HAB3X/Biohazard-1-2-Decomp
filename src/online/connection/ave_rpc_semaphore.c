@@ -37,12 +37,14 @@ void Ave_SifCallRpcSemaSignal(void) {
     SignalSema(Inet_rpc_sema[0]);
 }
 
+#ifndef VERSION_F1_US   /* in regional/network for the US and PAL builds */
+
 /* Ave_TcpClose: asks the network program to close one internet connection (Ave: AVE TCP network module). In: sock, the
    connection's number. Out: the network program's answer; below 0 is a failure. CpInetTcpClose calls it when the
    game disconnects and closes its connections.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 1's USA releases. */
 // src: MH1 0x00234110
 s16 Ave_TcpClose(s16 sock) {
     s16 r;
@@ -55,3 +57,4 @@ s16 Ave_TcpClose(s16 sock) {
     Ave_SifCallRpcSemaSignal();
     return r;
 }
+#endif

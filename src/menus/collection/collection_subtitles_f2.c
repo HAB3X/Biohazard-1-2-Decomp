@@ -21,6 +21,11 @@
 
 extern s32 gOptionsWorkMemory[];        /* File 2's gOptions (Options) at 0x5C; include/options.h lacks File 2's
                                            layout */
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+#define WORK_MEMORY gOptionsWorkMemory[0]
+#else
+#define WORK_MEMORY (*(s32 *)0x3137FC)
+#endif
 void flMemcpy(void *dst, const void *src, s32 n);
 
 /* A packed table being appended to (24-byte records, their offsets relative to its base). */
@@ -45,6 +50,8 @@ void clear_message_queue(void);
 void create_text_message_unless_suppressed(s32 a, s32 b, u8 *c, s32 d, s32 e, u8 *f);
 char **QuitConfirm_GetText(void);
 void MovieSubtitles_RunFrame(void);
+#define SUB_ENTRY *entry
+#define LOCAL_NAME(name) (name)
 
 /* Loads the chosen scenario's subtitle text file (the folder D_0056C040 names, then "dm", the scenario's number and
    ".bin") into out; with no file it marks out empty (its first 4 bytes 0). Its name says picture, but it loads the text
@@ -56,7 +63,7 @@ void Scenario_LoadPicture(s32 *out) {
     char path[256];
 
     sprintf(path, D_0056C030, D_0056C040, gOptionsScenario[0]);
-    if (gfx_decode_image_dispatch(path, out, 0x10001, 0) <= 0) {
+    if (gfx_decode_image_dispatch(LOCAL_NAME(path), out, 0x10001, 0) <= 0) {
         *out = 0;
     }
 }
@@ -153,7 +160,7 @@ void MovieSubtitles_Start(s32 scenario, s32 nameFirst, s32 nameSecond, s32 nameL
         for (i = 0; i < n; i++) {
             /* The work memory again, 64 KB (0x10000) in. match: the original reads the work memory's place
                (gOptionsWorkMemory[0]) by its fixed address, 0x3137FC, so this does too. */
-            file = (u8 *)(*(s32 *)0x3137FC + 0x10000);
+            file = (u8 *)(WORK_MEMORY + 0x10000);
             {
                 SubtitleAdd *f = &D_00568950[i];
                 s32 mb = f->b;
@@ -248,6 +255,13 @@ s32 SubtitlePack_ReadHeader(u8 *file, PackTable *t) {
     t->rec = file + 4;
     return 0;
 }
+#ifdef VERSION_F2_US
+/* The US build has an empty function here.
+   Games: File 2 only.
+   Versions: The USA release only. */
+void MovieSubtitles_RunFrame(void) {
+}
+#else
 
 /* Once a frame while a COLLECTION movie plays: when the movie's frame count reaches the next record's time, it shows
    that record's lines for the record's length, at the places the list D_002496A0 gives; after the last record it lets
@@ -255,7 +269,7 @@ s32 SubtitlePack_ReadHeader(u8 *file, PackTable *t) {
    (start_timed_text). MovieSubtitles_Tick runs it.
    Name: worked out from what it does.
    Games: File 2 only.
-   Versions: Japanese. */
+   Versions: Japanese; not in the USA release. */
 void MovieSubtitles_RunFrame(void) {
     SubtitleRec *r = (SubtitleRec *)gCollectionWork->unk22D4;
     u16 time;
@@ -299,9 +313,13 @@ void MovieSubtitles_RunFrame(void) {
                 gCollectionWork->subtitleLine = r->line;
                 gCollectionWork->lineTexts = (s32)(file + tab[gCollectionWork->subtitleLine * 2]);
                 count = tab[gCollectionWork->subtitleLine * 2 + 1];
+#ifdef VERSION_F2_PAL
+                entry = &D_002496A0[count];
+#else
                 entry = &D_002496A0[count] - 1;
+#endif
                 for (i = 0; i < count; i++) {
-                    create_text_message_unless_suppressed(0, 0, (u8 *)*entry + i * 0x16,
+                    create_text_message_unless_suppressed(0, 0, (u8 *)SUB_ENTRY + i * 0x16,
                                                           gCollectionWork->noticeFrames, 0x18,
                                                           file + ((s32 *)gCollectionWork->lineTexts)[i]);
                 }
@@ -330,13 +348,48 @@ void MovieSubtitles_RunFrame(void) {
         advance_queued_text_lifetimes();
     }
 }
+#endif
+#ifdef VERSION_F2_PAL
+extern u8 gOptionsPictureRate[], D_0034363F[];
+
+/* Once a frame: counts frames (two at 30 fps) and runs the notice's timer, a second time when PAL plays at
+   60 Hz.
+   PAL File 2 only.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+void MovieSubtitles_Tick(void) {
+    u8 *note;
+
+    note = gCollectionWork->unk22C0;
+    gCollectionWork->unk22E0 += 1 << gOptions.halfRate;
+    MovieSubtitles_RunFrame();
+    if (*(s16 *)(note + 8) != 0) {
+        --*(s16 *)(note + 8);
+        if (*(s16 *)(note + 8) <= 0) {
+            *(s16 *)(note + 8) = 0;
+            *(s32 *)(note + 0x10) = 0;
+        }
+    }
+    if (gOptionsPictureRate[0] == 1 && D_0034363F[0] == 4) {
+        gCollectionWork->unk22E0 += 1 << gOptions.halfRate;
+        MovieSubtitles_RunFrame();
+        if (*(s16 *)(note + 8) != 0) {
+            --*(s16 *)(note + 8);
+            if (*(s16 *)(note + 8) <= 0) {
+                *(s16 *)(note + 8) = 0;
+                *(s32 *)(note + 0x10) = 0;
+            }
+        }
+    }
+}
+#else
 
 /* Once a frame while a COLLECTION movie plays: counts the movie's frames (two a frame at the half rate, so it counts 60
    a second either way), runs the subtitles, and counts down the frames left on the notice (unk22C0's notice: a line
    shown for a set time, its frames left in noticeFrames). Shop_PlayMovie runs it.
    Name: worked out from what it does.
    Games: File 2 only.
-   Versions: Japanese. */
+   Versions: Japanese; not in the PAL release. */
 void MovieSubtitles_Tick(void) {
     u8 *note;
 
@@ -354,6 +407,7 @@ void MovieSubtitles_Tick(void) {
         }
     }
 }
+#endif
 
 /* Draws the card message box, a box on the title menu that shows lines of the quit question's texts: its 15 picture
    pieces (from loaded picture 12, 0xC), then three lines of text at x 100, y 330 in screen pixels (size 20): lines 7 to

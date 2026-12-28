@@ -6,6 +6,7 @@
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
+#include "netwk_ver.h"
 #include "libc/string_3.h"
 #include "capcom/types_4.h"
 #include "online_lobby_menus_f2_decls.h"
@@ -54,7 +55,7 @@ void Message_StripTags(char *src, char *dst) {
                 break;
             default:
                 strcat(dst, gMessageTag);
-                dst += strlen(gMessageTag);
+                dst += SHOWN_LENGTH(gMessageTag);
                 break;
             }
         } else {

@@ -10,10 +10,10 @@ typedef struct {
     u8 id;
 } HpStep;
 extern HpStep D_0023AD10[4];
-extern u8 D_0023ACD8[8];
-extern u8 D_0023ACE0[8];
+extern u8 gGMutantFlinchMotionsSide1[8];
+extern u8 gGMutantFlinchMotionsSide2[8];
 
-extern u8 D_0023ACE8[8];
-extern u8 D_0023ACF0[8];
+extern u8 gGMutantStaggerMotionsSide1[8];
+extern u8 gGMutantStaggerMotionsSide2[8];
 
 #endif

@@ -25,7 +25,7 @@ typedef s32 (*NetMsgFn)(s8 *handler, s8 *step, s8 *discStep, s16 *timer, u16 *ca
                         s8 *err);
 
 int strncmp(const char *a, const char *b, u32 n);
-extern NetMsgFn gNetMsgHandlers[4];
+extern NetMsgFn gNetMsgHandlers[];
 
 /* Empties the game's short memory of server names it has already turned into number addresses (the last eight that
    InetDnsGetIPAddress looked up), so they are asked for afresh. Runs when the connection sets its name servers
@@ -767,3 +767,6 @@ s32 prot_01(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
         return 0;
     }
 }
+
+/* The three connection jobs, by the number the caller keeps in *handler: dial-up, Ethernet, and hanging up. */
+NetMsgFn gNetMsgHandlers[3] = { (NetMsgFn)prot_00, (NetMsgFn)prot_01, (NetMsgFn)prot_02 };

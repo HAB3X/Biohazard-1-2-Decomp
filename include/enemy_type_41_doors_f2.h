@@ -50,8 +50,8 @@ s32 Npc_IsInSpecialMotion2();
 /* match: declared here with a short result, as the original's caller saw it. */
 s16 step_actor_heading_to_point();
 f32 Math_SafeSqrt(f32 x);
-void func_00701F10(Thing *, s32, u8, f32, f32);
-void func_00708360(Thing *, s32, u8, f32, f32);
+void Enemy41_StartMotion(Thing *, s32, u8, f32, f32);
+void Enemy41_StartMotionB(Thing *, s32, u8, f32, f32);
 s32 Switch_GetStatus();
 void Switch_SetUpFromZone();
 s32 read_zone_link_endpoint();

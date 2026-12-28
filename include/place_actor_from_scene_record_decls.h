@@ -4,6 +4,22 @@
 
 #include "common.h"
 
+typedef struct ModelZone {
+    u8 pad0[0x28 - 0x0];
+    struct ModelZone *next; /* 0x28 */
+    u8 pad2C[0x30 - 0x2C];
+    u8 type;                /* 0x30 */
+    u8 pad31[0x40 - 0x31];
+    s32 category;           /* 0x40 */
+    u8 pad44[0x4C - 0x44];
+    s32 pose;               /* 0x4C */
+    s32 spot;               /* 0x50 */
+    u8 pad54[0x58 - 0x54];
+    s32 yaw;                /* 0x58 */
+    u8 pad5C[0x60 - 0x5C];
+    s32 kind;               /* 0x60 */
+} ModelZone;
+
 extern Vec3 D_006D5D90;
 extern Vec3 D_006D5DA0;
 void Effect_Spawn62AtPoint(f32 *pos);
@@ -46,4 +62,9 @@ extern s32 gMenuPadRepeat[];
 
 extern s32 D_0048C020[];
 
+extern u16 D_0048AFB4[][6];
+extern Vec3 gDoorWalkOffsets[];
+extern Vec3 gDoorStandOffsets[];
+void Prompt_ShowMessage(s32 index, s32 a);
+void Prompt_DrawLines(void *lines, s32 a, s32 b, s32 x, s32 y);
 #endif

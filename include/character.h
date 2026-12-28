@@ -30,6 +30,9 @@ typedef struct Character {
         Person person;               /* and every person (character or NPC) */
         struct {
 #include "actor_fields.h"
+#ifdef VERSION_F1_PAL
+#define PAL_CHARACTER
+#endif
 #include "person_fields.h"
     u8 itemA;                        /* 0xDA2 / 0xDA6: the item of itemEvents */
     u8 itemB;                        /* 0xDA3 / 0xDA7: the other one, or its holder */
@@ -203,7 +206,7 @@ typedef struct Character {
 #endif
     u32 stuckTime;                   /* 0x10A4 / 0x10CC: frames stuck */
     s8 unk10A8;                      /* 0x10A8 / 0x10D0 */
-    u8 unk10A9;                      /* 0x10A9 / 0x10D1 */
+    u8 pushedBack;                      /* 0x10A9 / 0x10D1 */
     s16 unk10AA;                     /* 0x10AA / 0x10D2 */
 #ifdef VERSION_F2
     u16 f2_unk10D4;                  /* 0x10D4 (File 2 only): (partners) frames in which it does not roll to help */
@@ -244,7 +247,7 @@ OFFSET_CHECK(Character, unkBA0, 0xBB8);
 OFFSET_CHECK(Character, handItem, 0xC8C);
 OFFSET_CHECK(Character, unkC7C, 0xC8C);
 #else
-SIZE_CHECK(Character, VER(0x10E0, 0x1100));
+SIZE_CHECK(Character, CHARACTER_SIZE);
 #endif
 
 #endif

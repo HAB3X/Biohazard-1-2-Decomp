@@ -271,3 +271,9 @@ s32 Enemy_TestViewAndHeadingB(ActorF2 *o) {
     }
     return 0;
 }
+
+/* Type 48's flight, step by step: spin and drift, fly to a spot, fly a route. */
+void (*D_0074E938[3])(ActorF2 *o) = {
+    (void (*)(ActorF2 *o))Enemy48_StepSpinAndDrift, (void (*)(ActorF2 *o))Enemy48_StepFlyToSpot,
+    (void (*)(ActorF2 *o))Enemy48_StepFlyRoute,
+};

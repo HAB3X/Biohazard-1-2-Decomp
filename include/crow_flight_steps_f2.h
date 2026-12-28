@@ -43,7 +43,7 @@ s16 Geom_HeadingTo();
 f32 Math_SafeSqrt(f32 x);
 s16 S16_ClampAbs(s16 v, s16 lim);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
-void Effect_SpawnFallingSpinners();
+void Crow_SpawnFeathers();
 void func_006F6F10();
 void Enemy_EnterActionStep();
 s8 Nav_NeighbourToward(f32 *route, f32 *pos, s8 from, s32 a, s8 group, s16 ang);

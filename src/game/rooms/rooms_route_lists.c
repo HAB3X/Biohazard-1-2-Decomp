@@ -27,7 +27,7 @@ extern u8 gEnemySetTimer[0x100];    /* per enemy set: its wait timer (0xFF: off)
    list is rooms in the order the enemy walks them, ended by a negative number. */
 extern s8 **gScenarioRouteLists[];
 void write_record_pose(EnemySet *e, f32 *pos, s32 a, s32 b, s8 c);
-void EnemySet_PlaceOnRoute(void);
+void EnemySet_PlaceOnRoute(EnemySet *e, EnemySetRouteWork *t);
 
 /* Finds the list of rooms an enemy set walks round, for the scenario being played.
 
@@ -178,11 +178,11 @@ s8 EnemySet_Respawns(EnemySet *e) {
    walk to, starts its wait, and records its new position.
 
    In: e, the enemy set; t, its route work; a, b and c, three more values for the record of its pose
-   (write_record_pose; what they hold is not known yet); v, three rooms (as Route_RoomsEitherSide gives them:
-   before, its own, after).
+   (write_record_pose; what they hold is not known yet); v, three rooms (as Route_RoomsEitherSide gives them: before,
+   its own, after).
 
-   Runs from the route step machines (File 1's service_record_route_substates_... and
-   advance_record_route_work_phase_..., File 2's func_006B2460) when an enemy that came back starts its walk again.
+   Runs from the route step machines (File 1's service_record_route_substates_... and both games'
+   EnemySet_RunRouteSteps) when an enemy that came back starts its walk again.
    Name: worked out from what it does.
 
    Games: Both games.
@@ -234,8 +234,8 @@ s32 EnemySet_InitRouteWorkPhase(EnemySet *e, EnemySetRouteWork *t) {
     } else if (e->dead & 2) {
         t->step = 0x16;
     } else {
-        /* Start it on its route (rooms_2.c; called with no arguments, as the original does). */
-        EnemySet_PlaceOnRoute();
+        /* Start it on its route (rooms_2.c). */
+        EnemySet_PlaceOnRoute(e, t);
         if (D_0048BF88[0] != 0) {
             t->step = 10;
         }
@@ -260,8 +260,8 @@ void EnemySet_AdvanceRouteCursor(EnemySet *e, s8 *list) {
 
 /* Answers 1 when an enemy set is dead, comes back after it dies (its respawn byte is 1) and has no wait timer running
    (its timer reads 0xFF, "off"), else 0. Such an enemy is ready to start coming back: the route step machines (File
-   1's service_record_route_substates_... and advance_record_route_work_phase_..., File 2's func_006B2460) ask it
-   before they start its walk again. Name: worked out from what it does.
+   1's service_record_route_substates_... and both games' EnemySet_RunRouteSteps) ask it before they start its walk
+   again. Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */

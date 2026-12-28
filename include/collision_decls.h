@@ -6,7 +6,7 @@
 #include "game_types.h"
 
 extern CollTri gObjectTris[0x1F];
-extern CollTri *D_0070F120[]; /* the triangles hit this time */
+extern CollTri *gHitWalls[]; /* the triangles hit this time */
 extern f32 D_006DB1C0[][2]; /* per quarter of a cell: which way the next cells lie */
 extern s16 gTouchedWallCount;
 extern s8 gPushingWallCount;
@@ -19,5 +19,6 @@ extern f32 gWallTouchFrom[][3]; /* where the sphere was */
 extern CollTri gTouchedWalls[]; /* the walls */
 extern s8 gPushingWalls[8]; /* the walls that pushed this time */
 extern f32 gPushLimitShare; /* the longest push, as a share of the move */
+s32 Coll_TriangleCounts(CollTri *t, u32 want, u32 skip, s32 open);
 
 #endif

@@ -99,7 +99,7 @@ void TentacleTip_WaitStep(Thing *t) {
         if (--t->timer1 < 0) {
             TentacleTip_ChooseAction(t);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }

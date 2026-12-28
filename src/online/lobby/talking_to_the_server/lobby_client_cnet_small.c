@@ -162,7 +162,7 @@ s32 Cnet_GetAnnexPlayerCount(u16 *value) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 int __cnet_Send_PatchLineCheck(int value) {
-    int seq = (u16)SetSendCommand(&send_work, LOBBY_CMD_PATCH_LINE_CHECK);
+    int seq = (u16)SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_PATCH_LINE_CHECK, 0xC1));
 
     SetSendData16(&send_work, value);
     SetSendCommandLen(&send_work);

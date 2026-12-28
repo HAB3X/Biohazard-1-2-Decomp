@@ -111,7 +111,7 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind) {
                 MARK_STANDING(o); /* standing or not, for the receiver (see the macro) */
 #ifdef VERSION_F2
                 if (get_session_mode_byte() == 1) {
-                    o->f2_unkBD3[0] = roll_eight_chances((ActorD *)o, (u16)o->weaponKind,
+                    o->doubleDamageRolls = roll_eight_chances((ActorD *)o, (u16)o->weaponKind,
                                                             D_00726F9C[(u16)o->weaponKind][0]);
                 }
 #endif
@@ -140,7 +140,7 @@ void Char_SendUpdate(DrawObjFull *o, u8 kind) {
                 m.u.state.unkCDC = o->unkCDC;
                 m.u.state.unkCAA[0] = o->loadItem;
                 m.u.state.unkCAA[1] = o->loadWith;
-                m.u.state.chance = o->f2_unkBD3[0];
+                m.u.state.chance = o->doubleDamageRolls;
 #else
                 m.u.state.room = o->room;
                 m.u.state.x = o->pos[0];

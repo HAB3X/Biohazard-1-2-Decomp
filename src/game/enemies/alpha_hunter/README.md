@@ -142,7 +142,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `AlphaHunter_AppearAtStoredPlace` | Action 7 (coming in), step 1: the hunter appears at a place and heading kept in its record (the place at 0xABC; what stores it there is not traced yet), plays ... |
+| `AlphaHunter_AppearAtStoredPlace` | Action 7 (coming in), step 1: the hunter appears at one of the room's stand places, walks (motion 1) for 30 frames (1 second), then idles or roams |
 | `AlphaHunter_StaggerFromHit` | Action 3 (hurt), step 1: the hunter staggers from a hit, then picks the next action for a target within 250 game units, or idles or roams |
 | `AlphaHunter_HopFromHit` | Step 3 of the hurt action, File 2's copy (File 1's is in alpha_hunter_f1.c): turns to face whoever hit it (its attacker, kept in the hunter's partner slot), or ... |
 
@@ -257,6 +257,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `AlphaHunter_SendHiddenStep` | Clears the hidden step the hunter and its enemy set keep (it is no longer waiting to make an entrance) and tells the other players' machines (online), so their ... |
 | `AlphaHunter_ApplyAimTurns` | Puts the hunter's two extra joint turns on its model: the hunter's work record (gHunterWork) holds two of them (three angles and the joint each turns), and ... |
 | `AlphaHunter_EaseAimBack` | Brings the first angle of both extra joint turns back toward 0, by 0x200 (about 3 degrees) a frame, so the player sees the hunter's body swing back straight as ... |
+
+### [alpha_hunter_thrown_f2.c](alpha_hunter_thrown_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `AlphaHunter_StepThrown` | Is thrown to the front or the back by a hit, lands, and gets up or stays down |
 
 ### [glide.c](glide.c)
 

@@ -371,15 +371,15 @@ Size: 0x10E0 bytes (4320) in File 1, 0x1100 bytes (4352) in File 2.
 | `unk_FB0` | 0xFB0 | 0xFCA | 4 / 6 | Not named yet. | `func_00631CE0`, `func_00631C50` |
 | `held` | 0xFB4 | 0xFD0 | 1 | what it holds for others, 0xFF nothing | none found |
 | (1 field not named yet) | 0xFB5 to 0xFB6 | 0xFD1 to 0xFD2 | 2 | not known yet | n/a |
-| `way` | 0xFB7 | 0xFD3 | 1 | how it moves (Npc_StepWay) | `func_00713BB0`, `func_006A08C0`, `func_00712E00` and 6 more |
+| `way` | 0xFB7 | 0xFD3 | 1 | how it moves (Npc_StepWay) | `Npc81_Init`, `func_006A08C0`, `func_00712E00` and 6 more |
 | `wayStep` | 0xFB8 | 0xFD4 | 1 | not described in the code yet | `Npc_WayRunTo`, `Npc_WayBackAwayTo`, `Npc_WayTurnToFacing` and 16 more |
 | `unkFB9` | 0xFB9 | 0xFD5 | 19 | Not named yet. | `Char_StepComputerRun` |
 | (1 field not named yet) | n/a | 0xFC0 to 0xFC7 | 8 | not known yet | n/a |
 | `aimWait` | nil | 0xFC8 | 2 | frames the aim step waits, set as the weapon comes up | `Char_StepAim` |
 | `unkFCC` | 0xFCC | 0xFE8 | 1 | Not named yet. | `Npc_WayRunTo`, `Npc_WayBackAwayTo`, `Npc_WayTurnToFacing` and 16 more |
 | `unkFCD` | 0xFCD | 0xFE9 | 7 | Not named yet. | `func_007131C0`, `func_007133F0` |
-| `unkFD4` | 0xFD4 | 0xFF0 | 2 | Not named yet. | `func_00713D80`, `func_006F8C80`, `func_006F8D40` and 1 more |
-| `unkFD6` | 0xFD6 | 0xFF2 | 6 | Not named yet. | `func_00713D80`, `func_006F8C80`, `func_006F8D40` and 1 more |
+| `unkFD4` | 0xFD4 | 0xFF0 | 2 | Not named yet. | `Npc81_RunScript`, `func_006F8C80`, `func_006F8D40` and 1 more |
+| `unkFD6` | 0xFD6 | 0xFF2 | 6 | Not named yet. | `Npc81_RunScript`, `func_006F8C80`, `func_006F8D40` and 1 more |
 | `walkGoal` | 0xFDC | 0xFFC | 12 | (way 1) where it walks to | none found |
 | (1 field not named yet) | 0xFE8 to 0xFEF | n/a | 8 | not known yet | n/a |
 | `isNpc` | 0xFF0 | 0xBB4 | 1 | (players) a computer-controlled partner | `Players_SetUpFromBootInfo`, `restore_saved_players` |
@@ -387,7 +387,7 @@ Size: 0x10E0 bytes (4320) in File 1, 0x1100 bytes (4352) in File 2.
 | `unkFF2` | 0xFF2 | 0x100E | 2 | Not named yet. | `Partner_PickHeading`, `func_00823FF0`, `Partner_StepFrame` and 15 more |
 | `goal` | 0xFF4 | 0x1010 | 2 | (partners) what it is about | `Partner_SetGoal` |
 | `prevGoal` | 0xFF6 | 0x1012 | 2 | not described in the code yet | `Partner_SetGoal` |
-| `aiStep` | 0xFF8 | 0x1014 | 2 | (partners) the moving step it runs | `Partner_SetAction`, `func_006F8AF0` |
+| `aiStep` | 0xFF8 | 0x1014 | 2 | (partners) the moving step it runs | `Partner_SetAction`, `Npc37_WaitToArrive` |
 | `f2_unkFF8` | nil | 0xFF8 | 4 | Not named yet. File 2 reads the way point at 0xFFC | `func_007131C0`, `func_007133F0` |
 | `prevAiStep` | 0xFFA | 0x1016 | 2 | not described in the code yet | `Partner_SetAction` |
 | `thinkStep` | 0xFFC | 0x1018 | 4 | (partners) the thinking step's state | `Partner_RunFightThink`, `run_policy_cat5_bucket2`, `run_policy_cat1_random` and 72 more |
@@ -464,7 +464,7 @@ Size: 0x10E0 bytes (4320) in File 1, 0x1100 bytes (4352) in File 2.
 | `unk10A0` | 0x10A0 | 0x10C4 | 4 | Not named yet. | `SuspendedGame_Restore`, `script_op_1a7_clear_single_actor`, `Partner_Restart` and 1 more |
 | `stuckTime` | 0x10A4 | 0x10CC | 4 | frames stuck | `func_00822520` |
 | `unk10A8` | 0x10A8 | 0x10D0 | 1 | Not named yet. | `script_op_1a8_set_eight_active_single`, `func_006D97F0`, `SuspendedGame_Restore` |
-| `unk10A9` | 0x10A9 | 0x10D1 | 1 | Not named yet. | `push_players_behind_wall`, `Players_Update`, `Viewer_ResetCharacter` |
+| `pushedBack` | 0x10A9 | 0x10D1 | 1 | Not named yet. | `push_players_behind_wall`, `Players_Update`, `Viewer_ResetCharacter` |
 | `unk10AA` | 0x10AA | 0x10D2 | 2 | Not named yet. | `set_single_actor_navigation_destination` |
 | `modeInfo` | 0x10AC | 0x10D8 | 4 | &D_00838860[mode] | `Partner_SetProfile` |
 | `f2_unk10AC` | nil | 0x10AC | 1 | Not named yet. | `Partner_ChooseGoal` |

@@ -27,6 +27,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ### [hit_shapes.c](hit_shapes.c)
 
+### [scripted_steps_f1.c](scripted_steps_f1.c)
+
+**File 1 only.**
+
 ### [step_tables_f1.c](step_tables_f1.c)
 
 **File 1 only.**
@@ -57,6 +61,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Identity_S16` | Hands back the number it is given |
 | `Thanatos_SetUp` | Action 0, setting up: runs its set-up step (the table D_0023B298: step 0 Thanatos_Init, still in machine code, which sets it up as it is placed; step 1 ... |
+| `Thanatos_Init` | Action 0, step 0: sets it up when it appears |
 | `Thanatos_Hidden` | Action 10, hidden: Thanatos is not drawn and nothing can touch it |
 | `Thanatos_Roam` | Action 1, roaming: runs its roam step, from the table jtbl_00707AE0: 0 Thanatos_WanderStep (walking its route), 1 Thanatos_TurnAndWaitStep (turning round), 2 ... |
 | `filter_kind_by_distance` | Whether an attack Thanatos picked (kind 1, 2 or 3; which swing each is has not been checked) still reaches its target: the answer is the kind, or 0 when the ... |
@@ -83,6 +88,22 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Thanatos_StrikeStep` | Action 2, steps 0, 1 and 3: Thanatos swings at its target |
 | `Thanatos_IsPathToTargetBlocked` | Tells whether a wall or other solid thing stands on the straight line from Thanatos to its target (gThanatosTarget): 1 when blocked, 0 when clear |
 
+### [thanatos_chase_run_step_f1.c](thanatos_chase_run_step_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Thanatos_ChaseRunStep` | Action 6, step 1: Thanatos runs after its target, with an attack planned (act[3]) |
+
+### [thanatos_chase_walk_step_f1.c](thanatos_chase_walk_step_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Thanatos_ChaseWalkStep` | Action 6, step 0: Thanatos walks after its target |
+
 ### [thanatos_count_apart_frames.c](thanatos_count_apart_frames.c)
 
 | Function | What it does |
@@ -97,6 +118,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Thanatos_StepDoorBreakthroughF2` | Thanatos comes into the room |
+
+### [thanatos_door_floor_f2.c](thanatos_door_floor_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Thanatos_CompareDoorFloor` | Whether his next door is on another floor of the room: 0 there is no way, 1 the same floor, 2 above, 3 below |
 
 ### [thanatos_get_room_floor_band.c](thanatos_get_room_floor_band.c)
 
@@ -118,7 +147,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Thanatos_JumpInRoomStep` | Action 7, step 1: Thanatos jumps to another level of the room to reach its target |
-| `Thanatos_JumpHigherInRoomStep` | As Thanatos_JumpInRoomStep with a higher jump: 45 or 55 up at first (by the step of its route, 0xD88), falling 3 a frame, and it holds its pose as it lands |
+| `Thanatos_JumpHigherInRoomStep` | As Thanatos_JumpInRoomStep with a higher jump: 45 or 55 up at first (45 when its route point is 0x16), falling 3 a frame, and it holds its pose as it lands |
 
 ### [thanatos_leap_into_room.c](thanatos_leap_into_room.c)
 
@@ -180,7 +209,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Thanatos_Init` | Starts him as his set says: in the room, waiting to drop in, to come in, or hidden |
+| `Thanatos_Init` | Action 0, step 0: sets Thanatos up as he appears: his target is the first player in play, his steps and timers are cleared, and his enemy set's hidden step ... |
 
 ### [thanatos_strike_and_die_f2.c](thanatos_strike_and_die_f2.c)
 
@@ -209,11 +238,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Thanatos_IsRouteSetToSavedPlace` | Whether its route point (goalPos) is the place it saved (the three numbers at 0xD14, which func_006C0840 starts it from) |
 | `Thanatos_IsRouteSetToDoor` | Whether its route point (goalPos) is where to stand for the door it is heading for (standPos, the three numbers at 0xABC; this function reads the second and ... |
 | `Thanatos_Wait` | Action 5, waiting: Thanatos stands still |
-| `Thanatos_RunTargetAction` | Action 7, going for its target: runs its step (the table D_0023B290: step 0 at 0x006C2410, still in machine code; step 1 Thanatos_JumpInRoomStep) and sets ... |
+| `Thanatos_CompareFloorWithDoor` | After a wait, should Thanatos head for a door? It finds the next door on its route (Enemy_FindNextRouteDoorPose fills in where to stand, standPos at 0xABC, and ... |
+| `Thanatos_RunTargetAction` | Action 7, going for its target: runs its step (the table D_0023B290: step 0 Thanatos_JumpHigherInRoomStep, step 1 Thanatos_JumpInRoomStep) and sets player flag ... |
 | `Thanatos_FindPlayerBehind` | Which of the four players Thanatos would notice behind it, within 500 game units, or -1 for none |
 | `test_actor_6f18a0_cached_target_range` | Online: can Thanatos slide to the place another machine sent? Only when the action sent (slideAct[0]) is 1 (roam), 5 (wait) or 6 (chase): then it works out the ... |
-
-Drafts that do not match the game yet: `Thanatos_CompareFloorWithDoor`.
 
 ### [thanatos_turn_and_watch.c](thanatos_turn_and_watch.c)
 
@@ -235,7 +263,16 @@ Drafts that do not match the game yet: `Thanatos_CompareFloorWithDoor`.
 
 | Function | What it does |
 |---|---|
-| `Thanatos_UpdateScripted` | Runs one frame: its target and how far it is, a hit it takes, the action, its movement, its sounds and its head, and what the others are told |
+| `Thanatos_UpdateScripted` | Runs one frame of a Thanatos that a room script drives (one with a variant number; Thanatos_Update calls this for him): it saves where he was, measures how far ... |
+
+### [thanatos_walk_steps_f1.c](thanatos_walk_steps_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Thanatos_StepWalkAbout` | Action 1, steps 2 and 3: Thanatos walks about, from route point to route point, each time to the neighbour that lies most nearly ahead of it ... |
+| `Thanatos_StepGoToSpot` | Action 1, step 4: Thanatos heads back to the place it has saved (0xD14): straight when nothing is in the way, else by the route points, over twice its usual ... |
 
 ### [thanatos_walk_steps_f2.c](thanatos_walk_steps_f2.c)
 

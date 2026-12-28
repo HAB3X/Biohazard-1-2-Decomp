@@ -33,7 +33,11 @@ s32 flReloadTexture(s32 n, s32 *handles);
 
 /* The title menu's work, as far as its texture list. */
 typedef struct {
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    u8 unk0[0x28];
+#else
     u8 unk0[0x20];
+#endif
     s32 tex[1];         /* 0x20 */
 } MenuWork2;
 
@@ -127,6 +131,7 @@ MenuFont D_00565540[74] = {
     { 1, 336, 440, 56, 40 },
     { 0, 336, 136, 32, 17 },
 };
+#define SHOP_TEXT(first, n) (first)
 Sprite2D D_00568AC4 __attribute__((aligned(4))) = {
     16, 408, 140, 24, 0xFFFFFFFF, 0, 56, 128, 80,
 };
@@ -221,8 +226,10 @@ void draw_collection_layout_spritesF2(MenuText2 *t, MenuFont *font, s32 n, u32 c
 void Collection_ReturnToMainMenu(void *w) {
     load_font_and_start_text_list(6);
     func_001DAC60();
+#ifndef VERSION_F2_PAL      /* PAL's screens take their own callbacks out */
     unregister_render_callback(draw_scrolling_menu_background);
     unregister_render_callback(CollectionChoice_Draw);
+#endif
     Fade_ResetAll();
     return_to_main_menu(w);
 }
@@ -286,8 +293,8 @@ void Shop_DrawTitle(void) {
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(0x80808080);
     set_font_square_size(0x18);
-    set_active_font_cursor_xy((0x280 - measure_text_width(D_00568480[0]) * 0x18 / 2) / 2, 0x2A);
-    func_001B5090(D_00568480[0]);
+    set_active_font_cursor_xy((0x280 - measure_text_width(SHOP_TEXT(D_00568480, 0)[0]) * 0x18 / 2) / 2, 0x2A);
+    func_001B5090(SHOP_TEXT(D_00568480, 0)[0]);
 }
 
 /* Unlocks bought extra n (0 to 10) when the player leaves the shop (Shop_ApplyAndLeave). Extras 0 and 1 set bits 2
@@ -522,6 +529,7 @@ void Lists_StopAudioAndFont(void) {
 void draw_shaded_boxes(MenuText2 *t, s32 unused, s32 n, u32 c0, u32 c1, u32 c2, u32 c3) {
     Box4 b;
     s32 i;
+#ifndef VERSION_F2_PAL
     s16 *y0;
     s16 *x1;
     s16 *y1;
@@ -529,9 +537,25 @@ void draw_shaded_boxes(MenuText2 *t, s32 unused, s32 n, u32 c0, u32 c1, u32 c2, 
     u32 *p1;
     u32 *p2;
     u32 *p3;
+#endif
+
+#ifdef VERSION_F2_PAL
+    for (i = 0; i < n; i++, t++) {
+#else
 
     for (i = 0, y0 = &b.r[1], x1 = &b.r[2], y1 = &b.r[3], p0 = &b.c[0], p1 = &b.c[1], p2 = &b.c[2], p3 = &b.c[3];
          i < n; i++, t++) {
+#endif
+#ifdef VERSION_F2_PAL
+        b.r[0] = t->x;
+        b.r[1] = t->y;
+        b.r[2] = b.r[0] + t->w;
+        b.r[3] = b.r[1] + t->h;
+        b.c[0] = c0;
+        b.c[1] = c1;
+        b.c[2] = c2;
+        b.c[3] = c3;
+#else
         b.r[0] = t->x;
         *y0 = t->y;
         *x1 = b.r[0] + t->w;
@@ -540,6 +564,7 @@ void draw_shaded_boxes(MenuText2 *t, s32 unused, s32 n, u32 c0, u32 c1, u32 c2, 
         *p1 = c1;
         *p2 = c2;
         *p3 = c3;
+#endif
         Sprite2D_DrawGradientRect(&b);
     }
 }
@@ -563,15 +588,21 @@ void MenuText_DrawList(MenuText *t, s32 n, u32 color) {
     Sprite2D *sp;
     MenuFont *f;
     s32 i;
+#ifndef VERSION_F2_PAL     /* match: PAL's compiler keeps the corners' addresses itself */
     s16 *y0;
     s16 *x1;
     s16 *y1;
     u32 *c;
+#endif
 
     flSetRenderState(RS_ALPHA_TEST, 5);
     flSetRenderState(RS_ALPHA_REF, 0);
     flSetRenderState(RS_ZWRITE, 0);
+#ifdef VERSION_F2_PAL
+    for (i = 0; i < n; i++, t++) {
+#else
     for (i = 0, y0 = &b.r[1], x1 = &b.r[2], y1 = &b.r[3], c = &b.c[0]; i < n; i++, t++) {
+#endif
         /* A picture: find its part and texture, then draw it. */
         if (t->kind == 0) {
             f = &D_0056A160[t->id];
@@ -611,12 +642,20 @@ void MenuText_DrawList(MenuText *t, s32 n, u32 color) {
             }
             Sprite2D_DrawTexRectScreen(sp);
         } else {
+#ifdef VERSION_F2_PAL
+            b.r[0] = t->x;
+            b.r[1] = t->y;
+            b.r[2] = b.r[0] + t->w;
+            b.r[3] = b.r[1] + t->h;
+            b.c[0] = color;
+#else
             /* A plain rectangle of colour. */
             b.r[0] = t->x;
             *y0 = t->y;
             *x1 = b.r[0] + t->w;
             *y1 = *y0 + t->h;
             *c = color;
+#endif
             Sprite2D_DrawRectScreen(&b);
         }
     }
@@ -637,12 +676,19 @@ void draw_collection_layout_spritesF2(MenuText2 *t, MenuFont *font, s32 n, u32 c
     Sprite2D *sp;
     MenuFont *f;
     s32 i;
+#ifndef VERSION_F2_PAL     /* match: PAL's compiler keeps the corners' addresses itself */
     s16 *y0;
     s16 *x1;
     s16 *y1;
     u32 *c;
+#endif
+
+#ifdef VERSION_F2_PAL
+    for (i = 0; i < n; i++, t++) {
+#else
 
     for (i = 0, y0 = &b.r[1], x1 = &b.r[2], y1 = &b.r[3], c = &b.c[0]; i < n; i++, t++) {
+#endif
         switch (t->kind) {
         case 0:
             /* Kind 0: part of a picture. */
@@ -679,22 +725,38 @@ void draw_collection_layout_spritesF2(MenuText2 *t, MenuFont *font, s32 n, u32 c
             /* Kind 1: a plain box. */
             set_blend_mode(4, 5);
             flSetRenderState(RS_ZWRITE, 0);
+#ifdef VERSION_F2_PAL
+            b.r[0] = t->x;
+            b.r[1] = t->y;
+            b.r[2] = b.r[0] + t->w;
+            b.r[3] = b.r[1] + t->h;
+            b.c[0] = color;
+#else
             b.r[0] = t->x;
             *y0 = t->y;
             *x1 = b.r[0] + t->w;
             *y1 = *y0 + t->h;
             *c = color;
+#endif
             Sprite2D_DrawRectScreen(&b);
             break;
         case 2:
             /* Kind 2: a box drawn by draw_filled_rectangle. */
             set_blend_mode(4, 1);
             flSetRenderState(RS_ZWRITE, 1);
+#ifdef VERSION_F2_PAL
+            b.r[0] = t->x;
+            b.r[1] = t->y;
+            b.r[2] = b.r[0] + t->w;
+            b.r[3] = b.r[1] + t->h;
+            b.c[0] = color;
+#else
             b.r[0] = t->x;
             *y0 = t->y;
             *x1 = b.r[0] + t->w;
             *y1 = *y0 + t->h;
             *c = color;
+#endif
             draw_filled_rectangle(&b, -16);
             break;
         }
@@ -714,12 +776,19 @@ void Layout_DrawSpritesOwnTex(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
     Sprite2D *sp;
     MenuFont *f;
     s32 i;
+#ifndef VERSION_F2_PAL     /* match: PAL's compiler keeps the corners' addresses itself */
     s16 *y0;
     s16 *x1;
     s16 *y1;
     u32 *c;
+#endif
+
+#ifdef VERSION_F2_PAL
+    for (i = 0; i < n; i++, t++) {
+#else
 
     for (i = 0, y0 = &b.r[1], x1 = &b.r[2], y1 = &b.r[3], c = &b.c[0]; i < n; i++, t++) {
+#endif
         switch (t->kind) {
         case 0:
             /* Kind 0: part of a picture. */
@@ -756,22 +825,38 @@ void Layout_DrawSpritesOwnTex(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
             /* Kind 1: a plain box. */
             set_blend_mode(4, 5);
             flSetRenderState(RS_ZWRITE, 0);
+#ifdef VERSION_F2_PAL
+            b.r[0] = t->x;
+            b.r[1] = t->y;
+            b.r[2] = b.r[0] + t->w;
+            b.r[3] = b.r[1] + t->h;
+            b.c[0] = color;
+#else
             b.r[0] = t->x;
             *y0 = t->y;
             *x1 = b.r[0] + t->w;
             *y1 = *y0 + t->h;
             *c = color;
+#endif
             Sprite2D_DrawRectScreen(&b);
             break;
         case 2:
             /* Kind 2: a box drawn by draw_filled_rectangle. */
             set_blend_mode(4, 1);
             flSetRenderState(RS_ZWRITE, 1);
+#ifdef VERSION_F2_PAL
+            b.r[0] = t->x;
+            b.r[1] = t->y;
+            b.r[2] = b.r[0] + t->w;
+            b.r[3] = b.r[1] + t->h;
+            b.c[0] = color;
+#else
             b.r[0] = t->x;
             *y0 = t->y;
             *x1 = b.r[0] + t->w;
             *y1 = *y0 + t->h;
             *c = color;
+#endif
             draw_filled_rectangle(&b, -16);
             break;
         }

@@ -110,3 +110,7 @@ unsigned int _A_BeginConstructed[2] = { 0 };
 unsigned int AM_FAUX_AIT[4] = { 0 };
 
 unsigned int bsafe_key_bsafeKeyObjTag[2] = { 0 };
+
+/* Texts of the libraries: where a fault was found (a file), a cipher's or certificate field's name, or how a number
+   is written. */
+char D_006E02B0[] = "stream";

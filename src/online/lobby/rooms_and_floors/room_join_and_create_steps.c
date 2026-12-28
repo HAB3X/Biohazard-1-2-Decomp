@@ -16,6 +16,7 @@
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/types_4.h"
 #include "capcom/sk_g.h"
 #include "netwk_front.h"
@@ -27,6 +28,18 @@
 #include "netwk_arealist.h"
 #include "arealist_decls.h"
 #include "ctrl_bits.h"
+
+/* Used by the US and PAL code below only. */
+typedef struct {
+    u8 unk0[0x56];
+    char name[0x41];
+    u8 count;
+    u8 unk98;
+    u8 unk99;
+    u8 unk9A;
+    u8 unk9B[0xBD - 0x9B];
+    char member[0x4F][0x41];
+} NetFoundRoom;
 
 static void RoomSearch_UpdateRanges(void);
 
@@ -66,7 +79,7 @@ void FrontEnd_ResetToSecondScreen(void) {
     NetFront_ResetBackground((u8 *)gNetFront);
     gLobbyArea[0] = 0;
     gLobbyFloor[0] = 0;
-    memset(gLobbyList, 0, 0x1B30);
+    memset(gLobbyList, 0, F1_US(0x1B30, 0x87F0));
     memset(gLobbySelection, 0, 0x20);
 }
 #endif
@@ -152,8 +165,8 @@ void PlazaMenu_RunSteps(NetFrontWork *w) {
            three entries and confirm takes one. */
         if (run_chat_line() == 0) {
             w->unk962 = 1;
-            if (open_chat_line_on_key() == 0 && cursor_nav_byte(&((NetListedView *)w)->choice, 2, 3) == 0
-                && input_pressed(CTRL_CONFIRM) != 0) {
+            if (open_chat_line_on_key() == 0 && cursor_nav_byte(&((NetListedView *)w)->choice, F1_US(2, 1), 3) == 0
+                && input_pressed(PAD_OK) != 0) {
                 w->step = 2;
                 w->step2 = 0;
                 w->unk962 = 0;
@@ -174,9 +187,11 @@ void PlazaMenu_RunSteps(NetFrontWork *w) {
         case 1:
             Screen_ObjInitKind7(w);
             break;
+#ifndef VERSION_F1_US   /* US File 1's menu has two choices */
         case 2:
             FrontEnd_GoToScreen10(w);
             break;
+#endif
         }
         break;
     case 3:
@@ -195,7 +210,7 @@ void PlazaMenu_RunSteps(NetFrontWork *w) {
            9). */
         w->unk962 = 1;
         if (Menu_MoveListCursor(&w->unk446[0], &w->unk446[1], (u8)gLobbyCount[0], 7, 0) == 0) {
-            if (input_pressed(CTRL_CONFIRM) != 0) {
+            if (input_pressed(PAD_OK) != 0) {
                 w->unk962 = 0;
                 w->step++;
                 w->step2 = 0;
@@ -205,7 +220,7 @@ void PlazaMenu_RunSteps(NetFrontWork *w) {
                 cnLBS_LobbyEntry((u16)cnLbc_CheckInFloorOrder(1), handle_lobby_enter_answer);
                 request_bank12_sound_by_event(1);
                 w->lobbyListOpen = 0;
-            } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
+            } else if (input_pressed(PAD_BACK) != 0) {
                 w->step = 9;
                 w->step2 = 0;
                 w->unk962 = 0;
@@ -229,6 +244,9 @@ void PlazaMenu_RunSteps(NetFrontWork *w) {
         start_request_timeout();
         w->awaitedRequest = 3;
         Lbs_StartPlazaBurst(0, 3, handle_plaza_list_answer);
+#ifdef VERSION_F1_US    /* US File 1 moves on to the waiting step itself */
+        w->step++;
+#endif
         break;
     case 10:
         /* Step 10: wait for the answer. */
@@ -324,13 +342,13 @@ void select_room_status_route(NetFrontWork *w) {
         if (Menu_MoveListCursor(&w->unk444, &w->unk445, D_0062DCC2[0], 5, BY_GAME(0, 2)) != 0) {
             break;
         }
-        if (input_pressed(CTRL_CONFIRM) != 0) {
+        if (input_pressed(PAD_OK) != 0) {
             w->step2++;
             request_bank12_sound_by_event(1);
 #ifdef VERSION_F2
             w->unk962 = 0;
 #endif
-        } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
+        } else if (input_pressed(PAD_BACK) != 0) {
             request_bank12_sound_by_event(2);
             switch_front_subscreen((s8 *)w, 0);
         }
@@ -402,7 +420,7 @@ void RoomEntryScreen_Run(NetFrontWork *w) {
     case 1:
         /* Step 1: confirm on the name, the password or the "make" button goes on; cancel goes back; the directions move
            over the fields and the rule rows. */
-        if (input_pressed(CTRL_CONFIRM) != 0) {
+        if (input_pressed(PAD_OK) != 0) {
             switch ((s8)w->unk8D0[BY_GAME(7, 8)]) {
             case 0:
             case 1:
@@ -412,7 +430,7 @@ void RoomEntryScreen_Run(NetFrontWork *w) {
                 request_bank12_sound_by_event(1);
                 break;
             }
-        } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
+        } else if (input_pressed(PAD_BACK) != 0) {
             request_bank12_sound_by_event(2);
             switch_front_subscreen((s8 *)w, 3);
         } else {
@@ -423,7 +441,7 @@ void RoomEntryScreen_Run(NetFrontWork *w) {
                 if (cur >= 2 && cur != 0xA) {
                     RoomSearch_UpdateRanges();
                 }
-            } else if (input_pressed(0x200) != 0) {
+            } else if (input_pressed(PAD_THIRD) != 0) {
                 w->step3++;
                 w->step4 = 0;
                 spawn_room_entry_widgets(3);
@@ -450,6 +468,11 @@ void RoomEntryScreen_Run(NetFrontWork *w) {
         break;
     }
 }
+#ifdef VERSION_F1_US
+/* US File 1 links a separate profanity-filter copy here from the network-settings screen. */
+s32 Chat_CanSend_RoomSearch(char *);
+#define Chat_CanSend Chat_CanSend_RoomSearch
+#endif
 
 /* Opens the on-screen keyboard on the room name (up to 20 letters) or the password (up to 8), whichever the cursor is
    on, runs it and goes back to the room making screen when it closes; on the "make" button it goes on to making the
@@ -473,7 +496,7 @@ void RoomSearch_EditText(NetFrontWork *w) {
         case 0:
             w->step3++;
             SoftKeyboard_pos_set(76.0f, 0x118);
-            SoftKeyboard_set(BY_GAME(0, 2), 0, 0x14, (char *)D_005FFF52);
+            SoftKeyboard_set(BY_GAME(0, 2), 0, JP_US(0x14, 0xF), (char *)D_005FFF52);
             break;
         case 1:
             w->step3 = 3;
@@ -513,6 +536,9 @@ void RoomSearch_EditText(NetFrontWork *w) {
         break;
     }
 }
+#ifdef VERSION_F1_US
+#undef Chat_CanSend
+#endif
 
 
 #ifdef VERSION_F2
@@ -539,7 +565,7 @@ void Room_Make(NetFrontWork *w) {
         w->step3 = 1;
         start_request_timeout();
         w->awaitedRequest = 0xD;
-        d = (NetMiniData *)((u8 *)w + 0x1C40);
+        d = (NetMiniData *)((u8 *)w + F2_WEST(0x1C40, 0x1E50));
         memset(d, 0, sizeof(NetMiniData));
         build_play_statistics(d);
         /* Code note: the chosen entry's number is read through the front end's bytes, as in File 1. */
@@ -547,6 +573,10 @@ void Room_Make(NetFrontWork *w) {
         d->kind = (s8)v->e[*(s16 *)&gNetFront[4]].kind;
         d->sub = (s8)v->e[*(s16 *)&gNetFront[4]].sub;
         d->scenario = D_00306645[0];
+#if defined(NETFRONT_REGIONAL)
+        d->unkD0 = 0;
+        d->unkD2 = 0;
+#endif
         PersonalData_RequestSendF2(d, sizeof(NetMiniData), handle_short_record_send_answer);
         break;
     case 2:
@@ -594,7 +624,11 @@ void Room_Make(NetFrontWork *w) {
 void Room_Make(NetFrontWork *w) {
     NetListView *v = (NetListView *)w;
     NetMiniData *d;
+#ifdef VERSION_F1_US    /* US File 1's room record has a 0x10-byte name (as in QuickEntry_MakeRoom) */
+    struct { char name[0x10]; char pass[9]; u8 pick[0x20]; } make;
+#else
     NetRoomMake make;
+#endif
     u32 attr;
     s32 i;
 
@@ -604,7 +638,7 @@ void Room_Make(NetFrontWork *w) {
         w->step3 = 1;
         start_request_timeout();
         w->awaitedRequest = 0xC;
-        d = (NetMiniData *)((u8 *)w + 0x19F8);
+        d = (NetMiniData *)((u8 *)w + US_F1(0x1BE8, 0x19F8));
         memset(d, 0, sizeof(NetMiniData));
         build_play_statistics(d);
         /* Code note: the chosen entry's number is read through the front end's bytes, so it is read again for each
@@ -613,8 +647,33 @@ void Room_Make(NetFrontWork *w) {
         d->kind = (s8)v->e[*(s16 *)&gNetFront[4]].kind;
         d->sub = (s8)v->e[*(s16 *)&gNetFront[4]].sub;
         d->scenario = D_00306645[0];
+#ifdef VERSION_F1_US
+        d->unkD0 = 1;
+        d->unkD2 = 0;
+#endif
         cnLBS_Send_UserMiniData(d, sizeof(NetMiniData), handle_short_record_send_answer);
         break;
+#ifdef VERSION_F1_US    /* US File 1 sets the attributes first, and makes the room in the step after */
+    case 2:
+        w->step3 = 4;
+        start_request_timeout();
+        w->awaitedRequest = 0xD;
+        attr = gHardDiskState[0] == 2 ? 0x20000 : 0x10000;
+        attr |= D_00306645[0] << 20;
+        cnLBS_Set_RoomProperty(attr | w->unk6, (int)RoomAttributes_OnResult);
+        break;
+    case 4:
+        w->step3 = 5;
+        start_request_timeout();
+        w->awaitedRequest = 0xB;
+        strcpy(make.name, (char *)D_005FFF52);
+        strcpy(make.pass, (char *)D_005FFF42);
+        for (i = 0; i < gNetAreaCount[0]; i++) {
+            make.pick[i] = ((NetFoundRoom *)(gNetAreaList + i * 0x14A8))->unk9A;
+        }
+        create_slot_sm_arm(&make, RoomSettings_OnResult);
+        break;
+#else
     case 2:
         /* Step 2: make the room from the entry screen's name, password and choices. */
         w->step3 = 3;
@@ -637,6 +696,7 @@ void Room_Make(NetFrontWork *w) {
         cnLBS_Set_RoomProperty(attr | w->unk6, (int)RoomAttributes_OnResult);
         w->step3 = 5;
         break;
+#endif
     case 6:
         /* Step 6: enter the room screen. */
         Room_EnterScreen();
@@ -771,7 +831,7 @@ void dispatch_room_join_frontend_seven_phases(s8 *w) {
         break;
     case 4:
         /* Step 4: a message (0x89). */
-        w[BY_GAME(0x94C, 0x974)] = 4;
+        w[BY_GAME(NFU(0x94C), NF2(0x974))] = 4;
         show_lobby_message(0x89);
         break;
     case 5:
@@ -783,11 +843,11 @@ void dispatch_room_join_frontend_seven_phases(s8 *w) {
 #ifdef VERSION_F2
     case 7:
         /* Steps 7 and 8 (File 2): two more messages. */
-        w[0x974] = 4;
+        w[NF2(0x974)] = 4;
         show_lobby_message(0xB8);
         break;
     case 8:
-        w[0x974] = 4;
+        w[NF2(0x974)] = 4;
         show_lobby_message(0xB9);
         break;
 #endif
@@ -920,7 +980,7 @@ void CharChoice_Run(NetFrontWork *w) {
             w->step2 = 4;
             w->step3 = 0;
         } else if (cursor_nav_byte((s8 *)&w->unk8D0[9], 1, 2) == 0) {
-            if (input_pressed(CTRL_MENU_CANCEL) != 0) {
+            if (input_pressed(PAD_BACK) != 0) {
                 w->step = 1;
                 w->step2 = 0;
                 w->step3 = 0;
@@ -932,13 +992,13 @@ void CharChoice_Run(NetFrontWork *w) {
             } else if (input_pressed(CTRL_MENU_PREV_PAGE) != 0 || input_pressed(CTRL_MENU_NEXT_PAGE) != 0) {
                 w->step4 ^= 1;
                 spawn_room_entry_widgets(w->step4);
-            } else if (input_pressed(0x200) != 0) {
+            } else if (input_pressed(PAD_THIRD) != 0) {
                 w->step3++;
                 w->step4 = 0;
                 spawn_room_entry_widgets(3);
             } else if ((s8)w->unk8D0[9] == 0) {
                 if (cursor_nav_byte((s8 *)&w->unk4, (u8)(((NetListView *)w)->count - 1), 1) == 0) {
-                    if (input_pressed(0x200) != 0) {
+                    if (input_pressed(PAD_THIRD) != 0) {
                         w->step3++;
                         w->step4 = 0;
                         spawn_room_entry_widgets(3);
@@ -946,7 +1006,7 @@ void CharChoice_Run(NetFrontWork *w) {
                 } else {
                     CharChoice_MoveCursorF2(w);
                 }
-            } else if (input_pressed(CTRL_CONFIRM) != 0) {
+            } else if (input_pressed(PAD_OK) != 0) {
                 w->step2++;
                 w->step3 = 0;
                 w->step4 = 0;
@@ -995,7 +1055,7 @@ void CharChoice_Run(NetFrontWork *w) {
             w->step2 = 4;
             w->step3 = 0;
         } else if (cursor_nav_byte((s8 *)&w->unk8D0[BY_GAME(8, 9)], 1, 2) == 0) {
-            if (input_pressed(CTRL_MENU_CANCEL) != 0) {
+            if (input_pressed(PAD_BACK) != 0) {
                 w->step = 1;
                 w->step2 = 0;
                 w->step3 = 0;
@@ -1022,7 +1082,7 @@ void CharChoice_Run(NetFrontWork *w) {
                 } else {
                     CharChoice_MoveCursor(w, prev);
                 }
-            } else if (input_pressed(CTRL_CONFIRM) != 0) {
+            } else if (input_pressed(PAD_OK) != 0) {
                 w->step2++;
                 w->step3 = 0;
                 w->step4 = 0;
@@ -1126,13 +1186,13 @@ void RoomJoin_EnterText(NetFrontWork *w) {
         case 0:
             break;
         case 1:
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_US)   /* US File 1 goes on after a cancel too, as File 2 does */
         case -1:
 #endif
             w->step3++;
             w->countdown = 6;
             request_modal_close_by_id_or_all_marker(0x4C);
-#ifdef VERSION_F1
+#if defined(VERSION_F1) && !defined(VERSION_F1_US)
         case -1:
 #endif
             SoftKeyboard_exit();
@@ -1166,11 +1226,11 @@ void RoomJoin_EnterText(NetFrontWork *w) {
     case 6:
         /* Step 6: pick one; confirm takes it, cancel moves to the second. */
         if (cursor_nav_byte(&w->unk43C, 1, 3) == 0) {
-            if (input_pressed(CTRL_CONFIRM) != 0) {
+            if (input_pressed(PAD_OK) != 0) {
                 w->step3++;
                 request_bank12_sound_by_event(1);
                 w->countdown = 8;
-            } else if (input_pressed(CTRL_MENU_CANCEL) != 0 && w->unk43C == 0) {
+            } else if (input_pressed(PAD_BACK) != 0 && w->unk43C == 0) {
                 request_bank12_sound_by_event(2);
                 w->unk43C = 1;
             }
@@ -1231,7 +1291,7 @@ void Room_Enter(u8 *b) {
         w->step3 = 1;
         start_request_timeout();
         w->awaitedRequest = 0xD;
-        d = (NetMiniData *)(b + 0x1C40);
+        d = (NetMiniData *)(b + F2_WEST(0x1C40, 0x1E50));
         memset(d, 0, sizeof(NetMiniData));
         build_play_statistics(d);
         /* Code note: the chosen entry's number is read through the front end's bytes, as in File 1. */
@@ -1239,6 +1299,10 @@ void Room_Enter(u8 *b) {
         d->kind = (s8)v->e[*(s16 *)&gNetFront[4]].kind;
         d->sub = (s8)v->e[*(s16 *)&gNetFront[4]].sub;
         d->scenario = D_00306645[0];
+#if defined(NETFRONT_REGIONAL)
+        d->unkD0 = 0;
+        d->unkD2 = 0;
+#endif
         PersonalData_RequestSendF2(d, sizeof(NetMiniData), handle_short_record_send_answer);
         /* fallthrough */
     case 1:
@@ -1284,6 +1348,7 @@ void Room_Enter(u8 *b) {
         w->step3++;
         start_request_timeout();
         w->awaitedRequest = 0x14;
+        NET_ROOMS_STEP(w);
         Room_RequestLeave(Match_TakeEntryAnswer);
         break;
     case 7:
@@ -1323,7 +1388,7 @@ void Room_Enter(u8 *b) {
         w->step3 = 1;
         start_request_timeout();
         w->awaitedRequest = 0xC;
-        d = (NetMiniData *)(b + 0x19F8);
+        d = (NetMiniData *)(b + US_F1(0x1BE8, 0x19F8));
         memset(d, 0, sizeof(NetMiniData));
         build_play_statistics(d);
         /* Code note: the chosen entry's number is read through the front end's bytes, so it is read again for each
@@ -1332,6 +1397,10 @@ void Room_Enter(u8 *b) {
         d->kind = (s8)v->e[*(s16 *)&gNetFront[4]].kind;
         d->sub = (s8)v->e[*(s16 *)&gNetFront[4]].sub;
         d->scenario = D_00306645[0];
+#ifdef VERSION_F1_US
+        d->unkD0 = 0;
+        d->unkD2 = 0;
+#endif
         cnLBS_Send_UserMiniData(d, sizeof(NetMiniData), handle_short_record_send_answer);
     case 1:
         wait_request_or_leave();
@@ -1364,6 +1433,7 @@ void Room_Enter(u8 *b) {
         w->step3++;
         start_request_timeout();
         w->awaitedRequest = 0x13;
+        NET_ROOMS_STEP(w);
         Room_RequestLeave(func_005AFCC0);
         break;
     }
@@ -1734,7 +1804,7 @@ void schedule_leave_after_error(s8 *w) {
     switch (w[0x10]) {
     case 0:
         w[0x10]++;
-        create_modal_for_tagged_text(0x14, w + BY_GAME(0x5C8, 0x5E4));
+        create_modal_for_tagged_text(0x14, w + BY_GAME(NFU(0x5C8), NF2(0x5E4)));
         *(s16 *)(w + 0x16) = 0x2E;
         break;
     case 1:
@@ -1785,7 +1855,7 @@ void acknowledge_room_error(NetFrontWork *w) {
                 w->step4 = 0;
                 break;
             case 1:
-                w->step = 1;
+                w->step = F1_US(1, 0);
                 w->step2 = 0;
                 w->step3 = 0;
                 w->step4 = 0;
@@ -1803,14 +1873,16 @@ void acknowledge_room_error(NetFrontWork *w) {
                 w->step4 = 0;
                 break;
             case 4:
-                w->step = BY_GAME(1, 0);
+                w->step = BY_GAME(F1_US(1, 0), 0);
                 w->step2 = 0;
                 w->step3 = 0;
                 w->step4 = 0;
                 w->unk444 = 0;
                 w->unk445 = 0;
                 w->unk94C = 1;
+#ifndef VERSION_F1_US
                 alloc_room_browser_rows();
+#endif
                 break;
             }
             w->unk440 = 0;
@@ -1831,7 +1903,7 @@ void Room_LeaveAfterError(s8 *w) {
     switch (w[0x10]) {
     case 0:
         w[0x10]++;
-        create_modal_for_tagged_text(0x14, w + BY_GAME(0x5C8, 0x5E4));
+        create_modal_for_tagged_text(0x14, w + BY_GAME(NFU(0x5C8), NF2(0x5E4)));
         *(s16 *)(w + 0x16) = 0x2E;
         break;
     case 1:
@@ -1843,6 +1915,7 @@ void Room_LeaveAfterError(s8 *w) {
         w[0x10]++;
         start_request_timeout();
         w[0x42B] = BY_GAME(0x12, 0x13);
+        NET_ROOMS_STEP(w);
         Room_RequestLeave(func_005AFC50);
         break;
     case 3:

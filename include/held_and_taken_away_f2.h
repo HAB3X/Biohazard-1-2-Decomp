@@ -11,7 +11,7 @@ extern MotRef gHeldAndTakenMotions[8];
 /* Where a character that is taken away is drawn to, from the enemy. */
 extern Vec3 gTakenAwaySpot;
 
-void Vec3_BlendSpeedingUp(f32 *pos, const f32 *from, const f32 *to, f32 t, f32 n);
+void Vec3_BlendSpeedingUp(Vec3 *, Vec3 *, Vec3 *, f32, f32);
 void request_random_actor_sound_variant(DrawObjFull *o);
 
 #endif

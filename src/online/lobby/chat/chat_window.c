@@ -151,7 +151,7 @@ void ChatLog_AddMessage(char *from, char *name, char *text, s32 a, s32 b, s32 c,
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void clear_chat_log(void) {
-    memset(CHAT_LOG, 0, 0xF48);
+    memset(CHAT_LOG, 0, F2_WEST(0xF48, 0x10D8));
 }
 
 /* Sets the text colour for one line of the chat log before a part of it is drawn. The numbers are entries in the
@@ -164,13 +164,13 @@ void clear_chat_log(void) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void ChatLog_SetLineColour(s32 i, u8 kind) {
-    u8 *work = (u8 *)(gScreenWorkMem[0] + BY_GAME(0xD7640, 0xC2100));
+    u8 *work = (u8 *)(gScreenWorkMem[0] + BY_GAME(0xD7640, F2_WEST(0xC2100, 0xC8000)));
     s32 c; /* Code note: kept as a whole number, cut to one byte at each use, as the original does. */
 
     /* D_002193E9 is the C library's letter-kind table; kind 4 there is a digit '0' to '9'. */
     switch (kind) {
     case 0:
-        c = work[i + 0xEB2];
+        c = work[i + 0xEB2 + F2_WEST(0, 0x190)];
         if (c == 0 || !(D_002193E9[(u8)c] & 4)) {
             ui_draw_set_color(0x10);
         } else {
@@ -178,9 +178,9 @@ void ChatLog_SetLineColour(s32 i, u8 kind) {
         }
         break;
     case 1:
-        c = work[i + 0xEE4];
+        c = work[i + 0xEE4 + F2_WEST(0, 0x190)];
         if (c == 0 || !(D_002193E9[(u8)c] & 4)) {
-            if (strcmp((char *)work + i * 0x10, D_0062FC0C) == 0) {
+            if (strcmp((char *)work + i * F2_WEST(0x10, 0x11) + F2_WEST(0, 0x320), D_0062FC0C) == 0) {
                 ui_draw_set_color(0x15);
             } else {
                 ui_draw_set_color(0x11);
@@ -190,7 +190,7 @@ void ChatLog_SetLineColour(s32 i, u8 kind) {
         }
         break;
     case 2:
-        c = work[i + 0xF16];
+        c = work[i + 0xF16 + F2_WEST(0, 0x190)];
         if (c == 0 || !(D_002193E9[(u8)c] & 4) || gChatFocus[0] != 0) {
             if (gChatFocus[0] == 0) {
                 ui_draw_set_color(0);

@@ -19,17 +19,13 @@
 #include "game_enemies_g_mutant_decls.h"
 #include "game_enemies_types.h"
 
-/* Data and functions from other files, and two bytes of the G mutant that the shared types do not name yet: 0xD2B, set
-   while its target is hidden; 0xCCA, near or far for a glide. */
+/* Data and functions from other files, and a byte of the G mutant that the shared types do not name yet: 0xCCA, near or
+   far for a glide. */
 extern DrawObjFull *gGMutantAttacker;
 extern Row60S D_0071A04C[];
 void set_flag28_only_for_scenario23(s32 on);
 extern Thing *gGMutantTarget;
 u8 Enemy_IsPlayerHidden(Thing *t, s8 kind);
-typedef struct {
-    u8 pad0[0xD2B];
-    u8 seen;
-} SeenView;
 s8 Nav_NextPoint(f32 *out, f32 *to, f32 *from);
 
 typedef struct {
@@ -48,45 +44,46 @@ void Vec3_Sub(f32 *out, const f32 *a, const f32 *b);
    Games: File 1 only.
    Versions: Japanese. */
 void GMutant_Stagger(Thing *t) {
-    s32 mot;
+    GMutantRecord *g = (GMutantRecord *)t;
+    s32 motion;
 
     switch (t->act[2]) {
     case 0xFF:
-        FIELD(t, u8, 0xD27)++; /* the next of the eight (its stagger count, motionCycle, runs 0 to 7) */
-        FIELD(t, u8, 0xD27) &= 7;
+        g->hurtMotion++; /* the next of the eight; the count runs 0 to 7 */
+        g->hurtMotion &= 7;
         t->tellOthers = 0x11; /* message 0x11 to the other players' machines */
     /* falls through into step 0 */
     case 0:
-        /* Piece 0: who hit it, the hit's effect, every layer back to the first animation set, and the stagger animation
-           for the side (its hit side, hitSide: 1 one side, else the other). */
+        /* Piece 0: who hit it, the hit's effect, every motion track free to take a new motion, and the stagger motion
+           for the side it was hit on. */
         gGMutantAttacker = Enemy_FindAttacker(t);
-        t->partner = gGMutantAttacker;
+        t->attacker = (Thing *)gGMutantAttacker;
         GMutant_RunHitEffect(t);
         t->act[2] = 1;
         for (gLoopIndex = 0; gLoopIndex < t->anims->per; gLoopIndex++) {
-            t->layers[gLoopIndex].unk10[0xB] = 0;
+            t->motionTracks[gLoopIndex].keepMotion = 0;
         }
-        if (FIELD(t, u8, 0xD1A) == 1) {
-            mot = D_0023ACE8[FIELD(t, u8, 0xD27)];
+        if (g->hitSide == 1) {
+            motion = gGMutantStaggerMotionsSide1[g->hurtMotion];
         } else {
-            mot = D_0023ACF0[FIELD(t, u8, 0xD27)];
+            motion = gGMutantStaggerMotionsSide2[g->hurtMotion];
         }
-        GMutant_SetMotion(t, mot, 0, 0.0f, 0.0f);
+        GMutant_SetMotion(t, motion, 0, 0.0f, 0.0f);
         break;
     case 1:
         /* the animation's answer is kept in a shared value (D_0023BF2C; what reads it is not known yet) */
-        D_0023BF2C = Actor_AdvanceMotionTracks(t, 1.0f);
+        D_0023BF2C = Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         if (--t->timer2 <= 0) {
             t->act[2]++; /* on to the next piece */
-            mot = 0x16;
-            if (FIELD(t, u8, 0xD1A) == 1) {
-                mot = 0x15;
+            motion = 0x16;
+            if (g->hitSide == 1) {
+                motion = 0x15;
             }
-            GMutant_SetMotion(t, mot, 0, 0.0f, 7.0f);
+            GMutant_SetMotion(t, motion, 0, 0.0f, 7.0f);
         }
         break;
     default:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GMutant_ChooseNext(t);
         }
         break;
@@ -114,12 +111,12 @@ void GMutant_Die(Thing *t) {
         t->hp = -1;
         D_0071A04C[t->set].v = -1; /* health gone in its enemy set too */
         for (gLoopIndex = 0; gLoopIndex < t->anims->per; gLoopIndex++) {
-            t->layers[gLoopIndex].unk10[0xB] = 0;
+            t->motionTracks[gLoopIndex].keepMotion = 0;
         }
         GMutant_SetMotion(t, 0x13, 0, 0.0f, 7.0f);
         break;
     default:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     }
 }
@@ -135,11 +132,11 @@ void GMutant_Die(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void GMutant_FollowTarget(Thing *t) {
-    SeenView *sv = (SeenView *)t;
+    GMutantRecord *g = (GMutantRecord *)t;
 
     if (t->target != NULL) {
         if (Enemy_IsPlayerHidden(t, gGMutantTarget->kind)) {
-            if (sv->seen != 0) {
+            if (g->hidden != 0) {
                 if (--t->timer2 <= 0) {
                     t->targetDist = 0.0f;
                 }
@@ -151,13 +148,13 @@ void GMutant_FollowTarget(Thing *t) {
                 t->nextNode = Nav_NextPoint(t->goalPos, gGMutantTarget->pos, t->pos);
                 t->timer2 = 600;
             }
-            sv->seen = 1;
+            g->hidden = 1;
             D_006E0570[t->act[1]](t);
             return;
         }
-        sv->seen = 0;
-        FIELD(t, f32, 0xC44) = gGMutantTarget->pos[0]; /* its goal takes the target's place (across and along) */
-        FIELD(t, f32, 0xC4C) = gGMutantTarget->pos[2];
+        g->hidden = 0;
+        g->route[0] = gGMutantTarget->pos[0]; /* its goal takes the target's place (across and along) */
+        g->route[2] = gGMutantTarget->pos[2];
     }
     D_006E0570[t->act[1]](t);
 }

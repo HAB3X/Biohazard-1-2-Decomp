@@ -29,7 +29,7 @@ EnemyStep D_006D6250[9] = {
 
 /* Attacks. */
 EnemyStep jtbl_006D6280[8] = {
-    GammaHunter_BehindAttackStep,
+    GammaHunter_LeapAttackStep,
     GammaHunter_LungeFromWaterStep,
     GammaHunter_StepSwallowPull,
     GammaHunter_GrabAttackStep,

@@ -94,3 +94,6 @@ void hold_flag_job_while_character_flagged(Job *j, DrawObjFull *a) {
     PlayerFlag_Put(j->args[1], 0, j->player);
     Job_Clear(j);
 }
+
+/* Six pairs of numbers draw_choice_cursor reads as it draws the cursor of a choice. */
+s8 D_00717E38[6][2] = { { 2, 3 }, { 3, 2 }, { 3, 3 }, { 2, 4 }, { 2, 2 }, { 2, 2 } };

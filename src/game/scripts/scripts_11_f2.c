@@ -466,12 +466,38 @@ s32 func_00671690(s32 *arg) {
     *(s16 *)0x475078 = *arg;
     return 0;
 }
+#ifdef VERSION_F2_PAL
+/* Scr_SetDoorZone: Scr_ stands for room script command.
+   The PAL build reads the list into locals through a stepping copy of its pointer.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+s32 Scr_SetDoorZone(u32 *args) {
+    u32 *q = args;
+    u32 a0 = *q++;
+    u32 a1 = *q++;
+    u32 a2 = *q++;
+
+    ZoneRec *z;
+    u16 v = a1;
+    u8 b = a2;
+
+    z = Zone_FindDoor(a0);
+    if (z == NULL) {
+        return 0;
+    }
+    if (z->kind == 0) {
+        z->unk66 = v;
+        z->unk72 = b;
+    }
+    return 0;
+}
+#else
 
 /* Room script op 0xF8: on the door zone with id args[0], when it is kind 0, sets one of its values to args[1] and one
    of its marks to args[2]. What they change at the door is not known yet. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: File 2 only.
-   Versions: Japanese. */
+   Versions: Japanese; not in the PAL release. */
 s32 Scr_SetDoorZone(u32 *args) {
     ZoneRec *z;
     u16 v = args[1];
@@ -487,6 +513,7 @@ s32 Scr_SetDoorZone(u32 *args) {
     }
     return 0;
 }
+#endif
 
 /* Room script op 0x100: our character plays reaction args[0] (a reaction is a short action the character plays, such
    as a flinch, by its number), with no number going with it (0xFFFF: none). Returns 0 (the script goes on). You see
@@ -1154,12 +1181,37 @@ void Thanatos_PlayMotionEvents(MotionActor *t, f32 speed) {
         break;
     }
 }
+#ifdef VERSION_F2_PAL
+/* The PAL build reads the list into locals through a stepping copy of its pointer.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+s32 func_006D8C10(u32 *args) {
+    u32 *q = args;
+    u32 a0 = *q++;
+    u32 a1 = *q++;
+    u32 a2 = *q++;
+
+    ZoneRec *z;
+    u16 v = a1;
+    u8 b = a2;
+
+    z = Zone_FindDoor(a0);
+    if (z == NULL) {
+        return 0;
+    }
+    if (z->kind == 0) {
+        z->unk66 = v;
+        z->unk72 = b;
+    }
+    return 0;
+}
+#else
 
 /* Room script op 0xF8 in the per-player table (used in single play), the same steps as Scr_SetDoorZone: on the door
    zone with id args[0], when it is kind 0, sets one of its values to args[1] and one of its marks to args[2]. What
    they change at the door is not known yet. Returns 0 (the script goes on).
    Games: File 2 only.
-   Versions: Japanese. */
+   Versions: Japanese; not in the PAL release. */
 s32 func_006D8C10(u32 *args) {
     ZoneRec *z;
     u16 v = args[1];
@@ -1175,6 +1227,7 @@ s32 func_006D8C10(u32 *args) {
     }
     return 0;
 }
+#endif
 
 /* Room script op 0x1A8 (424, found only in the per-player table used in single play): sets the partner mode of every
    computer-controlled partner to args[0] when that is 1 or 2, else to 0. What modes 1 and 2 make the partner do is

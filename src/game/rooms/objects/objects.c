@@ -38,11 +38,6 @@
 #include "crow_actions.h"
 #include "game_rooms_objects_decls.h"
 
-/* A point, copied as one piece. */
-typedef struct {
-    f32 v[3];
-} SlotVec3;
-
 /* Four directions, one for each side of a box. */
 typedef struct {
     f32 v[4][3];
@@ -88,8 +83,8 @@ void Grid_GetFootprintCorners(RoomExtraSlot *s, s32 (*out)[2]) {
     if (s == NULL || s->used == 0) {
         return;
     }
-    w = 50.0f * s->w;
-    d = 50.0f * s->h;
+    w = GRID_SQUARE_SIZE * s->w;
+    d = GRID_SQUARE_SIZE * s->h;
     Grid_GetPos(c, s);
     for (i = 0; i < 4; i++) {
         Mtx_SetAngles(0, s->dir << 14, 0, (Mat44 *)m);
@@ -152,8 +147,8 @@ void Grid_LoadGrid(RoomExtraDef *d) {
     }
 }
 
-/* The squares room object s takes up for the way it faces, as four numbers measured from its own square: first
-   column, first row, end column, end row (from D_006EF480, the place shapes: one row per shape, one entry per turn).
+/* The squares room object s takes up for the way it faces, measured from its own square (from D_006EF480,
+   the place shapes: one row per shape, one entry per turn).
    When the game runs it: whenever an object's squares are needed (where it stands, its walls, the taken squares).
    match: (kept this way to rebuild the original exactly) a function for this file only ("static"): its callers keep
    some numbers in the places the compiler uses for short-lived values while it runs, which only such a function
@@ -161,19 +156,19 @@ void Grid_LoadGrid(RoomExtraDef *d) {
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
-static s8 *Grid_ResolveRotatedCells(RoomExtraSlot *s) {
-    return D_006EF480[gRoomObjTypes[s->kind].shape].rect[s->dir & 3];
+static PlaceCells *Grid_ResolveRotatedCells(RoomExtraSlot *s) {
+    return &D_006EF480[gRoomObjTypes[s->kind].shape].rect[s->dir & 3];
 }
 
-/* NOT USED BY FILE 2: its own is in game/rooms/objects/grid_get_pos_f2.c. */
-/* Where room object s stands, into out: the grid's corner plus its squares (50 game units each), at the middle of the
-   squares it takes up. Nothing when s or out is missing.
+#ifdef VERSION_F1 /* File 2 has its own, in grid_get_pos_f2.c */
+/* Works out where room object s stands in the room, into out: the middle of the grid squares it takes up. Does nothing
+   when s is not in use or out is missing.
    When the game runs it: whenever the object's place is needed: its model, its areas, its corners.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
 void Grid_GetPos(f32 *out, RoomExtraSlot *s) {
-    s8 *r;
+    PlaceCells *r;
 
     if (s == NULL || s->used == 0) {
         return;
@@ -181,18 +176,19 @@ void Grid_GetPos(f32 *out, RoomExtraSlot *s) {
     if (out == NULL) {
         return;
     }
-    *(SlotVec3 *)out = *(SlotVec3 *)gRoomGrid.pos;
-    out[0] += 50.0f * s->x;
-    out[2] += 50.0f * s->y;
-    if (s->flags & 4) { /* its own size: the middle of its w by h squares */
-        out[0] += 0.5f * (50.0f * s->w);
-        out[2] += 0.5f * (50.0f * s->h);
+    *(Vec3 *)out = *(Vec3 *)gRoomGrid.pos;
+    out[0] += GRID_SQUARE_SIZE * s->x;
+    out[2] += GRID_SQUARE_SIZE * s->y;
+    if (s->flags & ROOM_OBJECT_OWN_SIZE) { /* its own size: the middle of its w by h squares */
+        out[0] += 0.5f * (GRID_SQUARE_SIZE * s->w);
+        out[2] += 0.5f * (GRID_SQUARE_SIZE * s->h);
     } else { /* a shape: the middle of the squares it takes up for its turn */
         r = Grid_ResolveRotatedCells(s);
-        out[0] += 0.5f * (50.0f * (r[0] + r[2]));
-        out[2] += 0.5f * (50.0f * (r[1] + r[3]));
+        out[0] += 0.5f * (GRID_SQUARE_SIZE * (r->x0 + r->x1));
+        out[2] += 0.5f * (GRID_SQUARE_SIZE * (r->y0 + r->y1));
     }
 }
+#endif
 
 /* Moves room object s, and its model, to where its squares say it stands; finds the floor under it, and moves its
    own area along.
@@ -209,9 +205,9 @@ void Grid_UpdatePos(RoomExtraSlot *s) {
         return;
     }
     Grid_GetPos(p, s);
-    *(SlotVec3 *)s->pos = *(SlotVec3 *)p;
+    *(Vec3 *)s->pos = *(Vec3 *)p;
     if (s->obj != NULL) {
-        *(SlotVec3 *)s->obj->pos = *(SlotVec3 *)p;
+        *(Vec3 *)s->obj->pos = *(Vec3 *)p;
         Coll_GetFloorSubKind(s->pos, s->obj->unk241, 0xFF); /* the floor's sub-kind under it goes in byte 0x241 */
     }
     if (s->area != 0) {
@@ -302,24 +298,24 @@ void Grid_AddCollision(RoomExtraSlot *s) {
     f32 y1;
     f32 z0;
     f32 z1;
-    s8 *r;
+    PlaceCells *r;
     s32 i;
 
-    if (s->flags & 4) {
-        x0 = gRoomGrid.pos[0] + 50.0f * s->x;
-        x1 = gRoomGrid.pos[0] + 50.0f * (s->x + s->w);
+    if (s->flags & ROOM_OBJECT_OWN_SIZE) {
+        x0 = gRoomGrid.pos[0] + GRID_SQUARE_SIZE * s->x;
+        x1 = gRoomGrid.pos[0] + GRID_SQUARE_SIZE * (s->x + s->w);
         y0 = gRoomGrid.pos[1];
-        y1 = gRoomGrid.pos[1] + 50.0f * s->d;
-        z0 = gRoomGrid.pos[2] + 50.0f * s->y;
-        z1 = gRoomGrid.pos[2] + 50.0f * (s->y + s->h);
+        y1 = gRoomGrid.pos[1] + GRID_SQUARE_SIZE * s->d;
+        z0 = gRoomGrid.pos[2] + GRID_SQUARE_SIZE * s->y;
+        z1 = gRoomGrid.pos[2] + GRID_SQUARE_SIZE * (s->y + s->h);
     } else {
         r = Grid_ResolveRotatedCells(s);
-        x0 = gRoomGrid.pos[0] + 50.0f * (s->x + r[0]);
-        x1 = gRoomGrid.pos[0] + 50.0f * (s->x + r[2]);
+        x0 = gRoomGrid.pos[0] + GRID_SQUARE_SIZE * (s->x + r->x0);
+        x1 = gRoomGrid.pos[0] + GRID_SQUARE_SIZE * (s->x + r->x1);
         y0 = gRoomGrid.pos[1];
-        y1 = gRoomGrid.pos[1] + 50.0f * D_006EF480[gRoomObjTypes[s->kind].shape].height;
-        z0 = gRoomGrid.pos[2] + 50.0f * (s->y + r[1]);
-        z1 = gRoomGrid.pos[2] + 50.0f * (s->y + r[3]);
+        y1 = gRoomGrid.pos[1] + GRID_SQUARE_SIZE * D_006EF480[gRoomObjTypes[s->kind].shape].height;
+        z0 = gRoomGrid.pos[2] + GRID_SQUARE_SIZE * (s->y + r->y0);
+        z1 = gRoomGrid.pos[2] + GRID_SQUARE_SIZE * (s->y + r->y1);
     }
     /* the box's corners */
     if (gRoomObjTypes[s->kind].mostStanding <= 0 && y1 - y0 < 300.0f) {
@@ -373,7 +369,7 @@ void Grid_AddCollision(RoomExtraSlot *s) {
 void Grid_BuildBlockedGrid(void) {
     u32 (*grid)[3];
     s32 k;
-    s8 *r;
+    PlaceCells *r;
     s32 i;
     s32 x;
     s32 j;
@@ -397,17 +393,17 @@ void Grid_BuildBlockedGrid(void) {
                 gRoomObjTypes[o->kind].mostStanding <= 0 || o->d != D_0023AE60[k]) {
                 continue;
             }
-            if (o->flags & 4) {
+            if (o->flags & ROOM_OBJECT_OWN_SIZE) {
                 x0 = o->x;
                 y = o->y;
                 x1 = x0 + o->w;
                 y1 = y + o->h;
             } else {
                 r = Grid_ResolveRotatedCells(o);
-                x0 = o->x + r[0];
-                x1 = o->x + r[2];
-                y = o->y + r[1];
-                y1 = o->y + r[3];
+                x0 = o->x + r->x0;
+                x1 = o->x + r->x1;
+                y = o->y + r->y0;
+                y1 = o->y + r->y1;
             }
             for (x = x0; x < x1; x++) {
                 row = grid[x];
@@ -437,7 +433,7 @@ void Grid_BuildGrid(void) {
     s32 x;
     s32 xi;
     s32 x1;
-    s8 *r;
+    PlaceCells *r;
     s32 y0;
     s32 y;
     s32 y1;
@@ -445,17 +441,17 @@ void Grid_BuildGrid(void) {
     memcpy(D_00711080[0], gRoomGrid.a, sizeof(gRoomGrid.a));
     for (i = 0, s = gRoomObjects; i < 32; i++, s++) {
         if (s->used != 0 && (s->flags & 1) && s->room == gOptions.room) {
-            if (s->flags & 4) {
+            if (s->flags & ROOM_OBJECT_OWN_SIZE) {
                 x = s->x;
                 x1 = s->x + s->w;
                 y0 = s->y;
                 y1 = s->y + s->h;
             } else {
                 r = Grid_ResolveRotatedCells(s);
-                x = s->x + r[0];
-                x1 = s->x + r[2];
-                y0 = s->y + r[1];
-                y1 = s->y + r[3];
+                x = s->x + r->x0;
+                x1 = s->x + r->x1;
+                y0 = s->y + r->y0;
+                y1 = s->y + r->y1;
             }
             for (xi = x; xi < x1; xi++) {
                 for (y = y0; y < y1; y++) {
@@ -481,24 +477,24 @@ s8 Grid_AtCell(s8 x, s8 y) {
     s8 x0;
     s8 y0;
     s8 y1;
-    s8 *r;
+    PlaceCells *r;
 
     if (x < 0 || x >= gRoomGrid.unkC || y < 0 || y >= gRoomGrid.unkE) {
         return -1;
     }
     for (i = 0, s = gRoomObjects; i < 32; i++, s++) {
         if (s->used != 0 && (s->flags & 1) && s->room == gOptions.room) {
-            if (s->flags & 4) {
+            if (s->flags & ROOM_OBJECT_OWN_SIZE) {
                 x0 = s->x;
                 x1 = s->x + s->w - 1;
                 y0 = s->y;
                 y1 = s->y + s->h - 1;
             } else {
                 r = Grid_ResolveRotatedCells(s);
-                x0 = s->x + r[0];
-                x1 = s->x + r[2] - 1;
-                y0 = s->y + r[1];
-                y1 = s->y + r[3] - 1;
+                x0 = s->x + r->x0;
+                x1 = s->x + r->x1 - 1;
+                y0 = s->y + r->y0;
+                y1 = s->y + r->y1 - 1;
             }
             if (x >= x0 && x <= x1 && y >= y0 && y <= y1) {
                 return i;
@@ -522,8 +518,8 @@ s32 Grid_GetCell(s32 *cell, const f32 *p) {
     if (p == NULL) {
         return 0;
     }
-    x = (p[0] - gRoomGrid.pos[0]) / 50.0f;
-    z = (p[2] - gRoomGrid.pos[2]) / 50.0f;
+    x = (p[0] - gRoomGrid.pos[0]) / GRID_SQUARE_SIZE;
+    z = (p[2] - gRoomGrid.pos[2]) / GRID_SQUARE_SIZE;
     if (cell != NULL) {
         cell[0] = x;
         cell[1] = z;
@@ -614,7 +610,7 @@ void Grid_UpdateActor(ItemObj *o) {
         if (s->flags & 2) {
             if (s->area != 0) {
                 Grid_GetFootprintCorners(s, (s32 (*)[2])s->area);
-                *(SlotVec3 *)s->pos = *(SlotVec3 *)o->pos;
+                *(Vec3 *)s->pos = *(Vec3 *)o->pos;
             }
         } else if (s->push >= gRoomObjTypes[s->kind].fewestPushers) { /* pushed long enough: move one square */
             if (s->move != 0) {
@@ -646,7 +642,7 @@ void Grid_UpdateActor(ItemObj *o) {
         }
     }
     if (o->flags & 8) {
-        *(SlotVec3 *)&o->mat[12] = *(SlotVec3 *)o->pos;
+        *(Vec3 *)&o->mat[12] = *(Vec3 *)o->pos;
     }
 }
 
@@ -707,22 +703,22 @@ extern u32 D_00710C00[][3];
    Games: File 1 only.
    Versions: Japanese. */
 s32 Grid_IsFreeBeyondPlusX(RoomExtraSlot *s) {
-    s8 *r;
+    PlaceCells *r;
     s32 x;
     s32 z;
     s32 zmax;
     s32 nz;
     u32 *row;
 
-    if (s->flags & 4) {
+    if (s->flags & ROOM_OBJECT_OWN_SIZE) {
         x = s->x + s->w;
         z = s->y;
         zmax = s->y + (s->h - 1);
     } else {
         r = Grid_ResolveRotatedCells(s);
-        x = s->x + r[2];
-        z = s->y + r[1];
-        zmax = s->y + (r[3] - 1);
+        x = s->x + r->x1;
+        z = s->y + r->y0;
+        zmax = s->y + (r->y1 - 1);
     }
     if (x >= gRoomGrid.unkC) {
         return 0;
@@ -748,22 +744,22 @@ s32 Grid_IsFreeBeyondPlusX(RoomExtraSlot *s) {
    Games: File 1 only.
    Versions: Japanese. */
 s32 Grid_IsFreeBeyondMinusX(RoomExtraSlot *s) {
-    s8 *r;
+    PlaceCells *r;
     s32 x;
     s32 z;
     s32 zmax;
     s32 n;
     u32 *row;
 
-    if (s->flags & 4) {
+    if (s->flags & ROOM_OBJECT_OWN_SIZE) {
         x = s->x - 1;
         z = s->y;
         zmax = s->y + (s->h - 1);
     } else {
         r = Grid_ResolveRotatedCells(s);
-        x = s->x + r[0] - 1;
-        z = s->y + r[1];
-        zmax = s->y + (r[3] - 1);
+        x = s->x + r->x0 - 1;
+        z = s->y + r->y0;
+        zmax = s->y + (r->y1 - 1);
     }
     if (x < 0) {
         return 0;
@@ -789,21 +785,21 @@ s32 Grid_IsFreeBeyondMinusX(RoomExtraSlot *s) {
    Games: File 1 only.
    Versions: Japanese. */
 s32 Grid_IsFreeBeyondPlusZ(RoomExtraSlot *s) {
-    s8 *r;
+    PlaceCells *r;
     s32 x;
     s32 z;
     s32 xmax;
     s32 nx;
 
-    if (s->flags & 4) {
+    if (s->flags & ROOM_OBJECT_OWN_SIZE) {
         x = s->x;
         xmax = s->x + (s->w - 1);
         z = s->y + s->h;
     } else {
         r = Grid_ResolveRotatedCells(s);
-        x = s->x + r[0];
-        xmax = s->x + (r[2] - 1);
-        z = s->y + r[3];
+        x = s->x + r->x0;
+        xmax = s->x + (r->x1 - 1);
+        z = s->y + r->y1;
     }
     if (z >= gRoomGrid.unkE) {
         return 0;
@@ -828,21 +824,21 @@ s32 Grid_IsFreeBeyondPlusZ(RoomExtraSlot *s) {
    Games: File 1 only.
    Versions: Japanese. */
 s32 Grid_IsFreeBeyondMinusZ(RoomExtraSlot *s) {
-    s8 *r;
+    PlaceCells *r;
     s32 x;
     s32 z;
     s32 xmax;
     s32 nx;
 
-    if (s->flags & 4) {
+    if (s->flags & ROOM_OBJECT_OWN_SIZE) {
         x = s->x;
         xmax = s->x + (s->w - 1);
         z = s->y - 1;
     } else {
         r = Grid_ResolveRotatedCells(s);
-        x = s->x + r[0];
-        xmax = s->x + (r[2] - 1);
-        z = s->y + r[1] - 1;
+        x = s->x + r->x0;
+        xmax = s->x + (r->x1 - 1);
+        z = s->y + r->y0 - 1;
     }
     if (z < 0) {
         return 0;

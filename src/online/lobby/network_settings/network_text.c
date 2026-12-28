@@ -208,7 +208,7 @@ void ncm_str_disp_sub(u8 *str, s32 x, s32 y, s32 col, s32 col2, s32 size) {
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void start_net_screens(void) {
-    memset(&net_common_w, 0, sizeof(NetCommonWork));
+    memset(&net_common_w, 0, US_F1(0x160, sizeof(NetCommonWork)));
     load_net_pictures(D_0068C704, D_0068C740);
 }
 #else
@@ -256,7 +256,7 @@ void draw_help_page(s32 n) {
     s16 x;
     s32 font;
 
-    if (n == 0 || n >= BY_GAME(0x99, 0x9A)) {
+    if (n == 0 || n >= BY_GAME(F1_US(0x99, 0xAB), F2_WEST(0x9A, 0xAC))) {
         return;
     }
     at = D_005E5E90[n].x;
@@ -291,7 +291,7 @@ void draw_short_help_page(s32 n) {
     s16 x;
     s32 font;
 
-    if (n == 0 || n >= 0xE) {
+    if (n == 0 || n >= F2_WEST(0xE, 0x10)) {
         return;
     }
     at = D_005E69E0[n].x;

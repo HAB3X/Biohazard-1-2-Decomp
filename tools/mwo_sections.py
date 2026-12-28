@@ -322,9 +322,48 @@ def section_alignments(path):
     return dict(_elf_meta(p)[1])
 
 
+# The games' own link script raised objects to 8 bytes (`ALIGNALL(8)` in the Metrowerks linker's language): read-only
+# data everywhere, and all data in the overlays. The compiler asks for only 4 when an object has 4 bytes or fewer, or
+# holds nothing wider than a short, yet none of the 12,000 or so read-only objects in the two games is at another
+# address than a multiple of 8. mwldps2 with that line gives the same layout. The main program's .sdata does not follow
+# it: small variables there are packed 4 bytes apart.
+GAME_ALIGN = 8
+# In every overlay the read-only section, after the data, starts on a multiple of 128.
+READ_ONLY_START = 128
+
+
+def linked_alignment(path, section, overlay=False):
+    """The alignment the games' linker gave `section` of a compiled object."""
+    align = section_alignments(path).get(section, 1)
+    is_mwcc = Path(path).is_file() and b"MW MIPS C Compiler" in Path(path).read_bytes()
+    raised = (".rodata", ".data", ".sdata") if overlay else (".rodata",)
+    if section.startswith(raised) and is_mwcc:
+        align = max(align, GAME_ALIGN)
+    elif section.startswith(".sdata") and is_mwcc:
+        align = max(align, 4)
+    return align
+
+
 def has_relocations(path, wanted):
     """Whether ELF32 LE object `path` has a non-empty `.rel<wanted>` section."""
     return any(n == ".rel" + wanted and sz > 0 for n, sz in sections(path))
+
+
+def undefined_symbols(path):
+    """The names an object takes from others."""
+    d = Path(path).read_bytes()
+    e_shoff, = struct.unpack_from("<I", d, 0x20)
+    e_shentsize, e_shnum = struct.unpack_from("<HH", d, 0x2E)
+    shdrs = [struct.unpack_from("<10I", d, e_shoff + i * e_shentsize) for i in range(e_shnum)]
+    out = set()
+    for sh in shdrs:
+        if sh[1] == 2:      # SHT_SYMTAB
+            strings = shdrs[sh[6]][4]
+            for k in range(1, sh[5] // 16):
+                st_name, _, _, _, _, st_shndx = struct.unpack_from("<IIIBBH", d, sh[4] + k * 16)
+                if st_name and not st_shndx:
+                    out.add(d[strings + st_name:d.index(b"\0", strings + st_name)].decode())
+    return out
 
 
 def relocation_symbols(path, wanted):
@@ -351,9 +390,16 @@ def relocation_symbols(path, wanted):
     return out
 
 
-def splice_data_elf(base_obj, section_name, tables, out_obj, sub_vram, vram, abs_syms, exact=()):
+def splice_data_elf(base_obj, section_name, tables, out_obj, sub_vram, vram, abs_syms, exact=(), pads=None, end_align=0,
+                    overlay=False, named=None):
     """Carve live C intervals `tables` = [(c_obj, c_sec, addr, size), ...] out of `section_name` in `base_obj`,
-    writing remaining assembly byte ranges and their R_MIPS_32 relocations to `out_obj`."""
+    writing remaining assembly byte ranges and their R_MIPS_32 relocations to `out_obj`.
+
+    With a `pads` list, a gap between two C objects is left out when it is what the linker makes by itself: zeros
+    that end exactly where the next object's alignment (`linked_alignment`) puts it, with no symbol or relocation inside.
+    `end_align` does the same for the zeros that round up the end of the program. Each is added to `pads` as
+    (address, size, alignment), and the caller's link script has to align there. `overlay` goes to `linked_alignment`;
+    a label counts as a symbol when it is in `named` or a pointer in the data goes to it (every label without `named`)."""
     from bisect import bisect_right
 
     d = Path(base_obj).read_bytes()
@@ -404,6 +450,42 @@ def splice_data_elf(base_obj, section_name, tables, out_obj, sub_vram, vram, abs
         rel_sh = shdrs[names.index(rel_name)]
         for k in range(rel_sh[5] // 8):
             rels.append(struct.unpack_from("<II", d, rel_sh[4] + k * 8))
+
+    if pads is not None:
+        used = [r_off for r_off, _ in rels]
+        pointed = {r_info >> 8 for _, r_info in rels}
+        str_off = shdrs[names.index(".strtab")][4]
+
+        def symbol_name(at):
+            return d[str_off + at:d.index(b"\0", str_off + at)].decode().removesuffix(".NON_MATCHING")
+
+        sym_sh = shdrs[names.index(".symtab")]
+        for k in range(1, sym_sh[5] // 16):
+            st_name, st_val, _, st_info, _, st_shndx = struct.unpack_from("<IIIBBH", d, sym_sh[4] + k * 16)
+            if (st_shndx == data_idx and st_info >> 4
+                    and (named is None or k in pointed or symbol_name(st_name) in named)):
+                used.append(st_val)
+        used.sort()
+        follows = {start: linked_alignment(c_obj, c_sec, overlay)
+                   for (c_obj, c_sec, _), (start, _) in zip(live_pieces, cuts)}
+        after = {end for _, end in cuts}
+        # where C data is followed by read-only C data: the start of an overlay's read-only section, if anything is
+        starts = {b[0] for (_, sec, _), (_, next_sec, _), b in zip(live_pieces, live_pieces[1:], cuts[1:])
+                  if overlay and not sec.startswith(".rodata") and next_sec.startswith(".rodata")}
+        kept = []
+        for start, end in gaps:
+            align = follows.get(end, end_align if end == total else 0)
+            if align > 1 and (sub_vram + end) % align:
+                align = (sub_vram + end) & -(sub_vram + end)
+            if end in starts and end - start == -(sub_vram + start) % READ_ONLY_START:
+                align = READ_ONLY_START
+            at = bisect_right(used, start - 1)
+            if (start in after and align > 1 and end - start == -(sub_vram + start) % align and not any(raw[start:end])
+                    and not (at < len(used) and used[at] < end)):
+                pads.append((sub_vram + start, end - start, align))
+            else:
+                kept.append((start, end))
+        gaps = kept
 
     gap_starts = [g[0] for g in gaps]
     cut_starts = [c[0] for c in cuts]
@@ -591,9 +673,11 @@ def _name_duplicate_sections(path, kind):
     return True
 
 
-def rename_gnu_data(path, kind):
+def rename_gnu_data(path, kind, aligned=None):
     """Rename GNU section `kind` (.data, .sdata, or unreferenced .rodata) to `<kind>.<first_symbol>`,
-    or split a pure-data GNU object with multiple global STT_OBJECT symbols into per-symbol sections."""
+    or split a pure-data GNU object with multiple global STT_OBJECT symbols into per-symbol sections. The object
+    has one alignment for all of them, so a piece gets 8 (4 when small) unless `aligned` = {symbol: alignment} has
+    what the C asks for; the compiler's own placement has to agree."""
     if _name_duplicate_sections(path, kind):
         return True
     objs = defined_objects(path, kind)
@@ -680,6 +764,10 @@ def rename_gnu_data(path, kind):
             rel_used_slot = False
             for idx_b, (b_start, b_sz, b_nm, _) in enumerate(bounds):
                 align = 8 if (b_start % 8 == 0 and b_sz >= 8) else 4
+                if (asked := (aligned or {}).get(b_nm, 0)) > align:
+                    if b_start % asked or data_sh[8] < asked:
+                        raise SystemExit(f"{path}: {b_nm} is not aligned to {asked} in the compiled object")
+                    align = asked
                 sh_entry = [add_nm(f"{kind}.{b_nm}"), data_sh[1], data_sh[2], 0, data_sh[4] + b_start, b_sz, 0, 0, align, 0]
                 if idx_b == 0:
                     shdrs[target_idx] = sh_entry
@@ -759,6 +847,55 @@ def rename_gnu_data(path, kind):
     return f"{kind}.{first}"
 
 
+def name_table_references(path):
+    """Make every relocation that goes through the section symbol of a variable's own section (`.data.gTable`) go through
+    the variable. GCC writes a reference to a table of the same file through its section, while mwcc and GCC's references
+    to other files' tables use the name, which is what the regional link (region_objects.py) can place."""
+    d = bytearray(Path(path).read_bytes())
+    shoff, = struct.unpack_from("<I", d, 0x20)
+    shnum, shstrndx = struct.unpack_from("<HH", d, 0x30)
+    sh = [struct.unpack_from("<10I", d, shoff + i * 40) for i in range(shnum)]
+    symtab = next((s for s in sh if s[1] == 2), None)
+    if symtab is None:
+        return
+
+    def text(table, at):
+        return d[sh[table][4] + at:d.index(0, sh[table][4] + at)].decode()
+
+    names = [text(shstrndx, s[0]) for s in sh]
+    syms = [struct.unpack_from("<IIIBBH", d, symtab[4] + k * 16) for k in range(symtab[5] // 16)]
+    variable = {s[5]: k for k, s in enumerate(syms) if 0 < s[5] < shnum and s[1] == 0 and s[3] >> 4
+                and names[s[5]] in {f"{kind}.{text(symtab[6], s[0])}" for kind in (".data", ".sdata", ".rodata")}}
+    changed = False
+    for s in sh:
+        if s[1] == SHT_REL:
+            for at in range(s[4], s[4] + s[5], 8):
+                info, = struct.unpack_from("<I", d, at + 4)
+                sym = syms[info >> 8]
+                if sym[3] & 0xF == 3 and sym[5] in variable:
+                    struct.pack_into("<I", d, at + 4, variable[sym[5]] << 8 | info & 0xFF)
+                    changed = True
+    if changed:
+        Path(path).write_bytes(d)
+
+
+def undefine(path, name):
+    """Make the variable `name` undefined in the object, so that the link takes it from elsewhere. Its references have
+    to go through the name (name_table_references)."""
+    d = bytearray(Path(path).read_bytes())
+    shoff, = struct.unpack_from("<I", d, 0x20)
+    shnum, = struct.unpack_from("<H", d, 0x30)
+    sh = [struct.unpack_from("<10I", d, shoff + i * 40) for i in range(shnum)]
+    symtab = next(s for s in sh if s[1] == 2)
+    strings = sh[symtab[6]][4]
+    for at in range(symtab[4], symtab[4] + symtab[5], 16):
+        st_name, value, _, info, _, shndx = struct.unpack_from("<IIIBBH", d, at)
+        if shndx and value == 0 and info >> 4 and d[strings + st_name:d.index(0, strings + st_name)] == name.encode():
+            struct.pack_into("<IIIBBH", d, at, st_name, 0, 0, info & 0xF0, 0, 0)
+            Path(path).write_bytes(d)
+            return
+
+
 def data_rodata_offset(path, data_sec, ro_sec):
     """Byte offset in `data_sec` of the R_MIPS_32 relocation targeting `ro_sec`'s `@<n>` literal."""
     d = Path(path).read_bytes()
@@ -786,3 +923,47 @@ def data_rodata_offset(path, data_sec, ro_sec):
             if struct.unpack_from("<I", d, data_sh[4] + r_off)[0] == 0:
                 offsets.append(r_off)
     return min(offsets) if offsets else None
+
+
+def text_symbol_offsets(path, text_sec):
+    """{(symbol, addend)} referenced by R_MIPS_HI16/R_MIPS_LO16 pairs in `.rel<text_sec>`."""
+    p = Path(path)
+    if not p.is_file():
+        return set()
+    d = p.read_bytes()
+    e_shoff, = struct.unpack_from("<I", d, 0x20)
+    e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", d, 0x2E)
+    sh = [struct.unpack_from("<10I", d, e_shoff + i * e_shentsize) for i in range(e_shnum)]
+    so = sh[e_shstrndx][4]
+    sec_names = [d[so + s[0]:d.index(b"\0", so + s[0])].decode() for s in sh]
+    rel_name = ".rel" + text_sec
+    if text_sec not in sec_names or rel_name not in sec_names or ".symtab" not in sec_names:
+        return set()
+    t_sh = sh[sec_names.index(text_sec)]
+    r_sh = sh[sec_names.index(rel_name)]
+    sym_sh = sh[sec_names.index(".symtab")]
+    str_so = sh[sym_sh[6]][4]
+    pending_hi = {}
+    out = set()
+    for k in range(r_sh[5] // 8):
+        r_off, r_info = struct.unpack_from("<II", d, r_sh[4] + k * 8)
+        rtype, sym_i = r_info & 0xFF, r_info >> 8
+        if rtype not in (5, 6):
+            continue
+        st_name, _, _, _, _, _ = struct.unpack_from("<IIIBBH", d, sym_sh[4] + sym_i * 16)
+        if not st_name:
+            continue
+        sym = d[str_so + st_name:d.index(b"\0", str_so + st_name)].decode()
+        imm = struct.unpack_from("<I", d, t_sh[4] + r_off)[0] & 0xFFFF
+        if rtype == 5:
+            pending_hi.setdefault(sym, []).append(imm)
+        else:
+            s_lo = imm - 0x10000 if imm & 0x8000 else imm
+            his = pending_hi.get(sym) or [0]
+            for hi in his:
+                add = ((hi << 16) + s_lo) & 0xFFFFFFFF
+                if add & 0x80000000:
+                    add -= 0x100000000
+                out.add((sym, add))
+            pending_hi[sym] = [his[-1]]
+    return out

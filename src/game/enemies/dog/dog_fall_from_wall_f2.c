@@ -136,3 +136,8 @@ void Dog_LeapAndFallStepF2(ActorF2 *t) {
         break;
     }
 }
+
+/* The dog's attacks: leap and fall, turn and lunge, bite, leap. */
+void (*jtbl_0071C5C0[4])() = {
+    Dog_LeapAndFallStepF2, Dog_StepTurnAndLunge, Dog_BiteHeldTarget, Dog_StepLeap,
+};

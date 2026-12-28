@@ -407,3 +407,6 @@ s32 Talk_ChooseSpeechF2(DrawObjFull *p) {
     }
     return r;
 }
+
+/* A text this file uses. */
+const char D_00753BA8[] = "\201i";   /* （: an opening bracket */

@@ -14,6 +14,22 @@
 
 
 
+#ifdef VERSION_F1_US
+/* CpInetTcpInitialize: network layer, TCP initialize.
+   The US and PAL builds' wrapper takes no interface pair, so the device type and driver are not read.
+   Games: File 1 only.
+   Versions: The USA releases only. */
+int CpInetTcpInitialize(int devType, int driver) {
+    s16 r = Ave_TcpInitialize();
+
+    Initialized_flags[NET_STARTED_IF] = 1;
+    Inet_interface_status[0] = NET_IF_UP;
+    return r;
+}
+#else
+
+
+
 
 
 
@@ -27,7 +43,7 @@
    Runs when the game connects to the network.
    Name: from Monster Hunter 1's decomp (mh1-xbox).
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 1's USA releases. */
 // src: MH1 0x002354C0
 int CpInetTcpInitialize(int devType, int driver) {
     int r;
@@ -64,6 +80,7 @@ int CpInetTcpInitialize(int devType, int driver) {
     CpInetTcpDelayCloseReset();
     return r;
 }
+#endif
 
 /* CpInetPppInitialize: CpInet stands for network layer, Ppp for dial-up connection (PPP).
    Starts the dial-up (PPP) module and notes that it is started. Answers the AVE result. Runs when the game connects by

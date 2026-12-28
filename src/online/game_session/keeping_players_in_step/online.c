@@ -28,6 +28,7 @@
 #include "online_externs.h"
 #include "enums/condition.h"
 #include "enums/actor_type.h"
+#include "online_decls.h"
 
 
 #define ENTER_ACTION_ONE(o, kind) \
@@ -155,9 +156,7 @@ void Char_StartJointAction(DrawObjFull *o, DrawObjFull *p) {
     }
 }
 
-#ifdef NON_MATCHING /* 88 of 105 instructions differ: the original sets v0 to 0 in the delay slot of the type,
-                       motion kind and unkBD0 tests (b52 and b38 put it in the branch's), which shifts
-                       everything after; every other early-return layout tried is further off */
+#ifdef VERSION_F1 /* File 2 has its own (char_pick_player_to_help_f2.c) */
 #include "online_externs.h"
 /* Picks a player within 100 game units that this character can help: one standing, walking or in motion kind 3 who is
    in danger or dying. This character must be a player character, not hurt or busy, and not in motion kind 0x16. In a
@@ -166,7 +165,7 @@ void Char_StartJointAction(DrawObjFull *o, DrawObjFull *p) {
    other is dying, it adds one to a count kept in the save (D_0038968A) and, when the one helped is a player character,
    logs event 9 with the helped player's character. Answers the player, or 0. The action button code runs it.
    Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
+   Games: File 1 only.
    Versions: Japanese. */
 s32 Char_PickPlayerToHelp(DrawObjFull *o) {
     DrawObjFull *p;
@@ -194,21 +193,19 @@ s32 Char_PickPlayerToHelp(DrawObjFull *o) {
         return 0;
     }
     switch (p->motionKind) {
-    case 3:
-    case 1:
     case 0:
-        break;
-    default:
-        return 0;
-    }
-    if (p->condition == CONDITION_DANGER || (p->status & 8)) {
-        if (is_locally_controlled_actor(o) == 1 && (p->status & 8)) {
-            D_0038968A[0]++;
-            if (p->type == ACTOR_TYPE_PLAYER) {
-                Log_EventRecordWithValues(9, p->character, 0);
+    case 1:
+    case 3:
+        if (p->condition == CONDITION_DANGER || (p->status & 8)) {
+            if (is_locally_controlled_actor(o) == 1 && (p->status & 8)) {
+                D_0038968A[0]++;
+                if (p->type == ACTOR_TYPE_PLAYER) {
+                    Log_EventRecordWithValues(9, p->character, 0);
+                }
             }
+            return (s32)p;
         }
-        return (s32)p;
+        break;
     }
     return 0;
 }

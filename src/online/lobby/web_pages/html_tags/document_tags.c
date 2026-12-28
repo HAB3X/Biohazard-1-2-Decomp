@@ -270,3 +270,6 @@ s32 read_meta_http_equiv_attribute(u8 **cur, u8 *text) {
     }
     return 0;
 }
+
+/* A text this file uses. */
+char gHtmlRefreshWord[] = "REFRESH";

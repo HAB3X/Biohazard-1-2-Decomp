@@ -38,5 +38,5 @@ void SeveredArms_SetMotion(Thing *t, s32 motion) {
         Enemy_StartMotion(t, motion, 0.0f, blend);
         return;
     }
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
 }

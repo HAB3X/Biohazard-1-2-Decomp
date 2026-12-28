@@ -3,7 +3,8 @@
 /* Licker (type 0), File 2: waiting hidden for its enemy set's signal, picking an idle step and reacting to a target.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
-   Timers count game frames (60 a second; gFrameStep halves the count at 30). Distances are game units.
+   Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
+   (gFrameStep is 2 in play), so 60 / gFrameStep is one second. Distances are game units.
 
    Games: File 2 only.
    Versions: Japanese. */
@@ -33,8 +34,6 @@ void Licker_SetMotionF2(Thing *o, s32 motion, f32 start);
    Games: File 2 only.
    Versions: Japanese. */
 void Licker_HiddenSignalStep(Thing *t) {
-    s32 left;
-
     t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
     t->noFloor = 1; /* it is not put on the floor */
     switch (t->act[2]) {
@@ -49,20 +48,17 @@ void Licker_HiddenSignalStep(Thing *t) {
             t->visible = 1; /* drawn */
             Licker_SetMotionF2(t, 6, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
-            t->timer1 = t->params[5] * 60 / gFrameStep; /* params[5] seconds: 60ths of a second, halved by gFrameStep
-                                                           (2 in normal play), counted down once a frame */
+            t->timer1 = t->params[5] * 60 / gFrameStep; /* params[5] seconds */
         }
         break;
     case 2:
-        left = t->timer1 - 1;
-        t->timer1 = left;
-        if ((s16)left < 0) {
+        if (--t->timer1 < 0) {
             t->act[2]++; /* on to the next piece */
-            FIELD(t, u8, 0xC48) = 6; /* the same in a byte of its own (0xC48; use not known yet) */
-            gEnemySets[t->set].hiddenStep = 6; /* its set records hidden step 5 (stored as step + 1) */
+            t->unkC2B = 6; /* it is in hidden step 5 (kept as step + 1) */
+            gEnemySets[t->set].hiddenStep = 6; /* and its set records the same */
             Enemy_SendChangedMessage(t, 0x32); /* online: message 0x32 sends its hidden step to the others */
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 3:
         t->visible = 0; /* not drawn */

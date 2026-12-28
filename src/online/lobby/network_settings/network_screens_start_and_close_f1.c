@@ -65,6 +65,9 @@ s32 NetSettings_RunSession(void) {
     }
     return result;
 }
+#ifdef VERSION_F1_US
+extern s8 gUsWrongVersionTries; /* 0x8A54C0: see FrontEnd_WaitTimers */
+#endif
 
 /* Mode 0 of File 1's network front end: closes the network settings screens, clears the front end's state, puts a
    default name in place when there is none, and starts the menus' small movie and their music (sound stream 59). It
@@ -106,6 +109,9 @@ s32 Netcnf_CloseScreens(void) {
             D_0068C605[0] = 0;
             D_0068C5FC[0] = 0;
             D_0023C0B0 = 0;
+#ifdef VERSION_F1_US
+            gUsWrongVersionTries = 0;
+#endif
             /* No name yet: the default, the Japanese text "Kamille Bidan" (a Gundam character's name). */
             if (D_0068C678[0] == 0) {
                 memset(D_0068C678, 0, 0x80);

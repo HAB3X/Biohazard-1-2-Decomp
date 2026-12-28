@@ -449,3 +449,6 @@ u32 D_0056C8C0[4] = {
 u32 D_0056CA10[4] = {
     0x00007325U, 0x00000000U, 0x25643425U, 0x00000073U,
 };
+
+/* An empty text (collection_subtitles_f2.c). */
+const char D_0056C040[1] = "";

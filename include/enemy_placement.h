@@ -64,7 +64,7 @@ void Char_DataLoadHook();
 void Leechman_UpdatePulses(DrawObjFull *t);
 
 void ScriptedEnemy_Update(CutsceneActor *a);
-Thing *Enemy_AllocModelNode(u8 slot, u8 kind, s32 def,
+Thing *Enemy_AllocModelNode(u8 slot, u8 kind, u8 def,
         u8 form);
 
 #endif

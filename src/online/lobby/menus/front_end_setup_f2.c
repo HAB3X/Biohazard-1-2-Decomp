@@ -108,9 +108,9 @@ void FrontEnd_ClearFlags(void) {
    Versions: Japanese. */
 void FrontEnd_Setup(void) {
     /* gOptions.inGame (the byte at 0x3137A0): 0 while you are in the lobby, not in a game. */
-    *(s8 *)0x3137A0 = 0;
+    *(s8 *)F2_REG(0x3137A0, 0x300940, 0x343560) = 0;
     /* Clear the front end's work and fade to black. */
-    memset(gNetFront, 0, 0x79F4);
+    memset(gNetFront, 0, F2_REG(0x79F4, 0x63A4, 0x54DC));
     FrontEnd_ClearFade();
     fade_screen_out(0, 1);
     set_background_colour(0);
@@ -124,6 +124,9 @@ void FrontEnd_Setup(void) {
     /* The font and the Japanese typing dictionary, then the session's state. */
     Lobby_LoadFontAndDictionary();
     reset_net_session_state();
+#if defined(NETFRONT_REGIONAL)
+    { void FrontTexts_Setup(void); FrontTexts_Setup(); }
+#endif
     clear_frame_callbacks();
     /* Draw the boxes and avatars every frame from now on. */
     register_unique_render_callback_up(draw_overlay_pool_and_avatars);
@@ -148,8 +151,11 @@ void FrontEnd_Restart(void) {
     /* The lobby's record of the player first. */
     LobbyRecord_Clear();
     /* Not in a game; clear the front end's whole work (0x79F4 bytes) and fade to black. */
-    *(s8 *)0x3137A0 = 0;
-    memset(gNetFront, 0, 0x79F4);
+    *(s8 *)F2_REG(0x3137A0, 0x300940, 0x343560) = 0;
+    memset(gNetFront, 0, F2_REG(0x79F4, 0x63A4, 0x54DC));
+#if defined(NETFRONT_REGIONAL)
+    { void FrontTexts_Setup(void); FrontTexts_Setup(); }
+#endif
     FrontEnd_ClearFade();
     fade_screen_out(0, 1);
     set_background_colour(0);
@@ -168,6 +174,10 @@ void FrontEnd_Restart(void) {
     Lobby_InitKeyboard();
     reset_typing_engine();
     AccountScreens_Restart();
+#if defined(NETFRONT_REGIONAL)
+    gLobbyScreen[0] = 0;
+    gLobbyScreenStep[0] = 0;
+#endif
 }
 
 /* Loads the front end's font and Japanese typing dictionary, one step a frame, with the loading picture drawn each
@@ -195,29 +205,43 @@ void FrontEnd_LoadAssets(void) {
         Loading_DrawPictureThrice();
         assets = load_lobby_dictionary_into_workspace();
         if (assets != 0) {
-            AskRom_SetDictionary(D_00313814[0] + 0x32100, (void *)assets);
+            AskRom_SetDictionary(D_00313814[0] + F2_WEST(0x32100, 0x38000), (void *)assets);
         } else {
             AskRom_SetDictionary(0, 0);
         }
         /* Lobby screen 1, its first step; the silence timer (2 minutes) and the idle limit. */
         w[0x41A] = 1;
         w[0x41B] = 0;
-        *(s32 *)(w + 0x550) = 0xE10;
-        Lobby_GetTimeLimit(w + 0x554);
+        *(s32 *)(w + NF2(0x550)) = 0xE10;
+        Lobby_GetTimeLimit(w + NF2(0x554));
         /* No web page is closing (gBrowserLeaving). */
         D_0024B38C = 0;
         break;
     }
 }
+#if defined(NETFRONT_REGIONAL)
+/* the US and PAL discs hold the session socket's lock for the frame
+   Games: File 2 only.
+   Versions: The USA and PAL releases only. */
+void Lobby_RunFrontEnd(void) {
+    void SessionSocket_LockIfRunning(void);
+    void SessionSocket_UnlockIfRunning(void);
+
+    SessionSocket_LockIfRunning();
+    FrontEnd_RunFrame();
+    SessionSocket_UnlockIfRunning();
+}
+#else
 
 /* Runs one frame of the lobby's screens (FrontEnd_RunFrame). Lobby_RunFrame calls it every frame while you are in the
    lobby. Answers what FrontEnd_RunFrame answers.
    Name: worked out from what it does.
    Games: File 2 only.
-   Versions: Japanese. */
+   Versions: Japanese; not in the USA and PAL releases. */
 s32 Lobby_RunFrontEnd(void) {
     return FrontEnd_RunFrame();
 }
+#endif
 
 /* Leaves the lobby for the game start screen (lobby screen 5, at its first step): frees the lobby's web pictures,
    models and the boxes drawn over the screen, and resets the connection's retry count. Lobby_RunFrame calls it when a
@@ -236,7 +260,7 @@ void FrontEnd_OpenGameStart(void) {
     gLobbyScreenStep[0] = 0;
     gLobbyScreen[0] = 5;
     /* A word of the main program at 0x86BD9C back to 0; what it holds is not known yet. */
-    *(s32 *)0x86BD9C = 0;
+    *(s32 *)F2_REG(0x86BD9C, 0x8AB05C, 0x874F7C) = 0;
 }
 
 /* Answers the main program's start-up state (get_boot_state), cut to one byte (0 to 255). The login and
@@ -297,6 +321,9 @@ s32 get_boot_state(void) {
    Games: File 2 only.
    Versions: Japanese. */
 void Lobby_ClearFrameCallbacksF2(void) {
+#if defined(NETFRONT_REGIONAL)
+    { void free_image_buffer(void); free_image_buffer(); }
+#endif
     clear_frame_callbacks();
 }
 

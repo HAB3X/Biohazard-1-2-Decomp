@@ -80,3 +80,5 @@ void show_local_player_obtained_item_text(s32 item, u8 slot) {
         create_text_message_unless_suppressed(7, x, 0x17C, 0x5A, 0x14, D_00720790);
     }
 }
+
+u8 D_00755088[4] = "<I>";   /* stands for the item's picture */

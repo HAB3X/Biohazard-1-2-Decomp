@@ -550,72 +550,7 @@ s32 Char_IsAiming(ActorD *a) {
 }
 /* The two eased moves below are not built from C yet (NON_MATCHING): the original keeps four addresses in other
    registers; 81 words differ. */
-#ifdef NON_MATCHING
 
-/* Gives the point a fraction x / y of the way from from to to, eased so the move starts and ends gently. Many
-   held-and-carried steps use it to move a character into place over a few frames (a door align, a walk to a spot).
-   In: out, the point to fill; from, to: the two points; x, y: the fraction (y 0 gives the end). Out: nothing.
-   Name: worked out from what it does.
-   Code note: not yet built from this C (NON_MATCHING): the original keeps four addresses in other registers, and the
-   build is 81 words off.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void interpolate_position_smooth(f32 *out, f32 *from, f32 *to, f32 x, f32 y) {
-    f32 delta[3];
-    f32 t;
-    f32 scale;
-
-    if (y == 0.0f) {
-        t = 1.0f;
-    } else {
-        t = x / y;
-    }
-    scale = plFCVFcurveInterpolateHermite(t, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f);
-    delta[0] = to[0] - from[0];
-    delta[1] = to[1] - from[1];
-    delta[2] = to[2] - from[2];
-    scale *= flAbs(flvecCalcLength(delta));
-    flvecNormalize(delta);
-    delta[0] *= scale;
-    delta[1] *= scale;
-    delta[2] *= scale;
-    out[0] = from[0] + delta[0];
-    out[1] = from[1] + delta[1];
-    out[2] = from[2] + delta[2];
-}
-
-/* The same as interpolate_position_smooth, eased so the move starts slowly and ends fast. Char_HeldAndTakenAway uses
-   it.
-   In: out, the point to fill; from, to: the two points; x, y: the fraction. Out: nothing.
-   Name: worked out from what it does.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void Vec3_BlendSpeedingUp(f32 *out, f32 *from, f32 *to, f32 x, f32 y) {
-    f32 delta[3];
-    f32 t;
-    f32 scale;
-
-    if (y == 0.0f) {
-        t = 1.0f;
-    } else {
-        t = x / y;
-    }
-    scale = plFCVFcurveInterpolateHermite(t, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 3.0f);
-    delta[0] = to[0] - from[0];
-    delta[1] = to[1] - from[1];
-    delta[2] = to[2] - from[2];
-    scale *= flAbs(flvecCalcLength(delta));
-    flvecNormalize(delta);
-    delta[0] *= scale;
-    delta[1] *= scale;
-    delta[2] *= scale;
-    out[0] = from[0] + delta[0];
-    out[1] = from[1] + delta[1];
-    out[2] = from[2] + delta[2];
-}
-#endif
 
 /* Clears a character's status bit 0x08000000 after a hit (Char_TakePendingHit). What the bit marks is not worked out
    yet.

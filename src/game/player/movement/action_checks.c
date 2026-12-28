@@ -556,14 +556,12 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
    In: o, the character; b, which column of the table (0 for a player at the controls). Out: 1 when it acted. With b 0
    and a player not in action 1, it stops instead and tells the other players' machines it has left its room
    (announce_own_player_left_room); offline a computer partner is taken through the door with it.
-   Name: worked out from what it does. Draft: not yet rebuilt byte for byte; 2 machine words still come out in another
-   order in both games, and the game runs the original machine code meanwhile.
+   Name: worked out from what it does.
 
    How the games differ: File 2 also lets a character in action 2 step 0x32 through, and its status bit is 0x20.
 
    Games: Both games.
    Versions: Japanese. */
-#ifdef NON_MATCHING
 s32 Char_DoZoneAction(DrawObjFull *o, u8 b) {
     s32 k;
 
@@ -576,8 +574,18 @@ s32 Char_DoZoneAction(DrawObjFull *o, u8 b) {
         return 0;
     }
     if (o->status & VER(0x80, 0x20)) {
-        if (k != 0x2F && k != 0x30 && k != 0x20 && k != 0x1F && k != 7 && k != 0x29 && k != 0x1A && k != 2 &&
-            k != 1) {
+        switch (k) {
+        case 1:
+        case 2:
+        case 0x1A:
+        case 0x29:
+        case 7:
+        case 0x1F:
+        case 0x20:
+        case 0x30:
+        case 0x2F:
+            break;
+        default:
             return 0;
         }
     }
@@ -619,7 +627,7 @@ s32 Char_DoZoneAction(DrawObjFull *o, u8 b) {
     Char_StartAction(o, 1, D_006DD9B0[o->doorAction][b]);
     switch (o->doorAction) {
     case 0: /* never taken: doorAction is not 0 here (see the check at the top) */
-        return 1;
+        break;
     case 1:
     case 2:
         if (b == 0) {
@@ -629,7 +637,6 @@ s32 Char_DoZoneAction(DrawObjFull *o, u8 b) {
     }
     return 1;
 }
-#endif
 
 /* NOT USED BY FILE 2: its own is in game/player/movement/action_checks_f2.c. */
 /* What a character does where it stands: it touches the zones around it, starts a pending reaction or door, takes a
@@ -665,6 +672,12 @@ s32 Char_CheckZonesAndIdle(DrawObjFull *o) {
     }
     /* step 3: a door asked for in motion kind 0x16 */
     if (o->doorPending) {
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+        /* SLES_515.89 closes the player's status screen first, as File 2 does (type 0 is a player). */
+        if (o->type == ACTOR_TYPE_PLAYER && !o->isNpc) {
+            ItemMenu_CloseStatus();
+        }
+#endif
         switch (o->motionKind) {
         case 0x16:
             o->doorPending = 0;

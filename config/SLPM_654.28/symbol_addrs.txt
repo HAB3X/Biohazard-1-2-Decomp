@@ -12159,7 +12159,7 @@ SaveScreen_Loading = 0x001C1400; // type:func guess
 SaveScreen_LoadAndRewrite = 0x001C1840; // type:func guess
 SaveScreen_LoadFromSelect = 0x001C1BF0; // type:func guess
 SaveScreen_Saving = 0x001C1F00; // type:func guess
-SaveScreen_ConfirmedSave = 0x001C25F0; // type:func guess
+SaveScreen_EnableAutoSave = 0x001C25F0; // type:func guess
 SaveScreen_AutomaticSave = 0x001C2BC0; // type:func guess
 SaveScreen_AskQuitUnsaved = 0x001C2EE0; // type:func guess
 SaveScreen_AskQuitUnloaded = 0x001C3020; // type:func guess
@@ -13842,3 +13842,56 @@ sftst_debout_columns = 0x002227E0;
 sfh_sofdec_stream_str = 0x00222A68;
 // src: BEHAVIOUR the "Ver." text before a tool's version (getToolVer)
 sfh_ver_str = 0x00222A88;
+gMsgTakenCount = 0x0023BE80;
+gMsgNamedCount = 0x0023BE84;
+// src: BEHAVIOUR the VU1 microprograms, src/engine/models_and_animation/vu1/*.vu; named for what each draws (Vu1Pkt_ functions build the headers)
+Vu1Prog_Plain = 0x001DB910;
+Vu1Prog_PlainNoTexture = 0x001DBC30;
+Vu1Prog_Fade = 0x001DBF30;
+Vu1Prog_FadeNoTexture = 0x001DC220;
+Vu1Prog_ScrollFlat = 0x001DC4D0;
+Vu1Prog_Scroll = 0x001DC810;
+Vu1Prog_FadeScroll = 0x001DCB00;
+Vu1Prog_FadeScrollFog = 0x001DCE00;
+Vu1Prog_Dir3ScrollFog = 0x001E96D0;
+Vu1Prog_Dir3Scroll = 0x001E9AD0;
+Vu1Prog_LitFog = 0x001DA800;
+Vu1Prog_LitFogBones = 0x001DADD0;
+Vu1Prog_LitFadeFogScrollCull = 0x001DD160;
+Vu1Prog_LitFadeFogScrollBonesCull = 0x001DD800;
+Vu1Prog_LitFadeFogScroll = 0x001DE480;
+Vu1Prog_LitFadeFogScrollBones = 0x001DEA70;
+Vu1Prog_LitFadeFog = 0x001DF620;
+Vu1Prog_LitFadeFogBones = 0x001DFB90;
+Vu1Prog_LitFogScrollBones = 0x001E3280;
+Vu1Prog_Dir3ScrollFogBones = 0x001E8BA0;
+Vu1Prog_FadeView = 0x001D9B00;
+Vu1Prog_PointFadeFogScrollView = 0x001E0750;
+Vu1Prog_PointFadeScrollView = 0x001E16C0;
+Vu1Prog_FadeScrollView = 0x001E2520;
+Vu1Prog_FadeScrollFogView = 0x001E3DB0;
+Vu1Prog_LitFogViewBones = 0x001E4C10;
+Vu1Prog_LitFogView = 0x001E6380;
+Vu1Prog_Dir3BonesCull = 0x001E74C0;
+Vu1Prog_Dir3Bones = 0x001E8100;
+ps2psj_sjiop_wk = 0x00205D00; // size:0x80
+ps2psj_sjiop_buf = 0x00205D80; // size:0x80
+dtx_svr = 0x001FEBD0; // size:0x220
+atanf_one = 0x0021AF84; // size:0x4
+atanf_huge = 0x0021AF88; // size:0x4
+// src: BEHAVIOUR the character the room script's Thanatos is after: its update copies its target here each frame (thanatos_f1.c)
+gScriptedThanatosTarget = 0x0023C028;
+// src: BEHAVIOUR eight motions the G mutant flinches with in turn when it was hit on side 1 (GMutant_Flinch)
+gGMutantFlinchMotionsSide1 = 0x0023ACD8;
+// src: BEHAVIOUR the same for the other side
+gGMutantFlinchMotionsSide2 = 0x0023ACE0;
+// src: BEHAVIOUR eight motions the G mutant staggers with in turn when it was hit on side 1 (GMutant_Stagger)
+gGMutantStaggerMotionsSide1 = 0x0023ACE8;
+// src: BEHAVIOUR the same for the other side (GMutant_Stagger)
+gGMutantStaggerMotionsSide2 = 0x0023ACF0;
+// src: BEHAVIOUR Thanatos_UpdateScripted sets it to 1 when his place changed since the last frame, else 0
+gThanatosMoved = 0x0023C010;
+// src: BEHAVIOUR Thanatos_UpdateScripted moves him with Actor_MoveByMotionStep when it is set, else with Char_RotatedDisplacement
+gThanatosUseMotionStep = 0x0023C014;
+// src: BEHAVIOUR what a room must have on each of the five tries of the leechman to move (leechman_change_room_f1.c)
+gLeechmanRoomWants = 0x0023B0D8;

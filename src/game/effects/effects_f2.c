@@ -26,13 +26,13 @@
 #include "surface_decls.h"
 #include "game_effects_pool_decls.h"
 #include "game_effects_shared_types.h"
+#include "effects_f2_decls.h"
 
 /* Written this way so it rebuilds the original exactly; the game plays the same. match: declared with more
    arguments, as collision_and_npc_movement.c needs; this file keeps its own declaration. */
 
 typedef struct ChildTrackPart ChildTrackPart;
 s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags);
-
 
 /* The floats at 0x208 of an effect. */
 #define EFFECT_FLOATS(e) ((f32 *)(e)->unk208)
@@ -296,3 +296,15 @@ void Effect_AdjustPartFade(RenderWork *job, f32 delta) {
     }
 }
 #pragma pop
+
+/* func_00563720's steps: start, move, end. */
+void (*jtbl_00717CE8[3])(Obj250L *e) = {
+    (void (*)(Obj250L *e))func_00563740, (void (*)(Obj250L *e))Effect_UpdateDriftingFragment,
+    (void (*)(Obj250L *e))Effect_Release,
+};
+
+/* func_005BD7D0's steps: place it on its owner's joint, move, end. */
+void (*jtbl_0071A330[3])(Obj250L *e) = {
+    (void (*)(Obj250L *e))Effect_PlaceOnOwnerJoint, (void (*)(Obj250L *e))Effect_UpdateParts,
+    (void (*)(Obj250L *e))Effect_FreePartsAndSlotDF2,
+};

@@ -103,7 +103,7 @@ void Zombie_GoSlopePlusLoop(Thing *t) {
     f32 dx;
     f32 dz;
 
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     /* unless it grabs or attacks its target now: turn toward its goal (at most turnStep a frame), and stop within 50
        units of the goal or once it is off the uphill slope (its slope note, 1 uphill) */
     if (Zombie_CanChaseTarget(t) == 0 || Zombie_ChooseActionByTargetHeight(t) == 0) {
@@ -128,7 +128,7 @@ void Zombie_GoSlopeMinusLoop(Thing *t) {
     f32 dx;
     f32 dz;
 
-    Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     /* unless it grabs or attacks its target now: turn toward its goal (at most turnStep a frame), and stop within 50
        units of the goal or once it is off the downhill slope (its slope note, -1 downhill) */
     if (Zombie_CanChaseTarget(t) == 0 || Zombie_ChooseActionByTargetHeight(t) == 0) {

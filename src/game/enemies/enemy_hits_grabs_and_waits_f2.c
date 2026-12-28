@@ -53,7 +53,7 @@ s32 Crow_TakeHitF2(ActorF2 *o) {
     o->shadowDef = D_00249C68[0];
     o->rot[2] = 0;
     o->rot[0] = 0;
-    Effect_SpawnFallingSpinners(o, 0);
+    Crow_SpawnFeathers(o, 0);
     if (o->act[0] == 2) {
         if (o->held != NULL) {
             ((ActorF2 *)o->held)->unkB36 = 6;
@@ -122,7 +122,7 @@ s32 Enemy49_TakeHit(ActorF2 *o) {
     o->shadowDef = D_0024A3F4[0];
     o->rot[2] = 0;
     o->rot[0] = 0;
-    Effect_SpawnFallingSpinners(o, 0);
+    Crow_SpawnFeathers(o, 0);
     if (o->act[0] == 2) {
         if (o->held != NULL) {
             ((ActorF2 *)o->held)->unkB36 = 6;

@@ -13,6 +13,22 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [mot_event_effect_f1.c](mot_event_effect_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `MotEvent_Effect` | An effect event |
+
+### [mot_event_effect_f2.c](mot_event_effect_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `MotEvent_Effect` | Makes the effect of a motion when it passes its frame: a step or blow at a bone, splashes, the flash of the weapon, or the flare of what is in the hand |
+
 ### [motion_event_sets_f1.c](motion_event_sets_f1.c)
 
 **File 1 only.**
@@ -156,8 +172,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `MotEvent_Effect14AtFrame1A` | File 1's motion events of kind 0 (a Licker; Char_RunMotionEvents): a contact effect (a burst where a blow meets the body) at bone 0x14 at frame 0x1A of ... |
 | `MotEvent_Effect14AtFrame12` | File 1's motion events of kind 0xC (an enemy type not identified yet; Char_RunMotionEvents): a contact effect (a burst where a blow meets the body) at bone ... |
 | `start_effect_for_motion_3_or_0x35` | File 1's motion events of kind 0x14 (a Regis Licker): the same as kind 0 (MotEvent_Effect14AtFrame1A) |
-
-Drafts that do not match the game yet: `MotEvent_Effect`.
 
 ### [motion_events_one_enemy_f1.c](motion_events_one_enemy_f1.c)
 

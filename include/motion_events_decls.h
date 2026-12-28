@@ -4,6 +4,11 @@
 
 #include "common.h"
 
+/* A sound that an enemy makes on land ([0]) and in the water ([1]). */
+typedef struct {
+    s32 v[2];
+} MotionSoundPair;
+
 void MotionEvents_Set2(DrawObjFull *o, f32 speed);
 void MotionEvents_Set5(DrawObjFull *o, f32 speed);
 void MotionEvents_Set6(DrawObjFull *o, f32 speed);
@@ -32,4 +37,8 @@ typedef struct {
 } MotWeapon;
 extern MotWeapon gWeapons[];
 
+extern MotionSoundPair D_0023AC08;  /* 0, 16 */
+extern MotionSoundPair D_0023AC10;  /* 2, 15 */
+extern MotionSoundPair D_0023AC18;  /* 10, 15 */
+void Enemy_PlaySoundAtFrame(s32 frame, DrawObjFull *o, s32 sound, s32 range, f32 speed);
 #endif

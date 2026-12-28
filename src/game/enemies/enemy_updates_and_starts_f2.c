@@ -1,6 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > enemies > enemy_updates_and_starts_f2.c */
-/* File 2's updates of the crow and type 49, the hit of type 48, how some enemies start, and what a hit takes off. */
+/* File 2's updates of the crow and type 49, the hit of type 48, how some enemies start, how two types stay on type 44,
+   and what a hit takes off. */
 
 #include "common.h"
 #include "enums/actor_type.h"
@@ -384,4 +385,29 @@ s8 Enemy_AdvanceTracksAndLoop(DrawObjFull *o, f32 speed) {
         }
     }
     return r;
+}
+
+/* What type 49 does, by action. */
+void (*D_0074EC20[11])() = {
+    Crow_StartCopyF2, func_006F3020, func_006F4D00, func_006F5A10, func_006F6510, func_006F6830,
+    Enemy_PlayLoopingMotion, Enemy_PlayLoopingMotion, Enemy_PlayLoopingMotion, Enemy_PlayLoopingMotion, func_006F6BE0,
+};
+
+/* Keeps an enemy of type 15 or 42 on a bone of the enemy of type 44 it belongs to (Enemy_StartOnType44 finds it), at
+   the bone's place and turned with it: type 15 (unk4 is 0) on bone 11, type 42 (unk4 is 1) on bone 12. Runs every
+   frame before the enemy's skeleton is posed (Enemies_PoseSkeletons).
+   Name: worked out from what it does.
+   Games: File 2 only.
+   Versions: Japanese. */
+void Enemy_FollowTargetBone(ActorF2 *o) {
+    void *model;    /* match: as a HeadModel * 11 instructions differ. */
+
+    if (o->visible != 0 && o->target != NULL && o->unk4 < 2) {
+        /* match: the bone list for the place, the model for the matrix; the same form twice loads in another order. */
+        FlBone **bones = ((HeadModel *)((ActorF2 *)o->target)->model)->bones;
+
+        *(Vec3 *)o->pos = *(Vec3 *)bones[D_24A5E0[o->unk4]]->world[3];
+        model = ((ActorF2 *)o->target)->model;
+        *(Mat44 *)o->mtx = *(Mat44 *)((HeadModel *)model)->bones[D_24A5E0[o->unk4]]->world;
+    }
 }

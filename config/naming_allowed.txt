@@ -13,8 +13,6 @@ Ncm_spr_set_diarog_b
 Ncm_spr_set_diarog_m
 Ncm_spr_set_diarog_s
 PatchInitCS
-ReserveFirstFreeCharacter
-ReserveListedCharacter
 SetBlendingMode
 SoftKeyboard_move
 SoftkeyTextureSet
@@ -607,7 +605,6 @@ delay_action3d_motion
 delay_resource_release
 delete_game_partition
 delete_hdd_partition
-derive_actor_registry_owner
 derive_ballistic_duration_and_step
 destroy_model_nodes_and_parts
 disabled_feature_query_zero
@@ -1238,7 +1235,6 @@ initialize_resource_flag
 initialize_room_route_command_reset
 initialize_room_route_reset
 initialize_scalar_frame_record_bind
-initialize_scene_record_request
 initialize_sliding_wait_phase
 initialize_small_unaligned_bump_arena
 initialize_visual31_and_loop
@@ -2476,7 +2472,6 @@ set_object_pad
 set_or_clear_auxiliary_spk_bit
 set_push_wall
 set_remapped_model_slot_style_word
-set_resting_mode
 set_room_offset_from_camera
 set_screen_adjust
 set_screen_page_1
@@ -2672,7 +2667,6 @@ start_row_tag
 start_row_with_attributes_tag
 start_rule_tag
 start_rule_with_attributes_tag
-start_save_of_file_n
 start_scenario_wheel_turn
 start_scene_music
 start_screen_data_load
@@ -2909,7 +2903,6 @@ verify_and_restore_flag_block
 verify_and_restore_save_block
 verify_and_restore_save_sections
 verify_and_restore_update_patch_block
-verify_save_block_84d0
 wait_for_account_notice
 wait_for_answer_then_show_error
 wait_for_cancel_then_go_in_history

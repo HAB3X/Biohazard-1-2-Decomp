@@ -24,7 +24,7 @@ CharStep jtbl_006DECD0[14] = {
 CharStep D_006DD850[22] = {
     Char_StepPairedGrab3,
     Char_HeldByZombie,
-    update_paired_response_wait62_active63_and_release4_sequence_candidate,
+    Char_HeldFacingEnemy,
     Char_HeldByNeptune,
     Char_HeldAtBone,
     Char_StepPairedGrab6,

@@ -61,4 +61,12 @@ typedef struct {
     Point2 p[4];
 } UnitQuad;
 
+typedef struct {
+    f32 pos[3];
+    s16 width;
+    s16 height;
+    u8 pad10[0x490 - 0x10];
+    u32 taken[96][3];
+} GridDef;
+
 #endif

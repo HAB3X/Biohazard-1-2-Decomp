@@ -23,6 +23,9 @@ u8 D_00249D30[8] = { 25, 0xFF, 25, 0xFF, 25, 0xFF, 25, 0xFF };
 s16 D_00249D38[4] = { 240, 360, 480, 600 };
 u8 D_00249D40[] = { 4, 5, 7, 10 };
 
+/* The queen leech's resting animation for each waiting step. */
+u8 D_0023AFD8[2] = { 0, 1 };
+
 /* Zombie knockback pairs. */
 u8 D_00249D58[8] = { 10, 0xFF, 10, 0xFF, 10, 12, 10, 16 };
 

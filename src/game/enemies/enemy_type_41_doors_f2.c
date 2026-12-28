@@ -109,16 +109,16 @@ void Enemy41_StepGoToSpot(ActorF2 *o) {
                 want -= now;
                 if (want > 0x8000) {
                     o->unk9A = -n;
-                    func_00701F10((Thing *)o, 6, 0, 0.0f, 10.0f);
+                    Enemy41_StartMotion((Thing *)o, 6, 0, 0.0f, 10.0f);
                 } else {
                     o->unk9A = n;
-                    func_00701F10((Thing *)o, 7, 0, 0.0f, 10.0f);
+                    Enemy41_StartMotion((Thing *)o, 7, 0, 0.0f, 10.0f);
                 }
                 break;
             case 1:
                 o->act[2] = 3;
                 if ((u8)Npc_IsInSpecialMotion(o) == 0) {
-                    func_00701F10((Thing *)o, 5, 0, 0.0f, 10.0f);
+                    Enemy41_StartMotion((Thing *)o, 5, 0, 0.0f, 10.0f);
                 }
                 break;
             case 2:
@@ -134,13 +134,13 @@ void Enemy41_StepGoToSpot(ActorF2 *o) {
                 } else {
                     o->unk9A = gFrameStep * 182;
                 }
-                func_00701F10((Thing *)o, 5, 0, 0.0f, 10.0f);
+                Enemy41_StartMotion((Thing *)o, 5, 0, 0.0f, 10.0f);
                 break;
             }
         } else if (Enemy_IsInView((Actor *)o, o->unkD20, 0x6AA4) != 0) {
             o->act[2] = 3;
             if ((u8)Npc_IsInSpecialMotion(o) == 0) {
-                func_00701F10((Thing *)o, 5, 0, 0.0f, 10.0f);
+                Enemy41_StartMotion((Thing *)o, 5, 0, 0.0f, 10.0f);
             }
         } else {
             o->act[2] = 1;
@@ -152,10 +152,10 @@ void Enemy41_StepGoToSpot(ActorF2 *o) {
             want -= now;
             if (want > 0x8000) {
                 o->unk9A = -(gFrameStep * 182);
-                func_00701F10((Thing *)o, 6, 0, 0.0f, 10.0f);
+                Enemy41_StartMotion((Thing *)o, 6, 0, 0.0f, 10.0f);
             } else {
                 o->unk9A = gFrameStep * 182;
-                func_00701F10((Thing *)o, 7, 0, 0.0f, 10.0f);
+                Enemy41_StartMotion((Thing *)o, 7, 0, 0.0f, 10.0f);
             }
             return;
         }
@@ -165,7 +165,7 @@ void Enemy41_StepGoToSpot(ActorF2 *o) {
         o->rot[1] += o->unk9A;
         if (Enemy_IsInView((Actor *)o, o->unkD20, 0x71C) != 0) {
             o->act[2] = 3;
-            func_00701F10((Thing *)o, 5, 0, 0.0f, 10.0f);
+            Enemy41_StartMotion((Thing *)o, 5, 0, 0.0f, 10.0f);
         }
         return;
     case 2:
@@ -174,13 +174,13 @@ void Enemy41_StepGoToSpot(ActorF2 *o) {
         if (--o->timer0 <= 0) {
             o->act[2] = 3;
             o->rot[1] = o->standHeading;
-            func_00701F10((Thing *)o, 5, 0, 0.0f, 10.0f);
+            Enemy41_StartMotion((Thing *)o, 5, 0, 0.0f, 10.0f);
         }
         return;
     case 3:
         Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
         if (o->unk1F2 != o->unk212 && !(w->blend < w->full)) {
-            func_00701F10((Thing *)o, 5, 0, o->motionTracks, 10.0f);
+            Enemy41_StartMotion((Thing *)o, 5, 0, o->motionTracks, 10.0f);
         }
         if (D_0024B2B4 <= 40.0f) {
             o->act[1] = 3;
@@ -266,16 +266,16 @@ void Enemy41_StepGoToDoorSpot(ActorF2 *o) {
                 want -= now;
                 if (want > 0x8000) {
                     o->unk9A = -n;
-                    func_00701F10((Thing *)o, 6, 0, 0.0f, 10.0f);
+                    Enemy41_StartMotion((Thing *)o, 6, 0, 0.0f, 10.0f);
                 } else {
                     o->unk9A = n;
-                    func_00701F10((Thing *)o, 7, 0, 0.0f, 10.0f);
+                    Enemy41_StartMotion((Thing *)o, 7, 0, 0.0f, 10.0f);
                 }
                 break;
             case 1:
                 o->act[2] = 3;
                 if ((u8)Npc_IsInSpecialMotion(o) == 0) {
-                    func_00701F10((Thing *)o, 5, 0, 0.0f, 10.0f);
+                    Enemy41_StartMotion((Thing *)o, 5, 0, 0.0f, 10.0f);
                 }
                 break;
             case 2:
@@ -291,13 +291,13 @@ void Enemy41_StepGoToDoorSpot(ActorF2 *o) {
                 } else {
                     o->unk9A = gFrameStep * 182;
                 }
-                func_00701F10((Thing *)o, 5, 0, 0.0f, 10.0f);
+                Enemy41_StartMotion((Thing *)o, 5, 0, 0.0f, 10.0f);
                 break;
             }
         } else if (Enemy_IsInView((Actor *)o, o->unkD20, 0x6AA4) != 0) {
             o->act[2] = 3;
             if ((u8)Npc_IsInSpecialMotion(o) == 0) {
-                func_00701F10((Thing *)o, 5, 0, 0.0f, 10.0f);
+                Enemy41_StartMotion((Thing *)o, 5, 0, 0.0f, 10.0f);
             }
         } else {
             o->act[2] = 1;
@@ -309,10 +309,10 @@ void Enemy41_StepGoToDoorSpot(ActorF2 *o) {
             want -= now;
             if (want > 0x8000) {
                 o->unk9A = -(gFrameStep * 182);
-                func_00701F10((Thing *)o, 6, 0, 0.0f, 10.0f);
+                Enemy41_StartMotion((Thing *)o, 6, 0, 0.0f, 10.0f);
             } else {
                 o->unk9A = gFrameStep * 182;
-                func_00701F10((Thing *)o, 7, 0, 0.0f, 10.0f);
+                Enemy41_StartMotion((Thing *)o, 7, 0, 0.0f, 10.0f);
             }
             return;
         }
@@ -322,7 +322,7 @@ void Enemy41_StepGoToDoorSpot(ActorF2 *o) {
         o->rot[1] += o->unk9A;
         if (Enemy_IsInView((Actor *)o, o->unkD20, 0x71C) != 0) {
             o->act[2] = 3;
-            func_00701F10((Thing *)o, 5, 0, 0.0f, 10.0f);
+            Enemy41_StartMotion((Thing *)o, 5, 0, 0.0f, 10.0f);
         }
         return;
     case 2:
@@ -331,13 +331,13 @@ void Enemy41_StepGoToDoorSpot(ActorF2 *o) {
         if (--o->timer0 <= 0) {
             o->act[2] = 3;
             o->rot[1] = o->standHeading;
-            func_00701F10((Thing *)o, 5, 0, 0.0f, 10.0f);
+            Enemy41_StartMotion((Thing *)o, 5, 0, 0.0f, 10.0f);
         }
         return;
     case 3:
         Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
         if (o->unk1F2 != o->unk212 && !(w->blend < w->full)) {
-            func_00701F10((Thing *)o, 5, 0, o->motionTracks, 10.0f);
+            Enemy41_StartMotion((Thing *)o, 5, 0, o->motionTracks, 10.0f);
         }
         if (D_0024B2B4 <= 40.0f) {
             o->act[1] = 6;
@@ -423,16 +423,16 @@ void Enemy41_StepGoToSpotB(ActorF2 *o) {
                 want -= now;
                 if (want > 0x8000) {
                     o->unk9A = -n;
-                    func_00708360((Thing *)o, 6, 0, 0.0f, 10.0f);
+                    Enemy41_StartMotionB((Thing *)o, 6, 0, 0.0f, 10.0f);
                 } else {
                     o->unk9A = n;
-                    func_00708360((Thing *)o, 7, 0, 0.0f, 10.0f);
+                    Enemy41_StartMotionB((Thing *)o, 7, 0, 0.0f, 10.0f);
                 }
                 break;
             case 1:
                 o->act[2] = 3;
                 if ((u8)Npc_IsInSpecialMotion2(o) == 0) {
-                    func_00708360((Thing *)o, 3, 0, 0.0f, 10.0f);
+                    Enemy41_StartMotionB((Thing *)o, 3, 0, 0.0f, 10.0f);
                 }
                 break;
             case 2:
@@ -448,13 +448,13 @@ void Enemy41_StepGoToSpotB(ActorF2 *o) {
                 } else {
                     o->unk9A = gFrameStep * 182;
                 }
-                func_00708360((Thing *)o, 3, 0, 0.0f, 10.0f);
+                Enemy41_StartMotionB((Thing *)o, 3, 0, 0.0f, 10.0f);
                 break;
             }
         } else if (Enemy_IsInView((Actor *)o, o->unkD20, 0x6AA4) != 0) {
             o->act[2] = 3;
             if ((u8)Npc_IsInSpecialMotion2(o) == 0) {
-                func_00708360((Thing *)o, 3, 0, 0.0f, 10.0f);
+                Enemy41_StartMotionB((Thing *)o, 3, 0, 0.0f, 10.0f);
             }
         } else {
             o->act[2] = 1;
@@ -466,10 +466,10 @@ void Enemy41_StepGoToSpotB(ActorF2 *o) {
             want -= now;
             if (want > 0x8000) {
                 o->unk9A = -(gFrameStep * 182);
-                func_00708360((Thing *)o, 6, 0, 0.0f, 10.0f);
+                Enemy41_StartMotionB((Thing *)o, 6, 0, 0.0f, 10.0f);
             } else {
                 o->unk9A = gFrameStep * 182;
-                func_00708360((Thing *)o, 7, 0, 0.0f, 10.0f);
+                Enemy41_StartMotionB((Thing *)o, 7, 0, 0.0f, 10.0f);
             }
             return;
         }
@@ -479,7 +479,7 @@ void Enemy41_StepGoToSpotB(ActorF2 *o) {
         o->rot[1] += o->unk9A;
         if (Enemy_IsInView((Actor *)o, o->unkD20, 0x71C) != 0) {
             o->act[2] = 3;
-            func_00708360((Thing *)o, 3, 0, 0.0f, 10.0f);
+            Enemy41_StartMotionB((Thing *)o, 3, 0, 0.0f, 10.0f);
         }
         return;
     case 2:
@@ -488,13 +488,13 @@ void Enemy41_StepGoToSpotB(ActorF2 *o) {
         if (--o->timer0 <= 0) {
             o->act[2] = 3;
             o->rot[1] = o->standHeading;
-            func_00708360((Thing *)o, 3, 0, 0.0f, 10.0f);
+            Enemy41_StartMotionB((Thing *)o, 3, 0, 0.0f, 10.0f);
         }
         return;
     case 3:
         Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
         if (o->unk1F2 != o->unk212 && !(w->blend < w->full)) {
-            func_00708360((Thing *)o, 3, 0, o->motionTracks, 10.0f);
+            Enemy41_StartMotionB((Thing *)o, 3, 0, o->motionTracks, 10.0f);
         }
         if (D_0024B2DC <= 40.0f) {
             o->act[1] = 3;
@@ -580,16 +580,16 @@ void Enemy41_StepGoToDoorSpotB(ActorF2 *o) {
                 want -= now;
                 if (want > 0x8000) {
                     o->unk9A = -n;
-                    func_00708360((Thing *)o, 6, 0, 0.0f, 10.0f);
+                    Enemy41_StartMotionB((Thing *)o, 6, 0, 0.0f, 10.0f);
                 } else {
                     o->unk9A = n;
-                    func_00708360((Thing *)o, 7, 0, 0.0f, 10.0f);
+                    Enemy41_StartMotionB((Thing *)o, 7, 0, 0.0f, 10.0f);
                 }
                 break;
             case 1:
                 o->act[2] = 3;
                 if ((u8)Npc_IsInSpecialMotion2(o) == 0) {
-                    func_00708360((Thing *)o, 3, 0, 0.0f, 10.0f);
+                    Enemy41_StartMotionB((Thing *)o, 3, 0, 0.0f, 10.0f);
                 }
                 break;
             case 2:
@@ -605,13 +605,13 @@ void Enemy41_StepGoToDoorSpotB(ActorF2 *o) {
                 } else {
                     o->unk9A = gFrameStep * 182;
                 }
-                func_00708360((Thing *)o, 3, 0, 0.0f, 10.0f);
+                Enemy41_StartMotionB((Thing *)o, 3, 0, 0.0f, 10.0f);
                 break;
             }
         } else if (Enemy_IsInView((Actor *)o, o->unkD20, 0x6AA4) != 0) {
             o->act[2] = 3;
             if ((u8)Npc_IsInSpecialMotion2(o) == 0) {
-                func_00708360((Thing *)o, 3, 0, 0.0f, 10.0f);
+                Enemy41_StartMotionB((Thing *)o, 3, 0, 0.0f, 10.0f);
             }
         } else {
             o->act[2] = 1;
@@ -623,10 +623,10 @@ void Enemy41_StepGoToDoorSpotB(ActorF2 *o) {
             want -= now;
             if (want > 0x8000) {
                 o->unk9A = -(gFrameStep * 182);
-                func_00708360((Thing *)o, 6, 0, 0.0f, 10.0f);
+                Enemy41_StartMotionB((Thing *)o, 6, 0, 0.0f, 10.0f);
             } else {
                 o->unk9A = gFrameStep * 182;
-                func_00708360((Thing *)o, 7, 0, 0.0f, 10.0f);
+                Enemy41_StartMotionB((Thing *)o, 7, 0, 0.0f, 10.0f);
             }
             return;
         }
@@ -636,7 +636,7 @@ void Enemy41_StepGoToDoorSpotB(ActorF2 *o) {
         o->rot[1] += o->unk9A;
         if (Enemy_IsInView((Actor *)o, o->unkD20, 0x71C) != 0) {
             o->act[2] = 3;
-            func_00708360((Thing *)o, 3, 0, 0.0f, 10.0f);
+            Enemy41_StartMotionB((Thing *)o, 3, 0, 0.0f, 10.0f);
         }
         return;
     case 2:
@@ -645,13 +645,13 @@ void Enemy41_StepGoToDoorSpotB(ActorF2 *o) {
         if (--o->timer0 <= 0) {
             o->act[2] = 3;
             o->rot[1] = o->standHeading;
-            func_00708360((Thing *)o, 3, 0, 0.0f, 10.0f);
+            Enemy41_StartMotionB((Thing *)o, 3, 0, 0.0f, 10.0f);
         }
         return;
     case 3:
         Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
         if (o->unk1F2 != o->unk212 && !(w->blend < w->full)) {
-            func_00708360((Thing *)o, 3, 0, o->motionTracks, 10.0f);
+            Enemy41_StartMotionB((Thing *)o, 3, 0, o->motionTracks, 10.0f);
         }
         if (D_0024B2DC <= 40.0f) {
             o->act[1] = 6;
@@ -724,13 +724,13 @@ void Enemy41_StepOpenDoorB(ActorF2 *o) {
             case 6:
                 o->act[2] = 3;
                 o->act[3] = 0;
-                func_00708360((Thing *)o, 17, 0, 0.0f, 10.0f);
+                Enemy41_StartMotionB((Thing *)o, 17, 0, 0.0f, 10.0f);
                 Actor_ClearTrackRestartMarks(o);
                 Switch_SetUpFromZone(o, o->doorId);
                 break;
             case 5:
                 if (D_0071A0A4[0].v != o->unk1F2) {
-                    func_00708360((Thing *)o, 0, 0, 0.0f, 20.0f);
+                    Enemy41_StartMotionB((Thing *)o, 0, 0, 0.0f, 20.0f);
                     Actor_SetTrackRestartMarks(o);
                 } else {
                     Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
@@ -740,7 +740,7 @@ void Enemy41_StepOpenDoorB(ActorF2 *o) {
                 o->act[2] = 1;
                 o->act[3] = 0;
                 o->timer0 = 60 / gFrameStep;
-                func_00708360((Thing *)o, 0, 0, 0.0f, 20.0f);
+                Enemy41_StartMotionB((Thing *)o, 0, 0, 0.0f, 20.0f);
                 Actor_SetTrackRestartMarks(o);
                 walk = w->walk;
                 pos = *(Vec3 *)o->pos;
@@ -756,20 +756,20 @@ void Enemy41_StepOpenDoorB(ActorF2 *o) {
             }
         } else {
             o->act[2] = 2;
-            func_00708360((Thing *)o, 12, 0, 0.0f, 10.0f);
+            Enemy41_StartMotionB((Thing *)o, 12, 0, 0.0f, 10.0f);
         }
         break;
     case 1:
         Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
         if (--o->timer0 <= 0) {
             o->act[2] = 3;
-            func_00708360((Thing *)o, 17, 0, 0.0f, 10.0f);
+            Enemy41_StartMotionB((Thing *)o, 17, 0, 0.0f, 10.0f);
         }
         break;
     case 2:
         if (Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f)) {
             o->act[2]++;
-            func_00708360((Thing *)o, 17, 0, 0.0f, 10.0f);
+            Enemy41_StartMotionB((Thing *)o, 17, 0, 0.0f, 10.0f);
         }
         break;
     case 3:
@@ -780,7 +780,7 @@ void Enemy41_StepOpenDoorB(ActorF2 *o) {
                 } else {
                     o->act[2]++;
                     o->timer0 = 120 / gFrameStep;
-                    func_00708360((Thing *)o, 3, 0, 0.0f, 10.0f);
+                    Enemy41_StartMotionB((Thing *)o, 3, 0, 0.0f, 10.0f);
                 }
             }
         }
@@ -839,13 +839,13 @@ void Enemy41_StepComeThroughDoorB(ActorF2 *o) {
                     o->act[1] = 0;
                     o->act[2] = 2;
                     o->act[3] = 0;
-                    func_00708360((Thing *)o, 17, 0, 0.0f, 10.0f);
+                    Enemy41_StartMotionB((Thing *)o, 17, 0, 0.0f, 10.0f);
                     Actor_ClearTrackRestartMarks(o);
                     Switch_SetUpFromZone(o, o->doorId);
                     break;
                 case 5:
                     if (D_0071A0A4[0].v != o->unk1F2) {
-                        func_00708360((Thing *)o, 0, 0, 0.0f, 0.0f);
+                        Enemy41_StartMotionB((Thing *)o, 0, 0, 0.0f, 0.0f);
                         Actor_SetTrackRestartMarks(o);
                     } else {
                         o->act[2] = 0;
@@ -857,7 +857,7 @@ void Enemy41_StepComeThroughDoorB(ActorF2 *o) {
                     o->act[2] = 3;
                     o->act[3] = 0;
                     o->timer0 = 90 / gFrameStep;
-                    func_00708360((Thing *)o, 0, 0, 0.0f, 0.0f);
+                    Enemy41_StartMotionB((Thing *)o, 0, 0, 0.0f, 0.0f);
                     Actor_SetTrackRestartMarks(o);
                     Actor_StartDoorModelProgram(o, ((DoorUser *)o)->walk.door);
                     break;
@@ -871,13 +871,13 @@ void Enemy41_StepComeThroughDoorB(ActorF2 *o) {
             case 3:
             case 4:
                 o->timer0 = 60 / gFrameStep;
-                func_00708360((Thing *)o, 12, 0, 0.0f, 0.0f);
+                Enemy41_StartMotionB((Thing *)o, 12, 0, 0.0f, 0.0f);
                 break;
             case 5:
             case 6:
                 o->act[2] = 2;
                 Switch_SetUpFromZone(o, door);
-                func_00708360((Thing *)o, 17, 0, 0.0f, 10.0f);
+                Enemy41_StartMotionB((Thing *)o, 17, 0, 0.0f, 10.0f);
                 Actor_ClearTrackRestartMarks(o);
                 break;
             case 1:
@@ -890,7 +890,7 @@ void Enemy41_StepComeThroughDoorB(ActorF2 *o) {
             o->act[1] = 2;
             o->act[2] = 0;
             o->act[3] = 0;
-            func_00708360((Thing *)o, 3, 0, 0.0f, 0.0f);
+            Enemy41_StartMotionB((Thing *)o, 3, 0, 0.0f, 0.0f);
             Actor_SetTrackRestartMarks(o);
         }
         o->rot[1] = o->standHeading;
@@ -900,7 +900,7 @@ void Enemy41_StepComeThroughDoorB(ActorF2 *o) {
         if (Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f)) {
             o->act[2]++;
             or_primary_motion_track_flags_82(o);
-            func_00708360((Thing *)o, 17, 0, 0.0f, 10.0f);
+            Enemy41_StartMotionB((Thing *)o, 17, 0, 0.0f, 10.0f);
         }
         o->unkC9E = 1;
         break;
@@ -914,7 +914,7 @@ void Enemy41_StepComeThroughDoorB(ActorF2 *o) {
         Actor_AdvanceMotionTracks((DrawObjFull *)o, 1.0f);
         if (--o->timer0 <= 0) {
             o->act[2] = 2;
-            func_00708360((Thing *)o, 17, 0, 0.0f, 10.0f);
+            Enemy41_StartMotionB((Thing *)o, 17, 0, 0.0f, 10.0f);
         }
         break;
     }

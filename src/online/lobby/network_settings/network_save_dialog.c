@@ -9,6 +9,7 @@
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
+#include "netwk_ver.h"
 #include "task.h"
 #include "engine_memory_cards_decls.h"
 #include "mcjob.h"
@@ -178,9 +179,9 @@ s32 NetFile_Create(void) {
             Ncm_spr_D_MENU_set(0, 2);
         } else {
             if (net_common_w.wait == 0) {
-                Ncm_mssage_disp_req(0x68);
+                Ncm_mssage_disp_req(NET_MSG(0x68));
             } else {
-                Ncm_mssage_disp_req(0x65);
+                Ncm_mssage_disp_req(NET_MSG(0x65));
             }
             Ncm_menu_disp_req(4);
             if (net_common_w.timer == 0 || --net_common_w.timer <= 0) {
@@ -228,6 +229,9 @@ s32 NetFile_Create(void) {
                 break;
             case MC_NO_CARD:
             case MC_BROKEN:
+#ifdef VERSION_F1_US    /* one more card result ends the same way on US File 1 */
+            case -251:
+#endif
                 net_common_w.unk3 = 0;
                 net_common_w.sub = 30;
                 net_common_w.timer = 0x14;
@@ -267,9 +271,9 @@ s32 NetFile_Create(void) {
     case 9:
         /* Step 9 (nothing sets it): the save message for a moment, then start over. */
         if (net_common_w.wait == 0) {
-            Ncm_mssage_disp_req(0x68);
+            Ncm_mssage_disp_req(NET_MSG(0x68));
         } else {
-            Ncm_mssage_disp_req(0x65);
+            Ncm_mssage_disp_req(NET_MSG(0x65));
         }
         if (--net_common_w.timer <= 0) {
             net_common_w.sub = 0;
@@ -278,7 +282,7 @@ s32 NetFile_Create(void) {
     case 10:
         /* Steps 10-12: no card: give up, or put one in and start over. */
         net_common_w.cursor = -0xFF;
-        Ncm_mssage_disp_req(0x66);
+        Ncm_mssage_disp_req(NET_MSG(0x66));
         Ncm_menu_disp_req(4);
         if (net_common_w.timer == 0 || --net_common_w.timer <= 0) {
             switch (net_yesno_operation_move()) {
@@ -308,7 +312,7 @@ s32 NetFile_Create(void) {
         break;
     case 12:
         /* Step 12: the message for 20 frames more, then start over. */
-        Ncm_mssage_disp_req(0x66);
+        Ncm_mssage_disp_req(NET_MSG(0x66));
         if (--net_common_w.timer <= 0) {
             net_common_w.sub = 0;
         }
@@ -325,7 +329,7 @@ s32 NetFile_Create(void) {
             Ncm_spr_D_MENU_set(0, 2);
         } else {
             net_common_w.cursor = -0xFC;
-            Ncm_mssage_disp_req(0x67);
+            Ncm_mssage_disp_req(NET_MSG(0x67));
             Ncm_menu_disp_req(4);
             if (net_common_w.timer == 0 || --net_common_w.timer <= 0) {
                 switch (net_yesno_operation_move()) {
@@ -356,7 +360,7 @@ s32 NetFile_Create(void) {
         break;
     case 22:
         /* Step 22: the message for 20 frames more, then start over. */
-        Ncm_mssage_disp_req(0x67);
+        Ncm_mssage_disp_req(NET_MSG(0x67));
         if (--net_common_w.timer <= 0) {
             net_common_w.sub = 0;
         }
@@ -364,9 +368,9 @@ s32 NetFile_Create(void) {
     case 30:
         /* Steps 30-32: the write failed. */
         if (net_common_w.wait == 0) {
-            Ncm_mssage_disp_req(0x8D);
+            Ncm_mssage_disp_req(NET_MSG(0x8D));
         } else {
-            Ncm_mssage_disp_req(0x69);
+            Ncm_mssage_disp_req(NET_MSG(0x69));
         }
         Ncm_menu_disp_req(4);
         if (net_common_w.timer == 0 || --net_common_w.timer <= 0) {
@@ -398,9 +402,9 @@ s32 NetFile_Create(void) {
     case 32:
         /* Step 32: the message for 20 frames more, then start over. */
         if (net_common_w.wait == 0) {
-            Ncm_mssage_disp_req(0x8D);
+            Ncm_mssage_disp_req(NET_MSG(0x8D));
         } else {
-            Ncm_mssage_disp_req(0x69);
+            Ncm_mssage_disp_req(NET_MSG(0x69));
         }
         if (--net_common_w.timer <= 0) {
             net_common_w.sub = 0;
@@ -418,7 +422,7 @@ s32 NetFile_Create(void) {
             Ncm_spr_D_MENU_set(0, 2);
         } else {
             net_common_w.cursor = -0xFE;
-            Ncm_mssage_disp_req(0x6A);
+            Ncm_mssage_disp_req(NET_MSG(0x6A));
             Ncm_menu_disp_req(4);
             if (net_common_w.timer == 0 || --net_common_w.timer <= 0) {
                 switch (net_yesno_operation_move()) {
@@ -447,7 +451,7 @@ s32 NetFile_Create(void) {
         break;
     case 41:
         /* Step 41: formatting; when done, write the settings (step 4), keeping the card's slot. */
-        Ncm_mssage_disp_req(0x6B);
+        Ncm_mssage_disp_req(NET_MSG(0x6B));
         if (net_common_w.timer != 0) {
             net_common_w.timer--;
         } else {
@@ -467,7 +471,7 @@ s32 NetFile_Create(void) {
         break;
     case 42:
         /* Step 42 (nothing sets it): a message until confirm, then start over. */
-        Ncm_mssage_disp_req(0x88);
+        Ncm_mssage_disp_req(NET_MSG(0x88));
         if ((net_common_w.timer == 0 || --net_common_w.timer <= 0) && is_confirm_pressed() != 0) {
             net_common_w.sub = 0;
         }
@@ -481,7 +485,7 @@ s32 NetFile_Create(void) {
         }
         break;
     case 46:
-        Ncm_mssage_disp_req(0x8C);
+        Ncm_mssage_disp_req(NET_MSG(0x8C));
         Ncm_menu_disp_req(4);
         if (net_common_w.timer == 0 || --net_common_w.timer <= 0) {
             switch (net_yesno_operation_move()) {
@@ -510,7 +514,7 @@ s32 NetFile_Create(void) {
         break;
     case 49:
         /* Step 49: the player said no to formatting (step 40): the message stays 20 frames more, then step 51. */
-        Ncm_mssage_disp_req(0x6A);
+        Ncm_mssage_disp_req(NET_MSG(0x6A));
         if (--net_common_w.timer <= 0) {
             net_common_w.sub = 51;
             net_common_w.timer = 0x14;
@@ -529,7 +533,7 @@ s32 NetFile_Create(void) {
         break;
     case 51:
         /* Step 51: message 120 with a yes/no: 1 gives up after 20 frames, -1 starts over. */
-        Ncm_mssage_disp_req(0x78);
+        Ncm_mssage_disp_req(NET_MSG(0x78));
         Ncm_menu_disp_req(4);
         if (net_common_w.timer == 0 || --net_common_w.timer <= 0) {
             switch (net_yesno_operation_move()) {
@@ -564,7 +568,7 @@ s32 NetFile_Create(void) {
         break;
     case 60:
         /* Steps 60-62: the card is damaged. */
-        Ncm_mssage_disp_req(0x75);
+        Ncm_mssage_disp_req(NET_MSG(0x75));
         Ncm_menu_disp_req(4);
         if (net_common_w.timer == 0 || --net_common_w.timer <= 0) {
             switch (net_yesno_operation_move()) {
@@ -594,7 +598,7 @@ s32 NetFile_Create(void) {
         break;
     case 62:
         /* Step 62: the message for 20 frames more, then start over. */
-        Ncm_mssage_disp_req(0x75);
+        Ncm_mssage_disp_req(NET_MSG(0x75));
         if (--net_common_w.timer <= 0) {
             net_common_w.sub = 0;
         }
@@ -611,9 +615,9 @@ s32 NetFile_Create(void) {
         break;
     case 71:
         if (net_common_w.wait == 0) {
-            Ncm_mssage_disp_req(0x8E);
+            Ncm_mssage_disp_req(NET_MSG(0x8E));
         } else {
-            Ncm_mssage_disp_req(0x87);
+            Ncm_mssage_disp_req(NET_MSG(0x87));
         }
         Ncm_menu_disp_req(4);
         if (net_common_w.timer == 0 || --net_common_w.timer <= 0) {
@@ -645,9 +649,9 @@ s32 NetFile_Create(void) {
     case 73:
         /* Step 73: the message for 20 frames more, then start over. */
         if (net_common_w.wait == 0) {
-            Ncm_mssage_disp_req(0x8E);
+            Ncm_mssage_disp_req(NET_MSG(0x8E));
         } else {
-            Ncm_mssage_disp_req(0x87);
+            Ncm_mssage_disp_req(NET_MSG(0x87));
         }
         if (--net_common_w.timer <= 0) {
             net_common_w.sub = 0;
@@ -750,7 +754,7 @@ s32 NetFile_Load(void) {
     case 3:
         /* Steps 3 and 4: after 2 seconds start loading the file; then its answer. A file whose option bytes are
            wrong counts as a broken card (-256). */
-        Ncm_mssage_disp_req(0x61);
+        Ncm_mssage_disp_req(NET_MSG(0x61));
         if (--net_common_w.timer <= 0) {
             net_common_w.sub++;
             net_common_w.timer = 0x3C;
@@ -759,7 +763,7 @@ s32 NetFile_Load(void) {
         }
         break;
     case 4:
-        Ncm_mssage_disp_req(0x61);
+        Ncm_mssage_disp_req(NET_MSG(0x61));
         if (net_common_w.timer != 0) {
             net_common_w.timer--;
         } else {
@@ -789,7 +793,7 @@ s32 NetFile_Load(void) {
         break;
     case 5:
         /* Steps 5-7: "loaded", then done. */
-        Ncm_mssage_disp_req(0x62);
+        Ncm_mssage_disp_req(NET_MSG(0x62));
         if (--net_common_w.timer <= 0) {
             net_common_w.sub++;
             net_common_w.timer = 0x3C;
@@ -815,20 +819,20 @@ s32 NetFile_Load(void) {
            room for one) 132. */
         switch (net_common_w.wait) {
         case MC_NO_CARD:
-            Ncm_mssage_disp_req(0x83);
+            Ncm_mssage_disp_req(NET_MSG(0x83));
             error = -0xFF;
             break;
         case MC_UNFORMATTED:
-            Ncm_mssage_disp_req(0x91);
+            Ncm_mssage_disp_req(NET_MSG(0x91));
             error = -0xFE;
             break;
         case MC_NO_SAVE:
             error = -0xFD;
-            Ncm_mssage_disp_req(0x84);
+            Ncm_mssage_disp_req(NET_MSG(0x84));
             break;
         case MC_NO_ROOM:
             error = -0xFC;
-            Ncm_mssage_disp_req(0x84);
+            Ncm_mssage_disp_req(NET_MSG(0x84));
             break;
         }
         if (--net_common_w.timer <= 0) {
@@ -843,7 +847,7 @@ s32 NetFile_Load(void) {
         break;
     case 20:
         /* Steps 20-22: the message, then give up. */
-        Ncm_mssage_disp_req(0x63);
+        Ncm_mssage_disp_req(NET_MSG(0x63));
         if (--net_common_w.timer <= 0) {
             net_common_w.sub++;
         } else if (net_common_w.timer < 0xB && is_confirm_pressed() != 0) {
@@ -1148,7 +1152,7 @@ s32 NetFile_SaveToCard(void) {
         break;
     case 2:
         /* Step 2: which slot? */
-        Ncm_mssage_disp_req(0x6D);
+        Ncm_mssage_disp_req(NET_MSG(0x6D));
         Ncm_menu_disp_req(0xB);
         if (net_common_w.timer == 0) {
             r = read_pad_presses();
@@ -1216,7 +1220,7 @@ s32 NetFile_SaveToCard(void) {
         break;
     case 4:
         /* Step 4: write; its answer. */
-        Ncm_mssage_disp_req(0x5A);
+        Ncm_mssage_disp_req(NET_MSG(0x5A));
         if (net_common_w.timer == 0) {
             McActMain();
             net_common_w.wait = McActResult();
@@ -1241,7 +1245,7 @@ s32 NetFile_SaveToCard(void) {
         break;
     case 5:
         /* Step 5: "saved". */
-        Ncm_mssage_disp_req(0x5B);
+        Ncm_mssage_disp_req(NET_MSG(0x5B));
         if (net_common_w.timer == 0) {
             net_common_w.sub++;
         } else {
@@ -1264,7 +1268,7 @@ s32 NetFile_SaveToCard(void) {
         }
         break;
     case 0x65:
-        Ncm_mssage_disp_req(0x6E);
+        Ncm_mssage_disp_req(NET_MSG(0x6E));
         Ncm_menu_disp_req(4);
         if (net_common_w.timer == 0) {
             r = net_yesno_operation_move();
@@ -1317,7 +1321,7 @@ s32 NetFile_SaveToCard(void) {
         }
         break;
     case 0x6F:
-        Ncm_mssage_disp_req(0x6F);
+        Ncm_mssage_disp_req(NET_MSG(0x6F));
         Ncm_menu_disp_req(4);
         if (net_common_w.timer == 0) {
             r = net_yesno_operation_move();
@@ -1361,7 +1365,7 @@ s32 NetFile_SaveToCard(void) {
         }
         break;
     case 0x79:
-        Ncm_mssage_disp_req(0x6A);
+        Ncm_mssage_disp_req(NET_MSG(0x6A));
         Ncm_menu_disp_req(4);
         if (net_common_w.timer == 0) {
             r = net_yesno_operation_move();
@@ -1394,7 +1398,7 @@ s32 NetFile_SaveToCard(void) {
         }
         break;
     case 0x7A:
-        Ncm_mssage_disp_req(0x6B);
+        Ncm_mssage_disp_req(NET_MSG(0x6B));
         if (net_common_w.timer == 0) {
             net_common_w.wait = run_card_job();
             switch (net_common_w.wait) {
@@ -1416,7 +1420,7 @@ s32 NetFile_SaveToCard(void) {
         }
         break;
     case 0x7B:
-        Ncm_mssage_disp_req(0x70);
+        Ncm_mssage_disp_req(NET_MSG(0x70));
         Ncm_menu_disp_req(4);
         if (net_common_w.timer == 0) {
             r = net_yesno_operation_move();
@@ -1462,7 +1466,7 @@ s32 NetFile_SaveToCard(void) {
         }
         break;
     case 0x83:
-        Ncm_mssage_disp_req(0x71);
+        Ncm_mssage_disp_req(NET_MSG(0x71));
         Ncm_menu_disp_req(4);
         if (step_card_check() == 0) {
             net_common_w.yesNo = 0;
@@ -1513,7 +1517,7 @@ s32 NetFile_SaveToCard(void) {
         }
         break;
     case 0x8D:
-        Ncm_mssage_disp_req(0x72);
+        Ncm_mssage_disp_req(NET_MSG(0x72));
         Ncm_menu_disp_req(4);
         if (net_common_w.timer == 0) {
             r = net_yesno_operation_move();
@@ -1559,7 +1563,7 @@ s32 NetFile_SaveToCard(void) {
         }
         break;
     case 0x97:
-        Ncm_mssage_disp_req(0x76);
+        Ncm_mssage_disp_req(NET_MSG(0x76));
         Ncm_menu_disp_req(4);
         if (net_common_w.timer == 0) {
             r = net_yesno_operation_move();
@@ -1605,7 +1609,7 @@ s32 NetFile_SaveToCard(void) {
         }
         break;
     case 0xA1:
-        Ncm_mssage_disp_req(0x73);
+        Ncm_mssage_disp_req(NET_MSG(0x73));
         Ncm_menu_disp_req(4);
         if (net_common_w.timer == 0) {
             r = net_yesno_operation_move();
@@ -1651,7 +1655,7 @@ s32 NetFile_SaveToCard(void) {
         }
         break;
     case 0xAB:
-        Ncm_mssage_disp_req(0x8A);
+        Ncm_mssage_disp_req(NET_MSG(0x8A));
         Ncm_menu_disp_req(4);
         if (net_common_w.timer == 0 || --net_common_w.timer <= 0) {
             r = net_yesno_operation_move();

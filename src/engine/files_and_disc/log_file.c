@@ -37,9 +37,15 @@ s32 flLogOut(char *fmt, ...) {
     vsprintf(buf, fmt, ap);
     /* End it with the two new-line characters. */
     p = buf + strlen(buf);
+#ifdef VERSION_F2_PAL
+    *p++ = 13;
+    *p++ = 10;
+    *p = 0;
+#else
     p[0] = 13;
     p[1] = 10;
     p[2] = 0;
+#endif
     /* The first time: start the file with its heading. Then add the line to the end. */
     if (gLogNeedsHeading != 0) {
         flFileWrite((s8 *)kLogFilePath, kLogFileHeading, strlen(kLogFileHeading));

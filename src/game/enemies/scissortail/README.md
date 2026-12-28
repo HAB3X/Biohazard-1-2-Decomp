@@ -35,7 +35,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 **File 1 only.**
 
-Drafts that do not match the game yet: `Char_FindAimTarget`.
+### [char_find_aim_target_f1.c](char_find_aim_target_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_FindAimTarget` | Picks the enemy a character aims at when it raises its weapon (Char_PickAimTarget calls it), and returns it (0: none) |
 
 ### [hit_shapes_f2.c](hit_shapes_f2.c)
 
@@ -71,7 +77,7 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 | `Scissortail_HoldThenReact` | The scissortail holds still facing its target, playing the motion kept in act[3] (the step's variant) |
 | `Scissortail_TurnToTarget` | The scissortail turns on the spot toward its target (motion 0x10 to one side, 0x11 to the other), at most 0xB6 a 60th of a second (about 1 degree), times ... |
 | `Scissortail_GoIntoHiding` | The scissortail goes into hiding: you see it sink out of sight (motion 0x2F) and nothing can hit it |
-| `Scissortail_ComeOutOfHiding` | The scissortail comes out of hiding: you see it rise (motion 0x2E) from 150 game units below the height of its floor (kept at 0xD28; File 2 0xD40), with its ... |
+| `Scissortail_ComeOutOfHiding` | The scissortail comes out of hiding: you see it rise (motion 0x2E) from 150 game units below the height of its floor, with its health full again |
 | `Scissortail_LandAfterFall` | The scissortail hits the ground after a fall: you see it land (motion 0x25) |
 | `Scissortail_GetUp` | The scissortail gets back up (motion 0x28): its health is made full again if it had run out, its knock-down count goes back to 0, its enemy set's get-up timer ... |
 | `Scissortail_FallDead` | The scissortail falls dead: you see it collapse (motion 0x26); nothing can hit or aim at it |
@@ -94,6 +100,7 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 | `Scissortail_ChooseActionFromResponse` | Picks the next action from what it can do to its target |
 | `Scissortail_MaybeHide` | On the floor with its byte at 0xC38 set (the enemy's pickup member; for the scissortail what sets it is not known yet), one that this console runs (the room's ... |
 | `Scissortail_PickVariant` | Picks act[3], the variant of the current action and step: which of the step's animations it plays (a different idle, turn, attack or flinch) |
+| `Scissortail_SteerOffSurface` | Turns the scissortail square to the edge it is about to cross, by at most its turn speed, so that it steps straight onto the next surface |
 | `Scissortail_CheckSideWall` | Looks for a wall a quarter turn (90 degrees) to one side of the direction given (yaw: a heading, 0x10000 a full turn), as far as D_006DE7B0 reaches (times its ... |
 | `Scissortail_StartProbeStep` | In the Outbreak scenario's room 0x12, when it has a probe point (a set point of the room it walks to: D_006DE6C0; unkD2F set, unkD2E its number), starts action ... |
 | `apply_item_use_result` | Character o uses an item (this file holds it though it is about characters, not the scissortail) |
@@ -153,6 +160,14 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 | `Scissortail_FollowSurfaceEdge` | Follows the wall the scissortail clings to round a corner, or goes back to the last place that held it, so you see it crawl over walls and round their edges ... |
 | `Scissortail_TurnOntoWallAhead` | Turns the scissortail onto the wall it walks into: straight up it, or by an eighth to one side first when it meets the wall at a slant and that side has room |
 
+### [scissortail_init_f2.c](scissortail_init_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Scissortail_InitF2` | Sets it up: its size by its kind, the wall it hangs on, its health, and its first action by its set |
+
 ### [scissortail_init_hit_and_walls.c](scissortail_init_hit_and_walls.c)
 
 | Function | What it does |
@@ -167,6 +182,7 @@ Drafts that do not match the game yet: `Char_FindAimTarget`.
 
 | Function | What it does |
 |---|---|
+| `Scissortail_StepLeap` | Attack, step 1: the scissortail leaps along the floor at its target |
 | `Scissortail_LeapDownAttack` | Attack, step 2: the scissortail leaps down from a wall or ceiling |
 | `Scissortail_GrabTarget` | Attack, step 3: the scissortail clings to a character it caught |
 

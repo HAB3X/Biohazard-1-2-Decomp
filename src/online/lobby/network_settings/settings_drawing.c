@@ -9,6 +9,7 @@
    Versions: Japanese; not in File 1's PAL release. */
 
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/render_state.h"
 #include "capcom/types_4.h"
 #include "netwk_yn.h"
@@ -557,8 +558,12 @@ void yn_connect_font_sub(void) {
             yn_set_pal(0x80000080);
             strcpy(name, D_005FDD38);
         } else {
+#ifdef VERSION_F1_US    /* US File 1 prints the name as it is stored */
+            Yn_CopyForPrint(name, (u8 *)found, 0x2C);
+#else
             Yn_CopyForPrint(text, (u8 *)found, 0x2C);
             yn_utf8_to_sjis(name, text);
+#endif
         }
         sprintf(text, D_005FDD48, (i + 1) + gNetSettingsWork->listTop, name);
         yn_printf(0x2C, i * 0x1A + 0xCC, text);
@@ -594,7 +599,7 @@ void yn_hard_font_sub(void) {
     for (i = 0; i < 35; i++) {
         d = &DeviceWork[i];
         if (d->state != -1) {
-            if (d->state == 1) {
+            if (US_F1(d->unk08, d->state) == 1) {
                 yn_set_pal(0x80808080);
             } else {
                 yn_set_pal(0x80404040);
@@ -641,7 +646,7 @@ void yn_memcard_font_sub(void) {
         } else {
             yn_set_pal(0x80404040);
         }
-        yn_printf(0xCF, i * 0x38 + 0xC4, D_005EBD18[i + 1]);
+        yn_printf(JP_US(0xCF, 0xDB), i * 0x38 + 0xC4, D_005EBD18[i + 1]);
     }
     yn_set_pal(0x80808080);
 }
@@ -798,8 +803,12 @@ void yn_prname_font_sub(u8 *src, s32 n, s16 x, s16 y, s32 len) {
         yn_printf(x, y, line);
         yn_set_pal(0x80808080);
     } else {
+#if defined(VERSION_F1_US) || (defined(NETFRONT_REGIONAL) && defined(VERSION_F2))
+        Yn_CopyForPrint(text, src, len);     /* no conversion on US File 1 and File 2's US and PAL discs */
+#else
         Yn_CopyForPrint(line, src, len);
         yn_utf8_to_sjis(text, line);
+#endif
         sprintf(line, D_005FDD48, n + 1, text);
         yn_printf(x, y, line);
     }
@@ -874,33 +883,33 @@ void yn_dialog_font_sub(void) {
         print_message_lines();
         break;
     case 8: case 31: case 46:
-        yn_dialog_font_memcard(2);
+        yn_dialog_font_memcard(F1_US(F2_WEST(2, 3), 4));
         break;
     case 9: case 10:
-        yn_dialog_font_memcard(0);
+        yn_dialog_font_memcard(F1_US(0, 1));
         break;
     case 11:
-        yn_dialog_font_memcard(1);
+        yn_dialog_font_memcard(F1_US(F2_WEST(1, 2), 3));
         break;
     /* These messages each have their own case, as the original does (Code note: one shared case would not rebuild
        it). */
     case 28: case 51:
-        yn_dialog_font_memcard(0);
+        yn_dialog_font_memcard(F1_US(F2_WEST(0, 1), 2));
         break;
     case 29:
-        yn_dialog_font_memcard(0);
+        yn_dialog_font_memcard(US_F1(2, 0));
         break;
     case 32:
-        yn_dialog_font_memcard(0);
+        yn_dialog_font_memcard(F1_US(F2_WEST(0, 1), 2));
         break;
     case 33:
-        yn_dialog_font_memcard(0);
+        yn_dialog_font_memcard(F1_US(F2_WEST(0, 1), 2));
         break;
     case 34:
-        yn_dialog_font_memcard(0);
+        yn_dialog_font_memcard(US_F1(1, 0));
         break;
     case 52:
-        yn_dialog_font_memcard(0);
+        yn_dialog_font_memcard(US_F1(2, 0));
         break;
     case 16: case 17: case 18: case 37: case 38: case 39: case 40: case 41:
         if (gNetSettingsWork->unk23 == 3) {
@@ -1408,7 +1417,11 @@ s32 run_soft_keyboard(void) {
         break;
     case 1:
         SoftKeyboard_exit();
+#ifdef VERSION_F1_US    /* US File 1 passes the two the other way round */
+        to_half_width(*(u8 **)((u8 *)gNetSettingsWork + 0x54), (u8 *)gNetSettingsWork + 0x58);
+#else
         to_half_width((u8 *)gNetSettingsWork + 0x58, *(u8 **)((u8 *)gNetSettingsWork + 0x54));
+#endif
         return 1;
     case -1:
         SoftKeyboard_exit();
@@ -1749,3 +1762,19 @@ void yn_scecom_reboot(void) {
     sceSifExitCmd();
     LoadExecPS2(D_005FE140, 2, D_0023B8E0);
 }
+
+/* Texts this file uses.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
+#ifndef VERSION_F2
+char D_005FE0F8[] = "http://%s:%d";
+/* Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
+char D_005FE108[] = "https://%s:%d";
+#endif
+
+#ifdef VERSION_F2
+/* Games: File 2 only.
+   Versions: Japanese. */
+char D_005FDD78[] = "%s/%s";
+#endif

@@ -684,3 +684,48 @@ char D_005FD170[32] = "<BODY><SIZE=3><BR><BR><BR>";
 char D_005FD190[16] = "<END>";
 
 char f2_D_005FD1E0[24] = "\201yID:%s HN:%s\201z<BR>";
+
+/* The rows of number characters the typing engine picks from: full-width digits, kanji digits (with a circle for
+   nought), and the kanji units from ten up. */
+char *num_chars[2] = { D_005F6C90, D_005F6CB0 };
+
+char f2_D_005F92E0[] = "\335";   /* a half-width kana "n" */
+
+/* Short texts the lists of the menus point at. */
+char D_005DCFB8[] = "\203t\203\214\203\223\203h\203\212\203X\203g";   /* フレンドリスト: friend list */
+/* 発言者表示切替: show or hide the speaker */
+char D_005DCFC8[] = "\224\255\214\276\216\322\225\\\216\246\220\330\221\326";
+char D_005EF508[] = "\202\261\202\314\202h\202c";   /* このＩＤ: this ID */
+char D_005EF538[] = "\202g\202m";   /* ＨＮ: handle name */
+char D_005EF748[] = "\223\374  \216\272";   /* 入  室: enter the room */
+char D_005EF8B8[] = "ID";
+char D_005EF9D8[] = "HEADS";
+char D_005EFA18[] = "ID:";
+char D_005EFA68[] = "\223o\230^\220\330\202\350\221\326\202\246";   /* 登録切り替え: change the registration */
+char D_005EFA78[] = "\223o\230^\215\317\202\335";   /* 登録済み: registered */
+char D_005EFA88[] = " HN\225\317\215X";   /*  HN変更: change the handle name */
+char D_005EFAC8[] = "\202\240\202\350";   /* あり: there is one */
+char D_005EFB18[] = "\202n\202m";   /* ＯＮ: on */
+char D_005EFB48[] = "\224\255\214\276\216\322\210\352\227\227";   /* 発言者一覧: list of speakers */
+/* 特定の人を捜す: look for one person */
+char D_005EFB58[] = "\223\301\222\350\202\314\220l\202\360\221{\202\267";
+char D_005EFB88[] = "\203l\203b\203g\217I\227\271";   /* ネット終了: leave the network */
+char D_005EFB98[] = "\202d\202w\202h\202s";   /* ＥＸＩＴ: exit */
+char D_005EFBA8[] = "\203\213\201[\203\213";   /* ルール: rules */
+char f2_D_005F1468[] = "\203p\203X\203\217\201[\203h\202\315";   /* パスワードは: the password is */
+char D_005F1478[] = "\216Q\211\301\202\265\202\334\201`\202\267";   /* 参加しま～す: I am joining */
+/* 部屋作りま～す: I am making a room */
+char D_005F1488[] = "\225\224\211\256\215\354\202\350\202\334\201`\202\267";
+char D_005F1498[] = "EASY";
+char D_005F2508[] = "file://";
+char D_005F2AD0[] = "<AREA";
+char f2_D_005F2C40[] = "USEMAP";
+char f2_D_005F31E0[] = "BOTTOM";
+char D_005F9D38[] = "\214\210\222\350";   /* 決定: decide */
+char D_005FD218[] = "DUMMY";
+
+/* Empty texts: the first two for the browser's page items, then for a line of its text and for the end of the lobby. */
+const u8 kEmptyString[1] = { 0 };
+const char gStrEmpty[1] = "";
+const char D_005F35B8[1] = "";
+const char D_005FEBF8[1] = "";

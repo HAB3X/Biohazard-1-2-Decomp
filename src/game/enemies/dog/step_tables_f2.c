@@ -54,7 +54,7 @@ ActorDStep gDogDownStepsF2[6] = {
 /* Action 5, hidden: its 5 steps. */
 ActorDStep gDogHiddenStepsF2[5] = {
     Dog_WaitForSignalStepF2,
-    (ActorDStep)Dog_WakeUpStep,
+    (ActorDStep)Dog_RunInStep,
     (ActorDStep)Dog_WaitOutDelayStep,
     Dog_DropInStepF2,
     Dog_HiddenReturnStepF2,

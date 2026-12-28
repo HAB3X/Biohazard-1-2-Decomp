@@ -445,7 +445,7 @@ HtCiFile *htci_alloc(void)  {
 }
 
 extern char D_0021ED18[];
-extern int htg_ci_dbg_out_lv;
+int htg_ci_dbg_out_lv = 0;
 void htCiStopTr(HtCiFile *h);
 void htci_free(HtCiFile *h);
 

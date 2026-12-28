@@ -47,7 +47,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x38];
     f32 pos[3];
-    u8 pad44[VER(0x10E0, 0x1100) - 0x44];
+    u8 pad44[CHARACTER_SIZE - 0x44];
 } GMutantPlayerSlot;
 
 typedef struct {
@@ -119,8 +119,8 @@ extern void *gGMutantTarget;
 extern s8 D_0023BF2C;
 extern void *D_0023ACCC[];
 extern void *D_0023ACD0[];
-extern u8 D_0023ACD8[8];
-extern u8 D_0023ACE0[8];
+extern u8 gGMutantFlinchMotionsSide1[8];
+extern u8 gGMutantFlinchMotionsSide2[8];
 extern u8 D_0023ACF8[8];
 extern s16 D_0023AD00[4];
 extern s16 D_249D38[4];

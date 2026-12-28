@@ -29,7 +29,7 @@ f32 len3;
 s32 endCorners;     /* which corners make each end: bits 0-1 end 0, bits 16-17 end 1 (D_006D6CD0, D_006D6CE0) */
 f32 ends[2][2][3];
 f32 dirs[4][3];
-u8 parts[0x10];     /* one bit per room part: the parts shown from it */
+s32 parts[4];       /* one bit per room part: the parts shown from it */
 u8 unk164;
 u8 prev;
 u8 next;
@@ -42,14 +42,15 @@ u8 unk188[8];
 s32 switches;       /* bits 0-3: the four camera switches it sets (WorldState.cameraSwitch) */
 s32 unk194;
 } RoomCam;
+/* The room's cameras. (The unkXX members and cur are the old names, for the files not yet moved over.) */
 typedef struct {
-s8 unk0;
-s8 count;
-u8 unk2;
-u8 unk3;
+union { s8 unk0; s8 ready; };        /* 0x00: the room's cameras are set up */
+s8 count;                            /* 0x01 */
+union { u8 unk2; s8 step; };         /* 0x02: the step of the special view */
+union { u8 unk3; u8 now; };          /* 0x03: the camera on screen (0xFF: none) */
 u8 unk4;
-u8 cur;
-u16 unk6;
+union { u8 cur; u8 forced; };        /* 0x05: the camera a script or job forced (0xFF: none) */
+union { u16 unk6; u16 forcedTime; }; /* 0x06: frames left of it; 0xFFFF and 0xFFFE do not run out */
 f32 ratio0Eased;    /* ratio0, eased toward it each frame on the same camera */
 f32 ratio1Eased;
 f32 ratio0;         /* how far our player is between end 0's edges (RoomCam_PlayerRatio) */
@@ -57,14 +58,21 @@ f32 ratio1;         /* and end 1's */
 struct RoomCam *lastCam; /* the camera the eased ratios belong to */
 u8 unk1C[8];
 u8 playerNo;        /* our player (gGame.playerNo) */
-u8 unk25;
+union { u8 unk25; u8 view; };        /* 0x25: the special view asked for (RoomCamera_UpdateOverride), 0 none */
 u8 sameFrames;      /* frames on the same camera, up to 0xFF */
-u8 unk27;
+union { u8 unk27; u8 curve; };       /* 0x27: (view 5) which curve of heights */
 f32 unk28;
 #ifdef VERSION_F2
 u8 unk2C[4];
 #else
+union {
 u8 unk2C[8];
+struct {
+s16 curveWait;      /* 0x2C: (view 5) frames before it starts */
+s16 curveTime;      /* 0x2E: how long it runs, -1 for no end */
+f32 curveScale;     /* 0x30: times the curve's heights */
+};
+};
 #endif
 RoomCam cams[32];
 } RoomCams;

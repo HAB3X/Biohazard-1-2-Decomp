@@ -41,49 +41,10 @@ typedef struct {
    Code note: a draft (NON_MATCHING): it does the same work, but 3 of the original's machine words come out in
    another order, so it does not rebuild the original yet.
 
-   How the games differ: File 2 uses its own copy, func_0055F9D0 (assembly, not yet in C).
+   How the games differ: File 2 uses its own version, MotionSet_FindMotion.
 
    Games: File 1 only.
    Versions: Japanese. */
-#ifdef NON_MATCHING   /* 3 words: one mult runs on the other pipeline and one add has its operands swapped */
-u16 lookup_first_nonzero_motion_entry(u8 *actor, MotionVariantTable *t, u16 id) {
-    u8 i;
-    u8 n;
-    s32 k;
-    u16 v;
-    u16 *start;
-
-    switch (actor[2]) {
-    case 0:
-    case 1:
-        n = t->count;
-        if (n != 1 && t->base == 0) {
-            start = &t->start[id & 0x7FFF];
-            for (i = 0; i < n; i++) {
-                v = t->entry[i + *start];
-                if (v != 0) {
-                    break;
-                }
-            }
-        } else {
-            v = t->entry[(id / 100) * 200 + (id % 100) * n - t->base];
-        }
-        break;
-    default:
-        n = t->count;
-        k = id % 100;
-        k = (id / 100) * 200 + k * n;
-        for (i = 0; i < n; i++) {
-            v = t->entry[(i - t->base) + k];
-            if (v != 0) {
-                break;
-            }
-        }
-        break;
-    }
-    return v;
-}
-#endif
 
 extern u8 D_23A7FB[4];
 void advance_uv_grid(void *owner, void *grid);

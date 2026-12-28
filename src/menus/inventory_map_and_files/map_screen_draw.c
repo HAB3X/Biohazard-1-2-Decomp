@@ -19,6 +19,11 @@
 #include "map_doors_draw.h"
 #include "map_screen_draw.h"
 
+/* Used by the US and PAL code below only. */
+extern s16 gMapLegendPictureW[];        /* 0x6F3050: how much of the texture each word takes */
+extern s16 gMapLegendW[];               /* 0x6F3010: the five legend words' width in each language */
+extern s16 gMapLegendX[];               /* 0x6F2F90: the ten legend pieces' x in each language */
+
 /* Sets the drawing state the map's sprites need.
    File 2 only. */
 #define SET_UP_SPRITES()          \
@@ -88,6 +93,7 @@
             }                                                                               \
         }                                                                                   \
     }
+#define MAP_NAME_WIDTH 208
 
 /* Draws the map screen, every frame while it is up: the red cross lines through its middle, the floor shown with its
    doors, the position records' icons, the player's arrow (turned the way the character faces) when they are on that
@@ -127,6 +133,13 @@ void Map_DrawScreen(void) {
     s32 n;
     AtlasEntry *e;
     AtlasEntry *f;
+#ifdef VERSION_F1_PAL
+    s16 *legendX;
+    s16 *legendW;
+    AtlasEntry *word;
+    s32 wide;
+    s32 col;
+#endif
 
 #ifdef VERSION_F2
     SET_UP_SPRITES();
@@ -263,7 +276,13 @@ void Map_DrawScreen(void) {
     }
     /* The button pictures, with the button style the player chose. */
     list = gMapSprites;
+#ifdef VERSION_F1_PAL
+    /* SLES_515.89 places the last ten pieces, the legend, by language: all ten get their x, and the second five,
+       the words, their width and the width of their picture, which must not pass the texture's edge. */
+    n = count_sprites(gMapSprites) - 10;
+#else
     n = count_sprites(gMapSprites);
+#endif
     for (i = 0; i < n; i++, list++) {
         ui = *list;
         if (ui.id == 24) {
@@ -271,6 +290,26 @@ void Map_DrawScreen(void) {
         }
         draw_ui_sprites(&ui, 1, -1);
     }
+#ifdef VERSION_F1_PAL
+    legendX = &ui.x;
+    legendW = &ui.w;
+    for (; i < n + 10; i++) {
+        ui = *list;
+        *legendX = gMapLegendX[gOptions.language * 10 + (i - n)];
+        list++;
+        if (i >= n + 5) {
+            col = i - (n + 5);
+            *legendW = gMapLegendW[gOptions.language * 5 + col];
+            wide = gMapLegendPictureW[gOptions.language * 5 + col];
+            word = &gMenuIcons[ui.id];
+            if (wide + word->u > 0x80) {
+                wide = 0x80 - word->u;
+            }
+            word->w = wide;
+        }
+        draw_ui_sprites(&ui, 1, -1);
+    }
+#endif
     /* More than one floor: the floor buttons and the floor's name (File 2 not while Jim is in the underbelly's room
        4). */
     if (gMapDefinition->nused > 1) {
@@ -293,7 +332,7 @@ void Map_DrawScreen(void) {
             set_active_font_packed_rgba(0x80808080);
             n = strlen(gMapDefinition->floorName);
             if (n != 0) {
-                set_active_font_cursor_xy((208 - n * 9) / 2 + 260, 372);
+                set_active_font_cursor_xy((MAP_NAME_WIDTH - n * 9) / 2 + 260, 372);
                 draw_text_at_cursor((char *)gMapDefinition->floorName);
             }
         }

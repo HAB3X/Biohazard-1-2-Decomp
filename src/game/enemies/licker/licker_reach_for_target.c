@@ -41,7 +41,7 @@ void Sound_StartFromBank(DrawObjFull *o, s32 a, s32 b);
 void Licker_LeaveRestingPoseStep(DrawObjFull *t);
 void Licker_ChangeAction(DrawObjFull *t, s32 a, s32 b);
 
-void Licker_StartReach(DrawObjFull *o, void *ptr);
+void Licker_StartReach();
 /* Action 2 (attacking), step 1: the licker lashes out at its target from where it is. It runs every frame of the
    attack; you hear its cry and see its body stretch out toward you. Licker_StartReach picks the reaching motion by how
    far a point on the target's body is (a bone of its model, at 0x82C) and works out how much to stretch one of the

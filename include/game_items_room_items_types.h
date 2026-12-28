@@ -22,4 +22,16 @@ typedef struct {
     RenderEffect *effect; /* 0x18 */
 } RenderQueueEntry;
 
+typedef struct {
+    u8 unk0[0x20];
+    s32 top;            /* 0x20 */
+    s32 bottom;         /* 0x24 */
+    u8 unk28[0xC];
+    DrawObjFull *who;   /* 0x34 */
+    u8 unk38[8];
+    s32 item;           /* 0x40 */
+    u8 unk44[6];
+    u16 msg;            /* 0x4A */
+} ItemSpotActor;
+
 #endif

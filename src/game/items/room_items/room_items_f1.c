@@ -64,24 +64,13 @@ void RoomItem_DrawLit(RenderQueueEntry *q) {
     }
 }
 /* An item spot: height bounds, the character it is for, the item and the message. */
-typedef struct {
-    u8 unk0[0x20];
-    s32 top;            /* 0x20 */
-    s32 bottom;         /* 0x24 */
-    u8 unk28[0xC];
-    DrawObjFull *who;   /* 0x34 */
-    u8 unk38[8];
-    s32 item;           /* 0x40 */
-    u8 unk44[6];
-    u16 msg;            /* 0x4A */
-} ItemSpotActor;
 
 extern f32 D_006E76E0[];
 
 s32 test_zone_who_matches(ItemSpotActor *z, DrawObjFull *o);
 s32 Item_CanTake(u16 who, u8 item);
 
-void request_take_item_from_zone(ItemSpotActor *a);
+void request_take_item_from_zone(void *arg);
 /* A character in an item spot asks to pick up its item.
 
    What the player sees: the pick-up starts, with the character reaching lower or higher by how high the item lies. A
@@ -100,36 +89,6 @@ void request_take_item_from_zone(ItemSpotActor *a);
 
    Games: File 1 only.
    Versions: Japanese. */
-#ifdef NON_MATCHING
-void request_take_item_from_zone(ItemSpotActor *a) {
-    DrawObjFull *o;
-    s32 i;
-    f32 h;
-
-    if (a == NULL) {
-        return;
-    }
-    o = a->who;
-    if (!test_zone_who_matches(a, o)) {
-        if (a->msg != 0xFFFF) {
-            TimedText_ShowMode0WithPriority(a->msg, 0x3C, 3);
-        }
-        return;
-    }
-    o->pickUpAsked = 1;
-    o->pickUpItem = a->item;
-    h = 0.5f * (f32)(a->bottom + a->top) - o->pos[1];
-    for (i = 0; i < 4; i++) {
-        if (h < D_006E76E0[i]) {
-            break;
-        }
-    }
-    o->pickUpHeight = i;
-    if (!Item_CanTake(o->kind, a->item)) {
-        o->pickUpAsked = 3;
-    }
-}
-#endif
 
 #include "game.h"
 #include "item.h"

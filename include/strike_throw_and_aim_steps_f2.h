@@ -31,9 +31,12 @@ typedef struct {
 
 /* A weapon (0x44 bytes), as far as what it can do. */
 typedef struct {
-    u32 flags;
+    u32 flags;          /* 0x00: WEAPON_ bits, and others */
     u8 unk4[0x40];
 } WeaponAbilities;
+
+#define WEAPON_FOLLOWS_TARGET 2     /* the aim is a motion of its own that follows the target */
+#define WEAPON_REPEATS 8            /* it goes on firing by itself */
 
 extern MotRef D_0071E028[];
 extern MotRef D_006DC4E0[];
@@ -65,15 +68,15 @@ s32 is_locally_controlled_actor();
 void Player_StartVibration();
 void func_00631C50();
 s16 Char_GetHeldWeaponKind();
-void func_005A7750();
-s32 func_005A8320();
+void Char_StartAimPoseWhileWalking();
+s32 Char_StepWalkWhileAiming();
 s32 advance_track_and_extract_motion(DrawObjFull *, u16, f32);
 u8 Char_AdvanceWithAimTrack(TrackedCharF2 *, f32);
 void Char_TurnRootMoveToStick();
 void Char_StopAtTarget();
 void Room_ClearUnusedScratch();
 void request_actor_sound_or_class1_remap();
-void Char_StartWeaponKindMotion();
+void Char_StartAimWalkMotion();
 void Char_ClearStart();
 
 void Char_StepRowOfBlows(DrawObjFull *o);

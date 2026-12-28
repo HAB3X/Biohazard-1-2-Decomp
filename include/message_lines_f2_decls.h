@@ -6,7 +6,7 @@
 #include "netwk_widget.h"
 
 extern NetListLine *D_005DB930[];
-void MsgLine_SetColour(s32 kind);
+void MsgLine_SetColour();
 void set_active_font_render_flag(s32);
 void set_active_font_draw_order_second_entry(s32);
 void Text_WidenToDoubleByte();

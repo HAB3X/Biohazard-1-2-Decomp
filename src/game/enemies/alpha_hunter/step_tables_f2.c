@@ -59,7 +59,7 @@ ActorDStep gAlphaHunterHurtStepsF2[10] = {
     (ActorDStep)AlphaHunter_FallAfterHit,
     AlphaHunter_KnockedDownF2,
     AlphaHunter_StepFallAndLie,
-    func_005ED090,
+    AlphaHunter_StepThrown,
     (ActorDStep)AlphaHunter_RecoilThenRecoverOrDie,
     (ActorDStep)AlphaHunter_ResumeChaseF2,
 };

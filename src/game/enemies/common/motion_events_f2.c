@@ -7,7 +7,7 @@
 #include "enemy_motion_events_f2.h"
 #include "enums/enemy_type.h"
 
-EnemyMotionEvent D_00718320[66] = {
+EnemyMotionEvent D_00718320[72] = {
     [ENEMY_LICKER] = (EnemyMotionEvent)Licker_PlayMotionEventsF2,
     [ENEMY_ZOMBIE] = func_00664A90,
     [ENEMY_DOG] = (EnemyMotionEvent)Dog_PlayMotionEventsF2,

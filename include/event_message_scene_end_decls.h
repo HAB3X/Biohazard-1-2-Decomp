@@ -6,7 +6,6 @@
 
 extern u8 D_0048AE90[];
 extern u8 D_0048AE91[];
-extern u8 D_360110[];
 extern u8 D_003600C0[];
 
 #endif

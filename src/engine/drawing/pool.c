@@ -24,6 +24,7 @@ void DrawCb_InsertByDistance(DrawCb *e, u32 *head);
 typedef struct {
     f32 v[4];
 } F4;
+#define gCallbackIdsEnd ((u16 *)gDrawCallbackPool)
 
 /* DrawCb_Init: Cb stands for callback. Empties the draw list (the frame's list of things to draw, each a function to
    call with its value). It sets up the 0xA0 (160) buckets, the slots that set the drawing order (plplInit), and puts
@@ -38,7 +39,7 @@ void DrawCb_Init(void) {
 
     plplInit(0xA0, gDrawCallbackBuckets);
     D_0023BB7C = 1; /* a byte no C code reads (use not known yet) */
-    gCallbackIdTop = (u16 *)gDrawCallbackPool;
+    gCallbackIdTop = gCallbackIdsEnd;
     for (id = 255, i = 0; i < 256; i++, id--) {
         *--gCallbackIdTop = id;
     }
@@ -78,7 +79,7 @@ void DrawCb_Reset(void) {
     for (i = 0; i < 256; i++) {
         memset(gDrawCallbackPool, 0, sizeof(DrawCb));
     }
-    gCallbackIdTop = (u16 *)gDrawCallbackPool;
+    gCallbackIdTop = gCallbackIdsEnd;
     for (id = 255, i = 0; i < 256; i++, id--) {
         *--gCallbackIdTop = id;
     }

@@ -19,15 +19,15 @@
 #include "lobby_reload_f2_decls.h"
 
 typedef struct {
-    u8 unk0[0x2E6C];
+    u8 unk0[F2_WEST(0x2E6C, 0x30AC)];
     char id[8];                     /* 0x2E6C */
 } F2RoomAt;
 typedef struct {
     u8 unk0[0x44C];
     s8 unk44C;                      /* 0x44C: the member picked (0 to 3, the room's four places) */
-    u8 unk44D[0x900 - 0x44D];
+    u8 unk44D[F2_WEST(0x900, 0x908) - 0x44D];
     s8 unk900;                      /* 0x900: the member whose details are shown (0 to 3) */
-    u8 unk901[0x3D0C - 0x901];
+    u8 unk901[F2_WEST(0x3D0C - 0x901, 0x3F6C - 0x909)];
     char own[8];                    /* 0x3D0C: the player's own ID */
 } F2ChoiceWork;
 
@@ -55,7 +55,8 @@ s32 MemberList_ShiftShown(F2ChoiceWork *w) {
             r = 1;
             request_bank12_sound_by_event(0);
         } else {
-            s32 off = w->unk900 * 0x3A8;   /* Code note: worked out before the work's place, as the original does. */
+            /* Code note: worked out before the work's place, as the original does. */
+            s32 off = w->unk900 * F2_WEST(0x3A8, 0x3B0);
             /* No other listed member: the shown place still counts as a change when it is empty (look again) or is not
                the player's own. */
             F2RoomAt *room = (F2RoomAt *)(off + (s32)w);
@@ -79,7 +80,7 @@ s32 MemberList_ShiftShown(F2ChoiceWork *w) {
             r = 1;
             request_bank12_sound_by_event(0);
         } else {
-            s32 off = w->unk900 * 0x3A8;   /* Code note: as above. */
+            s32 off = w->unk900 * F2_WEST(0x3A8, 0x3B0);   /* Code note: as above. */
             F2RoomAt *room = (F2RoomAt *)(off + (s32)w);
 
             if (room->id[0] == 0) {

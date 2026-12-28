@@ -7,7 +7,6 @@
 #include "item.h"
 #include "npc.h"
 
-u32 mflRetrieve(s32 handle);
 extern ActionWeaponRow gWeapons[];
 extern s16 D_0023BF0C;
 void Grid_ResetRequest(u8 id);
@@ -39,13 +38,15 @@ typedef struct {
     s16 lo;
     s16 hi;
 } HealthBand;
+/* An NPC model id's row of gNpcModelTable (0x14 bytes); initialize_custom_actor reads these four. */
 typedef struct {
     u8 pad0[2];
-    u8 byte2;
-    u8 byte3;
-    f32 size;
-    f32 value;
-    u8 padC[8];
+    u8 byte2;           /* 0x02 */
+    u8 byte3;           /* 0x03 */
+    u8 pad4[4];
+    f32 size;           /* 0x08: the NPC's size, the same on all three axes */
+    f32 value;          /* 0x0C */
+    u8 pad10[4];
 } CustomIdRow;
 typedef struct {
     s32 dist;
@@ -77,4 +78,5 @@ extern SlotByte D_00477DC0[];
 extern SlotHalf D_00477E5A[];
 extern SlotValue D_00477E5C[];
 
+void *mflRetrieve(u16 handle);
 #endif

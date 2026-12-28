@@ -26,7 +26,12 @@ typedef struct {
     u8 unk4[0x10];                  /* 0x04 */
     s32 unk14;                      /* 0x14 */
     s32 unk18;                      /* 0x18 */
+#if defined(NETFRONT_REGIONAL)
+    u8 unk1C[0x18];                 /* 0x1C */
+    char name[0x1B0];               /* 0x34; the US and PAL entry is 0x1E4 bytes */
+#else
     char name[0x20];                /* 0x1C */
+#endif
 } F2Record; /* 0x3C */
 
 /* Answers where one of the plaza settings tables is: 0 the live one, 2 the saved copy (the game keeps both in a small
@@ -45,7 +50,7 @@ u8 *PlazaTable_Get(s32 table) {
    Games: File 2 only.
    Versions: Japanese. */
 u8 PlazaTable_GetKind(u16 i) {
-    return PlazaTable_Get(0)[i * 0x3C];
+    return PlazaTable_Get(0)[i * F2_WEST(0x3C, 0x1E4)];
 }
 
 /* Answers the first mask of plaza i's allowed scenarios (a 4-byte number, one switch per scenario). Runs when the
@@ -54,7 +59,7 @@ u8 PlazaTable_GetKind(u16 i) {
    Games: File 2 only.
    Versions: Japanese. */
 s32 PlazaTable_GetScenarioMask(u16 i) {
-    return *(s32 *)(PlazaTable_Get(0) + i * 0x3C + 0x14);
+    return *(s32 *)(PlazaTable_Get(0) + i * F2_WEST(0x3C, 0x1E4) + 0x14);
 }
 
 /* Answers the second mask of plaza i's allowed scenarios (a second 4-byte number, one switch per scenario). Runs when
@@ -63,7 +68,7 @@ s32 PlazaTable_GetScenarioMask(u16 i) {
    Games: File 2 only.
    Versions: Japanese. */
 s32 PlazaTable_GetScenarioMask2(u16 i) {
-    return *(s32 *)(PlazaTable_Get(0) + i * 0x3C + 0x18);
+    return *(s32 *)(PlazaTable_Get(0) + i * F2_WEST(0x3C, 0x1E4) + 0x18);
 }
 
 /* Answers plaza i's allowed characters as a mask (one byte: eight switches, one per character). Runs when the
@@ -72,7 +77,7 @@ s32 PlazaTable_GetScenarioMask2(u16 i) {
    Games: File 2 only.
    Versions: Japanese. */
 u8 PlazaTable_GetCharacterMask(u16 i) {
-    return PlazaTable_Get(0)[i * 0x3C + 3];
+    return PlazaTable_Get(0)[i * F2_WEST(0x3C, 0x1E4) + 3];
 }
 
 /* Answers where plaza i's allowed NPCs (characters the game plays) are: a mask of 16 bytes, room for 128 switches,
@@ -81,7 +86,7 @@ u8 PlazaTable_GetCharacterMask(u16 i) {
    Games: File 2 only.
    Versions: Japanese. */
 u8 *PlazaTable_GetNpcMask(u16 i) {
-    return PlazaTable_Get(0) + i * 0x3C + 4;
+    return PlazaTable_Get(0) + i * F2_WEST(0x3C, 0x1E4) + 4;
 }
 
 /* Answers plaza i's play limit (byte 1; 0 is none): a number naming a limit on how many games a player may start
@@ -92,7 +97,7 @@ u8 *PlazaTable_GetNpcMask(u16 i) {
    Games: File 2 only.
    Versions: Japanese. */
 s8 PlazaTable_GetEntryBar(u16 i) {
-    return *(s8 *)(PlazaTable_Get(0) + i * 0x3C + 1);
+    return *(s8 *)(PlazaTable_Get(0) + i * F2_WEST(0x3C, 0x1E4) + 1);
 }
 
 /* Answers byte 2 of plaza i's entry: the tries its play limit allows, which become the player's tries left when the
@@ -102,7 +107,7 @@ s8 PlazaTable_GetEntryBar(u16 i) {
    Games: File 2 only.
    Versions: Japanese. */
 s8 PlazaTable_GetByte2(u16 i) {
-    return *(s8 *)(PlazaTable_Get(0) + i * 0x3C + 2);
+    return *(s8 *)(PlazaTable_Get(0) + i * F2_WEST(0x3C, 0x1E4) + 2);
 }
 
 /* Answers plaza i's name. Runs when the plaza list and the room header draw it.
@@ -110,7 +115,7 @@ s8 PlazaTable_GetByte2(u16 i) {
    Games: File 2 only.
    Versions: Japanese. */
 u8 *PlazaTable_GetName(u16 i) {
-    return PlazaTable_Get(0) + i * 0x3C + 0x1C;
+    return PlazaTable_Get(0) + i * F2_WEST(0x3C, 0x1E4) + F2_WEST(0x1C, 0x34);
 }
 
 /* Answers the fourth byte after the ten entries (603 bytes into the table). When it is not 0 the front end's menu has
@@ -120,7 +125,7 @@ u8 *PlazaTable_GetName(u16 i) {
    Games: File 2 only.
    Versions: Japanese. */
 s32 PlazaTable_GetTrailingByte(void) {
-    return *(s8 *)((u8 *)(PlazaTable_Get(0)) + 0x25B);
+    return *(s8 *)((u8 *)(PlazaTable_Get(0)) + F2_WEST(0x25B, 0x12EB));
 }
 
 /* Answers 1 when the live plaza settings differ from the saved copy in any entry or in the first three bytes after the
@@ -159,7 +164,7 @@ s32 PlazaTable_IsEntryChanged(s32 i) {
 
     a = (F2Record *)PlazaTable_Get(0);
     a += i;
-    b = (F2Record *)PlazaTable_Get(2);
+    b = (F2Record *)PlazaTable_Get(F2_WEST(2, 1));
     b += i;
     if (a->unk0 != b->unk0) {
         return 1;

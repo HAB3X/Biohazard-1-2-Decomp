@@ -17,6 +17,16 @@
 #include "sdk/libcdvd_3.h"
 #include "src/engine/memory_cards/card_jobs.h"
 #include "src/engine/memory_cards/save_work.h"
+#ifdef VERSION_F1_PAL
+#define GAME_RECORDS_SIZE 0x241C
+#else
+#define GAME_RECORDS_SIZE 0x4234
+#endif
+#ifdef VERSION_F2_PAL
+#define SAVE_HALFWORDS 0x123D
+#else
+#define SAVE_HALFWORDS 130652
+#endif
 
 /* When a save was made, as pack_card_timestamp writes it into the save's heading. */
 typedef struct {
@@ -29,9 +39,21 @@ typedef struct {
     u16 year;
 } SaveTime;
 
+#ifdef VERSION_F1_US
+extern u8 gSuspendedGameUnk1B[];    /* saved with the suspended game */
+extern char gVersionStamp[];           /* name of the patch set in use */
+#endif
+
 void scramble_save_image(u16 *s);
 
 s32 unscramble_save_image(u16 *s);
+#if defined(VERSION_F1_US) || defined(VERSION_F2_US)
+#define SAVE_MAGIC 0x5963
+#elif defined(VERSION_F2_PAL)
+#define SAVE_MAGIC 0x2164
+#else
+#define SAVE_MAGIC 0x6756
+#endif
 
 /* Turns a number the console's clock gives in BCD (each half of the byte is one decimal digit: 0x59 is 59) into a plain
    number.
@@ -81,6 +103,9 @@ void fill_save_header(u8 *p) {
     memcpy(p + 8, gSavedOptions, 0x10);
     p[0x18] = gAutosaveOn[0];
     p[0x19] = 0;
+#ifdef VERSION_F1_US
+    p[0x1B] = 0;
+#endif
 }
 
 /* Clears the first 64 KB (65,536 bytes) of the save's sections and copies the game records (16,948 bytes) to their
@@ -90,8 +115,12 @@ void fill_save_header(u8 *p) {
    Games: File 1 only.
    Versions: Japanese. */
 void reset_save_image(u8 *b) {
+#ifdef VERSION_F1_PAL
+    memset(b, 0, sizeof(b));   /* original bug: the size of the pointer, not of the sections */
+#else
     memset(b, 0, 0x10000);
-    memcpy(b, gSystemSave, 0x4234);
+#endif
+    memcpy(b, gSystemSave, GAME_RECORDS_SIZE);
 }
 
 /* Copies the suspended game (28,672 bytes), the start-up details that go with it (48 bytes) and whether there is one
@@ -102,9 +131,14 @@ void reset_save_image(u8 *b) {
    Versions: Japanese. */
 void write_suspended_game_to_save(u8 *head, u8 *b) {
     head[0x19] = gHasSuspendedGame[0];
+#ifdef VERSION_F1_US
+    head[0x1B] = gSuspendedGameUnk1B[0];
+#endif
     memset(b + 0x10000, 0, 0x1FBC0);
     memcpy(b + 0x10000, gSuspendedGame, 0x7000);
+#ifndef VERSION_F1_US
     memcpy(b + 0x17000, &gBootInfo, 0x30);
+#endif
 }
 
 /* Copies the update patch (32 KB) and its heading (64 bytes) into the save.
@@ -146,6 +180,9 @@ void read_options_from_save(u8 *a) {
     apply_saved_options();
     gAutosaveOn[0] = ((s8 *)a)[0x18];
     gHasSuspendedGame[0] = ((s8 *)a)[0x19];
+#ifdef VERSION_F1_US
+    gSuspendedGameUnk1B[0] = ((s8 *)a)[0x1B];
+#endif
 }
 
 /* Puts the saved game records (16,948 bytes) back.
@@ -154,7 +191,7 @@ void read_options_from_save(u8 *a) {
    Games: File 1 only.
    Versions: Japanese. */
 void read_game_records_from_save(u8 *b) {
-    memcpy(gSystemSave, b, 0x4234);
+    memcpy(gSystemSave, b, GAME_RECORDS_SIZE);
 }
 
 /* Puts the saved suspended game and its start-up details back, and marks whether one was loaded.
@@ -164,8 +201,10 @@ void read_game_records_from_save(u8 *b) {
    Versions: Japanese. */
 void read_suspended_game_from_save(u8 *b) {
     memcpy(gSuspendedGame, b + 0x10000, 0x7000);
+#ifndef VERSION_F1_US
     memcpy(&gBootInfo, b + 0x17000, 0x30);
     gLoadedSuspendedGame[0] = gHasSuspendedGame[0];
+#endif
 }
 
 /* Puts the saved update patch and its heading back.
@@ -174,8 +213,24 @@ void read_suspended_game_from_save(u8 *b) {
    Games: File 1 only.
    Versions: Japanese. */
 void read_update_patch_from_save(u8 *b) {
+#ifdef VERSION_F1_US
+    s32 i;
+    u8 *info;
+
+#endif
     memcpy(gUpdatePatch, b + 0x2FBC0, 0x8000);
     memcpy(gUpdatePatchInfo, b + 0x37BC0, 0x40);
+#ifdef VERSION_F1_US
+    /* the patch's build becomes the one in use; the loop tests the first letter every time */
+    for (i = 0, info = gUpdatePatchInfo; i < 8; i++) {
+        if (*info != 0) {
+            break;
+        }
+    }
+    if (i != 8) {
+        strncpy(gVersionStamp, (char *)info, 8);
+    }
+#endif
 }
 
 /* Reads a save loaded into buf2: unscrambles it and checks its check sum, then puts each section back (options, game
@@ -210,7 +265,9 @@ void clear_suspended_game_from_menus(SaveScreenWork *w) {
     case 1:
         gHasSuspendedGame[0] = 0;
         memset(gSuspendedGame, 0, 0x7000);
+#ifndef VERSION_F1_US
         memset(&gBootInfo, 0, 0x30);
+#endif
         break;
     case 2:
     case 3:
@@ -229,16 +286,29 @@ void clear_suspended_game_from_menus(SaveScreenWork *w) {
 void scramble_save_image(u16 *s) {
     s32 i;
     u16 key = random_number(1);
+#ifdef VERSION_F2_PAL
+    u16 *sum;
+#else
     u16 *sum = s + 2;
+#endif
+
+#ifdef VERSION_F2_PAL
+    *s++ = SAVE_MAGIC;
+    *s++ = key;
+    sum = s;
+    *s++ = 0;
+    *s++ = 0;
+#else
 
     /* The heading: the mark that says it is a save, the key, and the check sum (counted below). */
-    s[0] = 0x6756;
+    s[0] = SAVE_MAGIC;
     s[1] = key;
     s[2] = 0;
     s[3] = 0;
     s += 4;
+#endif
     /* Add each word to the check sum, then scramble it; the key moves on (a 0 key becomes 1). */
-    for (i = 0; i < 130652; i++) {
+    for (i = 0; i < SAVE_HALFWORDS; i++) {
         *sum += *s;
         *s ^= key;
         s++;
@@ -262,15 +332,25 @@ s32 unscramble_save_image(u16 *s) {
     u16 total;
 
     /* No mark: not a save. */
-    if (s[0] != 0x6756) {
+    if (s[0] != SAVE_MAGIC) {
         return -1;
     }
+#ifdef VERSION_F2_PAL
+    s++;
+    key = *s++;
+#else
     key = s[1];
+#endif
     total = 0;
+#ifdef VERSION_F2_PAL
+    sum = *s++;
+    s++;
+#else
     sum = s[2];
     s += 4;
+#endif
     /* Unscramble each word with the same moving key and add it up. */
-    for (i = 0; i < 130652; i++) {
+    for (i = 0; i < SAVE_HALFWORDS; i++) {
         *s ^= key;
         total += *s;
         s++;

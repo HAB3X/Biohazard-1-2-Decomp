@@ -34,6 +34,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Leechman_RunAction1` | Action 1, moving about: decides whether the Leech Man should give up and leave the room, then runs the step |
 | `Leechman_IdleStep` | Action 1, step 0: the Leech Man stands idle |
 
+### [leechman_change_room_f1.c](leechman_change_room_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `func_0069C4C0` | Counts down a leechman's two timers |
+
 ### [leechman_choose_action_f1.c](leechman_choose_action_f1.c)
 
 **File 1 only.**

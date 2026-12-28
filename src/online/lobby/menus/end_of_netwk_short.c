@@ -35,12 +35,11 @@ void *memset(void *, int, unsigned int);
 
 void wait_request_or_leave(void);
 void cnLBS_Send_UserMiniData();
-void on_user_mini_data_answer(NetResult);
 void cnLBS_RoomEntry();
-void on_room_entry_answer(NetResult);
-void Room_RequestLeave(void (*)(NetResult));
-void RoomLeave_OnResult(NetResult);
-void PlazaListShort_OnResult(NetResult);
+void Room_RequestLeave(void (*)(NET_RES_T));
+#ifdef VERSION_F1_US
+int UsLobby_CloseRoom(int property, void (*cb)());
+#endif
 
 /* Joins the room the automatic room search picked. It sends the server our short record (NetMiniData: our character,
    the scenario and our play statistics), asks to enter the room, then waits up to 0x708 frames (60 seconds
@@ -61,7 +60,7 @@ void QuickEntry_Enter(u8 *b) {
         /* Step 0: send our short record (NetMiniData). */
         start_request_timeout();
         w->awaitedRequest = 0xC;
-        d = (NetMiniData *)(b + NET_FRONT_MINI_DATA);
+        d = (NetMiniData *)(b + F1_US(NET_FRONT_MINI_DATA, 0x1BE8));
         memset(d, 0, sizeof(NetMiniData));
         build_play_statistics(d);
         d->id = D_0062E23C[0];
@@ -97,6 +96,9 @@ void QuickEntry_Enter(u8 *b) {
             w->step3++;
         } else if (w->unk974 <= 0) {
             w->step3++;
+#ifdef VERSION_F1_US    /* US File 1 closes the room when the wait runs out */
+            UsLobby_CloseRoom(0, 0);
+#endif
         }
         break;
     case 5:
@@ -104,12 +106,17 @@ void QuickEntry_Enter(u8 *b) {
         w->step3++;
         start_request_timeout();
         w->awaitedRequest = 0x13;
+        NET_ROOMS_STEP(w);
         Room_RequestLeave(RoomLeave_OnResult);
         break;
     case 7:
         /* Step 7: read the plaza list again. */
         w->step3++;
         start_request_timeout();
+#ifdef VERSION_F1_US    /* US File 1 clears the callbacks and the avatars before the rooms are read again */
+        clear_overlay_callback_pool();
+        clear_lobby_avatar_slots();
+#endif
         w->awaitedRequest = 8;
         cnLBS_Read_RoomAllocation(0, 0xB7, PlazaListShort_OnResult);
         break;
@@ -244,6 +251,12 @@ void QuickEntry_MakeRoom(u8 *b) {
     }
 }
 #else
+#ifdef VERSION_F1_US
+typedef struct { char name[0x10]; char pass[9]; u8 pick[0x20]; } NetRoomMakeUsF1;
+#define QUICK_ROOM_MAKE NetRoomMakeUsF1
+#else
+#define QUICK_ROOM_MAKE NetRoomMake
+#endif
 /* Makes a room of our own when the automatic room search finds none to join. Step 0 asks the server for a new room
    on the floor with us as its host. Steps 2 and 4 read the floor's room rules (the choices a room can be set to, such
    as the scenario) and copy them into our list. Step 5 sends our short record (our character, the scenario and our
@@ -266,7 +279,7 @@ void QuickEntry_MakeRoom(u8 *b) {
     u8 *n;
     s32 j;
     NetSnapList list;
-    NetRoomMake make;
+    QUICK_ROOM_MAKE make;
     u32 attr;
 
     switch (w->step3) {
@@ -331,6 +344,9 @@ void QuickEntry_MakeRoom(u8 *b) {
         d->sub = D_0062E238[0];
         d->kind = 0;
         d->scenario = D_00306645[0];
+#ifdef VERSION_F1_US
+        d->unkD0 = 1;
+#endif
         cnLBS_Send_UserMiniData(d, sizeof(NetMiniData), on_user_mini_data_answer);
         w->step3++;
         break;
@@ -460,7 +476,6 @@ void show_notice_then_return_to_menu(NetFrontWork *w) {
 }
 #endif
 
-void on_match_entry_answer(NetResult);
 /* match: built at optimization level 4; without the pragma this function compiles differently. */
 #pragma push
 #pragma optimization_level 4
@@ -616,7 +631,7 @@ void init_auto_room_exit(s8 *w, s32 reopen) {
         w[0x10] = 0;
         w[0x11] = 0;
         w[0x443] = 1;
-        w[0x49C] = 1;
+        w[NFU(0x49C)] = 1;
     }
     NetFront_ResetBackground((u8 *)w);
     clear_task_busy_flag((u8 *)w);
@@ -633,7 +648,8 @@ void init_auto_room_exit(s8 *w, s32 reopen) {
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void LobbyEntry_OnResult(NetResult res) {
+void LobbyEntry_OnResult(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == 5) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -665,12 +681,19 @@ void cnLBS_Get_ServerMessage(void *);
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void PlazaList_OnResult(NetResult res) {
+void PlazaList_OnResult(NET_RES(res)) {
+    NET_RES_TAKE(res)
+#if defined(VERSION_F1_US) || (defined(NETFRONT_REGIONAL) && defined(VERSION_F2))
+/* match: US File 1 and File 2's US and PAL discs read the second byte where it is used */
+#define PLAZA_SUB res.unk1[0]
+#else
+#define PLAZA_SUB sub
     s8 sub = res.unk1[0];
+#endif
 
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(8, 9)) {
         if (res.val == 2) {
-            switch ((s8)sub) {
+            switch ((s8)PLAZA_SUB) {
             case 10: {
                 s32 count;
 
@@ -729,12 +752,18 @@ void cnLBS_Get_ServerMessage(void *);
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void PlazaListShort_OnResult(NetResult res) {
+void PlazaListShort_OnResult(NET_RES(res)) {
+    NET_RES_TAKE(res)
+#ifdef VERSION_F1_US    /* match: US File 1 reads the second byte where it is used */
+#define ROOMS_SUB res.unk1[0]
+#else
+#define ROOMS_SUB sub
     s8 sub = res.unk1[0];
+#endif
 
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(8, 9)) {
         if (res.val == 2) {
-            switch ((s8)sub) {
+            switch ((s8)ROOMS_SUB) {
             case 10: {
                 s32 count;
 
@@ -750,18 +779,18 @@ void PlazaListShort_OnResult(NetResult res) {
             Cnet_GetRoomCount((u16 *)D_0062DCC2);
             for (i = 0; i < *(u16 *)D_0062DCC2; i++) {
                 NetPlazaInfo *p = &PlazaInfo[i];
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_US)   /* US File 1 reads the counts as File 2 does */
                 u8 *counts = (u8 *)&p->joined;
 #endif
 
                 p->number = i + 1;
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_US)   /* US File 1 reads the counts as File 2 does */
                 Lobby_ReadRoomJoinedUsers(i + 1, counts);
 #endif
                 cnLBS_Get_RoomStatus(i + 1, &p->status);
                 cnLBS_Get_RoomPasswordInfo(i + 1, &p->pwinfo);
                 cnLBS_Get_RoomProperty(i + 1, &p->prop);
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_US)   /* US File 1 reads the counts as File 2 does */
                 Lobby_ReadRoomJoinedUsers(i + 1, counts);
 #endif
             }
@@ -787,7 +816,8 @@ void PlazaListShort_OnResult(NetResult res) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void on_user_mini_data_answer(NetResult res) {
+void on_user_mini_data_answer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0xC, 0xD)) {
         if (res.val == 0 || res.val == -1) {
             gNetFrontAwaitedRequest[0] = 0;
@@ -804,7 +834,8 @@ void cnLBS_Get_ServerMessage(void *);
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void on_room_entry_answer(NetResult res) {
+void on_room_entry_answer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x10, 0x11)) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -824,7 +855,8 @@ void on_room_entry_answer(NetResult res) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void RoomLeave_OnResult(NetResult res) {
+void RoomLeave_OnResult(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x13, 0x14)) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -843,7 +875,8 @@ void RoomLeave_OnResult(NetResult res) {
    Runs when the server answers step 0 of QuickEntry_MakeRoom.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void func_005D3010(NetResult res) {
+void func_005D3010(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(9, 10)) {
         if (res.val == 0) {
             gNetFrontAwaitedRequest[0] = 0;
@@ -867,7 +900,8 @@ void func_005D3010(NetResult res) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void RoomRules_OnResult(NetResult res) {
+void RoomRules_OnResult(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0xA, 0xB)) {
         if (res.val == 0) {
             gNetFrontAwaitedRequest[0] = 0;
@@ -918,17 +952,25 @@ void cnLBS_Get_RoomMemberList(u16, u8 *, u8 *, u8 *);
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void RoomMembers_TakeAllRooms(NetResult res) {
+void RoomMembers_TakeAllRooms(NET_RES(res)) {
+    NET_RES_TAKE(res)
     s32 i;
 
+#ifdef VERSION_F1_US    /* US File 1 takes the answer only on screen 13, and moves its step on */
+    if (gNetFront[0] != 6 && gNetFront[0] == 0xD) {
+        gNetFrontStep3[0]++;
+#else
+
     if (gNetFront[0] != 6) {
-        memset(gRoomMembers, 0, 0xEA0);
+#endif
+        memset(gRoomMembers, 0, US_F1(0xEC0, 0xEA0));
         if (res.val == 0) {
             for (i = 0; i < 4; i++) {
-                u8 *r = (u8 *)gNetFront + i * 0x3A8;
+                u8 *r = (u8 *)gNetFront + i * US_F1(0x3B0, 0x3A8);
 
-                cnLBS_Get_RoomMemberList(i, r + BY_GAME(0x2C24, 0x2E6C), r + BY_GAME(0x2C2C, 0x2E74),
-                        r + BY_GAME(0x2C40, 0x2E88));
+                cnLBS_Get_RoomMemberList(i, r + BY_GAME(F1_US(0x2C24, 0x2E34), F2_WEST(0x2E6C, 0x309C)), r
+                                         + BY_GAME(F1_US(0x2C2C, 0x2E44), F2_WEST(0x2E74, 0x30AC)),
+                        r + BY_GAME(F1_US(0x2C40, 0x2E58), F2_WEST(0x2E88, 0x30C0)));
             }
         }
     }
@@ -940,9 +982,18 @@ void RoomMembers_TakeAllRooms(NetResult res) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void RoomMembers_TakeAnswer(NetResult res) {
+void RoomMembers_TakeAnswer(NET_RES(res)) {
+    NET_RES_TAKE(res)
+#ifdef VERSION_F1_US    /* US File 1 takes the answer only on screen 13, and moves its step on */
+    if (gNetFront[0] != 6 && gNetFront[0] == 0xD) {
+        s32 n;
+
+        gNetFrontStep3[0]++;
+        n = gLobbyFloor[0];
+#else
     if (gNetFront[0] != 6) {
         s32 n = gLobbyFloor[0];
+#endif
 
         if (res.val == 0) {
             Lobby_ReadRoomJoinedUsers(n, (u8 *)&PlazaInfo[n - 1].joined);
@@ -959,10 +1010,18 @@ void RoomMembers_TakeAnswer(NetResult res) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void MatchEntry_TakeJoinAnswer(NetResult res) {
+void MatchEntry_TakeJoinAnswer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (res.val == 0) {
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)
+        u16 num; /* SLUS_207.65 keeps the room number in a local of its own */
+
+        cnetGet_Room_LastRecvNumber(&num);
+        cnLBS_Get_MatchEntryJoinUser(num, D_0062E682, D_0062E684);
+#else
         cnetGet_Room_LastRecvNumber((u16 *)((u8 *)&res + 6));
         cnLBS_Get_MatchEntryJoinUser(res.unk6, D_0062E682, D_0062E684);
+#endif
     } else {
         D_0062E682[0] = 0;
         D_0062E684[0] = 0;
@@ -975,7 +1034,8 @@ void MatchEntry_TakeJoinAnswer(NetResult res) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void on_match_entry_answer(NetResult res) {
+void on_match_entry_answer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x16, 0x17)) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -993,7 +1053,8 @@ void on_match_entry_answer(NetResult res) {
    Runs when the server answers leave_joined_room_after_fade (File 1) or Room_StepLeave (File 2).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void func_005D3450(NetResult res) {
+void func_005D3450(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x18, 0x19)) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -1445,11 +1506,21 @@ s32 FriendList_MergeFound(u8 *w, s8 *s) {
     s32 found = 0;
 
     for (i = 0; i < s[5]; i++) {
-        u8 *e = &gFoundFriends[i * 0x30];
+        u8 *e = &gFoundFriends[i * NET_FRIEND_SIZE];
+#ifdef VERSION_F1_US
+        u8 *key = e + NET_KEY_OFS;
 
-        if (FriendList_PutName(tmp_friend_data, e, e + 8) != -1) {
+        if (FriendList_PutName(tmp_friend_data, e, key) != -1) {
+#else
+
+        if (FriendList_PutName(tmp_friend_data, e, e + NET_ID_LEN) != -1) {
+#endif
             found = 1;
+#ifdef VERSION_F1_US
+            FriendList_CountName(tmp_friend_data, key);
+#else
             FriendList_CountName(tmp_friend_data, e);
+#endif
         }
     }
     if (found == 0) {
@@ -1472,10 +1543,20 @@ s32 FriendList_MergeFound(u8 *w, s8 *s) {
     s32 i;
 
     for (i = 0; i < s[5]; i++) {
-        u8 *e = &gFoundFriends[i * 0x30];
+        u8 *e = &gFoundFriends[i * NET_FRIEND_SIZE];
+#ifdef VERSION_F1_US
+        u8 *key = e + NET_KEY_OFS;
 
-        if (FriendList_PutName(tmp_friend_data, e, e + 8) != -1) {
+        if (FriendList_PutName(tmp_friend_data, e, key) != -1) {
+#else
+
+        if (FriendList_PutName(tmp_friend_data, e, e + NET_ID_LEN) != -1) {
+#endif
+#ifdef VERSION_F1_US
+            FriendList_CountName(tmp_friend_data, key);
+#else
             FriendList_CountName(tmp_friend_data, e);
+#endif
         }
     }
     s[0]++;
@@ -1484,7 +1565,7 @@ s32 FriendList_MergeFound(u8 *w, s8 *s) {
 #endif
 
 /* A friend list row (0x30 bytes). */
-typedef struct { char name[8]; char comment[0x10]; s32 unk18; u8 unk1C[0x14]; } NetFriend;
+typedef struct { char name[NET_ID_LEN]; char comment[0x10]; s32 unk18; u8 unk1C[0x14]; } NetFriend;
 typedef struct { s8 step; u8 unk1[4]; s8 count; } NetFriendStep;
 s32 find_first_name_row(void *, u8, char *);
 
@@ -1510,8 +1591,8 @@ s32 FriendList_ScanPlayers(void *front, NetFriendStep *s) {
     s->count = 0;
     for (i = 0; i < 4; i++) {
         add = MatchPlayer_Get(i, &a, &b, name, comment);
-        if (name[0] != 0 && strcmp(D_008B9120, name) != 0) {
-            n = find_first_name_row(tmp_friend_data, 0x32, name);
+        if (US_F1(comment, name)[0] != 0 && strcmp(D_008B9120, US_F1(comment, name)) != 0) {
+            n = find_first_name_row(tmp_friend_data, 0x32, US_F1(comment, name));
             if (n != -1) {
                 NetFriend *f = &((NetFriend *)tmp_friend_data)[n];
                 s32 *met;
@@ -1522,7 +1603,7 @@ s32 FriendList_ScanPlayers(void *front, NetFriendStep *s) {
                     (*met)++;
                 }
             } else if (add != 0) {
-                strncpy(((NetFriend *)gFoundFriends)[s->count].name, name, 8);
+                strncpy(((NetFriend *)gFoundFriends)[s->count].name, name, NET_ID_LEN);
                 strncpy(((NetFriend *)gFoundFriends)[s->count].comment, comment, 0x10);
                 ((NetFriend *)gFoundFriends)[s->count].unk18 = 0;
                 s->count++;
@@ -1532,6 +1613,9 @@ s32 FriendList_ScanPlayers(void *front, NetFriendStep *s) {
     s->step++;
     return 0;
 }
+#if defined(VERSION_F1_US) || defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+#undef D_008B9120
+#endif
 
 /* Step 4 of bringing the friend list up to date after a game: saves it. Step 0 copies the spare friend list (with the
    changes) into the settings file. Step 1 saves to the memory card (SaveNetFile_ForLobby) until it answers: on
@@ -1608,7 +1692,8 @@ void Lobby_CopyExplanation(u16, u8 *);
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void LobbyList_TakeReply(NetResult res) {
+void LobbyList_TakeReply(NET_RES(res)) {
+    NET_RES_TAKE(res)
     s32 i;
     u8 *lobby;
 
@@ -1672,8 +1757,8 @@ void LobbyList_Step(s8 *w) {
         w[0x42B] = 5;
         cnLBS_LobbyEntry((u16)cnLbc_CheckInFloorOrder(1), LobbyEntry_OnResult);
         w[0xF]++;
-        w[0x49C] = 0;
-        *(s32 *)(w + 0x970) = 0x708;
+        w[NFU(0x49C)] = 0;
+        *(s32 *)(w + NFU(0x970)) = 0x708;
         break;
     }
 }
@@ -1694,10 +1779,13 @@ void PlazaList_Request(s8 *w) {
         w[0x10]++;
         w[0x445] = 0;
         w[0x444] = 0;
-        w[0x94C] = 0;
+        w[NFU(0x94C)] = 0;
         w[0x456] = 0;
         clear_overlay_callback_pool();
         clear_lobby_avatar_slots();
+#ifdef VERSION_F1_US
+        w[NFU(0x94E)] = 0; /* US File 1 also clears this flag (SLUS_207.65 0x5EF200) */
+#endif
         break;
     case 1:
         w[0x10]++;

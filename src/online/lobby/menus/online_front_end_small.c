@@ -11,6 +11,7 @@
    Games: File 1 JP/US + File 2 only.
    Versions: Japanese. */
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/render_state.h"
 #include "ctrl_bits.h"
 #include "capcom/types_4.h"
@@ -48,6 +49,9 @@
 #include "capcom/common_9.h"
 #include "capcom/cnet_login.h"
 #include "enums/actor_type.h"
+
+/* Used by the US and PAL code below only. */
+void Lb_mix_init_member(void);
 struct NetCamSpot;
 /* What D_0062EAF8[0] points at here: the lobby area's camera spots, a float table and the area itself. */
 typedef struct { u8 unk0[4]; struct NetCamSpot *unk4; f32 *unk8; NetArea *unkC; } NetAreaScene;
@@ -122,7 +126,7 @@ extern MenuTask gOverlayCallbacks[];
 char D_005ED800[] = "data/rom/netwk/biodic.dic";
 s32 gfx_decode_image_dispatch(char *, s32, s32, s32);
 void release_char_motion_record(void *);
-typedef struct { char from[8]; char x[0x14]; char msg[0x100]; u8 a, b, c, d; } ChatMsg;
+typedef struct { char from[F1_US(8, 0x10)]; char x[0x14]; char msg[0x100]; u8 a, b, c, d; } ChatMsg;
 void cnLBS_Get_ChatMessage(ChatMsg *);
 
 void cnLBS_Get_RecvMessage(void *, void *, void *);
@@ -133,7 +137,11 @@ s32 Lobby_ReadRoomJoinedUsers(u16, void *);
 
 void cnLBS_Get_MatchEntryJoinUser(u16, void *, void *);
 typedef struct { s32 kind; s32 val; } ChatBinHead;
+#if (defined(NETFRONT_REGIONAL) && defined(VERSION_F2)) || defined(VERSION_F1_US)
+typedef struct { u8 head[0x10]; ChatBinHead h; u8 rest[0x2F8]; } ChatBin;     /* the sender's id is 16 bytes */
+#else
 typedef struct { u8 head[8]; ChatBinHead h; u8 rest[0x300]; } ChatBin;
+#endif
 void cnLBS_Get_ChatBinary(ChatBin *);
 void Chat_AppendChunk(ChatBin *);
 void Caption_DrawFromTable(u8 *);
@@ -156,8 +164,17 @@ typedef struct { u8 pad0; s8 unk1; s8 unk2; char name[0x41]; s32 key; } LbEntry;
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void LobbyRecord_Clear(void) {
-    memset(gLobbyRecord, 0, BY_GAME(0x9C, 0xA4));
+#ifdef VERSION_F1_US
+    extern s8 D_us_008A6550;
+    extern s32 gUsWrongVersionCode;     /* regional/ */
+
+    memset(gLobbyRecord, 0, 0xA0);
+    D_us_008A6550 = 0;
+    gUsWrongVersionCode = 0x11;
+#else
+    memset(gLobbyRecord, 0, BY_GAME(0x9C, F2_WEST(0xA4, 0xAC)));
     D_0023C290 = 0;
+#endif
 }
 
 typedef struct {
@@ -245,7 +262,7 @@ void FriendBuffer_Clear(void);
    Versions: Japanese; not in the PAL release. */
 void FrontEnd_Reset(void) {
     *(u8 *)&gOptions = 0;
-    memset(gNetFront, 0, 0xB8B4);
+    memset(gNetFront, 0, US_F1(0x6130, 0xB8B4));
     FrontEnd_ClearFade();
     set_background_colour(0);
     init_lobby_avatar_workspace();
@@ -260,6 +277,10 @@ void FrontEnd_Reset(void) {
     FriendBuffer_Clear();
     cpn_GetCNData();
     AccountScreens_Restart();
+#ifdef VERSION_F1_US
+    gNetFront[0x41A] = 0;
+    gNetFront[0x41B] = 0;
+#endif
 }
 
 /* Runs the online front end for one frame (it only calls FrontEnd_RunFrame). The game's task list calls it every
@@ -598,7 +619,8 @@ void PlazaList_RunTask(NetFrontWork *w) {
 
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void PlazaList_OnAnswer(NetResult res) {
+void PlazaList_OnAnswer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     s32 i;
 
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == 3 && res.val != 2) {
@@ -637,7 +659,8 @@ void PlazaList_OnAnswer(NetResult res) {
 
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void FrontEnd_TakeStartAnswer(NetResult res) {
+void FrontEnd_TakeStartAnswer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == 1) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -648,10 +671,14 @@ void FrontEnd_TakeStartAnswer(NetResult res) {
             }
             fade_screen_in(0, 0xA);
         } else {
+#ifdef VERSION_F1_US    /* US File 1 goes to screen 4 */
+            enter_screen_mode(4);
+#else
             gNetFrontStep2[0] = 0;
             gNetFrontStep3[0] = 0;
             gNetFrontStep4[0] = 0;
             gNetFrontSubStep[0] = 0;
+#endif
         }
     }
 }
@@ -800,7 +827,8 @@ void PersonalData_Run(NetFrontWork *w) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void FrontEnd_OnAnswerStep8(CNET_RES res) {
+void FrontEnd_OnAnswerStep8(CNET_RES_ARG(res)) {
+    CNET_RES_TAKE(res)
     if (gNetFront[0] != 6) {
         if (res.val == 0) {
             gNetFrontStep[0] = 8;
@@ -829,7 +857,7 @@ int func_00541210();
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 int LobbyPage_RunBrowserStep(u8 *o) {
-    switch (*(s8 *)(o + BY_GAME(0x963, 0x98B))) {
+    switch (*(s8 *)(o + BY_GAME(NFU(0x963), NF2(0x98B)))) {
     case 0:
         return LobbyPage_BrowserBegin(o);
     case 1:
@@ -857,7 +885,7 @@ int LobbyPage_RunBrowserStep(u8 *o) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 LobbyPage_BrowserBegin(u8 *w) {
-    ((s8 *)w)[BY_GAME(0x963, 0x98B)]++;
+    ((s8 *)w)[BY_GAME(NFU(0x963), NF2(0x98B))]++;
     w[BY_GAME(0x456, 0x45A)] = 0;
     gBrowserLeaving = 0;
     w[BY_GAME(0x449, 0x44D)] = 1;
@@ -878,7 +906,7 @@ s32 LobbyPage_BrowserPrepare(u8 *w) {
 #ifdef VERSION_F2
     ((s8 *)w)[0x447] = 0;
 #endif
-    ((s8 *)w)[BY_GAME(0x963, 0x98B)]++;
+    ((s8 *)w)[BY_GAME(NFU(0x963), NF2(0x98B))]++;
     return 0;
 }
 
@@ -889,7 +917,7 @@ s32 LobbyPage_BrowserPrepare(u8 *w) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 start_browser_from_front_end(u8 *w) {
-    ((s8 *)w)[BY_GAME(0x963, 0x98B)]++;
+    ((s8 *)w)[BY_GAME(NFU(0x963), NF2(0x98B))]++;
     gBrowserTopMode = 0;
     FlushCache(0);
     Browser_SetWorkArea(gOptionsWorkMemory[0] + 0x2FF000);
@@ -908,7 +936,7 @@ s32 wait_for_fade_then_advance(u8 *w) {
     if (is_fade_idle() == 0) {
         return 0;
     }
-    ((s8 *)w)[BY_GAME(0x963, 0x98B)]++;
+    ((s8 *)w)[BY_GAME(NFU(0x963), NF2(0x98B))]++;
     return 0;
 }
 
@@ -956,7 +984,9 @@ s32 LobbyPage_RunBrowserFrame(NetFrontWork *w) {
     case 1:
     case -1:
         close_browser_and_restore_font();
+#ifndef VERSION_F1_US   /* US File 1 leaves the flag alone */
         set_active_font_render_flag(1);
+#endif
         w->unk963++;
         break;
     }
@@ -970,7 +1000,7 @@ s32 LobbyPage_RunBrowserFrame(NetFrontWork *w) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 advance_screen_step(u8 *w) {
-    ((s8 *)w)[BY_GAME(0x963, 0x98B)]++;
+    ((s8 *)w)[BY_GAME(NFU(0x963), NF2(0x98B))]++;
     return 0;
 }
 
@@ -983,12 +1013,12 @@ s32 advance_screen_step(u8 *w) {
 s32 func_00541210(u8 *w) {
     s32 r;
 
-    w[BY_GAME(0x963, 0x98B)] = 0;
+    w[BY_GAME(NFU(0x963), NF2(0x98B))] = 0;
     w[BY_GAME(0x456, 0x45A)] = 1;
     w[BY_GAME(0x449, 0x44D)] = 0;
     r = load_lobby_dictionary_into_workspace();
     if (r != 0) {
-        AskRom_SetDictionary(gScreenWorkMem[0] + BY_GAME(0x47640, 0x32100), r);
+        AskRom_SetDictionary(gScreenWorkMem[0] + BY_GAME(0x47640, F2_WEST(0x32100, 0x38000)), r);
     } else {
         AskRom_SetDictionary(0, 0);
     }
@@ -1090,10 +1120,10 @@ void TopMenu_Run(u8 *w) {
            the caption (which follows the menu's chosen line), put a dark layer behind, and fade in. The idle-time
            and connection checks go on (byte 0x456), and byte 0x450 (not named yet) is set to 1. */
         clear_overlay_callback_pool();
-        memset(w + 0x8D0, 0, 0x20);
+        memset(w + NFU(0x8D0), 0, 0x20);
         ((s8 *)w)[0xF]++;
         FourLine_BuildWidgets(w);
-        Caption_Spawn(3, 1, w + 0x8D6);
+        Caption_Spawn(3, 1, w + NFU(0x8D6));
         enable_special_black_overlay_pass();
         w[0x456] = 1;
         w[0x450] = 1;
@@ -1103,7 +1133,7 @@ void TopMenu_Run(u8 *w) {
     case 1:
         /* Step 1: run the menu; 1 is "a line was chosen". The menu's notes hold the chosen line. */
         if (FrontEnd_RunSubMenu(w) == 1) {
-            switch ((s8)w[0x8D6]) {
+            switch ((s8)w[NFU(0x8D6)]) {
             case 0:
                 w[0xE] = 2;
                 w[0xF] = 0;
@@ -1116,10 +1146,14 @@ void TopMenu_Run(u8 *w) {
                 w[0x10] = 0;
                 w[0x456] = 0;
                 break;
+#ifdef VERSION_F1_US    /* the US menu has three entries: screen 10's is gone */
+            case 2:
+#else
             case 2:
                 FrontEnd_GoToScreen10(w);
                 break;
             case 3:
+#endif
                 w[0x456] = 0;
                 Screen_ObjInitKind7(w);
                 break;
@@ -1286,6 +1320,8 @@ s32 input_pressed(s32);
    Not in the PAL release. */
 void CharList_RunTask(NetFrontWork *w) {
     s32 i;
+#ifdef VERSION_F1_US
+#endif
 
     switch (w->step2) {
     case 0:
@@ -1348,14 +1384,14 @@ void CharList_RunTask(NetFrontWork *w) {
         /* Step 2: the list is in use. Confirm (0x20): the "confirm" sound, fade out, go to step 3. Cancel (0x10):
            the "back" sound, fade out, leave by step 4. Otherwise the cursor moves. */
         w->unk962 = 1;
-        if (input_pressed(CTRL_CONFIRM) != 0) {
+        if (input_pressed(PAD_OK) != 0) {
             w->step2 = 3;
             request_bank12_sound_by_event(1);
             w->unk962 = 0;
             fade_screen_out(0, 10);
             w->countdown = 10;
             configure_stream_channel_level_ramp(0, 0, 8);
-        } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
+        } else if (input_pressed(PAD_BACK) != 0) {
             w->step2 = 4;
             request_bank12_sound_by_event(2);
             w->unk962 = 0;
@@ -1368,9 +1404,13 @@ void CharList_RunTask(NetFrontWork *w) {
         /* Step 3: after the fade, keep the picked character, the number of its saved entries and a scenario entry
            picked at random, as the character choice does. */
         if (--w->countdown < 0) {
+#ifndef VERSION_F1_US
             w->step2 = 5;
+#endif
             clear_overlay_callback_pool();
+#ifndef VERSION_F1_US
             Movie_EndAndLoadFont();
+#endif
             w->unkC = D_002F88B8[0] = w->pick[((NetListedView *)w)->cur];
             w->unk8 = D_002F88BC[0] = read_session_selection_count(w->unkC);
             w->unk9 = 0;
@@ -1378,6 +1418,10 @@ void CharList_RunTask(NetFrontWork *w) {
             w->unk6 = D_002F88B6[0];
             D_002F88B6[0] = LobbyDialog_GetGrow();
             D_002F88B3[0] = func_0034B0C0(LobbyDialog_GetGrow());
+#ifdef VERSION_F1_US    /* US File 1 keeps the movie going and waits eight more frames in step 5 */
+            w->step2 = 5;
+            w->countdown = 8;
+#endif
         }
         break;
     case 4:
@@ -1386,10 +1430,17 @@ void CharList_RunTask(NetFrontWork *w) {
             w->step = 0;
             w->step2 = 0;
             clear_overlay_callback_pool();
+#ifdef VERSION_F1_US
             Movie_PlaySmallLoop();
+#else
+            Movie_PlaySmallLoop();
+#endif
         }
         break;
     case 5:
+#ifdef VERSION_F1_US
+        if (--w->countdown < 0)
+#endif
         /* Steps 5 and 6: show the opening pictures until they finish. */
         fade_screen_in(0, 1);
         DemoWork_Setup(1);
@@ -1444,7 +1495,7 @@ void RoomSettings_AskReturn(NetFrontWork *w) {
         if (input_pressed(0xC000C) != 0) {
             request_bank12_sound_by_event(0);
             w->unk43C ^= 1;
-        } else if (input_pressed(CTRL_CONFIRM) != 0) {
+        } else if (input_pressed(PAD_OK) != 0) {
             request_bank12_sound_by_event(1);
             if (w->unk43C == 0) {
                 w->step2 = 2;
@@ -1452,7 +1503,7 @@ void RoomSettings_AskReturn(NetFrontWork *w) {
             } else {
                 w->step2 = 3;
             }
-        } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
+        } else if (input_pressed(PAD_BACK) != 0) {
             w->step2 = 3;
             request_bank12_sound_by_event(2);
         }
@@ -1511,10 +1562,10 @@ void RoomSettings_AskReturn(NetFrontWork *w) {
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 s32 FrontEnd_RunSubMenu(u8 *w) {
-    if (((s8 *)w)[0x8D0] != 0) {
+    if (((s8 *)w)[NFU(0x8D0)] != 0) {
         return -1;
     }
-    return Menu_RunFourLines(w, w + 0x8D0);
+    return Menu_RunFourLines(w, w + NFU(0x8D0));
 }
 
 u8 *alloc_menu_widget_obj(WidgetDef *);
@@ -1548,9 +1599,9 @@ s32 Menu_RunFourLines(u8 *w, NetTopList *m) {
     case 0:
         /* Step 0: note that the menu is in use (byte 0x962 of the work, which FrontEnd_RunFrame clears each frame).
            cursor_nav_byte moves the cursor over lines 0 to 3 and answers 0 when it did not move. */
-        w[0x962] = 1;
-        if (cursor_nav_byte((u8 *)&m->cursor, 3, 2) == 0) {
-            if (input_pressed(CTRL_CONFIRM) != 0) {
+        w[NFU(0x962)] = 1;
+        if (cursor_nav_byte((u8 *)&m->cursor, F1_US(3, 2), 2) == 0) {
+            if (input_pressed(PAD_OK) != 0) {
                 s32 i;
                 s32 ok = 1;
 
@@ -1570,11 +1621,11 @@ s32 Menu_RunFourLines(u8 *w, NetTopList *m) {
                 } else {
                     m->step++;
                     m->wait = 2;
-                    w[0x962] = 0;
+                    w[NFU(0x962)] = 0;
                     request_bank12_sound_by_event(1);
                 }
             } else {
-                input_pressed(CTRL_MENU_CANCEL);
+                input_pressed(PAD_BACK);
             }
         }
         break;
@@ -1605,7 +1656,7 @@ void FourLine_BuildWidgets(u8 *w) {
 
     /* For each of the four lines, three pictures at the line's place (192 pixels across, and down from a table of
        the four lines' heights). First the plain mark, picture 0x11. */
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < JP_US(4, 3); i++) {
         o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == NULL) {
             return;
@@ -1616,7 +1667,7 @@ void FourLine_BuildWidgets(u8 *w) {
         o->x = 0xC0;
         o->y = D_0023B3F0[i];
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < JP_US(4, 3); i++) {
         o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == NULL) {
             return;
@@ -1633,7 +1684,7 @@ void FourLine_BuildWidgets(u8 *w) {
         o->task = (void *)BlinkMark_Update;
         o->channel = 1;
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < JP_US(4, 3); i++) {
         o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == NULL) {
             return;
@@ -1679,8 +1730,8 @@ void TopMenu_DrawEntries(void) {
     s8 *w = gNetFront;
 
     ui_draw_set_size(0x18);
-    for (i = 0; i < 4; i++) {
-        if (i == w[0x8D6]) {
+    for (i = 0; i < US_F1(3, 4); i++) {
+        if (i == w[NFU(0x8D6)]) {
             ui_draw_set_color(0xF);
         } else {
             ui_draw_set_color(0);
@@ -1765,9 +1816,9 @@ void SubMenu_BuildWidgets(u8 *w) {
         if (obj == 0) {
             return;
         }
-        *(u8 **)(obj + 0x10) = w + 0x8D0;
+        *(u8 **)(obj + 0x10) = w + NFU(0x8D0);
     }
-    spawn_menu_widgets_from_table(0x21, 1, w + 0x8D7, *(s8 *)(w + 0x51E));
+    spawn_menu_widgets_from_table(0x21, 1, w + NFU(0x8D7), *(s8 *)(w + NFU(0x51E)));
     enable_special_black_overlay_pass();
 }
 
@@ -1943,7 +1994,7 @@ void AdminMessage_Show(u8 *w) {
     switch (w[0xB88F]) {
     case 0:
         /* Draw the prompt. On confirm (0x20): the "confirm" sound, close the box, wait 6 frames. */
-        if (input_pressed(CTRL_CONFIRM) != 0) {
+        if (input_pressed(PAD_OK) != 0) {
             w[0xB88F]++;
             request_bank12_sound_by_event(1);
             *(s16 *)(w + 0xB894) = 6;
@@ -1951,7 +2002,7 @@ void AdminMessage_Show(u8 *w) {
         }
         ui_draw_set_color(4);
         ui_draw_set_size(0x14);
-        draw_lobby_text(0xD2, 0x160, 2, *D_005DE1F4[0]);
+        draw_lobby_text(F1_US(0xD2, 0x109), 0x160, 2, *D_005DE1F4[0]);
         break;
     case 1:
         /* When the wait is over, tell the server the message was read and go to the last stage. */
@@ -1993,13 +2044,13 @@ void LobbyWork_ClearFlags(u8 *w) {
 void NetFront_ResetBackground(u8 *w) {
     memset(w + BY_GAME(0x457, 0x45B), 0, 3);
     w[BY_GAME(0x451, 0x455)] = 0;
-    w[BY_GAME(0x961, 0x989)] = 0;
+    w[BY_GAME(NFU(0x961), NF2(0x989))] = 0;
     w[0x42B] = 0;
     cnLBS_Init_LobbyBgProcess();
     cnLBS_Init_LobbyBgBurstProcess();
 }
 
-typedef struct { u8 unk0[BY_GAME(0x94F, 0x977)]; u8 unk94F; s32 unk950; s32 unk954; s32 unk958; } NetFrontTimer;
+typedef struct { u8 unk0[BY_GAME(NFU(0x94F), 0x977)]; u8 unk94F; s32 unk950; s32 unk954; s32 unk958; } NetFrontTimer;
 
 void switch_front_subscreen(u8 *w, s32 kind);
 void enter_room_leave_flow(void);
@@ -2029,11 +2080,11 @@ s32 FrontEnd_HandleRequests(u8 *w) {
             start_game_start_screen();
             return 1;
         }
-        if ((s8)w[0x989] == 1) {
+        if ((s8)w[NF2(0x989)] == 1) {
             open_member_notice_screen(w, 0);
             return 1;
         }
-        if ((s8)w[0x989] == 2) {
+        if ((s8)w[NF2(0x989)] == 2) {
             open_member_notice_screen(w, 1);
             return 1;
         }
@@ -2092,11 +2143,11 @@ s32 FrontEnd_HandleRequests(u8 *w) {
             start_game_start_screen();
             return 1;
         }
-        if ((s8)w[0x961] == 1) {
+        if ((s8)w[NFU(0x961)] == 1) {
             open_member_notice_screen(w, 0);
             return 1;
         }
-        if ((s8)w[0x961] == 2) {
+        if ((s8)w[NFU(0x961)] == 2) {
             open_member_notice_screen(w, 1);
             return 1;
         }
@@ -2127,6 +2178,10 @@ s32 FrontEnd_HandleRequests(u8 *w) {
     }
     return 0;
 }
+#endif
+#ifdef VERSION_F1_US
+extern u8 gUsWrongVersion;      /* 0x8A6500: the server refused this game version (regional/) */
+extern s8 gUsWrongVersionTries; /* 0x8A54C0 */
 #endif
 
 /* Watches the clocks that can end an online session: the server's silence timer, the time limit, a lost connection,
@@ -2166,7 +2221,19 @@ s32 FrontEnd_WaitTimers(NetFrontWork *w) {
                 return 1;
             }
             if (w->unk546 == 1) {
+#ifdef VERSION_F1_US    /* a wrong game version goes to screen 8 the first two times */
+                if (gUsWrongVersion != 0) {
+                    if (++gUsWrongVersionTries < 3) {
+                        enter_screen_mode(8);
+                    } else {
+                        enter_screen_mode(5);
+                    }
+                } else {
+                    enter_screen_mode(5);
+                }
+#else
                 enter_screen_mode(5);
+#endif
                 return 1;
             }
             if (w->unk546 == 2) {
@@ -2369,7 +2436,7 @@ void FrontEnd_ClearFade(void) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void copy_temp_friends_to_cnfile(void) {
-    memcpy(CNFile, tmp_friend_data, 0x960);
+    memcpy(CNFile, tmp_friend_data, NET_FRIENDS_SIZE);
 }
 
 /* Makes the spare copy of the friend list, which holds the player's changes, the friend list in use.
@@ -2379,7 +2446,7 @@ void copy_temp_friends_to_cnfile(void) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void restore_friends_from_temp(void) {
-    memcpy(Friend_data, tmp_friend_data, 0x960);
+    memcpy(Friend_data, tmp_friend_data, NET_FRIENDS_SIZE);
 }
 
 /* Copies the friend list in use over its spare copy. Before changes, this gives the changes a fresh copy to work on
@@ -2389,7 +2456,7 @@ void restore_friends_from_temp(void) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void FriendData_CopyToTemp(void) {
-    memcpy(tmp_friend_data, Friend_data, 0x960);
+    memcpy(tmp_friend_data, Friend_data, NET_FRIENDS_SIZE);
 }
 
 /* Wipes the block list: the 30 names (0x30 bytes each, 0x5A0 bytes in all) of players whose mail is not kept.
@@ -2398,7 +2465,7 @@ void FriendData_CopyToTemp(void) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void FriendBuffer_Clear(void) {
-    memset(D_008B5440, 0, 0x5A0);
+    memset(D_008B5440, 0, F2_WEST(0x5A0, 0x690));
 }
 
 /* Writes a name into the first empty place of a table of 30 names (0x30 bytes each). In: tbl, the table; name, the
@@ -2407,7 +2474,7 @@ void FriendBuffer_Clear(void) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-s32 add_name_to_first_free_slot(char (*tbl)[0x30], const char *name) {
+s32 add_name_to_first_free_slot(char (*tbl)[NET_FRIEND_SIZE], const char *name) {
     s32 i;
 
     for (i = 0; i < 30; i++) {
@@ -2526,14 +2593,14 @@ void TwoStateScreen_Run(NetFrontWork *w) {
        explanation at the bottom. */
     ui_draw_set_color(0);
     ui_draw_set_size(0x14);
-    draw_lobby_text(0x10E, 0x6AD, 2, D_005ED648);
+    draw_lobby_text(JP_US(F2_WEST(0x10E, 0x127), 0x127), 0x6AD, 2, D_005ED648);
     ui_draw_set_size(0x10);
     draw_lobby_text(0xE8, 0x88, 2, D_005ED658);
     draw_lobby_text(0x168, 0xC0, 2, D_005ED660);
     draw_lobby_text(0x198, 0xD0, 2, D_005ED670);
     draw_lobby_text(0x158, 0xE8, 2, D_005ED678);
     draw_lobby_text(0x198, 0xF8, 2, D_005ED670);
-    draw_lobby_text(0x122, 0x118, 2, D_005ED688);
+    draw_lobby_text(JP_US(F2_WEST(0x122, 0x131), 0x131), 0x118, 2, D_005ED688);
     ui_draw_set_size(0x14);
     draw_lobby_text(0x78, 0x138, 2, D_005ED690);
     draw_lobby_text(0x78, 0x14E, 2, D_005ED6B0);
@@ -2547,18 +2614,18 @@ void TwoStateScreen_Run(NetFrontWork *w) {
    Versions: Japanese. The choice's notes are at 0x8D0 of the work in File 1 and 0x8F8 in File 2.
    Not in File 1's PAL release. */
 s32 SubMenu_RunTwoState(u8 *w) {
-    NetSubMenu *m = (NetSubMenu *)(w + BY_GAME(0x8D0, 0x8F8));
+    NetSubMenu *m = (NetSubMenu *)(w + BY_GAME(NFU(0x8D0), NF2(0x8F8)));
 
     switch (m->state) {
     case 0:
         /* The cursor moves between answers 0 and 1 with left and right, stopping at the ends. If it did not move and
            confirm (0x20) was pressed, the choice is made; a cancel press (0x10) is read and ignored. */
         if (cursor_nav_byte(&m->cursor, 1, 3) == 0) {
-            if (input_pressed(CTRL_CONFIRM) != 0) {
+            if (input_pressed(PAD_OK) != 0) {
                 m->state = 1;
                 m->unk18 = 2;
             } else {
-                input_pressed(CTRL_MENU_CANCEL);
+                input_pressed(PAD_BACK);
             }
         }
         break;
@@ -3112,7 +3179,7 @@ down:
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 input_confirm_pressed(void) {
-    if ((gNetPadRepeat[0] | gNetPadPressed[0]) & 0x20 || gNetUsbKey[0] == 0x28) {
+    if ((gNetPadRepeat[0] | gNetPadPressed[0]) & US_F1(0x10, PAD_OK) || gNetUsbKey[0] == 0x28) {
         return 1;
     }
     return 0;
@@ -3126,7 +3193,7 @@ s32 input_confirm_pressed(void) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 input_cancel_pressed(void) {
-    if (((gNetPadRepeat[0] & 0xF000F) | gNetPadPressed[0]) & 0x10 || gNetUsbKey[0] == 0x29) {
+    if (((gNetPadRepeat[0] & 0xF000F) | gNetPadPressed[0]) & PAD_BACK || gNetUsbKey[0] == 0x29) {
         return 1;
     }
     return 0;
@@ -3150,11 +3217,11 @@ s32 input_pressed(s32 mask) {
     if (((gNetPadRepeat[0] & 0xF000F) | gNetPadPressed[0]) & mask) {
         return 1;
     }
-    if (mask & 0x20) {
+    if (mask & PAD_OK) {
         if (gNetUsbKey[0] == 0x28) {
             return 1;
         }
-    } else if (mask & 0x10) {
+    } else if (mask & PAD_BACK) {
         if (gNetUsbKey[0] == 0x29) {
             return 1;
         }
@@ -3237,7 +3304,9 @@ s32 is_typing_key_pressed(void) {
     case 0x29:
     case 0x2A:
     case 0x2B:
+#ifndef VERSION_F1_US   /* US File 1 lets this key type */
     case 0x35:
+#endif
     case 0x39:
     case 0x49:
     case 0x4A:
@@ -3496,7 +3565,7 @@ void init_avatar_idle(u8 *w) {
             w[0xF4 + i] = 1;
         }
         w[0xF5] = 0;
-        w[1] = 1;
+        w[1] = F1_US(1, 0);
         w[0x524] = 5;
         *(f32 *)(w + 0xBA8) = 1.0f;
         *(NetScale *)(w + 0xB4) = D_005D6120[w[0xB98]];
@@ -3960,7 +4029,6 @@ typedef struct {
     MotionRoot *root;
 } ModelMotion;
 
-
 /* Moves a lobby character by the distance its animation walked this frame. An animation moves the body's central
    point (the "root") in the body's own directions; this turns that travel to face the way the character faces, sizes
    it by the character's scale and speed, and adds it to the character's position. In: o, the character. The same
@@ -4096,7 +4164,6 @@ void consume_model_root_translation_delta(DrawObjFull *o, ModelMotion *a) {
     a->root->delta.y = 0.0f;
     a->root->delta.z = 0.0f;
 }
-
 
 /* match: built at optimization level 4; without the pragma this function compiles differently. */
 #pragma push
@@ -4326,7 +4393,6 @@ s8 advance_anim_track_frame(ActorMotionTrack *l, f32 speed) {
     }
     return 0;
 }
-
 
 /* Returns x unchanged. The game gains nothing from it: the original's code passes the value through a function call
    here, so the rebuilt code must too.
@@ -4605,10 +4671,10 @@ void run_popup_menu_cursor(NetWidget *w) {
            sound. */
         draw_popup_menu_and_help(f->unk42F);
         if (cursor_nav_byte(&f->unk42F, (u8)(select_popup_menu_items()[0] - 1), 2) == 0) {
-            if (input_pressed(CTRL_CONFIRM) != 0) {
+            if (input_pressed(PAD_OK) != 0) {
                 w->step++;
                 request_bank12_sound_by_event(1);
-            } else if (input_pressed(CTRL_MENU_CANCEL) != 0 || input_pressed(0x8000) != 0) {
+            } else if (input_pressed(PAD_BACK) != 0 || input_pressed(0x8000) != 0) {
                 f->unk438 = 1;
                 w->step = 4;
                 f->unk42D = 7;
@@ -4752,10 +4818,10 @@ void MessageBox_Run(u8 *w) {
         /* Step 0: put the message up and start the 0x10 (16) frame wait. */
         m->step++;
         m->timer = 0x10;
-        if ((s8)w[0xA57C] != 0) {
-            create_modal_for_tagged_text(0x14, w + 0xA57C);
-        } else if ((s8)w[0x4BF4] != 0) {
-            create_modal_for_tagged_text(0x14, w + 0x4BF4);
+        if ((s8)w[F1_US(0xA57C, 0x4F2C)] != 0) {
+            create_modal_for_tagged_text(0x14, w + F1_US(0xA57C, 0x4F2C));
+        } else if ((s8)w[F1_US(0x4BF4, 0x3E2E)] != 0) {
+            create_modal_for_tagged_text(0x14, w + F1_US(0x4BF4, 0x3E2E));
         } else {
             create_predefined_modal_text_callback(-0x70);
         }
@@ -4777,7 +4843,7 @@ void MessageBox_Run(u8 *w) {
         }
         ui_draw_set_size(0x14);
         ui_draw_set_color(0x15);
-        draw_lobby_text(0xDC, 0x160, 2, *D_005DE244[0]);
+        draw_lobby_text(F1_US(0xDC, 0xE1), 0x160, 2, *D_005DE244[0]);
         break;
     case 3:
         /* Step 3: when the wait is over, the pop-up is closed. */
@@ -4820,12 +4886,12 @@ void msgbox_task_yesno(NetFrontWork *w) {
     case 2:
         /* Step 2: confirm (0x20) takes the answer, with the confirm sound; cancel (0x10) closes the question with
            the back sound; otherwise left and right move the cursor. */
-        if (input_pressed(CTRL_CONFIRM) != 0) {
+        if (input_pressed(PAD_OK) != 0) {
             request_bank12_sound_by_event(1);
             w->unk430++;
             w->unk43F = 1;
             w->unk436 = 4;
-        } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
+        } else if (input_pressed(PAD_BACK) != 0) {
             request_bank12_sound_by_event(2);
             request_modal_close_by_id_or_all_marker(0x21);
             clear_task_busy_flag((u8 *)w);
@@ -5332,7 +5398,7 @@ s32 load_lobby_dictionary_into_workspace(void) {
 
     sprintf(path, D_005ED800);
 #ifdef VERSION_F2
-    dst = gScreenWorkMem[0] + 0x32100;
+    dst = gScreenWorkMem[0] + F2_WEST(0x32100, 0x38000);
 #else
     dst = gScreenWorkMem[0] + 0x47640;
 #endif
@@ -5348,8 +5414,8 @@ s32 load_lobby_dictionary_into_workspace(void) {
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 void select_lobby_song(u8 *o, s32 i) {
-    *(s32 *)(o + 0x8C8) = 0;
-    *(u8 **)(o + 0x8C8) = D_005DB040[i];
+    *(s32 *)(o + NFU(0x8C8)) = 0;
+    *(u8 **)(o + NFU(0x8C8)) = D_005DB040[i];
     load_lobby_sound_bank(i);
 }
 
@@ -5581,7 +5647,6 @@ void create_overlay_draw_item_26(void) {
     }
 }
 
-
 /* Takes the first free place of an eight-place pool of lobby lights and marks it used. Out: the place, or 0 when all
    eight are in use. Runs for each light the lobby's scenery adds (NodePool_AddRecord).
    Name: worked out from what it does.
@@ -5751,8 +5816,10 @@ typedef struct {
     u8 warnLevel;                   /* 0xA578 / 0x66AC: the login warning's level (test_notice_priority) */
     u8 unk_0xA579;
     u16 warnWait;                   /* 0xA57A / 0x66AE: seconds before the warning can be closed */
-    char warnText[0x300];           /* 0xA57C / 0x66B0: the login warning */
+    char warnText[F2_WEST(0x300, 0xE)];           /* 0xA57C / 0x66B0: the login warning */
+#if !(defined(NETFRONT_REGIONAL) && defined(VERSION_F2))
     u8 unk_0xA87C[BY_GAME(0xB57C - 0xA87C, 0x76BC - 0x69B0)];
+#endif
     u8 unk_0xB57C[0x31C];           /* 0xB57C / 0x76BC */
 } NetSessionTextWork;
 
@@ -5789,7 +5856,7 @@ void LobbyLogin_RunStep(NetSessionTextWork *w) {
         /* Step 0: tell the server code which of our functions handles each kind of message the server sends. */
         cnLBS_Init_LoginLobbyServer();
         memset(w->unk_0xB57C, 0, sizeof(w->unk_0xB57C));
-        memset(&w->warnLevel, 0, 0x1004);
+        memset(&w->warnLevel, 0, F2_WEST(0x1004, 6));
         memset(&w->level, 0, 0x1004);
         cnLBS_Set_CallBackNoticeEvent(1, BY_GAME(ServerMessage_BlockOnScreens, RoomScreen_NoteUpdate));
         cnLBS_Set_CallBackNoticeEvent(2, flag_server_notice_1);
@@ -5850,6 +5917,9 @@ void LobbyLogin_RunStep(NetSessionTextWork *w) {
         cnLBS_Set_LoginFirstData(&first);
 #ifdef VERSION_F2
         BattleResult_RecordF2(w);
+#if defined(NETFRONT_REGIONAL)
+        Lb_mix_init_member();
+#endif
 #else
         record_battle_result(w);
         Movie_PlaySmallLoop();
@@ -5914,13 +5984,13 @@ void show_three_line_notice(u8 *obj) {
         break;
     case 1:
         /* Step 1: draw the three lines in black and wait for confirm (0x20). */
-        if (input_pressed(CTRL_CONFIRM)) {
+        if (input_pressed(PAD_OK)) {
             w->step++;
         }
         ui_draw_set_color(0);
-        draw_lobby_text(0xDC, 0x104, 2, D_005F2860);
-        draw_lobby_text(0xD2, 0x11B, 2, D_005F2880);
-        draw_lobby_text(0xD2, 0x132, 2, gPressCircleText);
+        draw_lobby_text(US_F1(0x10E, 0xDC), 0x104, 2, D_005F2860);
+        draw_lobby_text(US_F1(0x109, 0xD2), 0x11B, 2, D_005F2880);
+        draw_lobby_text(US_F1(0x109, 0xD2), 0x132, 2, gPressCircleText);
         break;
     case 2:
         w->step++;
@@ -6049,7 +6119,7 @@ void LoginWarning_RunStep(NetSessionTextWork *w) {
                 }
             }
         } else {
-            if (input_pressed(CTRL_CONFIRM) != 0) {
+            if (input_pressed(F2_WEST(0x20, 0x10)) != 0) {
                 w->step++;
                 request_bank12_sound_by_event(1);
             }
@@ -6057,7 +6127,7 @@ void LoginWarning_RunStep(NetSessionTextWork *w) {
 #ifdef VERSION_F2
             ui_draw_set_size(0x14);
 #endif
-            draw_lobby_text(0xD2, 0x160, 2, gPressCircleText);
+            draw_lobby_text(F2_WEST(0xD2, 0xA0), 0x160, 2, gPressCircleText);
         }
         break;
     case 5:
@@ -6096,7 +6166,7 @@ void LobbyPatch_RunStep(s8 *w) {
         /* Step 0: read the patch's details, get the update screens ready and fade out. */
         w[0xF]++;
         w[BY_GAME(0x456, 0x45A)] = 0;
-        cnLBS_Get_PatchInformation(w + BY_GAME(0xB898, 0x79D8));
+        cnLBS_Get_PatchInformation(w + BY_GAME(0xB898, F2_WEST(0x79D8, 0x54C0)));
         ms_net_patch_set_init();
         fade_screen_out(0, 0xA);
         break;
@@ -6294,7 +6364,7 @@ void show_timed_message(s8 *w) {
         /* Step 0: put up the message with a 300-frame timer and fade in. */
         w[0xF]++;
         *(s16 *)(w + 0x16) = 0x12C;
-        create_modal_for_tagged_text(0, w + BY_GAME(0x5C8, 0x5E4));
+        create_modal_for_tagged_text(0, w + BY_GAME(JP_US(0x5C8, 0x5D0), NF2(0x5E4)));
         enable_special_black_overlay_pass();
         fade_screen_in(0, 0xA);
         break;
@@ -6303,7 +6373,7 @@ void show_timed_message(s8 *w) {
            it too. */
         (*(s16 *)(w + 0x16))--;
         if (*(s16 *)(w + 0x16) > 0) {
-            if (*(s16 *)(w + 0x16) < 0xF0 && input_pressed(CTRL_CONFIRM) != 0) {
+            if (*(s16 *)(w + 0x16) < 0xF0 && input_pressed(PAD_OK) != 0) {
                 w[0xF]++;
                 request_bank12_sound_by_event(1);
                 fade_screen_out(0, 0xA);
@@ -6450,7 +6520,7 @@ void TopInfo_StepNotice(NetSessionTextWork *w) {
                 w->timer = 0;
             }
         } else {
-            if (input_pressed(CTRL_CONFIRM)) {
+            if (input_pressed(PAD_OK)) {
                 w->step++;
                 request_bank12_sound_by_event(1);
                 fade_screen_out(0, 0xA);
@@ -6459,7 +6529,7 @@ void TopInfo_StepNotice(NetSessionTextWork *w) {
 #ifdef VERSION_F2
             ui_draw_set_size(0x14);
 #endif
-            draw_lobby_text(0xD2, 0x160, 2, gPressCircleText);
+            draw_lobby_text(F1_US(F2_US(0xD2, 0xA0), 0xA0), 0x160, 2, gPressCircleText);
         }
         break;
     case 6:
@@ -6649,7 +6719,7 @@ void LoginFinish_RunStep(NetFrontWork *w) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s32 dispatch_config_selection_modes(u8 *w) {
-    s8 *step = (s8 *)(w + BY_GAME(0x8D0, 0x8F8));
+    s8 *step = (s8 *)(w + BY_GAME(NFU(0x8D0), NF2(0x8F8)));
 
     switch (*step) {
     case 0:
@@ -6715,7 +6785,7 @@ s32 choose_config_and_route(void *w, s8 *s) {
     switch (s[1]) {
     case 0:
         /* Step 0: move the cursor; confirm picks. */
-        if (cursor_nav_byte((u8 *)s + BY_GAME(6, 7), 2, 2) == 0 && input_pressed(CTRL_CONFIRM) != 0) {
+        if (cursor_nav_byte((u8 *)s + BY_GAME(6, 7), 2, 2) == 0 && input_pressed(PAD_OK) != 0) {
             s[1]++;
             *(s32 *)(s + 0x18) = 2;
             request_bank12_sound_by_event(1);
@@ -6815,12 +6885,12 @@ s32 run_confirm_choice_box(NetFrontWork *w, NetConfirm *c, u8 count, u8 kind) {
         break;
     case 2:
         /* Step 2: confirm picks; cancel acts by kind; otherwise left and right move the cursor. */
-        if (input_pressed(CTRL_CONFIRM) != 0) {
+        if (input_pressed(PAD_OK) != 0) {
             c->step++;
             request_bank12_sound_by_event(1);
             w->unk43F = 1;
             c->wait = 8;
-        } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
+        } else if (input_pressed(PAD_BACK) != 0) {
             if (kind == 2) {
             } else if (kind == 0) {
                 c->step = 5;
@@ -6911,7 +6981,8 @@ void create_overlay_layout_lists(s8 id) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void FrontEnd_OnAnswerSubStepOn(NetResult res) {
+void FrontEnd_OnAnswerSubStepOn(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0xC, 0xD)) {
         if (res.val == 0 || res.val == -1) {
             gNetFrontAwaitedRequest[0] = 0;
@@ -7268,7 +7339,8 @@ void CallBack_Event_Login(CNET_RES res) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void FrontEnd_OnAnswerSubStepOr7(CNET_RES res) {
+void FrontEnd_OnAnswerSubStepOr7(CNET_RES_ARG(res)) {
+    CNET_RES_TAKE(res)
     if (gNetFront[0] != 6) {
         if (res.val == 0) {
             gNetFrontStep2[0]++;
@@ -7289,7 +7361,7 @@ void Annex_ReadPlayerCount(void) {
 
 void LobbyRecord_CopyPersonal(void *);
 
-typedef struct { char id[8]; char handle[0x14]; u8 prop[0xF0]; } NetLeaver;
+typedef struct { char id[F1_US(8, 0x10)]; char handle[0x14]; u8 prop[0xF0]; } NetLeaver;
 void cnLBS_Get_RoomLeaveUser(NetLeaver *);
 
 /* Handles server message 0x24, a player arriving in the annex (the lobby server's name for the place a room's
@@ -7302,7 +7374,8 @@ void cnLBS_Get_RoomLeaveUser(NetLeaver *);
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void Annex_AddArrivingMember(NetResult r) {
+void Annex_AddArrivingMember(NET_RES(r)) {
+    NET_RES_TAKE(r)
     NetLeaver u;
     s32 i;
     u8 *e;
@@ -7312,17 +7385,22 @@ void Annex_AddArrivingMember(NetResult r) {
     }
     cnLBS_Get_RoomLeaveUser(&u);
     for (i = 0; i < 4; i++) {
-        e = (u8 *)gNetFront + i * 0x3A8;
-        if (*(s8 *)(e + BY_GAME(0x2C24, 0x2E6C)) == 0) {
-            strcpy((char *)e + BY_GAME(0x2C24, 0x2E6C), u.id);
-            strcpy((char *)e + BY_GAME(0x2C2C, 0x2E74), u.handle);
-            memcpy(e + BY_GAME(0x2C40, 0x2E88), u.prop, 0xF0);
+        e = (u8 *)gNetFront + i * F1_US(0x3A8, 0x3B0);
+        if (*(s8 *)(e + BY_GAME(F1_US(0x2C24, 0x2E44), 0x2E6C)) == 0) {
+            strcpy((char *)e + BY_GAME(F1_US(0x2C24, 0x2E34), 0x2E6C), u.id);
+            strcpy((char *)e + BY_GAME(F1_US(0x2C2C, 0x2E44), 0x2E74), u.handle);
+            memcpy(e + BY_GAME(F1_US(0x2C40, 0x2E58), 0x2E88), u.prop, 0xF0);
             break;
         }
     }
-    for (i = 0, e = (u8 *)(gScreenWorkMem[0] + BY_GAME(0xD8588, 0xC3048)); i < 4; i++, e += 0x820) {
+    for (i = 0, e = (u8 *)(gScreenWorkMem[0] + BY_GAME(0xD8588, 0xC3048)); i < 4; i++, e += F1_US(0x820, 0x830)) {
         if (*(s8 *)(e + 4) == 0) {
+#ifdef VERSION_F1_US
+            strcpy((char *)e + 0x14, u.id);
+            strcpy((char *)e + 4, u.handle);
+#else
             strcpy((char *)e + 4, u.id);
+#endif
             e[0] = 1;
             e[1] = 1;
             break;
@@ -7441,7 +7519,8 @@ void RoomMembers_TakeJoiner(void) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void PersonalRecord_OnAnswer(NetResult res) {
+void PersonalRecord_OnAnswer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6) {
         if (res.val == 0) {
             gNetFrontStep3[0] = 0;
@@ -7462,7 +7541,8 @@ void PersonalRecord_OnAnswer(NetResult res) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void FrontEnd_OnAnswerSubStep8(CNET_RES res) {
+void FrontEnd_OnAnswerSubStep8(CNET_RES_ARG(res)) {
+    CNET_RES_TAKE(res)
     if (gNetFront[0] != 6) {
         if (res.val == 0) {
             gNetFrontStep2[0] = 8;
@@ -7512,13 +7592,20 @@ typedef struct BattleResult {
     u32 time1;
     u8 kind[3];
     u8 slot[3];
-    char id[3][8];
+    char id[3][F1_US(8, 0x10)];
     char handle[3][17];
     char name[16];
     u8 unk6D;
     u8 pad6E[4];
     s16 error;
+#ifdef VERSION_F1_US    /* 0x9C bytes: 0x10-byte IDs, and two counts the network code keeps */
+    u8 pad8C[4];
+    s16 mostQueued;     /* 0x90 */
+    s16 sessionPeaks;   /* 0x92 */
+    u8 pad94[8];
+#else
     u8 pad74[0x10];
+#endif
 } BattleResult;
 #endif
 typedef struct SlotMap { u16 from; u8 to; u8 pad[9]; } SlotMap;
@@ -7544,6 +7631,11 @@ void cnLBS_Set_BattleResult(void *src);
 #define MatchPlayer_GetState func_8242F0
 #define get_network_auxiliary_flag_byte func_824370
 s8 MatchPlayer_GetState(s8 id);
+#ifdef VERSION_F1_US
+extern s32 gMostQueued;        /* the most packets waiting at once this session (regional/) */
+extern s32 gSessionPeaks[];     /* its first word: the frame that happened on */
+extern char gOwnMatchIdentity[];
+#endif
 
 /* Fills in the report of the last online game and hands it to the lobby server code, which sends it at login. The
    report holds whether a game was played (a time is stored), its times, the scenario's numbers, the room's name, the
@@ -7561,8 +7653,13 @@ s8 MatchPlayer_GetState(s8 id);
    Versions: Japanese; not in the PAL release. */
 void record_battle_result(ResultScreen *w) {
     BattleResult r;
+#ifdef VERSION_F1_US
+    char id[17];
+    char handle[17];
+#else
     char handle[17];
     char id[9];
+#endif
     s8 a;
     s8 b;
     s32 i;
@@ -7584,12 +7681,21 @@ void record_battle_result(ResultScreen *w) {
     w->unk8 = gMatchEntrySub[0];
     r.unk2 = gMatchRule[0];
     r.error = mcsls_get_error_code();
+#ifdef VERSION_F1_US
+    r.mostQueued = gMostQueued;
+    r.sessionPeaks = gSessionPeaks[0];
+#endif
     /* The other players (not this player's own id). */
     for (i = 0, n = 0; i < 4; i++) {
-        memset(id, 0, 9);
+        memset(id, 0, F1_US(9, 17));
         memset(handle, 0, 17);
         MatchPlayer_Get(i, &a, &b, id, handle);
-        if (id[0] != 0 && strcmp(id, (char *)D_008B9120) != 0) {
+#ifdef VERSION_F1_US    /* US File 1 knows this player by the second text */
+        if (handle[0] != 0 && strcmp(handle, gOwnMatchIdentity) != 0)
+#else
+        if (id[0] != 0 && strcmp(id, (char *)D_008B9120) != 0)
+#endif
+ {
             r.slot[n] = a;
             if (b != 0) {
                 r.slot[n] += 8;
@@ -7868,7 +7974,7 @@ NetMenuPos D_005DF090[76] = {
 #else
 /* Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-NetMenuPos D_005DF090[63] = {
+NetMenuPos D_005DF090[62] = {
     { 0, 0 }, { 440, 176 }, { 440, 216 }, { 40, 152 }, { 560, 152 }, { 424, 328 },
     { 208, 72 }, { 208, 112 }, { 208, 152 }, { 208, 192 }, { 208, 232 }, { 208, 272 },
     { 208, 312 }, { 40, 332 }, { 184, 360 }, { 272, 335 }, { 408, 335 }, { 40, 80 },
@@ -7879,7 +7985,7 @@ NetMenuPos D_005DF090[63] = {
     { 184, 360 }, { 328, 360 }, { 472, 360 }, { 144, 192 }, { 360, 192 }, { 192, 120 },
     { 192, 168 }, { 192, 280 }, { 192, 328 }, { 40, 328 }, { 232, 328 }, { 424, 328 },
     { 104, 88 }, { 104, 144 }, { 104, 200 }, { 216, 336 }, { 344, 336 }, { 472, 336 },
-    { 120, 160 }, { 480, 160 }, { 11000, 95 },
+    { 120, 160 }, { 480, 160 },
 };
 #endif
 
@@ -8421,7 +8527,7 @@ void draw_tagged_text_modal(NetWidget *w) {
         } else if (w->channel == 1) {
             ui_draw_set_size(0x14);
             ui_draw_set_color(2);
-            draw_lobby_text(0x140 - (s32)strlen((char *)D_006397AD) * 0x14 / 2 / 2, 0x4C, 2, D_006397AD);
+            draw_lobby_text(0x140 - (s32)strlen((char *)D_006397AD) * F1_US(0x14, 10) / 2 / 2, 0x4C, 2, D_006397AD);
             draw_tagged_text_default_font(w->unk10, 122.0f, 99.0f, 2.0f);
         } else {
             draw_tagged_text_default_font(w->unk10, 122.0f, 68.0f, 2.0f);
@@ -8740,7 +8846,7 @@ void ProgressBar_Draw(NetWidget *w) {
             len = strlen(text);
             ui_draw_set_color(0);
             ui_draw_set_size(0x14);
-            draw_lobby_text(0x140 - len * 0x14 / 2 / 2, 0x136, 2, text);
+            draw_lobby_text(0x140 - len * F1_US(F2_WEST(0x14, 10), 10) / 2 / 2, 0x136, 2, text);
         }
         break;
     case 2:
@@ -9091,13 +9197,13 @@ typedef struct { u8 unk0[0x1C]; u32 repeatKeys; s8 repeatWait; } NetPadRepeat;
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 u32 sk_key_repeat(u32 held, u32 trig) {
-    u32 r = trig & 0xF0CFF;
+    u32 r = trig & F2_WEST(0xF0CFF, 0xF0EDF);
 
     /* Just pressed: act now and start the 10-frame wait. */
     if (r != 0) {
         ((NetPadRepeat *)lpSKey)->repeatKeys = r;
         ((NetPadRepeat *)lpSKey)->repeatWait = 0xA;
-    } else if ((trig = held & 0xF0CFF) == 0) {
+    } else if ((trig = held & F2_WEST(0xF0CFF, 0xF0EDF)) == 0) {
         /* Nothing held: stop the repeat. */
         r = 0;
         ((NetPadRepeat *)lpSKey)->repeatKeys = 0;
@@ -9419,7 +9525,7 @@ void open_popup_menu_on_button(s8 *w) {
     u8 *list = select_popup_menu_items();
     u8 *arrow;
 
-    if (w[BY_GAME(0x456, 0x45A)] != 0 && w[BY_GAME(0x962, 0x98A)] != 0 && SoftKeyboard_alive_check() == 0
+    if (w[BY_GAME(0x456, 0x45A)] != 0 && w[BY_GAME(NFU(0x962), NF2(0x98A))] != 0 && SoftKeyboard_alive_check() == 0
         && ((NetFrontWork *)w)->eatFrames == 0
         && input_pressed(0x8000) != 0 && w[0x42C] == 0 && list[0] != 0) {
         arrow = allocate_first_free_overlay_callback();
@@ -9514,9 +9620,11 @@ void run_chosen_popup_item(s8 *w) {
         MemberPage_Open();
         clear_overlay_callback_pool();
         break;
+#if !defined(NETFRONT_REGIONAL)
     case 1:
         reset_to_frontend_mode_11(w);
         break;
+#endif
     case 3:
         UserSearch_OpenFromMenu(w);
         break;
@@ -9574,9 +9682,11 @@ void run_chosen_popup_item(s8 *w) {
     case 3:
         reset_frontend_phases_and_set_mode_two(w);
         break;
+#ifndef VERSION_F1_US   /* the US menu has no such item */
     case 4:
         FrontEnd_SetMode3(w);
         break;
+#endif
     case 5:
     case 10:
         w[0x42C] = 1;
@@ -9706,7 +9816,7 @@ void update_modal_choice_cursor(s8 *w) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 s8 classify_member_field(u8 *w, u8 *limits, s8 n, s8 mode) {
-    u8 slot[208];
+    u8 slot[US_F1(0xD4, 0xD0)];
     s8 least = 3;
     s32 i = 0;
     u16 *limit;
@@ -9714,12 +9824,12 @@ s8 classify_member_field(u8 *w, u8 *limits, s8 n, s8 mode) {
     s32 j;
 
     limit = (u16 *)(slot + 0x3C) + mode % 16;
-    for (; i < n; w += 0x3A8, i++) {
-        memset(slot, 0, 0xD0);
-        memcpy(slot, w + 0x29C, 0xD0);
+    for (; i < n; w += US_F1(0x3B0, 0x3A8), i++) {
+        memset(slot, 0, US_F1(0xD4, 0xD0));
+        memcpy(slot, w + US_F1(0x2A4, 0x29C), US_F1(0xD4, 0xD0));
         count = 0;
         for (j = 0; j < 3; j++) {
-            if (((s8 *)limits)[j + BY_GAME(0xD80, 0x258)] <= *limit) {
+            if (((s8 *)limits)[j + BY_GAME(0xD80, F2_WEST(0x258, 0x12E8))] <= *limit) {
                 count = j + 1;
             }
         }
@@ -9968,3 +10078,22 @@ void draw_text_segments(s32 n, f32 sizeArg, f32 lineArg) {
         }
     }
 }
+
+#ifndef VERSION_F2
+/* The items of the plaza's menu while it is in step 5.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
+u8 D_005D62E8[11] = { 7, 3, 5, 10, 12, 11, 6, 7, 7, 7, 7 };
+
+/* The numbers 1, 1 and 2 as text. No code uses this list.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
+char *D_005DF188[3] = { D_005F2AF8, D_005F2AF8, D_005F2B00 };
+#endif
+
+/* A text this file uses.
+   Games: File 2 only.
+   Versions: Japanese. */
+#ifdef VERSION_F2
+char f2_D_005F1268[] = "%s %s";
+#endif

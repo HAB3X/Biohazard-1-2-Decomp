@@ -21,7 +21,7 @@ void GammaHunter_SideStepTurnStep(DrawObjFull *o);
 void GammaHunter_LeapStep(Thing *t);
 
 /* Attacks. */
-void GammaHunter_BehindAttackStep(Thing *t);
+void GammaHunter_LeapAttackStep(Thing *t);
 void GammaHunter_SwipeStep(Thing *t);
 
 /* After a hit. */
@@ -55,9 +55,7 @@ void GammaHunter_GrabSwallowJump(Thing *t);
 
 /* Down. */
 void GammaHunter_StepFallAndLie();
-void func_005817F0(Thing *t);
 void GammaHunter_StepDieForward();
-void func_00581BA0(Thing *t);
 void GammaHunter_StepDieBackward();
 #endif
 

@@ -20,6 +20,14 @@ void empty_room_archive_hook(void);
 void end_power_off_thread(void);
 s32 find_data_archive_member(const char *path);
 s32 get_file_length(const char *name);
+/* What get_install_check_result answers about the hard disk. */
+enum HddCheckResult {
+    HDD_CHECK_INSTALLED = 0,
+    HDD_CHECK_NO_DISK = -1,         /* missing or unusable */
+    HDD_CHECK_NOT_FORMATTED = -2,
+    HDD_CHECK_NOT_INSTALLED = -4,
+    HDD_CHECK_OUT_OF_DATE = -6      /* the game has its place on the disk, but what is there is not right */
+};
 s32 get_install_check_result(void);
 s32 is_overlay_loaded(s32 id, s32 slot);
 void load_nbd_bundle_by_name(const char *name, Slot1468 *m, s32 id, u32 flags);
@@ -37,6 +45,14 @@ s32 read_default_archive_member(const char *name, void *buf);
 s32 read_room_file_by_number(s32 n, void *buf);
 void reset_host_file_system(const char *host, const char *prefix);
 s32 run_hdd_check_screen(Task *t);
+/* What run_hdd_install_step answers about the copy to the hard disk. */
+enum HddInstallResult {
+    HDD_INSTALL_RUNNING = 1,
+    HDD_INSTALL_DONE = 0,
+    HDD_INSTALL_NO_ROOM = -3,       /* no layout of partitions fits the disk */
+    HDD_INSTALL_DISK_ERROR = -5,    /* a read or write failed */
+    HDD_INSTALL_FAILED = -99        /* any other error */
+};
 s32 run_hdd_install_step(f32 *out);
 void select_room_archive(u32 scenario);
 s32 service_resource_root_switch(void);

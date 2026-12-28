@@ -101,7 +101,7 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 s32 Char_StepReadyWeapon(DrawObjFull *o);
 s32 Char_StartOwnSpecialStep(DrawObjFull *o);
 u8 Char_FindItemSlot(void *o, s32 id);      /* inventory.c takes a u16; this caller passes id on as it is */
-void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
+void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, u16 b, s32 c, f32 speed);
 void MotEvent_Footstep(s32 frame, DrawObjFull *o, s32 se, f32 speed);
 void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed);
 

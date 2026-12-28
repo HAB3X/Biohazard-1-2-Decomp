@@ -18,8 +18,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Folder | What it is | Functions in C |
 |---|---|---|
 | [command_steps/](command_steps) | The steps a computer-run character goes through to carry out each command | 40 |
-| [commands/](commands) | What the computer-run characters are told to do, and the state each command is in | 99 |
-| [scripted_jobs/](scripted_jobs) | Jobs a room's script gives the computer-run characters | 54 |
+| [commands/](commands) | What the computer-run characters are told to do, and the state each command is in | 103 |
+| [scripted_jobs/](scripted_jobs) | Jobs a room's script gives the computer-run characters | 55 |
 
 ## Files here
 
@@ -29,8 +29,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `func_00713BB0` | File 2: state 0 of the third kind of NPC in this folder (its update is func_00713AC0; which NPC models are of this kind is decided by File 2's NPC code, still ... |
-| `func_00713D80` | File 2: the scene of the third kind of NPC, every frame while it lives (from run_npc_commands_while_alive): the character stands until the story reaches a ... |
+| `Npc81_Init` | File 2: state 0 of NPC model 0x81 (its update is func_00713AC0), once, when it is placed |
+| `Npc81_RunScript` | File 2: the scene of NPC model 0x81, every frame while it lives (from run_npc_commands_while_alive): the character stands until the story reaches a point, ... |
 
 ### [npc_follow_player_f2.c](npc_follow_player_f2.c)
 
@@ -68,7 +68,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `func_006A0A10` | File 2: state 2 of the first kind of NPC (its update is func_006A07D0), every frame while it lives: runs its own scene (func_006A0A90) and its turn in a ... |
 | `func_00712D10` | File 2: runs the second kind of NPC for one frame: the step for its state, then the updates every such character gets (it moves its body with ... |
 | `func_00713AC0` | File 2: runs the third kind of NPC for one frame: the step for its state, then the same updates every such character gets as func_00712D10 |
-| `func_00713EA0` | File 2: moves the third kind of NPC's scene on to its next step: adds one to its scene step (byte 0x1168) and clears the three bytes of the step's own progress |
+| `Npc81_AdvancePhase` | File 2: moves the scene of NPC model 0x81 on to its next phase, and clears the counters of the phase's own steps |
 
 ### [npc_states_f2.c](npc_states_f2.c)
 
@@ -76,12 +76,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `func_006A08C0` | File 2: state 0 of the first kind of NPC (its update is func_006A07D0), once, when it is placed |
+| `func_006A08C0` | File 2: state 0 of the first kind of NPC (models 0x12, 0x66 and 0x6A; its update is func_006A07D0), once, when it is placed |
 | `func_006A09C0` | State 5 of the first kind of NPC: it goes back to its saved place |
 | `func_006A09D0` | State 6 of the first kind of NPC: it walks to the end of its route and into the next room |
 | `func_006A09E0` | State 3 of the first kind of NPC (dying): waits to see whether it recovers or dies |
 | `func_006A0A00` | State 4 of the first kind of NPC (dead): nothing to do |
-| `func_00712FB0` | State 6 of the second kind of NPC: it walks to the end of its route and into the next room |
+| `Npc2F_WalkRoute` | State 6 of the second kind of NPC (model 0x2F): it walks to the end of its route and into the next room |
 | `func_00712FC0` | State 3 of the second kind of NPC (dying): waits to see whether it recovers or dies |
 | `func_00712FE0` | State 4 of the second kind of NPC (dead): nothing to do |
 | `Npc_Hide` | File 2: takes an NPC out of the scene: its saved record is marked not placed (bit 0 of the record's byte 7 cleared), its way goes back to 0 (standing; ... |
@@ -99,6 +99,40 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Npc_SetUpFromTable` | Sets up an extra character from its row: health, virus, speed, damage and size |
 | `Npc_UpdateTalkAndLife` | Runs a character's conversation turn while it lives, starting the line its record gives it; when it is dying or dead, notes that and tells the others |
 | `Talk_AnswerOrStart` | Answers who spoke to the character, or for a player starts the first line whose conditions are met |
+
+### [npc_turn_then_act_f1.c](npc_turn_then_act_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Npc_TurnThenAct` | Way 3: the character turns to face the goal heading (in steps of 0x800, then 0x400; 0x10000 is a full turn), takes it as its facing, then waits for the local ... |
+
+### [npc_turn_then_act_f2.c](npc_turn_then_act_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `set_step` | Starts a step of an action |
+| `Npc_TurnThenAct` | Turns an NPC to a heading, waits for the action button, then lets it do its action |
+
+### [npc_wait_for_flag_f2.c](npc_wait_for_flag_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `set_way` | Starts a way to go, from its first step |
+| `Npc_WaitForFlagThenWalk` | Waits until the NPC's event flag is set, then walks to a spot, or does what its record says |
+
+### [npc_walk_route_f2.c](npc_walk_route_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Npc_WalkRouteToNextRoom` | Walks an NPC to the end of its way and on through the door to the next room |
 
 ### [npc_way_to_player_f2.c](npc_way_to_player_f2.c)
 
@@ -132,7 +166,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `func_007135B0` | File 2: a step of the second kind of NPC's scene (run every frame by Npc_RunPhaseHandler, still in assembly): it runs (way 2) to its last, set place (8160, ... |
 | `Npc_EnterIdle` | Makes an NPC stand still (its pose state 0) |
 | `func_00713C90` | File 2: state 1 of the third kind of NPC: it is shown, goes to state 2 (alive), and takes its turn in the conversation |
-| `func_00713CC0` | File 2: state 6 of the third kind of NPC: walks the character along its route into the next room (func_00600A70, still in assembly: File 2's walk, as File 1's ... |
+| `func_00713CC0` | File 2: state 6 of the third kind of NPC: walks the character along its route into the next room (Npc_WalkRouteToNextRoom: File 2's walk, as File 1's ... |
 | `func_00713CE0` | State 7 of the third kind of NPC: it only takes its turn in the conversation |
 | `func_00714160` | File 2: a job step for the Elimination scenarios (row 1 of the list jtbl_00750F80, which ScenarioTask_RunTypeHandlerB runs for Elimination 1 to 3): runs the ... |
 

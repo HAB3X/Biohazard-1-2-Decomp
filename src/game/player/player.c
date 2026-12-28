@@ -4,6 +4,7 @@
    floors, the hit shapes, bleeding, poison and breathing, picking up and using items, and their action handlers
    (D_006DEC90). */
 
+#include "capsule_info.h"
 #include "common.h"
 #include "doormot.h"
 #include "ver.h"
@@ -49,23 +50,6 @@
 
 /* An eye (or a pair of them) of a face: a chain of bones turned to look at a point ahead. */
 
-/* A capsule (a segment and its radius), as hit_cap_pk builds a matrix for. */
-typedef struct {
-    f32 p0[3];
-    f32 p1[3];
-    f32 r;
-} Capsule;
-
-/* A capsule ready for tests: the segment, its radius, direction and middle, and a sphere about
-   the middle that holds it all. */
-typedef struct {
-    f32 p0[3];          /* 0x00 */
-    f32 p1[3];          /* 0x0C */
-    f32 r;              /* 0x18 */
-    f32 dir[3];         /* 0x1C: p1 - p0 */
-    f32 mid[3];         /* 0x28 */
-    f32 bound;          /* 0x34: the sphere's radius */
-} CapsuleInfo;
 
 /* The step that moves o to to in frames frames (none when it's further than 500: it is put
    there). */
@@ -136,34 +120,6 @@ typedef struct {
 
 /* The task that hides the item being taken in hand (Char_StepTakeInHand) for timer frames. */
 
-/* Adds the motion's root moves into unkC40 and moves the model's bones by them (unscaled). */
-#define DOOR_ROOT(o) \
-    do { \
-        f32 d[3]; \
-        f32 *r; \
-        (o)->moveSum[0] += *(f32 *)&(o)->unk4E4[0]; \
-        (o)->moveSum[1] += *(f32 *)&(o)->unk4E4[1]; \
-        (o)->moveSum[2] += *(f32 *)&(o)->unk4E4[2]; \
-        d[0] = (o)->moveSum[0] * (1.0f / (o)->scale[1]); \
-        d[1] = (o)->moveSum[1] * (1.0f / (o)->scale[1]); \
-        d[2] = (o)->moveSum[2] * (1.0f / (o)->scale[1]); \
-        r = (f32 *)(o)->model->unk828; \
-        r[0x11C / 4] += d[0]; \
-        r = (f32 *)(o)->model->unk828; \
-        r[0x120 / 4] += d[1]; \
-        r = (f32 *)(o)->model->unk828; \
-        r[0x124 / 4] += d[2]; \
-        r = (f32 *)(o)->model->unk828; \
-        r[0x70 / 4] += d[0]; \
-        r = (f32 *)(o)->model->unk828; \
-        r[0x74 / 4] += d[1]; \
-        r = (f32 *)(o)->model->unk828; \
-        r[0x78 / 4] += d[2]; \
-        (o)->unk4E4[0] = 0; \
-        (o)->unk4E4[1] = 0; \
-        (o)->unk4E4[2] = 0; \
-    } while (0)
-
 typedef struct {
     s16 v[4];
 } CmMotRef;
@@ -193,7 +149,6 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode);
 void Char_FadeColourUp(DrawObjFull *o, s32 flags);
 void Char_FadeColourDown(DrawObjFull *o, s32 flags);
 void Char_SaveStart(DrawObjFull *o);
-void Face_UpdateEyes(DrawObjFull *o, u8 n);
 s32 Coll_SphereCapsule(f32 *p, CapsuleInfo *c, f32 *out, f32 r);
 void Char_UpdateHangingBones(DrawObjFull *o);
 void Char_UpdateFace(DrawObjFull *o);
@@ -247,7 +202,6 @@ void Anim_PoseLayer(f32 frame, s32 a, s32 b);
 void Char_StepPickUp(DrawObjFull *o);
 void Char_StepTakeInHand(DrawObjFull *o);
 void Char_StartColorFade(DrawObjFull *o, s32 a, s32 b);
-void Char_StepDoor(DrawObjFull *o);
 s32 Char_SlideToDoorSpot(DrawObjFull *o);
 CmMotRef *Char_GetMotionRef(DrawObjFull *o, u16 motion);
 void Char_UnpackMotionRef(DrawObjFull *o, CmMotInfo *info, CmMotRef *m);
@@ -669,11 +623,11 @@ typedef struct {
     u8 attackerSlot;    /* 0x149 */
     u8 attackerKind2;   /* 0x14A */
     u8 attackerSlot2;   /* 0x14B */
-    u8 pad14C[0xB3C - 0x14C];
+    u8 pad14C[CHR(0xB3C) - CHR(0x14C)];
     DrawObjFull *target; /* 0xB3C */
 } ReportView;
 typedef struct {
-    u8 pad0[0x1096];
+    u8 pad0[CHR(0x1096)];
     u8 hitBy;           /* 0x1096 */
     u8 hitTo;           /* 0x1097 */
 } HitLinkView;
@@ -699,7 +653,7 @@ void Net_ReportHit(DrawObjFull *o) {
 #ifdef VERSION_F2
     DrawObjFull *p = ((ReportView *)o)->target;
 #else
-    DrawObjFull *p = FIELD(o, DrawObjFull *, 0xB24);
+    DrawObjFull *p = FIELD(o, DrawObjFull *, CHR(0xB24));
 #endif
 
 #ifdef VERSION_F2
@@ -962,163 +916,6 @@ void Char_LinkFace(Person *o) {
         Face_LinkBones((u8 *)o->model + 0x820, D_006DB880[n], n);
     }
 }
-/* Turns the eyes of a character's face so they look ahead, moving a little with the head (up to four eyes or pairs,
-   each a chain of bones). Each bone turns towards a point ahead of the head, pulled by the head's movement and a
-   drift that fades frame by frame (kept in the character), and stays within its limits.
-   When the game runs it: once a frame for each character with a face (Char_UpdateFace).
-   In: o, the character; n, its face's eye list (a number into the game's table of eye lists). Out: nothing.
-   What the player sees: the character's eyes follow where it looks.
-   Name: worked out from what it does.
-   Code note: a draft, not yet rebuilt byte for byte; what it does follows the original, and the game uses the
-   original machine code meanwhile.
-
-   Games: Both games.
-   Versions: Japanese. */
-#ifdef NON_MATCHING   /* stack layout and register allocation; logic follows the asm */
-void Face_UpdateEyes(DrawObjFull *o, u8 n) {
-    f32 m[16];
-    f32 pm[16];
-    f32 hm[16];
-    EyeDef *defs[4];
-    f32 wpos[3];
-    f32 v[3];
-    f32 y[3];
-    f32 x[3];
-    f32 out[3];
-    f32 c[3];
-    f32 d[3];
-    f32 a[3];
-    f32 tgt[3];
-    f32 pos[3];
-    f32 dir[3];
-    s16 *l;
-    s16 i;
-    s16 cnt;
-    s16 k;
-    s16 j;
-    s16 b;
-    u16 first;
-    s32 end;
-    FlBone **bones;
-    FlBone **bp;
-    EyeDef **dp;
-    f32 *e;
-    s32 count;
-    f32 rx;
-    f32 ry;
-    u8 *eyes;
-
-    /* the face's eyes, up to four (the list ends with -1) */
-    l = D_006DB6C0[n];
-    cnt = 0;
-    for (i = 0; i < 4; i++) {
-        if (*l == -1) {
-            break;
-        }
-        defs[i] = &D_006DB6E0[*l++];
-        cnt++;
-    }
-    count = cnt;
-    if (count == 0) {
-        return;
-    }
-    bones = ACTOR_BONES(o);
-    flmatCopy(hm, bones[0x15]->world[0]);
-    /* each eye: the point it looks at, ahead of the head */
-    for (k = 0; k < count; k++) {
-        if (defs[k]->ofs != -1) {
-            flvecCopy(c, D_006DB740[defs[k]->ofs]);
-            flvecApplyMat33_2(c, ACTOR_BONES(o)[0xA]->world[0]);
-        }
-        dp = &defs[k];
-        a[0] = 0.0f;
-        a[1] = D_006DB780[(*dp)->aim];
-        a[2] = 0.0f;
-        v[0] = D_006DB790[(*dp)->pos][0];
-        v[1] = D_006DB790[(*dp)->pos][1];
-        v[2] = D_006DB790[(*dp)->pos][2];
-        flvecApplyMat33_2(v, hm);
-        Vec3_Add(a, a, v);
-        eyes = (u8 *)o + k * 0x48;
-        first = D_006DB730[(*dp)->bones][0];
-        end = D_006DB730[(*dp)->bones][1];
-        /* each bone of the eye's chain: aim it at the point */
-        for (j = 0, b = first; b < end; b++, j++) {
-            bp = &bones[b];
-            flmatGetTrans(pos, (*bp)->world[0]);
-            flmatGetTrans(v, (*bp)->local[0]);
-            if (j == 0) {
-                flmatCopy(pm, hm);
-            } else {
-                flmatMul(m, (*bp)->parent->local[0], pm);
-                flmatCopy(pm, m);
-            }
-            flvecApplyMat33_2(v, pm);
-            Vec3_Add(wpos, &pm[12], v);
-            v[1] = -10.0f;
-            v[2] = 0.0f;
-            v[0] = 0.0f;
-            flvecApplyMat33(dir, v, (*bp)->world[0]);
-            PointToPoint(d, pos, wpos);
-            Vec3_Scale(d, d, D_006DB7C0[(*dp)->pull]);
-            Vec3_Add(dir, dir, d);
-            flvecOuterProduct(x, dir, a);
-            flvecOuterProduct(y, x, dir);
-            flvecNormalize(y);
-            Vec3_Scale(y, y, flvecInnerProduct(y, a));
-            e = (f32 *)(eyes + 0xE58 + j * 0x24);
-            Vec3_Add(e, e, y);
-            Vec3_Add(dir, dir, e);
-            Vec3_Add(tgt, wpos, dir);
-            flmatInvert(m, pm);
-            if ((*dp)->ofs == -1) {
-                d[0] = -dir[0];
-                d[1] = -dir[1];
-                d[2] = -dir[2];
-                flvecApplyMat33_2(d, m);
-                flvecNormalize(d);
-            } else {
-                if (Vec3_PushPastSphere(tgt, bones[0x15]->world[3], c, out, D_006DB850[(*dp)->reach][j])) {
-                    Vec3_Add(tgt, tgt, out);
-                }
-                PointToPoint(d, wpos, tgt);
-                flvecApplyMat33_2(d, m);
-                flvecNormalize(d);
-            }
-            /* keep the aim within the eye's limits */
-            if ((j == 0 || ((*dp)->flags & 1)) && (*dp)->lim != -1) {
-                f32 *lim = D_006DB7D0[(*dp)->lim];
-
-                if (d[0] < lim[0]) {
-                    d[0] = lim[0];
-                } else if (!(d[0] <= lim[1])) {
-                    d[0] = lim[1];
-                }
-                if (d[1] < lim[2]) {
-                    d[1] = lim[2];
-                } else if (!(d[1] <= lim[3])) {
-                    d[1] = lim[3];
-                }
-                if (d[2] < lim[4]) {
-                    d[2] = lim[4];
-                } else if (!(d[2] <= lim[5])) {
-                    d[2] = lim[5];
-                }
-            }
-            ry = flArcTan2(d[2], d[1]);
-            rx = flArcTan2(-d[0], Math_SafeSqrt(d[1] * d[1] + d[2] * d[2]));
-            flmatInit(m);
-            flmatRotZ33(m, rx);
-            flmatRotX33(m, ry);
-            flvecCopy((*bp)->local[0], &m[0]);
-            flvecCopy((*bp)->local[1], &m[4]);
-            flvecCopy((*bp)->local[2], &m[8]);
-            Vec3_Scale(e, e, D_0023ABB0[(*dp)->decay]); /* the drift fades */
-        }
-    }
-    flCalcTransSI(bones[first], hm);
-}
-#endif
 
 /* Gets a capsule (a rod with rounded ends: two end points and a radius) ready for touch tests: it adds its direction
    (end minus start), its middle, and the radius of a ball round the middle that holds all of it.
@@ -1167,8 +964,6 @@ static u8 hit_sphr_sphr(f32 *a, f32 *b, f32 ra, f32 rb) {
    where the centre is pushed out to: the capsule's radius from its middle line, or from the end it is past.
    When the game runs it: for Cindy's hanging bones (Char_UpdateHangingBones).
    Name: worked out from what it does (the code follows Monster Hunter 2's function at 0x003C0230).
-   Code note: a draft, not yet rebuilt byte for byte (2 machine words come out in another order, and only with
-   another version of the compiler than this file's); the game uses the original machine code meanwhile.
 
    Games: Both games.
    Versions: Japanese. */
@@ -1308,80 +1103,6 @@ s32 Coll_SphereCapsule(f32 *p, CapsuleInfo *c, f32 *out, f32 r) {
 
    Games: File 1 only.
    Versions: Japanese. */
-#ifdef NON_MATCHING   /* register allocation (the original spills bone 2 to the stack) */
-void Char_UpdateHangingBones(DrawObjFull *o) {
-    f32 d[3];
-    f32 v[3];
-    FlBone *a[4];
-    FlBone *b[4];
-    f32 p[4][3];
-    Capsule cap;
-    CapsuleInfo m0;
-    CapsuleInfo m1;
-    s32 i;
-    s8 *ids;
-    s32 j;
-
-    if (o->character == 7 && o->costume == 0 && o->npcModel == 0) {
-        ids = D_0023ABE8;
-        if (o->form == 1) {
-            ids = D_0023ABF0;
-        }
-        for (i = 0; i < 4; i++) {
-            a[i] = ((FlBone **)((Slot1468 *)o->model)->blockTable)[ids[i]];
-            b[i] = ((FlBone **)((Slot1468 *)o->model)->blockTable)[ids[i + 4]];
-        }
-        for (i = 0; i < 2; i++) {
-            for (j = 0; j < 2; j++) {
-                flvecApplyMat33(p[j + i * 2], D_006DB8A0[j], a[i * 2]->world[0]);
-                p[j + i * 2][0] += a[i * 2]->world[3][0];
-                p[j + i * 2][1] += a[i * 2]->world[3][1];
-                p[j + i * 2][2] += a[i * 2]->world[3][2];
-            }
-        }
-        v[0] = 0.0f;
-        cap.r = 10.5f;
-        v[1] = -100.0f;
-        v[2] = 0.0f;
-        flvecCopy(cap.p0, a[0]->world[3]);
-        flvecCopy(cap.p1, a[1]->world[3]);
-        hit_cap_pk(&cap, &m0);
-        flvecCopy(cap.p0, a[2]->world[3]);
-        flvecCopy(cap.p1, a[3]->world[3]);
-        hit_cap_pk(&cap, &m1);
-        for (i = 0; i < 2; i++) {
-            d[0] = p[i + 2][0] - p[i][0];
-            d[1] = p[i + 2][1] - p[i][1];
-            d[2] = p[i + 2][2] - p[i][2];
-            flvecNormalize(d);
-            v[0] = D_00239E98 * d[0];
-            v[1] = D_00239E98 * d[1];
-            v[2] = D_00239E98 * d[2];
-            flmatCopy(b[i]->world[0], a[0]->world[0]);
-            b[i]->world[3][0] = v[0] + p[i][0];
-            b[i]->world[3][1] = v[1] + p[i][1];
-            b[i]->world[3][2] = v[2] + p[i][2];
-            if (Coll_SphereCapsule(b[i]->world[3], &m0, v, 1.0f)) {
-                b[i]->world[3][0] = v[0];
-                b[i]->world[3][1] = v[1];
-                b[i]->world[3][2] = v[2];
-            }
-            v[0] = D_00239E9C * d[0];
-            v[1] = D_00239E9C * d[1];
-            v[2] = D_00239E9C * d[2];
-            flmatCopy(b[i + 2]->world[0], a[2]->world[0]);
-            b[i + 2]->world[3][0] = v[0] + p[i + 2][0];
-            b[i + 2]->world[3][1] = v[1] + p[i + 2][1];
-            b[i + 2]->world[3][2] = v[2] + p[i + 2][2];
-            if (Coll_SphereCapsule(b[i + 2]->world[3], &m1, v, 1.0f)) {
-                b[i + 2]->world[3][0] = v[0];
-                b[i + 2]->world[3][1] = v[1];
-                b[i + 2]->world[3][2] = v[2];
-            }
-        }
-    }
-}
-#endif
 /* The three functions from here to the #endif are a draft, not yet rebuilt byte for byte (52 machine words differ);
    the game still uses the original code. */
 #ifdef NON_MATCHING   /* 52 words: how the face form is carried into its switch, and the branches that follows */
@@ -1421,79 +1142,6 @@ static inline u8 Char_FaceForm(DrawObjFull *o) {
     return (o->form == 1) ? 3 : 0;
 }
 
-/* Moves a character's face for the frame: picks the face list that fits its look (character, costume, zombie form
-   or worn model), moves Cindy's hanging bones where they apply, turns the eyes and joins the face bones (so the face
-   moves with the head). The player sees the face and eyes move as the character looks about.
-   When the game runs it: once a frame for each character in our room (Players_AfterUpdate and others).
-   In: o, the character. Out: nothing. Hidden characters and those with no face list get nothing.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
-void Char_UpdateFace(DrawObjFull *o) {
-    u8 n;
-
-    if (o->active != 0 && o->visible != 0 && !(o->moveFlags & 0x40)) {
-        switch (Char_FaceType(o)) {
-        case 0:
-            switch (Char_FaceForm(o)) {
-            case 0:
-                Char_UpdateHangingBones(o);
-                n = D_0023ABA0[o->character];
-                switch (n) {
-                case 0xFF:
-                    return;
-                }
-                if (o->costume == 0) {
-                    break;
-                }
-                return;
-            case 1:
-                n = D_006DB500[o->character];
-                switch (n) {
-                case 0xFF:
-                    return;
-                }
-                break;
-            case 3:
-                Char_UpdateHangingBones(o);
-                n = D_0023ABA8[o->character];
-                switch (n) {
-                case 0xFF:
-                    return;
-                }
-                break;
-            case 4:
-                n = D_006DB5E0[o->character];
-                switch (n) {
-                case 0xFF:
-                    return;
-                }
-                break;
-            }
-            break;
-        default:
-            return;
-        case 1:
-            if (o->form == 1) {
-                n = D_006DB5E0[o->npcModel];
-                switch (n) {
-                case 0xFF:
-                    return;
-                }
-            } else {
-                n = D_006DB500[o->npcModel];
-                switch (n) {
-                case 0xFF:
-                    return;
-                }
-            }
-            break;
-        }
-        Face_UpdateEyes(o, n);
-        Face_LinkBones((u8 *)o->model + 0x820, D_006DB890[n], n);
-    }
-}
 #endif
 
 /* Moves a character for the frame: the step itself (Char_MoveCollSphere, which also bumps into others), the floor it
@@ -1589,43 +1237,6 @@ void Char_StepMove(DrawObjFull *o) {
         }
     }
 }
-#ifdef NON_MATCHING   /* 2 words: the length reads d[1] and d[2] through the saved element addresses */
-/* Works out the step a frame that brings a character to a place over a number of frames. A place more than 500 game
-   units away is jumped to at once (the step is then 0).
-   When the game runs it: when a push starts (Char_SetUpPush).
-   In: o; to, the place; step, filled with the step; frames. Out: the step.
-   Name: worked out from what it does.
-   Code note: a draft, not yet rebuilt byte for byte (2 machine words differ); the game uses the original machine
-   code meanwhile.
-
-   Games: Both games.
-   Versions: Japanese. */
-void Char_GetStepTo(Person *o, f32 *to, f32 *step, u32 frames) {
-    f32 d[3];
-
-    if (frames == 0) {
-        step[0] = 0.0f;
-        step[1] = 0.0f;
-        step[2] = 0.0f;
-        return;
-    }
-    d[0] = to[0] - o->pos[0];
-    d[1] = to[1] - o->pos[1];
-    d[2] = to[2] - o->pos[2];
-    if (!(Math_SafeSqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]) <= 500.0f)) {
-        o->pos[0] = to[0];
-        o->pos[1] = to[1];
-        o->pos[2] = to[2];
-        d[0] = 0.0f;
-        d[1] = 0.0f;
-        d[2] = 0.0f;
-    }
-    d[0] /= (f32)frames;
-    d[1] /= (f32)frames;
-    d[2] /= (f32)frames;
-    *(Vec3 *)step = *(Vec3 *)d;
-}
-#endif
 
 /* Hands back the number it is given. Only Char_GetTurnStepTo uses it. Code note: match: (kept this way to rebuild the
    original exactly) the extra call gives the original's order of work; the game plays the same.
@@ -1828,11 +1439,10 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
 #endif
     f32 t;
     u32 max;
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_PAL)
     u32 nv;
 #endif
-
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_PAL)
     if (disabled_feature_query_zero(8) != 0) {
         return 0;
     }
@@ -2091,7 +1701,7 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
         }
         return 1;
     }
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_PAL)
     /* not full: store the new value; passing set points sends messages (Virus_SendThresholdMessages) */
     nv = cur;
     Virus_SendThresholdMessages(o, o->virus, nv);
@@ -2479,34 +2089,38 @@ void Char_StartColorFade(DrawObjFull *o, s32 a, s32 b) {
    In: o. Out: 1 when it is not tilting, else 0. Players and computer characters start it themselves when status bit 8
    is on.
    Name: worked out from what it does.
-   Code note: a first draft, not yet rebuilt byte for byte; the game uses the original machine code meanwhile.
 
    Games: Both games.
    Versions: Japanese. */
-#ifdef NON_MATCHING   /* first draft: stack layout and the type branch */
 s32 Char_TiltToGround(DrawObjFull *o) {
-    f32 m2[16];
-    f32 m[16];
-    Vec3 up;
+    u8 kind;
+    Vec3 pa;
+    Vec3 pb;
+    Vec3 pc;
     Vec3 n;
     Vec3 a = D_006DEC28;
     Vec3 b = D_006DEC38;
     Vec3 c = D_006DEC48;
-    Vec3 pc;
-    Vec3 pb;
-    Vec3 pa;
-    u8 kind;
+    Vec3 up;
+    f32 m[16];
+    f32 m2[16];
 
-    if (o->type == 1 || o->type == 0) {
+    switch (o->type) {
+    case 0:
+    case 1:
         if ((o->status & 8) && !(o->actionFlags & 1)) {
             o->actionFlags |= 1;
-            o->tiltStep = kOneTenth;
+            o->tiltStep = VER_LABEL(kOneTenth, D_2492C0);
         }
         if (!(o->actionFlags & 1)) {
             return 1;
         }
-    } else if (!(o->actionFlags & 1)) {
-        return 1;
+        break;
+    default:
+        if (!(o->actionFlags & 1)) {
+            return 1;
+        }
+        break;
     }
     o->tilt += o->tiltStep;
     if (o->tiltStep > 0.0f) {
@@ -2516,48 +2130,50 @@ s32 Char_TiltToGround(DrawObjFull *o) {
     } else if (o->tilt < 0.0f) {
         o->tilt = 0.0f;
     }
-    flvecRotY(&a.x, kTwoPi * (u16)o->rot[1] / 65536.0f);
-    flvecRotY(&b.x, kTwoPi * (u16)(o->rot[1] - 0x71C) / 65536.0f);
-    flvecRotY(&c.x, kTwoPi * (u16)(o->rot[1] + 0x71C) / 65536.0f);
+    flvecRotY((f32 *)&a, kTwoPi * (f32)(s32)(u16)o->unk92 / 65536.0f);
+    flvecRotY((f32 *)&b, kTwoPi * (f32)((o->unk92 - 0x71C) & 0xFFFF) / 65536.0f);
+    flvecRotY((f32 *)&c, kTwoPi * (f32)((o->unk92 + 0x71C) & 0xFFFF) / 65536.0f);
     pa.x = a.x + o->pos[0];
-    pa.y = a.y + o->pos[1];
-    pa.z = a.z + o->pos[2];
+    ((f32 *)&pa)[1] = ((f32 *)&a)[1] + o->pos[1];
+    ((f32 *)&pa)[2] = ((f32 *)&a)[2] + o->pos[2];
     pb.x = b.x + o->pos[0];
-    pb.y = b.y + o->pos[1];
-    pb.z = b.z + o->pos[2];
+    ((f32 *)&pb)[1] = ((f32 *)&b)[1] + o->pos[1];
+    ((f32 *)&pb)[2] = ((f32 *)&b)[2] + o->pos[2];
     pc.x = c.x + o->pos[0];
-    pc.y = c.y + o->pos[1];
-    pc.z = c.z + o->pos[2];
+    ((f32 *)&pc)[1] = ((f32 *)&c)[1] + o->pos[1];
+    ((f32 *)&pc)[2] = ((f32 *)&c)[2] + o->pos[2];
     pa.y = Coll_GetFloorHeight(&pa.x, &kind, 0xFF);
     pb.y = Coll_GetFloorHeight(&pb.x, &kind, 0xFF);
     pc.y = Coll_GetFloorHeight(&pc.x, &kind, 0xFF);
-    b.x = pb.x - pa.x;
-    b.y = pb.y - pa.y;
-    b.z = pb.z - pa.z;
-    c.x = pc.x - pa.x;
-    c.y = pc.y - pa.y;
-    c.z = pc.z - pa.z;
-    flvecOuterProduct(&n.x, &b.x, &c.x);
-    if (flAbs(pa.y - pc.y) <= 80.0f && flAbs(pa.y - pb.y) <= 80.0f) {
-        up = D_006DEC58;
-        if (flvecInnerProduct(o->floorNormal, &up.x) <= Angle_Cos16(0x100)) {
-            Mat_MakeBasisYAxisYZ(m, &n.x, (f32 *)&o->unkA8);
-            flmatCopy(m2, o->mtx);
-            m[14] = 0.0f;
-            m[13] = 0.0f;
-            m[12] = 0.0f;
-            m2[14] = 0.0f;
-            m2[13] = 0.0f;
-            m2[12] = 0.0f;
-            flmatBlend(o->mtx, m2, m, 1.0f - o->tilt, o->tilt);
-            return 0;
-        }
+    ((f32 *)&b)[0] = ((f32 *)&pb)[0] - ((f32 *)&pa)[0];
+    ((f32 *)&b)[1] = ((f32 *)&pb)[1] - ((f32 *)&pa)[1];
+    ((f32 *)&b)[2] = ((f32 *)&pb)[2] - ((f32 *)&pa)[2];
+    ((f32 *)&c)[0] = ((f32 *)&pc)[0] - ((f32 *)&pa)[0];
+    ((f32 *)&c)[1] = ((f32 *)&pc)[1] - ((f32 *)&pa)[1];
+    ((f32 *)&c)[2] = ((f32 *)&pc)[2] - ((f32 *)&pa)[2];
+    flvecOuterProduct(&n.x, (f32 *)&b, (f32 *)&c);
+    if (flAbs(pa.y - pc.y) > 80.0f || flAbs(pa.y - pb.y) > 80.0f) {
+        o->actionFlags &= ~1;
+        o->tilt = 0.0f;
+        return 0;
     }
-    o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
-    o->tilt = 0.0f;
+    up = D_006DEC58;
+    if (flvecInnerProduct((f32 *)((u8 *)o + 0x178), &up.x) > Angle_Cos16(0x100)) {
+        o->actionFlags &= ~1;
+        o->tilt = 0.0f;
+        return 0;
+    }
+    Mat_MakeBasisYAxisYZ(m, &n.x, (f32 *)&o->unkA8);
+    flmatCopy(m2, &o->mtx[0]);
+    m[14] = 0.0f;
+    m[13] = 0.0f;
+    m[12] = 0.0f;
+    m2[14] = 0.0f;
+    m2[13] = 0.0f;
+    m2[12] = 0.0f;
+    flmatBlend(o->mtx, m2, m, 1.0f - o->tilt, o->tilt);
     return 0;
 }
-#endif
 
 /* Swaps a character's walking step when it walks into or out of water (floor kind 3). Action 1's moving steps come in
    two sets of 16 (gWalkStepSets: [0] on ordinary floors, [1] in water); the character takes the same place in the
@@ -3151,159 +2767,11 @@ void Char_TouchZones(DrawObjFull *o, u8 what, s32 kind) {
         break;
     }
 }
-/* (Online) Moves another machine's player character smoothly to the place and heading it is to reach (pushEnd,
-   pushEndHeading), by pushStep and pushTurn a frame for pushTime frames (set by Char_SetUpPush).
-   When the game runs it: once a frame for each player character (Players_Update), only in an online session and not
-   for this machine's own character.
-   In: o. Out: 2 while the move lasts, 1 on its last frame, 0 when there is none. A character that cannot be moved now
-   (its movement flag 0x4000 is set; Char_IsStandingStep decides) drops the move; one outside the standing and walking
-   steps is put at the end at once. The player sees the other players' characters glide to where their machines say
-   they are.
-   Name: worked out from what it does.
-   Code note: a draft, not yet rebuilt byte for byte: the same work, but the compiler lays it out a little
-   differently; the game uses the original machine code meanwhile.
 
-   Games: File 1 only.
-   Versions: Japanese. */
-#ifdef NON_MATCHING
-s32 Char_StepNetPush(DrawObjFull *o) {
-    f32 *vy;
-    f32 *vz;
-
-    if (!is_session_submode_1_or_2()) {
-        return 0;
-    }
-    if (is_session_offline() == 1) {
-        return 0;
-    }
-    if (o->type != 0) {
-        return 0;
-    }
-    if (o->kind == gGamePlayerNo[0]) {
-        return 0;
-    }
-    if (!(o->moveFlags & 0x4000)) {
-        if (Char_IsStandingStep(o)) {
-            o->moveFlags &= ~0x4000;
-        } else {
-            o->moveFlags |= 0x4000;
-        }
-    }
-    if (o->moveFlags & 0x4000) {
-        o->pushTime = 0;
-        o->pushStep[0] = 0.0f;
-        o->pushStep[1] = 0.0f;
-        o->pushStep[2] = 0.0f;
-        o->pushTurn = 0;
-        return 0;
-    }
-    switch (o->act[0]) {
-    case 1:
-        switch (o->act[1]) {
-        default:
-            if (o->pushTime != 0) {
-                *(Vec3 *)o->pos = *(Vec3 *)o->pushEnd;
-                o->rot[1] = o->pushEndHeading;
-                o->pushTime = 0;
-                o->pushStep[0] = 0.0f;
-                o->pushStep[1] = 0.0f;
-                o->pushStep[2] = 0.0f;
-                o->pushTurn = 0;
-            }
-            return 0;
-        case 0:
-        case 1:
-        case 0x2:
-        case 0x3:
-        case 0x4:
-        case 0x5:
-        case 0x6:
-        case 0x7:
-        case 0x8:
-        case 0x9:
-        case 0xA:
-        case 0xB:
-        case 0xC:
-        case 0xD:
-        case 0xE:
-        case 0x31:
-        case 0x32:
-        case 0x98:
-        case 0x99:
-        case 0x9A:
-        case 0x9B:
-        case 0x9C:
-        case 0x9D:
-        case 0x9E:
-        case 0x9F:
-        case 0xA0:
-        case 0x24:
-        case 0x74:
-        case 0x75:
-        case 0x76:
-        case 0x77:
-        case 0x78:
-        case 0x79:
-        case 0x7A:
-        case 0x7B:
-        case 0x7C:
-        case 0x4A:
-        case 0x4B:
-        case 0x4C:
-        case 0x4D:
-        case 0x4E:
-        case 0x4F:
-        case 0x50:
-        case 0x51:
-        case 0x52:
-        case 0x53:
-        case 0x54:
-        case 0x55:
-        case 0xCD:
-        case 0xD0:
-        case 0xD1:
-        case 0x81:
-        case 0x82:
-        case 0x83:
-            Char_SetUpPush(&o->person);
-            vy = &o->pushStep[1];
-            vz = &o->pushStep[2];
-            o->pos[0] += o->pushStep[0];
-            o->pos[1] += *vy;
-            o->pos[2] += *vz;
-            o->rot[1] += o->pushTurn;
-            Char_ChoosePushStep(o);
-            if (o->pushTime == 0) {
-                return 0;
-            }
-            if (--o->pushTime != 0) {
-                o->moveFlags |= 1; /* for this frame: walls do not stop it */
-                return 2;
-            }
-            *(Vec3 *)o->pos = *(Vec3 *)o->pushEnd;
-            o->rot[1] = o->pushEndHeading;
-            if (o->pushTime == 0) {
-                o->pushStep[0] = 0.0f;
-                *vy = 0.0f;
-                *vz = 0.0f;
-                o->pushTurn = 0;
-            }
-            return 1;
-        }
-    default:
-        if (o->pushTime != 0) {
-            *(Vec3 *)o->pos = *(Vec3 *)o->pushEnd;
-            o->rot[1] = o->pushEndHeading;
-            o->pushTime = 0;
-            o->pushStep[0] = 0.0f;
-            o->pushStep[1] = 0.0f;
-            o->pushStep[2] = 0.0f;
-            o->pushTurn = 0;
-        }
-        return 0;
-    }
-}
-#endif
+#ifdef VERSION_F1
+#pragma push
+#pragma optimization_level 4
+#pragma opt_propagation off
 /* Puts the item in a character's hand: it takes the hand bone's matrix (its place and turn), then is turned and moved
    by the weapon table's angles and offset for the character's motion set, scaled to the character's size. Bone 15 is
    the left hand: the offset and turn are mirrored. A weapon held the 0xC way (gWeapons' hold) while motionKind is
@@ -3314,15 +2782,14 @@ s32 Char_StepNetPush(DrawObjFull *o) {
    bone's number. Out: nothing.
    Name: worked out from what it does. Angles: 0x10000 is a full turn (D_00239D30, a number in the game's data, is two
    pi, the full turn in the maths functions' own measure).
-   Code note: a draft, close but not yet rebuilt byte for byte (two pieces of work come out in another order); the
-   game uses the original machine code meanwhile.
+   match: opt_propagation off, the bone's address summed from the number, and the first angle taken before the two
+   constants, all to load and add in the original's order.
 
    Games: File 1 only.
    Versions: Japanese. */
-#ifdef NON_MATCHING /* close: the item slot's address operand order; the three angles' evaluation order */
 void Char_PlaceHandItem(DrawObjFull *o, u8 item, s32 bone) {
     f32 m[16];
-    f32 p[3];
+    Vec3 p;
     ItemObj *it;
     u8 **b;
     WeaponInfo *e;
@@ -3341,7 +2808,7 @@ void Char_PlaceHandItem(DrawObjFull *o, u8 item, s32 bone) {
         return;
     }
     /* The bone's matrix (the model's bone list starts at byte 0x820); no bone, nothing to place. */
-    b = (u8 **)((u8 *)o->model + bone * 4 + 0x820);
+    b = (u8 **)((bone << 2) + (s32)o->model + 0x820);
     if (*b == NULL) {
         return;
     }
@@ -3351,19 +2818,22 @@ void Char_PlaceHandItem(DrawObjFull *o, u8 item, s32 bone) {
     flvecNormalize(&it->mat[4]);
     flvecNormalize(&it->mat[8]);
     /* The weapon's row: its turn and offset for this motion set, scaled to the character. */
-    e = &gWeapons[Item_GetWeaponKind(item)];
+    e = &gWeapons[(u16)Item_GetWeaponKind(item)];
     if (e == NULL) {
         return;
     }
-    py = &p[1];
-    pz = &p[2];
-    r = e->rot[(u8)o->motionGroup];
-    *(Vec3 *)p = *(Vec3 *)e->ofs[(u8)o->motionGroup];
-    p[0] *= o->scale[0];
+    {
+        s32 group = (u8)o->motionGroup;
+        py = &p.y;
+        pz = &p.z;
+        p = ((Vec3 *)e->ofs)[group];
+        r = e->rot[group];
+    }
+    p.x *= o->scale[0];
     *py *= o->scale[1];
     *pz *= o->scale[2];
     if (bone == 15) {
-        p[0] *= -1.0f;
+        p.x *= -1.0f;
     }
     /* motionKind 0x80 (not named yet) with a weapon held the 0xC way: its own part 5 in steps 0 and 7, else the fixed
        turn and offset. */
@@ -3396,9 +2866,15 @@ void Char_PlaceHandItem(DrawObjFull *o, u8 item, s32 bone) {
         }
     }
     /* The usual way: the row's three angles and the offset. */
-    flmatSetXYZ33(m, D_00239D30 * (s32)r[0] / 65536.0f, D_00239D30 * (s32)r[1] / 65536.0f,
-                  D_00239D30 * (s32)r[2] / 65536.0f);
-    m[12] = p[0];
+    {
+        f32 twoPi;
+        f32 full;
+        s32 r0 = r[0];
+        full = 65536.0f;
+        twoPi = D_00239D30;
+        flmatSetXYZ33(m, twoPi * (f32)r0 / full, twoPi * (f32)(s32)r[1] / full, twoPi * (f32)(s32)r[2] / full);
+    }
+    m[12] = p.x;
     m[13] = *py;
     m[14] = *pz;
     if (bone == 15) {
@@ -3409,6 +2885,7 @@ void Char_PlaceHandItem(DrawObjFull *o, u8 item, s32 bone) {
     flmatMul(it->mat, m, it->mat);
     flmatGetTrans(it->pos, it->mat);
 }
+#pragma pop
 #endif
 
 /* File 1's action 1 (the character's normal moving about): runs the control check of its step (gActionOneStepChecks,
@@ -3513,7 +2990,7 @@ void Player_SetStickButtons(DrawObjFull *o) {
     hold = 1;
     walk = hold;
     eight = 0;
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
     if (o->unkBD0 || D_0048C01D[0]) {
 #else
     if (o->unkBD0 || ((o->status & 0x80) && D_0048C01D[0])) {
@@ -4090,7 +3567,7 @@ typedef struct {
     u8 pad14E[0x4];
     u16 f14E;
     u8 f150;
-    u8 padC5E[0xC5E - 0x151];
+    u8 padC5E[CHR(0xC5E) - CHR(0x151)];
     u16 fC5E;
 } HitView;
 
@@ -4129,7 +3606,12 @@ void Char_TakePendingHit(DrawObjFull *o) {
     s16 hp;
     s32 id;
 
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+    if (gGame.msgPlaying != 0 || gGame.unkBD != 0) {
+#else
+
     if (gGame.msgPlaying != 0) {
+#endif
         h->f13F = 0;
         return;
     }
@@ -4243,7 +3725,11 @@ void Char_TakePendingHit(DrawObjFull *o) {
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o); /* remember where it stands as this begins */
+#ifdef VERSION_F1_PAL
+        memset((u8 *)o + 0xB34, 0, 0x18); /* SLES_515.89 keeps these 0x18 bytes after the ones it adds */
+#else
         memset(&o->grabHeld, 0, 0x18);
+#endif
     } else {
         hp = o->hp;
         if (h->f138 > 0) {
@@ -4328,6 +3814,7 @@ void Char_RunKindStep(DrawObjFull *o) {
     o->status &= ~VER(0x200, 0x400);
     jtbl_006DED10[o->act[1]](o);
 }
+
 /* How far the character turns this frame (0x10000 is a full turn). The amount comes from tables by the kind of
    movement (motionKind), its condition (fine, caution, danger; row 3 with status bits 8 or 0x10, row 0 with 0x20)
    and how heavy its weapon is: one table with the buttons, another with the stick (status bit 0x2000), one row of a
@@ -4342,28 +3829,24 @@ void Char_RunKindStep(DrawObjFull *o) {
    Char_StepRun, Char_StepAimTurnPos and others); you see how quickly the character turns. In: o, the character.
    Out: the turn this frame.
    Name: worked out from what it does.
-   Code note: a draft, close but not yet rebuilt byte for byte; the game uses the original machine code meanwhile.
 
    Games: Both games.
    Versions: Japanese. */
-#ifdef NON_MATCHING /* close: delay slots in the action switch and the tail's returns */
 s16 Char_GetTurnSpeed(DrawObjFull *o) {
     s16 sp;
-    u8 cond;
+    u8 cond = o->condition;
     s16 t;
     f32 f;
     s16 d;
-    s16 r;
     u8 w;
 
-    cond = o->condition;
     if (o->pushTime != 0) {
         return 0;
     }
-    if (o->status & 0x18) {
+    if (o->status & VER(0x18, 8)) {
         cond = 3;
     }
-    if (o->status & 0x20) {
+    if (o->status & VER(0x20, 0x40)) {
         cond = 0;
     }
     /* Which row of the tables (t) and whether the animation's speed scales the turn (f). */
@@ -4385,16 +3868,18 @@ s16 Char_GetTurnSpeed(DrawObjFull *o) {
         f = 1.0f;
         t = 3;
         break;
+#ifndef VERSION_F2
     case 4:
         f = 1.0f;
         t = 4;
         break;
+#endif
     case 7:
     case 0x2D:
     case 0x2F:
     case 0x2E:
         f = 1.0f;
-        t = 5;
+        t = VER(5, 4);
         break;
     case 0x80:
         f = o->motionSpeed;
@@ -4402,45 +3887,42 @@ s16 Char_GetTurnSpeed(DrawObjFull *o) {
         break;
     case 0x21:
         f = o->motionSpeed;
-        t = 6;
+        t = VER(6, 5);
         break;
     case 0x22:
         f = 1.0f;
-        t = 7;
+        t = VER(7, 6);
         break;
     case 0x23:
         f = 1.0f;
-        t = 8;
+        t = VER(8, 7);
         break;
     case 0x24:
         f = 1.0f;
-        t = 9;
+        t = VER(9, 8);
         break;
     default:
-        t = 0;
         f = 1.0f;
+        t = 0;
         break;
     }
     /* The turn from the tables. */
-    switch (o->motionKind) {
-    default:
+    if (o->motionKind != 0x80) {
         w = D_006E5944[(u16)o->weaponKind].heavy;
-        if (o->status & 0x2000) {
+        if (o->status & VER(0x2000, 0x800000)) {
             sp = D_006E7690[t][cond * 10 + w];
         } else {
             sp = D_006E72E0[t][cond * 10 + w];
         }
-        if (o->status & 0x80) {
+        if (o->status & VER(0x80, 0x20)) {
             sp = D_006E76C0[t];
         }
-        break;
-    case 0x80:
+    } else {
         sp = D_006E7210[cond][D_006E5944[(u16)o->weaponKind].unk1];
-        break;
     }
     /* Bit 0x8000: the value is a row of the per-character tables. */
     if (sp & 0x8000) {
-        if (o->status & 0x2000) {
+        if (o->status & VER(0x2000, 0x800000)) {
             sp = D_006E7630[sp & 0x7FFF][o->character];
         } else {
             sp = D_006E7280[sp & 0x7FFF][o->character];
@@ -4448,11 +3930,11 @@ s16 Char_GetTurnSpeed(DrawObjFull *o) {
     }
     /* Twice as much at 30 frames a second; scaled by the animation's speed. */
     sp *= (s16)(gOptions.halfRate ? 2 : 1);
-    if (!(f <= 0.0f)) {
+    if (f > 0.0f) {
         sp = sp * f;
     }
     /* With the buttons, or in motionKind 0x80, that is all. With the stick, fit the turn still to make. */
-    if (!(o->status & 0x2000)) {
+    if (!(o->status & VER(0x2000, 0x800000))) {
         return sp;
     }
     if (o->motionKind == 0x80) {
@@ -4475,23 +3957,22 @@ s16 Char_GetTurnSpeed(DrawObjFull *o) {
         if (flAbs(o->stickHeading - 0x8000 - o->rot[1]) <= sp) {
             sp = flAbs(o->stickHeading - 0x8000 - o->rot[1]);
         }
-        return sp;
-    }
-    d = o->stickHeading - o->rot[1];
-    if (d == -0x8000) {
-        d = 0x7FFF;
-    }
-    r = flAbs(d);
-    if (r < sp) {
-        sp = r;
-    } else if (r > 0x6000) {
-        sp *= 4;
-    } else if (r > 0x4000) {
-        sp *= 2;
+        break;
+    default:
+        d = o->stickHeading - o->rot[1];
+        d = d == -0x8000 ? 0x7FFF : d;
+        d = flAbs(d);
+        if (d < sp) {
+            sp = d;
+        } else if (d > 0x6000) {
+            sp *= 4;
+        } else if (d > 0x4000) {
+            sp *= 2;
+        }
+        break;
     }
     return sp;
 }
-#endif
 
 /* Turns the character on the spot: step 1 turns one way (heading down), step 2 the other, by Char_GetTurnSpeed each
    frame, with the turning animation (0x2003, or 0x2004 when that is already playing); with the stick the animation
@@ -5236,10 +4717,10 @@ void Char_StepScriptedOffset(Character *o) {
    answer is over (in File 2 also when the character's virus is at its limit). */
 #ifdef VERSION_F2
 #define PICK_UP_TIME_IS_UP(o) ((o)->timer1 == 0 || (u32)(o)->virus >= gVirusMax[(o)->character])
-#define PICK_UP_ANSWERED(o) (pickup_confirmation_ui_service(o) != 0)
+#define PICK_UP_ANSWERED(o) (Menu_RunPickUpQuestion(o) != 0)
 #else
 #define PICK_UP_TIME_IS_UP(o) ((o)->timer1 == 0)
-#define PICK_UP_ANSWERED(o) (pickup_confirmation_ui_service(o, 0) != 0)
+#define PICK_UP_ANSWERED(o) (Menu_RunPickUpQuestion(o, 0) != 0)
 #endif
 
 /* Picks up an item (pickUpItem, from Char_StartPickUp): the character bends for it at its height (or takes it from
@@ -5259,7 +4740,7 @@ void Char_StepScriptedOffset(Character *o) {
      4    online: gives up (piece 6) when another character took it; the server's yes goes on to 5, a no or the time
           running out to 6 (a time-out also lets go of the claim)
      5    an offline computer partner waits out timer1 and takes it (apply_inventory_admission); this machine's
-          player sees the pick-up screen (pickup_confirmation_ui_service) until it is answered; the time running
+          player sees the pick-up screen (Menu_RunPickUpQuestion) until it is answered; the time running
           out, or the giver leaving motionKind 0x15, presses the run button (0x10) for the player to close it
      6, 7 the rest of the animation from the take frame, then stands
    A request from outside (flag 0x400) makes this machine's player give the item up: it stands at once in piece 0,
@@ -5571,138 +5052,9 @@ void Char_StepTakeInHand(DrawObjFull *o) {
         break;
     }
 }
-/* Goes through a door: the character gets to the door's spot, plays the door's animation while the door opens, and
-   fades out for the room change.
-   Runs every frame while the character is in action 1, step 0x17 (both games' step tables; Zone_StepDoor sets it
-   up). You see the character open the door and step through. In: o, the character. Out: nothing.
-   Name: worked out from what it does.
-
-   Pieces (act[2]):
-     0     the spot and heading to reach (standPos, standHeading)
-     1-3   getting there (Char_StepToDoorSpot)
-     4     exactly there; the door's animation (from the table of door actions, by doorAction; blended in over 10
-           sixtieths of a second with the minus sign's other blend style after a side step, else over 2); a player
-           leaving its room tells the others; status bit 0x10000
-     5, 6  the animation plays, its own moves gathered and given to the bones (DOOR_ROOT, so the model stays in step
-           with the door); at the door's frame (by
-           motion set) the door model's program starts (the door opens); at the "open" frame a player gets its stop
-           status; when it ends, the character is moved by the gathered move and fades over 15 frames (at 30 a
-           second)
-     7     offline, a player waits for the fade and takes its partner through (Npc_TakePartnerThroughDoor); else it
-           stands (blend 20 frames)
-   Code note: a first draft, about half its machine code still different from the original in both games; the game
-   uses the original machine code meanwhile.
-
-   Games: Both games.
-   Versions: Japanese. */
-#ifdef NON_MATCHING
-void Char_StepDoor(DrawObjFull *o) {
-    f32 m[16];
-    f32 v[4];
-
-    /* For this frame: walls do not stop it, nothing can hit it, it moves as far as its animation does. */
-    o->moveFlags |= 0xD;
-    o->flags |= 0x10000;
-    o->unk31[1] = 0xFF;
-    if (Char_TakeMotionChange(o) != 0) {
-        o->act[2] = 0;
-    }
-    switch (o->act[2]) {
-    case 0:
-        o->act[2]++; /* on to the next piece */
-        /* What others see it doing: 0x38, "being moved to a spot (a door's, or one a script gives)". */
-        o->motionKind = 0x38;
-        o->startingMotion = 1; /* 1 while a special animation is being started */
-        Char_SaveStart(o); /* remember where it stands as this begins */
-        o->motionSpeed = 1.0f; /* animations play at normal speed */
-        o->moveStart[0] = o->standPos[0];
-        o->moveStart[2] = o->standPos[2];
-        o->moveStart[1] = o->pos[1];
-        o->moveHeading = o->standHeading;
-        Char_StepToDoorSpot(o, 1);
-        return;
-    default:
-        if (Char_StepToDoorSpot(o, 1) != 0) {
-            o->act[2] = 4;
-            o->motionKind = 10;
-        }
-        break;
-    case 4:
-        o->act[2]++; /* on to the next piece */
-        o->motionKind = 10;
-        o->pos[0] = o->moveStart[0];
-        o->pos[1] = o->moveStart[1];
-        o->pos[2] = o->moveStart[2];
-        o->rot[1] = o->moveHeading;
-        o->motionSpeed = 1.0f; /* animations play at normal speed */
-        /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
-        or_primary_motion_track_flags_82(o);
-        if (o->motion == 0x201C || o->motion == 0x201B) {
-            Char_StartMotion(o, D_006E78F0[o->doorAction].motion, 0.0f, -10.0f);
-        } else {
-            Char_StartMotion(o, D_006E78F0[o->doorAction].motion, 0.0f, 2.0f);
-        }
-        if (o->atDoor != 0 && o->type == 0) {
-            announce_own_player_left_room(o->kind); /* tell the other players' machines it has left its room */
-        }
-        o->status |= 0x10000;
-        break;
-    case 5:
-        o->act[2]++; /* on to the next piece */
-        o->moveSum[0] = 0;
-        o->moveSum[1] = 0;
-        o->moveSum[2] = 0;
-        DOOR_ROOT(o);
-        break;
-    case 6:
-        if (Motion_PassesFrame(o, 0, D_006E78F0[o->doorAction].frame[o->motionGroup],
-                o->motionSpeed) != 0) {
-            Actor_StartDoorModelProgram(o, o->doorModel);
-        }
-        if (o->type == 0 && Motion_PassesFrame(o, 0, D_006E78F0[o->doorAction].open,
-                o->motionSpeed) != 0) {
-            Char_SetStopStatus(o);
-        }
-        if ((s8)Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
-            flmatInit(m);
-            Mtx_SetAngles(0, o->rot[1], 0, (Mat44 *)m);
-            flvecApplyMat33(v, o->moveSum, m);
-            o->pos[0] += v[0];
-            o->pos[1] += v[1];
-            o->pos[2] += v[2];
-            o->act[2]++; /* on to the next piece */
-            Char_StartColorFade(o, 0xFF, gOptions.halfRate != 0 ? 15 : 30);
-            o->unk4E4[0] = 0;
-            o->unk4E4[1] = 0;
-            o->unk4E4[2] = 0;
-            break;
-        }
-        DOOR_ROOT(o);
-        break;
-    case 7:
-        if (is_session_offline() == 1 && o->type == 0) {
-            if (o->fadeTime == 0) {
-                Npc_TakePartnerThroughDoor(o);
-            }
-            break;
-        }
-        o->motionKind = 0; /* what others see it doing: nothing special */
-        o->actionFlags &= ~1; /* flag 1 off: it is no longer tilting to the ground */
-        /* Back to action 1 (moving about normally), standing. */
-        o->act[0] = 1;
-        o->act[1] = 0;
-        o->act[2] = 1;
-        o->act[3] = 0;
-        Char_SaveStart(o); /* remember where it stands as this begins */
-        Char_StartMotion(o, 0x2050, 0.0f, 20.0f); /* the standing animation, blended in over 20 frames */
-        Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
-        break;
-    }
-}
-#endif
-#ifdef NON_MATCHING /* first draft; 184 instructions differ (original: 319) */
-
-/* NOT USED BY FILE 2: its own is in game/player/walk_through_door_steps_f2.c. */
+#ifdef VERSION_F1
+#pragma push
+#pragma optimization_level 4
 /* Gets the character to a door's spot by sliding it there smoothly while it turns to the door's heading. With status
    bit 0x80 it walks there over 8 frames (about a quarter of a second at 30 a second). Within 40 game units it plays
    the door's animation and slides there over the same 8 frames (16 only at 60 a second); further away it side-steps
@@ -5713,25 +5065,23 @@ void Char_StepDoor(DrawObjFull *o) {
    Name: worked out from what it does.
 
    Pieces (act[2]): 0 chooses; 0xF0 the short slide; 0xF1 the slide over the animation.
-   Code note: a first draft, more than half its machine code still different from the original; the game uses the
-   original machine code meanwhile.
+   match: optimisation level 4, and the door actions that take the usual way are listed beside the default.
 
    Games: File 1 only.
    Versions: Japanese. */
 s32 Char_SlideToDoorSpot(DrawObjFull *o) {
     f32 d[3];
-    CmMotRef ref;
     CmMotInfo info;
+    CmMotRef ref;
     f32 n;
+    f32 near;
     s16 m;
     u32 w;
 
     switch (o->act[2]) {
     case 0:
-        o->moveSum[0] = o->pos[0];
-        o->moveSum[1] = o->pos[1];
-        o->moveSum[2] = o->pos[2];
-        FIELD(o, s16, 0xC4E) = o->rot[1];
+        *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
+        o->easeHeading = o->rot[1];
         if (o->status & 0x80) {
             Char_StartMotion(o, 0x2003, 0.0f, -16.0f);
             o->timer3 = gOptions.halfRate != 0 ? 8 : 16;
@@ -5739,10 +5089,20 @@ s32 Char_SlideToDoorSpot(DrawObjFull *o) {
             break;
         }
         switch (o->doorAction) {
+        case 1:
+        case 3:
+        case 5:
+        case 9:
+        case 0x21:
+        case 0x27:
+        case 0x2A:
+        case 0x2E:
         default:
             m = 0x201B;
+            near = 40.0f;
             if ((u16)((s16)Geom_HeadingTo(o->pos, o->moveStart) - o->moveHeading) < 0x8000) {
                 m = 0x201C;
+                near = 40.0f;
             }
             break;
         case 2:
@@ -5753,67 +5113,65 @@ s32 Char_SlideToDoorSpot(DrawObjFull *o) {
         case 0x28:
         case 0x13:
             m = 0x201C;
-            if (!((u16)((s16)Geom_HeadingTo(o->pos, o->moveStart) - o->moveHeading) < 0x8001)) {
+            near = 40.0f;
+            if ((u16)((s16)Geom_HeadingTo(o->pos, o->moveStart) - o->moveHeading) > 0x8000) {
                 m = 0x201B;
+                near = 40.0f;
             }
             break;
         }
         d[0] = o->moveStart[0] - o->pos[0];
         d[1] = o->moveStart[1] - o->pos[1];
         d[2] = o->moveStart[2] - o->pos[2];
-        if (flAbs(flvecCalcLength(d)) <= 40.0f) {
+        if (!(flAbs(flvecCalcLength(d)) <= near)) {
+            Char_StartMotion(o, m, 0.0f, 2.0f);
+            w = *(u32 *)&D_006E78F0[o->doorAction];
+            if (w & 0xF000) {
+                ref = *(CmMotRef *)Char_GetMotionRef(o, w & 0xFFFF);
+                Char_UnpackMotionRef(o, &info, &ref);
+                Player_StartOwnMotion(
+                    o, info.frame1, 1, 0.0f, -1.0f * o->motionTracks[0].endFrame);
+                o->motionTracks2[1].endFrame = 0.0f;
+            } else if (w & 0xFFF) {
+                Player_StartOwnMotion(
+                    o, w & 0xFFF, 1, 0.0f, -1.0f * o->motionTracks[0].endFrame);
+                o->motionTracks2[1].endFrame = 0.0f;
+            }
+            o->timer3 = gOptions.halfRate != 0 ? o->motionTracks[0].endFrame / 2.0f : o->motionTracks[0].endFrame;
+            o->act[2] = 0xF1;
+        } else {
             Char_StartMotion(o, D_006E78F0[o->doorAction].motion, 0.0f, -16.0f);
             o->timer3 = gOptions.halfRate != 0 ? 8 : 16;
             o->act[2] = 0xF0;
-            break;
         }
-        Char_StartMotion(o, m, 0.0f, 2.0f);
-        w = *(u32 *)&D_006E78F0[o->doorAction];
-        if (w & 0xF000) {
-            ref = *Char_GetMotionRef(o, w & 0xFFFF);
-            Char_UnpackMotionRef(o, &info, &ref);
-            Player_StartOwnMotion(o, info.frame1, 1, 0.0f, -1.0f * o->motionTracks[0].endFrame);
-            FIELD(o, s32, 0x388) = 0;
-        } else if (w & 0xFFF) {
-            Player_StartOwnMotion(o, w & 0xFFF, 1, 0.0f, -1.0f * o->motionTracks[0].endFrame);
-            FIELD(o, s32, 0x388) = 0;
-        }
-        if (gOptions.halfRate != 0) {
-            o->timer3 = o->motionTracks[0].endFrame / 2.0f;
-        } else {
-            o->timer3 = o->motionTracks[0].endFrame;
-        }
-        o->act[2] = 0xF1;
         break;
     case 0xF0:
     case 0xF1:
         if (o->timer3 != 0) {
-            if (o->act[2] == 0xF1) {
-                if (gOptions.halfRate != 0) {
-                    n = o->motionTracks[0].endFrame / 2.0f;
-                } else {
-                    n = o->motionTracks[0].endFrame;
-                }
-            } else {
+            switch (o->act[2]) {
+            case 0xF0:
                 n = gOptions.halfRate != 0 ? 8 : 16;
+                break;
+            case 0xF1:
+                n = gOptions.halfRate != 0 ? o->motionTracks[0].endFrame / 2.0f : o->motionTracks[0].endFrame;
+                break;
             }
             o->timer3--;
             interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, n - o->timer3, n);
-            Angle_Ease(&o->rot[1], &FIELD(o, s16, 0xC4E), &o->moveHeading, n - o->timer3, n);
+            Angle_Ease(&o->rot[1], &o->easeHeading, &o->moveHeading, n - o->timer3, n);
             if (o->timer3 == 0) {
-                o->pos[0] = o->moveStart[0];
-                o->pos[1] = o->moveStart[1];
-                o->pos[2] = o->moveStart[2];
+                *(Vec3 *)o->pos = *(Vec3 *)o->moveStart;
                 o->rot[1] = o->moveHeading;
                 return 1;
             }
         }
-        Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
-        o->unk4E4[0] = 0;
-        o->unk4E4[1] = 0;
-        o->unk4E4[2] = 0;
+        Actor_AdvanceMotionTracks(o, 1.0f);
+        o->rootMove[0] = 0;
+        o->rootMove[1] = 0;
+        o->rootMove[2] = 0;
         break;
     }
     return 0;
 }
+#pragma pop
 #endif

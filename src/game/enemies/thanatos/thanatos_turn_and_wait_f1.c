@@ -78,7 +78,7 @@ void Thanatos_TurnAndWaitStep(Thing *t) {
    saved (the place in the three numbers at 0xD14, the heading at 0xD4C). In rooms 80 and 86 (0x50 and 0x56) a table
    (D_0023B2EE in room 80, D_0023B310 in room 86), read at the route point number kept at 0xD6C, picks step 0 (walk at
    it) when the entry is 1, else step 1 (Thanatos_JumpInRoomStep, a jump to another level); elsewhere it is step 0.
-   Called by func_006C0220 (action 1, step 4, still in machine code) when it reaches its jump spot.
+   Called by Thanatos_StepGoToSpot (action 1, step 4) when it reaches its jump spot.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -109,7 +109,7 @@ void func_006C0840(Thing *t) {
 
 /* Whether its route point (goalPos) is the place it saved (the three numbers at 0xD14, which func_006C0840 starts
    it from). Out: 1 when the two are the same place, else 0.
-   Called by func_006C0220 (action 1, step 4, still in machine code).
+   Called by Thanatos_StepGoToSpot (action 1, step 4).
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -157,20 +157,8 @@ void Thanatos_Wait(Thing *t) {
     PlayerFlag_Put(0x50, 1, 0);
 }
 
-#ifdef NON_MATCHING   /* 5 of 89 instructions differ: the original leaves the delay slot of the second room test empty
-                         and fills that of the "behind" test */
-/* Where to stand for a door, and the rest of the block. */
-typedef struct {
-    u8 pad0[0xABC];
-    f32 unkABC[3]; /* 0xABC */
-    f32 unkAC8[2]; /* 0xAC8 */
-    f32 unkAD0[2]; /* 0xAD0 */
-} V6C0BE0;
-
 s32 Enemy_IsRunByThisMachine(Thing *t);
-s32 Enemy_FindNextRouteDoorPose(DrawObjFull *t, s8 *a, s16 *b, Vec3 *c);
-
-s32 Enemy_FindNextRouteDoorPose(DrawObjFull *o, s8 *edge, s16 *frame, Vec3 *pos);
+s8 Enemy_FindNextRouteDoorPose(Thing *t, s8 *id, s32 *yaw, Vec3 *pos);
 
 /* After a wait, should Thanatos head for a door? It finds the next door on its route (Enemy_FindNextRouteDoorPose
    fills in where to stand, standPos at 0xABC, and two more numbers at 0xAC8 and 0xAD0) and compares the level it
@@ -185,7 +173,6 @@ s32 Enemy_FindNextRouteDoorPose(DrawObjFull *o, s8 *edge, s16 *frame, Vec3 *pos)
    Games: File 1 only.
    Versions: Japanese. */
 s32 Thanatos_CompareFloorWithDoor(Thing *t) {
-    V6C0BE0 *v = (V6C0BE0 *)t;
     s16 i;
     s8 mine;
     s8 theirs;
@@ -202,34 +189,36 @@ s32 Thanatos_CompareFloorWithDoor(Thing *t) {
             return 0;
         }
     }
-    if (Enemy_FindNextRouteDoorPose((Character *)t, (s8 *)v->unkAD0, (s16 *)v->unkAC8, (Vec3 *)v->unkABC) == 0) {
+    if (Enemy_FindNextRouteDoorPose(t, &t->doorId, &t->standHeading, (Vec3 *)t->standPos) == 0) {
         return 0;
     }
-    if (t->room == 0x56 || t->room == 0x50) {
-    } else {
-        return 1;
-    }
-    mine = Thanatos_GetRoomFloorBand(t->room, t->pos);
-    theirs = Thanatos_GetRoomFloorBand(t->room, v->unkABC);
-    if (mine == -1 || theirs == -1) {
+    switch (t->room) {
+    case 0x50:
+    case 0x56:
+        mine = Thanatos_GetRoomFloorBand(t->room, t->pos);
+        theirs = Thanatos_GetRoomFloorBand(t->room, t->standPos);
+        if (mine == -1 || theirs == -1) {
+            return 0;
+        }
+        if (mine == theirs) {
+            return 1;
+        }
+        if (mine < theirs) {
+            return 2;
+        }
+        if (mine > theirs) {
+            return 3;
+        }
         return 0;
-    }
-    if (mine == theirs) {
-        return 1;
-    }
-    if (mine < theirs) {
-        return 2;
-    }
-    result = 0;
-    if (theirs < mine) {
-        result = 3;
+    default:
+        result = 1;
     }
     return result;
 }
-#endif
 
-/* Action 7, going for its target: runs its step (the table D_0023B290: step 0 at 0x006C2410, still in machine code;
-   step 1 Thanatos_JumpInRoomStep) and sets player flag 0x50 (not known yet). With no target it chooses again.
+/* Action 7, going for its target: runs its step (the table D_0023B290: step 0
+   Thanatos_JumpHigherInRoomStep, step 1 Thanatos_JumpInRoomStep) and sets player flag 0x50 (not known yet). With no
+   target it chooses again.
    Runs every frame it is in action 7, from its action table.
    Name: worked out from what it does.
    Games: File 1 only.

@@ -1,6 +1,6 @@
 /* FILE 1 ONLY | game > player > recovery_prompt_f1.c */
-/* Three room jobs of File 1: a new game's random flags, the first visit of a room pair (where a Leechman comes and
-   goes), and the script's offer to cure this player's poison.
+/* Four room jobs of File 1: a new game's random flags, the first visit of a room pair (where a Leechman comes and
+   goes), the script's offer to cure this player's poison, and a menu where the player enters a code.
 
    Games: File 1 only.
    Versions: Japanese. */
@@ -15,6 +15,23 @@
 #include "game_player_f1_decls.h"
 #include "recovery_prompt_f1_decls.h"
 #include "world_state.h"
+
+/* Says whether flag number `n` is on in the row of flags `flags` (32 flags to a word; not 0 when it is on).
+   Name: zm2283145's, a guess from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
+static inline u32 FlagCode_TestBit(u32 *flags, u32 n) {
+    return (1 << (n & 0x1F)) & flags[n >> 5];
+}
+
+/* As FlagCode_TestBit, with the word read first: the original has both orders, and each caller needs its own.
+   Name: zm2283145's, a guess from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
+static inline u32 FlagCode_Test(u32 *flags, u32 n) {
+    u32 w = flags[n >> 5];
+    return w & (1 << (n & 0x1F));
+}
 
 /* The room pair table (see Room_StartPairCurveOnce); the fourth byte says how a new game seeds the pair's flag:
    0 not at all, 1 as a player flag, 2 in player flag blocks 6 and 7, 3 rolled to 0 or 1 first. */
@@ -185,6 +202,104 @@ void Job_AskThenRecoverPlayer(Job *j) {
     case 3:
         Job_Clear(j);
         Actor_QueueReaction(o, 0);
+        break;
+    }
+}
+
+/* Runs the code menu while the room offers it (bit 22 of the second event flag word): confirm, edit, then compare
+   the digits with the code picked by player flags args[3]/args[4] (setting event flag args[0]) or with the shared
+   code (setting args[0] + 1). Each flag is set only once; the message after says which. Our player being busy ends it.
+   Name: a guess from what it does, not checked.
+   Games: File 1 only.
+   Versions: Japanese. */
+void Job_RunCodeMenuForTwoFlags(FlagCodeJob *j) {
+    s32 had;
+    s32 kind;
+    s32 n;
+
+    if (gPlayers[gGame.playerNo].status & 0x20000) {
+        j->step = 5;
+        RoomCamera_ReleaseForced();
+    }
+    gGame.unkB9 = 3;
+    had = 0;
+    if (FlagCode_Test(gEventFlags, j->args[0])) {
+        had = 1;
+    } else if (FlagCode_Test(gEventFlags, j->args[0] + 1)) {
+        had = 2;
+    }
+    switch (j->step) {
+    case 0:
+        j->step++;
+        Camera_ForceRoomCamera(j->args[1], 0xFFFF);
+        if (!(gEventFlags[1] & 0x400000)) {
+            j->step = 6;
+            j->time = 0x3C;
+            TimedText_ShowMode0((u16)(j->args[2] + 9), 0x3C);
+            return;
+        }
+        Prompt_StartChoice((SideJob *)j, 1);
+        j->cursor = j->digit[0] = j->digit[1] = j->digit[2] = j->digit[3] = 0;
+        CodeEntry_WriteCellsWithLetters(j);
+        Prompt_ShowMessageAndConfirm(j->args[2] + had, 1);
+        break;
+    case 1:
+        if (Prompt_StepChoice((SideJob *)j, 2, 5) == 2) {
+            Prompt_ShowMessage(j->args[2] + 4, 1);
+            Prompt_DrawLines(D_0070E2A4, 1, 1, 0x50, 0x198);
+        } else {
+            Prompt_ShowMessageAndConfirm(j->args[2] + had, 1);
+        }
+        break;
+    case 2:
+        CodeInput_EditDigits(j, 9, 5, j->args[2] + 4);
+        break;
+    case 3:
+        kind = 0;
+        if (FlagCode_TestBit((u32 *)&gWorldState, j->args[3])) {
+            kind = 1;
+        } else if (FlagCode_TestBit((u32 *)&gWorldState, j->args[4])) {
+            kind = 2;
+        }
+        if (j->digit[0] == D_006D4F40[kind][0] && j->digit[1] == D_006D4F40[kind][1] &&
+            j->digit[2] == D_006D4F40[kind][2] && j->digit[3] == D_006D4F40[kind][3]) {
+            j->step = 5;
+            if (had != 1) {
+                EvFlag_PutAsOurs(j->args[0], 1);
+                had = 7;
+                request_bank2_sound_remapped(NULL, 0x4F);
+            } else {
+                had = 6;
+            }
+        } else if (j->digit[0] == D_006D4F40[3][0] && j->digit[1] == D_006D4F40[3][1] &&
+                   j->digit[2] == D_006D4F40[3][2] && j->digit[3] == D_006D4F40[3][3]) {
+            j->step = 5;
+            if (had != 2) {
+                EvFlag_PutAsOurs(j->args[0] + 1, 1);
+                had = 8;
+                request_bank2_sound_remapped(NULL, 0x4F);
+            } else {
+                had = 6;
+            }
+        } else {
+            had = 5;
+            j->step = 4;
+        }
+        TimedText_ShowMode0((u16)(j->args[2] + had), 0x3C);
+        break;
+    case 6:
+        if (--j->time > 0) {
+            break;
+        }
+    case 4:
+    case 5:
+        n = j->args[1];
+        if (n != 0xFF && gRoomCamerasCurrent[0] == n) {
+            gForcedCameraTime[0] = 0;
+            gRoomCameraUse[gRoomCamerasCurrent[0]].used = 0;
+        }
+        Actor_QueueReaction(&gPlayers[gGame.playerNo], 0);
+        Job_Clear((Job *)j);
         break;
     }
 }

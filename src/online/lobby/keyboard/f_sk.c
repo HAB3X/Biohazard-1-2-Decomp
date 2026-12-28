@@ -463,7 +463,9 @@ void SoftKeyboard_set(int type, u8 mode, u16 maxLen, char *text) {
     sk_skb_exec();
     sk_kbd_act_exec();
     sk_conv_init(text);
+#if !(defined(NETFRONT_REGIONAL) && defined(VERSION_F2))
     comkan_init();
+#endif
     /* Clear the USB keyboard's state and set how a held USB key repeats (a wait of 20, then every 4, in the USB
        keyboard library's own time steps). */
     memset(&lpSKey->usbKey, 0, SK_USB_STATE_SIZE);

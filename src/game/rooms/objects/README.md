@@ -57,8 +57,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Grid_DecrementCount` | Counts one character fewer on room object id, not below 0 |
 | `Grid_HasCapacity` | Says whether room object id can take one more character: 1 when it is in use, not moving (flag 2 clear) and below its type's limit, else 0 |
 
-Drafts that do not match the game yet: `Grid_IsPushPathFree`, `Grid_AddCollision`.
-
 ### [grid_find_by_id_f2.c](grid_find_by_id_f2.c)
 
 **File 2 only.**
@@ -84,7 +82,16 @@ Drafts that do not match the game yet: `Grid_IsPushPathFree`, `Grid_AddCollision
 
 | Function | What it does |
 |---|---|
-| `Grid_GetPos` | Where slot s's thing stands: the room's origin plus its cells (50 units each), centred on what it takes up |
+| `Grid_GetPos` | Works out where room object s stands in the room, into out: the middle of the grid squares it takes up |
+| `Grid_SetClimbStart` | Sets where a character has to stand to climb onto an object: before its side, not too near a corner |
+
+### [grid_is_push_path_free_f1.c](grid_is_push_path_free_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Grid_IsPushPathFree` | Whether the grid object in slot id can move one cell towards dir (1 +y, 2 +x, 4 -y, 8 -x): the strip of mask cells it would enter is free and no other object ... |
 
 ### [grid_load_f2.c](grid_load_f2.c)
 
@@ -126,8 +133,6 @@ Drafts that do not match the game yet: `Grid_IsPushPathFree`, `Grid_AddCollision
 | `RoomObjects_UpdateStanders` | Works out who stands on each room object: clears every object's standers (byte 0x19), then gives each player in play with mark 0x01000000 in its status ... |
 | `RoomObjects_ResetUnwatched` | Ends the pushes on every room object in a room no player is in (as Grid_ResetPush, without moving the model): it clears flags 0x80 and 2 and the push bytes ... |
 | `Grid_CanPushFromCell` | Is the grid square next to pos, in push direction dir, free? dir is one of four marks: 1 towards +z (the room's front to back), 2 towards +x (across), 4 ... |
-
-Drafts that do not match the game yet: `Grid_GetSideAreaQuads`.
 
 ### [grid_placements_f2.c](grid_placements_f2.c)
 
@@ -208,8 +213,8 @@ Drafts that do not match the game yet: `Grid_GetSideAreaQuads`.
 |---|---|
 | `Grid_GetFootprintCorners` | The four corners (x, z) of the area round room object s, into out: its own size in squares, turned the way it faces, with each corner moved 10 game units ... |
 | `Grid_LoadGrid` | Loads the room's object grid from room data d when the room is entered: its corner, size, the squares the room itself blocks, and its eight marked squares ... |
-| `Grid_ResolveRotatedCells` | The squares room object s takes up for the way it faces, as four numbers measured from its own square: first column, first row, end column, end row (from ... |
-| `Grid_GetPos` | Where room object s stands, into out: the grid's corner plus its squares (50 game units each), at the middle of the squares it takes up |
+| `Grid_ResolveRotatedCells` | The squares room object s takes up for the way it faces, measured from its own square (from D_006EF480, the place shapes: one row per shape, one entry per turn) |
+| `Grid_GetPos` | Works out where room object s stands in the room, into out: the middle of the grid squares it takes up |
 | `Grid_UpdatePos` | Moves room object s, and its model, to where its squares say it stands; finds the floor under it, and moves its own area along |
 | `Grid_MakeAreas` | Makes the areas (zones) round room object s again, by what its kind asks for: an area round it to push it from (zone kind 0x81, for a kind that can be pushed ... |
 | `Grid_AddCollision` | Gives room object s solid walls, so characters cannot walk through it: a box over its squares, made of eight wall triangles (two for each side) |
@@ -238,8 +243,6 @@ Drafts that do not match the game yet: `Grid_GetSideAreaQuads`.
 | `Grid_Disable` | Takes room object id out of the room: clears its placed flag, puts its model slot's resting pose back, frees the model and the object's three areas (the places ... |
 | `Grid_EntryHalfHeight` | How far player t climbs to get onto room object id: half the steps (of 50 game units) from t's level up to the object's top (d) |
 | `Grid_ExitHalfHeight` | How far player t climbs down from the room object under it: half its level above the floor (in steps of 50 game units) |
-
-Drafts that do not match the game yet: `Grid_RebuildOccupancy`.
 
 ### [objects_f2.c](objects_f2.c)
 
@@ -289,6 +292,28 @@ Drafts that do not match the game yet: `Grid_RebuildOccupancy`.
 | `RoomModel_UpdatePushed` | Updates the model of a thing: starts it moving when a push begins, with its place in the grid and the message for the others, and keeps the thing where the ... |
 | `RoomModel_StepPushed` | Moves a thing by 50 units the way it is pushed: faster for a strong character, and faster still for two |
 | `ModelTask_MoveByKeys` | Moves a model of the room up and down by a table of keys, two keys' frames at a time at the half frame rate, with a sound at both ends |
+
+### [room_model_start_f2.c](room_model_start_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Flags_HasBit` | Whether a bit of a half-word is set |
+| `RoomModel_StartDoorProgram` | Moves a door's model with the character or enemy that goes through it: takes the door's switch record and starts the program (a list of moves) that its door ... |
+
+### [room_object_push_f2.c](room_object_push_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Turn` | Turns a direction round, or makes it longer |
+| `GridRecord_GetPosition` | Works out where a room object stands: the grid's corner plus 50 game units a square and 25 a half square |
+| `func_0063E440` | How far a room object's item (the thing it carries) must move to stand 51 game units from the object's place, on the ground only |
+| `Dir_ToBits` | Returns a bit for the side a direction points to on each axis: 1 +z, 2 +x, 4 -z, 8 -x |
+| `Grid_FindBlockedSides` | Tells whether a move away from a room object would push the character into a wall: returns the sides the move points to that have a wall next to them ... |
+| `func_0063E650` | How far a character must move to stand clear of a room object: off the nearest side with no wall next to it, 11 game units beyond its edge |
 
 ### [test_grid_slot_edge_free_f2.c](test_grid_slot_edge_free_f2.c)
 

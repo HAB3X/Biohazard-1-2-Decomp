@@ -121,7 +121,7 @@ void CnfWork_DrawBackground(void) {
    Games: File 2 only.
    Versions: Japanese. */
 void CnfWork_Draw(void) {
-    if (gNetCnfWork->scrollBgOn != 0) {
+    if (F2_WEST(gNetCnfWork->scrollBgOn, *(s32 *)gNetCnfWork->unk158) != 0) {
         CnfWork_DrawBackground();
     }
     if (!(gNetCnfWork->unkE & 2)) {
@@ -407,6 +407,14 @@ s32 NetFront_ModeStart(void) {
         gNetCnfWork->unk15 = 0;
         gNetCnfWork->unkC = 0;
         gNetCnfWork->unkC = 0;
+#if defined(NETFRONT_REGIONAL)
+        {
+            /* a word the US and PAL discs keep after gNetCnfWork; what it holds is not known */
+            extern s32 D_us_006E9458;
+
+            D_us_006E9458 = 0;
+        }
+#endif
         if (gNetCnfWork->unk88[0] == 0) {
             memset(gNetCnfWork->unk88, 0, sizeof(gNetCnfWork->unk88));
             sprintf(gNetCnfWork->unk88, D_005FCFC0);
@@ -654,7 +662,7 @@ s32 CnfWork_Connect(void) {
 s32 func_005CA660(void) {
     u8 *file = CNFile;       /* match: the file's address is taken first */
 
-    if ((s8)CNFile[0xC81] == 2) {
+    if ((s8)CNFile[F2_WEST(0xC81, 0xE10)] == 2) {
         gNetCnfWork->unk12 = 1;
         gNetCnfWork->unkC = 0;
         gNetCnfWork->unkC = 0;
@@ -663,7 +671,7 @@ s32 func_005CA660(void) {
         gNetCnfWork->unkC = 1;
     }
     gNetCnfWork->unk10 = 1;
-    return (s8)file[0xC81];
+    return (s8)file[F2_WEST(0xC81, 0xE10)];
 }
 
 /* Mode 0x23: opens KDDI's start page (CRS-top.jsp) in the web browser and waits for

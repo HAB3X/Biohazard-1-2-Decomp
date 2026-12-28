@@ -40,8 +40,8 @@ extern u32 D_00710C00[][3];             /* the grid's squares taken this frame: 
 extern u32 D_00711080[96][3];           /* the grid's squares the room itself takes (walls, fixed furniture) */
 extern f32 D_00395EA4[];                /* the height of the grid's floor, in game units */
 /* gNpcPool, gEnemyPool: the NPC and enemy records, read here only for their front part (Occupant) */
-extern u8 gNpcPool[10][0x1170];
-extern u8 gEnemyPool[50][0xD90];
+extern u8 gNpcPool[10][NPC_SIZE];
+extern u8 gEnemyPool[50][ENEMY_SIZE];
 
 /* Marks the grid squares under one character's footprint (eight points round it), when it stands on the grid's floor
    level (less than 50 game units above it). A taken square is marked in D_00710C00: row cell[0], and in that row's

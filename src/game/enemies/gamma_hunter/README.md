@@ -34,7 +34,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `GammaHunter_IdleStep` | Action 1, step 3: the gamma hunter stands still (treading water when it swims) for one play of its idle motion, then chooses its next action toward its target |
 | `GammaHunter_Attack` | Action 2, attacking: runs the attack step the gamma hunter is in, from the table jtbl_006D6280 (its list of attack steps; the step list is at the top of this ... |
-| `GammaHunter_BehindAttackStep` | Action 2, step 0: the gamma hunter turns to face its target and leaps up at it in one attack motion (0xF), with its attack sound (0x4D in File 1, 0x4E in File ... |
+| `GammaHunter_LeapAttackStep` | Action 2, step 0: the gamma hunter turns to face its target and leaps up at it in one attack motion (0xF), with its attack sound (0x4D in File 1, 0x4E in File ... |
 | `GammaHunter_LungeFromWaterStep` | Action 2, step 1: the gamma hunter lunges out of the water at a player on the bank |
 | `GammaHunter_StepSwallowPull` | Action 2, step 2: after its lunge from the water caught a player, the gamma hunter drags the player into the water |
 | `GammaHunter_SwipeStep` | Action 2, step 7: the gamma hunter swipes at the target close in front of it (motion 0x10) with its swipe sound (0x6A), then idles (action 1, step 3) |
@@ -96,10 +96,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `func_005817F0` | Action 4, step 3: the gamma hunter lies in its second lying motion (0x2F) until its wait ends, then gets up (action 4, step 4) |
+| `GammaHunter_LieDownAgainStep` | Action 4, step 3: the gamma hunter lies in its second lying motion (0x2F) until its wait ends, then gets up (action 4, step 4) |
 | `GammaHunter_GetUpStep` | Action 4, step 4: the gamma hunter gets up with its second get-up motion (0x31) |
 | `GammaHunter_GetUpTurnedStep` | Action 4, step 1: the gamma hunter gets up with its first get-up motion (0x2E), first turned half round when it lay in its first lying motion (0x2C) |
-| `func_00581BA0` | Action 4, step 6: the gamma hunter lies in its third lying motion (0x32), first turned half round when it fell in motion 0x28, until its wait ends, then gets ... |
+| `GammaHunter_LieDownLastStep` | Action 4, step 6: the gamma hunter lies in its third lying motion (0x32), first turned half round when it fell in motion 0x28, until its wait ends, then gets ... |
 
 ### [gamma_hunter_knockback_fly.c](gamma_hunter_knockback_fly.c)
 
@@ -158,7 +158,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `GammaHunter_TryStepByWater` | Starts an attack or a leap when its target is on the other side of the water's edge from it |
+| `GammaHunter_TryLeapByWater` | Starts an attack or a leap when its target is on the other side of the water's edge from it |
 
 ### [gamma_hunter_water_lunge_f2.c](gamma_hunter_water_lunge_f2.c)
 
@@ -190,6 +190,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `GammaHunter_WalkRoute` | Action 1, step 1: the gamma hunter walks (motion 4) or swims (motion 5) along its route, until its wait ends (then it moves about again), it spots a target ... |
+
+### [select_actor_surface_variant_transition_from_f1.c](select_actor_surface_variant_transition_from_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `GammaHunter_TryLeapByWater` | Starts a leap or a lunge when the water's edge lies between the gamma hunter and its target, or now and then on land |
 
 ### [shared_actions.c](shared_actions.c)
 

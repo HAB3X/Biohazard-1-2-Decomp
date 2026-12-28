@@ -480,10 +480,10 @@ void Player_Action2Steps0FAnd10(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x80; /* what others see it doing: number 0x80 (not named yet) */
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, CHR(0xD10)) = 1;
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        FIELD(o, u8, 0xD32) = 1;
+        FIELD(o, u8, CHR(0xD32)) = 1;
         Char_SaveStart(o); /* remember where it stands as this begins */
         o->act[2]++; /* on to the next piece */
         /* The animation must not move it this frame. */

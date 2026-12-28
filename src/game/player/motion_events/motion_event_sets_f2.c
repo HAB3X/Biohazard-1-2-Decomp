@@ -32,7 +32,7 @@
 #include "game_not_sorted_yet_decls.h"
 
 void MotEvent_Attack(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
-void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
+void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, u16 b, s32 c, f32 speed);
 void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
 void request_sound_on_frame_crossing(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
 void Actor_SoundAtFrame(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);

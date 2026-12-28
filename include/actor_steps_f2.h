@@ -26,7 +26,7 @@ typedef struct {
 extern ActorSpeed gEnemySpeeds[];           /* per speed row (Enemy.speedRow) */
 s32 Enemy_IsRunByThisMachine(Thing *t);
 void Enemy_SendChangedMessage(Thing *t, s32 a);
-s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
+s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 void Zombie_StartWander(Thing *t);
 
 /* Character action phases. */

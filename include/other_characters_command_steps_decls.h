@@ -10,7 +10,7 @@ void classify_command_admission_or_tick_room8(Npc *n);
 void Npc0C_Update(Npc *n);
 void Npc26_Update(Npc *n);
 void func_006A5610(Npc *n);
-void func_006A5620(Npc *n);
+void Npc79_WalkRoute(Npc *n);
 void func_006A5630(Npc *n);
 void func_006A5650(void);
 void gate_actor_6c_command_adapter(Npc *n);

@@ -462,6 +462,7 @@ char D_007526E0[32] = "\144\145\155\157\134\163\045\060\062\144\060\061\060\060\
 
 char D_00752700[32] = "\144\145\155\157\134\163\045\060\062\144\060\060\060\060\141\056\141\144\170";
 
+char D_00753B38[] = "%s/r%03d.sto";
 char D_00753B50[24] = "data/rom/scene/obj_set";
 
 char D_00755000[48] = "data/rom/scene/item_msg/pit_comn.dat";
@@ -471,3 +472,20 @@ char D_00755030[40] = "data/rom/scene/item_msg/pit_s%03d.dat";
 char D_0070DDD0[24] = "\045\163\202\360\216\147\227\160\202\265\202\334\202\265\202\275";
 
 char D_007552A0[16] = "Y:%d";
+
+/* Three orders of pictures for a moving object of a room; 255 ends each. */
+u8 D_0073E3F8[11] = { 80, 78, 80, 81, 82, 81, 80, 83, 84, 85, 255 };
+u8 D_0073E408[15] = { 80, 81, 82, 81, 83, 84, 85, 86, 91, 89, 88, 87, 88, 89, 255 };
+u8 D_0073E418[9] = { 80, 81, 82, 81, 80, 83, 84, 85, 255 };
+
+/* Zone_StartReactionOnTouch: how far behind the character the reaction starts. */
+Vec3 D_006D77B8 = { 0.0f, 0.0f, -50.0f };
+
+/* Two numbers no code uses. */
+f32 D_007196E8[2] = { 0.0f, 50.0f };
+
+/* The motions of a character that aims (Char_StepAim). */
+u8 D_006DC468[8] = { 0x20, 0, 0, 0, 0x31, 1, 0x31, 1 };
+
+/* What an enemy adds to a player's interest, by what the player is doing (Enemy_ScoreTargetInView). */
+s16 gInterestBonusByMotion[8] = { 0, 0, 10, 0, 1000, 3000, 0, 0 };

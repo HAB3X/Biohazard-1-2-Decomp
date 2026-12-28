@@ -1,18 +1,21 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > enemies > surface_steering_f2.c */
-/* How File 2's scissortail and licker turn away from what is in their way on a wall. */
+/* How File 2's scissortail and licker square up to an edge before they step onto the next surface. */
 
 #include "common.h"
 #include "surface_steering_f2.h"
 
-/* The product, the first one first.
+/* match: the product with the first number read first; with a plain * 4 instructions of each function below have their
+   operands the other way round. */
+/* The product of two numbers.
    File 2 only. */
 static inline f32 F32_Times(f32 a, f32 b) {
     return a * b;
 }
 
-/* Turns away from a wall, or from the lower end of the one it is on, along it.
-   Runs when Enemy_FlyChaseA, Enemy_FlyChaseB and Scissortail_WalkRoute call it.
+/* Turns the scissortail square to the edge it is about to cross, by at most its turn speed. The same as File 1's
+   Scissortail_SteerOffSurface, which lists the cases; it does nothing while switch 2 of its own (unkC56) is on or while
+   its enemy set's byte 0x39 is not 0.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -72,57 +75,61 @@ void Scissortail_SteerOffSurface(ActorF2 *o) {
     }
 }
 
-/* Turns away from a wall, or from an end of the one it is on. Returns 1 when it had to.
-   Runs when Licker_ChaseRunStep, Licker_ChaseWalkStep and Licker_WalkRouteStep call it.
+/* Turns the licker square to the edge it is about to cross, by at most its turn speed, so that it steps straight onto
+   the next surface. The same as File 1's Licker_SteerOffSurface, which lists the cases, except that it does nothing
+   while switch 1 of its own (ownFlags) is on. Returns 1 when it had to turn, else 0.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-s8 Licker_SteerOffSurface(WallWalker *o) {
+s8 Licker_SteerOffSurface(Thing *t) {
+    SurfaceWalker *w = (SurfaceWalker *)t;
     f32 to[3];
     f32 hit[3];
     f32 normal[3];
-    f32 from[3];
-    f32 side[3];
+    f32 sideFrom[3];
+    f32 sideTo[3];
     s32 kind;
     s8 turn = 0;
-    f32 len;
-    f32 far;
+    f32 speed;
+    f32 reach;
 
-    if (o->flags & 1) {
+    if (t->ownFlags & 1) {
         return 0;
     }
-    len = flvecCalcLength(o->velocity);
-    if (len <= 0.0f) {
+    speed = flvecCalcLength(t->vel);
+    if (speed <= 0.0f) {
         return 0;
     }
-    far = 2.0f * (101.0f * o->size);
-    Vec3_Scale(to, o->velocity, far / len);
-    Vec3_Add(to, to, o->pos);
-    from[0] = o->pos[0] - F32_Times(o->ahead.x, 20.0f);
-    from[1] = o->pos[1];
-    from[2] = o->pos[2] - F32_Times(o->ahead.z, 20.0f);
-    side[0] = to[0] - F32_Times(o->ahead.x, 20.0f);
-    side[1] = to[1];
-    side[2] = to[2] - F32_Times(o->ahead.z, 20.0f);
-    if (o->wall == 1 && to[1] < o->bottom) {
+    reach = 2.0f * (STEER_LOOK_AHEAD * t->scale[2]);
+    Vec3_Scale(to, t->vel, reach / speed);
+    Vec3_Add(to, to, t->pos);
+    sideFrom[0] = t->pos[0] - F32_Times(w->normal[0], STEER_SIDE);
+    sideFrom[1] = t->pos[1];
+    sideFrom[2] = t->pos[2] - F32_Times(w->normal[2], STEER_SIDE);
+    sideTo[0] = to[0] - F32_Times(w->normal[0], STEER_SIDE);
+    sideTo[1] = to[1];
+    sideTo[2] = to[2] - F32_Times(w->normal[2], STEER_SIDE);
+    if (t->posture == SURFACE_WALL && to[1] < w->floorY) {
         turn = 1;
-        *(Vec3 *)to = *(Vec3 *)o->pos;
-        to[1] -= far;
-    } else if (o->wall == 1 && to[1] > o->top) {
+        *(Vec3 *)to = *(Vec3 *)t->pos;
+        to[1] -= reach;
+    } else if (t->posture == SURFACE_WALL && to[1] > w->ceiling) {
         turn = 1;
-        *(Vec3 *)to = *(Vec3 *)o->pos;
-        to[1] += far;
-    } else if (Grid_ShortenSegment(o->pos, to, hit, normal, -1, 0, &kind) && (kind & 1) && (kind & 0x100000)) {
-        Vec3_Scale(to, normal, -far);
-        Vec3_Add(to, to, o->pos);
+        *(Vec3 *)to = *(Vec3 *)t->pos;
+        to[1] += reach;
+    } else if (Grid_ShortenSegment(t->pos, to, hit, normal, -1, 0, &kind) && (kind & 1) &&
+               (kind & SURFACE_CLIMBABLE)) {
+        Vec3_Scale(to, normal, -reach);
+        Vec3_Add(to, to, t->pos);
         turn = 1;
-    } else if (Grid_ShortenSegment(side, from, hit, normal, -1, 0, &kind) && (kind & 1) && (kind & 0x100000)) {
-        Vec3_Scale(to, normal, far);
-        Vec3_Add(to, to, o->pos);
+    } else if (Grid_ShortenSegment(sideTo, sideFrom, hit, normal, -1, 0, &kind) && (kind & 1) &&
+               (kind & SURFACE_CLIMBABLE)) {
+        Vec3_Scale(to, normal, reach);
+        Vec3_Add(to, to, t->pos);
         turn = 1;
     }
     if (turn) {
-        o->rot[1] += S16_ClampAbs((s16)Licker_GetHeadingToPoint(o, to) - o->rot[1], o->maxTurn);
+        t->rot[1] += S16_ClampAbs((s16)Licker_GetHeadingToPoint(t, to) - t->rot[1], t->turnSpeed);
     }
     return turn;
 }

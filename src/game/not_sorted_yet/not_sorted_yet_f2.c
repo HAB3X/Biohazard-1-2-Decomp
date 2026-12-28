@@ -74,7 +74,7 @@ void Enemy_PlaySoundAtFrame(s32 id, Thing *t, s32 a, s32 b, f32 speed);
     (o)->act[3] = 0
 
 extern u8 *D_00313814[];
-void Effect_SpawnWithFloorMark(f32 *pos, s32 turn, s32 sound, f32 size);
+void Effect_SpawnWithFloorMark(f32 *pos, s32 turn, f32 size, s32 sound);
 struct Shot *Shot_CreateAt();
 void Job_SetStepOfOwnJob(DrawObjFull *o, s32 cat, u8 phase);
 void Char_SendUpdate(DrawObjFull *o, u8 kind);
@@ -117,60 +117,60 @@ s32 Char_TakeMotionChange(DrawObjFull *o);
 s32 is_locally_controlled_actor(DrawObjFull *o);
 void request_class0_actor_sound(DrawObjFull *o, s32 a);
 
-/* One of the scenario's enemy set commands (EnemySet_RunScenarioOp runs it for an enemy set, a group of enemies the
-   room places): for `x` 0 it starts the set's route (the path its enemies walk) in one of two ways, by `y` (0:
-   EnemySet_InitRouteWorkPhase, 1: func_006B2460, not named yet), and answers that one's result; any other `x` or `y`
-   answers 0. func_005454A0 is the same code.
+/* The scenario End of the Road's own code for an enemy set (a group of enemies the room places) or an NPC that the
+   scenario moves itself (EnemySet_RunScenarioOp runs it). There is one operation, 0: walk its route. With `phase` 0 it
+   starts the walk (EnemySet_InitRouteWorkPhase), with 1 it moves it on one frame (EnemySet_RunRouteSteps), and it
+   answers what that answers; anything else answers 0. EnemySet_RunFlashbackOp is the same code.
    Games: File 2 only.
    Versions: Japanese. */
-s32 func_00545410(void *a, void *b, u8 x, u8 y) {
-    s32 r = 0;
+s32 EnemySet_RunEndOfTheRoadOp(void *room, void *mark, u8 op, u8 phase) {
+    s32 result = 0;
 
-    if (y == 0) {
-        switch (x) {
+    if (phase == 0) {
+        switch (op) {
         case 0:
-            r = EnemySet_InitRouteWorkPhase(a, b);
+            result = EnemySet_InitRouteWorkPhase(room, mark);
             break;
         }
     }
-    if (y == 1) {
-        switch (x) {
+    if (phase == 1) {
+        switch (op) {
         case 0:
-            r = func_006B2460(a, b);
+            result = EnemySet_RunRouteSteps(room, mark);
             break;
         }
     }
-    return r;
+    return result;
 }
 
-/* The same code as func_00545410 (start an enemy set's route in one of two ways), a second copy that
-   EnemySet_RunScenarioOp also uses for another of the scenario's enemy set commands.
+/* The scenario Flashback's own code for an enemy set or an NPC it moves itself: a second copy of
+   EnemySet_RunEndOfTheRoadOp. EnemySet_RunScenarioOp runs it.
    Games: File 2 only.
    Versions: Japanese. */
-s32 func_005454A0(void *a, void *b, u8 x, u8 y) {
-    s32 r = 0;
+s32 EnemySet_RunFlashbackOp(void *room, void *mark, u8 op, u8 phase) {
+    s32 result = 0;
 
-    if (y == 0) {
-        switch (x) {
+    if (phase == 0) {
+        switch (op) {
         case 0:
-            r = EnemySet_InitRouteWorkPhase(a, b);
+            result = EnemySet_InitRouteWorkPhase(room, mark);
             break;
         }
     }
-    if (y == 1) {
-        switch (x) {
+    if (phase == 1) {
+        switch (op) {
         case 0:
-            r = func_006B2460(a, b);
+            result = EnemySet_RunRouteSteps(room, mark);
             break;
         }
     }
-    return r;
+    return result;
 }
 
 /* Answers entry `idx` of the playing scenario's list of room tasks (small functions a room script can start; one list
    each for End of the Road, Underbelly, Desperate Times, Flashback, Elimination 2 and Wild Things), or nothing (NULL)
    for a scenario with none. The room scripts use it to find the function a new task runs.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void *resolve_scenario_callback_pointer(u8 idx) {
@@ -241,7 +241,7 @@ void Enemy_WaitLookingForTarget(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             n = t->timer0 - 1;
             t->timer0 = n;
             if ((s16)n < 0) {
@@ -349,7 +349,7 @@ void Char_StartStepDFSyncedVariant1(Thing *t) {
 /* Answers which of the room's 3D models sits in place `id` of the room's list of 16 parts that scripts can show, hide
    or move (kept in the room's loaded data), or 0 for a place past 16. File 2's room script ops 0x0B0 and 0x0B1 (the
    functions func_0066FCD0 and func_0066FD10, not named yet) use it. File 2's copy of Room_ModelOfTableEntry.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 resolve_resource_byte_id_table16(u8 id) {
@@ -551,7 +551,7 @@ void InteractionJob_BeginAtStep1(Job *j, void *o) {
    its count set so the job's end path is taken (Job_End). Offline it reads the player's own job list; online the
    shared job D_00387890. Scenario_RunSpecialStep calls it in Desperate Times when the character reaches its spot.
    (The name, a fan label, speaks of an event record; the code ends a job.)
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void route_matching_actor_event_record(DrawObjFull *o) {
@@ -635,7 +635,7 @@ void Char_StepComputerRun(DrawObjFull *o) {
    on the spot, 3 walk (taken as 6, run), 0x15 turn round; within 0x600 (about 34 degrees, 0x10000 being a full turn)
    counts as facing it. Within 20 game units of the point it clears its goal (its byte 0xFCC), which ends the way.
    Way steps (wayStep): 0 and 1 choose; 2 turn on the spot; 3 turn round; 4 run to the point.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Npc_WayRunTo(DrawObjFull *o) {
@@ -706,7 +706,7 @@ void Npc_WayRunTo(DrawObjFull *o) {
    turn one way becomes the other, facing it becomes turn round 0x15, and its back to it becomes step 9, moving
    backwards), then moves to it facing away (step 9). Within 20 game units it clears its goal.
    Way steps (wayStep): 0 and 1 choose; 2 turn on the spot; 3 turn round; 4 move backwards to the point.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Npc_WayBackAwayTo(DrawObjFull *o) {
@@ -789,7 +789,7 @@ void Npc_WayBackAwayTo(DrawObjFull *o) {
    for way 13. The facing is the heading the way was given (its halfword at 0x1014; 0x10000 a full turn); within 0x400
    (about 22 degrees) counts as facing it.
    Way steps (wayStep): 0 and 1 choose; 2 turn on the spot; 3 turn round; 4 stand and end.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Npc_WayTurnToFacing(DrawObjFull *o) {
@@ -855,7 +855,7 @@ void Npc_WayTurnToFacing(DrawObjFull *o) {
 /* Way 15: turns the character to the facing it is given, then runs (step 6 of action 1) while it turns toward its
    point. Npc_StepWay runs it every frame for way 15. Within 0x600 (about 34 degrees) counts as facing it.
    Way steps (wayStep): 0 and 1 choose; 2 turn on the spot; 3 turn round; 4 run.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Npc_WayTurnThenRun(DrawObjFull *o) {
@@ -1233,7 +1233,7 @@ void Characters_StepMoveAll(void) {
    the frame (damage, hit stop, touches and its byte parts[39]) and, unless it is still in its no-hit wait (255:
    never), puts it in the list of things attacks can hit this frame when it has a hit shape (the invisible outline that
    shots test). Up to 64 fit.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Actor_ClearContactsAndQueueShape(Thing *t) {
@@ -1259,12 +1259,12 @@ void Actor_ClearContactsAndQueueShape(Thing *t) {
     }
 }
 
-/* Only calls Effect_SpawnWithFloorMark with 1.0 (by its other use in Task_StartTableEffect, a size or strength; not
-   confirmed). EffectJob_StartListedEffects uses it.
+/* Starts the effect that leaves a mark on the floor (Effect_SpawnWithFloorMark) at its full size, 1.0.
+   EffectJob_StartListedEffects uses it.
    Games: File 2 only.
    Versions: Japanese. */
-void func_005B14E0(Vec3 *pos, s32 turn, s32 sound) {
-    Effect_SpawnWithFloorMark(&pos->x, turn, sound, 1.0f);
+void Effect_SpawnWithFloorMarkFullSize(Vec3 *pos, s32 turn, s32 sound) {
+    Effect_SpawnWithFloorMark(&pos->x, turn, 1.0f, sound);
 }
 
 /* Makes effect `id` at offset `ofs` from the place and turn `m`, waiting `counter` frames before it shows
@@ -1331,7 +1331,7 @@ void Enemy_StepWithInterest4(Thing *t) {
 /* Saves the enemy's action and moves it to action 1 with a random step from 0 to 2 (those steps are not named yet),
    sets the step's timers and tells the other players. The tentacle tip's actions use it when it drops into the
    room.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Enemy_StartRandomAction1Step(Thing *t) {
@@ -1452,11 +1452,11 @@ void Char_StartStep2EVariant4(DrawObjFull *o) {
 
 /* Puts the character into action 1, step 0xB8, where it plays one animation with a sound at a set frame and then
    stands (play_visual3f_motion2034_and_emit_sound), saves where it starts and sends its new step to the other
-   players' machines (online). An item step (func_0061FFC0, not named yet) calls it.
+   players' machines (online). An item step (Char_StartItemStep) calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-void Actor_EnterStepB8(DrawObjFull *o) {
+void Actor_EnterStepB8(DrawObjFull *o, u8 item) {
     ENTER_ACTION_ONE(o, 0xB8);
     Char_SaveStart(o); /* remember where it stands as this begins */
     Char_SendUpdate(o, 1); /* (online) send its new step to the other players' machines */

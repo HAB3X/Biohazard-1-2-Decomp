@@ -7,8 +7,23 @@
 
 /* The things placed on a room's grid (GAME.BIN: the code in game/rooms/objects). */
 
+/* The width of a grid square, in game units. */
+#define GRID_SQUARE_SIZE 50.0f
+
+/* RoomExtraSlot.flags: its size is its own w, h and d, not its shape's. */
+#define ROOM_OBJECT_OWN_SIZE 4
+
+/* The squares a shape covers for one turn, counted from the object's own square: the first column and row, and the
+   column and row just past the last. */
 typedef struct {
-    s8 rect[4][4];      /* per turn: x0, y0, x1, y1 */
+    s8 x0;
+    s8 y0;
+    s8 x1;
+    s8 y1;
+} PlaceCells;
+
+typedef struct {
+    PlaceCells rect[4]; /* per turn */
     s8 width;
     s8 height;          /* 0x11: in cells (50 units) */
     s8 depth;
@@ -64,7 +79,9 @@ typedef struct {
     s32 flags;          /* 0x20 */
     u8 pad24[4];
     u8 unk28;           /* 0x28: cleared with helperSide by Grid_ClearPushes */
-    u8 pad29[3];
+    u8 pad29[2];
+    u8 blockedSides;    /* 0x2B: the sides with a wall next to them (1 +y, 2 +x, 4 -y, 8 -x), set by
+                           Grid_AddCollision */
     ItemObj *obj;       /* 0x2C */
     s32 area;           /* 0x30 */
     s32 sideAreaA;      /* 0x34 */

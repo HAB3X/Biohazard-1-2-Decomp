@@ -29,6 +29,7 @@
 #include "enemy_update.h"
 #include "actor_step.h"
 #include "game_enemies_cocoon_decls.h"
+#include "cocoon_f1_decls.h"
 
 /* The cocoon's list of functions, one for each action. */
 typedef struct {
@@ -232,3 +233,12 @@ void Cocoon_ShowOpenedParts(DrawObjFull *o) {
         o->unkF4[i] = ((1 << i) & 0x38) != 0;
     }
 }
+
+/* What the cocoon does, by action. */
+StateTable D_006D57B0 = { {
+    (void (*)(DrawObjFull *o))Cocoon_Init,
+    (void (*)(DrawObjFull *o))wait_for_player_action_d7_d8_then_link,
+    (void (*)(DrawObjFull *o))Cocoon_RunEventAction,
+    (void (*)(DrawObjFull *o))Cocoon_FadeOut,
+    (void (*)(DrawObjFull *o))Cocoon_Hide,
+} };

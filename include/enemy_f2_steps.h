@@ -29,7 +29,7 @@ void Enemy_EndAction();
 s32 Enemy_TurnYawLimited(Actor *a, s16 turn, s16 step);
 void move_actor_by_rotated_offset(Actor *a, f32 range, f32 *target, f32 *offset);
 void func_00615DB0(ActorF2 *a, f32 x, f32 *pos, void *table);
-void Enemy_StartAction1ByOnline(ActorF2 *a);
+void Enemy_StartAction1ByOnline();
 void Enemy_ChangeAction(ActorF2 *a, u8 act, u8 step);
 f32 Enemy_GetScale();
 u8 ItemActor_FindNearestToPos(f32 *pos, f32 *out);
@@ -38,6 +38,6 @@ s32 Coll_DoorLockAhead(ActorF2 *a, Vec3 *off, s16 ang, Vec3 *hit,
 s32 Npc_MayInteractWith(ActorF2 *a, void *p, u32 range, s32 n, f32 far);
 
 /* match: no prototype, the callers pass two to four of its arguments. */
-s32 Enemy_SendChangedMessage();
+void Enemy_SendChangedMessage();
 
 #endif

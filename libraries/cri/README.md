@@ -20,7 +20,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [files/](files) | CRI's file system, and its disc and host file reading | 174 |
 | [mpeg_video/](mpeg_video) | CRI's MPEG video decoder | 179 |
 | [not_identified/](not_identified) | CRI code whose part of CRI's libraries nobody has worked out | 181 |
-| [sofdec/](sofdec) | CRI Sofdec: the movie player | 1,508 |
+| [sofdec/](sofdec) | CRI Sofdec: the movie player | 1,510 |
 | [stream_joint/](stream_joint) | CRI's stream joints: the buffers that pass data between its parts | 88 |
 | [system/](system) | CRI's shared helpers | 142 |
 

@@ -1490,3 +1490,19 @@ unsigned int D_00216010[2] = { 0 };
 unsigned int gEmptyText[2] = { 0 };
 
 unsigned int D_00234E08[2] = { 0 };
+
+/* The disc library's version mark, with no end mark. No code uses it. */
+char D_001EDF00[16] = "PsIIlibcdvd 2800";
+
+/* The memory card settings library's version mark, with no end mark. No code uses it. */
+char D_0021D080[16] = "PsIIlibscf  2800";
+
+extern char D_00221BB0[];
+extern char D_002263F8[];
+extern char f2_D_002251A0[];
+
+/* Where three of CRI's version texts are: the key maker (SKG), the server manager (SVM) and the link between the two
+   processors (DTX). No code uses these pointers. */
+char *D_001F1F38[1] = { D_00221BB0 };
+char *D_00210BE8[1] = { D_002263F8 };
+char *D_00202A10[1] = { f2_D_002251A0 };

@@ -135,6 +135,15 @@ void flPS2CheckUV(s16 *t, u16 *u, u16 *v);
     (((u64)(u32)(z) << 32) | (((s32)((f32)flPs2State.offsetX + (x)) << 4) |                                            \
                               ((u64)((s32)((f32)flPs2State.offsetY + (y)) << 4) << 16)))
 #define PRIM_ST(s, t) ((u64)(s) | ((u64)(t) << 32))
+#ifdef VERSION_F2_PAL
+#define PACKET_POINTER u64 *word;
+#define PACKET_START() word = (u64 *)PS2_SPR(0x70000028)
+#define PACKET_WORD(address) *word++
+#else
+#define PACKET_POINTER
+#define PACKET_START()
+#define PACKET_WORD(address) *(u64 *)PS2_SPR(address)
+#endif
 
 /* Sends a packet (a short list of drawing commands) built in the scratchpad (the console's small fast memory) to the
    graphics chip (the GS). It finishes the packet's headings: one asking the chip to finish what it is drawing first
@@ -200,6 +209,7 @@ s32 Sprite2D_DrawRectGame(Rect2D *r) {
     s32 y;
 
     /* Drawing switched off (flPs2State.drawOff): draw nothing, but answer 1. */
+    PACKET_POINTER
     if (flPs2State.drawOff != 0) {
         return 1;
     }
@@ -208,21 +218,22 @@ s32 Sprite2D_DrawRectGame(Rect2D *r) {
        each from 0x70000028. */
     flPS2_Mem_move16_16A((u128 *)gFlatRectPacket, (u128 *)PS2_SPR(0x70000000), 3);
     /* The colour, in the chip's 0 to 128 range (128 full strength). */
+    PACKET_START();
     c = convert_color_to_half_intensity(r->color, 1);
-    *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, 1);
+    PACKET_WORD(0x70000028) = PRIM_RGBAQ(c, 1);
     /* Each corner: turned into the chip's screen place, then written in sixteenths of a dot (<< 4 multiplies by 16). */
     x = flPS2ConvScreenX(r->x0);
     y = flPS2ConvScreenY(r->y0);
     if (!test_offset_xy_in_gs_range((s16)x, (s16)y, 1.0f)) {
         return 0;
     }
-    *(u64 *)PS2_SPR(0x70000030) = PRIM_XYZ(x, y);
+    PACKET_WORD(0x70000030) = PRIM_XYZ(x, y);
     x = flPS2ConvScreenX(r->x1);
     y = flPS2ConvScreenY(r->y1);
     if (!test_offset_xy_in_gs_range((s16)x, (s16)y, 1.0f)) {
         return 0;
     }
-    *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZ(x, y);
+    PACKET_WORD(0x70000038) = PRIM_XYZ(x, y);
     /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
@@ -241,6 +252,7 @@ s32 Sprite2D_DrawTexRectGame(Sprite2D *s) {
     s32 y;
 
     /* Drawing switched off (flPs2State.drawOff): draw nothing, but answer 1. */
+    PACKET_POINTER
     if (flPs2State.drawOff != 0) {
         return 1;
     }
@@ -249,18 +261,19 @@ s32 Sprite2D_DrawTexRectGame(Sprite2D *s) {
        each from 0x70000028. */
     flPS2_Mem_move16_16A((u128 *)gTexturedRectPacket, (u128 *)PS2_SPR(0x70000000), 3);
     /* The colour, in the chip's 0 to 128 range (128 full strength). */
+    PACKET_START();
     c = convert_color_to_half_intensity(s->color, 0);
-    *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, 1);
+    PACKET_WORD(0x70000028) = PRIM_RGBAQ(c, 1);
     /* The picture's corner (u across, v down, in the picture's dots), in sixteenths of a dot (<< 4). */
-    *(u64 *)PS2_SPR(0x70000030) = (s64)(s->u0 << 4) | ((s64)(s->v0 << 4) << 16);
+    PACKET_WORD(0x70000030) = (s64)(s->u0 << 4) | ((s64)(s->v0 << 4) << 16);
     /* Each corner: turned into the chip's screen place, then written in sixteenths of a dot (<< 4 multiplies by 16). */
     x = flPS2ConvScreenX(s->x);
     y = flPS2ConvScreenY(s->y);
-    *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZ(x, y);
-    *(u64 *)PS2_SPR(0x70000040) = (s64)(s->u1 << 4) | ((s64)(s->v1 << 4) << 16);
+    PACKET_WORD(0x70000038) = PRIM_XYZ(x, y);
+    PACKET_WORD(0x70000040) = (s64)(s->u1 << 4) | ((s64)(s->v1 << 4) << 16);
     x = flPS2ConvScreenX(s->x + s->w);
     y = flPS2ConvScreenY(s->y + s->h);
-    *(u64 *)PS2_SPR(0x70000048) = PRIM_XYZ(x, y);
+    PACKET_WORD(0x70000048) = PRIM_XYZ(x, y);
     /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
@@ -278,6 +291,7 @@ s32 emit_flat_screen_triangle(FlatTri2D *t) {
     s32 y;
 
     /* Drawing switched off (flPs2State.drawOff): draw nothing, but answer 1. */
+    PACKET_POINTER
     if (flPs2State.drawOff != 0) {
         return 1;
     }
@@ -286,18 +300,19 @@ s32 emit_flat_screen_triangle(FlatTri2D *t) {
        each from 0x70000028. */
     flPS2_Mem_move16_16A((u128 *)gFlatTrianglePacket, (u128 *)PS2_SPR(0x70000000), 3);
     /* The colour, in the chip's 0 to 128 range (128 full strength). */
+    PACKET_START();
     c = convert_color_to_half_intensity(t->color, 1);
-    *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, 1);
+    PACKET_WORD(0x70000028) = PRIM_RGBAQ(c, 1);
     /* Each corner: turned into the chip's screen place, then written in sixteenths of a dot (<< 4 multiplies by 16). */
     x = flPS2ConvScreenX(t->x0);
     y = flPS2ConvScreenY(t->y0);
-    *(u64 *)PS2_SPR(0x70000030) = PRIM_XYZ(x, y);
+    PACKET_WORD(0x70000030) = PRIM_XYZ(x, y);
     x = flPS2ConvScreenX(t->x1);
     y = flPS2ConvScreenY(t->y1);
-    *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZ(x, y);
+    PACKET_WORD(0x70000038) = PRIM_XYZ(x, y);
     x = flPS2ConvScreenX(t->x2);
     y = flPS2ConvScreenY(t->y2);
-    *(u64 *)PS2_SPR(0x70000040) = PRIM_XYZ(x, y);
+    PACKET_WORD(0x70000040) = PRIM_XYZ(x, y);
     /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
@@ -315,6 +330,7 @@ s32 Sprite2D_DrawTexTriGame(TexTri2D *t) {
     s32 y;
 
     /* Drawing switched off (flPs2State.drawOff): draw nothing, but answer 1. */
+    PACKET_POINTER
     if (flPs2State.drawOff != 0) {
         return 1;
     }
@@ -323,24 +339,25 @@ s32 Sprite2D_DrawTexTriGame(TexTri2D *t) {
        each from 0x70000028. */
     flPS2_Mem_move16_16A((u128 *)gTexturedTrianglePacket, (u128 *)PS2_SPR(0x70000000), 3);
     tex = &flTexture[gCurrentTexture - 1];
-    *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(0x80808080, 1);
+    PACKET_START();
+    PACKET_WORD(0x70000028) = PRIM_RGBAQ(0x80808080, 1);
     flPS2CheckUV((s16 *)tex, (u16 *)&t->u0, (u16 *)&t->v0);
     /* The picture's corner (u across, v down, in the picture's dots), in sixteenths of a dot (<< 4). */
-    *(u64 *)PS2_SPR(0x70000030) = (s64)(t->u0 << 4) | ((s64)(t->v0 << 4) << 16);
+    PACKET_WORD(0x70000030) = (s64)(t->u0 << 4) | ((s64)(t->v0 << 4) << 16);
     /* Each corner: turned into the chip's screen place, then written in sixteenths of a dot (<< 4 multiplies by 16). */
     x = flPS2ConvScreenX(t->x0);
     y = flPS2ConvScreenY(t->y0);
-    *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZ(x, y);
+    PACKET_WORD(0x70000038) = PRIM_XYZ(x, y);
     flPS2CheckUV((s16 *)tex, (u16 *)&t->u1, (u16 *)&t->v1);
-    *(u64 *)PS2_SPR(0x70000040) = (s64)(t->u1 << 4) | ((s64)(t->v1 << 4) << 16);
+    PACKET_WORD(0x70000040) = (s64)(t->u1 << 4) | ((s64)(t->v1 << 4) << 16);
     x = flPS2ConvScreenX(t->x1);
     y = flPS2ConvScreenY(t->y1);
-    *(u64 *)PS2_SPR(0x70000048) = PRIM_XYZ(x, y);
+    PACKET_WORD(0x70000048) = PRIM_XYZ(x, y);
     flPS2CheckUV((s16 *)tex, (u16 *)&t->u2, (u16 *)&t->v2);
-    *(u64 *)PS2_SPR(0x70000050) = (s64)(t->u2 << 4) | ((s64)(t->v2 << 4) << 16);
+    PACKET_WORD(0x70000050) = (s64)(t->u2 << 4) | ((s64)(t->v2 << 4) << 16);
     x = flPS2ConvScreenX(t->x2);
     y = flPS2ConvScreenY(t->y2);
-    *(u64 *)PS2_SPR(0x70000058) = PRIM_XYZ(x, y);
+    PACKET_WORD(0x70000058) = PRIM_XYZ(x, y);
     /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
@@ -360,6 +377,7 @@ s32 emit_float_screen_sprite(Sprite3D *l) {
     f32 z;
 
     /* Drawing switched off (flPs2State.drawOff): draw nothing, but answer 1. */
+    PACKET_POINTER
     if (flPs2State.drawOff != 0) {
         return 1;
     }
@@ -368,17 +386,18 @@ s32 emit_float_screen_sprite(Sprite3D *l) {
        each from 0x70000028. */
     flPS2_Mem_move16_16A((u128 *)gFloatSpritePacket, (u128 *)PS2_SPR(0x70000000), 3);
     /* The colour, in the chip's 0 to 128 range (128 full strength). */
+    PACKET_START();
     c = convert_color_to_half_intensity(l->color, 1);
-    *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&l->q0);
+    PACKET_WORD(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&l->q0);
     /* Each corner: turned into the chip's screen place, then written in sixteenths of a dot, with its depth. */
     x = flPS2ConvScreenFX(l->x0);
     y = flPS2ConvScreenFY(l->y0);
     z = flPS2ConvScreenFZ(l->z0);
-    *(u64 *)PS2_SPR(0x70000030) = PRIM_XYZF(x, y, z);
+    PACKET_WORD(0x70000030) = PRIM_XYZF(x, y, z);
     x = flPS2ConvScreenFX(l->x1);
     y = flPS2ConvScreenFY(l->y1);
     z = flPS2ConvScreenFZ(l->z1);
-    *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZF(x, y, z);
+    PACKET_WORD(0x70000038) = PRIM_XYZF(x, y, z);
     /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
@@ -400,6 +419,7 @@ s32 emit_float_textured_sprite(TexSprite3D *s) {
     f32 tt;
 
     /* Drawing switched off (flPs2State.drawOff): draw nothing, but answer 1. */
+    PACKET_POINTER
     if (flPs2State.drawOff != 0) {
         return 1;
     }
@@ -408,11 +428,12 @@ s32 emit_float_textured_sprite(TexSprite3D *s) {
        each from 0x70000028. */
     flPS2_Mem_move16_16A((u128 *)gFloatTexturedSpritePacket, (u128 *)PS2_SPR(0x70000000), 3);
     /* The colour, in the chip's 0 to 128 range (128 full strength). */
+    PACKET_START();
     c = convert_color_to_half_intensity(s->color, 0);
-    *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&s->q0);
+    PACKET_WORD(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&s->q0);
     st = s->s0 * s->q0;
     tt = s->t0 * s->q0;
-    *(u64 *)PS2_SPR(0x70000030) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
+    PACKET_WORD(0x70000030) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
     /* Each corner: the picture's place (s and t, its share of the picture's width and height) times q, then the screen
        place less the screen's offset (flPs2State.unk3AC across, unk3B0 down; not named yet), the height halved for one
        field at a time, and the depth turned from the lens's -1 to 1 into the chip's 0 to zMax (z = -0.5 x (z - 1) x
@@ -424,10 +445,10 @@ s32 emit_float_textured_sprite(TexSprite3D *s) {
         y = s->y0 - (f32)flPs2State.unk3B0;
     }
     z = -0.5f * (s->z0 - 1.0f) * flPs2State.zMax;
-    *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZF(x, y, z);
+    PACKET_WORD(0x70000038) = PRIM_XYZF(x, y, z);
     st = s->s1 * s->q1;
     tt = s->t1 * s->q1;
-    *(u64 *)PS2_SPR(0x70000040) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
+    PACKET_WORD(0x70000040) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
     x = s->x1 - (f32)flPs2State.unk3AC;
     if (flPs2State.field == 0) {
         y = 0.5f * (s->y1 - (f32)flPs2State.unk3B0);
@@ -435,7 +456,7 @@ s32 emit_float_textured_sprite(TexSprite3D *s) {
         y = s->y1 - (f32)flPs2State.unk3B0;
     }
     z = -0.5f * (s->z1 - 1.0f) * flPs2State.zMax;
-    *(u64 *)PS2_SPR(0x70000048) = PRIM_XYZF(x, y, z);
+    PACKET_WORD(0x70000048) = PRIM_XYZF(x, y, z);
     /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
@@ -457,6 +478,7 @@ s32 project_and_emit_gouraud_line(WorldLine *l) {
     f32 m[16];
 
     /* Drawing off: nothing to do. */
+    PACKET_POINTER
     if (flPs2State.drawOff != 0) {
         return 1;
     }
@@ -467,13 +489,14 @@ s32 project_and_emit_gouraud_line(WorldLine *l) {
     flmatMul(m, (f32 *)PS2_SPR(0x70003700), (f32 *)PS2_SPR(0x70003F40));
     flmatMul(m, m, gProjViewportMatrix);
     /* The first end: its place on screen, depth and colour. */
+    PACKET_START();
     flvecApplyMatTrans(v, l->v0, m);
     /* 1 over the point's distance (the perspective divide: far points come out smaller); the chip uses it to lay the
        colour and picture on in step with the distance. */
     v[3] = 1.0f / v[3];
     /* The colour, in the chip's 0 to 128 range (128 full strength). */
     c = convert_color_to_half_intensity(l->color[0], 1);
-    *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
+    PACKET_WORD(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
     /* Each corner: turned into the chip's screen place, then written in sixteenths of a dot, with its depth. */
     x = flPS2ConvScreenFX(v[0]);
     y = flPS2ConvScreenFY(v[1]);
@@ -481,19 +504,19 @@ s32 project_and_emit_gouraud_line(WorldLine *l) {
     if (!test_offset_xy_in_gs_range(x, y, z)) {
         return 0;
     }
-    *(u64 *)PS2_SPR(0x70000030) = PRIM_XYZF(x, y, z);
+    PACKET_WORD(0x70000030) = PRIM_XYZF(x, y, z);
     /* The second end. */
     flvecApplyMatTrans(v, l->v1, m);
     v[3] = 1.0f / v[3];
     c = convert_color_to_half_intensity(l->color[1], 1);
-    *(u64 *)PS2_SPR(0x70000038) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
+    PACKET_WORD(0x70000038) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
     x = flPS2ConvScreenFX(v[0]);
     y = flPS2ConvScreenFY(v[1]);
     z = flPS2ConvScreenFZ(v[2]);
     if (!test_offset_xy_in_gs_range(x, y, z)) {
         return 0;
     }
-    *(u64 *)PS2_SPR(0x70000040) = PRIM_XYZF(x, y, z);
+    PACKET_WORD(0x70000040) = PRIM_XYZF(x, y, z);
     /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
@@ -514,6 +537,7 @@ s32 project_and_emit_flat_sprite(WorldSprite *l) {
     f32 m[16];
 
     /* Drawing switched off (flPs2State.drawOff): draw nothing, but answer 1. */
+    PACKET_POINTER
     if (flPs2State.drawOff != 0) {
         return 1;
     }
@@ -525,24 +549,25 @@ s32 project_and_emit_flat_sprite(WorldSprite *l) {
        camera's view (slot 0x21, at 0x70003F40), then the lens and screen (gProjViewportMatrix). */
     flmatMul(m, (f32 *)PS2_SPR(0x70003700), (f32 *)PS2_SPR(0x70003F40));
     flmatMul(m, m, gProjViewportMatrix);
+    PACKET_START();
     flvecApplyMatTrans(v, l->v0, m);
     /* 1 over the point's distance (the perspective divide: far points come out smaller); the chip uses it to lay the
        colour and picture on in step with the distance. */
     v[3] = 1.0f / v[3];
     /* The colour, in the chip's 0 to 128 range (128 full strength). */
     c = convert_color_to_half_intensity(l->color, 1);
-    *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
+    PACKET_WORD(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
     /* Each corner: turned into the chip's screen place, then written in sixteenths of a dot, with its depth. */
     x = flPS2ConvScreenFX(v[0]);
     y = flPS2ConvScreenFY(v[1]);
     z = flPS2ConvScreenFZ(v[2]);
-    *(u64 *)PS2_SPR(0x70000030) = PRIM_XYZF(x, y, z);
+    PACKET_WORD(0x70000030) = PRIM_XYZF(x, y, z);
     flvecApplyMatTrans(v, l->v1, m);
     v[3] = 1.0f / v[3];
     x = flPS2ConvScreenFX(v[0]);
     y = flPS2ConvScreenFY(v[1]);
     z = flPS2ConvScreenFZ(v[2]);
-    *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZF(x, y, z);
+    PACKET_WORD(0x70000038) = PRIM_XYZF(x, y, z);
     /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
@@ -565,6 +590,7 @@ s32 project_and_emit_textured_sprite(TexWorldSprite *s) {
     f32 m[16];
 
     /* Drawing switched off (flPs2State.drawOff): draw nothing, but answer 1. */
+    PACKET_POINTER
     if (flPs2State.drawOff != 0) {
         return 1;
     }
@@ -577,29 +603,30 @@ s32 project_and_emit_textured_sprite(TexWorldSprite *s) {
     flmatMul(m, (f32 *)PS2_SPR(0x70003700), (f32 *)PS2_SPR(0x70003F40));
     flmatMul(m, m, gProjViewportMatrix);
     /* The colour, in the chip's 0 to 128 range (128 full strength). */
+    PACKET_START();
     c = convert_color_to_half_intensity(s->color, 0);
     flvecApplyMatTrans(v, s->v0, m);
     /* 1 over the point's distance (the perspective divide: far points come out smaller); the chip uses it to lay the
        colour and picture on in step with the distance. */
     v[3] = 1.0f / v[3];
-    *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
+    PACKET_WORD(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
     st = s->s0 * v[3];
     tt = s->t0 * v[3];
-    *(u64 *)PS2_SPR(0x70000030) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
+    PACKET_WORD(0x70000030) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
     /* Each corner: turned into the chip's screen place, then written in sixteenths of a dot, with its depth. */
     x = flPS2ConvScreenFX(v[0]);
     y = flPS2ConvScreenFY(v[1]);
     z = flPS2ConvScreenFZ(v[2]);
-    *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZF(x, y, z);
+    PACKET_WORD(0x70000038) = PRIM_XYZF(x, y, z);
     flvecApplyMatTrans(v, s->v1, m);
     v[3] = 1.0f / v[3];
     st = s->s1 * v[3];
     tt = s->t1 * v[3];
-    *(u64 *)PS2_SPR(0x70000040) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
+    PACKET_WORD(0x70000040) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
     x = flPS2ConvScreenFX(v[0]);
     y = flPS2ConvScreenFY(v[1]);
     z = flPS2ConvScreenFZ(v[2]);
-    *(u64 *)PS2_SPR(0x70000048) = PRIM_XYZF(x, y, z);
+    PACKET_WORD(0x70000048) = PRIM_XYZF(x, y, z);
     /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
@@ -622,6 +649,7 @@ s32 project_textured_triangle_packet(WorldTri *t) {
     f32 m[16];
 
     /* Drawing off: nothing to do. */
+    PACKET_POINTER
     if (flPs2State.drawOff != 0) {
         return 1;
     }
@@ -633,42 +661,43 @@ s32 project_textured_triangle_packet(WorldTri *t) {
     flmatMul(m, m, gProjViewportMatrix);
     /* Each corner in turn: its colour, its place in the texture (divided by its depth, so the picture is not bent) and
        its place on screen. */
+    PACKET_START();
     c = convert_color_to_half_intensity(t->color[0], 0);
     flvecApplyMatTrans(v, t->v0, m);
     /* 1 over the point's distance (the perspective divide: far points come out smaller); the chip uses it to lay the
        colour and picture on in step with the distance. */
     v[3] = 1.0f / v[3];
-    *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
+    PACKET_WORD(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
     st = t->st[0][0] * v[3];
     tt = t->st[0][1] * v[3];
-    *(u64 *)PS2_SPR(0x70000030) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
+    PACKET_WORD(0x70000030) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
     /* Each corner: turned into the chip's screen place, then written in sixteenths of a dot, with its depth. */
     x = flPS2ConvScreenFX(v[0]);
     y = flPS2ConvScreenFY(v[1]);
     z = flPS2ConvScreenFZ(v[2]);
-    *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZF(x, y, z);
+    PACKET_WORD(0x70000038) = PRIM_XYZF(x, y, z);
     c = convert_color_to_half_intensity(t->color[1], 0);
     flvecApplyMatTrans(v, t->v1, m);
     v[3] = 1.0f / v[3];
-    *(u64 *)PS2_SPR(0x70000040) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
+    PACKET_WORD(0x70000040) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
     st = t->st[1][0] * v[3];
     tt = t->st[1][1] * v[3];
-    *(u64 *)PS2_SPR(0x70000048) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
+    PACKET_WORD(0x70000048) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
     x = flPS2ConvScreenFX(v[0]);
     y = flPS2ConvScreenFY(v[1]);
     z = flPS2ConvScreenFZ(v[2]);
-    *(u64 *)PS2_SPR(0x70000050) = PRIM_XYZF(x, y, z);
+    PACKET_WORD(0x70000050) = PRIM_XYZF(x, y, z);
     c = convert_color_to_half_intensity(t->color[2], 0);
     flvecApplyMatTrans(v, t->v2, m);
     v[3] = 1.0f / v[3];
-    *(u64 *)PS2_SPR(0x70000058) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
+    PACKET_WORD(0x70000058) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
     st = t->st[2][0] * v[3];
     tt = t->st[2][1] * v[3];
-    *(u64 *)PS2_SPR(0x70000060) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
+    PACKET_WORD(0x70000060) = PRIM_ST(*(u32 *)&st, *(u32 *)&tt);
     x = flPS2ConvScreenFX(v[0]);
     y = flPS2ConvScreenFY(v[1]);
     z = flPS2ConvScreenFZ(v[2]);
-    *(u64 *)PS2_SPR(0x70000068) = PRIM_XYZF(x, y, z);
+    PACKET_WORD(0x70000068) = PRIM_XYZF(x, y, z);
     /* Send it. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
@@ -712,6 +741,13 @@ u32 convert_color_to_half_intensity(u32 c, s32 alphaOnly) {
     }
     return b[2] | ((b[1] << 8) | ((b[3] << 24) | (b[0] << 16)));
 }
+#ifdef VERSION_F2_PAL
+#define DRAWN_WIDTH flWidth
+#define DRAWN_HEIGHT flHeight
+#else
+#define DRAWN_WIDTH flPs2State.width
+#define DRAWN_HEIGHT flPs2State.dispHeight
+#endif
 
 /* Draws a flat rectangle of one colour given in 640 by 448 screen units, its x scaled to the display's width. The
    fades, the brightness tint, the backdrop and many menu boxes use it (28 callers), every frame they show.
@@ -719,6 +755,7 @@ u32 convert_color_to_half_intensity(u32 c, s32 alphaOnly) {
    Games: Both games.
    Versions: Japanese. */
 s32 Sprite2D_DrawRectScreen(Rect2D *r) {
+    PACKET_POINTER
     s32 ox;
     s32 oy;
     s32 x0;
@@ -736,9 +773,9 @@ s32 Sprite2D_DrawRectScreen(Rect2D *r) {
        picture's top-left corner there, in sixteenths of a dot (the chip's unit). Screen units are 640 by 448: x is
        scaled to the display's real width (sx), and with one field (every other line) at a time the heights are halved.
        */
-    ox = (0x1000 - flPs2State.width) / 2 * 16;
-    oy = (0x1000 - flPs2State.dispHeight) / 2 * 16;
-    sx = flPs2State.width / 640.0f;
+    ox = (0x1000 - DRAWN_WIDTH) / 2 * 16;
+    oy = (0x1000 - DRAWN_HEIGHT) / 2 * 16;
+    sx = DRAWN_WIDTH / 640.0f;
     x0 = 16.0f * (r->x0 * sx);
     y0 = r->y0 * 16;
     x1 = 16.0f * (r->x1 * sx);
@@ -756,14 +793,15 @@ s32 Sprite2D_DrawRectScreen(Rect2D *r) {
        each from 0x70000028. */
     flPS2_Mem_move16_16A((u128 *)gScreenRectPacket, (u128 *)PS2_SPR(0x70000000), 3);
     /* The colour, in the chip's 0 to 128 range (128 full strength). */
+    PACKET_START();
     c = convert_color_to_half_intensity(r->color, 1);
     /* Packed as the chip wants it: red, green, blue, the see-through level, then 1.0 (its Q value) in the top half. */
-    *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) | ((u64)(c & 0xFF) << 16) |
+    PACKET_WORD(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) | ((u64)(c & 0xFF) << 16) |
                                    ((u64)((c >> 24) & 0xFF) << 24)) |
                                   ((u64)1 << 32);
     /* The two corners, at the far end of the depth range (ZMAX_ABS). */
-    *(u64 *)PS2_SPR(0x70000030) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)x0 | ((s64)y0 << 16));
-    *(u64 *)PS2_SPR(0x70000038) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)x1 | ((s64)y1 << 16));
+    PACKET_WORD(0x70000030) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)x0 | ((s64)y0 << 16));
+    PACKET_WORD(0x70000038) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)x1 | ((s64)y1 << 16));
     /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
@@ -808,6 +846,7 @@ s32 Sprite2D_FillScreenRect(u8 mode, u32 c) {
    Games: Both games.
    Versions: Japanese. */
 s32 Sprite2D_DrawTexRectScreen(Sprite2D *s) {
+    PACKET_POINTER
     s32 ox;
     s32 oy;
     s32 x;
@@ -825,9 +864,9 @@ s32 Sprite2D_DrawTexRectScreen(Sprite2D *s) {
        picture's top-left corner there, in sixteenths of a dot (the chip's unit). Screen units are 640 by 448: x is
        scaled to the display's real width (sx), and with one field (every other line) at a time the heights are halved.
        */
-    ox = (0x1000 - flPs2State.width) / 2 * 16;
-    oy = (0x1000 - flPs2State.dispHeight) / 2 * 16;
-    sx = flPs2State.width / 640.0f;
+    ox = (0x1000 - DRAWN_WIDTH) / 2 * 16;
+    oy = (0x1000 - DRAWN_HEIGHT) / 2 * 16;
+    sx = DRAWN_WIDTH / 640.0f;
     x = 16.0f * (s->x * sx);
     y = s->y * 16;
     w = 16.0f * (s->w * sx);
@@ -843,16 +882,17 @@ s32 Sprite2D_DrawTexRectScreen(Sprite2D *s) {
        each from 0x70000028. */
     flPS2_Mem_move16_16A((u128 *)gScreenTexturedRectPacket, (u128 *)PS2_SPR(0x70000000), 3);
     /* The colour, in the chip's 0 to 128 range (128 full strength). */
+    PACKET_START();
     c = convert_color_to_half_intensity(s->color, 0);
     /* Packed as the chip wants it: red, green, blue, the see-through level, then 1.0 (its Q value) in the top half. */
-    *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) |
+    PACKET_WORD(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) |
                                    ((u64)(c & 0xFF) << 16) | ((u64)((c >> 24) & 0xFF) << 24)) |
                                   ((u64)1 << 32);
     /* The picture's corners in sixteenths of a dot (* 16), plus 8 (half a dot), so the chip takes each dot's middle. */
-    *(u64 *)PS2_SPR(0x70000030) = (s64)(s->u0 * 16 + 8) | ((s64)(s->v0 * 16 + 8) << 16);
-    *(u64 *)PS2_SPR(0x70000038) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)x | ((s64)y << 16));
-    *(u64 *)PS2_SPR(0x70000040) = (s64)(s->u1 * 16 + 8) | ((s64)(s->v1 * 16 + 8) << 16);
-    *(u64 *)PS2_SPR(0x70000048) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)(x + w) | ((s64)(y + h) << 16));
+    PACKET_WORD(0x70000030) = (s64)(s->u0 * 16 + 8) | ((s64)(s->v0 * 16 + 8) << 16);
+    PACKET_WORD(0x70000038) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)x | ((s64)y << 16));
+    PACKET_WORD(0x70000040) = (s64)(s->u1 * 16 + 8) | ((s64)(s->v1 * 16 + 8) << 16);
+    PACKET_WORD(0x70000048) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)(x + w) | ((s64)(y + h) << 16));
     /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
@@ -865,6 +905,7 @@ s32 Sprite2D_DrawTexRectScreen(Sprite2D *s) {
    Games: Both games.
    Versions: Japanese. */
 s32 Sprite2D_DrawTexTriScreen(Tri2D *t) {
+    PACKET_POINTER
     s32 ox;
     s32 oy;
     s32 x0;
@@ -884,9 +925,9 @@ s32 Sprite2D_DrawTexTriScreen(Tri2D *t) {
        picture's top-left corner there, in sixteenths of a dot (the chip's unit). Screen units are 640 by 448: x is
        scaled to the display's real width (sx), and with one field (every other line) at a time the heights are halved.
        */
-    ox = (0x1000 - flPs2State.width) / 2 * 16;
-    oy = (0x1000 - flPs2State.dispHeight) / 2 * 16;
-    sx = flPs2State.width / 640.0f;
+    ox = (0x1000 - DRAWN_WIDTH) / 2 * 16;
+    oy = (0x1000 - DRAWN_HEIGHT) / 2 * 16;
+    sx = DRAWN_WIDTH / 640.0f;
     x0 = 16.0f * (t->x0 * sx);
     y0 = t->y0 * 16;
     x1 = 16.0f * (t->x1 * sx);
@@ -909,18 +950,19 @@ s32 Sprite2D_DrawTexTriScreen(Tri2D *t) {
        each from 0x70000028. */
     flPS2_Mem_move16_16A((u128 *)gScreenTexturedTrianglePacket, (u128 *)PS2_SPR(0x70000000), 3);
     /* The colour, in the chip's 0 to 128 range (128 full strength). */
+    PACKET_START();
     c = convert_color_to_half_intensity(t->color, 0);
     /* Packed as the chip wants it: red, green, blue, the see-through level, then 1.0 (its Q value) in the top half. */
-    *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) | ((u64)(c & 0xFF) << 16) |
+    PACKET_WORD(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) | ((u64)(c & 0xFF) << 16) |
                                    ((u64)((c >> 24) & 0xFF) << 24)) |
                                   ((u64)1 << 32);
     /* The picture's corners in sixteenths of a dot (* 16), plus 8 (half a dot), so the chip takes each dot's middle. */
-    *(u64 *)PS2_SPR(0x70000030) = (s64)(t->u0 * 16 + 8) | ((s64)(t->v0 * 16 + 8) << 16);
-    *(u64 *)PS2_SPR(0x70000038) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)x0 | ((s64)y0 << 16));
-    *(u64 *)PS2_SPR(0x70000040) = (s64)(t->u1 * 16 + 8) | ((s64)(t->v1 * 16 + 8) << 16);
-    *(u64 *)PS2_SPR(0x70000048) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)x1 | ((s64)y1 << 16));
-    *(u64 *)PS2_SPR(0x70000050) = (s64)(t->u2 * 16 + 8) | ((s64)(t->v2 * 16 + 8) << 16);
-    *(u64 *)PS2_SPR(0x70000058) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)x2 | ((s64)y2 << 16));
+    PACKET_WORD(0x70000030) = (s64)(t->u0 * 16 + 8) | ((s64)(t->v0 * 16 + 8) << 16);
+    PACKET_WORD(0x70000038) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)x0 | ((s64)y0 << 16));
+    PACKET_WORD(0x70000040) = (s64)(t->u1 * 16 + 8) | ((s64)(t->v1 * 16 + 8) << 16);
+    PACKET_WORD(0x70000048) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)x1 | ((s64)y1 << 16));
+    PACKET_WORD(0x70000050) = (s64)(t->u2 * 16 + 8) | ((s64)(t->v2 * 16 + 8) << 16);
+    PACKET_WORD(0x70000058) = ((u64)(u32)ZMAX_ABS << 32) | ((s64)x2 | ((s64)y2 << 16));
     /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;
@@ -942,6 +984,7 @@ typedef struct {
    Games: Both games.
    Versions: Japanese. */
 s32 Sprite2D_DrawGradientRect(GradientRect2D *r) {
+    PACKET_POINTER
     s32 ox;
     s32 oy;
     s32 x0;
@@ -963,9 +1006,9 @@ s32 Sprite2D_DrawGradientRect(GradientRect2D *r) {
        picture's top-left corner there, in sixteenths of a dot (the chip's unit). Screen units are 640 by 448: x is
        scaled to the display's real width (sx), and with one field (every other line) at a time the heights are halved.
        */
-    ox = (0x1000 - flPs2State.width) / 2 << 4;
-    oy = (0x1000 - flPs2State.dispHeight) / 2 << 4;
-    scale = (f32)flPs2State.width / 640.0f;
+    ox = (0x1000 - DRAWN_WIDTH) / 2 << 4;
+    oy = (0x1000 - DRAWN_HEIGHT) / 2 << 4;
+    scale = (f32)DRAWN_WIDTH / 640.0f;
     /* match: each corner's x before its y, as the original. */
     x0 = (s32)(16.0f * (r->x0 * scale));
     y0 = r->y0 << 4;
@@ -980,18 +1023,19 @@ s32 Sprite2D_DrawGradientRect(GradientRect2D *r) {
     y0 += oy;
     y1 += oy;
     /* The colour, in the chip's 0 to 128 range (128 full strength). */
+    PACKET_START();
     c = convert_color_to_half_intensity(r->color[0], 1);
-    *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, 1);
-    *(u64 *)PS2_SPR(0x70000030) = PRIM_XYZ_FIXED(x0, y0);
+    PACKET_WORD(0x70000028) = PRIM_RGBAQ(c, 1);
+    PACKET_WORD(0x70000030) = PRIM_XYZ_FIXED(x0, y0);
     c = convert_color_to_half_intensity(r->color[1], 1);
-    *(u64 *)PS2_SPR(0x70000038) = PRIM_RGBAQ(c, 1);
-    *(u64 *)PS2_SPR(0x70000040) = PRIM_XYZ_FIXED(x1, y0);
+    PACKET_WORD(0x70000038) = PRIM_RGBAQ(c, 1);
+    PACKET_WORD(0x70000040) = PRIM_XYZ_FIXED(x1, y0);
     c = convert_color_to_half_intensity(r->color[2], 1);
-    *(u64 *)PS2_SPR(0x70000048) = PRIM_RGBAQ(c, 1);
-    *(u64 *)PS2_SPR(0x70000050) = PRIM_XYZ_FIXED(x0, y1);
+    PACKET_WORD(0x70000048) = PRIM_RGBAQ(c, 1);
+    PACKET_WORD(0x70000050) = PRIM_XYZ_FIXED(x0, y1);
     c = convert_color_to_half_intensity(r->color[3], 1);
-    *(u64 *)PS2_SPR(0x70000058) = PRIM_RGBAQ(c, 1);
-    *(u64 *)PS2_SPR(0x70000060) = PRIM_XYZ_FIXED(x1, y1);
+    PACKET_WORD(0x70000058) = PRIM_RGBAQ(c, 1);
+    PACKET_WORD(0x70000060) = PRIM_XYZ_FIXED(x1, y1);
     /* Send the finished packet to the chip's queue. */
     flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
     return 1;

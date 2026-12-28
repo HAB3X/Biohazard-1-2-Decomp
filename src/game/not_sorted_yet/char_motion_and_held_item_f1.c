@@ -124,7 +124,7 @@ typedef struct {
 } AnchorPoses;
 
 typedef struct {
-    u8 pad[0x10E0];
+    u8 pad[CHARACTER_SIZE];
 } AnchorViewSlot;
 
 extern AnchorLight D_006D7A20;

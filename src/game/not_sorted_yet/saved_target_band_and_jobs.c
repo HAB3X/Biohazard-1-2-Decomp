@@ -20,12 +20,12 @@
 
 /* Online: answers whether a zombie can slide to the place and facing another machine sent for it (row 1 of
    gEnemyPoseChecks, the zombie's row: enemy type 1), so both machines show it in the same spot. The sent pose (its
-   place, facing and a kind number, 0 to 21 but not 9; File 1 also takes 22) is kept on the zombie. It works out the way
-   and the turn to that place. Out: 1 when the place is nearer than 500 game units, with a mark (farBand) of 0 within
-   200 (it walks there) or 1 beyond (it runs); else 0.
+   place, facing and a kind number: 0 to 22 but not 9 in File 1, fewer in File 2) is kept on the zombie. It works out
+   the way and the turn to that place. Out: 1 when the place is nearer than 500 game units, with a mark (farBand) of 0
+   within 200 (it walks there) or 1 beyond (it runs); else 0.
    Name: worked out from what it does (first given by a fan's label list).
 
-   How the games differ: File 2 does not take kind 22.
+   How the games differ: File 2 does not take kinds 2, 3, 7, 8, 15, 16 and 22.
 
    Games: Both games.
    Versions: Japanese. */
@@ -37,26 +37,26 @@ s32 update_saved_target_band(SavedTargetThing *o) {
         switch (o->savedKind) {
         case 0:
         case 1:
-        case 2:
-        case 3:
         case 4:
         case 5:
         case 6:
-        case 7:
-        case 8:
         case 10:
         case 11:
         case 12:
         case 13:
         case 14:
-        case 15:
-        case 16:
         case 17:
         case 18:
         case 19:
         case 20:
         case 21:
 #ifndef VERSION_F2
+        case 2:
+        case 3:
+        case 7:
+        case 8:
+        case 15:
+        case 16:
         case 22:
 #endif
             Vec3_Sub(o->toTarget, o->savedPos, o->pos);

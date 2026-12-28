@@ -24,9 +24,9 @@ typedef struct {
     u8 unkA;                    /* 0xA */
     u8 padB[0x1E4 - 0xB];
     ThingLayer layers[4];       /* 0x1E4 */
-    u8 pad264[0xBCD - 0x264];
+    u8 pad264[CHR(0xBCD) - CHR(0x264)];
     u8 unkBCD;                  /* 0xBCD */
-    u8 padBCE[0xCE2 - 0xBCE];
+    u8 padBCE[CHR(0xCE2) - CHR(0xBCE)];
     u8 unkCE2;                  /* 0xCE2 */
     u8 padCE3[0xF78 - 0xCE3];
     s32 unkF78;                 /* 0xF78 */
@@ -34,7 +34,7 @@ typedef struct {
     s32 unkF80;                 /* 0xF80 */
 } MotionActor;
 
-void MotEvent_Effect(s32 frame, MotionActor *t, s32 a, s32 b, s32 c, f32 speed);
+void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, u16 b, s32 c, f32 speed);
 void MotEvent_Footstep(s32 frame, MotionActor *t, s32 se, f32 speed);
 void MotEvent_Sound(s32 frame, MotionActor *t, s32 n, s32 base, f32 speed);
 
@@ -56,9 +56,9 @@ void MotionEvents_Set7(MotionActor *t, f32 speed) {
         MotEvent_Footstep(0x2E, t, 0, speed);
         MotEvent_Footstep(0x56, t, 0, speed);
         MotEvent_Footstep(0x7E, t, 0, speed);
-        MotEvent_Effect(0x2E, t, 6, 0x81, 0, speed);
-        MotEvent_Effect(0x56, t, 6, 0x82, 0, speed);
-        MotEvent_Effect(0x7E, t, 6, 0x81, 0, speed);
+        MotEvent_Effect(0x2E, (DrawObjFull *)t, 6, 0x81, 0, speed);
+        MotEvent_Effect(0x56, (DrawObjFull *)t, 6, 0x82, 0, speed);
+        MotEvent_Effect(0x7E, (DrawObjFull *)t, 6, 0x81, 0, speed);
         break;
     /* 4 footsteps, 4 effects. */
     case 0x66:
@@ -66,18 +66,18 @@ void MotionEvents_Set7(MotionActor *t, f32 speed) {
         MotEvent_Footstep(0x4E, t, 0, speed);
         MotEvent_Footstep(0x84, t, 0, speed);
         MotEvent_Footstep(0xB4, t, 0, speed);
-        MotEvent_Effect(0x16, t, 6, 0x41, 0, speed);
-        MotEvent_Effect(0x4E, t, 6, 0x42, 0, speed);
-        MotEvent_Effect(0x84, t, 6, 0x41, 0, speed);
-        MotEvent_Effect(0xB4, t, 6, 0x42, 0, speed);
+        MotEvent_Effect(0x16, (DrawObjFull *)t, 6, 0x41, 0, speed);
+        MotEvent_Effect(0x4E, (DrawObjFull *)t, 6, 0x42, 0, speed);
+        MotEvent_Effect(0x84, (DrawObjFull *)t, 6, 0x41, 0, speed);
+        MotEvent_Effect(0xB4, (DrawObjFull *)t, 6, 0x42, 0, speed);
         break;
     /* 2 footsteps, 1 sound, 2 effects. */
     case 0x67:
         MotEvent_Footstep(0x1C, t, 1, speed);
         MotEvent_Footstep(0x34, t, 1, speed);
         MotEvent_Sound(0x3A, t, 2, 8, speed);
-        MotEvent_Effect(0x1C, t, 6, 0x81, 0, speed);
-        MotEvent_Effect(0x34, t, 6, 0x82, 0, speed);
+        MotEvent_Effect(0x1C, (DrawObjFull *)t, 6, 0x81, 0, speed);
+        MotEvent_Effect(0x34, (DrawObjFull *)t, 6, 0x82, 0, speed);
         break;
     /* 2 footsteps. */
     case 0x68:

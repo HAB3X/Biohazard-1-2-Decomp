@@ -87,15 +87,22 @@ Zone *find_nearest_kind7_zone(f32 *pos) {
     Vec3 at;
     Vec3 best;
     f32 d;
+#ifndef VERSION_F2_PAL
     f32 *py;
     f32 *pz;
+#endif
 
     best = *(Vec3 *)pos;
     z = gZoneList;
+#ifdef VERSION_F2_PAL
+#define py (&at.y)
+#define pz (&at.z)
+#else
     /* Written this way so it rebuilds the original exactly; the game plays the same. Code note: the original keeps
        the places of the centre's height (y) and depth (z) at hand from here and writes them through those. */
     py = &at.y;
     pz = &at.z;
+#endif
     /* Every zone of the room: skip the ones that are off, not kind 7 or not of id 4. */
     while (z != NULL) {
         if (z->on == 0) {

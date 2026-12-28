@@ -175,7 +175,7 @@ void Crow_StepFlyAtTarget(ActorF2 *o) {
         if (--o->timer2 <= 0) {
             o->timer2 = 180;
             if (random_number(1) & 0xF) {
-                Effect_SpawnFallingSpinners(o, 2);
+                Crow_SpawnFeathers(o, 2);
             }
         }
         if (--o->timer1 <= 0) {
@@ -299,7 +299,7 @@ void Crow_StepFlyRoute(ActorF2 *o) {
         if (--o->timer2 <= 0) {
             o->timer2 = 180;
             if (random_number(1) & 0xF) {
-                Effect_SpawnFallingSpinners(o, 2);
+                Crow_SpawnFeathers(o, 2);
             }
         }
         if (Enemy_PickTarget(o, 250) != 0) {

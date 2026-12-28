@@ -174,9 +174,10 @@ extern s32 gCardSockets[2];           /* memory card sockets, per port */
 
 /* The save screens' messages, by number: what File 1's message table (gCardMessages) says, in English.
    File 2's save screen texts (the table at 0x0021D9B0 in its program, read by get_save_screen_text) say the same for
-   the numbers its saving screen uses (5, 6, 7, 9, 0xA, 0xE to 0x10 and 0x14 to 0x17; 9 reads "access to the card
-   failed"); the others were not checked. */
+   the numbers its saving, boot check and scenario screens use (5 to 0xA, 0xE to 0x10, 0x13 to 0x18, 0x1A, 0x1C, 0x1D,
+   0x20, 0x34 and 0x39; 9 reads "access to the card failed"); the others were not checked. */
 enum CardMessage {
+    CARD_MSG_NONE = 0,                      /* no message */
     CARD_MSG_MENU_LABELS = 1,               /* LOAD, SAVE, AUTOLOAD, the slot name, YES, NO */
     CARD_MSG_WHICH_SLOT = 2,                /* which memory card slot to use? */
     CARD_MSG_LOADING = 3,                   /* loading the main data from the card in slot %s; do not remove it */
@@ -234,6 +235,11 @@ enum CardMessage {
     CARD_MSG_ASK_QUIT_UNSAVED = 0x37,       /* end without saving the main data? */
     CARD_MSG_ASK_QUIT_UNLOADED = 0x38,      /* end without loading the main data? */
     CARD_MSG_LOAD_FAILED_START_ANYWAY = 0x39,/* the load failed: start the game anyway? */
+    /* File 2 only: the scenario save's messages. */
+    CARD_MSG_ASK_OVERWRITE_SCENARIO = 0x3A, /* this data is already there: write over it? */
+    CARD_MSG_SAVING_SCENARIO = 0x3B,        /* saving */
+    CARD_MSG_SCENARIO_SAVED = 0x3F,         /* the save is finished */
+    CARD_MSG_NO_SCENARIO_SAVE = 0x40        /* there is no scenario save data */
 };
 
 #endif

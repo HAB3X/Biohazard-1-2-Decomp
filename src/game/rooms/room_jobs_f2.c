@@ -10,8 +10,8 @@
 #include "vu0.h"
 #include "room_jobs_f2.h"
 
-/* Starts the task that runs func_0070AE60, with the picture the job names, then ends the job and lets our player go on
-   (reaction 0).
+/* Starts the task that runs Task_StepModelByTwoCurves, with the picture the job names, then ends the job and lets our
+   player go on (reaction 0).
    File 2 only. */
 void Job_StartCallbackAndRelease(Job *job) {
     s32 *args = job->args;
@@ -23,7 +23,7 @@ void Job_StartCallbackAndRelease(Job *job) {
     default:
         return;
     }
-    if ((task = create_callback_task(job, func_0070AE60)) != NULL) {
+    if ((task = create_callback_task(job, Task_StepModelByTwoCurves)) != NULL) {
         task->picture = resolve_resource_byte_id_table32(args[3]);
     }
     Job_Clear(job);

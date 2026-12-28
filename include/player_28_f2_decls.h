@@ -7,8 +7,8 @@
 
 /* The step tables of four File 2 dispatchers: three in main's small data, one in game_ptr_tables_f2.c. */
 extern void (*jtbl_249740[2])(Thing *t); /* func_00569C70's steps */
-extern void (*jtbl_2497A0[1])(Thing *t); /* func_0058D130's steps (func_0058D150) */
-extern u32 D_00718700[];                 /* func_0058C570's steps (func_0058C590, Enemy16_StepWaitForGrab, ...) */
+extern void (*jtbl_2497A0[1])(Thing *t); /* func_0058D130's steps (Enemy16_StepLieDead) */
+extern u32 D_00718700[];                 /* func_0058C570's steps (Enemy16_StepLungeAndDive and four more) */
 extern f32 gEnemySpeeds[][3];            /* per speed row (Enemy.speedRow): its three speeds */
 
 void Enemy_SetAction(Thing *t, s32 a, s32 b);
@@ -20,9 +20,9 @@ void Enemy16_ChooseStep();
 void Scissortail_SetAction(Thing *t, s32 act, s32 step);
 void Scissortail_StartMotion(Thing *t, s32 motion);
 void Enemy_ResetToIdle(Thing *t);
-void func_00708360(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
+void Enemy41_StartMotionB(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 void Enemy44_ChooseStep();
-void func_00701F10(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
+void Enemy41_StartMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 s32 Enemy_LookForTarget(Thing *t);
 void Scissortail_PlayMotion6(Thing *o);
 void Scissortail_ReactToTarget(Thing *t);
@@ -46,5 +46,8 @@ extern s32 D_00750300[]; /* kind 0xF's first motion per layer for motion 2 */
 extern s32 D_00750310[]; /* and kind 0x2A's */
 s16 S16_ClampAbs(s16 v, s16 lim);
 extern f32 D_0047092C[]; /* the room's ceiling height */
+
+void Enemy35_StepDie();
+void Enemy35_StepLieDown();
 
 #endif

@@ -15,6 +15,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [configure_scene_actor_f2.c](configure_scene_actor_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `configure_scene_actor` | Gets a character ready to act in a message (cutscene) |
+
 ### [event_message_cues.c](event_message_cues.c)
 
 | Function | What it does |
@@ -44,16 +52,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Msg_MarkPlayerAcknowledged` | Marks that a player has answered ("acknowledged") a message, when an item is handed over |
 
-Drafts that do not match the game yet: `MsgSet_LoadMoves`, `configure_scene_actor`.
-
 ### [event_message_scene_end.c](event_message_scene_end.c)
 
 | Function | What it does |
 |---|---|
 | `MsgPlay_End` | Ends a played message: releases the models of its characters, gives the room and our player back to the scenario and clears the staging, the text queue and the ... |
 | `Msg_MarkPlayerAcknowledged` | Marks a player's acknowledgement of the message that is up: our own player sets bit 0, any other the first free bit, but only when the record is the one being ... |
-
-Drafts that do not match the game yet: `MsgSet_LoadMoves`, `configure_scene_actor`.
 
 ### [event_messages.c](event_messages.c)
 
@@ -127,6 +131,13 @@ Drafts that do not match the game yet: `MsgSet_LoadMoves`, `configure_scene_acto
 |---|---|
 | `Scenario_LoadCharacterModels` | Loads the models of the characters and what they share: the players' motions, the scenario's own motions, effects, textures and object models |
 
+### [message_set_moves.c](message_set_moves.c)
+
+| Function | What it does |
+|---|---|
+| `MsgSet_LoadMoves` | Lists the face animations one character of a message (cutscene) needs, so the loader can read their files: copies up to 15 entries (cut number and face set) ... |
+| `configure_scene_actor` | Gets a character ready to act in a message (cutscene) |
+
 ### [model_loading.c](model_loading.c)
 
 | Function | What it does |
@@ -151,6 +162,14 @@ Drafts that do not match the game yet: `MsgSet_LoadMoves`, `configure_scene_acto
 | `Npcs_ReleaseModels` | Frees the models of the 10 NPCs (and the models of what the held ones carry), assets 0x1600 to 0x17FF and the model caches, then packs memory |
 | `func_005BB110` | Frees cached models and pictures (textures) by group, then packs memory: mode 1 frees group 1 (flags 1), mode 4 groups 1 and 4 (flags 5), mode 2 groups 1, 2 ... |
 | `Room_ReleaseSpecialModels` | Only when the debug setting D_0023BB98 ("debug checks") is 1: frees the room's model, the model of its objects and one more model (D_0039A3D0), the room's ... |
+
+### [msg_place_cast_f1.c](msg_place_cast_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Msg_PlaceCast` | Gets the cast of a message (cutscene) ready as it loads |
 
 ### [scenario_load_f2.c](scenario_load_f2.c)
 

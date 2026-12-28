@@ -27,7 +27,7 @@ void Enemy41_StepWander(ActorF2 *o) {
     case 0xFF:
         o->unkCB7 = Nav_NeighbourToward(o->unkC60, o->pos, (s8)o->unkCB6, 0, o->unkBB5, o->rot[1]);
         if (o->unk1F2 != D_0071A0C2[0].v) {
-            func_00701F10((Thing *)o, 5, 0, 0.0f, 10.0f);
+            Enemy41_StartMotion((Thing *)o, 5, 0, 0.0f, 10.0f);
         } else {
             Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
         }
@@ -43,7 +43,7 @@ void Enemy41_StepWander(ActorF2 *o) {
         w->unkD66 = 0;
         o->timer1 += (s16)(120 / gFrameStep);
         if (o->unk1F2 != D_0071A0C2[0].v) {
-            func_00701F10((Thing *)o, 5, 0, 0.0f, 10.0f);
+            Enemy41_StartMotion((Thing *)o, 5, 0, 0.0f, 10.0f);
         } else {
             Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
         }
@@ -99,7 +99,7 @@ void Enemy41_StepWanderB(ActorF2 *o) {
     case 0xFF:
         o->unkCB7 = Nav_NeighbourToward(o->unkC60, o->pos, o->unkCB6, 0, o->unkBB5, o->rot[1]);
         if (o->unk1F2 != D_0071A0B6[0]) {
-            func_00708360((Thing *)o, 3, 0, 0.0f, 10.0f);
+            Enemy41_StartMotionB((Thing *)o, 3, 0, 0.0f, 10.0f);
         } else {
             Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
         }
@@ -115,7 +115,7 @@ void Enemy41_StepWanderB(ActorF2 *o) {
         c->unkD66 = 0;
         o->timer1 += (s16)(120 / gFrameStep);
         if (o->unk1F2 != 110) {
-            func_00708360((Thing *)o, 3, 0, 0.0f, 10.0f);
+            Enemy41_StartMotionB((Thing *)o, 3, 0, 0.0f, 10.0f);
         } else {
             Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
         }
@@ -123,7 +123,7 @@ void Enemy41_StepWanderB(ActorF2 *o) {
     case 1:
         started = 0;
         if (o->unk1F2 != o->unk212 && !(((TrackBlend *)o)->blend < ((TrackBlend *)o)->full)) {
-            func_00708360((Thing *)o, 3, 0, o->motionTracks, 10.0f);
+            Enemy41_StartMotionB((Thing *)o, 3, 0, o->motionTracks, 10.0f);
             started = 1;
         }
         D_0024B2E4 = o->unkC60[0] - o->pos[0];
@@ -173,13 +173,13 @@ void Enemy41_StepStalk(ActorF2 *o) {
         w->unkD62 = 0;
         w->unkD64 = 0;
         if (D_0071A0C2[0].v != o->unk1F2) {
-            func_00701F10((Thing *)o, 5, 0, 0.0f, 10.0f);
+            Enemy41_StartMotion((Thing *)o, 5, 0, 0.0f, 10.0f);
         }
         break;
     case 1:
         Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
         if (o->unk1F2 != o->unk212 && !(v->blend < v->full)) {
-            func_00701F10((Thing *)o, 5, 0, o->motionTracks, 10.0f);
+            Enemy41_StartMotion((Thing *)o, 5, 0, o->motionTracks, 10.0f);
         }
         if (func_00701F00(o) != 0 && Enemy_NoticesIfRunHere((Thing *)o, D_0024B2C4, 0x8000, 14, 200.0f)) {
             Enemy41_PickCloseAttack(o);
@@ -222,7 +222,7 @@ void Enemy41_StepStalk(ActorF2 *o) {
     }
     if (func_006FFC20(o) != 0 && o->targetDist < 130.0f && Enemy_IsInView((Actor *)o, D_0024B2C4->pos, 0x5550) != 0) {
         o->act[2] = 2;
-        func_00701F10((Thing *)o, 0, 0, 0.0f, 10.0f);
+        Enemy41_StartMotion((Thing *)o, 0, 0, 0.0f, 10.0f);
         return;
     }
     if ((u8)func_00701F00(o) == 0) {
@@ -269,13 +269,13 @@ void Enemy41_StepStalkB(ActorF2 *o) {
         o->act[2] = 1;
         w->unkD66 = 0;
         if (D_0071A0BC[0].v != o->unk1F2) {
-            func_00708360((Thing *)o, 4, 0, 0.0f, 10.0f);
+            Enemy41_StartMotionB((Thing *)o, 4, 0, 0.0f, 10.0f);
         }
         break;
     case 1:
         Actor_AdvanceMotionTracks((DrawObjFull *)o, gEnemySpeeds[((ActorAltF2 *)o)->unkBB9].speed);
         if (o->unk1F2 != o->unk212 && !(v->blend < v->full)) {
-            func_00708360((Thing *)o, 4, 0, o->motionTracks, 10.0f);
+            Enemy41_StartMotionB((Thing *)o, 4, 0, o->motionTracks, 10.0f);
         }
         if (Enemy_NoticesIfRunHere((Thing *)o, D_0024B2EC, 0x4718, 14, 100.0f)) {
             Thanatos_PickAttackSecondCopy(o);
@@ -318,7 +318,7 @@ void Enemy41_StepStalkB(ActorF2 *o) {
     }
     if (func_00705AA0(o) != 0 && o->targetDist < 100.0f && Enemy_IsInView((Actor *)o, D_0024B2EC->pos, 0x5550) != 0) {
         o->act[2] = 2;
-        func_00708360((Thing *)o, 0, 0, 0.0f, 10.0f);
+        Enemy41_StartMotionB((Thing *)o, 0, 0, 0.0f, 10.0f);
         Actor_SetTrackRestartMarks(o);
         return;
     }

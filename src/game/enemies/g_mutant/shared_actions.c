@@ -697,9 +697,9 @@ void GMutant_RunPendingCues(Thing *t) {
         g->motionCycle++;
         g->motionCycle &= 7;
         if (t->hitWhere == 1) {
-            GMutant_SetMotion(t, D_0023ACD8[g->motionCycle], 1, 0.0f, 0.0f);
+            GMutant_SetMotion(t, gGMutantFlinchMotionsSide1[g->motionCycle], 1, 0.0f, 0.0f);
         } else {
-            GMutant_SetMotion(t, D_0023ACE0[g->motionCycle], 1, 0.0f, 0.0f);
+            GMutant_SetMotion(t, gGMutantFlinchMotionsSide2[g->motionCycle], 1, 0.0f, 0.0f);
         }
         if ((g->cueMask ^= 2) == 0) {
             return;

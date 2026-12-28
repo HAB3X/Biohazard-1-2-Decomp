@@ -30,10 +30,14 @@ typedef struct {
     s16 offset1[4];     /* 0x2F0 */
     u8 color2[4];       /* 0x2F8: mode 2 */
     s16 offset2[4];     /* 0x2FC */
-    Vec3 unk304;        /* 0x304 */
-    Vec3 unk310;        /* 0x310 */
+    /* a colour the room's colour lights add (ColorProg_TickGlobal), */
+    union { Vec3 mainLightOffset; Vec3 unk304; };   /* 0x304: to both colours of the main light b[0] */
+    union { Vec3 nearLightOffset; Vec3 unk310; };   /* 0x310: to both colours of the near lights b[1] and b[2] */
     s8 mode;            /* 0x31C: the mode handed to the renderer, -1 none */
-    s8 unk31D;
+    union {
+        s8 unk31D;
+        s8 lightSet;    /* 0x31D: the light set in use, -1 none (RoomLight_SetCurrent) */
+    };
     s8 unk31E;
     u8 flags;           /* 0x31F */
     s32 unk320;
@@ -42,8 +46,12 @@ typedef struct {
     s16 unk32C;
     u16 shadows;        /* 0x32E: 2 bits per kind (own player, other players, NPCs, enemies): 0 the
                            model's shadow (when it has character data), 2 a blob */
-    s8 offset0[4];      /* 0x330: added to ambient[] */
-} Scene;                /* 0x334 */
+    s8 offset0[4];      /* 0x330: extra light: red, green, blue, added to ambient[] */
+#ifdef VERSION_F2
+    s8 unk334[4];       /* 0x334: (File 2 only) Lights_Init sets these to -1 (none) */
+    u8 unk338[4];       /* 0x338: (File 2 only) Lights_Init clears these */
+#endif
+} Scene;                /* 0x334 (File 1), 0x33C (File 2) */
 
 extern Scene gSceneLights;
 

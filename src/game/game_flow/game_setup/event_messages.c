@@ -376,6 +376,23 @@ s32 Msg_LoadShown(s32 mode) {
             MsgFile_Append(&f, &acc);
         }
     }
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+    /* SLES_515.89 clears the seven words first and then the counts. */
+    D_0023BD70 = 0;
+    D_0023BD64 = 0;
+    D_0023BD60 = 0;
+    D_0023BD5C = 0;
+    D_0023BD58 = 0;
+    D_0023BD54 = 0;
+    gBackdropColourKey = 0;
+    gMsgWork.unk14 = 0;
+    gMsgWork.unk16 = 0;
+    gMsgWork.thingCount = 0;
+    gMsgWork.unk1C = 0;
+    gMsgWork.unk20 = 0;
+    gMsgWork.unk22 = 0;
+    gMsgWork.unk2E = 0;
+#else
     /* Clear the message's other lists (sections, room lights, effects and the rest); this loader fills only the
        three tables. */
     D_0023BD70 = 0;
@@ -383,7 +400,7 @@ s32 Msg_LoadShown(s32 mode) {
     D_0023BD64 = 0;
     gMsgWork.unk16 = 0;
     D_0023BD60 = 0;
-    gMsgWork.unk18 = 0;
+    gMsgWork.thingCount = 0;
     D_0023BD5C = 0;
     gMsgWork.unk1C = 0;
     D_0023BD58 = 0;
@@ -392,6 +409,7 @@ s32 Msg_LoadShown(s32 mode) {
     gMsgWork.unk22 = 0;
     gBackdropColourKey = 0;
     gMsgWork.unk2E = 0;
+#endif
     gMsgWork.n2 = acc.n2;
     gMsgWork.n3 = acc.n3;
     gMsgWork.count = acc.unk0;

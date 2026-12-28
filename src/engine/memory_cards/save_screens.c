@@ -11,12 +11,18 @@
    Games: Both games.
    Versions: Japanese. */
 #include "common.h"
+#include "menu_ver.h"
+#include "ctrl_bits.h"
 #include "options.h"
 #include "cri.h"
 #include "sce.h"
 #include "mcjob.h"
 #include "src/engine/memory_cards/card_jobs.h"
 #include "src/engine/memory_cards/save_work.h"
+
+/* Used by the US and PAL code below only. */
+void clear_loaded_save(void);
+s32 save_screen_clear_name(SaveScreenWork *w);
 
 /* Text colours (red, green, blue, alpha; 0x80 is full). */
 #define TEXT_WHITE 0x80808080
@@ -27,8 +33,39 @@
 #else
 #define restore_loaded_save unscramble_and_read_save_image
 #endif
+#ifdef VERSION_F1_US_V2_00
+#define LOAD_LOST_SAVE_MSG CARD_MSG_LOAD_FAILED
+#define AUTOLOAD_LOST_SAVE_MSG CARD_MSG_LOAD_FAILED_3
+#else
+#define LOAD_LOST_SAVE_MSG CARD_MSG_NO_SAVE
+#define AUTOLOAD_LOST_SAVE_MSG CARD_MSG_NO_SAVE
+#endif
+
+#ifdef VERSION_F1_US
+extern u8 gSuspendedGameUnk1B[];    /* saved with the suspended game: a scenario's number, counted from 1 */
+s32 func_0037B8D0(s32 n);
+#endif
+
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+/* Where a card's save keeps a player's name, and the name's size. */
+#define SAVE_NAME 0xAF0
+#define SAVE_NAME_LENGTH 0x14
+#ifdef VERSION_F2_PAL
+#define CARD_TEXT_NO_SHADOW 0
+#else
+#define CARD_TEXT_NO_SHADOW 1
+#endif
+void set_text_no_shadow(s32 on);
+#endif
 
 #ifdef VERSION_F2
+#ifdef VERSION_F2_PAL
+#define PATCH_TEXT_X 0x3A
+#define PATCH_TEXT_Y 0x28
+#else
+#define PATCH_TEXT_X 0x50
+#define PATCH_TEXT_Y 0x8C
+#endif
 
 /* Opens a memory card screen (File 2's form of Card_SetUpScreen): clears the card screens' work (in the options' work
    memory: 0x1C0000 bytes in during a game, 0x2BF000 on the menus), splits it into its four buffers, and notes who
@@ -60,12 +97,26 @@ void Card_SetUpScreenF2(s32 mode, s32 kind) {
     gSaveScreenWorkF2->mode = mode;
     gSaveScreenWorkF2->kind = kind;
     gSaveScreenWorkF2->writeBack = 0;
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    switch (gSaveScreenWorkF2->mode) {
+    case 5:
+        McActInit(2);
+        break;
+    case 6:
+        McActInit(1);
+        break;
+    default:
+        McActInit(0);
+        break;
+    }
+#else
     /* The save layout: File 2's own, or File 1's save for the COLLECTION's carry-over (mode 5). */
     if (gSaveScreenWorkF2->mode != 5) {
         McActInit(0);
     } else {
         McActInit(2);
     }
+#endif
     /* Where the message box goes and which part a write puts on the card, by who opened the screen and the job. */
     switch (gSaveScreenWorkF2->mode) {
     case 0:
@@ -145,13 +196,13 @@ void Card_SetUpScreenF2(s32 mode, s32 kind) {
             break;
         case 1:
             gSaveScreenWorkF2->wide = 1;
-            gSaveScreenWorkF2->x = 0x50;
-            gSaveScreenWorkF2->y = 0x8C;
+            gSaveScreenWorkF2->x = PATCH_TEXT_X;
+            gSaveScreenWorkF2->y = PATCH_TEXT_Y;
             break;
         case 2:
             /* A network load starts with no update patch in use. */
-            gSaveScreenWorkF2->x = 0x50;
-            gSaveScreenWorkF2->y = 0x8C;
+            gSaveScreenWorkF2->x = PATCH_TEXT_X;
+            gSaveScreenWorkF2->y = PATCH_TEXT_Y;
             gCurrentUpdatePatch[0] = 0;
             gCurrentUpdatePatchWork[0] = 0;
             gCurrentUpdatePatchInfo[0] = 0;
@@ -168,9 +219,23 @@ void Card_SetUpScreenF2(s32 mode, s32 kind) {
             break;
         }
         break;
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    case 6:
+        gSaveScreenWorkF2->writeBack = 0;
+        gSaveScreenWorkF2->x = 0x50;
+        gSaveScreenWorkF2->y = 0x8C;
+        break;
+#endif
     }
 }
 #else
+#ifdef VERSION_F1_US
+#define SAVE_TEXT_X 0x50
+#define SAVE_TEXT_BOTTOM_Y 0x108
+#else
+#define SAVE_TEXT_X 0x68
+#define SAVE_TEXT_BOTTOM_Y 0x120
+#endif
 /* Opens a memory card screen (File 1): clears the card screens' work (in a part of the work memory that depends on
    whether a game is running), splits it into its four buffers, and notes who asked (mode) and for what (kind). It also
    places the message box, in dots on the 640 by 448 screen: a wide box at x 0x68 (104), y 0x8C (140) for most saves
@@ -204,12 +269,12 @@ void Card_SetUpScreen(s32 mode, s32 kind) {
         switch (gSaveScreenWork->kind) {
         case 0:
             gSaveScreenWork->x = 0x30;
-            gSaveScreenWork->y = 0x120;
+            gSaveScreenWork->y = SAVE_TEXT_BOTTOM_Y;
             break;
         case 1:
         case 2:
             gSaveScreenWork->wide = 1;
-            gSaveScreenWork->x = 0x68;
+            gSaveScreenWork->x = SAVE_TEXT_X;
             gSaveScreenWork->y = 0x8C;
             break;
         case 3:
@@ -226,7 +291,7 @@ void Card_SetUpScreen(s32 mode, s32 kind) {
         case 1:
         case 2:
             gSaveScreenWork->wide = 1;
-            gSaveScreenWork->x = 0x68;
+            gSaveScreenWork->x = SAVE_TEXT_X;
             gSaveScreenWork->y = 0x8C;
             break;
         }
@@ -240,7 +305,7 @@ void Card_SetUpScreen(s32 mode, s32 kind) {
         case 1:
         case 2:
             gSaveScreenWork->wide = 1;
-            gSaveScreenWork->x = 0x68;
+            gSaveScreenWork->x = SAVE_TEXT_X;
             gSaveScreenWork->y = 0x8C;
             break;
         }
@@ -251,9 +316,14 @@ void Card_SetUpScreen(s32 mode, s32 kind) {
         case 3:
             break;
         case 1:
+#ifdef VERSION_F1_US
+            gSaveScreenWork->x = SAVE_TEXT_X;
+            gSaveScreenWork->y = 0x74;
+            break;
+#endif
         case 2:
         case 4:
-            gSaveScreenWork->x = 0x68;
+            gSaveScreenWork->x = SAVE_TEXT_X;
             gSaveScreenWork->y = 0x8C;
             break;
         }
@@ -267,7 +337,7 @@ void Card_SetUpScreen(s32 mode, s32 kind) {
         case 1:
         case 2:
             gSaveScreenWork->wide = 1;
-            gSaveScreenWork->x = 0x68;
+            gSaveScreenWork->x = SAVE_TEXT_X;
             gSaveScreenWork->y = 0x8C;
             break;
         }
@@ -311,9 +381,9 @@ s32 SaveScreen_Overwrite(SaveScreenWork *w) {
             break;
         }
         w->step = 1;
-        w->msg = 8;
+        w->msg = CARD_MSG_CHECKING;
         McActSave0Set(w->port, w->buf2, 1);
-        start_save_of_file_n(1, 0);
+        McAct_PickExtraFile(1, 0);
         w->wait = 60;
         gSaveJustLoaded[0] = 0;
     case 1:
@@ -321,7 +391,7 @@ s32 SaveScreen_Overwrite(SaveScreenWork *w) {
         switch (r = McActResult()) {
         case MC_NO_SAVE:
             w->writeBack = 0;
-            w->msg = 0xA;
+            w->msg = CARD_MSG_ASK_CREATE;
             w->step = 2;
             w->subStep = 1;
             w->question = SAVE_ASK_CREATE;
@@ -334,7 +404,7 @@ s32 SaveScreen_Overwrite(SaveScreenWork *w) {
             break;
         case MC_UNFORMATTED:
             w->writeBack = 0;
-            w->msg = 0xE;
+            w->msg = CARD_MSG_ASK_FORMAT;
             w->step = 2;
             w->subStep = 1;
             w->question = SAVE_ASK_FORMAT;
@@ -346,7 +416,7 @@ s32 SaveScreen_Overwrite(SaveScreenWork *w) {
             w->cardRemoved = 0;
             break;
         case MC_BROKEN:
-            w->msg = 9;
+            w->msg = CARD_MSG_CHECK_FAILED;
             w->step = SAVE_STEP_ERROR;
             w->error = 1;
             break;
@@ -354,11 +424,11 @@ s32 SaveScreen_Overwrite(SaveScreenWork *w) {
             goto write_new;
         case 0:
             McActNewClr();
-            if (verify_save_block_84d0(w) == 0 && save_block_has_extra_text(w->buf2) != 0) {
-                w->msg = 0x3A;
+            if (SaveData_VerifyScenarioPart(w) == 0 && save_block_has_extra_text(w->buf2) != 0) {
+                w->msg = CARD_MSG_ASK_OVERWRITE_SCENARIO;
                 w->step = 2;
                 w->subStep = 1;
-                w->question = SAVE_ASK_TAKE_OVER;
+                w->question = SAVE_ASK_OVERWRITE;
                 w->yesNo = 1;
                 w->cursor = 1;
                 w->wait = 5;
@@ -372,10 +442,10 @@ s32 SaveScreen_Overwrite(SaveScreenWork *w) {
             write_new:
                 w->writeBack = 1;
                 w->step = 7;
-                w->msg = 0x3B;
+                w->msg = CARD_MSG_SAVING_SCENARIO;
                 write_and_sign_save_part(w);
                 McActSaveSet(w->port, get_card_job_save_block(w, w->writeBack));
-                start_save_of_file_n(1, 0);
+                McAct_PickExtraFile(1, 0);
             }
             break;
         case MC_BUSY:
@@ -388,16 +458,16 @@ s32 SaveScreen_Overwrite(SaveScreenWork *w) {
             w->error = r & 0xFF;
             switch (w->error) {
             case CARD_ERR_NO_CARD:
-                w->msg = 5;
+                w->msg = CARD_MSG_NO_CARD;
                 break;
             case CARD_ERR_UNFORMATTED:
-                w->msg = 6;
+                w->msg = CARD_MSG_UNFORMATTED;
                 break;
             case CARD_ERR_NO_SAVE:
-                w->msg = 7;
+                w->msg = CARD_MSG_NO_SAVE;
                 break;
             case CARD_ERR_NO_ROOM:
-                w->msg = 0x17;
+                w->msg = CARD_MSG_NO_ROOM;
                 break;
             }
             break;
@@ -416,7 +486,7 @@ s32 SaveScreen_Overwrite(SaveScreenWork *w) {
             if (McActConChk(0) == 0) {
                 unregister_render_callback(draw_save_summary_panel);
                 w->cardRemoved = 1;
-                w->msg = 5;
+                w->msg = CARD_MSG_NO_CARD;
                 w->step = SAVE_STEP_FAILED;
                 w->error = 1;
                 w->yesNo = 0;
@@ -431,7 +501,7 @@ s32 SaveScreen_Overwrite(SaveScreenWork *w) {
                     case SAVE_ASK_CREATE:
                         if (McActResult() == MC_UNFORMATTED) {
                             w->writeBack = 0;
-                            w->msg = 0xE;
+                            w->msg = CARD_MSG_ASK_FORMAT;
                             w->step = 2;
                             w->subStep = 1;
                             w->question = SAVE_ASK_FORMAT;
@@ -443,23 +513,23 @@ s32 SaveScreen_Overwrite(SaveScreenWork *w) {
                             w->cardRemoved = 0;
                         } else {
                             w->step = 5;
-                            w->msg = 0x14;
+                            w->msg = CARD_MSG_SAVING;
                             fill_and_sign_save_image(w);
                             McActSaveSet(w->port, w->buf1);
                         }
                         break;
                     case SAVE_ASK_FORMAT:
                         w->step = 4;
-                        w->msg = 0xF;
+                        w->msg = CARD_MSG_FORMATTING;
                         McActFormatSet(w->port);
                         break;
-                    case SAVE_ASK_TAKE_OVER:
+                    case SAVE_ASK_OVERWRITE:
                         w->writeBack = 1;
                         w->step = 7;
-                        w->msg = 0x3B;
+                        w->msg = CARD_MSG_SAVING_SCENARIO;
                         write_and_sign_save_part(w);
                         McActSaveSet(w->port, get_card_job_save_block(w, w->writeBack));
-                        start_save_of_file_n(1, 0);
+                        McAct_PickExtraFile(1, 0);
                         break;
                     }
                     w->wait = w->lastPoll = ps2_v_counter;
@@ -469,7 +539,8 @@ s32 SaveScreen_Overwrite(SaveScreenWork *w) {
             }
             if (w->wait != 0) {
                 w->wait--;
-            } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
+            } else if (((w->pressed & CTRL_MENU_RIGHT) && w->cursor == 0) ||
+                       ((w->pressed & CTRL_MENU_LEFT) && w->cursor == 1)) {
                 Sound_PlayCursor();
                 w->cursor ^= 1;
                 w->wait = 5;
@@ -486,12 +557,12 @@ s32 SaveScreen_Overwrite(SaveScreenWork *w) {
         switch (r = McActResult()) {
         case 0:
             w->step = 5;
-            w->msg = 0x14;
+            w->msg = CARD_MSG_SAVING;
             fill_and_sign_save_image(w);
             McActSaveSet(w->port, w->buf1);
             break;
         case MC_BROKEN:
-            w->msg = 0x10;
+            w->msg = CARD_MSG_FORMAT_FAILED;
             w->step = SAVE_STEP_FAILED;
             w->error = 1;
             break;
@@ -510,16 +581,16 @@ s32 SaveScreen_Overwrite(SaveScreenWork *w) {
             w->writeBack = 1;
             w->step = 7;
             McActSaveSet(w->port, get_card_job_save_block(w, w->writeBack));
-            start_save_of_file_n(1, 0);
+            McAct_PickExtraFile(1, 0);
             w->error = 0;
             break;
         case MC_BROKEN:
-            w->msg = 0x16;
+            w->msg = CARD_MSG_SAVE_FAILED;
             w->step = SAVE_STEP_FAILED;
             w->error = 1;
             break;
         case MC_UNFORMATTED:
-            w->msg = 0xE;
+            w->msg = CARD_MSG_ASK_FORMAT;
             w->step = 2;
             w->question = SAVE_ASK_FORMAT;
             w->yesNo = 1;
@@ -540,7 +611,7 @@ s32 SaveScreen_Overwrite(SaveScreenWork *w) {
         /* Step 7: the write's answer: "the save is finished", "could not save", or the card wants formatting. */
         switch (r = McActResult()) {
         case 0:
-            w->msg = 0x3F;
+            w->msg = CARD_MSG_SCENARIO_SAVED;
             w->step = SAVE_STEP_DONE;
             w->error = 0;
             McActNewClr();
@@ -548,12 +619,12 @@ s32 SaveScreen_Overwrite(SaveScreenWork *w) {
             w->wait = 30;
             break;
         case MC_BROKEN:
-            w->msg = 0x16;
+            w->msg = CARD_MSG_SAVE_FAILED;
             w->step = SAVE_STEP_FAILED;
             w->error = 1;
             break;
         case MC_UNFORMATTED:
-            w->msg = 0xE;
+            w->msg = CARD_MSG_ASK_FORMAT;
             w->step = 2;
             w->question = SAVE_ASK_FORMAT;
             w->yesNo = 1;
@@ -574,13 +645,13 @@ s32 SaveScreen_Overwrite(SaveScreenWork *w) {
         }
         break;
     case SAVE_STEP_FAILED:
-        if (w->pressed & 0xFFF0) {
+        if (w->pressed & CTRL_MENU_ANY_BUTTON) {
             request_card_confirm_sound();
             return 0;
         }
         break;
     case SAVE_STEP_ERROR:
-        if (w->pressed & 0xFFF0) {
+        if (w->pressed & CTRL_MENU_ANY_BUTTON) {
             request_card_confirm_sound();
             return 0;
         }
@@ -594,13 +665,11 @@ s32 SaveScreen_Overwrite(SaveScreenWork *w) {
 
 /* File 2's screen 6: continues a scenario saved on the card. It runs when you pick a saved scenario at the scenario
    select (mode 3, kind 2). It reads the save from the card; when it holds a scenario save it shows that save's
-   summary (draw_save_summary_panel) and asks "carry on the game with this data?" (message 0x18, step 0xA). Yes takes
+   summary (draw_save_summary_panel) and asks "carry on the game with this data?" (step 10). Yes takes
    the scenario part into the game (load_save_sections_from_block); No ends with nothing loaded. Out: 1 while it runs,
    0 when it ends.
-   Messages: 8 "accessing the card", 0x18 the question, 0x40 "there is no scenario save data", 0x34 "could not load",
-   9 "access to the card failed", 5 "no card". Buttons: 0x20 (O) answers, 8 (right) and 4 (left) move, any button
-   but the directions (0xFFF0) ends an error message.
-   Steps: 0 start reading; 1 what the card held; 0xA the question; SAVE_STEP_ERROR a message that any button ends.
+   Buttons: O answers, left and right move between Yes and No, any button but the directions ends an error message.
+   Steps: 0 start reading; 1 what the card held; 10 the question; SAVE_STEP_ERROR a message that any button ends.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -609,38 +678,40 @@ s32 SaveScreen_LoadTakeOver(SaveScreenWork *w) {
 
     switch (w->step) {
     case 0:
-        /* Step 0: start reading the card. */
+        /* Step 0: start reading the card's scenario save (extra file 1 of the save). */
         w->step++;
-        w->msg = 8;
+        w->msg = CARD_MSG_CHECKING;
         McActSave0Set(w->port, w->buf2, 1);
-        start_save_of_file_n(1, 0);
+        McAct_PickExtraFile(1, 0);
         w->wait = 60;
         gSaveJustLoaded[0] = 0;
+        /* fall through */
     case 1:
-        /* Step 1 on: the card's answer, the question, and taking the sections over. */
+        /* Step 1: what the card held. */
         switch (r = McActResult()) {
         case MC_NO_SAVE:
         case MC_UNFORMATTED:
-            w->msg = 0x40;
+            w->msg = CARD_MSG_NO_SCENARIO_SAVE;
             goto failed;
         case MC_BROKEN:
-            w->msg = 9;
+            w->msg = CARD_MSG_CHECK_FAILED;
             w->step = SAVE_STEP_ERROR;
             w->error = 1;
             break;
         case MC_BAD_SAVE:
-            w->msg = 0x34;
+            w->msg = CARD_MSG_LOAD_FAILED_3;
             goto failed;
         case 0:
             McActNewClr();
-            if (verify_save_block_84d0(w) == 0) {
+            if (SaveData_VerifyScenarioPart(w) == 0) {
+                /* A scenario save always has the text of its summary, so none is "no scenario saved". */
                 if (save_block_has_extra_text(w->buf2) == 0) {
                     MemcardWork.result = MC_BROKEN;
-                    w->msg = 0x40;
+                    w->msg = CARD_MSG_NO_SCENARIO_SAVE;
                     goto failed;
                 } else {
-                    w->msg = 0x18;
-                    w->step = 0xA;
+                    w->msg = CARD_MSG_ASK_RESUME;
+                    w->step = 10;
                     w->yesNo = 1;
                     w->cursor = 1;
                     w->wait = 5;
@@ -648,9 +719,9 @@ s32 SaveScreen_LoadTakeOver(SaveScreenWork *w) {
                 }
             } else {
                 MemcardWork.result = MC_BROKEN;
-                w->msg = 0x34;
-            /* Code note: one copy of these lines, which other steps jump to (goto), as in the original;
-               written out twice the rebuilt code grows (tried). */
+                w->msg = CARD_MSG_LOAD_FAILED_3;
+            /* match: the other failures jump (goto) to this one copy of the two lines, as in the original; with the
+               lines written out at each failure the code is 12 instructions longer. */
             failed:
                 w->error = 1;
                 w->step = SAVE_STEP_ERROR;
@@ -662,12 +733,12 @@ s32 SaveScreen_LoadTakeOver(SaveScreenWork *w) {
             w->error = r & 0xFF;
             switch (w->error) {
             case CARD_ERR_NO_CARD:
-                w->msg = 5;
+                w->msg = CARD_MSG_NO_CARD;
                 break;
             case CARD_ERR_UNFORMATTED:
             case CARD_ERR_NO_ROOM:
             case CARD_ERR_NO_SAVE:
-                w->msg = 0x40;
+                w->msg = CARD_MSG_NO_SCENARIO_SAVE;
                 break;
             }
             w->error = 1;
@@ -676,8 +747,9 @@ s32 SaveScreen_LoadTakeOver(SaveScreenWork *w) {
         }
         w->lastPoll = ps2_v_counter;
         break;
-    case 0xA:
-        if (w->pressed & 0x20) {
+    case 10:
+        /* Step 10: "carry on the game with this data?": No ends the screen, Yes takes the scenario in. */
+        if (w->pressed & PAD_OK) {
             request_card_confirm_sound();
             w->yesNo = 0;
             if (w->cursor == 1) {
@@ -691,14 +763,15 @@ s32 SaveScreen_LoadTakeOver(SaveScreenWork *w) {
         }
         if (w->wait != 0) {
             w->wait--;
-        } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
+        } else if (((w->pressed & CTRL_MENU_RIGHT) && w->cursor == 0) ||
+                   ((w->pressed & CTRL_MENU_LEFT) && w->cursor == 1)) {
             Sound_PlayCursor();
             w->cursor ^= 1;
             w->wait = 5;
         }
         break;
     case SAVE_STEP_ERROR:
-        if (w->pressed & 0xFFF0) {
+        if (w->pressed & CTRL_MENU_ANY_BUTTON) {
             request_card_confirm_sound();
             return 0;
         }
@@ -808,16 +881,35 @@ s32 SaveScreen_RunF2(void) {
                 return 0;
             }
             break;
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+        case 6:
+            w->state = 15;
+            break;
+#endif
         }
         w->wait = 0;
         w->lastPoll = 0;
         w->port = 0;
         if (w->state != 14) {
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+            switch (w->mode) {
+            case 5:
+                name = "MCICON1.BIN";
+                break;
+            case 6:
+                name = "CNICON.BIN";
+                break;
+            default:
+                name = "MCICON2.BIN";
+                break;
+            }
+#else
             if (w->mode == 5) {
                 name = "MCICON1.BIN";
             } else {
                 name = "MCICON2.BIN";
             }
+#endif
             read_card_icon_asset(w, w->buf3, name);
         }
         register_unique_render_callback_up(draw_card_screen_message);
@@ -916,6 +1008,13 @@ s32 SaveScreen_RunF2(void) {
             goto end;
         }
         break;
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    case 15:
+        if (save_screen_clear_name(w) == 0) {
+            goto end;
+        }
+        break;
+#endif
     case 14:
         if (card_confirm_msg47_with_list(w) == 0) {
             goto end;
@@ -1085,7 +1184,7 @@ s32 SaveScreen_Run(void) {
         break;
     case 5:
         /* Screen 5: save after auto save was turned on. */
-        if (SaveScreen_ConfirmedSave(w) == 0) {
+        if (SaveScreen_EnableAutoSave(w) == 0) {
             return 0;
         }
         break;
@@ -1122,17 +1221,14 @@ s32 SaveScreen_Run(void) {
    loads it ("loaded" shows for 60 frames, 2 seconds). When there is no card, no room, or the save is damaged, it asks
    whether to start without saving: Yes starts, No checks again (the cursor starts on No). No save or an unformatted
    card starts at once. Out: 1 while it runs, 0 when the game can go on. Runs every frame of the boot check, before the
-   title screen. Buttons: 0x20 (O) answers, 8 (right) and 4 (left) move between Yes and No, any button but the four
-   directions (0xFFF0) ends a message.
+   title screen. Buttons: O answers, left and right move between Yes and No.
 
    Steps: 0 start the check; 1 the check's answer; 2 the load's answer; 3 the question; 4 wait, then end; 5 a message
-   that any button ends.
+   that any button ends (nothing leads to this step); 6 (File 2) the update patch file's answer.
    Name: worked out from what it does.
 
    How the games differ: File 2's check reads the save at once and checks its sections; then it also reads the save's
-   update patch file and takes it in (step 6). Its messages are its own text numbers: 0x1A "the main data's automatic
-   load is finished", 0x1C "no card; start the game anyway?", 0x1D "not enough free space; start the game anyway?",
-   0x39 "could not load; start the game anyway?". File 1 loads the save in step 2.
+   update patch file and takes it in (step 6). File 1 loads the save in step 2.
 
    Games: Both games.
    Versions: Japanese. */
@@ -1149,12 +1245,13 @@ s32 SaveScreen_CheckMemoryCard(SaveScreenWork *w) {
 #else
         McActSave0Set(w->port, w->buf1, 0);
 #endif
+        /* fall through */
     case 1:
         /* Step 1: what the check found. */
         switch (r = McActResult()) {
         case MC_NO_SAVE:
         case MC_UNFORMATTED:
-            w->msg = 0;
+            w->msg = CARD_MSG_NONE;
             w->step = 4;
             w->wait = 1;
             break;
@@ -1168,13 +1265,14 @@ s32 SaveScreen_CheckMemoryCard(SaveScreenWork *w) {
         case 0:
 #ifdef VERSION_F2
             if (verify_and_restore_save_sections(w) == 0) {
+                /* The main data is in; now load the update patches (extra file 2 of the save). */
                 w->writeBack = 2;
                 start_card_job_two(w->port, w->buf2);
-                start_save_of_file_n(2, 0);
+                McAct_PickExtraFile(2, 0);
                 w->step = 6;
             } else {
                 gAutosaveOn[0] = 0;
-                w->msg = 0x39;
+                w->msg = CARD_MSG_LOAD_FAILED_START_ANYWAY;
                 w->step = 3;
                 w->wait = 5;
                 w->yesNo = 1;
@@ -1206,7 +1304,7 @@ s32 SaveScreen_CheckMemoryCard(SaveScreenWork *w) {
                 w->cursor = 1;
                 break;
             case CARD_ERR_UNFORMATTED:
-                w->msg = 0;
+                w->msg = CARD_MSG_NONE;
                 w->step = 4;
                 w->wait = 1;
                 break;
@@ -1217,7 +1315,7 @@ s32 SaveScreen_CheckMemoryCard(SaveScreenWork *w) {
                 w->cursor = 1;
                 break;
             case CARD_ERR_NO_SAVE:
-                w->msg = 0;
+                w->msg = CARD_MSG_NONE;
                 w->step = 4;
                 w->wait = 1;
                 break;
@@ -1264,11 +1362,21 @@ s32 SaveScreen_CheckMemoryCard(SaveScreenWork *w) {
                 w->cursor = 1;
                 break;
             case CARD_ERR_UNFORMATTED:
+#ifndef VERSION_F1_US_V2_00
             case CARD_ERR_NO_SAVE:
-                w->msg = 0;
+#endif
+                w->msg = CARD_MSG_NONE;
                 w->step = 4;
                 w->wait = 1;
                 break;
+#ifdef VERSION_F1_US_V2_00
+            case CARD_ERR_NO_SAVE:
+                w->msg = CARD_MSG_LOAD_FAILED_START_ANYWAY;
+                w->wait = 5;
+                w->yesNo = 1;
+                w->cursor = 1;
+                break;
+#endif
             case CARD_ERR_NO_ROOM:
                 w->msg = CARD_MSG_NO_ROOM_START_ANYWAY;
                 w->wait = 5;
@@ -1282,19 +1390,20 @@ s32 SaveScreen_CheckMemoryCard(SaveScreenWork *w) {
         break;
     case 3:
         /* Step 3: "start anyway?": O takes the answer (Yes starts, No checks again); left and right move. */
-        if (w->pressed & 0x20) {
+        if (w->pressed & PAD_OK) {
             request_card_confirm_sound();
             w->yesNo = 0;
             if (w->cursor == 1) {
                 w->step = 0;
             } else {
-                w->msg = 0;
+                w->msg = CARD_MSG_NONE;
                 w->step = 4;
                 w->wait = 1;
             }
         } else if (w->wait != 0) {
             w->wait--;
-        } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
+        } else if (((w->pressed & CTRL_MENU_RIGHT) && w->cursor == 0) ||
+                   ((w->pressed & CTRL_MENU_LEFT) && w->cursor == 1)) {
             Sound_PlayCursor();
             w->cursor ^= 1;
             w->wait = 5;
@@ -1308,36 +1417,37 @@ s32 SaveScreen_CheckMemoryCard(SaveScreenWork *w) {
         break;
     case 5:
         /* Step 5: any button but the directions ends it. */
-        if (w->pressed & 0xFFF0) {
+        if (w->pressed & CTRL_MENU_ANY_BUTTON) {
             request_card_confirm_sound();
             return 0;
         }
         break;
 #ifdef VERSION_F2
-    case 6:     /* the save's update patch file is being read */
+    case 6:
         /* Step 6 (File 2): the save's update patch file is being read; a good one is taken in. */
         switch (r = McActResult()) {
         case MC_NO_SAVE:
         case MC_UNFORMATTED:
-            w->msg = 0;
+            w->msg = CARD_MSG_NONE;
             w->step = 4;
             w->wait = 1;
             break;
         case MC_BROKEN:
             w->step = 3;
-            w->msg = 0x39;
+            w->msg = CARD_MSG_LOAD_FAILED_START_ANYWAY;
             w->wait = 5;
             w->yesNo = 1;
             w->cursor = 1;
             break;
         case 0:
             verify_and_restore_update_patch_block(w);
+            /* fall through: a missing or bad patch file does not spoil the load */
         case MC_BAD_SAVE:
-        /* Code note: one copy of these lines, which other steps jump to (goto), as in the original;
-           written out twice the rebuilt code grows (tried). */
-        written:
+        /* match: the "no patch file" answer below jumps (goto) to this one copy of the lines, as in the original; with
+           the lines written out there too the code is 10 instructions longer. */
+        loaded:
             w->writeBack = 0;
-            w->msg = 0x1A;
+            w->msg = CARD_MSG_AUTOLOADED;
             McActNewClr();
             w->step = 4;
             w->error = 0;
@@ -1348,25 +1458,26 @@ s32 SaveScreen_CheckMemoryCard(SaveScreenWork *w) {
             w->error = r & 0xFF;
             switch (w->error) {
             case CARD_ERR_NO_CARD:
-                w->msg = 0x1C;
+                w->msg = CARD_MSG_NO_CARD_START_ANYWAY;
                 w->wait = 5;
                 w->yesNo = 1;
                 w->cursor = 1;
                 break;
             case CARD_ERR_UNFORMATTED:
-                w->msg = 0;
+                w->msg = CARD_MSG_NONE;
                 w->step = 4;
                 w->wait = 1;
                 break;
             case CARD_ERR_NO_ROOM:
-                w->msg = 0x1D;
+                w->msg = CARD_MSG_NO_ROOM_START_ANYWAY;
                 w->wait = 5;
                 w->yesNo = 1;
                 w->cursor = 1;
                 break;
             case CARD_ERR_NO_SAVE:
-                goto written;
+                goto loaded;
             }
+            /* fall through */
         case MC_BUSY:
             break;
         }
@@ -1475,7 +1586,7 @@ s32 SaveScreen_Loading(SaveScreenWork *w) {
                 w->yesNo = 0;
                 break;
             }
-            if (w->pressed & 0x20) {
+            if (w->pressed & PAD_OK) {
                 request_card_confirm_sound();
                 w->yesNo = 0;
                 if (w->cursor == 0) {
@@ -1492,7 +1603,8 @@ s32 SaveScreen_Loading(SaveScreenWork *w) {
             }
             if (w->wait != 0) {
                 w->wait--;
-            } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
+            } else if (((w->pressed & CTRL_MENU_RIGHT) && w->cursor == 0) ||
+                       ((w->pressed & CTRL_MENU_LEFT) && w->cursor == 1)) {
                 Sound_PlayCursor();
                 w->cursor ^= 1;
                 w->wait = 5;
@@ -1508,10 +1620,10 @@ s32 SaveScreen_Loading(SaveScreenWork *w) {
 #ifdef VERSION_F2
                 if (w->mode == 1) {
                     start_card_job_two(w->port, w->buf2);
-                    start_save_of_file_n(2, 0);
+                    McAct_PickExtraFile(2, 0);
                     w->step = 6;
                 } else {
-                    w->msg = 0x20;
+                    w->msg = CARD_MSG_LOADED;
                     McActNewClr();
                     w->error = 0;
                     w->step = 5;
@@ -1549,7 +1661,7 @@ s32 SaveScreen_Loading(SaveScreenWork *w) {
                 w->msg = CARD_MSG_UNFORMATTED;
                 break;
             case CARD_ERR_NO_SAVE:
-                w->msg = CARD_MSG_NO_SAVE;
+                w->msg = LOAD_LOST_SAVE_MSG;
                 break;
             case CARD_ERR_NO_ROOM:
                 w->msg = CARD_MSG_NO_ROOM;
@@ -1561,26 +1673,26 @@ s32 SaveScreen_Loading(SaveScreenWork *w) {
         break;
     case 4:
         /* Steps 4 and 5: the end messages. Step 4 (a fault) also turns automatic saving off. */
-        if (w->pressed & 0xFFF0) {
+        if (w->pressed & CTRL_MENU_ANY_BUTTON) {
             gAutosaveOn[0] = 0;
             request_card_confirm_sound();
             return 0;
         }
         break;
     case 5:
-        if (w->pressed & 0xFFF0) {
+        if (w->pressed & CTRL_MENU_ANY_BUTTON) {
             request_card_confirm_sound();
             return 0;
         }
         break;
 #ifdef VERSION_F2
-    case 6:     /* the save's update patch file is being read */
+    case 6:
         /* Step 6 (File 2): the save's update patch file is being read; a good one is taken in. */
         switch (McActResult()) {
         case 0:
             verify_and_restore_update_patch_block(w);
         default:
-            w->msg = 0x20;
+            w->msg = CARD_MSG_LOADED;
             McActNewClr();
             MemcardWork.result = 0;
             w->error = 0;
@@ -1613,7 +1725,9 @@ s32 SaveScreen_LoadAndRewrite(SaveScreenWork *w) {
         /* Step 0: start checking the card. */
         w->step++;
         w->msg = CARD_MSG_CHECKING;
+#ifndef VERSION_F1_US
         gLoadedSuspendedGame[0] = 0;
+#endif
         McActSave0Set(w->port, w->buf1, 1);
         w->wait = 60;
     case 1:
@@ -1664,10 +1778,17 @@ s32 SaveScreen_LoadAndRewrite(SaveScreenWork *w) {
         switch (r = McActResult()) {
         case 0:
             if (unscramble_and_read_save_image(w) == 0) {
+#ifdef VERSION_F1_US
+                if (gHasSuspendedGame[0] == 0) {
+#else
                 if (gLoadedSuspendedGame[0] == 0) {
+#endif
                     return 0;
                 }
                 w->msg = CARD_MSG_AUTOSAVING;
+#ifdef VERSION_F1_US
+                gSuspendedGameUnk1B[0] = 0;
+#endif
                 gHasSuspendedGame[0] = 0;
                 build_save_image(w);
                 McActSaveSet(w->port, w->buf1);
@@ -1703,7 +1824,7 @@ s32 SaveScreen_LoadAndRewrite(SaveScreenWork *w) {
                 w->msg = CARD_MSG_UNFORMATTED;
                 break;
             case CARD_ERR_NO_SAVE:
-                w->msg = CARD_MSG_NO_SAVE;
+                w->msg = LOAD_LOST_SAVE_MSG;
                 break;
             case CARD_ERR_NO_ROOM:
                 w->msg = CARD_MSG_NO_ROOM;
@@ -1738,7 +1859,7 @@ s32 SaveScreen_LoadAndRewrite(SaveScreenWork *w) {
         w->lastPoll = ps2_v_counter;
         break;
     case SAVE_STEP_ERROR:
-        if (w->pressed & 0xFFF0) {
+        if (w->pressed & CTRL_MENU_ANY_BUTTON) {
             gAutosaveOn[0] = 0;
             request_card_confirm_sound();
             return 0;
@@ -1758,13 +1879,18 @@ s32 SaveScreen_LoadAndRewrite(SaveScreenWork *w) {
    Versions: Japanese. */
 s32 SaveScreen_LoadFromSelect(SaveScreenWork *w) {
     s32 r;
+#ifdef VERSION_F1_US
+    s32 scenario;
+#endif
 
     switch (w->step) {
     case 0:
         /* Step 0: start checking the card. */
         w->step++;
         w->msg = CARD_MSG_CHECKING;
+#ifndef VERSION_F1_US
         gLoadedSuspendedGame[0] = 0;
+#endif
         McActSave0Set(w->port, w->buf1, 1);
         w->wait = 60;
     case 1:
@@ -1810,6 +1936,14 @@ s32 SaveScreen_LoadFromSelect(SaveScreenWork *w) {
         case 0:
             if (unscramble_and_read_save_image(w) == 0) {
                 w->msg = CARD_MSG_AUTOLOADED;
+#ifdef VERSION_F1_US
+                scenario = func_0037B8D0(gSuspendedGameUnk1B[0] - 1);
+                if (scenario > 0) {
+                    gOptions.scenario = scenario;
+                } else {
+                    gOptions.scenario = 0;
+                }
+#endif
                 return 0;
             }
             gAutosaveOn[0] = 0;
@@ -1837,7 +1971,7 @@ s32 SaveScreen_LoadFromSelect(SaveScreenWork *w) {
                 w->msg = CARD_MSG_UNFORMATTED;
                 break;
             case CARD_ERR_NO_SAVE:
-                w->msg = CARD_MSG_NO_SAVE;
+                w->msg = AUTOLOAD_LOST_SAVE_MSG;
                 break;
             case CARD_ERR_NO_ROOM:
                 w->msg = CARD_MSG_NO_ROOM;
@@ -1848,7 +1982,7 @@ s32 SaveScreen_LoadFromSelect(SaveScreenWork *w) {
         w->lastPoll = ps2_v_counter;
         break;
     case SAVE_STEP_ERROR:
-        if (w->pressed & 0xFFF0) {
+        if (w->pressed & CTRL_MENU_ANY_BUTTON) {
             gAutosaveOn[0] = 0;
             request_card_confirm_sound();
             return 0;
@@ -1874,7 +2008,7 @@ s32 decide_button_pressed(SaveScreenWork *w) {
         }
         break;
     default:
-        if (w->pressed & 0x20) {
+        if (w->pressed & PAD_OK) {
             return 1;
         }
         break;
@@ -1915,10 +2049,10 @@ s32 SaveScreen_SavingF2(SaveScreenWork *w) {
             break;
         }
         w->step = 1;
-        w->msg = 8;
+        w->msg = CARD_MSG_CHECKING;
         if (w->mode == 2 && get_session_mode_byte() == 0) {
             McActSave0Set(w->port, w->buf2, 1);
-            start_save_of_file_n(1, 0);
+            McAct_PickExtraFile(1, 0);
             w->step = 0xA;
         } else {
             McActSave0Set(w->port, w->buf1, 0);
@@ -1935,7 +2069,7 @@ s32 SaveScreen_SavingF2(SaveScreenWork *w) {
         switch (r = McActResult()) {
         case MC_NO_SAVE:
             fill_and_sign_save_image(w);
-            w->msg = 0xA;
+            w->msg = CARD_MSG_ASK_CREATE;
             w->step = 2;
             w->subStep = 1;
             w->question = SAVE_ASK_CREATE;
@@ -1946,13 +2080,13 @@ s32 SaveScreen_SavingF2(SaveScreenWork *w) {
             w->cardRemoved = 0;
             break;
         case MC_BROKEN:
-            w->msg = 9;
+            w->msg = CARD_MSG_CHECK_FAILED;
             w->step = 6;
             w->error = 1;
             break;
         case MC_UNFORMATTED:
             fill_and_sign_save_image(w);
-            w->msg = 0xE;
+            w->msg = CARD_MSG_ASK_FORMAT;
             w->step = 2;
             w->subStep = 1;
             w->question = SAVE_ASK_FORMAT;
@@ -1966,18 +2100,18 @@ s32 SaveScreen_SavingF2(SaveScreenWork *w) {
         case 0:
             if (w->mode == 3) {
                 w->step = 5;
-                w->msg = 0x14;
+                w->msg = CARD_MSG_SAVING;
                 McActSaveSet(w->port, w->buf1);
             } else {
                 McActNewClr();
-                w->msg = 0x13;
+                w->msg = CARD_MSG_ASK_OVERWRITE;
                 if (w->mode == 2 && get_session_mode_byte() == 0 && save_block_has_extra_text(w->buf2) != 0) {
                     register_unique_render_callback_up(draw_save_summary_panel);
-                    w->msg = 0x3A;
+                    w->msg = CARD_MSG_ASK_OVERWRITE_SCENARIO;
                 }
                 w->step = 2;
                 w->subStep = 1;
-                w->question = SAVE_ASK_TAKE_OVER;
+                w->question = SAVE_ASK_OVERWRITE;
                 w->yesNo = 1;
                 w->cursor = 1;
                 w->wait = 5;
@@ -1993,16 +2127,16 @@ s32 SaveScreen_SavingF2(SaveScreenWork *w) {
             w->error = r & 0xFF;
             switch (w->error) {
             case CARD_ERR_NO_CARD:
-                w->msg = 5;
+                w->msg = CARD_MSG_NO_CARD;
                 break;
             case CARD_ERR_UNFORMATTED:
-                w->msg = 6;
+                w->msg = CARD_MSG_UNFORMATTED;
                 break;
             case CARD_ERR_NO_SAVE:
-                w->msg = 7;
+                w->msg = CARD_MSG_NO_SAVE;
                 break;
             case CARD_ERR_NO_ROOM:
-                w->msg = 0x17;
+                w->msg = CARD_MSG_NO_ROOM;
                 break;
             }
             break;
@@ -2020,7 +2154,7 @@ s32 SaveScreen_SavingF2(SaveScreenWork *w) {
             if (McActConChk(0) == 0) {
                 unregister_render_callback(draw_save_summary_panel);
                 w->cardRemoved = 1;
-                w->msg = 5;
+                w->msg = CARD_MSG_NO_CARD;
                 w->step = 6;
                 w->error = 1;
                 w->yesNo = 0;
@@ -2034,17 +2168,17 @@ s32 SaveScreen_SavingF2(SaveScreenWork *w) {
                     switch (w->question) {
                     case SAVE_ASK_CREATE:
                         w->step = 5;
-                        w->msg = 0x14;
+                        w->msg = CARD_MSG_SAVING;
                         McActSaveSet(w->port, w->buf1);
                         break;
                     case SAVE_ASK_FORMAT:
                         w->step = 4;
-                        w->msg = 0xF;
+                        w->msg = CARD_MSG_FORMATTING;
                         McActFormatSet(w->port);
                         break;
-                    case SAVE_ASK_TAKE_OVER:
+                    case SAVE_ASK_OVERWRITE:
                         w->step = 5;
-                        w->msg = 0x14;
+                        w->msg = CARD_MSG_SAVING;
                         McActSaveSet(w->port, w->buf1);
                         break;
                     }
@@ -2055,7 +2189,8 @@ s32 SaveScreen_SavingF2(SaveScreenWork *w) {
             }
             if (w->wait != 0) {
                 w->wait--;
-            } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
+            } else if (((w->pressed & CTRL_MENU_RIGHT) && w->cursor == 0) ||
+                       ((w->pressed & CTRL_MENU_LEFT) && w->cursor == 1)) {
                 Sound_PlayCursor();
                 w->cursor ^= 1;
                 w->wait = 5;
@@ -2071,11 +2206,11 @@ s32 SaveScreen_SavingF2(SaveScreenWork *w) {
         switch (r = McActResult()) {
         case 0:
             w->step = 5;
-            w->msg = 0x14;
+            w->msg = CARD_MSG_SAVING;
             McActSaveSet(w->port, w->buf1);
             break;
         case MC_BROKEN:
-            w->msg = 0x10;
+            w->msg = CARD_MSG_FORMAT_FAILED;
             w->step = 6;
             w->error = 1;
             break;
@@ -2092,27 +2227,27 @@ s32 SaveScreen_SavingF2(SaveScreenWork *w) {
            3, session mode 0), go on to write the scenario part as well (step 7). */
         switch (r = McActResult()) {
         case 0:
-            w->msg = 0x15;
+            w->msg = CARD_MSG_SAVED;
             w->step = 6;
             w->error = 0;
             McActNewClr();
             gOptionsUnsaved[0] = 0;
             if ((w->mode == 3 || w->mode == 2) && get_session_mode_byte() == 0) {
                 w->step = 7;
-                w->msg = 0x14;
+                w->msg = CARD_MSG_SAVING;
                 McActSaveSet(w->port, w->buf1);
-                start_save_of_file_n(1, 0);
+                McAct_PickExtraFile(1, 0);
                 w->writeBack = 1;
                 write_and_sign_save_part(w);
             }
             break;
         case MC_BROKEN:
-            w->msg = 0x16;
+            w->msg = CARD_MSG_SAVE_FAILED;
             w->step++;
             w->error = 1;
             break;
         case MC_UNFORMATTED:
-            w->msg = 0xE;
+            w->msg = CARD_MSG_ASK_FORMAT;
             w->step = 2;
             w->question = SAVE_ASK_FORMAT;
             w->yesNo = 1;
@@ -2128,7 +2263,7 @@ s32 SaveScreen_SavingF2(SaveScreenWork *w) {
         break;
     case 6:
         /* Step 6: the end message ("finished" or a fault) stays until any button but the directions. */
-        if (w->pressed & 0xFFF0) {
+        if (w->pressed & CTRL_MENU_ANY_BUTTON) {
             request_card_confirm_sound();
             return 0;
         }
@@ -2138,19 +2273,19 @@ s32 SaveScreen_SavingF2(SaveScreenWork *w) {
            formatting. */
         switch (r = McActResult()) {
         case 0:
-            w->msg = 0x15;
+            w->msg = CARD_MSG_SAVED;
             w->step = 6;
             w->error = 0;
             McActNewClr();
             gOptionsUnsaved[0] = 0;
             break;
         case MC_BROKEN:
-            w->msg = 0x16;
+            w->msg = CARD_MSG_SAVE_FAILED;
             w->step = 6;
             w->error = 1;
             break;
         case MC_UNFORMATTED:
-            w->msg = 0xE;
+            w->msg = CARD_MSG_ASK_FORMAT;
             w->step = 2;
             w->question = SAVE_ASK_FORMAT;
             w->yesNo = 1;
@@ -2178,7 +2313,7 @@ s32 SaveScreen_SavingF2(SaveScreenWork *w) {
            that case 0 runs straight on into them, the rebuilt code differs. */
         write_again:
             w->step = 1;
-            w->msg = 8;
+            w->msg = CARD_MSG_CHECKING;
             McActSave0Set(w->port, w->buf1, 0);
             w->writeBack = 0;
             write_and_sign_save_part(w);
@@ -2187,7 +2322,13 @@ s32 SaveScreen_SavingF2(SaveScreenWork *w) {
             w->writeBack = 0;
             break;
         case 0:
-            verify_save_block_84d0(w);
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+            if (SaveData_VerifyScenarioPart(w) < 0) {
+                clear_loaded_save();
+            }
+#else
+            SaveData_VerifyScenarioPart(w);
+#endif
             goto write_again;
         case MC_BUSY:
             break;
@@ -2195,7 +2336,7 @@ s32 SaveScreen_SavingF2(SaveScreenWork *w) {
         w->lastPoll = ps2_v_counter;
         break;
     case SAVE_STEP_ERROR:
-        if (w->pressed & 0xFFF0) {
+        if (w->pressed & CTRL_MENU_ANY_BUTTON) {
             request_card_confirm_sound();
             return 0;
         }
@@ -2227,35 +2368,37 @@ s32 SaveScreen_LoadFlags(SaveScreenWork *w) {
     case 0:
         /* Step 0: start reading the card. */
         w->step = 1;
-        w->msg = 0x27;
+        w->msg = CARD_MSG_RESUMED;
         McActSave0Set(w->port, w->buf2, 1);
     case 1:
         /* Step 1: what the card held. A good save is checked; a sound one has its unlocks added to the game. */
         switch (r = McActResult()) {
         case MC_NO_SAVE:
         case MC_UNFORMATTED:
-            w->msg = 0x28;
+            w->msg = CARD_MSG_ASK_ERASE_SUSPENDED;
             w->step = SAVE_STEP_ERROR;
             w->error = 1;
             break;
         case MC_BROKEN:
-            w->msg = 9;
+            w->msg = CARD_MSG_CHECK_FAILED;
             w->step = SAVE_STEP_ERROR;
             w->error = 1;
             break;
         case 0:
             if (verify_and_restore_flag_block(w) == 0) {
+#ifndef VERSION_F2_PAL
                 restore_flag_sets_from_save(w);
+#endif
                 w->msg = 0x42;
             } else {
-                w->msg = 0x2A;
+                w->msg = CARD_MSG_AUTOSAVE_ON;
                 MemcardWork.result = MC_BROKEN;
             }
             w->step = SAVE_STEP_ERROR;
             w->error = 1;
             break;
         case MC_BAD_SAVE:
-            w->msg = 9;
+            w->msg = CARD_MSG_CHECK_FAILED;
             w->step = SAVE_STEP_ERROR;
             w->error = 1;
             break;
@@ -2266,19 +2409,19 @@ s32 SaveScreen_LoadFlags(SaveScreenWork *w) {
             w->error = r & 0xFF;
             switch (w->error) {
             case CARD_ERR_NO_CARD:
-                w->msg = 0x29;
+                w->msg = CARD_MSG_ERASING_SUSPENDED;
                 break;
             case CARD_ERR_UNFORMATTED:
             case CARD_ERR_NO_ROOM:
             case CARD_ERR_NO_SAVE:
-                w->msg = 0x28;
+                w->msg = CARD_MSG_ASK_ERASE_SUSPENDED;
                 break;
             }
             break;
         }
         break;
     case SAVE_STEP_ERROR:
-        if (w->pressed & 0xFFF0) {
+        if (w->pressed & CTRL_MENU_ANY_BUTTON) {
             gAutosaveOn[0] = 0;
             request_card_confirm_sound();
             return 0;
@@ -2316,30 +2459,30 @@ s32 SaveScreen_Rewrite(SaveScreenWork *w) {
         }
         w->step = 1;
         w->writeBack = 0;
-        w->msg = 8;
+        w->msg = CARD_MSG_CHECKING;
         McActSave0Set(w->port, w->buf2, 1);
     case 1:
         /* Step 1: what the card held. A sound save: ask the question; a damaged one: say so. */
         switch (r = McActResult()) {
         case MC_NO_SAVE:
         case MC_UNFORMATTED:
-            w->msg = 0x28;
+            w->msg = CARD_MSG_ASK_ERASE_SUSPENDED;
             w->step = SAVE_STEP_ERROR;
             w->error = 1;
             break;
         case MC_BROKEN:
-            w->msg = 9;
+            w->msg = CARD_MSG_CHECK_FAILED;
             w->step = SAVE_STEP_ERROR;
             w->error = 1;
             break;
         case MC_BAD_SAVE:
-            w->msg = 9;
+            w->msg = CARD_MSG_CHECK_FAILED;
             w->step = SAVE_STEP_ERROR;
             w->error = 1;
             break;
         case 0:
             if (verify_and_restore_save_block(w) == 0) {
-                w->msg = 0x2C;
+                w->msg = CARD_MSG_NO_CARD_AUTOSAVE_OFF;
                 w->step = 2;
                 w->yesNo = 1;
                 w->cursor = 1;
@@ -2347,7 +2490,7 @@ s32 SaveScreen_Rewrite(SaveScreenWork *w) {
                 McActCheckSet();
                 w->cardRemoved = 0;
             } else {
-                w->msg = 0x2A;
+                w->msg = CARD_MSG_AUTOSAVE_ON;
                 w->step = SAVE_STEP_ERROR;
                 w->error = 1;
             }
@@ -2362,12 +2505,12 @@ s32 SaveScreen_Rewrite(SaveScreenWork *w) {
             w->error = r & 0xFF;
             switch (w->error) {
             case CARD_ERR_NO_CARD:
-                w->msg = 0x29;
+                w->msg = CARD_MSG_ERASING_SUSPENDED;
                 break;
             case CARD_ERR_UNFORMATTED:
             case CARD_ERR_NO_ROOM:
             case CARD_ERR_NO_SAVE:
-                w->msg = 0x28;
+                w->msg = CARD_MSG_ASK_ERASE_SUSPENDED;
                 break;
             }
             break;
@@ -2388,7 +2531,7 @@ s32 SaveScreen_Rewrite(SaveScreenWork *w) {
             w->yesNo = 0;
             if (w->cursor == 0) {
                 w->step = 3;
-                w->msg = 0x2B;
+                w->msg = CARD_MSG_AUTOSAVE_OFF;
                 McActSaveSet(w->port, w->buf1);
             } else {
                 w->msg = 0x45;
@@ -2397,7 +2540,8 @@ s32 SaveScreen_Rewrite(SaveScreenWork *w) {
             }
         } else if (w->wait != 0) {
             w->wait--;
-        } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
+        } else if (((w->pressed & CTRL_MENU_RIGHT) && w->cursor == 0) ||
+                   ((w->pressed & CTRL_MENU_LEFT) && w->cursor == 1)) {
             Sound_PlayCursor();
             w->cursor ^= 1;
             w->wait = 5;
@@ -2407,13 +2551,13 @@ s32 SaveScreen_Rewrite(SaveScreenWork *w) {
         /* Step 3 on: the write's answer and the end messages. */
         switch (r = McActResult()) {
         case 0:
-            w->msg = 0x15;
+            w->msg = CARD_MSG_SAVED;
             w->step = SAVE_STEP_ERROR;
             w->error = 1;
             break;
         case MC_BROKEN:
         case MC_UNFORMATTED:
-            w->msg = 0x16;
+            w->msg = CARD_MSG_SAVE_FAILED;
             w->step = SAVE_STEP_ERROR;
             w->error = 1;
             break;
@@ -2425,7 +2569,7 @@ s32 SaveScreen_Rewrite(SaveScreenWork *w) {
         w->lastPoll = ps2_v_counter;
         break;
     case SAVE_STEP_ERROR:
-        if (w->pressed & 0xFFF0) {
+        if (w->pressed & CTRL_MENU_ANY_BUTTON) {
             request_card_confirm_sound();
             return 0;
         }
@@ -2452,15 +2596,22 @@ s32 SaveScreen_Rewrite(SaveScreenWork *w) {
 void draw_card_screen_message(void) {
     char num[16];
     char *text;
+#if !defined(VERSION_F2_US) && !defined(VERSION_F2_PAL)
     char *glyphEnd;
+#endif
     s32 y;
     char out[80];
     s32 x;
+#ifndef VERSION_F2_PAL
     char *end;
+#endif
     char *q;
     s32 more;
     char **line;
     char *p;
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    char *name;
+#endif
     SaveScreenWork *w = gSaveScreenWorkF2;
     char src[80];
     Options *opt = &gOptions;
@@ -2470,12 +2621,21 @@ void draw_card_screen_message(void) {
         return;
     }
     line = get_save_screen_text(w->msg);
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    set_text_no_shadow(CARD_TEXT_NO_SHADOW);
+#endif
     set_font_square_size(0x14);
     set_active_font_packed_rgba(TEXT_WHITE);
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    y = w->y;
+    x = w->x;
+    more = 0;
+#else
     y = w->y;
     more = 0;
     x = w->x;
     glyphEnd = num + 2;
+#endif
     /* Each line: copy it, then fill in its marks one at a time, building the finished line in out. */
     while ((text = *line++) != NULL) {
         p = src;
@@ -2490,11 +2650,19 @@ void draw_card_screen_message(void) {
                 p = q + 2;
                 if (opt->language == 0) {
                     strcpy(num, gCardFullWidthOne);
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+                    num[2] = 0;
+#else
                     *glyphEnd = 0;
+#endif
                 } else {
                     num[0] = '1';
+#ifdef VERSION_F2_PAL
+                    num[1] = 0;
+#else
                     end = num + 1;
                     *end = 0;
+#endif
                 }
                 strcat(out, num);
                 strcat(out, gCardColorWhite);
@@ -2506,8 +2674,12 @@ void draw_card_screen_message(void) {
                 p = q + 2;
                 if (opt->language == 0) {
                     copy_three_digit_glyphs(num, w->saveClusters);
+#ifdef VERSION_F2_PAL
+                    num[6] = 0;
+#else
                     end = num + 6;
                     *end = 0;
+#endif
                 } else {
                     sprintf(num, gCardDecimalFmt, w->saveClusters);
                 }
@@ -2521,9 +2693,27 @@ void draw_card_screen_message(void) {
                 /* "%t": cut it off; the "do not take the card out" warning follows the message. */
                 *q = 0;
                 more = 2;
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+            } else {
+                /* the name in the save; its 20 bytes do not fit in num */
+                name = (char *)w->buf2;
+                if ((q = strstr(p, "%l")) == NULL) {
+                    break;
+                }
+                *q = 0;
+                strcat(out, p);
+                strcat(out, "<C3>");
+                p = q + 2;
+                memset(num, 0, 12);
+                memcpy(num, name + SAVE_NAME, SAVE_NAME_LENGTH);
+                strcat(out, num);
+                strcat(out, gCardColorWhite);
+            }
+#else
             } else {
                 break;
             }
+#endif
         }
         /* Draw the finished line, then move down one line. */
         strcat(out, p);
@@ -2550,6 +2740,9 @@ void draw_card_screen_message(void) {
             y += 0x16;
         }
     }
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    set_text_no_shadow(0);
+#endif
 }
 #endif
 
@@ -2674,7 +2867,7 @@ s32 SaveScreen_AskQuitUnsaved(SaveScreenWork *w) {
         w->wait = 5;
         w->step++;
     case 1:
-        if (w->pressed & 0x20) {
+        if (w->pressed & PAD_OK) {
             request_card_confirm_sound();
             w->yesNo = 0;
             if (w->cursor == 1) {
@@ -2685,7 +2878,8 @@ s32 SaveScreen_AskQuitUnsaved(SaveScreenWork *w) {
         }
         if (w->wait != 0) {
             w->wait--;
-        } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
+        } else if (((w->pressed & CTRL_MENU_RIGHT) && w->cursor == 0) ||
+                   ((w->pressed & CTRL_MENU_LEFT) && w->cursor == 1)) {
             Sound_PlayCursor();
             w->cursor ^= 1;
             w->wait = 5;
@@ -2712,7 +2906,7 @@ s32 SaveScreen_AskQuitUnloaded(SaveScreenWork *w) {
         w->wait = 5;
         w->step++;
     case 1:
-        if (w->pressed & 0x20) {
+        if (w->pressed & PAD_OK) {
             request_card_confirm_sound();
             w->yesNo = 0;
             if (w->cursor == 1) {
@@ -2723,7 +2917,8 @@ s32 SaveScreen_AskQuitUnloaded(SaveScreenWork *w) {
         }
         if (w->wait != 0) {
             w->wait--;
-        } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
+        } else if (((w->pressed & CTRL_MENU_RIGHT) && w->cursor == 0) ||
+                   ((w->pressed & CTRL_MENU_LEFT) && w->cursor == 1)) {
             Sound_PlayCursor();
             w->cursor ^= 1;
             w->wait = 5;
@@ -2734,6 +2929,11 @@ s32 SaveScreen_AskQuitUnloaded(SaveScreenWork *w) {
     draw_yes_no_choice(w);
     return 1;
 }
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
+#define CARD_TEXT_JAPANESE language
+#else
+#define CARD_TEXT_JAPANESE unk3
+#endif
 
 /* Draws the card screen's current message, line by line. File 1's screens call it every frame while they are up.
    Each line is drawn 0x16 (22) dots below the last, in letters 0x14 (20) dots square, starting at the box's place.
@@ -2781,7 +2981,7 @@ void draw_card_message(SaveScreenWork *w) {
                 strcat(out, p);
                 strcat(out, gCardColorRed);
                 p = q + 2;
-                if (opt->unk3 == 0) {
+                if (opt->CARD_TEXT_JAPANESE == 0) {
                     strcpy(num, gCardFullWidthOne);
                     *glyphEnd = 0;
                 } else {
@@ -2797,7 +2997,7 @@ void draw_card_message(SaveScreenWork *w) {
                 strcat(out, p);
                 strcat(out, gCardColorRed);
                 p = q + 2;
-                if (opt->unk3 == 0) {
+                if (opt->CARD_TEXT_JAPANESE == 0) {
                     copy_three_digit_glyphs(num, w->saveClusters);
                     end = num + 6;
                     *end = 0;
@@ -2846,7 +3046,15 @@ void draw_yes_no_choice(SaveScreenWork *w) {
     }
     m = get_card_message_group(CARD_MSG_MENU_LABELS);
     set_font_square_size(0x14);
+#ifdef VERSION_F1_US_V2_00
+    if (((u8 *)&gOptions)[3] == 2) {    /* UTF-8 text is on: two plain spaces */
+        draw_text_at_cursor("  ");
+    } else {
+        draw_text_at_cursor("\x81\x40");
+    }
+#else
     draw_text_at_cursor("\x81\x40");    /* a full-width space */
+#endif
     if (w->cursor == 0) {
         set_active_font_packed_rgba(TEXT_RED);
     } else {

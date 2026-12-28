@@ -16,7 +16,7 @@ void Dog_MoveStep6(Thing *t);
 void Dog_GlideToSentPose(Thing *t);
 
 /* Hidden. */
-void Dog_WakeUpStep(Thing *t);
+void Dog_RunInStep(Thing *t);
 void Dog_WaitOutDelayStep(Thing *t);
 
 #ifdef VERSION_F1

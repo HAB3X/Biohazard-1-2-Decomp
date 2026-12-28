@@ -257,7 +257,7 @@ void _cnet_RecvFromLbs_MatchStart(void) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A3470
 int __cnet_SendReq_PersonalDataChange(void) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_PERSONAL_DATA_CHANGE) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_PERSONAL_DATA_CHANGE, 0xB1)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return seq;
@@ -390,7 +390,7 @@ int arg; {
             res.val = -1;
             __cnet_Recv_ServerMessage();
         }
-        __cnetSub_Return_BgProcess(res, 1, 0);
+        __cnetSub_Return_BgProcess(CNET_RES_PASS(res), 1, 0);
     }
 }
 
@@ -403,6 +403,37 @@ int arg; {
 void cnLBS_Init_LobbyBgBurstProcess(void) {
     memset(CnetSys_w.burst, 0, sizeof(CnetSys_w.burst));
 }
+#if defined(VERSION_F1_US) || defined(CNET_WEST_F2)
+/* US File 1 takes the result by address, copies it, and matches the reply's command as well as its sequence.
+   Games: Both games.
+   Versions: Japanese; not in File 1's PAL release. */
+int __cnetSub_Return_BgProcess(CNET_RES *pres, int mode, int slot) {
+    CNET_RES res = *pres;
+
+    if (mode == 1) {
+        for (slot = 0; slot < 128; slot++) {
+            if (mode == 1 && CnetSys_w.rseq == CnetSys_w.bg[slot].cmd
+                && (u16)CnetSys_w.rcmd == CnetSys_w.bg[slot].rcmd) {
+                CnetSys_w.bg[slot].state = 0;
+                CnetSys_w.bg[slot].x19 = 0;
+                CnetSys_w.bg[slot].rcmd = 0;
+                if (CnetSys_w.bg[slot].done != 0) {
+                    CnetSys_w.bg[slot].done(&res, &res);
+                }
+                return slot;
+            }
+        }
+    } else if (mode == 2) {
+        CnetSys_w.bg[slot].state = 0;
+        CnetSys_w.bg[slot].x19 = 0;
+        if (CnetSys_w.bg[slot].done != 0) {
+            CnetSys_w.bg[slot].done(&res, &res);
+        }
+        return slot;
+    }
+    return -1;
+}
+#else
 
 /* Ends a waiting request: frees it and gives its function the answer res. Mode 1 finds the request whose order number
    the message carries back; mode 2 takes request number slot. Gives back the request's number, or -1 when none is
@@ -434,6 +465,7 @@ int __cnetSub_Return_BgProcess(CNET_RES res, int mode, int slot) {
     }
     return -1;
 }
+#endif
 
 /* Runs one step of the lobby client's background work, each frame (30 a second): every waiting request whose state is 2
    (it has a step to run while it waits) and every burst job that is running. Runs from the lobby client's frame
@@ -454,7 +486,7 @@ void __cnetSub_Run_BgProcess(void) {
         }
     }
     /* The 12 burst jobs: run the step function of each one that is running. */
-    for (i = 0; i < 12; i++) {
+    for (i = 0; i < CNET_BURSTS; i++) {
         if (CnetSys_w.burst[i].state == 1) {
             if (CnetSys_w.burst[i].run != 0) {
                 CnetSys_w.burst[i].run(i);
@@ -471,7 +503,7 @@ void __cnetSub_Run_BgProcess(void) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ACB00
 int __cnet_SendReq_MatchRejection(void) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_MATCH_REJECTION) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_MATCH_REJECTION, 0xAC)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return seq;
@@ -645,7 +677,7 @@ int __cnet_Recv_UserID(void) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AB960
 void __cnet_SendSet_ChatMessage(int kind, int text, int len) {
-    SetSendCommand(&send_work, LOBBY_CMD_CHAT_MESSAGE);
+    SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_CHAT_MESSAGE, 0xE3));
     SetSendStringData2(&send_work, text, len);
     SetSendData8(&send_work, kind);
     SetSendCommandLen(&send_work);
@@ -660,7 +692,7 @@ void __cnet_SendSet_ChatMessage(int kind, int text, int len) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AC090
 int cnLBS_MatchStart(void) {
-    SetSendCommand(&send_work, LOBBY_CMD_MATCH_START);
+    SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_MATCH_START, 0xA0));
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return 0;
@@ -788,7 +820,7 @@ void _cnet_RecvFromLbs_MatchGameServerAddr(void) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AC8D0
 int __cnet_SendReq_MatchJoin(void) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_MATCH_JOIN) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_MATCH_JOIN, 0xA2)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return seq;
@@ -801,7 +833,7 @@ int __cnet_SendReq_MatchJoin(void) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AC920
 void __cnet_SendReq_MatchPlSide(int side) {
-    SetSendCommand(&send_work, LOBBY_CMD_MATCH_PL_SIDE);
+    SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_MATCH_PL_SIDE, 0xA4));
     SetSendData8(&send_work, side);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -814,7 +846,7 @@ void __cnet_SendReq_MatchPlSide(int side) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005AC980
 void __cnet_SendReq_MatchOpponentInfo(int index) {
-    SetSendCommand(&send_work, LOBBY_CMD_MATCH_OPPONENT_INFO);
+    SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_MATCH_OPPONENT_INFO, 0xA8));
     SetSendData8(&send_work, index);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -889,7 +921,7 @@ void _cnet_RecvFromLbs_NoticeChatMessage(void) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005ABAC0
-void cnLBS_Get_ChatBinary(CNET_B308 *d) {
+void cnLBS_Get_ChatBinary(CNET_CHATBIN *d) {
     *d = CnetSys_w.chatbin;
 }
 

@@ -30,6 +30,10 @@
 #include "menus_collection_decls.h"
 #include "inventory_map_and_files_f1_decls.h"
 
+#ifdef VERSION_F1_US_V2_00
+#define V200_RECORD 0x31E728     /* the record MapData_SaveSnapshot points into on SLUS_207.65 v2.00 */
+#endif
+
 extern u8 gOptionsVramKind[16];
 extern MapState gMapScreen;
 
@@ -51,11 +55,6 @@ void show_item_use_message(void *p, s32 a);
 void Char_PlayVoiceStream(void *p);
 
 void MapData_SaveSnapshot(void *buf);
-
-extern FilesBackground *gFilesBackground;
-
-/* Keeps a spark inside the box x 522..580, y 334..392 and flips its velocity on the side it hit. */
-void bounce_spark_in_box(s32 i);
 
 char *strchr(const char *s, s32 c);
 void String_CopyInverted();
@@ -117,226 +116,6 @@ u32 *append_file_clut_upload_reference(u8 *o, u32 *p) {
     return p;
 }
 
-/* Sets the alpha blend for the item message: mode selects the clamp/test setup, blend (0 to 5) the ALPHA register
-   value.
-   Games: File 1 only.
-   Versions: Japanese. */
-u64 *append_sprite_blend_state(u64 *p, u32 blend, s32 mode) {
-    /* The packet's header (a DMA tag and a GIF tag: what follows goes to the GS), then for modes 0, 2 and 3 the depth
-       and alpha test setting (register 0x47, TEST); mode 1 leaves the test alone. */
-    switch (mode) {
-    case 0:
-        ((u32 *)p)[0] = 0x10000004;
-        ((u32 *)p)[1] = 0;
-        ((u32 *)p)[2] = 0;
-        ((u32 *)p)[3] = 0x51000004;
-        p[2] = 3 | ((u64)0x10000000 << 32);
-        p[3] = 0xE;
-        p[4] = 0x3000F;
-        p[5] = 0x47;
-        p += 6;
-        break;
-    case 1:
-        ((u32 *)p)[0] = 0x10000002;
-        ((u32 *)p)[1] = 0;
-        ((u32 *)p)[2] = 0;
-        ((u32 *)p)[3] = 0x51000002;
-        p[2] = 1 | ((u64)0x10000000 << 32);
-        p[3] = 0xE;
-        p += 4;
-        break;
-    case 2:
-        ((u32 *)p)[0] = 0x10000003;
-        ((u32 *)p)[1] = 0;
-        ((u32 *)p)[2] = 0;
-        ((u32 *)p)[3] = 0x51000003;
-        p[2] = 2 | ((u64)0x10000000 << 32);
-        p[3] = 0xE;
-        p[4] = 0x3400F;
-        p[5] = 0x47;
-        p += 6;
-        break;
-    case 3:
-        ((u32 *)p)[0] = 0x10000003;
-        ((u32 *)p)[1] = 0;
-        ((u32 *)p)[2] = 0;
-        ((u32 *)p)[3] = 0x51000003;
-        p[2] = 2 | ((u64)0x10000000 << 32);
-        p[3] = 0xE;
-        p[4] = 0x3000F;
-        p[5] = 0x47;
-        p += 6;
-        break;
-    }
-    /* The blend setting (how the picture mixes with what is behind it): one of six values. */
-    switch (blend) {
-    case 0:
-        p[0] = 0xA1 | ((u64)0x80 << 32);
-        p++;
-        break;
-    case 1:
-        p[0] = 0x68 | ((u64)0x80 << 32);
-        p++;
-        break;
-    case 2:
-        p[0] = 0x58;
-        p++;
-        break;
-    case 3:
-        p[0] = 0x44;
-        p++;
-        break;
-    case 4:
-        p[0] = 0x54;
-        p++;
-        break;
-    case 5:
-        p[0] = 0x54;
-        p++;
-        break;
-    }
-    p[0] = 0x42;
-    p++;
-    if (mode == 0) {
-        p[0] = 0;
-        p[1] = 8;
-        p += 2;
-    }
-    return p;
-}
-
-/* Writes the TEX0 and TEX1 registers for a picture of width w and height h at texture base tbp, with its
-   palette at cbp, optionally preceded by a texture flush; the log2 sizes are worked out from w and h.
-   Games: File 1 only.
-   Versions: Japanese. */
-u64 *append_sprite_texture_setup(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, s32 flush, s32 filter) {
-    s32 tw;
-    s32 th;
-    s32 tbw;
-
-    th = 0;
-    tw = 0;
-    if (w > 0x200) {
-        tw = 10;
-    } else {
-        s32 t = w;
-        for (;;) {
-            t = t >> 1;
-            if (t <= 1) {
-                break;
-            }
-            tw++;
-        }
-        tw++;
-    }
-    for (;;) {
-        h = h >> 1;
-        if (h <= 1) {
-            break;
-        }
-        th++;
-    }
-    if (flush == 1) {
-        p[0] = 3 | ((u64)0x10000000 << 32);
-        p[1] = 0xE;
-        p[2] = 0;
-        p[3] = 0x3F;
-        p += 4;
-    } else {
-        p[0] = 2 | ((u64)0x10000000 << 32);
-        p[1] = 0xE;
-        p += 2;
-    }
-    tbw = w / 64;
-    p[0] = ((u64)cbp << 37) | (((u64)(th
-            + 1) << 30) | (((u64)tw << 26) | (((u64)tbp | ((u64)tbw << 14)) | 0x1400000)) | ((u64)4 << 32))
-                    | ((u64)0x20000000 << 32);
-    p[1] = 6;
-    p[2] = ((u64)filter << 5) | ((u64)filter << 6);
-    p[3] = 0x14;
-    return p + 4;
-}
-
-/* match: only optimisation level 4 gives the original's instructions for this function.
-   Games: File 1 only.
-   Versions: Japanese. */
-#pragma push
-#pragma optimization_level 4
-/* Keeps spark i of the files background inside its box, x 522 to 580 and y 334 to 392: a spark that reaches an edge is
-   put back on it and turns round on that axis.
-   Games: File 1 only.
-   Versions: Japanese. */
-void bounce_spark_in_box(s32 i) {
-    FilesBackground *bg = gFilesBackground;
-
-    if (bg->pos[i].x <= 522.0f) {
-        bg->pos[i].x = 522.0f;
-        bg->vel[i].x *= -1.0f;
-    }
-    if (bg->pos[i].y <= 334.0f) {
-        bg->pos[i].y = 334.0f;
-        bg->vel[i].y *= -1.0f;
-    }
-    if (!(bg->pos[i].x < 580.0f)) {
-        bg->pos[i].x = 580.0f;
-        bg->vel[i].x *= -1.0f;
-    }
-    if (!(bg->pos[i].y < 392.0f)) {
-        bg->pos[i].y = 392.0f;
-        bg->vel[i].y *= -1.0f;
-    }
-}
-#pragma pop
-
-/* 78 words off, two instructions short: the original works out &spr.color and &spr.y once before the loop and keeps
-   them in t9 and t8 across the calls; the rest is the same code in other saved registers */
-#ifdef NON_MATCHING
-extern FileBgSprite D_006FFB70[4];
-extern s32 D_006FFC10[8];
-void Menu_MoveVirusSparks(void);
-
-/* Queues the files screen's four background sprites (D_006FFB70) after Menu_MoveVirusSparks, unless D_0048C00E is
-   clear or this player's flag 0x1000 is set: the second with the picture for the virus level (D_006FFC10), the third
-   once at each of the first tintSteps sparks, the others as they are.
-   Games: File 1 only.
-   Versions: Japanese. */
-void Menu_DrawVirusPicture(void) {
-    FilesBackground *bg = gFilesBackground;
-    FileBgSprite *t;
-    FileBgSprite spr;
-    s32 i;
-    s32 j;
-
-    if (D_0048C00E[0] == 0) {
-        return;
-    }
-    if (D_00477974[gGamePlayerNo[0]].flags & 0x1000) {
-        return;
-    }
-    Menu_MoveVirusSparks();
-    for (i = 0, t = D_006FFB70; i < 4; i++, t++) {
-        switch (i) {
-        case 1:
-            spr = *t;
-            spr.color = D_006FFC10[bg->virusLevel];
-            append_background_sprite(&spr);
-            break;
-        case 2:
-            spr = *t;
-            for (j = 0; j < bg->tintSteps; j++) {
-                spr.x = bg->pos[j].x;
-                spr.y = bg->pos[j].y;
-                append_background_sprite(&spr);
-            }
-            break;
-        default:
-            append_background_sprite(t);
-            break;
-        }
-    }
-}
-#endif
-
 /* Clears a 0x800-byte record and fills it with a snapshot of the three inventory menu data blocks, the first capped
    at 0x5C0 bytes.
    Games: File 1 only.
@@ -352,22 +131,74 @@ void MapData_SaveSnapshot(void *buf) {
     if (r->len >= 0x5C0) {
         r->len = 0x5C0;
     }
+#ifdef VERSION_F1_PAL
+    /* SLES_515.89 keeps where each copy starts as an offset into the record, as File 2 does. */
+    memcpy((u8 *)r + 0x40, blocks[0], r->len);
+    r->src0 = (u8 *)0x40;
+    memcpy((u8 *)r + 0x600, blocks[6], 0x80);
+    r->src1 = (u8 *)0x600;
+    memcpy((u8 *)r + 0x680, gPositionRecords, 0x200);
+    r->src2 = (u8 *)0x680;
+#elif defined(VERSION_F1_US_V2_00)
+    /* SLUS_207.65 v2.00 notes where the copies lie in one fixed record in the main program, whatever record it
+       fills. */
+    memcpy((u8 *)r + 0x40, blocks[0], r->len);
+    r->src0 = (u8 *)(V200_RECORD + 0x40);
+    memcpy((u8 *)r + 0x600, blocks[6], 0x80);
+    r->src1 = (u8 *)(V200_RECORD + 0x600);
+    memcpy(r->src2 = (u8 *)r + 0x680, gPositionRecords, 0x200);
+    r->src2 = (u8 *)(V200_RECORD + 0x680);
+#else
     r->src0 = (u8 *)r + 0x40;
     r->src1 = (u8 *)r + 0x600;
     r->src2 = (u8 *)r + 0x680;
     memcpy(r->src0, blocks[0], r->len);
     memcpy(r->src1, blocks[6], 0x80);
     memcpy(r->src2, gPositionRecords, 0x200);
+#endif
 }
+
+#ifdef VERSION_F1_US_V2_00
+/* SLUS_207.65 v2.00: a record other than the fixed one first has its three places set to its own blocks.
+   Games: File 1 only.
+   Versions: The USA 2.00 release only. */
+void MapData_LoadSnapshot(void *buf) {
+    void **blocks;
+    Restore *r;
+    u8 other;
+
+    other = ((u32)buf == V200_RECORD) ? 0 : 1; /* match: written this way, the test comes out as on the disc */
+    r = buf;
+    blocks = gMapData;
+    if (other == 1) {
+        r->src0 = (u8 *)buf + 0x40;
+        r->src1 = (u8 *)buf + 0x600;
+        r->src2 = (u8 *)buf + 0x680;
+    }
+    memcpy(blocks[0], r->src0, r->len);
+    memcpy(blocks[6], r->src1, 0x80);
+    memcpy(gPositionRecords, r->src2, 0x200);
+}
+#else
 
 /* Copies three blocks of inventory menu data from a record into their work areas.
    Games: File 1 only.
-   Versions: Japanese. */
+   Versions: Japanese; not in the USA 2.00 release. */
 void MapData_LoadSnapshot(Restore *r) {
+#ifdef VERSION_F1_PAL
+    u32 *h = (u32 *)r; /* the length, then the three offsets */
+    u8 *base = (u8 *)r;
+
+    memcpy(gMapData[0], &base[h[1]], h[0]);
+    memcpy(D_007209A8[0], &base[h[2]], 0x80);
+    memcpy(gPositionRecords, &base[h[3]], 0x200);
+#else
     memcpy(gMapData[0], r->src0, r->len);
     memcpy(D_007209A8[0], r->src1, 0x80);
     memcpy(gPositionRecords, r->src2, 0x200);
+#endif
 }
+#endif
 
 /* set_window_text_en: puts a short text into a message window's name line.
 

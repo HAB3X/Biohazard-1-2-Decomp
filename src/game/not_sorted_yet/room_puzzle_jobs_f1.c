@@ -238,10 +238,10 @@ void Job_RunThreePieces(PiecesJob *j) {
     Actor_QueueReaction(OUR_PLAYER, 0);                      \
     Job_Clear(j)
 
-#ifdef NON_MATCHING /* 27 words differ, all in step 5's angle: the game loads 65536.0f before it works out
-   the dial's place times 30, this draft loads it after. The original's order came only with the line put in a
-   loop that runs once, and nothing shows the original had one: that would be a trick, so the function stays a
-   draft. No other way of writing the line tried so far gives the original's order */
+#pragma push
+/* match: with this pass off the dial's angle keeps its own register, so 65536.0f is loaded before it; on, 27 words
+   of step 5 differ */
+#pragma opt_propagation off
 /* Decisions, Decisions (job 12 of its list, D_00708230): the puzzle of the dial. Our player stands at the dial
    (reaction 0x28) with the room seen from camera 3 and turns it to one of twelve places (the two turn buttons, with a
    click, sound 0xA9), then presses confirm; twice. The pair of numbers wanted is one of two for the game's difficulty
@@ -251,8 +251,6 @@ void Job_RunThreePieces(PiecesJob *j) {
    minutes) at the dial, on cancel, when our player is busy (status bit 0x20000), or when another player has
    opened it (event flag 0x87). When it ends early with player flag 0x34 set, it clears 0x34 and sets 0x35. It then
    gives our player and the camera back.
-   Not finished: a first draft that does not rebuild the original yet (27 instructions differ, all in the dial's angle),
-   so the game uses the original's code.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -472,4 +470,4 @@ void Job_RunDialPuzzle(DialJob *j) {
         break;
     }
 }
-#endif
+#pragma pop

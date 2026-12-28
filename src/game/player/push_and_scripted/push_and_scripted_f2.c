@@ -813,23 +813,22 @@ ActorD *func_0060F750(ActorD *a) {
     return NULL;
 }
 
-/* Plays a sound for the enemy that holds the character: the character's held-by slot (unkB35, the byte at 0xB35: its
-   row in gEnemySets, the list of the room's enemies) names the enemy, and when that enemy is in use and shown, the
-   code at 0x007101B0 (not in C yet) picks a sound for it at random and plays it at the enemy (sound bank 12).
-   When the game runs it: once a frame in File 2's step 0xBA of action 1 (its code at 0x0060EF00 is not in C yet),
-   the struggle against an enemy's hold.
-   What the player sees: the holding enemy's growls during the struggle.
+/* Hurts the enemy that has taken the character inside it, each time the player wins a round of the struggle: when the
+   enemy (found through its place in the list of the room's enemies, gEnemySets) is in use and shown, it loses some
+   health, glows and cries out (Enemy44_HurtByStruggle).
+   Char_StepScriptedStand runs it at its piece 10, which check_virus_gauge_full starts when the presses are done.
    In: a, the character. Out: nothing.
+   Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
-void func_0060F7C0(ActorD *a) {
-    u8 slot = a->unkB35;
-    u8 id = gEnemySets[slot].obj;
-    PoolEntry *e = &gEnemyPool[id];
+void Char_HurtHoldingEnemy(ActorD *a) {
+    PoolEntry *enemy = &gEnemyPool[gEnemySets[a->grabPartner].obj];
 
-    if (e == NULL || e->active == 0 || e->visible == 0) {
+    /* match: the original tests for NULL, though a row of the pool never is NULL; without the test two instructions
+       are missing. */
+    if (enemy == NULL || enemy->active == 0 || enemy->visible == 0) {
         return;
     }
-    func_007101B0(e, id, slot * 0x60, slot);
+    Enemy44_HurtByStruggle(enemy);
 }

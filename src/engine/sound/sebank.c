@@ -195,6 +195,19 @@ s32 find_archive_name_in_table(char **table, s32 n, const char *name) {
     return -1;
 }
 
+#ifdef VERSION_F2_PAL
+#define VOICE_FILES 1865
+#else
+#define VOICE_FILES 1853
+#endif
+#ifdef VERSION_F1_PAL
+#define SOUND_PARTITION_FILES 430
+#elif defined(VERSION_F1_US)
+#define SOUND_PARTITION_FILES 422
+#else
+#define SOUND_PARTITION_FILES 420
+#endif
+
 /* Answers a sound or movie file's place in the disc's list of sound names, or -1 when it is not listed. The movie and
    scene-music code calls it before playing one.
    How the games differ: File 1's list has 420 names; File 2 uses its own list of 1,853 (0x73D) names.
@@ -203,9 +216,9 @@ s32 find_archive_name_in_table(char **table, s32 n, const char *name) {
    Versions: Japanese. */
 s32 lookup_sound_archive_name(const char *name) {
 #ifdef VERSION_F2
-    return find_archive_name_in_table(D_00219E10, 0x73D, name);
+    return find_archive_name_in_table(D_00219E10, VOICE_FILES, name);
 #else
-    return find_archive_name_in_table(gSoundPartitionNames, 420, name);
+    return find_archive_name_in_table(gSoundPartitionNames, SOUND_PARTITION_FILES, name);
 #endif
 }
 
@@ -215,7 +228,7 @@ s32 lookup_sound_archive_name(const char *name) {
    Games: File 1 only.
    Versions: Japanese. */
 s32 find_sound_archive_member(const char *name) {
-    return find_archive_name_in_table(gSoundPartitionNames, 420, name);
+    return find_archive_name_in_table(gSoundPartitionNames, SOUND_PARTITION_FILES, name);
 }
 
 /* Adds a request to the queue of banks to load: load the sound bank file `name` into the driver's numbered place
@@ -1284,10 +1297,18 @@ void request_bank2_sound_remapped(f32 *pos, s32 id) {
     if (id != 0xFF) {
         if (pos == NULL) {
             request_sound_default_params(2, id, 0);
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL) || defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+            gLastRemappedSound = id;
+#endif
         } else {
             attenuate_spatial_sound_and_request(2, id, 0, pos, 1, 0, 0);
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL) || defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+            gLastRemappedSound = id;
+#endif
         }
+#if !defined(VERSION_F1_US) && !defined(VERSION_F1_PAL) && !defined(VERSION_F2_US) && !defined(VERSION_F2_PAL)
         gLastRemappedSound = id;
+#endif
     }
 }
 
@@ -1530,6 +1551,13 @@ void flSndAllStop(void) {
 /* match: built at a higher optimisation setting (4) than the rest of the file (3), as the original was; the
    order the working values are written in keeps the original's layout. */
 #pragma optimization_level 4
+#ifdef VERSION_F2_PAL
+#define WAVE_BANK (*in)
+#define WAVE_COUNT (*cnt)
+#else
+#define WAVE_BANK SrcHd[i]
+#define WAVE_COUNT vcnt[i]
+#endif
 /* Combines the headers of several sound banks (one per enemy kind in the room) into the single header of the merged
    bank. Each header is Sony's .hd layout: a version part, a main part saying where each list is, then four lists:
      - wave info (VAGI): where each recorded wave starts among the waves, and its rate;
@@ -1560,6 +1588,10 @@ s32 merge_sound_bank_metadata(u32 n, u8 **src, u8 *dst) {
     s32 *vagiTbl;
     u8 *fill;
     u8 *vagiOut;
+#ifdef VERSION_F2_PAL
+    HDINFO *in;
+    u16 *cnt;
+#endif
     u32 body;
     u16 vagiBase;
     s32 *smplTbl;
@@ -1672,11 +1704,17 @@ s32 merge_sound_bank_metadata(u32 n, u8 **src, u8 *dst) {
     vagiOut = (u8 *)(vagiTbl + (DstHd.vagi->max + 1));
     body = 0;
     for (i = 0; i < n; i++) {
-        if ((s32)SrcHd[i].vagi != -1) {
-            for (j = 0; j < vcnt[i]; j++) {
-                s32 o = SrcHd[i].vagi->offset[j];
+#ifdef VERSION_F2_PAL
+        in = &SrcHd[i];
+#endif
+        if ((s32)WAVE_BANK.vagi != -1) {
+#ifdef VERSION_F2_PAL
+            cnt = &vcnt[i];
+#endif
+            for (j = 0; j < WAVE_COUNT; j++) {
+                s32 o = WAVE_BANK.vagi->offset[j];
                 if (o != -1) {
-                    HDVAGI *v = (HDVAGI *)(o + (s32)SrcHd[i].vagi);
+                    HDVAGI *v = (HDVAGI *)(o + (s32)WAVE_BANK.vagi);
                     *vagiTbl++ = vagiOut - (u8 *)DstHd.vagi;
                     ((HDVAGI *)vagiOut)->offset = v->offset;
                     ((HDVAGI *)vagiOut)->rate = v->rate;
@@ -1688,7 +1726,7 @@ s32 merge_sound_bank_metadata(u32 n, u8 **src, u8 *dst) {
                     *vagiTbl++ = o;
                 }
             }
-            body += SrcHd[i].head->body_size;
+            body += WAVE_BANK.head->body_size;
         }
     }
     vagiPad = 0x10 - ((vagiOut - (u8 *)DstHd.vagi) & 0xF);
@@ -2335,12 +2373,20 @@ s32 is_owner_active(OwnerRef *r) {
 }
 
 #ifdef VERSION_F2
+
+#if defined(VERSION_F2_US)
+#define ROOM_PART_FILES 1087
+#elif defined(VERSION_F2_PAL)
+#define ROOM_PART_FILES 1122
+#else
+#define ROOM_PART_FILES 1397
+#endif
 /* Answers a file's place in the list of 1,397 room part names (gRoomPartNames), or -1. File 2 finds its sound bank
    files with it (SoundBank_ServiceQueueF2).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 lookup_room_part_name(const char *name) {
-    return find_archive_name_in_table(gRoomPartNames, 1397, name);
+    return find_archive_name_in_table(gRoomPartNames, ROOM_PART_FILES, name);
 }
 #endif

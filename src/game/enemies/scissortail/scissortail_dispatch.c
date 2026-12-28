@@ -112,7 +112,7 @@ void Scissortail_PlayMotion7ThenIdle(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Scissortail_StartIdle(t);
         } else if (Enemy_PickTarget(t, 0xFA) != 0) {
             Scissortail_ReactToTarget(t);
@@ -163,7 +163,7 @@ void Scissortail_AttackTarget(Thing *t) {
             Sound_StartFromBank(t, 0x17, 1); /* its cry */
             break;
         case 1:
-            if (Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
+            if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
                 Scissortail_ReactToTarget(t);
             }
             break;
@@ -204,7 +204,7 @@ void Scissortail_Flinch(Thing *t) {
         Scissortail_StartMotion(t, t->act[3] + 0x1C);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Scissortail_ChooseAfterReaction(t);
         }
         break;
@@ -276,7 +276,7 @@ void Scissortail_WaitToPounce(Thing *t) {
             Enemy_ForgetTargets(t);
             t->tellOthers = 7;
         } else {
-            Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+            Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         }
         break;
     case 2:
@@ -288,7 +288,7 @@ void Scissortail_WaitToPounce(Thing *t) {
         Enemy_SendChangedMessage(t, 0x32);
         break;
     case 3:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->skipRootMotion = 1; /* its animation does not move it this frame */
             Scissortail_SetAction(t, 1, 2);
             t->act[2] = 1;
@@ -296,7 +296,7 @@ void Scissortail_WaitToPounce(Thing *t) {
             Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
             t->posture = 1;
             Quat_AlignToAxis(
-                (f32 *)((u8 *)t + 0xD18), (f32 *)((u8 *)t + 0xD00), (s8)t->posture);
+                (f32 *)((u8 *)t + ENM(0xD18)), (f32 *)((u8 *)t + ENM(0xD00)), (s8)t->posture);
             memset(t->rootMove, 0, 0xC);
         }
         t->mtx[12] = t->pos[0];

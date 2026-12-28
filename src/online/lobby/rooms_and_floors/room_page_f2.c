@@ -298,14 +298,19 @@ void RoomSlots_TakePlayers(NetResult res) {
     if (gNetFront[0] != 6) {
         memset(gRoomMembers, 0, 0xEA0);
         if (res.val == 0) {
-            row = (u8 *)(D_00313814[0] + 0xC3048);
-            for (i = 0; i < 4; i++, row += 0x820) {
+            row = (u8 *)(D_00313814[0] + F2_WEST(0xC3048, 0xC90D8));
+            for (i = 0; i < 4; i++, row += F2_WEST(0x820, 0x830)) {
                 /* Code note: the slot is reached by moving the whole view one record at a time, as the original
                    does; writing rec[i] gives different code. */
                 slot = (NetListedView *)((u8 *)gNetFront + i * sizeof(NetRoomRec));
                 Cnet_GetAnnexMember((u16)i, slot->rec[0].name, slot->rec[0].unk288, slot->rec[0].info);
-                memset(row, 0, 0x820);
+                memset(row, 0, F2_WEST(0x820, 0x830));
+#if defined(NETFRONT_REGIONAL)
+                strcpy((char *)row + 0x14, slot->rec[0].name);
+                strcpy((char *)row + 4, slot->rec[0].unk288);
+#else
                 strcpy((char *)row + 4, slot->rec[0].name);
+#endif
                 if ((s8)row[4] != 0) {
                     row[0] = 1;
                     row[1] = 1;
@@ -356,7 +361,7 @@ void RoomSlots_DrawMark(NetWidget *w) {
    Games: File 2 only.
    Versions: Japanese. */
 void RoomIcon_SetLabel(NetWidget *w) {
-    NetMiniData *s = (NetMiniData *)(gScreenWorkMem[0] + 0xC9180);
+    NetMiniData *s = (NetMiniData *)(gScreenWorkMem[0] + F2_REG(0xC9180, 0xCF280, 0xCF5C0));
     s16 msg;
 
     switch (w->step) {
@@ -437,7 +442,7 @@ void MemberPage_Run(NetF2Work *w) {
                 w->step4 = 0;
                 w->menuCursor = 0;
                 w->unk900 = w->unk44C;
-                w->unk901 = 0;
+                w->keptCursor = 0;
                 clear_overlay_callback_pool();
             } else if ((s8)w->unk0 == 4) {
                 w->step = 0;

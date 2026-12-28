@@ -112,6 +112,11 @@ s32 classify_item_capacity_or_combine(DrawObjFull *obj, u8 item, u8 *at) {
    setting places this function's own lists where the original has them. */
 #pragma push
 #pragma optimization_level 4
+#ifdef NETFRONT_REGIONAL
+#define CARRIED_ITEMS 8
+#else
+#define CARRIED_ITEMS 9
+#endif
 /* With no room for an item it wants: which of its own items the partner gives up for it. You see the partner
    drop one item and pick up the new one, or leave the new one where it lies. Called after
    classify_item_capacity_or_combine answers 2.
@@ -168,7 +173,7 @@ s32 plan_single_inventory_keep_or_replace(DrawObjFull *obj, u8 item, u8 *at) {
     /* Room for four items (Yoko eight); list everything it carries. */
 #ifdef VERSION_F2
     room = obj->character == CHARACTER_YOKO ? 8 : 4;
-    count = flatten_single_actor_carried_item_ids(obj, items, 9);
+    count = flatten_single_actor_carried_item_ids(obj, items, CARRIED_ITEMS);
     memset(keep, 0, 9);
 #else
     memset(drop, 0, 9);

@@ -26,7 +26,7 @@ s32 Npc_StepConversationTurn(Npc *n, u8 *c);
 void queue_actor_message_with_zero_payload(u8 id);
 void Npc_SendActionToOthers(Npc *o, u8 kind);
 typedef struct {
-    u8 pad[0xFB7];
+    u8 pad[CHR(0xFB7)];
     u8 held;
     s8 heldB;
     u8 pad2[0xFD2 - 0xFB9];
@@ -71,7 +71,7 @@ void classify_command_admission_or_tick_room(Npc *n) {
 
     if (life == 0) {
         dispatch_room_one_two_script(n);
-        Npc_StepConversationTurn(n, (u8 *)n + 0x10A4);
+        Npc_StepConversationTurn(n, (u8 *)n + CHR(0x10A4));
         return;
     }
     if (life == 1) {
@@ -95,7 +95,7 @@ void idle_until_global_bit_then_advance(Actor *t) {
 
     switch (v->phase) {
     case 0:
-        if (!(FIELD(t, s32, 0xBA0) & 0x80000)) {
+        if (!(FIELD(t, s32, CHR(0xBA0)) & 0x80000)) {
             if (v->held != 0) {
                 t->act[0] = 0;
                 t->act[1] = 0;
@@ -169,12 +169,12 @@ void Npc_StepRoom2Route(RouteNpc *n) {
    Games: File 1 only.
    Versions: Japanese. */
 void save_actor_6d6de0_transform(Thing *t) {
-    SavedRec *r = &gNpcRecords[FIELD(t, u8, 0xFB5)];
+    SavedRec *r = &gNpcRecords[FIELD(t, u8, CHR(0xFB5))];
 
     r->pos = *(Vec3 *)&t->pos[0];
     r->yaw = t->rot[1];
     r->room = t->room;
-    r->phase = FIELD(t, s32, 0x1150);
+    r->phase = FIELD(t, s32, CHR(0x1150));
 }
 
 /* State 2 of NpcCB_Update (NPC model 0xCB), every frame: while the character lives it runs its Decisions, Decisions
@@ -189,7 +189,7 @@ void classify_command_admission_or_tick(Npc *n) {
 
     if (life == 0) {
         Npc_StepRoomScriptInScenario29(n);
-        Npc_StepConversationTurn(n, (u8 *)n + 0x10A4);
+        Npc_StepConversationTurn(n, (u8 *)n + CHR(0x10A4));
         return;
     }
     if (life == 1) {

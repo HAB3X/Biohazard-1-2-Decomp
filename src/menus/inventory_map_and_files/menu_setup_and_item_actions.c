@@ -6,6 +6,7 @@
    Versions: Japanese. */
 
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/render_state.h"
 #include "world_state.h"
 #include "options.h"
@@ -109,7 +110,7 @@ loop: {
         qp = &q;
         if (tex != 0) {
             set_blend_mode(4, 5);
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_PAL)
             flSetRenderState(RS_TEX_FILTER, 0);
 #else
             flSetRenderState(RS_TEX_FILTER, 0x10000);
@@ -152,7 +153,7 @@ test:
     if (i < n) {
         goto loop;
     }
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_PAL)
     /* File 2 sets the picture smoothing (RS_TEX_FILTER) back on once, after the sprites. */
     flSetRenderState(RS_TEX_FILTER, 0x10000);
 #endif
@@ -221,7 +222,7 @@ u8 *find_room_message_block(u8 id) {
     if (p == NULL) {
         return NULL;
     }
-    for (i = 0; i < 4; p += 0x1084, i++) {
+    for (i = 0; i < 4; p += MSGBLOCK_SIZE, i++) {
         if (*p == id) {
             return p;
         }
@@ -299,3 +300,13 @@ void deactivate_first_position_record(s32 id) {
         }
     }
 }
+
+/* Texts this file uses.
+   Games: File 2 only.
+   Versions: Japanese. */
+#ifdef VERSION_F2
+char D_0070DBB8[] = "\201b\201@\223\257\216\236\215\217";   /* ｜　同時刻: at the same time */
+/* Games: File 2 only.
+   Versions: Japanese. */
+char D_0070DBC8[] = "\201b%s";   /* ｜%s: a bar before the text */
+#endif

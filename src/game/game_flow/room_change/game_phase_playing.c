@@ -54,7 +54,7 @@ void GamePhase_LeavePlay(void) {
    Games: Both games.
    Versions: Japanese. */
 s32 Map_IsBlocked(s32 unused) {
-    if (FIELD(&gGame, u8, 0xC7) != 0) {
+    if (gGame.mapRequest != 0) {
         return 0;
     }
     if (gGame.ownCharOut != 0) {
@@ -117,7 +117,7 @@ void Game_UpdateFrame(void) {
         Grid_BuildBlockedGrid();
         Play_DoNothingEachFrame();
         Attacks_UpdateInProgress();
-        Claim_SendChanges();
+        Mark_SendChanges();
         Player_SendItemChanges();
         ScenarioEnd_Countdown();
         func_0034B260();
@@ -163,8 +163,8 @@ void PlayTime_Count(void) {
 
 /* Ends the scenario for us when our character is out (gGame.ownCharOut, set when it collapses or is gone): the
    screen and the two sound streams fade out, and 80 frames (about 2.7 seconds at 30 a second) later the
-   game record's "scenario is ending" mark (gGame.unkA6) is set. In a running game (session sub-mode 1 or 2) it then
-   tells the others (a session message of kind 4, "my character is out", with our player number); otherwise it sets
+   game record's "scenario is ending" mark (gGame.scenarioEnding) is set. In a running game (session sub-mode 1 or 2) it
+   then tells the others (a session message of kind 4, "my character is out", with our player number); otherwise it sets
    our player's mark in gGame.unkB6. Game_UpdateFrame runs it once a frame. It does nothing while the debug setting
    D_0023BB98 ("debug checks") is set.
    Steps (the step is the game record's byte 0xAA): 0 wait for ownCharOut (the record's byte 0xA7) and run on into 1;
@@ -195,7 +195,7 @@ void ScenarioEnd_Countdown(void) {
         break;
     case 2:
         if (--FIELD(g, s8, 0xAB) <= 0) {
-            gGame.unkA6 = 1;
+            gGame.scenarioEnding = 1;
             if (is_session_submode_1_or_2() == 1) {
                 msg[0] = 4;
                 msg[1] = 6;

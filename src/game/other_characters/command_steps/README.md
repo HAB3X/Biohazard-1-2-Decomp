@@ -70,7 +70,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `func_006A5610` | State 5 of func_006A54C0: puts the character back in its saved pose (Npc_StepRestoreSavedPose) |
-| `func_006A5620` | File 2: state 6 of func_006A54C0: walks the character along its route into the next room (func_00600A70, still in assembly: File 2's walk, as File 1's ... |
+| `Npc79_WalkRoute` | State 6 of func_006A54C0: walks the character along its route into the next room |
 | `func_006A5630` | State 3 of func_006A54C0: waits while a hurt character's health settles (Npc_WaitForLifeToSettle) |
 | `func_006A5650` | State 4 of func_006A54C0 (dead): does nothing |
 

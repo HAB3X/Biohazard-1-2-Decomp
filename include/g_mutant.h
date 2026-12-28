@@ -3,8 +3,21 @@
 #define G_MUTANT_H
 
 #include "common.h"
+#include "ver.h"
 #include "object.h"
 #include "thing.h"
+
+/* The G mutant's own part of its record, from where the shared Enemy leaves each type its own use. */
+typedef struct {
+    u8 enemy[ENM_VER(0xC44, 0xC60)];
+    f32 route[3];               /* 0xC44 / 0xC60: Enemy.goalPos */
+    u8 padC50[VER(0xD1A - 0xC50, 0xD32 - 0xC6C)];
+    u8 hitSide;                 /* 0xD1A / 0xD32: the side it was hit on: 1 one side, else the other */
+    u8 padD1B[0xD27 - 0xD1B];
+    u8 hurtMotion;              /* 0xD27 / 0xD3F: which of the eight motions of the side's list comes next */
+    u8 padD28[0xD2B - 0xD28];
+    u8 hidden;                  /* 0xD2B / 0xD43: its target was hidden last frame */
+} GMutantRecord;
 
 /* The G-Mutant's steps that other files of the G-Mutant call. */
 

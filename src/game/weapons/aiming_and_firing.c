@@ -27,7 +27,6 @@
 
 #ifdef VERSION_F2
 #define evaluate_curve_matrix Curve_SetOwnerMatrixF2
-#define select_actor_resource_pose_motion_and_secondary_channel_pair_candidate func_005A7050
 #define Player_PutAwayHandItem func_00631C50
 #define Char_EndItemUse func_00557680
 #endif
@@ -53,10 +52,10 @@ extern u8 D_006DC420[];         /* the aim's motions for characters 0, 1 and 5 *
 extern u8 D_006DC470[];
 
 u8 Char_StepDirectionalPose(DrawObjFull *o, f32 speed);
-void select_actor_resource_pose_motion_and_secondary_channel_pair_candidate(DrawObjFull *o, s32 a);
+void Char_StartAimPose(DrawObjFull *o, u8 mode);
 u8 evaluate_curve_matrix(void *model, void *curves, f32 time);
 void Player_PutAwayHandItem(DrawObjFull *o);
-void Char_ThrowHeldItem(DrawObjFull *o, s32 a);
+s32 Char_ThrowHeldItem();
 void Char_SendUpdate(DrawObjFull *o, u8 kind);
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 void Char_EndItemUse(DrawObjFull *o);
@@ -256,7 +255,7 @@ void Char_StepAim(DrawObjFull *o) {
         /* put two marks on the main animation (2 and 0x80; what they do is not known yet) */
         or_primary_motion_track_flags_82(o);
         if (flags) {
-            select_actor_resource_pose_motion_and_secondary_channel_pair_candidate(o, 0);
+            Char_StartAimPose(o, 0);
         } else {
             Char_StartMotion(o, D_006F17B2[style][o->aimHeight], 0.0f, 10.0f);
         }
@@ -376,7 +375,7 @@ void Char_StepFire(DrawObjFull *o) {
             o->motionSpeed = 0.75f;
         }
 #endif
-        select_actor_resource_pose_motion_and_secondary_channel_pair_candidate(o, 1);
+        Char_StartAimPose(o, 1);
         if (flags & 8) {
             Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         }
@@ -404,7 +403,7 @@ void Char_StepFire(DrawObjFull *o) {
 #ifndef VERSION_F2
                 case 9:
 #endif
-                    select_actor_resource_pose_motion_and_secondary_channel_pair_candidate(o, 1);
+                    Char_StartAimPose(o, 1);
                     break;
                 }
             }
@@ -456,7 +455,7 @@ void Char_StepFire(DrawObjFull *o) {
         }
         o->startingMotion = 4;
         o->motionSpeed = 1.0f; /* animations play at normal speed */
-        select_actor_resource_pose_motion_and_secondary_channel_pair_candidate(o, 1);
+        Char_StartAimPose(o, 1);
         if (flags & 8) {
             Actor_SetTrackRestartMarks(o); /* mark every animation layer to start over */
         }
@@ -1338,7 +1337,7 @@ void Char_StepAimMotion(DrawObjFull *o) {
     case 1:
         o->act[2]++; /* on to the next piece */
         if (flags & 2) {
-            select_actor_resource_pose_motion_and_secondary_channel_pair_candidate(o, 1);
+            Char_StartAimPose(o, 1);
         } else {
             Char_StartMotion(o, D_006F17C4[(u16)style][o->aimHeight], 0.0f, 4.0f);
         }
@@ -1510,7 +1509,7 @@ void Char_StepBurstFire(DrawObjFull *o) {
             }
         } else {
             o->motionSpeed = 1.0f; /* animations play at normal speed */
-            select_actor_resource_pose_motion_and_secondary_channel_pair_candidate(o, 1);
+            Char_StartAimPose(o, 1);
             o->status |= 0x80000000;
             Player_PutAwayHandItem(o);
             o->act[2]++; /* on to the next piece */

@@ -24,6 +24,15 @@ typedef struct {
 
 extern RoomDataRoomPart D_00218F20[];
 void load_relocate_dispatch_room_sections(void);
+#ifdef VERSION_F2_PAL
+char *localize_file_name(char *name);   /* adds the language to a file name */
+#define LOCALIZED(name) localize_file_name(name)
+#else
+#define LOCALIZED(name) (name)
+#endif
+#ifdef VERSION_F1_PAL
+extern char *gLanguageBinSuffixes[];   /* (scenario.c) */
+#endif
 char D_00238728[] = "%s/dm%03d.bin";
 char D_00238738[] = "data/edit/eve";
 char D_00238748[] = "dm%03d.bin";
@@ -46,6 +55,12 @@ void read_room_rdt(void) {
         o->rdtSize = read_room_file(name, o->unk60);
     }
 }
+
+#ifdef VERSION_F2_PAL
+#define COPY1 copy[1]
+#else
+#define COPY1 (*copy1)
+#endif
 
 /* Loads the current room's .rdt file and hands each of its parts (the room's sound banks, lights, fog and more) to the
    game program function that takes it in. Room_FinishLoading runs it each time a room loads; you then see and hear the
@@ -73,7 +88,9 @@ void load_relocate_dispatch_room_sections(void) {
     u32 *parts;
     RoomDataRoomPart *p;
     u32 i;
+#ifndef VERSION_F2_PAL
     u8 **copy1;
+#endif
     s32 *size1;
 
     /* Step 1: clear the buffer and read the file. */
@@ -86,7 +103,9 @@ void load_relocate_dispatch_room_sections(void) {
     parts = (u32 *)o->unk60;
     p = D_00218F20;
     size1 = &size[1];
+#ifndef VERSION_F2_PAL
     copy1 = &copy[1];
+#endif
     size[0] = 0;
     /* Copy 0 starts 1.5 MB into the area, at a place divisible by 4. */
     copy[0] = (u8 *)((u32)gOptions.unk60 + 0x180000);
@@ -98,8 +117,8 @@ void load_relocate_dispatch_room_sections(void) {
             e = &parts[p->part * 2];
             if (e[0] != 0 && e[1] != 0) {
                 if (p->slot == 1) {
-                    *copy1 = copy[0] + size[0];
-                    *copy1 = (u8 *)(((u32)*copy1 + 3) & ~3);
+                    COPY1 = copy[0] + size[0];
+                    COPY1 = (u8 *)(((u32)COPY1 + 3) & ~3);
                 }
                 flMemcpy(copy[p->slot], (void *)e[0], e[1]);
                 size[p->slot] = e[1];
@@ -120,12 +139,12 @@ void load_relocate_dispatch_room_sections(void) {
                 break;
             case 1:
                 if (*size1 != 0) {
-                    p->fn(*copy1);
+                    p->fn(COPY1);
                 }
                 break;
             case 2:
                 if (size[0] != 0 && *size1 != 0) {
-                    p->fn(copy[0], *copy1);
+                    p->fn(copy[0], COPY1);
                 }
                 break;
             }
@@ -152,11 +171,19 @@ void load_scenario_dm_event_file(s32 mode) {
         buf = (s32 *)gOptions.speech;
     }
     if (gOptions.useArchives == 0) {
+#ifdef VERSION_F1_PAL
+        sprintf(name, D_00238728, o->scenario, gLanguageBinSuffixes[o->language]);
+#else
         sprintf(name, D_00238728, D_00238738, o->scenario);
-        size = gfx_decode_image_dispatch(name, buf, 1, 0);
+#endif
+        size = gfx_decode_image_dispatch(LOCALIZED(name), buf, 1, 0);
     } else {
+#ifdef VERSION_F1_PAL
+        sprintf(name, D_00238748, o->scenario, gLanguageBinSuffixes[o->language]);
+#else
         sprintf(name, D_00238748, o->scenario);
-        size = read_room_file(name, buf);
+#endif
+        size = read_room_file(LOCALIZED(name), buf);
     }
     if (size <= 0) {
         *buf = 0;

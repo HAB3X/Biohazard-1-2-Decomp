@@ -10,7 +10,7 @@
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-s32 GammaHunter_TryStepByWater(ActorF2 *o) {
+s32 GammaHunter_TryLeapByWater(ActorF2 *o) {
     s8 how;
     ActorF2 *who = o->target;
     s32 did = 0;

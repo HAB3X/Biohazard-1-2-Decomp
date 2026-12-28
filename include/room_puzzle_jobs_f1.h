@@ -63,7 +63,7 @@ typedef struct {
 
 typedef struct {
     u32 status;         /* 0x00 (a player's 0xBA0) */
-    u8 unk4[0x10E0 - 4];
+    u8 unk4[CHARACTER_SIZE - 4];
 } PuzzlePlayerStatus;
 
 extern PuzzleModels D_00470090;

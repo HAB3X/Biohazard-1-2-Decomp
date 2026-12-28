@@ -110,67 +110,6 @@ void set_door_slot_pose_from_first_key(DoorSlot *t) {
     }
 }
 
-/* Claims the slot of a door model and starts the program its door zone asks for: takes the model and the program set
-   from the zone (kinds 0 and 2), picks the program from the set, binds the model's pose and starts the first move.
-   Unlike the File 1 draft it takes no character: the zone alone decides.
-   @bug: for any other kind of zone the original does not stop; it goes on with whatever model and set were left over
-   from before (this draft returns instead).
-   What the player sees: the door begins its own animation.
-   When the game runs it: when the room's doors and switches are brought up to date (Room_UpdateDoorsAndSwitches), for
-   each door slot that should start moving.
-   Name: worked out from what it does.
-   Code note: not yet rebuilt exactly (NON_MATCHING): the same 109 compiled instructions, but 98 differ: the original
-   keeps the program's list in another of the places the compiler keeps numbers in.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-#ifdef NON_MATCHING   /* 109 instructions against 109, 98 differ: the original keeps the program list in v1 */
-void start_door_slot_program_from_zone(u8 id) {
-    DoorSlot *slot = &((RoomDoorTables *)&D_00470090)->doorSlot[id];
-    DoorSlotZone *door = Zone_FindDoor(id);
-    u8 *list;
-    u8 set;
-    u8 model;
-
-    if (door == NULL) {
-        return;
-    }
-    switch (door->kind) {
-    case 0:
-        set = door->motionSetA;
-        model = door->modelA;
-        break;
-    case 2:
-        model = door->modelB;
-        set = door->motionSetB;
-        break;
-    default:
-        return;
-    }
-    if (set == 3 || set == 1) {
-        slot->program = 0x1C;
-    } else if (set == 0) {
-        slot->program = 0x10;
-    }
-    bind_model_slot_to_pose(model, (Mat44 *)slot->pose);
-    slot->model = model;
-    slot->unk3 = 1; /* the slot's byte 3 (what it marks is not known yet) */
-    slot->busy = 1;
-    list = D_006ED840[slot->program]; /* the program's list of numbers */
-    slot->cursor = 0;
-    slot->mode = list[slot->cursor];
-    slot->cursor++;
-    slot->unk1 = D_006ED780[list[slot->cursor] * 2]; /* the slot's byte 1: the model part to move */
-    /* this door's mark in the room's fourth word of the world state (what it records is not known yet) picks the
-       second curve */
-    if (gWorldState.rooms[gOptionsScenario[1]][3] & (1 << id)) {
-        slot->curve = list[slot->cursor] * 4 + 2;
-    } else {
-        slot->curve = list[slot->cursor] * 4;
-    }
-}
-#endif
-
 /* A task that swings the door's model about the up-down line by the curve the character's motion group picks,
    playing the curve's sounds as the frames pass. The swing ends when the last key passes or, for set 1, when the
    character's status asks for it (mark 0x04000000 of its status); the task then lets go of the slot.

@@ -27,6 +27,21 @@
 #define ENM_VER(f1, f2) ENM(f1)
 #endif
 
+/* Regional (US / PAL) values here are from zm2283145; docs/VERSIONS.md says what was checked against the discs. */
+/* The size of an enemy (Enemy, one of gEnemyPool's 50): SLES_515.89's is File 2's. */
+#if defined(VERSION_F2) || defined(VERSION_F1_PAL)
+#define ENEMY_SIZE 0xDB0
+#else
+#define ENEMY_SIZE 0xD90
+#endif
+
+/* The error picture's resource key. SLES_515.89 loads it under 0x2600. */
+#ifdef VERSION_F1_PAL
+#define ERROR_PICTURE 0x2600
+#else
+#define ERROR_PICTURE 0x4000
+#endif
+
 /* A label the two games keep at different addresses, for code both build. Unlike a number in VER(), a label
    relocates, so the regional builds can follow it. */
 #ifdef VERSION_F2
@@ -41,6 +56,28 @@
 #define CHR(o) ((o) <= 0xB1C ? (o) : (o) < 0xBE8 ? (o) + 0x18 : (o) + 0x10)
 #else
 #define CHR(o) (o)
+#endif
+
+/* An offset into the work memory (gOptions.workMemory) past the heap: the model work at 0x2FF000, the message actors
+   at 0x31F000. SLES_515.89 keeps them 0x100000 further on. */
+#ifdef VERSION_F1_PAL
+#define WORK(o) ((o) + 0x100000)
+#else
+#define WORK(o) (o)
+#endif
+
+/* The size of a character (Character, one of gPlayers' eight): SLES_515.89's lies between the two games'. */
+#if defined(VERSION_F2) || defined(VERSION_F1_PAL)
+#define NPC_SIZE 0x1180
+#else
+#define NPC_SIZE 0x1170
+#endif
+#ifdef VERSION_F2
+#define CHARACTER_SIZE 0x1100
+#elif defined(VERSION_F1_PAL)
+#define CHARACTER_SIZE 0x10F0
+#else
+#define CHARACTER_SIZE 0x10E0
 #endif
 
 /* A character offset that File 1 and File 2 put in different places: f2 in File 2, else CHR(f1). */

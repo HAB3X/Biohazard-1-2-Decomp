@@ -24,10 +24,11 @@ void GammaHunter_ChooseAction(Thing *t);
    4, step 4). It forgets its targets, and players and partners do not aim at it.
    Piece 5 starts its lying motion again: the hunter's set-up starts it there when it enters the room already down.
    Runs every frame it is in action 4, step 3; you see it lie still.
-   It is File 1's GammaHunter_LieDownAgainStep without the dead wait.
+   Name: File 1's name for the same step. File 1's also has a wait for a dead hunter, which lies there until its
+   enemy set may restart it; File 2's has not.
    Games: File 2 only.
    Versions: Japanese. */
-void func_005817F0(Thing *t) {
+void GammaHunter_LieDownAgainStep(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
@@ -41,7 +42,7 @@ void func_005817F0(Thing *t) {
         if (--t->timer1 < 0) {
             GammaHunter_StartAction(t, 4, 4);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 1;
@@ -76,7 +77,7 @@ void GammaHunter_GetUpStep(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GammaHunter_ChooseAction(t);
         } else if (!(t->layers[0].frame <= 80.0f)) {
             next = 2;
@@ -113,7 +114,7 @@ void GammaHunter_GetUpTurnedStep(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GammaHunter_ChooseAction(t);
         } else if (!(t->layers[0].frame <= 80.0f)) {
             next = 2;
@@ -128,10 +129,11 @@ void GammaHunter_GetUpTurnedStep(Thing *t) {
    do not aim at it.
    Piece 5 starts its lying motion again: the hunter's set-up starts it there when it enters the room already down.
    Runs every frame it is in action 4, step 6; you see it lie still.
-   It is File 1's GammaHunter_LieDownLastStep without the dead wait.
+   Name: File 1's name for the same step. File 1's also has a wait for a dead hunter, which lies there until its
+   enemy set may restart it; File 2's has not.
    Games: File 2 only.
    Versions: Japanese. */
-void func_00581BA0(Thing *t) {
+void GammaHunter_LieDownLastStep(Thing *t) {
     t->enemyFlags |= 0x201; /* players' aim skips it (1); partners too (0x200) */
     t->moveFlags |= 4; /* for this frame: nothing can hit it */
     switch (t->act[2]) {
@@ -148,7 +150,7 @@ void func_00581BA0(Thing *t) {
         if (--t->timer1 < 0) {
             GammaHunter_StartAction(t, 4, 7);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 1;

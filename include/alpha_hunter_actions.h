@@ -52,7 +52,8 @@ typedef struct {
     u8 pad548[0x54F - 0x548];
     u8 equipKind;
 #ifdef VERSION_F1_PAL
-    u8 pad550[0xBB8 - 0x550];       /* PAL File 1: the player's status is at 0xBB8 (character.h) */
+    /* PAL File 1: the player's status is at 0xBB8 (character.h) */
+    u8 pad550[VER(0xBB8, 0xBB8) - VER(0x550, 0x550)];
 #else
     u8 pad550[0xBA0 - 0x550];
 #endif

@@ -37,6 +37,7 @@
 #include "regis_licker.h"
 #include "game_not_sorted_yet_f2_decls.h"
 #include "trigger_zones_decls.h"
+#include "enter_steps_and_enemy_frames_f2_decls.h"
 
 void start_motion_on_all_tracks_set_two(DrawObjFull *o, s32 motion, f32 start, f32 blend);
 
@@ -83,7 +84,7 @@ extern void (*jtbl_0074E9E0[])(Thing *t);
 
 void Enemy_ResetTimersForAction(ActorF2 *a);
 
-void Effect_SpawnWithFloorMark(f32 *pos, s32 turn, s32 sound, f32 size);
+void Effect_SpawnWithFloorMark(f32 *pos, s32 turn, f32 size, s32 sound);
 s32 func_0058EBD0(void);
 
 /* Starts animation `motion` on every animation layer of the character (each layer plays its own animation on the same
@@ -712,7 +713,7 @@ void Enemy_RunFrameFlagged(Thing *t) {
 void Task_StartTableEffect(ActorF2 *a) {
     s32 off = a->unk4 * 0x10;
 
-    Effect_SpawnWithFloorMark((f32 *)(D_0074FEE0 + off), *(s16 *)(D_0074FEEC + off), 0x27, 2.0f);
+    Effect_SpawnWithFloorMark((f32 *)(D_0074FEE0 + off), *(s16 *)(D_0074FEEC + off), 2.0f, 0x27);
     Task_Free(a);
 }
 
@@ -756,3 +757,9 @@ void apply_variant_e_deltas(DrawObjFull *o) {
     m->m[3][1] = o->pos[1];
     m->m[3][2] = o->pos[2];
 }
+
+/* What each frame does, by action (Enemy_RunFrameFlagged). */
+void (*jtbl_0074E9E0[5])(Thing *t) = {
+    (void (*)(Thing *t))Npc_InitActor, (void (*)(Thing *t))func_006F20D0, (void (*)(Thing *t))Enemy_PlayLoopingMotion,
+    (void (*)(Thing *t))Enemy_PlayLoopingMotion, (void (*)(Thing *t))Actor_Hide,
+};

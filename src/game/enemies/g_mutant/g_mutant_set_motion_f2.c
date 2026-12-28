@@ -37,6 +37,6 @@ void GMutant_SetMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
         start_motion_on_unmarked_tracks(t, motion, blend, start);
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     }
 }

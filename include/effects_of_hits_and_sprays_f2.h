@@ -14,12 +14,6 @@ typedef struct {
     void *part[16];
 } PartIds;
 
-/* A bone to show a hit at, and how far from it. */
-typedef struct {
-    u8 bone;
-    s8 z;
-} HitBone;
-
 /* Where five bones were, and how long until each may splash again. */
 typedef struct {
     Vec3 at[5];         /* 0x00 */
@@ -44,7 +38,6 @@ typedef struct {
 extern u16 gOptionsRoom[];
 extern u8 gEffectMasks[];
 extern EnemyRowByte D_0071A052[];
-extern HitBone D_00728F80[][4];
 extern u8 D_006DE4B7[];
 extern s8 D_006D7BD0[][2];
 extern SplashingBone D_0074EDA0[];    /* the five bones */
@@ -63,7 +56,6 @@ Obj250L *Effect_SpawnStandard();
 void *Effect_PlaceAtHeldMuzzle(ActorF2 *o);
 s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id);
 
-void Effect_HitOnRandomBodyPart(ActorF2 *o);
 void Effect_SpawnTableHitWithSound();
 void Effect_UpdateStepSplashes(Obj250L *e);
 void Effect_UpdateHeldSpray(Obj250L *e);

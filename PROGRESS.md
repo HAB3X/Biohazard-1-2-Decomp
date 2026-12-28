@@ -8,8 +8,8 @@ partly decompiled; its code is reproduced as it is, with nothing bypassed or cha
 <!-- progress -->
 | Game | Functions | Hand-written | Matching | Left |
 |---|---|---|---|---|
-| File 1 | 14,647 | 156 | 14,210 (98.1%) | 281 |
-| File 2 | 15,632 | 160 | 15,244 (98.5%) | 228 |
+| File 1 | 14,647 | 156 | 14,472 (99.9%) | 19 |
+| File 2 | 15,632 | 160 | 15,451 (99.9%) | 21 |
 
 Hand-written functions were never C (Sony's kernel call stubs, kernel-register routines, the start code).
 They're counted apart: percentages are of the other functions, so 100% can be reached.
@@ -18,8 +18,8 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 
 | Part | Contents | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|---|
-| main | engine, sound, video, system libraries | 5,164 / 5,205 (99.2%) | 41 | 5,255 / 5,297 (99.2%) | 42 | 156 / 160 |
-| game | gameplay: enemies, items, scenarios | 4,327 / 4,560 (94.9%) | 233 | 5,084 / 5,262 (96.6%) | 178 | 0 / 0 |
+| main | engine, sound, video, system libraries | 5,194 / 5,205 (99.8%) | 11 | 5,285 / 5,297 (99.8%) | 12 | 156 / 160 |
+| game | gameplay: enemies, items, scenarios | 4,559 / 4,560 (100.0%) | 1 | 5,261 / 5,262 (100.0%) | 1 | 0 / 0 |
 | netwk | online lobby and networking | 2,385 / 2,386 (100.0%) | 1 | 2,395 / 2,396 (100.0%) | 1 | 0 / 0 |
 | nethttp | HTTPS library | 1,551 / 1,552 (99.9%) | 1 | 1,551 / 1,552 (99.9%) | 1 | 0 / 0 |
 | single | offline mode | 328 / 329 (99.7%) | 1 | 347 / 348 (99.7%) | 1 | 0 / 0 |
@@ -33,10 +33,10 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|
-| Capcom game code | 9,083 / 9,321 (97.4%) | 238 | 10,028 / 10,211 (98.2%) | 183 | 2 / 4 |
-| CRI ADX and Sofdec | 2,869 / 2,892 (99.2%) | 23 | 2,871 / 2,895 (99.2%) | 24 | 0 / 0 |
+| Capcom game code | 9,315 / 9,321 (99.9%) | 6 | 10,205 / 10,211 (99.9%) | 6 | 2 / 4 |
+| CRI ADX and Sofdec | 2,890 / 2,892 (99.9%) | 2 | 2,892 / 2,895 (99.9%) | 3 | 0 / 0 |
 | HTTPS library | 1,551 / 1,552 (99.9%) | 1 | 1,551 / 1,552 (99.9%) | 1 | 0 / 0 |
-| Sony runtime libraries | 644 / 662 (97.3%) | 18 | 642 / 660 (97.3%) | 18 | 154 / 156 |
+| Sony runtime libraries | 653 / 662 (98.6%) | 9 | 651 / 660 (98.6%) | 9 | 154 / 156 |
 | Sony DNAS | 28 / 29 (96.6%) | 1 | 40 / 42 (95.2%) | 2 | 0 / 0 |
 | Other | 35 / 35 (100.0%) | 0 | 112 / 112 (100.0%) | 0 | 0 / 0 |
 <!-- /progress -->

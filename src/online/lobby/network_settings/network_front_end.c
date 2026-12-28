@@ -30,12 +30,15 @@
 #include "capcom/browser.h"
 #include "netwk_cnfwork.h"
 
-typedef struct { u8 unk0[0xC7E]; s8 unkC7E; } NetSaveFlag;
+/* Used by the US and PAL code below only. */
+void stop_music(void);
+
+typedef struct { u8 unk0[F1_US(0xC7E, 0xE0E)]; s8 unkC7E; } NetSaveFlag;
 void *memset(void *, int, int);
 char *strcpy(char *, const char *);
 void clr_set_work(void);
 void stop_frontend_movie(void);
-void *memcpy(void *, const void *, int);
+void *memcpy(void *dst, const void *src, u32 n);
 void McActSaveSet(int, void *);
 void load_nested_archive_partition(u8 *, u8 *, s32, s32);
 void run_front_end_frame();
@@ -357,6 +360,10 @@ s32 ms_network_sub(void) {
     }
     return ret;
 }
+#ifdef VERSION_F1_US
+extern s16 gNetFrontPadHeld[];
+#define gMenuPadHeld gNetFrontPadHeld
+#endif
 
 /* Brings the network up: shows the "connecting" window with its progress bar, then tries until the connection is up or
    has failed. Mode 7 of the network front end (after the settings session); the player sees the progress bar fill.
@@ -391,7 +398,14 @@ s32 connect_to_network(void) {
         gNetCommonTimer[0] = D_0031F86D[0];
         switch (state) {
         case 2:
+#ifdef VERSION_F1_US    /* US File 1 stops the music and ends in a step of its own */
+            Ncm_spr_kill_all();
+            begin_immediate_text_list();
+            stop_music();
+            gNetCommonStep[0] = 10;
+#else
             gNetCommonStep[0]++;
+#endif
             break;
         case 4:
             gNetCommonSub[0] = 0;
@@ -400,11 +414,24 @@ s32 connect_to_network(void) {
         }
         result = 0;
         break;
+#ifdef VERSION_F1_US
+    case 10:
+        Ncm_spr_kill_all();
+        result = 1;
+        begin_immediate_text_list();
+        break;
+    case 2:
+        Ncm_spr_kill_all();
+        result = 1;
+        begin_immediate_text_list();
+        break;
+#else
     case 2:
         /* Step 2: up: close the window. */
         Ncm_spr_kill_all();
         result = 1;
         break;
+#endif
     case 3:
         /* Step 3: failed: show the error until the player closes it. */
         if (ConnError_Show() != 0) {
@@ -415,10 +442,16 @@ s32 connect_to_network(void) {
         /* Step 4: close the window and say it failed. */
         Ncm_spr_kill_all();
         result = -1;
+#ifdef VERSION_F1_US
+        begin_immediate_text_list();
+#endif
         break;
     }
     return result;
 }
+#ifdef VERSION_F1_US
+#undef gMenuPadHeld
+#endif
 
 /* Sets three marks of the network screens from a saved byte of the settings file (3,198 bytes in, the "network brought
    up once" byte) and returns that byte. Mode 0x1A of the network front end, picked from the network menu or the
@@ -457,6 +490,9 @@ s32 open_portal_page(void) {
 
     switch (gNetCommonStep[0]) {
     case 0:
+#ifdef VERSION_F1_US    /* US File 1 clears the text list first */
+        begin_immediate_text_list();
+#endif
         /* Step 0: wait 10 frames (a third of a second), */
         gNetCommonStep[0]++;
         gNetCommonTimer[0] = 0xA;
@@ -889,6 +925,12 @@ void load_net_pictures(s32 *first, s32 *second) {
             *second++ = rescache_lookup_current(id);
         }
     }
+#ifdef VERSION_F1_US
+    /* US File 1 also loads a ninth picture, 0x30000 bytes further on. */
+    if (rescache_lookup_current(id) == 0) {
+        rescache_alloc_load_variantA(id, packed + 0x30000);
+    }
+#endif
     load_single_resource();
 }
 
@@ -939,6 +981,9 @@ void start_game_from_lobby(void) {
     go_to_game();
 }
 #else
+#ifdef VERSION_F1_US
+void release_big_font(void);
+#endif
 /* Starts the game from the lobby: copies the room's scenario and settings into gBootInfo, the record the game is
    started from, releases the lobby's pictures and switches to the game. The game start screen calls it when every
    player is ready; the player sees the game begin to load.
@@ -971,6 +1016,9 @@ void start_game_from_lobby(void) {
     } else {
         p->flags &= ~2;
     }
+#ifdef VERSION_F1_US
+    release_big_font();     /* regional/ */
+#endif
     clr_set_work();
     clear_frame_callbacks();
     /* Two marks for the game (not named yet), then start it. */

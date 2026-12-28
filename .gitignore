@@ -17,6 +17,8 @@ SLPM_*
 SLPS_*
 SLUS_*
 SLES_*
+!config/regional/SLES_*.csv
+!config/regional/SLUS_*.csv
 *.IRX
 *.irx
 *.AFS

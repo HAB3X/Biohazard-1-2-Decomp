@@ -52,6 +52,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | [imex.c](imex.c) | Both games | `api_henkan`, `get_kouhostr`, `api_movekh`, `api_moveblk`, `api_allfix` and 3 more |
 | [imey.c](imey.c) | Both games | `syn_2to3`, `apis_dicname` |
 | [imey_2.c](imey_2.c) | Both games | `api_khlong`, `api_khshort`, `api_backbunsetu`, `api_nextbunsetu`, `api_khhenkan` and 1 more |
+| [imey_requests.c](imey_requests.c) | Both games |  |
 | [kana_reset.c](kana_reset.c) | Both games | `reset_typing_engine` |
 | [romaji.c](romaji.c) | Both games | `api_Rstrconv` |
 | [synonym.c](synonym.c) | Both games | `larger`, `dic_snssyn` |

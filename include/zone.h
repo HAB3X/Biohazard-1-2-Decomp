@@ -12,14 +12,26 @@ typedef struct Zone {
     struct Zone *next;  /* 0x28 */
     u8 unk2C[4];
     u8 kind;            /* 0x30 */
-    u8 unk31;           /* 0x31: who may set it off */
-    u8 unk32;           /* 0x32: priority (the lowest wins) */
+    union {
+        u8 unk31;       /* (the old names, for files not yet moved over: unk31, unk32, unk3D, unk3E, unk48) */
+        u8 forWhom;     /* 0x31: which kind of visitor may set it off (Zone_Trigger's `kind`) */
+    };
+    union {
+        u8 unk32;
+        u8 order;       /* 0x32: of the zones that fit, the one with the lowest order is set off */
+    };
     u8 unk33;
     void *who;          /* 0x34: who stepped in */
     u8 unk38[4];
     u8 on;              /* 0x3C */
-    u8 unk3D;           /* 0x3D */
-    u8 unk3E;           /* 0x3E: the kind of who */
+    union {
+        u8 unk3D;
+        u8 blocked;     /* 0x3D: not 0: Zone_Trigger passes it over */
+    };
+    union {
+        u8 unk3E;
+        u8 visitorKind; /* 0x3E: the kind of who */
+    };
     u8 unk3F;
     union {
         s32 *def;       /* 0x40: (kind 0x85) def[0x10] its switch (D_00470090 + 0x4730) */
@@ -32,7 +44,10 @@ typedef struct Zone {
             u8 arg;     /* 0x45: action argument */
         } push;
     };
-    s32 unk48;          /* 0x48: (for 2) the item it wants in hand */
+    union {
+        s32 unk48;
+        s32 itemNeeded; /* 0x48: (for 2) the item it wants in hand */
+    };
     s32 unk4C;          /* 0x4C: (kind 11) 1: run script routine unk48 */
     u16 unk50;          /* 0x50 */
     u16 unk52;          /* 0x52: (kind 5) */

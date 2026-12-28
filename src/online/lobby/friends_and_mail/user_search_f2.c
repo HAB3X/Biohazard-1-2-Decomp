@@ -5,6 +5,7 @@
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
+#include "menu_ver.h"
 #include "netwk_f2.h"
 #include "netwk_widget.h"
 #include "capcom/types_4.h"
@@ -158,7 +159,7 @@ s32 UserSearch_StepMenu(NetF2Work *w, NetF2Dialog *d) {
     case 0:
         /* Step 0: move the cursor; confirm, cancel or join. */
         cursor_nav_byte(&d->sel, 3, 2);
-        if (input_pressed(0x20) != 0) {
+        if (input_pressed(PAD_OK) != 0) {
             if (d->sel == 3 && MsgTarget_AnySet(w) == 0) {
                 request_bank12_sound_by_event(5);
             } else {
@@ -168,7 +169,7 @@ s32 UserSearch_StepMenu(NetF2Work *w, NetF2Dialog *d) {
                 d->timer = 8;
                 request_bank12_sound_by_event(1);
             }
-        } else if (input_pressed(0x10) != 0) {
+        } else if (input_pressed(PAD_BACK) != 0) {
             request_bank12_sound_by_event(2);
             return 1;
         } else if (d->sel < 3 && input_pressed(0x200) != 0 && (s8)w->unk0 != 4) {
@@ -290,7 +291,7 @@ void List_BuildSearchRows(u8 *owner, s8 kind) {
 
     clear_overlay_callback_pool();
     for (d = D_0024AB0C[kind]; d->kind >= 0; d++) {
-        o = allocate_first_free_overlay_callback();
+        o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == 0) {
             return;
         }

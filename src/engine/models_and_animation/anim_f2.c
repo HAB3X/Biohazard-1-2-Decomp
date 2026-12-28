@@ -15,7 +15,7 @@ FlBone *flFindGroupRoot(FlBone *n, u16 id);     /* the first bone of layer id un
 
    In: root, the skeleton's first bone; id, the layer's number.
    Out: always 1. If no bone has that layer number, nothing is saved.
-   Called only by func_005A7050 in File 2's game program (not turned into C yet), so what the saved pose is used for
+   Called only by Char_StartAimPose in File 2's game program, so what the saved pose is used for
    is not known yet.
    Name: worked out from what it does.
 

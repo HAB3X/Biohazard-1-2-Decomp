@@ -89,9 +89,7 @@ void Player_DieWithoutMotion(DrawObjFull *o) {
    In: o, the character. Out: nothing.
 
    The steps (o->act[1]) and the function for each:
-        0   health gone: tick_action_four_zero_health_motion_then_gauge_dependent_recovery_or_terminal_state_candidate
-            (a name from a fan's label list, not decompiled yet) plays the collapse and, by the virus gauge, may let the
-            character recover or send it on to its last pose
+        0   Char_StepCollapse       health gone: goes down and lies there
         1   Char_StepTerminalMotion    lies in its final pose
         2   Player_DieWithoutMotion    dies on the spot
         3   Char_StepDeathFall         falls down and stays lying (hurt.c)
@@ -127,7 +125,7 @@ void Actor_RunDeadAction(DrawObjFull *o) {
     }
     switch (o->act[1]) {
     case 0:
-        tick_action_four_zero_health_motion_then_gauge_dependent_recovery_or_terminal_state_candidate(o);
+        Char_StepCollapse(o);
         break;
     case 1:
         Char_StepTerminalMotion(o);

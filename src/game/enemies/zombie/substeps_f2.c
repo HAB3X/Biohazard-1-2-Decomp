@@ -310,7 +310,7 @@ ZombieStep gZombieOpenDoorPieces[4] = {
 
 /* Zombie_ComeInByDoor */
 ZombieStep gZombieComeInByDoorPieces[13] = {
-    func_00683880,
+    Zombie_StartAtDoor,
     (ZombieStep)Zombie_DoorWalkStart,
     Zombie_WaitThenFollowRoute,
     Zombie_DoorStandStart,

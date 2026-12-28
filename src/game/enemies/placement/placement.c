@@ -40,7 +40,7 @@ extern Thing *gEnemyList; /* the list */
 extern u8 D_00720030[]; /* per scenario: its enemy sets */
 extern u8 D_007200B0[]; /* per scenario: the first */
 
-extern u8 gPlayers[][VER(0x10E0, 0x1100)]; /* the players */
+extern u8 gPlayers[][CHARACTER_SIZE]; /* the players */
 extern s8 gFrameStep;
 extern u8 D_0023BF84[4];
 extern u8 gEnemySetTimer[0x100]; /* per enemy set: a timer (0xFF: off) */
@@ -547,32 +547,40 @@ void Enemy_SetUpFromSet(Thing *t, EnemySet *e) {
     t->target = gPlayers[gGame.playerNo]; /* it starts out aimed at the player this machine plays */
 }
 
+/* Whether row i's timer counts down: always in File 1; in File 2 not for a row whose respawn setting is 2. */
+#ifdef VERSION_F2
+#define SET_TIMER_MAY_RUN(i) (gEnemySets[i].respawn != 2)
+#else
+#define SET_TIMER_MAY_RUN(i) 1
+#endif
+
+#pragma push
+#pragma opt_dead_assignments off /* match: see the code note below */
+
 /* Runs every enemy in the room for one frame.
 
-   When the game runs it: once a frame during play (Game_UpdateFrame), while a scene's message plays
-   (GamePhase_PlayMessage) and as a room finishes loading (Room_FinishLoading).
-   Out: nothing. Before the enemies: the frame step is set (2 when the game runs at 30 frames a second, else 1); each
-   player's count of zombies with a strong interest in them (D_0023BF84, see Enemy_UpdatePlayerInterest) goes back to
-   0; every five seconds of game time each row's timer (if running) goes down by one, and a timer that reaches 0 sends
-   event 0x49 for its row. Then each enemy in use has its enemy set's hurt mark (0x10) cleared, its update function run
-   and its place and turn worked out for drawing.
+   When the game runs it: once a frame during play; the player sees every enemy move and act.
+   Out: nothing. Before the enemies: the frame step is set (2 when the game runs at 30 frames a second, as normal
+   play does, else 1); every five seconds of game time each row's timer (if running) goes down by one, and a timer
+   that reaches 0 sends event 0x49 for its row. Then each enemy in use has its update function run and its place and
+   turn worked out for drawing.
+   Code note (match): the pool pointer steps along with the row counter though nothing reads it there; the compiler
+   setting above the function (opt_dead_assignments off) keeps that step in the code, as the original has it.
    Name: worked out from what it does.
-
-   Code note: this C does what the original does, but does not yet rebuild the same machine code (File 1 needs one
-   instruction more, File 2 more again; the note on the next line has the counts), so the build uses the original's
-   code here.
-
+   How the games differ: File 1 first calls two empty hooks. File 2 leaves the timers of rows whose respawn setting is
+   2 alone, clears each enemy's flag 0x4000 before its update, and ends with Enemy_MarkBeatenSets.
    Games: Both games.
    Versions: Japanese. */
-#ifdef NON_MATCHING /* 116 instructions; File 1 has 117 (one more saved register), File 2 122 (not the first 2 calls) */
 void Enemy_UpdateAll(void) {
     Thing *pool;
     Thing *t;
-    s8 tick = 0;
+    u8 tick = 0; /* 1 on the frame the five-second count runs out */
     s16 i;
 
+#ifndef VERSION_F2
     Enemy_UnusedFrameHookOne();
     Enemy_UnusedFrameHookTwo();
+#endif
     if (gOptions.halfRate != 0) {
         gFrameStep = 2;
     } else {
@@ -582,33 +590,34 @@ void Enemy_UpdateAll(void) {
         D_0023BF84[i] = 0;
     }
     pool = gEnemyPool;
-    /* A new second of game time (gGame.timeS; D_0023BD80 keeps the last one seen): count the five seconds down
-       (D_0023A434). */
+    /* Count seconds of game time; every fifth one is a tick for the rows' timers. */
     if (gGame.timeS != D_0023BD80) {
-        D_0023A434--;
         D_0023BD80 = gGame.timeS;
-        if (D_0023A434 <= 0) {
+        if (--D_0023A434 <= 0) {
             tick = 1;
             D_0023A434 = 5;
         }
     }
+    /* On a tick, each running row timer (0xFF is off) goes down; at 0 it stops and sends event 0x49. */
     if (pool != NULL) {
-        for (i = 0; i < 256; i++) {
+        for (i = 0; i < 256; i++, pool++) {
             u8 *c = &gEnemySetTimer[i];
-
-            if (*c != 0xFF && tick) {
-                (*c)--;
-                if (*c == 0) {
+            if (*c != 0xFF && SET_TIMER_MAY_RUN(i) && tick) {
+                if (--(*c) <= 0) {
                     *c = 0xFF;
                     EnemySet_SendEvent49(&gEnemySets[i]);
                 }
             }
         }
     }
+    /* Every enemy in use: run its own update, then work out its matrix and the centre of its hit sphere. */
     for (t = gEnemyList; t != NULL; t = t->next) {
         if (t->active != 0) {
             gEnemySets[t->set].dead &= ~0x10;
-            ((void (*)(Thing *, u8))t->update)(t, t->set);
+#ifdef VERSION_F2
+            t->enemyFlags &= ~0x4000;
+#endif
+            ((void (*)(Thing *))t->update)(t);
             if (!(t->enemyFlags & 4)) {
                 Char_UpdateMatrix((Character *)t);
             }
@@ -621,5 +630,23 @@ void Enemy_UpdateAll(void) {
         }
         t->unkC98 = 0;
     }
+#ifdef VERSION_F2
+    Enemy_MarkBeatenSets();
+#endif
 }
+#pragma pop
+
+/* A flag each type of enemy starts with (Enemy_SetUpFromSet). */
+u8 D_006F7AE0[64] = {
+    0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 8, 8, 0, 0, 0, 0, 0, 8, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+};
+
+#ifndef VERSION_F2
+/* The enemy types whose models are shared, one bit each.
+   Games: File 1 only.
+   Versions: Japanese. */
+s32 D_006D6150[2] = { 0x08400002, 0xA00 };
 #endif

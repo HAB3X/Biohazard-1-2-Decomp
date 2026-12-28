@@ -50,7 +50,7 @@ void QuitMenu_ReadInput(void) {
         gBrowserWork->dlgPointerState = 1;
     }
     /* Confirm: act on the choice (nothing while the page is in state 8). */
-    if ((PRESSED & 0x20) || KEY == 0x28) {
+    if ((PRESSED & NET_PAD_OK) || KEY == 0x28) {
         play_confirm_sound();
         if (gBrowserState->page == 8) {
             return;

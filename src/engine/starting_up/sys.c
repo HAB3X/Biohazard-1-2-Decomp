@@ -17,6 +17,15 @@
 #include "engine_starting_up_decls.h"
 #include "capcom/gs_setup.h"
 #include "engine_starting_up_types.h"
+#ifdef VERSION_F1_PAL
+#define WORK_MEMORY_SIZE 0x01700000
+#else
+#define WORK_MEMORY_SIZE 0x01600000
+#endif
+
+#ifdef VERSION_F2_PAL
+#define WORK_MEMORY_ADDRESS 0x00880000   /* fixed: the others take the memory from malloc */
+#endif
 
 typedef struct {
     s32 index;
@@ -34,7 +43,7 @@ ModuleEntry D_00216380[12] = {
     { 0, 0, 0 }, { 1, 0, 0 }, { 2, 0, 0 }, { 3, 0, 0 },
     { 4, 0, 0 }, { 5, 0, 0 }, { 6, 0, 0 }, { 7, 0, 0 },
     { 8, 0, 0 }, { 10, 0, 0 },
-    { 9, 28, "thpri=39" },
+    { 9, 28, "thpri=39\0spucore=1\0debug=0\0" },
     { -1, 0, 0 },
 };
 
@@ -55,6 +64,12 @@ extern void *D_0023BAD4;    /* malloc() for the engine */
 #endif
 void mflInit(u32 base, u32 size, s32 align);
 void flPS2SystemTmpBuffFlush(void);
+
+#ifdef VERSION_F2_PAL   /* the entry before which the voices are set up */
+#define VOICE_MODULE 10
+#else
+#define VOICE_MODULE 9
+#endif
 
 /* Loads and starts one program for the second processor (the IOP, which runs the disc, sound and controllers; its
    programs are "modules") from the boot archive DRIVE.DAT, already copied to IOP memory. It tries again until the load
@@ -129,7 +144,7 @@ void reset_iop_and_init_usb(void) {
     /* Start each module in the list's order; before the sound module (9) tell CRI's library how many sound streams
        to make ready (stereo ones and mono ones). */
     for (m = D_00216380; m->index != -1; m++) {
-        if (m->index == 9) {
+        if (m->index == VOICE_MODULE) {
 #ifdef VERSION_F2
             ADXPS2_SetupVoice(1, 2);   /* 1 stereo stream, 2 mono */
 #else
@@ -141,9 +156,13 @@ void reset_iop_and_init_usb(void) {
     /* Free the copy, then start the hard disk drivers and the USB driver (USBD.IRX) and USB keyboard driver
        (USBKB.IRX, with "keybd=1"). */
     sceSifFreeIopHeap(iop);
+#ifndef VERSION_F1_PAL   /* no hard disk and no USB keyboard in the PAL game */
     set_up_hdd_driver_stack();
+#if !defined(VERSION_F2_US) && !defined(VERSION_F2_PAL)
     flPS2IopModuleLoad(D_00231A90, 0, NULL, 0);
+#endif
     flPS2IopModuleLoad(D_00231AB0, 0x10, D_00231AD0, 0);
+#endif
 }
 
 /* flPS2VramInit: flPS2 stands for Capcom's PS2 hardware code, Vram for graphics memory.
@@ -178,12 +197,18 @@ s32 system_work_init(void) {
     u32 mem;
 
     flMemset(&flPs2State, 0, sizeof(SysWork));
+#ifdef VERSION_F2_PAL
+    flPs2State.clearColor = 0xFF000000;
     flPS2VramInit();
-    mem = ((u32)malloc(0x01600000 + 0x3F) + 0x3F) & ~0x3F;
+    fmsInitialize(&flFMS, WORK_MEMORY_ADDRESS, WORK_MEMORY_SIZE, 0x40);
+#else
+    flPS2VramInit();
+    mem = ((u32)malloc(WORK_MEMORY_SIZE + 0x3F) + 0x3F) & ~0x3F;
     if (mem == 0) {
         return 0;
     }
-    fmsInitialize(&flFMS, mem, 0x01600000, 0x40);
+    fmsInitialize(&flFMS, mem, WORK_MEMORY_SIZE, 0x40);
+#endif
     flPs2State.blockSize = 0xE00000;
     mem = flAllocMemoryS(flPs2State.blockSize);
     flPs2State.blockMem = mem;
@@ -195,7 +220,7 @@ s32 system_work_init(void) {
     D_0023BAD0 = free;
     flClayNum = 0;
     D_0023BA94 = 100;
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
     D_0024AC1C = 0;
 #endif
     flPs2State.unk3EC = -1;
@@ -281,7 +306,14 @@ s32 flInitialize(s32 width, s32 height) {
     flPs2State.nextSwapWait = 0;
     flPs2State.vcount = 0;
     flPS2VramFullClear();
+#ifdef VERSION_F2_PAL
+    D_0024AC1C = 2;
+#endif
+#if defined(VERSION_F1_PAL) || defined(VERSION_F2_PAL)
+    Gs_SetupDisplay(4, 4, 1, 1, 1);
+#else
     Gs_SetupDisplay(4, 4, 1, 0, 1);
+#endif
     Gs_ShowFrame(0, 1);
     flPADInitialize();
     while ((flPs2State.vsync = sceGsSyncV(0)) != 0) {

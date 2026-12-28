@@ -51,17 +51,6 @@ typedef struct {
     DrawObjFull *obj;   /* 0x4 */
 } HitEntry;
 
-/* A wall the players can't pass while it is on: below y -870 they stay at least 200 before its z. */
-typedef struct {
-    u8 on;              /* 0x0 */
-    u8 kind;            /* 0x1: 0 is the only one */
-    u8 unk2[2];
-    DrawObjFull *obj;   /* 0x4 */
-} PushWall;
-
-
-
-
 /* Records the attacker and target actor identities on a hit, increments the attacker's hit serial, and mirrors the
    log to a projectile's owner when present.
    Both games. */

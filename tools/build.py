@@ -35,9 +35,11 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import csource  # noqa: E402
 import eegcc  # noqa: E402
 import folders  # noqa: E402
 import mwo_sections  # noqa: E402
+import vu1asm  # noqa: E402
 CROSS = os.environ.get("CROSS", "mips-linux-gnu-")
 # Beside each target's link.map: the commit its sources came from, for tools/functions.py (its freshness check)
 BUILT_FROM = "built-from.txt"
@@ -357,6 +359,8 @@ JT_PLACED = []
 DATA_PLACED = []
 # (object, section, address, size) from a verified game overlay. No alignment padding.
 LINKED_RODATA = []
+# (address, size, alignment) of the zeros the linker itself puts between C objects in a verified program.
+LINKED_PADDING = []
 # Sections of shared sources' functions this game doesn't link (shared_links): discarded at link
 DISCARDED = []
 # C float and double constants (Metrowerks `.lit.L<n>` sections): {(object, section): address}. Like jump tables they
@@ -383,11 +387,16 @@ def resolve_data_sym(sym, known, shared, vkey):
     return None
 
 
+# `int name[4] __attribute__((aligned(16))) =`: a variable defined with an alignment of its own
+ALIGNED_VARIABLE = re.compile(r"(?m)^[\w *]*?\b(\w+)(?:\[\w*\])*\s*__attribute__\(\(aligned\((\d+)\)\)\)\s*=")
+
+
 def name_gnu_rodata(obj, rel, label):
     """Name GNU `.rodata`, `.data` and `.sdata` sections so the linker can place each at its retail address."""
     secs = dict(mwo_sections.sections(obj))
+    aligned = {name: int(n) for name, n in ALIGNED_VARIABLE.findall((ROOT / rel).read_text(errors="replace"))}
     for kind in (".data", ".sdata"):
-        if secs.get(kind, 0) > 0 and not mwo_sections.rename_gnu_data(obj, kind):
+        if secs.get(kind, 0) > 0 and not mwo_sections.rename_gnu_data(obj, kind, aligned):
             sys.exit(f"[{label}] {rel}: its {kind} has no global object at offset 0")
     if secs.get(".rodata", 0) <= 0:
         return
@@ -400,7 +409,7 @@ def name_gnu_rodata(obj, rel, label):
         elif cur and re.search(r"\s\.rodata(?:[+-]0x[0-9a-f]+)?$", line):
             users.add(cur)
     if not users:
-        if not mwo_sections.rename_gnu_data(obj, ".rodata"):
+        if not mwo_sections.rename_gnu_data(obj, ".rodata", aligned):
             sys.exit(f"[{label}] {rel}: its .rodata is used by no function and has no global object at offset 0")
         return
     # with several users the section is named after the one whose data comes first: build_target links the whole
@@ -499,7 +508,9 @@ class Library:
     address): the functions a target in LIBRARY_SHARING builds from its lender's sources. Each is linked as the
     target's function at the address the list gives, under that function's name, and every symbol its C uses at the
     target's address, under a prefix so that it can't meet one of the target's symbols by name. The byte comparison
-    below checks them like any other C."""
+    below checks them like any other C. An `other` line names a table of the lender's C where the target has a table of
+    its own instead (netdnas has the socket BIO where nethttp has the memory BIO): the functions use the target's, and
+    the C's copy isn't linked or counted."""
 
     PREFIX = "lib__"
 
@@ -508,6 +519,7 @@ class Library:
         elf = VERSIONS[base_key(key)]["elf"]
         self.path = ROOT / "config" / elf / f"{target}.lib.txt"
         self.funcs, self.func_addrs, self.symbols, self.jumps, self.pieces, self.dropped_syms = {}, {}, {}, {}, {}, set()
+        self.others = set()
         if target not in LIBRARY_SHARING or not self.path.exists():
             return
         lender = LIBRARY_SHARING[target]
@@ -518,6 +530,8 @@ class Library:
             f = line.split()
             if f[0] == "=":
                 self.symbols[f[1]] = int(f[2], 16)
+            elif f[0] == "other":
+                self.others.add(f[1])
             elif f[0] == "jt":
                 self.jumps[f[3], f[1]] = int(f[2], 16)
             elif f[2] not in allowed:
@@ -534,6 +548,8 @@ class Library:
         mine = self.funcs[src]
         if unknown := [f for f, a in mine.items() if a not in self.pieces]:
             sys.exit(f"{self.path.relative_to(ROOT)}: no function starts where {', '.join(unknown)} should go")
+        for name in self.others:
+            mwo_sections.undefine(obj, name)
         # every outside symbol is prefixed; the link fails on one a linked function uses and the list gives no address
         used = mwo_sections.undefined_symbols(obj)
         text = [n[len(".text."):] for n, _ in mwo_sections.sections(obj) if n.startswith(".text.")]
@@ -544,6 +560,8 @@ class Library:
         sec_sizes = dict(mwo_sections.sections(obj))
         sections = list(sec_sizes)
         data_secs, data_defs, data_rel_syms = {}, {}, set()
+        own_tables = {n for n in sections if n.startswith((".data.", ".sdata.", ".rodata."))
+                      and n.split(".", 2)[2] in self.symbols and mwo_sections.defined_objects(obj, n)}
         for sec, sz in sec_sizes.items():
             if not sz or not sec.startswith((".data.", ".sdata.")):
                 continue
@@ -559,7 +577,8 @@ class Library:
                     ro_addr = orig_word_at(orig_bytes, loads, self.symbols[first] + r_off)
             rel_syms = mwo_sections.relocation_symbols(obj, sec)
             known = (set(self.func_addrs) | set(self.symbols) | set(data_defs[sec])
-                     | {sec} | ({ro_sec} if ro_addr else set()) | {f'.rodata.{f}' for f in mine})
+                     | {sec} | ({ro_sec} if ro_addr else set()) | {f'.rodata.{f}' for f in mine}
+                     | {f'.text.{f}' for f in mine} | own_tables)
             if first and first in self.symbols and (not ro_sec or ro_addr) and rel_syms <= known:
                 data_secs[sec] = (f".{kind}.{self.PREFIX}{first}", self.symbols[first])
                 data_rel_syms.update(s for s in rel_syms if not s.startswith(".") and s not in mine)
@@ -658,6 +677,22 @@ def assemble_sources(label, b):
         if not obj.exists() or obj.stat().st_mtime < src.stat().st_mtime:
             run_as(src, obj)
         out.append((rel, obj, "own"))
+    # VU1 microprograms: data to the main CPU, one object each, placed at its symbol's address like C data
+    for src, shared in sources(label, "*.vu"):
+        rel = src.relative_to(ROOT)
+        obj = b / "c" / (rel.as_posix().replace("/", "_") + ".o")
+        obj.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            text = vu1asm.gas(src)
+        except ValueError as error:
+            sys.exit(f"[{label}] {rel}: {error}")
+        # assembled again when the listing differs, so a change to the source or to vu1asm.py is never missed
+        listing = obj.with_suffix(".s")
+        if not obj.exists() or not listing.exists() or listing.read_text() != text:
+            obj.unlink(missing_ok=True)
+            listing.write_text(text)
+            run_as(listing, obj)
+        out.append((rel, obj, "shared" if shared else "own"))
     return out
 
 
@@ -673,6 +708,107 @@ def orig_word_at(orig_bytes, loads, vram_addr):
     return None
 
 
+def config_data_bounds(label):
+    """Return [(lo_va, hi_va), ...] for initialized data subsegments of `label`."""
+    key, _, target = label.partition(".")
+    elf = VERSIONS[base_key(key)]["elf"]
+    suffix = ".en" if key.endswith("en") else ""
+    cfg_path = ROOT / "config" / elf / f"{target}{suffix}.yaml"
+    if not cfg_path.exists():
+        cfg_path = ROOT / "config" / elf / f"{target}.yaml"
+    cfg = yaml.safe_load(cfg_path.read_text())
+    out = []
+    for seg in cfg["segments"]:
+        if not isinstance(seg, dict) or seg.get("type") != "code":
+            continue
+        parts = [(p["start"], p["type"]) if isinstance(p, dict) else p[:2] for p in seg["subsegments"]]
+        for (start, kind), (end, _) in zip(parts, parts[1:]):
+            if kind in ("data", "rodata", "sdata") and end > start:
+                out.append((seg["vram"] + start - seg["start"], seg["vram"] + end - seg["start"]))
+    return out
+
+
+# a table or variable defined with a value at the start of a line: `s32 gTable[4] = {`
+DATA_DEFINITION = re.compile(
+    r"^(?!(?:extern|static|typedef|struct\s+\w+\s*\{|enum\s+\w*\s*\{|#|\s|/\*|//))"
+    r"[^\n;={]*?\b([A-Za-z_]\w*)\s*(?:\[[^\]\n]*\]\s*)*(?:__attribute__\s*\(\([^)]*\)\)\s*)?=", re.M)
+ADDRESS_ALIAS = re.compile(r"(?m)^\s*#\s*define\s+(D_[0-9A-Fa-f]{8})\s+([A-Za-z_]\w*)\b")
+
+
+def in_bounds(addr, bounds):
+    return addr is not None and any(lo <= addr < hi for lo, hi in bounds)
+
+
+def data_symbol(sym, lists, shared, vkey):
+    """resolve_data_sym in the first of several symbol lists that has `sym`."""
+    return next((a for known in lists if (a := resolve_data_sym(sym, known, shared, vkey)) is not None), None)
+
+
+def pooled_sources(key, known, bounds):
+    """[(file, shared, symbol lists)] of the overlays' C files that also define tables the original keeps in the main
+    program's data (`bounds`): main compiles them too, for those tables alone. A file that holds nothing but data is
+    not here: it belongs to main itself."""
+    vkey = base_key(key)
+    aliases = {}
+    for header in (ROOT / "include").rglob("*.h"):
+        for address_name, name in ADDRESS_ALIAS.findall(header.read_text(errors="replace")):
+            aliases.setdefault(name, []).append(address_name)
+    out = []
+    for module in sorted(set(VERSIONS[vkey].get("overlays", {})) - set(LIBRARY_SHARING)):
+        lists = (symbol_lists(f"{vkey}.{module}"), known)
+        for src, shared in sources(f"{vkey}.{module}"):
+            text = src.read_text(errors="replace")
+            names = [n for name in DATA_DEFINITION.findall(text) for n in (name, *aliases.get(name, ()))]
+            if (any(in_bounds(data_symbol(n, lists, shared, vkey), bounds) for n in names)
+                    and csource.parse(src.relative_to(ROOT).as_posix(), text).functions):
+                out.append((src, shared, lists))
+    return out
+
+
+def drop_data(obj, section, sym):
+    """Leave a data section out of the link; what the object says about its variables then goes to the other copy."""
+    for name in {sym, *(n for _, n in mwo_sections.defined_objects(obj, section))}:
+        mwo_sections.undefine(obj, name)
+    DISCARDED.append((obj, section))
+
+
+def place_data(label, rel, obj, section, address_of, orig_bytes, loads, bounds=None):
+    """Add a compiled data section to DATA_PLACED at the address `address_of` gives its variable, or at the one the
+    original's pointer has for a table's string literals. With `bounds` (a pooled file) a section outside them is
+    dropped; without, an unknown address stops the build."""
+    kind, _, sym = section[1:].partition(".")
+    base_sym = sym.rsplit(".", 1)[0] if "." in sym and sym.rsplit(".", 1)[1].isdigit() else sym
+    if kind == "rodata" and not mwo_sections.defined_objects(obj, section):
+        present = {n for n, _ in mwo_sections.sections(obj)}
+        parent = next((s for s in (f".data.{base_sym}", f".sdata.{base_sym}") if s in present), None)
+        parent_addr = address_of(base_sym) if parent else None
+        if bounds is not None and not in_bounds(parent_addr, bounds):
+            DISCARDED.append((obj, section))
+            return
+        offset = mwo_sections.data_rodata_offset(obj, parent, section) if parent_addr is not None else None
+        addr = orig_word_at(orig_bytes, loads, parent_addr + offset) if offset is not None and orig_bytes is not None else None
+        if not addr:
+            sys.exit(f"[{label}] {rel}: cannot locate string pool {section} for {parent}")
+        if bounds is not None and not in_bounds(addr, bounds):
+            DISCARDED.append((obj, section))
+        else:
+            DATA_PLACED.append((obj, section, addr))
+        return
+    if base_sym != sym:
+        return
+    addr = address_of(sym)
+    if bounds is not None and not in_bounds(addr, bounds):
+        drop_data(obj, section, sym)
+        return
+    if addr is None:
+        sys.exit(f"[{label}] {rel}: unknown address for C data section {section}")
+    for st_val, other_sym in mwo_sections.defined_objects(obj, section):
+        other_addr = address_of(other_sym)
+        if other_addr is None or other_addr != addr + st_val:
+            sys.exit(f"[{label}] {rel}: {other_sym} at +{st_val:#x} in {section} disagrees with symbol address")
+    DATA_PLACED.append((obj, section, addr))
+
+
 def compile_sources(label, o, b, library, texts, source_paths=None, orig_bytes=None, loads=None):
     """Compile the target's C (`sources`) and the lender's sources `library` lists. Returns {name: (obj, section, size)}
     of the functions to link."""
@@ -680,6 +816,12 @@ def compile_sources(label, o, b, library, texts, source_paths=None, orig_bytes=N
     english = key.endswith("en")
     vkey = base_key(key)
     known = symbol_lists(label)
+    own_bounds = config_data_bounds(label)
+    # an overlay's C can define a table the original keeps in main: main links it (pooled_sources)
+    in_overlay = target != "main" and target not in LIBRARY_SHARING
+    main_bounds = config_data_bounds(f"{key}.main") if in_overlay else []
+    main_known = symbol_lists(f"{key}.main") if in_overlay else {}
+    pooled = {}
     out = {}
     cdir = ROOT / "tools/compilers"
     defines = [f"-DVERSION_{vkey.upper()}", *(["-DENGLISH"] if english else [])]
@@ -688,13 +830,18 @@ def compile_sources(label, o, b, library, texts, source_paths=None, orig_bytes=N
     tally = {"hits": 0, "audited": 0, "compiled": 0}
     files = [(src, "shared" if shared else "own") for src, shared in sources(label)]
     files += [(ROOT / path, "library") for path in sorted(library.funcs)]
+    if target == "main":
+        for src, shared, lists in pooled_sources(key, known, own_bounds):
+            pooled[src.relative_to(ROOT)] = (shared, lists)
+            files.append((src, "pooled"))
     for src, origin in files:
         shared = origin == "shared"
         if shared and links is None:
             links = shared_links(label, texts)
         cc, flags = compiler_for(src, vkey)
         rel = src.relative_to(ROOT)
-        raw = b / "c" / (rel.as_posix().replace("/", "_") + ".raw.o")
+        prefix = "pooled_" if origin == "pooled" else ""
+        raw = b / "c" / (prefix + rel.as_posix().replace("/", "_") + ".raw.o")
         obj = raw.with_name(raw.name.replace(".raw.o", ".o"))
         raw.parent.mkdir(parents=True, exist_ok=True)
         stamp = obj.with_suffix(".cmd")
@@ -763,10 +910,24 @@ def compile_sources(label, o, b, library, texts, source_paths=None, orig_bytes=N
         # object compiled by a run that stopped early still gets it
         mwo_sections.rename_to_symbols(obj)
         name_gnu_rodata(obj, rel, label)
+        mwo_sections.name_table_references(obj)
         if origin == "library":
             funcs, drop = library.adapt(rel.as_posix(), obj, orig_bytes=orig_bytes, loads=loads)
             borrowed.update(funcs)
             DISCARDED.extend(drop)
+            continue
+        if origin == "pooled":
+            from_both, lists = pooled[rel]
+            mwo_sections.name_literals(obj)
+            mwo_sections.number_rodata(obj)
+            all_secs = mwo_sections.sections(obj)
+            obj_funcs = {n[6:] for n, _ in all_secs if n.startswith(".text.")}
+            for name, size in all_secs:
+                if name.startswith(".text.") or (name.startswith(".rodata.") and name.split(".")[2] in obj_funcs):
+                    DISCARDED.append((obj, name))
+                elif name.startswith((".rodata.", ".data.", ".sdata.")) and size:
+                    place_data(label, rel, obj, name, lambda sym: data_symbol(sym, lists, from_both, vkey),
+                               orig_bytes, loads, own_bounds)
             continue
         weak, pre = obj.with_suffix(".weak"), obj.with_suffix(".pre")
         if shared and not weak.exists():
@@ -797,29 +958,13 @@ def compile_sources(label, o, b, library, texts, source_paths=None, orig_bytes=N
                 elif "." not in name[8:]:
                     JUMP_TABLES[name[8:]] = (obj, name, size)
             elif name.startswith((".rodata.", ".data.", ".sdata.")) and size:
-                kind, _, sym = name[1:].partition(".")
-                base_sym = sym.rsplit(".", 1)[0] if "." in sym and sym.rsplit(".", 1)[1].isdigit() else sym
-                if kind == "rodata" and not mwo_sections.defined_objects(obj, name):
-                    sec_set = {n for n, _ in all_secs}
-                    parent_sec = next((f"{k}.{base_sym}" for k in (".data", ".sdata")
-                                       if f"{k}.{base_sym}" in sec_set), None)
-                    parent_addr = resolve_data_sym(base_sym, known, shared, vkey) if parent_sec else None
-                    r_off = mwo_sections.data_rodata_offset(obj, parent_sec, name) if parent_addr is not None else None
-                    addr = orig_word_at(orig_bytes, loads, parent_addr + r_off) if (r_off is not None and orig_bytes is not None) else None
-                    if not addr:
-                        sys.exit(f"[{label}] {rel}: cannot locate string pool {name} for {parent_sec}")
-                    DATA_PLACED.append((obj, name, addr))
-                    continue
-                if base_sym != sym:
-                    continue
-                addr = resolve_data_sym(sym, known, shared, vkey)
-                if addr is None:
-                    sys.exit(f"[{label}] {rel}: unknown address for C data section {name}")
-                for st_val, other_sym in mwo_sections.defined_objects(obj, name):
-                    other_addr = resolve_data_sym(other_sym, known, shared, vkey)
-                    if other_addr is None or other_addr != addr + st_val:
-                        sys.exit(f"[{label}] {rel}: {other_sym} at +{st_val:#x} in {name} disagrees with symbol address")
-                DATA_PLACED.append((obj, name, addr))
+                if in_overlay:
+                    sym = re.sub(r"\.\d+$", "", name.split(".", 2)[2])
+                    at = data_symbol(sym, (known, main_known), shared, vkey)
+                    if in_bounds(at, main_bounds) and not in_bounds(at, own_bounds):
+                        drop_data(obj, name, sym)
+                        continue
+                place_data(label, rel, obj, name, lambda sym: resolve_data_sym(sym, known, shared, vkey), orig_bytes, loads)
             elif name in (".data", ".rodata", ".sdata", ".bss", ".sbss") and size or name.startswith((".bss.", ".sbss.")) and size:
                 sys.exit(f"[{label}] {rel}: unsupported C section {name}; keep zero-initialized BSS in asm")
     if both := set(out) & set(borrowed):
@@ -853,11 +998,15 @@ def hi_lo_addresses(text):
 
 def shared_rodata(obj):
     """(function the object's one `.rodata.<function>` section is named after, {user: its offset into it}) for an
-    ee-gcc object whose read-only data several functions use; None for any other object."""
+    ee-gcc object whose read-only data several functions use, or whose one user starts past its beginning (constants the
+    compiler wrote out but the code never loads); None for any other object."""
     if obj not in SHARED_RODATA:
-        secs = [n for n, _ in mwo_sections.sections(obj) if n.startswith(".rodata.")]
+        names = {n for n, _ in mwo_sections.sections(obj)}
+        secs = [n for n in names if n.startswith(".rodata.")]
+        if len(secs) == 1 and ".text." + secs[0][len(".rodata."):] not in names:
+            secs = []    # a const table in a section of its own: placed by its symbol
         offsets = mwo_sections.rodata_offsets(obj) if len(secs) == 1 else {}
-        SHARED_RODATA[obj] = (secs[0][len(".rodata."):], offsets) if len(offsets) > 1 else None
+        SHARED_RODATA[obj] = (secs[0][len(".rodata."):], offsets) if len(offsets) > 1 or any(offsets.values()) else None
     return SHARED_RODATA[obj]
 
 
@@ -865,23 +1014,37 @@ def rodata_address(name, jobj, t, a, jsec=None, known=None, vkey=None, data_boun
     """Where the original keeps the read-only data (switch jump tables, string literals, or const tables) of C function
     `name`, whose asm is `t` at `a`."""
     undef = mwo_sections.undefined_symbols(jobj)
-    excluded_syms = undef | mwo_sections.non_rodata_symbols(jobj)
+    # a global table in a read-only section of its own is placed by its symbol, so it isn't this function's
+    own = {n[len(".rodata."):] for n, _ in mwo_sections.sections(jobj) if n.startswith(".rodata.") and n != jsec}
+    excluded_syms = undef | mwo_sections.non_rodata_symbols(jobj) | (own - {name})
     at = hi_lo_addresses(t)
     obj_syms = {sym for _, sym in mwo_sections.defined_objects(jobj, jsec)} if jsec else set()
     def in_data(addr):
         return not data_bounds or any(lo <= addr < hi for lo, hi in data_bounds)
 
+    sym_bases = {}
+    for sym in excluded_syms:
+        addr = at.get(sym)
+        if addr is None and known is not None:
+            addr = resolve_data_sym(sym, known, True, vkey)
+            if addr is None:
+                addr = resolve_data_sym(sym, known, False, vkey)
+        if addr is not None:
+            sym_bases[sym] = addr
+    excluded_addrs = set(sym_bases.values())
+    for sym, addend in mwo_sections.text_symbol_offsets(jobj, f".text.{name}"):
+        if sym in sym_bases:
+            excluded_addrs.add(sym_bases[sym] + addend)
+
     refs = sorted(addr for addr in ({at[s] for s in obj_syms if s in at} |
                   {at.get(s_, int(a_, 16)) for s_, a_ in
-                   re.findall(r"%hi\(((?:jtbl|D)_([0-9A-F]{8}))\)", t) if s_ not in excluded_syms})
+                   re.findall(r"%hi\(((?:jtbl|D)_([0-9A-F]{8}))\)", t)
+                   if s_ not in excluded_syms and at.get(s_, int(a_, 16)) not in excluded_addrs})
                   if in_data(addr))
     if not refs:
-        excluded_addrs = {addr for sym in excluded_syms if known is not None
-                          for addr in (resolve_data_sym(sym, known, False, vkey) or resolve_data_sym(sym, known, True, vkey),)
-                          if addr is not None}
         refs = sorted(addr for sym, addr in at.items()
                       if sym not in excluded_syms and addr not in excluded_addrs and addr % 4 == 0
-                      and (not data_bounds or any(lo <= addr < hi for lo, hi in data_bounds)))
+                      and in_data(addr))
     if not refs:
         sys.exit(f"{name}: its C has read-only data (jump tables or strings) but I can't "
                  f"tell where the original's is")
@@ -911,7 +1074,7 @@ def splice(text_s, vram, cfuncs, b, gp=None, known=None, vkey=None, data_bounds=
             sh = shared_rodata(obj)
             if name in JUMP_TABLES:
                 jobj, jsec, _ = JUMP_TABLES[name]
-                # a section several functions read starts before the first one's data
+                # the section can start before the first data this function reads
                 JT_PLACED.append((jobj, jsec, rodata_address(name, jobj, t, a, jsec, known, vkey, data_bounds) - (sh[1][name] if sh else 0)))
             elif sh and name in sh[1]:
                 RODATA_CHECKS.append((obj, f".rodata.{sh[0]}", name, sh[1][name], rodata_address(name, obj, t, a, f".rodata.{sh[0]}", known, vkey, data_bounds)))
@@ -950,14 +1113,18 @@ def assemble(src, b):
     return obj
 
 
-# These switches compile to the right instructions, but their table entries
-# point at different labels. Retain their assembly tables and omit data credit.
-ASM_GAME_TABLES = {
-    "f1.game": {"Player_RoomStartOther", "classify_actor_action_A2",
-                "Actor_PlaceFromScenarioRecord"},
-    "f2.game": {"Enemy30_CheckSavedPose", "update_saved_target_band"},
-    "f2.netwk": {"ConnectionEnded_RunLeaveSteps"},
-}
+# {program: {function}}: switches that compile to the right instructions while their table entries point at different
+# labels. They keep their assembly tables and get no data credit. There are none now.
+ASM_GAME_TABLES = {}
+# The size of each program's file is a multiple of this.
+PROGRAM_ALIGN = 128
+
+
+@functools.cache
+def source_words():
+    """Every name the C of both games and the libraries mentions."""
+    return frozenset(w for top in ("src", "libraries") for pattern in ("*.c", "*.h") for f in (ROOT / top).rglob(pattern)
+                     for w in re.findall(r"[A-Za-z_]\w*", f.read_text(errors="replace")))
 
 
 def game_tables(tables):
@@ -971,8 +1138,9 @@ def game_tables(tables):
         if not matches:
             sys.exit(f"{obj}: invalid game table {sec} at {address:#x}")
         for idx, (s, size) in enumerate(matches):
-            align = max(aligns.get(s, 16), 4)
+            align = aligns.get(s, 16)       # a 2-byte variable may start between two words
             if idx:
+                align = max(align, 4)
                 address = (address + align - 1) & ~(align - 1)
             if size <= 0 or address % align:
                 sys.exit(f"{obj}: invalid or overlapping game table {s} at {address:#x}")
@@ -981,11 +1149,13 @@ def game_tables(tables):
     result = sorted(expanded, key=lambda t: t[2])
     for prev, cur in zip(result, result[1:]):
         if cur[2] < prev[2] + prev[3]:
-            sys.exit(f"{cur[0]}: invalid or overlapping game table {cur[1]} at {cur[2]:#x}")
+            sys.exit(f"{cur[0]}: invalid or overlapping game table {cur[1]} at {cur[2]:#x} "
+                     f"(after {prev[1]} of {prev[0].name}, {prev[2]:#x}+{prev[3]:#x})")
     return result
 
 
-def splice_game_data(src, live, tables, b, vram, off, abs_syms, section=".data"):
+def splice_game_data(src, live, tables, b, vram, off, abs_syms, section=".data", pads=None, end_align=0,
+                     overlay=False, named=None):
     """Keep the original data object's bytes and relocations around live C data sections."""
     base_obj = assemble(src, b)
     sub_vram = vram + off
@@ -995,7 +1165,8 @@ def splice_game_data(src, live, tables, b, vram, off, abs_syms, section=".data")
         return [(base_obj, section, off)]
     out_obj = b / "chunks" / f"{src.stem}_spliced.o"
     exact = {(obj, sec) for obj, sec, _ in live}
-    return mwo_sections.splice_data_elf(base_obj, section, sub_tables, out_obj, sub_vram, vram, abs_syms, exact=exact)
+    return mwo_sections.splice_data_elf(base_obj, section, sub_tables, out_obj, sub_vram, vram, abs_syms, exact=exact,
+                                        pads=pads, end_align=end_align, overlay=overlay, named=named)
 
 
 def verify_game_tables(link_map, tables):
@@ -1021,6 +1192,7 @@ def built_from():
 
 def build_target(label, cfgp, quiet=False, report=None):
     LINKED_RODATA.clear()
+    LINKED_PADDING.clear()
     cfg = yaml.safe_load(cfgp.read_text())
     o = cfg["options"]
     orig, asm, b = ROOT / o["target_path"], ROOT / o["asm_path"], ROOT / o["build_path"]
@@ -1128,6 +1300,10 @@ def build_target(label, cfgp, quiet=False, report=None):
     tables = game_tables(live)
     noload_tables = [sub for entry in noload for sub in game_tables([entry])]
     spliced_tables = 0
+    pads = []
+    # names the code uses: a label splat made that is in none of it is no object of its own
+    named = source_words().union(*(mwo_sections.undefined_symbols(objmap[s]) for *_, objs, _ in loads
+                                   for s, sec, _ in objs if sec == ".text"))
     ld = ["SECTIONS", "{"]
     if o.get("gp_value") is not None:
         ld.append(f"    _gp = {o['gp_value']:#x};")
@@ -1135,18 +1311,28 @@ def build_target(label, cfgp, quiet=False, report=None):
         # SUBALIGN(1): every piece is pinned to its original offset, so the 16-byte
         # section alignment gas gives MIPS objects must not move it
         ld.append(f"    .{name} {vram:#x} : SUBALIGN(1) {{")
-        for s, sec, off in objs:
+        for n_obj, (s, sec, off) in enumerate(objs):
             pieces = [(objmap[s], sec, off)]
+            aligned = {}
             if tables and sec in (".data", ".rodata", ".sdata"):
                 sub_vram = vram + off
                 sub_size = dict(mwo_sections.sections(objmap[s]))[sec]
                 sub_tables = [t for t in tables if sub_vram <= t[2] < sub_vram + sub_size]
                 if sub_tables:
                     spliced_tables += len(sub_tables)
-                    pieces = splice_game_data(s, live, sub_tables, b, vram, off, abs_syms, sec)
+                    # a program's file is rounded up to PROGRAM_ALIGN
+                    last = n_obj == len(objs) - 1 and name == loads[-1][0]
+                    found = []
+                    pieces = splice_game_data(s, live, sub_tables, b, vram, off, abs_syms, sec, found,
+                                              PROGRAM_ALIGN if last else 0, not label.endswith(".main"), named)
+                    aligned = {address + size - vram: align for address, size, align in found}
+                    pads += found
             for obj, section, offset in pieces:
-                ld.append(f"        . = {offset:#x};")
+                # the linker makes the zeros before this object itself, from the object's own alignment
+                where = f"ALIGN({aligned.pop(offset)})" if offset in aligned else f"{offset:#x}"
+                ld.append(f"        . = {where};")
                 ld.append(f"        {obj.relative_to(ROOT)}({section});")
+            ld += [f"        . = ALIGN({align});" for align in aligned.values()]
         ld.append("    }")
         for s, sec, bvram in bss:
             at = f"{bvram:#x} " if bvram is not None else ""
@@ -1199,6 +1385,7 @@ def build_target(label, cfgp, quiet=False, report=None):
         if tables:
             verify_game_tables(b / "link.map", tables)
             LINKED_RODATA.extend(tables)
+            LINKED_PADDING.extend(sorted(pads))
         if report:
             report(label, texts, cfuncs, source_paths)
         if not quiet:

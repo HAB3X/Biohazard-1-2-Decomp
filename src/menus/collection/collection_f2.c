@@ -28,6 +28,19 @@
 #include "menus_inventory_map_and_files_decls.h"
 #include "shared_decls.h"
 
+/* Used by the US and PAL code below only. */
+s32 free_image_buffer(void);
+extern char **gMovieHelpByLanguage[];
+extern char **gPictureHelpByLanguage[];
+extern s32 *gTitleWorkWords[];      /* the title's work; its pictures start at 0x10 */
+void load_demo_common_pictures(s32 *tex);
+void load_demo_common_texture(void);
+void load_eighth_font_into_own_block(s32 n);
+void load_overlay_4_or_6(s32 n);
+char *localize_file_name(char *name);
+void reserve_image_buffer(void);
+char *strcpy(char *dst, const char *src);
+
 char D_0056C030[] = "%sdm%03d.bin";       /* a path format */
 /* File 2's gOptions (Options) at 0x5C; include/options.h lacks File 2's layout */
 extern s32 gShopPoints[];
@@ -115,6 +128,9 @@ void Collection_Start(u8 *w) {
     u8 *buf;
     u32 queue;
     s32 size;
+#ifdef VERSION_F2_PAL
+    char *name;
+#endif
 
     Options_SetFrameWait(0);
     /* The shop's pictures, then the shop's work and the COLLECTION's own. */
@@ -128,11 +144,20 @@ void Collection_Start(u8 *w) {
     /* Seven picture places in. Code note: added as a number, as in the original. */
     gCollectionWork->readBuffer = (u8 *)((u32)gCollectionWork->pics + 7 * sizeof(CollectionPic));
     queue = (u32)(w + 0xB40 + sizeof(CollectionWork) + 0x3F) & ~0x3F;
+#ifdef VERSION_F2_PAL
+    gCollectionWork->queue[0] = queue;
+    gCollectionWork->queue[1] = queue + 0x240;
+    name = localize_file_name(D_0056BC50);
+    buf = (u8 *)((queue + 0x4BF) & ~0x3F);
+    gCollectionWork->listFile = (u32 *)buf;
+    size = gfx_decode_image_dispatch(name, gCollectionWork->listFile, 0x10001, 0);
+#else
     buf = (u8 *)((queue + 0x4BF) & ~0x3F);
     gCollectionWork->queue[0] = queue;
     gCollectionWork->queue[1] = queue + 0x240;
     gCollectionWork->listFile = (u32 *)buf;
     size = gfx_decode_image_dispatch(D_0056BC50, gCollectionWork->listFile, 0x10001, 0);
+#endif
     if (size != 0) {
         u8 *p = (u8 *)gCollectionWork->listFile;   /* the header, then the lists */
 
@@ -259,12 +284,12 @@ void CollectionChoice_Draw(void) {
     if (o != NULL && (o[2] == 4 || o[2] == 5)) {
         return;
     }
-    y = 0x130;
+    y = JP_WEST_F2(0x130, 0x125);
     set_active_font_packed_rgba(0x80008080);
     set_font_square_size(0x14);
     lines = gCollectionWork->sel == 0 ? &msg[5] : &msg[9];
     for (i = 0; i < 4; i++, y += 0x16) {
-        set_active_font_cursor_xy(0x74, y);
+        set_active_font_cursor_xy(JP_WEST_F2(0x74, 0x88), y);
         draw_text_at_cursor(*lines++);
     }
 }
@@ -326,14 +351,14 @@ void CollectionChoice_RunTask(s8 *w) {
         } else {
             u16 hit = *(u16 *)(w + 0x52);
 
-            if (hit & 0x20) {
+            if (hit & PAD_OK) {
                 request_bank_twelve_sound_by_event(4);
                 w[2]++;
-            } else if (hit & 0x10) {
+            } else if (hit & PAD_BACK) {
                 request_bank_twelve_sound_by_event(1);
                 AreaFade_Start(7);
                 gCollectionWork->waitFrames = 0x14;
-                w[2] = 0x63;
+                w[2] = JP_PAL_F2(0x63, 0x5A);
             }
         }
         break;
@@ -365,6 +390,16 @@ void CollectionChoice_RunTask(s8 *w) {
             w[2] = 1;
         }
         break;
+#ifdef VERSION_F2_PAL
+    case 0x5A:
+        if (--gCollectionWork->waitFrames <= 0) {
+            gCollectionWork->waitFrames = 5;
+            w[2] = 0x63;
+            unregister_render_callback(draw_scrolling_menu_background);
+            unregister_render_callback(CollectionChoice_Draw);
+        }
+        break;
+#endif
     case 0x63:
         /* Step 0x63: back to the main menu. */
         if (--gCollectionWork->waitFrames == 0) {
@@ -405,9 +440,14 @@ void Collection_RunTask(s8 *w) {
         }
     }
     switch (w[2]) {
+#ifndef VERSION_F2_PAL
     default:
         return;
+#endif
     case 0:
+#ifdef VERSION_F2_PAL
+        free_image_buffer();
+#endif
         /* Step 0: set the menu up. */
         func_001DAC90();
         clear_voice_archive_slot_bytes();
@@ -456,12 +496,36 @@ void Collection_RunTask(s8 *w) {
         break;
     case 3:
         break;
+#ifdef VERSION_F2_PAL
+    case 4:
+    case 5:
+        w[2]++;
+        break;
+    case 6:
+        clear_frame_callbacks();
+        unregister_render_callback(draw_scrolling_menu_background);
+        w[2]++;
+        break;
+    case 7:
+        w[2]++;
+        break;
+    case 8:
+        load_eighth_font_into_own_block(6);
+        func_001DAC60();
+        Collection_Close();
+        release_common_ui_keys_1_to_6();
+        reserve_image_buffer();
+        load_overlay_4_or_6(1);
+        load_demo_common_texture();
+        load_demo_common_pictures(gTitleWorkWords[0] + 4);
+#else
     case 4:
         /* Step 4: leave: back to font 6, close the menu and go back to the main menu. */
         load_font_and_start_text_list(6);
         func_001DAC60();
         unregister_render_callback(draw_scrolling_menu_background);
         Collection_Close();
+#endif
         return_to_main_menu(w);
         break;
     }
@@ -631,6 +695,12 @@ void Collection_BuildPictureFileName(s32 i) {
         if (e->name[0] != 0) {
             decode_ff_xor_message_string(e->name, buf);
             sprintf(gCollectionWork->name, D_0056BC80, buf);
+#ifdef VERSION_F2_PAL
+            /* pictures 97 to 116 show text */
+            if (i + 1 >= 97 && i + 1 < 117) {
+                strcpy(gCollectionWork->name, localize_file_name(gCollectionWork->name));
+            }
+#endif
         }
     }
 }
@@ -825,7 +895,7 @@ void CollectionPictures_Run(s8 *w) {
             Collection_ReturnToList((u8 *)w);
             break;
         }
-        if (gCollectionWork->pressed & 0x200) {
+        if (gCollectionWork->pressed & PAD_THIRD) {
             request_bank_twelve_sound_by_event(0);
             gCollectionWork->unk3D ^= 1;
         }
@@ -972,7 +1042,7 @@ void CollectionPictures_Draw(void) {
         break;
     }
     if (gCollectionWork->unk3D != 2 && gCollectionWork->unk3D != 1) {
-        CollectionFrame_Draw(0, 0, 0xF2, 0x80);
+        CollectionFrame_Draw(JP_PAL_F2(0, -0x10), 0, JP_PAL_F2(0xF2, 0x102), 0x80);
     }
 }
 
@@ -1024,11 +1094,19 @@ void CollectionFrame_Draw(s32 x, s32 y, s32 w, s32 h) {
     MenuBox b;
 
     if (gCollectionWork->mode == 2) {
+#ifdef VERSION_F2_PAL
+        lines = gPictureHelpByLanguage[gOptions.language];
+#else
         lines = D_005684D0;
+#endif
         boxes = D_005673A0;
         n = 7;
     } else {
+#ifdef VERSION_F2_PAL
+        lines = gMovieHelpByLanguage[gOptions.language];
+#else
         lines = D_005684F0;
+#endif
         boxes = D_00567410;
         n = 8;
     }
@@ -1095,7 +1173,7 @@ void CollectionPreview_Draw(void) {
             break;
         }
         if (gCollectionWork->unk3D != 1) {
-            CollectionFrame_Draw(0, 0, 0xF2, 0x94);
+            CollectionFrame_Draw(JP_PAL_F2(0, -0x10), 0, JP_PAL_F2(0xF2, 0x102), 0x94);
         }
     }
 }
@@ -1274,7 +1352,7 @@ void CollectionPreview_Run(s8 *w) {
             Viewer_ResetCharacter(o);
             Viewer_PoseSkeleton(o);
         }
-        if (gCollectionWork->pressed & 0x200) {
+        if (gCollectionWork->pressed & PAD_THIRD) {
             gCollectionWork->unk3D ^= 1;
             request_bank_twelve_sound_by_event(0);
         }
@@ -1338,7 +1416,7 @@ void CollectionEntry_DrawText(void) {
         set_font_square_size(0x10);
         set_active_font_palette_index(0);
         set_active_font_packed_rgba(0x80808080);
-        set_active_font_cursor_xy(0x1A4, 0xA0);
+        set_active_font_cursor_xy(JP_PAL_F2(0x1A4, 0x198), 0xA0);
         decode_ff_xor_message_string(e->text, buf);
         draw_text_at_cursor(buf);
     }
@@ -1500,7 +1578,7 @@ s32 Collection_CancelPressed(void) {
     if (gCollectionWork == NULL) {
         return 0;
     }
-    return (gCollectionWork->pressed & 0x10) != 0;
+    return (gCollectionWork->pressed & PAD_BACK) != 0;
 }
 
 /* Closes the COLLECTION menu: saves the shop's points, frees its memory, the models and the pictures (from place
@@ -1622,6 +1700,36 @@ u32 *CollectionPicture_AddDrawPacket(u32 *p, u32 color) {
     y0 = y + offY;
     x1 = x0 + width;
     y1 = y0 + height;
+#ifdef VERSION_F2_PAL      /* match: PAL steps through the packet's words */
+    *p++ = 0x10000008;
+    *p++ = 0;
+    *p++ = 0;
+    *p++ = 0x51000008;
+    *((u64 *)p)++ = 3 | ((u64)0x10000000 << 32);
+    *((u64 *)p)++ = 0xE;
+    *((u64 *)p)++ = 0;
+    *((u64 *)p)++ = 0x3F;
+    *((u64 *)p)++ = (u64)(u32)gCollectionWork->unk221C | ((u64)(w >> 6) << 14) | 0x1300000 |
+                    ((u64)(u32)widthBits << 26) |
+                    ((u64)(u32)heightBits << 30) | ((u64)4 << 32) | ((u64)(u32)gCollectionWork->unk2220 << 37) |
+                    ((u64)0x20000000 << 32);
+    *((u64 *)p)++ = 6;
+    *((u64 *)p)++ = 0x60;
+    *((u64 *)p)++ = 0x14;
+    *((u64 *)p)++ = 0x8001 | ((u64)0x64000000 << 32);
+    *((u64 *)p)++ = 0x535310;
+    *((u64 *)p)++ = 0x156;
+    *((u64 *)p)++ = color;
+    *((u64 *)p)++ = 0;
+    *((u64 *)p)++ = ((s64)x0 | ((s64)y0 << 16)) | ((u64)0xFFFFFFF0 << 32);
+    *((u64 *)p)++ = (u64)((w << 4) - 8) | ((u64)((h << 4) - 8) << 16);
+    *((u64 *)p)++ = ((s64)x1 | ((s64)y1 << 16)) | ((u64)0xFFFFFFF0 << 32);
+    *p++ = 0xF0000000;
+    *p++ = 0;
+    *p++ = 0;
+    *p++ = 0;
+    return p;
+#else
     p[0] = 0x10000008;
     p[1] = 0;
     p[2] = 0;
@@ -1650,6 +1758,7 @@ u32 *CollectionPicture_AddDrawPacket(u32 *p, u32 color) {
     p[38] = 0;
     p[39] = 0;
     return p + 40;
+#endif
 }
 
 /* Builds the two lists of orders for the graphics chip (draw packets) that show the loaded picture: its colour table,

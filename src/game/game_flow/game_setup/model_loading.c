@@ -282,16 +282,16 @@ void Npc_LoadModelSlot(u8 slot, u8 model, u8 a, u8 b) {
 
 /* At the end of a room's loading (Room_FinishLoading): starts our player's entry into the room, the door walk-in or
    lift start that was waiting, through Char_StartDoorOrPose. The game record keeps which kind of entry (gGame.unk37)
-   and which door (gGame.unk35). It runs only when an entry is waiting (gGame.unk2B not 0) and no message is playing.
-   When gGame.unk64 is set (not known yet) it uses entry kind 1 at door 0. The kind is then cleared. You see your
-   character walk in through the door.
+   and which door (gGame.unk35). It runs only when an entry is waiting (gGame.charactersSetUp not 0) and no message is
+   playing. When gGame.unk64 is set (not known yet) it uses entry kind 1 at door 0. The kind is then cleared. You see
+   your character walk in through the door.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void Player_RunPendingInteraction(void) {
     DrawObjFull *p;
 
-    if (gGame.unk2B != 0 && gGame.state != GAME_PHASE_PLAY_MESSAGE) {
+    if (gGame.charactersSetUp != 0 && gGame.state != GAME_PHASE_PLAY_MESSAGE) {
         p = &gPlayers[gGame.playerNo];
         if (gGame.unk64 != 0) {
             gGame.unk35 = 0;

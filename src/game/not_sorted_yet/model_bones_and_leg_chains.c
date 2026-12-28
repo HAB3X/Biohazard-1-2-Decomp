@@ -44,14 +44,6 @@
 #include "character_steps_and_update_lists_decls.h"
 #include "enums/actor_type.h"
 
-/* The world matrix of a bone: scale, then the bone's position moved by the scale's translation. */
-#define BONE_MATRIX(out, b)                                                         \
-    flvecApplyMat33(p, (f32 *)((b) + 0xF4), m);                                       \
-    p[0] += m[12];                                                                  \
-    p[1] += m[13];                                                                  \
-    p[2] += m[14];                                                                  \
-    flmatSetTrans(m, p[0], p[1], p[2]);                                             \
-    flmatCopy(out, m)
 typedef struct {
     u8 unk0[8];
     f32 scale;          /* 0x08 */
@@ -159,130 +151,144 @@ void walk_model_node_child(u8 *bone, f32 *parent, f32 sx, f32 sy, f32 sz) {
 void IkMiddleBone_NoOp(IkChain *ik, u8 *bone, f32 *parent) {
 }
 
-/* Bends a two-bone chain (a leg: thigh and shin) so its end, the foot, reaches the target point (`tgt`, at 0xAC). It
-   places the thigh bone, aims it at the target, and bends the knee by the cosine rule (the angles a triangle's three
-   side lengths give: thigh, shin, and hip to target), or keeps the leg straight when the target is out of reach. The
-   way the knee points comes from `mode`: 0 no set way, 1 a direction turned with the parent bone, 2 toward a point.
-   construct_two_link_constraint_frames stores it as the chain's first bone function; it runs as the skeleton is placed
-   every frame, so the feet rest on steps and slopes.
-   Steps: place the thigh; aim it at the target; out of reach: straight leg; else: thigh angle, then knee angle.
-   A draft: it does not rebuild the original yet (the processor's working places and the order of steps differ; the
-   working follows the original's), so the build uses the original code.
+/* Bends a two-bone limb (an arm or a leg) so its end reaches a target: the first bone turns toward the target and the
+   limb folds at the middle joint by just enough, worked out with the cosine rule from the two bone lengths and the
+   distance. A target further away than both bones together leaves the limb straight, pointing at it.
+   When it runs: construct_two_link_constraint_frames calls it each frame a model with such a chain is posed; the
+   player sees a hand or foot stay on its mark while the body moves.
+   In: ik, the chain (target, bend direction and its mode, roll angle, the two bone lengths, each bone's own
+   matrix m0 and m1); bone, the first bone's node; parent, the parent's matrix. Out: the two bones' matrices (ik->b0,
+   ik->b1).
+   Code note (match): some parts of the vectors and of the bend matrix are reached through pointers taken once; that
+   gives the original's code.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
-#ifdef NON_MATCHING   /* register allocation and scheduling differ; logic follows the asm */
 void solve_two_link_model_constraint(IkChain *ik, u8 *bone, f32 *parent) {
-    f32 m70[16];
-    f32 mB0[16];
-    f32 mF0[16];
-    f32 m130[16];
-    f32 m170[16];
-    f32 m1B0[16];
-    f32 m1F0[16];
-    f32 m230[16];
-    Vec3 sc;
-    f32 d[3];
     f32 u[3];
+    f32 d[3];
+    Vec3 sc;
+    f32 bend[16];
+    f32 aim[16];
+    f32 tmp[16];
+    f32 upper[16];
+    f32 lower[16];
+    f32 upperOut[16];
+    f32 lowerOut[16];
+    f32 twist[16];
     f32 *dy;
     f32 *dz;
     f32 *r1;
     f32 *r4;
     f32 *r5;
-    f32 len0;
-    f32 len1;
-    f32 l2;
-    f32 a2;
-    f32 b2;
+    f32 upperLen;
+    f32 lowerLen;
+    f32 dist2;
+    f32 upper2;
+    f32 lower2;
     f32 c;
     f32 sn;
+    f32 px;
+    f32 py;
+    f32 pz;
 
-    /* the foot's twist, and the thigh placed as an ordinary bone first */
-    flmatInit(m70);
-    flmatRotX33(m70, ik->unkBC);
+    /* The extra twist about the limb's own axis, used at the end. */
+    flmatInit(twist);
+    flmatRotX33(twist, ik->unkBC);
+    /* The first bone's matrix as the model would place it (scale D_006D7550), and from it the limb's root. */
     sc = D_006D7550;
-    compose_model_node_matrix(bone, parent, &sc.x, *(f32 *)(*(u8 **)(bone + 0xC8) + 0x104), *(f32 *)(*(u8 **)(bone
-            + 0xC8) + 0x108),
-                  *(f32 *)(*(u8 **)(bone + 0xC8) + 0x10C));
-    flmatCopy(m1F0, (f32 *)bone);
-    /* the line from the hip to the target, and the way the knee should point */
+    compose_model_node_matrix(bone, parent, &sc.x, *(f32 *)(*(u8 **)(bone + 0xC8) + 0x104),
+                              *(f32 *)(*(u8 **)(bone + 0xC8) + 0x108), *(f32 *)(*(u8 **)(bone + 0xC8) + 0x10C));
+    flmatCopy(aim, (f32 *)bone);
+    px = aim[12];
     dy = &d[1];
     dz = &d[2];
-    d[0] = ik->tgt[0] - m1F0[12];
-    *dy = ik->tgt[1] - m1F0[13];
-    *dz = ik->tgt[2] - m1F0[14];
-    switch (ik->mode) {
-    case 2:
-        u[0] = ik->up[0] - m1F0[12];
-        u[1] = ik->up[1] - m1F0[13];
-        u[2] = ik->up[2] - m1F0[14];
+    py = aim[13];
+    /* d: from the root to the target. */
+    d[0] = ik->tgt[0] - px;
+    *dy = ik->tgt[1] - py;
+    pz = aim[14];
+    *dz = ik->tgt[2] - pz;
+    /* u: which way the bend should point (mode 0: not set; 1: a direction in the parent's frame; 2: a point). */
+    switch (*(u16 *)&ik->mode) {
+    case 0:
         break;
     case 1:
         flvecApplyMat33(u, ik->up, parent);
         break;
-    case 0:
+    case 2:
+        u[0] = ik->up[0] - px;
+        u[1] = ik->up[1] - py;
+        u[2] = ik->up[2] - pz;
         break;
     }
-    /* aim along that line, turned by the chain's angle */
-    Mat_MakeBasisXAxisXY(m1F0, d, u);
-    flmatInit(m1B0);
-    flmatRotX33(m1B0, ik->angle);
-    flmatMul2(m1B0, m1F0);
-    flmatCopy(m1F0, m1B0);
-    len0 = ik->len0;
-    len1 = ik->len1;
-    l2 = d[0] * d[0] + *dy * *dy + *dz * *dz;
-    a2 = len0 * len0;
-    b2 = len1 * len1;
-    c = Math_SafeSqrt(l2);
-    /* out of reach: the leg goes straight toward the target */
-    if (!(c < len0 + len1)) {
-        flmatMul(m1B0, m70, m1F0);
-        flmatCopy(m1F0, m1B0);
-        flmatMul((f32 *)ik->b0, ik->m0, m1F0);
-        flmatMul((f32 *)ik->b1, ik->m1, m1F0);
-        *(f32 *)(ik->b1 + 0x30) += m1F0[0] * len0;
-        *(f32 *)(ik->b1 + 0x34) += m1F0[1] * len0;
-        *(f32 *)(ik->b1 + 0x38) += m1F0[2] * len0;
+    /* A frame whose x axis points at the target, rolled by the chain's angle. */
+    Mat_MakeBasisXAxisXY(aim, d, u);
+    flmatInit(tmp);
+    flmatRotX33(tmp, ik->angle);
+    flmatMul2(tmp, aim);
+    flmatCopy(aim, tmp);
+    upperLen = ik->len0;
+    lowerLen = ik->len1;
+    dist2 = d[0] * d[0] + *dy * *dy + *dz * *dz;
+    upper2 = upperLen * upperLen;
+    lower2 = lowerLen * lowerLen;
+    c = Math_SafeSqrt(dist2);
+    /* Out of reach: both bones point straight at the target, the second one bone-length along. */
+    if (!(c < upperLen + lowerLen)) {
+        flmatMul(tmp, twist, aim);
+        flmatCopy(aim, tmp);
+        flmatMul((f32 *)ik->b0, ik->m0, aim);
+        flmatMul((f32 *)ik->b1, ik->m1, aim);
+        ((f32 *)ik->b1)[12] += aim[0] * upperLen;
+        ((f32 *)ik->b1)[13] += aim[1] * upperLen;
+        ((f32 *)ik->b1)[14] += aim[2] * upperLen;
         return;
     }
-    /* the thigh's angle from the cosine rule */
-    flmatInit(m230);
-    c = (a2 + l2 - b2) / (2.0f * c * len0);
-    if (c == 1.0f) {
-        sn = 0.0f;
-    } else {
+    /* In reach: the cosine rule gives the angle at the root; turn the first bone by it. */
+    flmatInit(bend);
+    c = (upper2 + dist2 - lower2) / (2.0f * c * upperLen);
+    if (c != 1.0f) {
         sn = Math_SafeSqrt(1.0f - c * c);
+    } else {
+        sn = 0.0f;
     }
-    m230[0] = c;
-    r1 = &m230[1];
+    bend[0] = c;
+    r1 = &bend[1];
     *r1 = sn;
-    r4 = &m230[4];
+    r4 = &bend[4];
     *r4 = -sn;
-    r5 = &m230[5];
+    r5 = &bend[5];
     *r5 = c;
-    flmatMul(m170, m230, m1F0);
-    flmatMul(mF0, m70, m170);
-    flmatMul((f32 *)ik->b0, ik->m0, mF0);
-    /* the knee's angle from the cosine rule; the shin starts at the thigh's end */
-    c = (b2 + a2 - l2) / (2.0f * len0 * len1);
-    if (c == 1.0f) {
-        sn = 0.0f;
-    } else {
+    flmatMul(upper, bend, aim);
+    flmatMul(upperOut, twist, upper);
+    flmatMul((f32 *)ik->b0, ik->m0, upperOut);
+    /* The angle at the middle joint; the second bone starts one bone-length along the first. */
+    c = (lower2 + upper2 - dist2) / (2.0f * upperLen * lowerLen);
+    if (c != 1.0f) {
         sn = Math_SafeSqrt(1.0f - c * c);
+    } else {
+        sn = 0.0f;
     }
-    m230[0] = -c;
+    bend[0] = -c;
     *r1 = -sn;
     *r4 = sn;
     *r5 = -c;
-    m230[12] = ik->len0;
-    m230[13] = 0.0f;
-    m230[14] = 0.0f;
-    flmatMul(m130, m230, m170);
-    flmatMul(mB0, m70, m130);
-    flmatMul((f32 *)ik->b1, ik->m1, mB0);
+    bend[12] = ik->len0;
+    bend[13] = 0.0f;
+    bend[14] = 0.0f;
+    flmatMul(lower, bend, upper);
+    flmatMul(lowerOut, twist, lower);
+    flmatMul((f32 *)ik->b1, ik->m1, lowerOut);
 }
-#endif
+
+/* Adds two places. match: a copied-in helper, so the sums load and store in the original's order.
+   Both games. */
+static inline void Ik_Vec3Add(Vec3 *dst, Vec3 *a, Vec3 *b) {
+    dst->x = a->x + b->x;
+    dst->y = a->y + b->y;
+    dst->z = a->z + b->z;
+}
 
 /* Sets up a two-bone chain (a leg) on bones b0, b1 and b2 (hip, knee and foot) from how the model stands now: the two
    bone lengths, how each bone sits against the line from hip to foot (so the bend keeps the model's own look), the
@@ -292,37 +298,52 @@ void solve_two_link_model_constraint(IkChain *ik, u8 *bone, f32 *parent) {
    model is set up.
    Name: worked out from what it does.
    Code note: `angle` is listed third, so the callers load it first, as the original does.
-   A draft: it does not rebuild the original yet (254 of the original's 279 machine steps differ).
    Games: Both games.
    Versions: Japanese. */
-#ifdef NON_MATCHING /* first draft; 254 instructions differ (original: 279) */
-void construct_two_link_constraint_frames(IkChain *ik, s32 mode, f32 angle, u8 *b0, u8 *b1, u8 *b2, f32 *scale,
-                                          f32 x, f32 y, f32 z) {
-    f32 m[16];
-    f32 r[16];
-    f32 w0[16];
-    f32 w1[16];
-    f32 w2[16];
-    f32 t[16];
-    f32 inv[16];
-    f32 sc[3];
+void construct_two_link_constraint_frames(IkChain *ik, s32 mode, f32 angle, u8 *b0, u8 *b1, u8 *b2,
+                                          f32 *scale, f32 x, f32 y, f32 z);
+void Actor_PoseSkeleton(void *p);
+void walk_model_node_child(u8 *bone, f32 *parent, f32 sx, f32 sy, f32 sz);
+
+/* Runs the route of a record of kind 0: y 0 starts it, y 1 moves it on. Other kinds return 0.
+   Games: Both games.
+   Versions: Japanese. */
+void construct_two_link_constraint_frames(IkChain *ik, s32 mode, f32 angle, u8 *b0, u8 *b1, u8 *b2,
+                                          f32 *scale, f32 x, f32 y, f32 z) {
+    Vec3 sc;
     f32 up[3];
     f32 d[3];
     f32 p[3];
     f32 n[3];
+    f32 w0[16];
+    f32 w1[16];
+    f32 w2[16];
+    f32 t0[16];
+    f32 inv0[16];
+    f32 t1[16];
+    f32 inv1[16];
+    f32 m[16];
+    f32 r[16];
     f32 len0;
     f32 len1;
 
-    sc[0] = scale[0];
-    sc[1] = scale[1];
-    sc[2] = scale[2];
+    sc = *(Vec3 *)scale;
     up[0] = x;
     up[1] = y;
     up[2] = z;
-    flmatMakeScale(m, sc[0], sc[1], sc[2]);
-    BONE_MATRIX(w0, b0);
-    BONE_MATRIX(w1, b1);
-    BONE_MATRIX(w2, b2);
+    flmatMakeScale(m, sc.x, sc.y, sc.z);
+    flvecApplyMat33(p, (f32 *)(b0 + 0xF4), m);
+    Ik_Vec3Add((Vec3 *)p, (Vec3 *)p, (Vec3 *)&m[12]);
+    flmatSetTrans(m, p[0], p[1], p[2]);
+    flmatCopy(w0, m);
+    flvecApplyMat33(p, (f32 *)(b1 + 0xF4), m);
+    Ik_Vec3Add((Vec3 *)p, (Vec3 *)p, (Vec3 *)&m[12]);
+    flmatSetTrans(m, p[0], p[1], p[2]);
+    flmatCopy(w1, m);
+    flvecApplyMat33(p, (f32 *)(b2 + 0xF4), m);
+    Ik_Vec3Add((Vec3 *)p, (Vec3 *)p, (Vec3 *)&m[12]);
+    flmatSetTrans(m, p[0], p[1], p[2]);
+    flmatCopy(w2, m);
     d[0] = w2[12] - w0[12];
     d[1] = w2[13] - w0[13];
     d[2] = w2[14] - w0[14];
@@ -337,18 +358,18 @@ void construct_two_link_constraint_frames(IkChain *ik, s32 mode, f32 angle, u8 *
     d[1] = w1[13] - w0[13];
     d[2] = w1[14] - w0[14];
     len0 = Math_SafeSqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
-    flmatCopy(t, w0);
-    Mat_BuildBasisXZ(t, d, n);
-    flmatInvert(inv, t);
-    flmatMul(ik->m0, w0, inv);
+    flmatCopy(t0, w0);
+    Mat_BuildBasisXZ(t0, d, n);
+    flmatInvert(inv0, t0);
+    flmatMul(ik->m0, w0, inv0);
     d[0] = w2[12] - w1[12];
     d[1] = w2[13] - w1[13];
     d[2] = w2[14] - w1[14];
     len1 = Math_SafeSqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
-    flmatCopy(t, w1);
-    Mat_BuildBasisXZ(t, d, n);
-    flmatInvert(inv, t);
-    flmatMul(ik->m1, w1, inv);
+    flmatCopy(t1, w1);
+    Mat_BuildBasisXZ(t1, d, n);
+    flmatInvert(inv1, t1);
+    flmatMul(ik->m1, w1, inv1);
     ik->mode = mode;
     ik->on = 1;
     ik->up[0] = x;
@@ -367,7 +388,6 @@ void construct_two_link_constraint_frames(IkChain *ik, s32 mode, f32 angle, u8 *
     *(void **)(b2 + 0x178) = compose_model_node_matrix;
     *(void **)(b2 + 0x17C) = ik;
 }
-#endif
 
 /* Places a character's skeleton every frame and keeps its feet on the floor. It poses the skeleton; when a leg chain is
    on (0x560 the left, 0x620 the right) it aims each chain at its foot and, where the floor under a foot is higher than

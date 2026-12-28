@@ -19,8 +19,7 @@
 #include "scissortail.h"
 #include "game_enemies_type_60_decls.h"
 #include "actord.h"
-
-
+#include "enemy60_decls.h"
 
 void Enemy_UpdateTargetRelation(Thing *t, ActorHead *target);
 
@@ -200,3 +199,20 @@ void Enemy60_StartAction(Thing *t, s32 act, s32 step) {
     Enemy60_SetStepTimers(t);
     t->tellOthers = 1; /* (online) tell the other players' machines */
 }
+
+#ifndef VERSION_F2
+/* Its actions, by number. */
+void (*gEnemy60Actions[6])(Thing *) = {
+    (void (*)(Thing *))Enemy60_Init, (void (*)(Thing *))Enemy60_RunWaitAction,
+    (void (*)(Thing *))Enemy60_RunAppearAction, (void (*)(Thing *))Enemy60_UnusedActionThree,
+    (void (*)(Thing *))Enemy60_UnusedActionFour, (void (*)(Thing *))Enemy60_RunHiddenAction,
+};
+#endif
+
+#ifdef VERSION_F2
+/* Its actions, by number. */
+void (*gEnemy60Actions[6])(Thing *) = {
+    (void (*)(Thing *))Enemy60_Init, (void (*)(Thing *))Enemy60_RunWaitAction, (void (*)(Thing *))func_006D6AD0,
+    (void (*)(Thing *))func_006D6CB0, (void (*)(Thing *))func_006D6CC0, (void (*)(Thing *))Enemy60_RunHiddenAction,
+};
+#endif

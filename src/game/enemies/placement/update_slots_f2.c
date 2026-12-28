@@ -8,7 +8,7 @@
 #include "enums/enemy_type.h"
 #include "enemy_room_update.h"
 
-s16 D_00719150[66] = {
+s16 D_00719150[104] = {
     [ENEMY_LICKER] = 1,
     [ENEMY_ZOMBIE] = 2,
     [ENEMY_DOG] = 3,
@@ -59,13 +59,13 @@ s16 D_00719150[66] = {
 
 EnemyStep D_00719220[47] = {
     /* Default */ (EnemyStep)func_0060FFA0,
-    /* Licker */ func_005F8070,
+    /* Licker */ Licker_UpdateF2,
     /* Zombie */ Zombie_Update,
     /* Dog */ Dog_Update,
     /* Rat */ Rat_Update,
     /* Crow */ Crow_UpdateF2,
     /* Giant bee */ GiantBee_Update,
-    /* Giant spider */ func_006ACB10,
+    /* Giant spider */ GiantSpider_UpdateF2,
     /* Type 11 */ Enemy11_Update,
     /* Type 12 */ Enemy12_Update,
     /* Type 13 */ Enemy_Step,
@@ -77,7 +77,7 @@ EnemyStep D_00719220[47] = {
     /* Regis licker */ RegisLicker_Update,
     /* Alpha hunter */ AlphaHunter_Update,
     /* Gamma hunter */ GammaHunter_UpdateF2,
-    /* G mutant */ func_00666FE0,
+    /* G mutant */ GMutant_Update,
     /* Type 30 */ (EnemyStep)Enemy30_UpdateF2,
     /* Type 32 */ Enemy32_Update,
     /* Type 33 */ Caterpillar_UpdateF2,

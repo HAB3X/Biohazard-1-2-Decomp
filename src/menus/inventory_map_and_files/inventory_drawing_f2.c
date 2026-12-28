@@ -31,7 +31,6 @@
 
 extern s16 D_006FEDC0[];
 extern s16 D_006FEDC2[];
-void mark_own_items_changed(DrawObjFull *o);
 s32 Sprite2D_DrawTexRectScreen(Sprite2D *s);
 extern u8 gItemSelecting[];
 extern UiSprite D_006FEA80[];
@@ -42,12 +41,12 @@ extern AtlasEntry gMenuIcons[];
 extern u8 D_00720B80[];
 extern u8 gItemModelShown[];
 extern s16 D_0023B208;
-s32 item_shows_count(s32 flags, u16 content);
+s32 item_shows_count(u32 flags, u16 content);
 void draw_held_item_marker(s32 n);
 s32 count_sprites(UiSprite *s);
-void func_006B5B60(s32 player, s32 slot);
+void Menu_DrawPlayerItems(s32 player, s32 slot);
 void send_item_icon_packets(void);
-void func_006B4C70(void);
+void Menu_DrawItemPageText(void);
 void draw_item_message(void);
 s32 sprintf(u8 *buf, u8 *fmt, ...);
 void draw_ui_sprites(UiSprite *s, s32 n, u32 color);
@@ -119,77 +118,6 @@ void draw_item_atlas_icon(u32 id, s32 b, s32 n, s32 x, s32 y, s32 mode) {
     }
 }
 
-#ifdef NON_MATCHING /* combine_selected_items: 121 instructions for 127: the game reads the selected slot D_0038AE32
-   again for each use; that came only from declaring it volatile, and nothing shows it is */
-/* Combines the item in *slot with the one in the chosen storage slot and acts on Item_Combine's answer: 0 they do not
-   combine (the error sound); 1 both stay (the other players are told); 2 the slot's item is used up; 3 the stored item
-   is used up. An item in hand that was used up is put away, the items are tidied and the other players are told. Runs
-   when the player confirms a combine on the item screen.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void combine_selected_items(DrawObjFull *o, u8 *slot) {
-    o->itemA = *slot;
-    o->itemB = o->extraItems[D_0038AE32[0]];
-    switch (Item_Combine(*slot, o->extraItems[D_0038AE32[0]])) {
-    case 0:
-        /* 0: they do not combine. */
-        request_bank_zero_sound_event_three();
-        break;
-    case 1:
-        /* 1: a result that keeps both. */
-        play_bank_sound_default(5, 0);
-        mark_own_items_changed(o);
-        if (o->itemEvents != 0) {
-            Char_SendUpdate(o, 7);
-            o->itemEvents = 0;
-        }
-        request_bank_zero_sound_event_zero();
-        break;
-    case 2:
-        /* 2: the slot's item is used up; the stored item moves to the spare place (cell 28, the one beside the bag). */
-        play_bank_sound_default(5, 0);
-        if (*slot == o->handItem) {
-            ItemSlot_PutAway(*slot);
-            o->handItem = 0;
-            o->weaponKind = 0;
-        }
-        *slot = 0;
-        o->extraItems[0x1C] = o->extraItems[D_0038AE32[0]];
-        o->extraItems[D_0038AE32[0]] = 0;
-        Char_TidyItems(o);
-        mark_own_items_changed(o);
-        if (o->itemEvents != 0) {
-            Char_SendUpdate(o, 7);
-            o->itemEvents = 0;
-        }
-        request_bank_zero_sound_event_zero();
-        break;
-    case 3:
-        /* 3: the stored item is used up; the slot's item moves to the spare place. */
-        play_bank_sound_default(5, 0);
-        if (o->extraItems[D_0038AE32[0]] == o->handItem) {
-            ItemSlot_PutAway(o->handItem);
-            o->handItem = 0;
-            o->weaponKind = 0;
-        }
-        o->extraItems[D_0038AE32[0]] = 0;
-        if (slot != &o->extraItems[0x1C]) {
-            o->extraItems[0x1C] = *slot;
-            *slot = 0;
-        }
-        Char_TidyItems(o);
-        mark_own_items_changed(o);
-        if (o->itemEvents != 0) {
-            Char_SendUpdate(o, 7);
-            o->itemEvents = 0;
-        }
-        request_bank_zero_sound_event_zero();
-        break;
-    }
-}
-#endif
-
 /* Draws the whole item screen while a player's items are shown: the backdrop pieces (the two player-coloured ones half
    see-through), each listed player's tab, the action buttons, the item icons, the counts, the item message, the virus
    percent, and the item model when one is shown. Runs every frame while the item screen is up.
@@ -237,13 +165,13 @@ void draw_inventory_screen(void) {
         /* Each listed player's tab, then the rest of the screen. */
         for (i = 0; i < 4; i++) {
             if (gUiScreen->players[i] != 0xFF) {
-                func_006B5B60(gUiScreen->players[i], i);
+                Menu_DrawPlayerItems(gUiScreen->players[i], i);
             }
         }
         draw_item_action_buttons();
         send_item_icon_packets();
         draw_item_counts(gGamePlayerNo[0]);
-        func_006B4C70();
+        Menu_DrawItemPageText();
         draw_item_message();
         Inventory_DrawVirusPercent();
         if (gItemModelShown[0] != 0) {

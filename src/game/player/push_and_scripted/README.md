@@ -52,6 +52,22 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_SendPushRequestAndStandF2` | Step 177 (0xB1) of action 1 (File 2's copy of Char_SendPushRequestAndStand): the character's last shove of the object it pushes |
 | `Char_EndPushF2` | Step 180 (0xB4) of action 1 (File 2's copy of Char_EndPush): the character ends its push of a heavy object |
 
+### [get_revived_f1.c](get_revived_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_StepGetRevived` | Gets up after a partner's help: a dying character (status 8) becomes danger and, at 0 health, gets 10 to 19 back; the local player counts it in D_0038968C and ... |
+
+### [pair_turn_bone_by_timer_f1.c](pair_turn_bone_by_timer_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Pair_TurnBoneByTimer` | In a paired action, bends node 13 of the character o as the pair's timer runs down |
+
 ### [play_visual_descriptors_f1.c](play_visual_descriptors_f1.c)
 
 **File 1 only.**
@@ -61,6 +77,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `play_visual34_descriptor16d` | Step 150 (0x96) of action 1 (File 1): the character plays one animation (D_006DC2C0, this step's list: animation 0x16D; what it shows is not worked out yet, ... |
 | `play_visual34_descriptor16e` | Step 151 (0x97) of action 1 (File 1): as play_visual34_descriptor16d (step 0x96), with the next animation in the list (D_006DC2C8: animation 0x16E; what it ... |
 | `initialize_visual31_and_loop` | Step 129 (0x81) of action 1 (File 1): the character sits against a wall and keeps the sitting pose (D_006DC1D8, the second entry of the sitting list: animation ... |
+
+### [player_step_paired_action_f1.c](player_step_paired_action_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_StepSupportPartner` | Walks with a partner on the shoulder: plays both characters' motions together, by the way the pair walks |
 
 ### [push_and_scripted.c](push_and_scripted.c)
 
@@ -153,7 +177,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `play_visual37_descriptorf6` | Step 183 (0xB7) of action 1: the character plays one animation (D_006DC3C0, this step's list: animation 0xF6; what it shows is not worked out yet) at a fixed ... |
 | `play_visual_42_then_return` | File 2's copy of step 60 (0x3C) of action 1: the character plays one animation (D_0023AC58: animation 0xE3; what it shows is not worked out yet) once at normal ... |
 | `func_0060F750` | Finds the player who leads a push of the same heavy object as this character: the one with mark 0x20000000 in its status (File 2's "leads the push" mark) and ... |
-| `func_0060F7C0` | Plays a sound for the enemy that holds the character: the character's held-by slot (unkB35, the byte at 0xB35: its row in gEnemySets, the list of the room's ... |
+| `Char_HurtHoldingEnemy` | Hurts the enemy that has taken the character inside it, each time the player wins a round of the struggle: when the enemy (found through its place in the list ... |
 
 ### [push_and_scripted_9_f2.c](push_and_scripted_9_f2.c)
 
@@ -192,8 +216,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 ### [push_and_scripted_paired_f1.c](push_and_scripted_paired_f1.c)
 
 **File 1 only.**
-
-Drafts that do not match the game yet: `Player_StepPairedAction`.
 
 ### [push_and_scripted_play_motion.c](push_and_scripted_play_motion.c)
 

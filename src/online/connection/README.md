@@ -20,7 +20,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | Function | What it does |
 |---|---|
 | `Ave_SifBindRpc` | Ave_SifBindRpc: links the game to the network program ("AVE") on the console's second processor (Ave: AVE TCP network module; Sif: processor link (SIF); Rpc: ... |
-| `Ave_SifCallRpc` | Ave_SifCallRpc: asks the network program to do one thing and waits for its answer (Ave: AVE TCP network module; Sif: processor link (SIF); Rpc: remote call ... |
+| `Ave_SifCallRpc` | Calls the network library through RPC and waits for the answer |
 | `Ave_SifCallRpcNb` | Ave_SifCallRpcNb: asks the network program to do one thing without waiting for the answer; the game looks for it later |
 
 ### [ave_rpc_receive.c](ave_rpc_receive.c)
@@ -49,52 +49,52 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 |---|---|
 | `Ave_SifUnBindRpc` | Forgets the link to AVE (the record Ave_SifBindRpc filled in so that requests can reach the network program on the second processor) by clearing it |
 | `Ave_SifCallRpcEnd` | Returns 1 when no request to AVE (the network program on the second processor) is in progress, 0 while one is |
-| `Ave_TcpInitialize` | Starts AVE's internet part on the console's network connection (the network interface: the adapter, cable or modem, as the console's network code sees it) |
-| `Ave_TcpTerminate` | Stops AVE's internet part on the network connection (AVE_FN_TCP_TERMINATE) |
-| `Ave_Ifconfig` | Gives the network connection its address (the console's number on the network), its netmask (which part of the address names the local network) and its ... |
-| `Ave_Ifdown` | Removes the network connection's address (AVE_FN_IFDOWN) |
+| `Ave_TcpInitialize` |  |
+| `Ave_TcpTerminate` | Takes the network interface down (AVE_FN_TCP_TERMINATE) |
+| `Ave_Ifconfig` | Gives the interface its address, netmask and broadcast address (AVE_FN_IFCONFIG) |
+| `Ave_Ifdown` | Removes the address of the interface (AVE_FN_IFDOWN) |
+| `Ave_TcpAbort` | Aborts TCP connection sock (AVE_FN_TCP_ABORT) |
+| `Ave_TcpDelete` | Frees the handle of TCP connection sock (AVE_FN_TCP_DELETE) |
+| `Ave_RouteAdd` | Adds a route to dest through gateway (AVE_FN_ROUTE_ADD; seen: dest 0, the default route) |
+| `Ave_RouteDel` | Removes the route Ave_RouteAdd made (AVE_FN_ROUTE_DEL) |
+| `Ave_PppInit` | Starts the PPP layer of the wrapper (AVE_FN_PPP_INIT) |
+| `Ave_PppDisp` | Stops the PPP layer of the wrapper (AVE_FN_PPP_DISP) |
+| `Ave_PppStart` | Starts the dial-up connection |
+| `Ave_PppFinish` | Hangs up the PPP connection (AVE_FN_PPP_FINISH) |
+| `Ave_PppSetOption` | Sets PPP option number option to the len bytes at src (AVE_FN_PPP_SET_OPTION; at most 256 bytes fit; seen: option 1 with a 4-byte value) |
+| `Ave_NdgInit` | Starts the Ethernet layer of the wrapper (AVE_FN_NDG_INIT) |
+| `Ave_NdgDisp` | Stops the Ethernet layer of the wrapper (AVE_FN_NDG_DISP) |
+| `Ave_NdgStart` | Starts the Ethernet link in mode phyMode (sent in the first argument word; AVE_FN_NDG_START) |
+| `Ave_NdgPolling` | Asks whether the Ethernet link is up (AVE_FN_NDG_POLLING) |
+| `Ave_NdgFinish` | Stops the Ethernet link (AVE_FN_NDG_FINISH) |
+| `Ave_DhcpInit` | Starts the DHCP client of the wrapper (AVE_FN_DHCP_INIT) |
+| `Ave_DhcpDisp` | Stops the DHCP client of the wrapper (AVE_FN_DHCP_DISP) |
+| `Ave_DhcpTimer` | Returns the state of the DHCP client (AVE_FN_DHCP_TIMER); seen: the connect steps take 3 as address obtained and negative as failed |
+| `Ave_DhcpReleaseNb` | Gives the leased address back (AVE_FN_DHCP_RELEASE_NB); dhcpArg is sent as given (seen: 5) |
+| `Ave_DnsDisp` | Stops the resolver (AVE_FN_DNS_DISP) |
+| `Ave_DnsGetTicket` | Starts looking up host name name (copied with at most 511 characters and always terminated; AVE_FN_DNS_GET_TICKET) |
+| `Ave_DnsReleaseTicket` | Frees DNS request id (AVE_FN_DNS_RELEASE_TICKET) |
+| `Ave_DnsLookUp` | Asks for the answer to DNS request id (AVE_FN_DNS_LOOK_UP); when the result is not negative stores the address found in \*addr |
+| `Ave_DgGetDeviceInfo` | Copies the records of the network devices to dst: the result is their count, and each record is 0x30C bytes |
+| `Ave_DgSelectDevice` | Tells the AVE module to use the device with this id, the one Ave_DgGetDeviceInfo read (AVE_FN_DG_SELECT_DEVICE) |
 | `Ave_SetOpt` | Changes one setting (option number `option`) of internet connection sock to the len bytes at src (AVE_FN_SET_OPT; at most 256 bytes fit, so the request carries ... |
 | `Ave_TcpOpen` | Opens an internet connection (TCP: the internet's way of sending data that arrives whole and in order) to address addr, port port (the number that picks which ... |
-| `Ave_TcpAbort` | Cuts internet connection sock off at once (AVE_FN_TCP_ABORT), without the polite close that Ave_TcpClose makes (which lets the other side finish first) |
-| `Ave_TcpDelete` | Frees connection number sock (its handle) once the connection is closed, so AVE can use the number again (AVE_FN_TCP_DELETE) |
-| `Ave_RouteAdd` | Ave_RouteAdd: Ave_ stands for AVE, the network program |
-| `Ave_RouteDel` | Removes the route Ave_RouteAdd made (the way out to the internet through gateway) (AVE_FN_ROUTE_DEL) |
-| `Ave_PppInit` | Ave_PppInit: Ave_ stands for AVE, the network program; Ppp for the dial-up login (PPP) |
-| `Ave_PppDisp` | Ave_PppDisp: Ave_ stands for AVE, the network program; Ppp for the dial-up login (PPP); Disp for "dispose" (shut down): it stops AVE's dial-up part ... |
-| `Ave_PppStart` | Ave_PppStart: Ave_ stands for AVE, the network program; Ppp for the dial-up login (PPP) |
-| `Ave_PppFinish` | Ave_PppFinish: Ave_ stands for AVE, the network program; Ppp for the dial-up login (PPP) |
-| `Ave_PppSetOption` | Ave_PppSetOption: Ave_ stands for AVE, the network program; Ppp for the dial-up login (PPP) |
-| `Ave_NdgInit` | Ave_NdgInit: Ave_ stands for AVE, the network program; Ndg for the cable (Ethernet) connection |
-| `Ave_NdgDisp` | Ave_NdgDisp: Ave_ stands for AVE, the network program; Ndg for the cable (Ethernet) connection; Disp for "dispose" (shut down): it stops AVE's cable part ... |
-| `Ave_NdgStart` | Ave_NdgStart: Ave_ stands for AVE, the network program; Ndg for the cable (Ethernet) connection |
-| `Ave_NdgPolling` | Ave_NdgPolling: Ave_ stands for AVE, the network program; Ndg for the cable (Ethernet) connection |
-| `Ave_NdgFinish` | Ave_NdgFinish: Ave_ stands for AVE, the network program; Ndg for the cable (Ethernet) connection |
-| `Ave_DhcpInit` | Ave_DhcpInit: Ave_ stands for AVE, the network program; Dhcp for getting an address from the network by itself (DHCP) |
-| `Ave_DhcpDisp` | Ave_DhcpDisp: Ave_ stands for AVE, the network program; Dhcp for getting an address from the network (DHCP); Disp for "dispose" (shut down): it stops AVE's ... |
-| `Ave_DhcpTimer` | Ave_DhcpTimer: Ave_ stands for AVE, the network program; Dhcp for getting an address from the network (DHCP) |
-| `Ave_DhcpReleaseNb` | When the PlayStation 2 goes online, the network lends it an address (its number on the network) for a while; the service that lends addresses is called DHCP. ... |
-| `Ave_DnsDisp` | Ave_DnsDisp: Ave_ stands for AVE, the network program; Disp for "dispose" (shut down) |
-| `Ave_DnsGetTicket` | Ave_DnsGetTicket: Ave_ stands for AVE, the network program |
-| `Ave_DnsReleaseTicket` | Ave_DnsReleaseTicket: Ave_ stands for AVE, the network program |
-| `Ave_DnsLookUp` | Ave_DnsLookUp: Ave_ stands for AVE, the network program |
-| `Ave_DgGetDeviceInfo` | Reads the record of one network adapter or modem plugged into the console (record number selector; the game always asks for 0) from AVE ... |
-| `Ave_DgSelectDevice` | Tells AVE (the network program) to use the network adapter or modem with this id, the one Ave_DgGetDeviceInfo read (AVE_FN_DG_SELECT_DEVICE) |
 
 ### [ave_wrap_results.c](ave_wrap_results.c)
 
 | Function | What it does |
 |---|---|
+| `Ave_PppStatus` |  |
+| `Ave_PppGetUsbDeviceId` | Reads the USB device id of the PPP (modem) device (AVE_FN_PPP_GET_USB_DEVICE_ID) into \*out |
+| `Ave_DhcpGetDns` | Reads what DHCP gave for name resolution (AVE_FN_DHCP_GET_DNS): copies the domain name string to domain and the two DNS server addresses to \*primaryDns and ... |
+| `Ave_DhcpGetGateway` | Reads the router (gateway) address DHCP gave into \*out (AVE_FN_DHCP_GET_GATEWAY) |
+| `Ave_DhcpGetIfInfo` | Reads the address and netmask DHCP gave, and a third word (seen: its caller drops it), into \*address, \*netmask and \*broadcast (AVE_FN_DHCP_GET_IF_INFO) |
+| `Ave_DnsInit` | Starts the resolver with domain name domain (an empty string when NULL) and the DNS servers primaryDns and secondaryDns (AVE_FN_DNS_INIT) |
+| `Ave_DgGetDeviceInfoNum` | Asks the AVE module how many device records it has for the network devices (AVE_FN_DG_GET_DEVICE_INFO_NUM) and, when the result is not negative, stores the ... |
+| `Ave_DgGetOption` | Here it sends nothing and copies nothing out: only the call's result comes back |
+| `Ave_DhcpRequestNb` | Starts a DHCP request without waiting for the answer (AVE_FN_DHCP_REQUEST_NB) |
 | `Ave_GetOpt` | Reads one setting (option number `option`) of internet connection sock (AVE_FN_GET_OPT) |
 | `Ave_TcpStat` | Reads the state of connection sock (AVE_FN_TCP_STAT): its state, the room left to send and the bytes waiting to be read, into the places state, sendSpace and ... |
-| `Ave_PppStatus` | Reads the dial-up link's state (AVE_FN_PPP_STATUS) into the record out points to: its phase (how far the dial-up has got), speed, error, and the addresses of ... |
-| `Ave_PppGetUsbDeviceId` | Reads the number that names the dial-up device (the modem plugged into a USB socket; AVE_FN_PPP_GET_USB_DEVICE_ID) into the place out points to |
-| `Ave_DhcpGetDns` | Reads what DHCP gave for name look-up (AVE_FN_DHCP_GET_DNS): the local network's own name (its domain) into domain and the addresses of the two name look-up ... |
-| `Ave_DhcpGetGateway` | Reads the address of the router DHCP gave (the box that passes the console's traffic on to the internet) into the place out points to (AVE_FN_DHCP_GET_GATEWAY) |
-| `Ave_DhcpGetIfInfo` | Reads the address and netmask DHCP gave (the netmask says which part of the address names the local network), and a third 4-byte number (its caller drops it), ... |
-| `Ave_DnsInit` | Starts name look-up with the local network's name domain (an empty one when none is given) and the two name look-up servers' addresses primaryDns and ... |
-| `Ave_DgGetDeviceInfoNum` | Asks AVE how many network adapters and modems it has records for (AVE_FN_DG_GET_DEVICE_INFO_NUM) and, when the result is not below 0, stores the answer's first ... |
-| `Ave_DgGetOption` | Reads one setting (option number `option`) of the network adapter (AVE_FN_DG_GET_OPTION) |
-| `Ave_DhcpRequestNb` | Starts a DHCP request (asking the network for an address) without waiting for the answer (AVE_FN_DHCP_REQUEST_NB) |
 
 ### [byte_swap_buffer.c](byte_swap_buffer.c)
 
@@ -197,7 +197,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CpInetTcpInitialize` | Brings the network up for the adapter in use (the box that links the console to a phone line or a network cable) |
+| `CpInetTcpInitialize` | The US and PAL builds' wrapper takes no interface pair, so the device type and driver are not read |
 | `CpInetPppInitialize` | Starts the dial-up (PPP) module and notes that it is started |
 | `CpInetTcpGetOption` | Reads two settings of connection sock (AVE setting numbers 0x2008 and 0x2001, 4 bytes each; what they do is not known yet) into buf; answers the first error, ... |
 | `CpInetTcpSetOption` | Sets the same two settings of connection sock (0x2008 and 0x2001; what they do is not known yet) from buf; answers the first error, else the second write's ... |
@@ -356,7 +356,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `CpInetPppSetOption` | CpInetPppSetOption (CpInet: the game's internet calls; Ppp: dial-up, PPP) |
 | `CpInetPppGetUsbDeviceID` | CpInetPppGetUsbDeviceID (CpInet: the game's internet calls; Ppp: dial-up, PPP) |
 | `CpInetNdgSetConfig` | Sets the console's network address and netmask (which addresses count as the same home network) from addrMask (the address first, then the mask), with a ... |
-| `CpInetNdgGetStatus` | CpInetNdgGetStatus (CpInet: the game's internet calls; Ndg: the network cable, Ethernet) |
+| `CpInetNdgGetStatus` | In the US and PAL builds the wrapper's result is the value itself: \*buf gets it, and a negative one is an error |
 | `CpInetDhcpGetIfInfo` | Reads the address and netmask that DHCP (the router handing out an address) gave the console: the address into addrMask[0], the netmask (which addresses count ... |
 | `CpInetDhcpGetDns` | Reads the name servers DHCP gave (the computers that turn a name, such as a web site's, into the number needed to reach it): the home network's own name (its ... |
 | `CpInetDhcpReleaseNb` | Hands back the address the network lent the console |
@@ -378,7 +378,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `CpInetDnsDispose` | CpInetDnsDispose (CpInet: the game's internet calls) |
 | `CpInetDnsLookUp` | CpInetDnsLookUp (CpInet: the game's internet calls) |
 | `CpInetPppGetDns` | CpInetPppGetDns (CpInet: the game's internet calls; Ppp: dial-up, PPP) |
-| `CpInetPppGetATScript` | CpInetPppGetATScript (CpInet: the game's internet calls; Ppp: dial-up, PPP) |
+| `CpInetPppGetATScript` | The US and PAL builds have no modem scripts: both are the same empty text |
 | `CpInetPppIfDown` | CpInetPppIfDown (CpInet: the game's internet calls; Ppp: dial-up, PPP) |
 | `CpInetNdgStart` | CpInetNdgStart (CpInet: the game's internet calls; Ndg: the network cable, Ethernet) |
 | `CpInetNdgIfDown` | CpInetNdgIfDown (CpInet: the game's internet calls; Ndg: the network cable, Ethernet) |
@@ -387,7 +387,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `CpInetDhcpDispose` | CpInetDhcpDispose (CpInet: the game's internet calls; Dhcp: the router handing out addresses, DHCP) |
 | `CpInetDhcpTimer` | CpInetDhcpTimer (CpInet: the game's internet calls; Dhcp: the router handing out addresses, DHCP) |
 | `CpInetDevChanged` | Checks whether the network adapter changed (AVE has new details about an adapter: one plugged in or out) |
-| `CpInetDevGetStatus` | Forgets the noted adapter change and asks AVE about an adapter: its number goes in \*deviceId; the other two numbers AVE gives are not kept |
+| `CpInetDevGetStatus` | The US and PAL builds read every device's record (up to four) and give the id of record number query |
 | `wait_http_static_sema` | Takes the lock on the game's sockets (the BSD-style network calls the web-page code, HTTP, uses: hence "http" in the name) |
 | `signal_http_static_sema` | Gives the lock on the game's sockets (the web-page code's network calls) back so a waiting job can take it |
 | `CpInetInterfaceGetStatus` | CpInetInterfaceGetStatus (CpInet: the game's internet calls) |
@@ -476,7 +476,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 | Function | What it does |
 |---|---|
-| `CpInetPppStart` | Starts a dial-up connection: copies the player's dial-up settings in arg (whether it is PPPoE, a broadband line that logs in the same way as a modem; the line; ... |
+| `CpInetPppStart` | The US and PAL builds pass the settings to the wrapper one by one, and send no modem options |
 
 ### [netstate.c](netstate.c)
 

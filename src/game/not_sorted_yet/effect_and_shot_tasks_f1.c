@@ -17,6 +17,7 @@
 #include "game_effects_pool_decls.h"
 #include "enums/actor_type.h"
 #include "ctrl_bits.h"
+#include "crowd_debug_move_figure_f1_decls.h"
 
 /* A falling-pose effect (a body part or an item that tumbles forward and lands). */
 typedef struct FallingPose {
@@ -93,6 +94,45 @@ void Pose_FallForward(FallingPose *e) {
     }
 }
 
+/* A debug tool the makers left in, for the crowd: outside an online game, the held pad bits 4/8 and 1/2 move the chosen
+   figure 10 game units along x and z, a press of 0x20 (CIRCLE) picks the next figure, and its number and place go to
+   the debug text, which is switched off.
+   match: it stands after Pose_FallForward, which works with a double, for then the compiler takes other registers
+   here.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
+void Crowd_DebugMoveFigure(void) {
+    u32 pad;
+
+    if (is_session_submode_1_or_2() == 1) {
+        return;
+    }
+    pad = D_00306508[0];
+    if (pad & 4) {
+        gCrowdFigurePositions[D_0023BF38][0] += 10.0f;
+    }
+    if (pad & 8) {
+        gCrowdFigurePositions[D_0023BF38][0] -= 10.0f;
+    }
+    if (pad & 1) {
+        gCrowdFigurePositions[D_0023BF38][2] += 10.0f;
+    }
+    if (pad & 2) {
+        gCrowdFigurePositions[D_0023BF38][2] -= 10.0f;
+    }
+    if (D_00306500[0] == 0x20) {
+        D_0023BF38++;
+    }
+    if (D_0023BF38 >= gCrowdFigureCount) {
+        D_0023BF38 = 0;
+    }
+    disabled_positioned_debug_text_sink(2, 0x2B, D_0070BBD0, D_0023BF38);
+    disabled_positioned_debug_text_sink(2, 0x2C, D_0070BBE0, gCrowdFigurePositions[D_0023BF38][0],
+                                        gCrowdFigurePositions[D_0023BF38][1],
+                                        gCrowdFigurePositions[D_0023BF38][2]);
+}
+
 
 s32 Grid_FirstTriangleHit(f32 *prev, f32 *cur, f32 *a, f32 *b, s32 c, s32 d, u8 *kind);
 void play_bank_12_sound_when_tagged(Thing *t, s32 a, f32 *pos);
@@ -127,7 +167,7 @@ void Effect_SpawnAtTargetBone(void *o) {
 /* Plays the effect's start sound once, then casts a segment 30 units down from the given position; on the first hit
    it marks the effect and starts the splash effect where the segment ended.
    File 1 only. */
-void func_00547E10(Obj250L *e, f32 *pos) {
+void Effect_StartSplashOnFloorHit(Obj250L *e, f32 *pos) {
     s32 kind;
     Thing *actor = *(Thing **)e->unk28;
     Vec3 trans;
@@ -516,7 +556,7 @@ void Eff_SpawnBoneFollow65(void *o) {
         if ((c = Effect_AllocForId(0x65)) != NULL) {
             Effect_SelectVariant(c, 0x65, 0);
             Effect_FindDefinition((s32)c, grp, (u16)c->unk206);
-            c->update = update_child_resource65_delay_follow_and_detach_work_candidate;
+            c->update = Effect_FollowThenFallOff;
             c->unk4 = 0;
             c->draw = Effect_DrawQueuedPart;
             c->kind = 5;

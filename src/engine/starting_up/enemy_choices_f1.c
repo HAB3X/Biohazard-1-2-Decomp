@@ -11,6 +11,9 @@ HunterStepSet gAlphaHunterMidRangePicks = { { 0, 1, 5, 5 } };
 u8 D_0023AC78[8] = { 1, 2, 4, 8, 16, 32, 64, 128 };
 u16 D_0023AC80[2] = { 0x3000, 0x5000 };
 
+/* Half a turn, 0x8000 (a whole turn is 0x10000). No code uses it. */
+s32 D_0023AC84 = 0x8000;
+
 /* Two knockback tables and the distances used for the two step lengths. */
 u8 D_0023AC30[8] = { 4, 0xFF, 4, 0xFF, 4, 5, 4, 10 };
 u8 D_0023ACB0[8] = { 3, 0xFF, 3, 0xFF, 3, 5, 3, 15 };

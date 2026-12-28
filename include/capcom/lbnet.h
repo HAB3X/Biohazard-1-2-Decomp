@@ -2,6 +2,7 @@
 #define LBNET_H
 /* lobby network layer (cnLBS / __cnet*). CnetSys_w is one big work area of
  * the online lobby client; fields are added as functions are matched. */
+#include "online/cnet_west.h"
 #include "capcom/types_4.h"
 #if defined(VERSION_MHG) && defined(MHG_ONLINE) && !defined(MHG_NET)
 #define MHG_NET 1       /* GV() gives G's values in the G PC online build (g_alias.h) */
@@ -20,17 +21,34 @@ typedef struct CNET_RES {
     s8 val;             /* 0x00 result (0 ok, -1 error; 1 for events) */
     s8 id;              /* 0x01 event id */
     u8 _pad02[6];
+#ifdef CNET_WEST
+    s32 us08;           /* US File 1: 0xC bytes, word aligned (copied by words), passed by address
+                           (SLUS_207.65 __cnetSub_Return_BgProcess) */
+#endif
 } CNET_RES;
+#ifdef CNET_WEST
+#define CNET_RES_PASS(r) (&(r))
+#else
+#define CNET_RES_PASS(r) (r)
+#endif
 
 /* background request slot: 0x80 slots at CnetSys_w+0x18, stride 0x1C */
 typedef struct CNET_BG {
     void (*cb)();       /* 0x00 (CnetSys_w+0x18) per-frame run callback, else completion callback */
     void (*done)();     /* 0x04 (CnetSys_w+0x1C) completion callback */
+#ifdef CNET_WEST
+    u8 _pad08[0x0C];
+    u16 rcmd;           /* 0x14 US File 1: the command the reply must also carry */
+#else
     u8 _pad08[0x0E];
+#endif
     u16 cmd;            /* 0x16 (CnetSys_w+0x2E) command id the reply is matched against */
     u8 state;           /* 0x18 (CnetSys_w+0x30) 0 free, 1 waiting for reply, 2 running */
     u8 x19;             /* 0x19 (CnetSys_w+0x31) */
     u8 _pad1A[2];
+#ifdef CNET_WEST
+    u8 us1C[4];         /* US File 1: a slot is 0x20 bytes (cnLBS_Init clears 0x1000); where the 4 bytes sit is a guess */
+#endif
 } CNET_BG;
 
 /* burst slot: 12 slots at CnetSys_w+0xE18, stride 0x24 */
@@ -43,10 +61,19 @@ typedef struct CNET_BURST {
     s32 x14;            /* 0x14 request id (room rule allocation: room id) */
     s32 val;            /* 0x18 request argument (start index / count) */
     u8 _pad1C[4];
+#ifdef CNET_WEST_F2
+    u8 x21;             /* 0x20 US and PAL File 2: progress comes first, and a slot is 0x28 bytes */
+    u8 us21[3];
+    u8 state;           /* 0x24 */
+    u8 res;             /* 0x25 */
+    u8 cnt;             /* 0x26 (a guess) */
+    u8 us27;
+#else
     u8 state;           /* 0x20 (CnetSys_w+0xE38) 1 = run */
     u8 x21;             /* 0x21 progress */
     u8 res;             /* 0x22 result: 1 ok, 2 failed */
     u8 cnt;             /* 0x23 */
+#endif
 #if LBNET_G || defined(VERSION_MH2)
     u8 gx24[4];         /* 0x24 G: the slot is 0x28 bytes (4 more at the end: a guess) */
 #endif
@@ -70,6 +97,11 @@ typedef struct CNET_PIECE {
     u8 gx1E[2];         /* 0x1E G: two bytes more before the name (read from G's getters); the explanation is 2 shorter */
     char name[0x42];    /* 0x20 */
     char explain[0x102];/* 0x62 */
+#elif defined(CNET_WEST_F2)
+    char name[0x24];    /* 0x1E US and PAL File 2: an entry is 0x144 bytes, and the name is 0x20 shorter (SLUS_209.84 0x59F7E0) */
+    char explain[0x102];/* 0x42 */
+#elif defined(CNET_WEST)
+    char name[0x18];    /* 0x1C US File 1: an entry is 0x34 bytes (SLUS_207.65 0x586D10) and holds no explanation */
 #elif defined(VERSION_F1)
     char name[0x44];    /* 0x1C Outbreak File 1: the explanation stays at 0x60 */
     char explain[0x104];/* 0x60 */
@@ -107,7 +139,11 @@ typedef struct CNET_COND {
 
 /* blobs copied by value out of CnetSys_w (struct assignment; the element type fixes the copy loop) */
 #if defined(VERSION_F1) || defined(VERSION_F2)
+#ifdef CNET_WEST
+typedef struct CNET_B5C { u8 b[0x114]; } CNET_B5C;     /* US File 1: a user record, its id 8 bytes longer */
+#else
 typedef struct CNET_B5C { u8 b[0x10C]; } CNET_B5C;     /* Outbreak File 1: a user record (online/cnet_f1.h) */
+#endif
 #else
 typedef struct CNET_B5C { u8 b[MH2V(0x5C, 0x11C)]; } CNET_B5C;
 #endif
@@ -124,6 +160,14 @@ typedef struct CNET_CSEARCH {   /* condition search result (0x1CC4 bytes) */
     CNET_B5C rec[0x50]; /* 0x04 hit records */
 } CNET_CSEARCH;
 typedef struct CNET_B308 { u8 b[0x308]; } CNET_B308;
+/* The chat binary: the sender's id, then 0x300 bytes of data. US File 1's ids are 0x10 bytes
+   (SLUS_207.65 cnLBS_Get_ChatBinary copies 0x310). */
+#ifdef CNET_WEST
+typedef struct CNET_CHATBIN { u8 b[0x310]; } CNET_CHATBIN;
+#else
+typedef CNET_B308 CNET_CHATBIN;
+#endif
+#define CNET_CHATBIN_ID (sizeof(CNET_CHATBIN) - 0x300)
 typedef struct CNET_B1004 { u8 b[0x1004]; } CNET_B1004;
 typedef struct CNET_H1004 { s16 h[0x802]; } CNET_H1004;
 #if LBNET_G
@@ -157,7 +201,11 @@ typedef struct CNET_RULETBL {   /* room rule allocation table at CnetSys_w+0x6E4
     CNET_RULEENT e[32]; /* 0x04 */
 } CNET_RULETBL;
 typedef struct CNET_CHAT {
+#ifdef CNET_WEST
+    char from[0x10];    /* 0x00 sender: US File 1's user ids are 0x10 bytes (SLUS_207.65 cnLBS_Get_ChatMessage) */
+#else
     char from[8];       /* 0x00 sender */
+#endif
     char x[0x14];       /* 0x08 */
     char msg[0x100];    /* 0x1C text */
     u8 a, b, c, d;      /* 0x11C */
@@ -166,7 +214,11 @@ typedef struct CNET_CHAT {
 #include "capcom/cnet_login.h"
 typedef struct CNET_BUF2000 { u8 b[0x2000]; } CNET_BUF2000;
 typedef struct CNET_LUSER {     /* a user returned by the login server (0x5C bytes) */
+#ifdef CNET_WEST
+    char id[0x10];      /* 0x00 (US File 1: 0x10 bytes) */
+#else
     char id[8];         /* 0x00 */
+#endif
     char handle[0x10];  /* 0x08 */
     u8 pad18[4];        /* 0x18 */
 #if defined(VERSION_F1) || defined(VERSION_F2)

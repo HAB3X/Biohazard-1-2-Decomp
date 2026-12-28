@@ -12,7 +12,7 @@
 #include "gamedecl.h"
 #include "engine_maths_decls.h"
 
-extern u8 gNpcPool[10][0x1170];
+extern u8 gNpcPool[10][NPC_SIZE];
 extern f32 D_0023BEE4;
 extern f32 gBestTargetDist;
 extern u8 gBestTargetKind;
@@ -112,26 +112,3 @@ void Enemy_PickNpcTarget(Thing *t, s16 range) {
     }
 }
 
-#ifdef NON_MATCHING   /* 25 of 34 instructions differ: the original masks divisorIdx first, adds the group and slot
-                         offsets in another order and folds 0xBF8 into the load and the store */
-/* Lets an enemy's interest in one player or partner fade.
-
-   In: t, the enemy; unused; divisorIdx picks one of eight speeds (D_006FB4C0); group 0 is players, 1 partners; slot is
-   which one. Out: nothing; the interest drops by 2500 divided by the speed number, plus 1. If that takes it below 0,
-   or it was 0x2000 (8192) or more, it is put back to 0.
-   When the game runs it: as an enemy updates its interest, for each player or partner it does not sense (no decompiled
-   caller found yet).
-
-   Code note: this C does what the original does, but does not yet rebuild the same machine code (the line above),
-   so the build uses the original's code here.
-   Name: worked out from what it does.
-
-   Games: File 1 only.
-   Versions: Japanese. */
-void Enemy_DecayInterest(Thing *t, s32 unused, u8 divisorIdx, u8 group, u8 slot) {
-    t->interest[group][slot] = t->interest[group][slot] - (s16)(0x9C4 / D_006FB4C0[divisorIdx] + 1);
-    if (t->interest[group][slot] < 0 || t->interest[group][slot] >= 0x2000) {
-        t->interest[group][slot] = 0;
-    }
-}
-#endif

@@ -341,7 +341,7 @@ void Enemy41_StepDropIn(ActorF2 *o) {
             o->unkC48 = 0;
             o->unkD54[1] = -2.0f;
             o->unkD0 = -3.0f;
-            func_00701F10((Thing *)o, 0x18, 0, 0.0f, 0.0f);
+            Enemy41_StartMotion((Thing *)o, 0x18, 0, 0.0f, 0.0f);
             Actor_ClearTrackRestartMarks(o);
             o->unkC54 = 0x1E;
         } else {
@@ -356,7 +356,7 @@ void Enemy41_StepDropIn(ActorF2 *o) {
             o->act[2]++;
             o->pos[1] = o->floorY;
             o->contactFlags |= 1;
-            func_00701F10((Thing *)o, 0x19, 0, 0.0f, 0.0f);
+            Enemy41_StartMotion((Thing *)o, 0x19, 0, 0.0f, 0.0f);
             Actor_ClearTrackRestartMarks(o);
             func_00595390(0, 0, 2.0f, 30 / gFrameStep, 0);
             Effect_SpawnWithCounter(0x81, o->mtx, 0, 0);

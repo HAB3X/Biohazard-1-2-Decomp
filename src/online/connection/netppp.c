@@ -11,6 +11,46 @@
 #include "netppp_decls.h"
 
 
+#ifdef VERSION_F1_US
+/* CpInetPppStart: network layer, dial-up connection (PPP) start.
+   The US and PAL builds pass the settings to the wrapper one by one, and send no modem options.
+   Games: File 1 only.
+   Versions: The USA releases only. */
+int CpInetPppStart(NetDialArg *arg) {
+    s16 authFlag;
+    s16 lineMode;
+    int v;
+
+    switch (arg->cfg->auth->flag) {
+    default:
+        authFlag = 0;
+        break;
+    case 1:
+        authFlag = 1;
+        break;
+    }
+    switch (*arg->cfg->lineMode) {
+    case 0:
+        lineMode = 0;
+        break;
+    case 1:
+        lineMode = 1;
+        break;
+    case 2:
+        lineMode = 2;
+        break;
+    case 3:
+        lineMode = 4;
+        break;
+    }
+    v = Ave_PppStart(1, authFlag, arg->cfg->confText, arg->cfg->authName, arg->cfg->authKey,
+                     arg->cfg->auth->authText, arg->cfg->chat0, arg->isPppoe, arg->phyMode, lineMode);
+    Inet_interface_status[0] = NET_IF_CONNECTING;
+    return (s16)v;
+}
+#else
+
+
 /* Starts a dial-up connection: copies the player's dial-up settings in arg (whether it is PPPoE, a broadband line that
    logs in the same way as a modem; the line; the modem's dialling scripts; the login name and password) into AVE's
    start request, turning the game's numbers for the modem's settings and the line into AVE's own, then asks AVE
@@ -18,7 +58,7 @@
    dial-up connection dials (prot_00, step 3).
    Name: from Monster Hunter 1's symbols.
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 1's USA releases. */
 // src: MH1 0x00235E40
 int CpInetPppStart(NetDialArg *arg) {
     AveConfig st;
@@ -132,3 +172,4 @@ int CpInetPppStart(NetDialArg *arg) {
     Inet_interface_status[0] = NET_IF_CONNECTING;
     return (s16)v;
 }
+#endif

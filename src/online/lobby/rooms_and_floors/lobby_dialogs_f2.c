@@ -7,6 +7,7 @@
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
 #include "netwk_f2.h"
@@ -68,7 +69,7 @@ s32 Mailbox_StepList(NetF2Work *w, NetF2Dialog *d) {
     /* Up and down move; Mailbox_ClampCursor keeps the cursor off the empty mail rows. */
     if (cursor_nav_byte(&d->sel, 9, 2) != 0) {
         d->sel = Mailbox_ClampCursor(d->sel, old);
-    } else if (input_pressed(0x20) != 0) {
+    } else if (input_pressed(PAD_OK) != 0) {
         request_bank12_sound_by_event(1);
         switch (d->sel) {
         case 8:
@@ -96,7 +97,7 @@ s32 Mailbox_StepList(NetF2Work *w, NetF2Dialog *d) {
             w->line[d->sel].unread = 0;
             break;
         }
-    } else if (input_pressed(0x10) != 0) {
+    } else if (input_pressed(PAD_BACK) != 0) {
         /* Cancel leaves the mailbox. */
         request_bank12_sound_by_event(2);
         return -2;
@@ -353,7 +354,7 @@ s32 FriendList_StepQuestion(NetF2Work *w, NetF2Dialog *d) {
         create_modal_with_choice_cursor(-0x51, &d->u.choice);
         break;
     case 1:
-        if (input_pressed(0x20) != 0) {
+        if (input_pressed(PAD_OK) != 0) {
             if (d->u.choice == 0) {
                 if (d->count != 0) {
                     d->state = 1;
@@ -367,7 +368,7 @@ s32 FriendList_StepQuestion(NetF2Work *w, NetF2Dialog *d) {
                 d->timer = 6;
                 request_modal_close_by_id_or_all_marker(0x4C);
             }
-        } else if (input_pressed(0x10) != 0) {
+        } else if (input_pressed(PAD_BACK) != 0) {
             request_bank12_sound_by_event(2);
             return 1;
         } else if (d->count != 0) {
@@ -403,7 +404,8 @@ s32 FriendPicker_Step(NetF2Work *w, NetF2Dialog *d, NetF2Target *to) {
         }
         for (i = 0; i < m; i++) {
             if (gFriendTimers[d->top + i].frames <= 0) {
-                FriendCheck_SetNext(&tmp_friend_data[d->top + i], (s8)(d->top + i));
+                FriendCheck_SetNext(F2_WEST(&tmp_friend_data[d->top + i], (void *)tmp_friend_data[d->top + i].name),
+                                    (s8)(d->top + i));
                 return 0;
             }
         }
@@ -416,7 +418,7 @@ s32 FriendPicker_Step(NetF2Work *w, NetF2Dialog *d, NetF2Target *to) {
         Menu_MoveListCursor(&d->top, &d->sel, n, 7, 0);
     }
     /* Confirm: copy the friend chosen into to and clear the entry line. */
-    if (input_pressed(0x20) != 0) {
+    if (input_pressed(PAD_OK) != 0) {
         memset(to, 0, sizeof(NetF2Target));
         strncpy(to->id, tmp_friend_data[d->top + d->sel].id, 8);
         strncpy(to->name, tmp_friend_data[d->top + d->sel].name, 0x10);
@@ -424,7 +426,7 @@ s32 FriendPicker_Step(NetF2Work *w, NetF2Dialog *d, NetF2Target *to) {
         memset(w->entry, 0, sizeof(w->entry));
         return 1;
     }
-    if (input_pressed(0x10) != 0) {
+    if (input_pressed(PAD_BACK) != 0) {
         request_bank12_sound_by_event(2);
         return 1;
     }

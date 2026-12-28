@@ -29,7 +29,7 @@ void create_predefined_modal_text_callback(s32 n) {
     D_0062E66F[0] = 0;
     gModalCloseId[0] = -1;
     D_0062E66E[0] = 1;
-    w = allocate_first_free_overlay_callback();
+    w = (NetWidget *)allocate_first_free_overlay_callback();
     if (w != 0) {
         w->inUse = 1;
         w->unk30 = 0;

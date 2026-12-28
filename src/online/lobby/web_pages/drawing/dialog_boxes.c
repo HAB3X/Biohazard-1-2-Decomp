@@ -12,6 +12,7 @@
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #include "common.h"
+#include "netwk_ver.h"
 #include "capcom/browser.h"
 #include "netwk_browser.h"
 #include "online_lobby_web_pages_drawing_decls.h"
@@ -417,7 +418,7 @@ void BrowserDlg_DrawPortalTop(BrowserObj *dlgObj) {
     drawDialogMenu(dlgObj->x, dlgObj->y, dlgObj->x + dlgObj->w, dlgObj->y + dlgObj->h);
     Prim_DrawSprite(-1, PageTex_Get(0), 138.0f + dlgObj->x, 185.0f + dlgObj->y, 84, 32, 42, 0, 128, 32);
     Page_DrawTextLine(0, -1, 0, 20, 40.0f + dlgObj->x, 85.0f + dlgObj->y, BsStrtblGet(8, 0));
-    textX = 138.0f + dlgObj->x + (f32)((84 - strlen(BsStrtblGet(7, 1)) * 20 / 2) / 2);
+    textX = 138.0f + dlgObj->x + (f32)((84 - strlen(BsStrtblGet(F1_US(7, 8), 1)) * 20 / 2) / 2);
     Page_DrawTextLine(13, -1, 1, 20, textX, 6.0f + (185.0f + dlgObj->y), BsStrtblGet(8, 1));
     switch (gBrowserSub->dlgCursor) {
     case 1:
@@ -429,7 +430,7 @@ void BrowserDlg_DrawPortalTop(BrowserObj *dlgObj) {
     } else {
         color = 0xFF0A0A0A;
     }
-    Prim_DrawSprite(color, PageTex_Get(0), buttonX, 185.0f + dlgObj->y, 84, 32, 42, 32, 128, 64);
+    Prim_DrawSprite(color, PageTex_Get(0), buttonX, 185.0f + dlgObj->y, 84, F1_US(32, 31), 42, 32, 128, 64);
     Font_DoNothing();
 }
 #endif

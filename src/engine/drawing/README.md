@@ -52,8 +52,8 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 |---|---|
 | `select_draw_list` | Chooses the list that text and shapes are added to: 0 the main list, anything else the second one |
 | `DrawList_PublishMain` | Closes the main draw list (the frame's text and flat shapes, as drawing commands) with an end mark, queues it for the copier's lane to the graphics chip (the ... |
-| `DrawList_BuildSecond` | Builds the second list: a function of the game program GAME.BIN (func_6AC010, not named yet) adds its commands to it, then it is closed with an end mark |
-| `DrawList_SendFrame` | Sends the frame's draw lists, once a frame at the end of drawing (draw_frame, Frame_RunSystemFrames) |
+| `DrawList_BuildSecond` | Builds the second list, as the copy below does for the other releases |
+| `DrawList_SendFrame` | PAL File 2 draws all its text through the one list, so the second list only gets its packet ended here |
 | `Text_WidenToDoubleByte` | Copies Shift-JIS text (the Japanese text code: one byte for plain letters, two for kana and kanji) to dst, turning each one-byte letter into its two-byte, ... |
 
 ### [effect_draw.c](effect_draw.c)

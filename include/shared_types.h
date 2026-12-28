@@ -4,11 +4,13 @@
 
 #include "common.h"
 
+/* One motion an actor plays, as the code that blends whole-model motions sees it (MotionTrack, actor.h). The unkXX
+   members are the old names, for files not yet moved over. */
 typedef struct {
     f32 start;          /* 0x00: the frame it started on */
-    f32 unk4;           /* 0x04: the motion's length */
-    f32 unk8;           /* 0x08 */
-    s8 unkC;            /* 0x0C */
+    union { f32 unk4; f32 length; };        /* 0x04: the motion's length */
+    union { f32 unk8; f32 loopFrame; };     /* 0x08: the frame it loops back to */
+    union { s8 unkC; s8 loops; };           /* 0x0C: 1: it loops (flGetMotionSetLoopInfo) */
     s8 flags;           /* 0x0D: 0x8 blending in, 0x10 (the blend time was negative) */
     s16 motion;         /* 0x0E */
     f32 blendStep;      /* 0x10 */

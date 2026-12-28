@@ -38,8 +38,14 @@ void ResultScreen_DrawStatsPage(void) {
 
     /* The shared frame, then this page's panels and the cursor. */
     ResultScreen_DrawFrame();
+#ifdef VERSION_F1_US
+    /* The US page has one more panel and seven more sprites, and no unit after the six totals. */
+    ScreenSprites_Draw(D_006D9C50, 5, 0xFFB712FF, 0);
+    ScreenSprites_Draw(D_006D9C80, 0xF, -1, 0);
+#else
     ScreenSprites_Draw(D_006D9C50, 4, 0xFFB712FF, 0);
     ScreenSprites_Draw(D_006D9C80, 8, -1, 0);
+#endif
     ScreenSprites_Draw(D_006D9CE0, 10, 0xFF2006C0, 0);
     ScreenSprites_Draw(D_006D9D58, 0x35, -1, 0);
     ResultScreen_DrawCursor();
@@ -141,11 +147,17 @@ void ResultScreen_DrawStatsPage(void) {
             strcat(text, words[26]);
         }
 #else
+#ifdef VERSION_F1_US
+        if (i < 6) {
+            strcat(text, D_0070AB98);
+        }
+#else
         if (i >= 6) {
             strcat(text, D_0070AB90);
         } else {
             strcat(text, D_0070AB98);
         }
+#endif
 #endif
         x = q[0];
         y = q[1];
@@ -186,3 +198,6 @@ void ResultScreen_DrawStatsPage(void) {
     }
     flSetRenderState(0x6C, 1);
 }
+
+/* A text this file uses. */
+const char D_0070AB88[] = "%3d";

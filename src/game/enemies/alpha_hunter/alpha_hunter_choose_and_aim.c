@@ -111,7 +111,7 @@ void AlphaHunter_ChangeMotion(Thing *t, s32 motion) {
         }
         Enemy_StartMotion(t, motion, 0.0f, blend);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     }
 }
 
@@ -146,7 +146,7 @@ void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 motion) {
     if (t->motion != motion) {
         Enemy_StartMotion(t, motion, 0.0f, 0.0f);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     }
 }
 

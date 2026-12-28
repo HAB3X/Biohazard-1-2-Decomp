@@ -1,6 +1,8 @@
 /* BOTH GAMES | game > enemies > licker > licker_dispatch_and_idle_steps.c */
-/* Licker (type 0), File 1: the dispatchers of actions 2 to 5 and the steps of idling, side stepping, turning, falling
-   down and waiting to come out. Which function runs each step is listed in licker.c.
+/* Licker (type 0): what runs each action but moving, and the steps of idling, side stepping, turning, slashing,
+   flinching, falling down and waiting to come out. Both games use Licker_IdleThenChooseStep, Licker_IdleStep and
+   Licker_TurnToFaceTargetStep; the rest is File 1's, and File 2 has its own in licker_steps_f2.c. Which function runs
+   each step is listed in licker.c.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
@@ -23,6 +25,7 @@
 #include "gamma_hunter_f1.h"
 #include "regis_licker.h"
 #include "game_enemies_licker_decls.h"
+#include "game_enemies_licker_types.h"
 
 
 
@@ -161,7 +164,7 @@ void Licker_MeleeAttackStep(Thing *t) {
         Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
             t->parts[33] |= 1;
             Licker_ChooseNextAction(t);
         }
@@ -176,9 +179,9 @@ void Enemy_SendChangedMessage(Thing *t, s32 a);
 void Licker_PickIdleStep(Thing *t);
 
 /* NOT USED BY FILE 2: its own is in game/enemies/licker/licker_steps_f2.c. */
-/* Action 4, step 0: the licker drops to the ground: it is put at its floor's height (surfaceOfs, the field at 0xD2C:
-   the height of the surface under it), turned half round first when it fell in its recoil-and-fall motion (0x23), and
-   plays its fall (0x29); then it lies down: step 3 alive, step 2 dead (Licker_ChooseLieStepByHealth).
+/* Action 4, step 0: the licker drops to the ground: it is put at the height of the floor below it, turned half
+   round first when it fell in its recoil-and-fall motion (0x23), and plays its fall (0x29); then it lies down: step 3
+   alive, step 2 dead (Licker_ChooseLieStepByHealth).
    Runs every frame it is in action 4, step 0; you see it hit the floor.
    Name: worked out from what it does.
 
@@ -193,11 +196,11 @@ void Licker_FallDownStep(Thing *t) {
         if (t->motion == 0x23) {
             t->rot[1] += -0x8000;
         }
-        t->pos[1] = FIELD(t, f32, 0xD2C);
+        t->pos[1] = ((Licker *)t)->floorY;
         Licker_SetMotion(t, 0x29, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Licker_ChooseLieStepByHealth(t);
         }
         break;
@@ -241,7 +244,7 @@ void Licker_WaitToComeOutStep(Thing *t) {
                 Licker_PickIdleStep(t);
             }
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         break;
     }
 }
@@ -264,7 +267,7 @@ void Licker_Flinch(Thing *t) {
         Licker_SetMotion(t, t->act[3] + 0x1F, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Licker_AfterHitStep(t);
         }
         break;
@@ -299,7 +302,7 @@ void Licker_IdleThenChooseStep(Thing *t) {
         }
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Licker_ChooseNextAction(t);
         }
         break;
@@ -334,7 +337,7 @@ void Licker_SideStepOppositeStep(Thing *t) {
         if (--t->timer1 < 0) {
             Licker_ChooseNextAction(t);
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][0]);
         break;
     case 0xA:
     case 0xB:
@@ -369,7 +372,7 @@ void Licker_IdleStep(Thing *t) {
         Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             if (--t->timer1 <= 0) {
                 Licker_PickIdleStep(t);
             }
@@ -431,7 +434,7 @@ void Licker_SideStepTurnStep(Thing *t) {
             t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed);
         }
         /* Play the animation at the Licker's own speed (the first number in its row of the enemy speed table). */
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][0]);
         break;
     case 0xA:
     case 0xB:
@@ -473,7 +476,7 @@ void Licker_TurnToFaceTargetStep(Thing *t) {
         } else {
             t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnStep);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         break;
     case 0xA:
     case 0xB:

@@ -11,6 +11,7 @@
 #include "netwk_widget.h"
 #include "netwk_ver.h"
 #include "netwk_lobby_screens.h"
+#include "room_list_and_entry_widgets_f1_decls.h"
 
 /* Builds the widgets of front end screen kind from its table (each row: picture, place, task), then adds the screen's
    heading (heading kind 0xD) and turns on the dark layer behind the lobby's windows. Runs when such a screen opens
@@ -113,7 +114,7 @@ void MemberList_BuildWidgets(u8 *w) {
     NetWidget *o;
     s32 i;
 
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < F1_US(3, 2); i++) {
         o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == 0) {
             return;
@@ -126,8 +127,8 @@ void MemberList_BuildWidgets(u8 *w) {
         o->channel = i;
         o->task = MemberList_DrawWidgets;
     }
-    spawn_menu_widgets_from_table(1, 0, w + 0x8D6, 3);
-    Caption_Spawn(4, 2, w + 0x8D6);
+    spawn_menu_widgets_from_table(1, 0, w + NFU(0x8D6), F1_US(3, 2));
+    Caption_Spawn(4, 2, w + NFU(0x8D6));
     func_005AB360();
     spawn_room_header_widget(5);
     alloc_chat_row_marker_cbs(0);
@@ -190,3 +191,34 @@ void MemberList_DrawWidgets(NetWidget *o) {
         break;
     }
 }
+
+/* The widgets of the two kinds of screen Screen_BuildKindWidgets can build: picture, place (a row of D_005E9710), a
+   byte not known yet, the widget's own number, and its task. Picture -1 ends each list. */
+NetRowDef D_005E95F0[21] = {
+    { 0x79, 0, 0, 0, { 0, 0 }, 0 },
+    { 0x25, 0, 0, 0, { 0, 0 }, 0 },
+    { 0x68, 1, 0, 0, { 0, 0 }, 0 },
+    { 0x68, 2, 0, 0, { 0, 0 }, 0 },
+    { 0x68, 3, 0, 0, { 0, 0 }, 0 },
+    { 0x68, 4, 0, 0, { 0, 0 }, 0 },
+    { 0x68, 5, 0, 0, { 0, 0 }, 0 },
+    { 0x68, 6, 0, 0, { 0, 0 }, 0 },
+    { 0x68, 7, 0, 0, { 0, 0 }, 0 },
+    { 0x68, 8, 0, 0, { 0, 0 }, 0 },
+    { 0x69, 0, 0, 0, { 0, 0 }, (s32)update_friend_selection_frame },
+    { 0x69, 0, 0, 1, { 0, 0 }, (s32)update_friend_selection_frame },
+    { 0x7A, 9, 0, 0, { 0, 0 }, (s32)update_unread_marker },
+    { 0x7A, 10, 0, 1, { 0, 0 }, (s32)update_unread_marker },
+    { 0x7A, 11, 0, 2, { 0, 0 }, (s32)update_unread_marker },
+    { 0x7A, 12, 0, 3, { 0, 0 }, (s32)update_unread_marker },
+    { 0x7A, 13, 0, 4, { 0, 0 }, (s32)update_unread_marker },
+    { 0x7A, 14, 0, 5, { 0, 0 }, (s32)update_unread_marker },
+    { 0x7A, 15, 0, 6, { 0, 0 }, (s32)update_unread_marker },
+    { 0x7A, 16, 0, 7, { 0, 0 }, (s32)update_unread_marker },
+    { -1, 0, 0, 0, { 0, 0 }, 0 },
+};
+
+NetRowDef D_005E96F0[2] = {
+    { 0x7C, 0, 0, 0, { 0, 0 }, (s32)draw_message_browser_resource },
+    { -1, 0, 0, 0, { 0, 0 }, 0 },
+};

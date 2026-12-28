@@ -23,10 +23,9 @@ extern Vec3 D_006D59C0[];
 extern Npc *gNpcList;
 void Session_SendMessage(s32 to, void *m, s32 kind, s32 a3);
 /* match: send_descriptor_type_8_message passes its loop counter unmasked, as if the callee took an int. */
-void queue_actor_message_with_zero_payload(s32 slot);
+void queue_actor_message_with_zero_payload();
 s32 is_player_in_session(s32 i);
 void Char_SendUpdate(DrawObjFull *o, u8 kind);
-void initialize_scene_record_request(DrawObjFull*);
 void *Zone_FindDoor(u8 id);
 s32 get_first_room_owner(s32 room);
 void func_1AF000(s32 type, void *msg, s32 a, s32 b);
@@ -37,10 +36,10 @@ void Door_TakeDamage(u8 room, u8 slot, s32 amount);
 #endif
 typedef struct {
     u8 used;
-    u8 type;
-    u8 unk2;
-    u8 owner;
-    s16 id;
+    u8 type;            /* 0x01: what it stands for: 0 a player, 1 an NPC, 2 an enemy set */
+    u8 waited;          /* 0x02: a new mark's first frame has passed (Mark_SendChanges) */
+    u8 owner;           /* 0x03: the player whose machine runs it, plus 1; 0xFF none */
+    s16 id;             /* 0x04: that player's, NPC's or enemy set's number */
     u8 state;
     u8 operation;
     s8 targetRoom;
@@ -48,10 +47,45 @@ typedef struct {
     u8 padA[0x10 - 0xA];
     u16 unk10;
     s16 unk12;
-    s16 unk14;
-    s16 unk16;
+    s16 waitTime;       /* 0x14: (leechmen) frames before it moves to another room */
+    s16 refreshTime;    /* 0x16: (leechmen) frames before the item that drew it is taken away */
     u8 unk18[4];
 } Mark;
+
+/* The start of a message about the marks (message 0xA); its data follows. RoomMark_ReadMessage reads it. */
+typedef struct {
+    u8 kind;            /* 0x00: 0 one mark's news, 1 a list of new owners */
+    u8 len;             /* 0x01: bytes in all, these four included */
+    u8 sender;          /* 0x02 */
+    u8 unk3;
+} MarkMsgHeader;
+
+/* One change of owner in that list. */
+typedef struct {
+    u8 mark;            /* 0x00: its place in marks */
+    u8 owner;           /* 0x01 */
+} MarkOwnerChange;
+
+/* The queued messages about the marks, and the marks after them. */
+typedef struct {
+    s32 n;              /* 0x00: how many of msg are queued */
+    s32 changes;        /* 0x04: how many of ownerChanges are filled */
+    union {
+        u8 msg[64][5];  /* 0x08: one mark's news each: the mark and four numbers */
+        struct {
+            MarkMsgHeader header;
+            MarkOwnerChange ownerChanges[158];
+        };              /* built here once the news has gone */
+    };
+    Mark marks[64];     /* 0x148 */
+} MarkQueue;
+
+void Mark_Update(Mark *m);
+u8 Mark_FindOwner(Mark *m);
+void NpcMark_InitTimers(Mark *m);
+void EnemySetMark_InitTimers(Mark *m);
+void Mark_RestartTimers(Mark *m);
+
 typedef struct {
     u8 unk0[VER(0x4700, 0x4F00)];
     s16 sw[VER(0x18, 0x20)];

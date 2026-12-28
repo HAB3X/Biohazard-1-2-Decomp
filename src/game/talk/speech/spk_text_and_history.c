@@ -57,7 +57,7 @@ typedef struct {
 } Work7194C0;
 
 typedef struct {
-    u8 unk0[0xDB0];
+    u8 unk0[CHR(0xDB0)];
     s32 unkDB0;
     s32 unkDB4;
     s32 unkDB8;
@@ -95,7 +95,11 @@ void zero_scene_auxiliary_sixteen_record_pool(void);
    Versions: Japanese. */
 void Task_ShowTimedSpeechText(SpkTask *t) {
     if (D_0048BF9A[0] == 0 || D_0048BF7E[0] != 0) {
+#ifdef VERSION_F1_PAL
+        remove_text_bank_messages(t->unkE, t->unk12);    /* SLES_515.89 names the bank, as File 2 does */
+#else
         remove_text_bank_messages(VER(0, t->unkE), t->unk12);
+#endif
         D_0048BF9A[0] = 0;
         t->state = 2;
     }

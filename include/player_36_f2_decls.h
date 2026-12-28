@@ -13,7 +13,6 @@ extern EnemySet gEnemySets[];
 s32 get_first_room_owner(s32 room);
 void Scissortail_SetAction();
 void Scissortail_PickNextStep(ActorD *a);
-s32 func_0063E650(RoomObjRec *rec, f32 *pos, f32 *out);
 extern Npc gNpcPool[];
 void Char_SendUpdate(DrawObjFull *o, u8 kind);
 void Enemy_ChangeShape(ActorF2 *o, u8 shape);

@@ -37,7 +37,7 @@ typedef struct {
             s16 turnRate;       /* 0x9A */
             u8 pad9C[0x1EC - 0x9C];
             f32 trackEndFrame;     /* 0x1EC */
-            u8 pad1F0[0xC82 - 0x1F0];
+            u8 pad1F0[ENM(0xC82) - 0x1F0];
             u8 pushActive;      /* 0xC82 */
             u8 padC83[0xD00 - 0xC83];
             u8 seqByte;         /* 0xD00 */
@@ -51,7 +51,7 @@ typedef struct {
         struct {
             u8 pad0[0x115];
             u8 hitOff;          /* 0x115 */
-            u8 pad116[0xC82 - 0x116];
+            u8 pad116[ENM(0xC82) - 0x116];
             u8 pushActive;      /* 0xC82 */
             u8 padC83[0xD10 - 0xC83];
             f32 dropStepY;      /* 0xD10 */

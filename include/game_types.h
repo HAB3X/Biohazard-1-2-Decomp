@@ -118,10 +118,11 @@ typedef struct {
     s32 n;
 } LightGroup;
 
+/* One channel of a light's program (Effect_StepKeyedChannel). */
 typedef struct {
-    s16 a;
-    s16 b;
-    s32 c;
+    s16 firstKey;       /* 0x00 */
+    s16 keyCount;       /* 0x02 */
+    s32 channel;        /* 0x04: what the keys move: 3 the opacity, 15 to 17 red, green and blue, others */
 } LightPart;
 
 typedef struct {
@@ -185,20 +186,34 @@ typedef struct {
     u8 part;            /* 0x01: the model part its curve moves (D_006ED780) */
     u8 unk2;
     u8 state;           /* 0x03: 1 set going, 2 done */
-    u8 runStep;         /* 0x04: 0 still, 1 starting, 2 running (Switch_RunAnimation) */
+    u8 runStep;         /* 0x04: 0 still, 1 starting, 2 running (Switch_RunMotion) */
     u8 unk5;
     u8 model;           /* 0x06: its room model */
     u8 anim;            /* 0x07: its program (D_006ED840 entry) */
     u8 step;            /* 0x08: in the program */
     u8 curve;           /* 0x09: the curve it plays (D_006ED8D0 keys, D_006EDD70 sounds) */
     u8 moveKind;        /* 0x0A: 0 turn, 1 slide sideways, 2 lift, 3 slide forwards */
-    u8 unkB;            /* 0x0B */
+    union { u8 unkB; u8 startPending; };  /* 0x0B: 1: start its program once it is still */
     s16 frame;          /* 0x0C */
     s16 key;            /* 0x0E: in D_006ED8D0[unk9] */
     s16 ev;             /* 0x10: in D_006EDD70[unk9] (-1 done) */
-    u8 unk12[0x20 - 0x12];
+    u8 unk12[3];
+    u8 hitMark;         /* 0x15: (File 2) an attack has hit it (Attacks_UpdateInProgress sets it); 0x80 in advance */
+    s16 hitMarkTime;    /* 0x16: (File 2) frames until Switch_UpdateAll clears hitMark, 0 not counting */
+    u8 unk18[0x20 - 0x18];
     Mat44 mtx;          /* 0x20 */
 } RoomSwitch;
+
+/* The parts of File 2's room work area (D_00470090) that Room_UpdateDoorsAndSwitches brings up to date. */
+typedef struct {
+    u8 unk0[0x894];
+    s32 styleForAll;    /* 0x0894: a drawing style for every room model, -1 none */
+    u8 unk898[0x920 - 0x898];
+    s32 styles[128];    /* 0x0920: the drawing style of each room model, -1 none */
+    u8 unkB20[0x4F00 - 0xB20];
+    s16 counts[32];     /* 0x4F00: set back to 0 every frame; what they count is not known */
+    RoomSwitch switches[16];  /* 0x4F40 */
+} RoomSwitchWork;
 
 typedef struct {
     f32 v[3];

@@ -16,60 +16,47 @@
 #include "online_lobby_decls.h"
 #include "online_lobby_menus_decls.h"
 #include "menu_screens_f2_decls.h"
+#include "menu_screens_f2.h"
 #include "player_list_f2_decls.h"
 #include "online_game_session_decls.h"
 
-/* One widget of a menu table, as F2MenuDef with the widget's channel. */
-typedef struct {
-    s32 pic;                        /* 0x00 */
-    s32 unk4;                       /* 0x04 */
-    s32 unk8;                       /* 0x08 */
-    void *task;                     /* 0x0C */
-    s32 unk10;                      /* 0x10: the widget's channel */
-    s32 x;                          /* 0x14 */
-    s32 y;                          /* 0x18 */
-} F2MenuDef2; /* 0x1C */
-
-extern F2MenuDef2 D_005E8610[12], D_005E8760[12];
-
-
-/* Builds the room's summary page, the first view of File 2's room member screen: its 10 on-screen pieces from their
-   table, then its heading picture, caption and menu. When the player made the room (the work's room-made mark), the
-   heading is picture 0x55, caption 9 and the four-entry menu 0xE; else picture 0x56, caption 10 and the three-entry
-   menu 0xD (pictures, captions and menus are numbered in the lobby's own lists). The menu's cursor starts on the
-   entry last chosen. Runs once as the page opens (step 0 of RoomMembers_RunScreen).
+/* Builds the page that sums up the room, the first view of File 2's room member screen: its ten on-screen pieces from
+   their table, then its heading picture, caption and menu. The player who made the room gets their own heading (picture
+   0x55), help line (caption 9) and four-entry menu; the others get picture 0x56, caption 10 and a three-entry menu.
+   The menu's cursor starts where the player left it. Runs once as the page opens (step 0 of RoomMembers_RunScreen).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-void func_005AF620(NetF2Work *w) {
+void RoomMembers_BuildSummaryPage(NetF2Work *w) {
     s32 i;
     NetWidget *t;
 
-    w->unk43D = -1;
-    w->menuCursor = w->unk901;
+    w->modalCloseId = -1;
+    w->menuCursor = w->keptCursor;
     clear_overlay_callback_pool();
     /* The table's widgets. */
-    for (i = 0; i < 10; i++) {
-        t = allocate_first_free_overlay_callback();
+    for (i = 0; i < F2_WEST(10, 8); i++) {
+        t = (NetWidget *)allocate_first_free_overlay_callback();
         if (t != NULL) {
             F2MenuDef *d = &D_005E8520[i];
 
             t->inUse = 1;
             t->drawn = 1;
             t->pic = d->pic;
-            if (d->unk4 != 0) {
-                t->unk34 = d->unk4;
+            if (d->depth != 0) {
+                t->unk34 = d->depth;
             }
-            t->unk30 = d->unk8;
+            t->unk30 = d->layer;
             t->task = d->task;
             t->x = d->x;
             t->y = d->y;
         }
     }
-    /* The caption and the cursor's menu, by unk976. */
-    if ((t = allocate_first_free_overlay_callback()) != NULL) {
+    /* The heading, the caption and the menu. */
+    if ((t = (NetWidget *)allocate_first_free_overlay_callback()) != NULL) {
         t->inUse = 1;
         t->drawn = 1;
-        if (w->unk976 != 0) {
+        if (w->madeRoom != 0) {
             t->pic = 0x55;
             Caption_Spawn(9, 2, &w->menuCursor);
         } else {
@@ -77,7 +64,7 @@ void func_005AF620(NetF2Work *w) {
             Caption_Spawn(0xA, 2, &w->menuCursor);
         }
         t->unk30 = 1;
-        if (w->unk976 != 0) {
+        if (w->madeRoom != 0) {
             spawn_menu_widgets_from_table(0xE, 0, &w->menuCursor, 4);
         } else {
             spawn_menu_widgets_from_table(0xD, 0, &w->menuCursor, 3);
@@ -86,42 +73,42 @@ void func_005AF620(NetF2Work *w) {
     }
 }
 
-/* Builds the member detail page, the second view of File 2's room member screen: its 12 on-screen pieces from their
-   table (each with the view it belongs to), then its heading picture, caption and menu. When the player made the
-   room, the heading is picture 0x55, caption 7 and the four-entry menu 0x1E; else picture 0x56, caption 8 and the
-   three-entry menu 0x1D. The menu's cursor starts on the entry last chosen. Runs once as the page opens (step 0 of
-   RoomMembers_RunScreen).
+/* Builds the page with one member's details, the second view of File 2's room member screen: its 12 on-screen pieces
+   from their table (each on its own channel), then its heading picture, caption and menu. The player who made the room
+   gets picture 0x55, caption 7 and a four-entry menu; the others get picture 0x56, caption 8 and a three-entry menu.
+   The menu's cursor starts where the player left it. Runs once as the page opens (step 0 of RoomMembers_RunScreen).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-void func_005AF780(NetF2Work *w) {
+void RoomMembers_BuildDetailPage(NetF2Work *w) {
     s32 i;
     NetWidget *t;
 
-    w->unk43D = -1;
-    w->menuCursor = w->unk901;
+    w->modalCloseId = -1;
+    w->menuCursor = w->keptCursor;
     clear_overlay_callback_pool();
-    for (i = 0; i < 12; i++) {
-        t = allocate_first_free_overlay_callback();
+    for (i = 0; i < F2_WEST(12, 10); i++) {
+        t = (NetWidget *)allocate_first_free_overlay_callback();
         if (t != NULL) {
-            F2MenuDef2 *d = &D_005E8610[i];
+            F2ChannelMenuDef *d = &D_005E8610[i];
 
             t->inUse = 1;
             t->drawn = 1;
             t->pic = d->pic;
-            if (d->unk4 != 0) {
-                t->unk34 = d->unk4;
+            if (d->depth != 0) {
+                t->unk34 = d->depth;
             }
-            t->unk30 = d->unk8;
+            t->unk30 = d->layer;
             t->task = d->task;
-            t->channel = d->unk10;
+            t->channel = d->channel;
             t->x = d->x;
             t->y = d->y;
         }
     }
-    if ((t = allocate_first_free_overlay_callback()) != NULL) {
+    if ((t = (NetWidget *)allocate_first_free_overlay_callback()) != NULL) {
         t->inUse = 1;
         t->drawn = 1;
-        if (w->unk976 != 0) {
+        if (w->madeRoom != 0) {
             t->pic = 0x55;
             Caption_Spawn(7, 4, &w->menuCursor);
         } else {
@@ -129,7 +116,7 @@ void func_005AF780(NetF2Work *w) {
             Caption_Spawn(8, 4, &w->menuCursor);
         }
         t->unk30 = 1;
-        if (w->unk976 != 0) {
+        if (w->madeRoom != 0) {
             spawn_menu_widgets_from_table(0x1E, 0, &w->menuCursor, 4);
         } else {
             spawn_menu_widgets_from_table(0x1D, 0, &w->menuCursor, 3);
@@ -178,36 +165,41 @@ void func_005AF8F0(NetWidget *w) {
     }
 }
 
+/* The picture of the panel that MemberList_DrawTexts writes on. */
+#define PIC_MEMBER_PANEL 0x67
+
 /* Builds the match details page of File 2's hand-over screen (the screen between the room and the game): its 12
-   on-screen pieces from their table (the piece with picture 0x67 is numbered 1, its second copy), caption 13 and the
-   three-entry menu 0x1C, with the cursor on the first entry. Runs once as that view opens
-   (Handoff_RunMemberScreen).
+   on-screen pieces from their table, caption 13 and a three-entry menu, with the cursor on the first entry. The member
+   panel's index 1 has it show the number of players in the annex, where players wait before a match. Runs once as that
+   view opens (Handoff_RunMemberScreen).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-void func_005B00C0(NetF2Work *w) {
+void MatchDetails_BuildF2(NetF2Work *w) {
     s32 i;
     NetWidget *t;
 
-    w->unk43D = -1;
-    w->menuCursor = w->unk901;
+    w->modalCloseId = -1;
+    w->menuCursor = w->keptCursor; /* put back to 0 below; the original stores both */
     clear_overlay_callback_pool();
-    for (i = 0; i < 12; i++) {
-        t = allocate_first_free_overlay_callback();
+    for (i = 0; i < F2_WEST(12, 10); i++) {
+        t = (NetWidget *)allocate_first_free_overlay_callback();
         if (t != NULL) {
-            F2MenuDef2 *d = &D_005E8760[i];
+            F2ChannelMenuDef *d = &D_005E8760[i];
 
             t->inUse = 1;
             t->drawn = 1;
             t->pic = d->pic;
-            if ((u16)t->pic == 0x67) {
+            /* match: the cast: the original compares the picture as an unsigned number. */
+            if ((u16)t->pic == PIC_MEMBER_PANEL) {
                 t->index = 1;
             }
-            if (d->unk4 != 0) {
-                t->unk34 = d->unk4;
+            if (d->depth != 0) {
+                t->unk34 = d->depth;
             }
-            t->unk30 = d->unk8;
+            t->unk30 = d->layer;
             t->task = d->task;
-            t->channel = d->unk10;
+            t->channel = d->channel;
             t->x = d->x;
             t->y = d->y;
         }

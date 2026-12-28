@@ -46,9 +46,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Game_IsScenarioEnding` | Says whether the scenario is ending: the game record's "scenario is ending" mark (gGame.unkA6), set when our character is out (ScenarioEnd_Countdown) or the ... |
-
-Drafts that do not match the game yet: `GamePhase_Playing`.
+| `GamePhase_Playing` | Phase 2, play: runs once a frame while you play (GameTask_RunPhase) |
+| `Game_IsScenarioEnding` | Says whether the scenario is ending: the game record's "scenario is ending" mark (gGame.scenarioEnding), set when our character is out (ScenarioEnd_Countdown) ... |
 
 ### [game_phase_playing_f2.c](game_phase_playing_f2.c)
 
@@ -58,7 +57,7 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 |---|---|
 | `Map_OpenIfPadNotDualShock` | Opens the map when the controller in port 1 (port 0 to the code) is not a DualShock 2, outside online play (session mode 1 is online) |
 | `Map_UpdateOpenClose` | Opens or closes the map once a frame while you play offline (not session mode 1, online) and the setting D_0024ADA8 is 0 (File 2 tests it where File 1 tests ... |
-| `Game_IsScenarioEnding` | Says whether the scenario is ending: the game record's "scenario is ending" mark (gGame.unkA6), set when our character is out (ScenarioEnd_Countdown) or the ... |
+| `Game_IsScenarioEnding` | Says whether the scenario is ending: the game record's "scenario is ending" mark (gGame.scenarioEnding), set when our character is out (ScenarioEnd_Countdown) ... |
 
 ### [game_phase_resume_f2.c](game_phase_resume_f2.c)
 
@@ -67,6 +66,31 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 | Function | What it does |
 |---|---|
 | `GamePhase_ResumeSuspendedGame` | Loads the room of the suspended game, puts back what was saved of it, fades in and goes on to phase 2 |
+
+### [game_phase_run_ending_f1.c](game_phase_run_ending_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `GamePhase_RunEnding` | Phase 12, how a scenario ends: online it hands over to GamePhase_RunEndingOnline; offline plays the game-over, continue or ending movies (skippable with a ... |
+| `GamePhase_RunEndingOnline` | Online scenario-end phase: handles disconnection error screens (Error.tm2) as well as the game-over, continue and ending movies before advancing to results ... |
+
+### [game_phase_run_ending_f2.c](game_phase_run_ending_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `GamePhase_RunEnding` | Runs the end of a game played alone: the film for being dead, for going on or for the ending with its names, then the result |
+
+### [game_phase_run_ending_online_f2.c](game_phase_run_ending_online_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `GamePhase_RunEndingOnline` | Runs the end of a game played online: like the one alone, but waits for the others and goes back to their room |
 
 ### [game_phase_scenario_intro_f1.c](game_phase_scenario_intro_f1.c)
 
@@ -97,7 +121,7 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 | Function | What it does |
 |---|---|
 | `Room_Reload` | Loads the current room again after a message (cutscene) has played in it (GamePhase_PlayMessage): it clears the room's working data, then loads its models and ... |
-| `GamePhase_BeforeOnlineWait` | Phase 5, before an online game starts: clears the "end the scenario" request (gGame.unk29), opens the message screen, starts the in-game drawing and goes ... |
+| `GamePhase_BeforeOnlineWait` | Phase 5, before an online game starts: clears the "end the scenario" request (gGame.endScenario), opens the message screen, starts the in-game drawing and goes ... |
 | `OnlineStart_SendPlayerInfo` | Tells the other players who we are as an online game starts: message 1 (8 bytes) with our player number and our character, costume and model |
 | `OnlineStart_SendRandomSeed` | Sends the other players the game's random seed (message 0, its two low bytes), so every console has the same seed |
 | `GamePhase_WaitForOnlinePlayers` | Phase 7, the start of an online game: the player waits while the consoles find each other |

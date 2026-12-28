@@ -26,7 +26,7 @@
 
 extern ChaseSpeedRow gEnemySpeeds[];
 void Actor_SetTrackRestartMarks(void *o);   /* a DrawObjFull or a Thing */
-void func_0062A8A0(Thing *t);
+void Scissortail_SteerOffSurface(Thing *t);
 void Enemy_UpdateChaseGoal(Thing *t, s32 a);
 void Scissortail_PlayMotion6(Thing *t);
 void Scissortail_ReactToTarget(Thing *t);
@@ -39,8 +39,8 @@ void Scissortail_SetAction(Thing *t, s32 act, s32 step);
    motion, 8), heading for the next point of its chase route (points the game lays between it and the target; straight
    at the target where the room has no route nodes), turning at most its turn speed a frame. When its time (timer1)
    runs out or the target is nearer than its chase range (chaseRange) it reacts to the target again. Each frame it
-   also runs func_0062A8A0 (still in machine code; not known yet). Pieces 10 and 11 first play its getting-ready
-   motion (6).
+   also runs Scissortail_SteerOffSurface (it turns it square to an edge it is about to
+   cross). Pieces 10 and 11 first play its getting-ready motion (6).
    Name: worked out from what it does (first given by a fan's label list; an early name, still in lower case).
    Games: File 1 only.
    Versions: Japanese. */
@@ -74,7 +74,7 @@ void chase_target_using_motion8_route_goal(Thing *o) {
             } else {
                 o->rot[1] += S16_ClampAbs(o->targetAngle, o->turnSpeed);
             }
-            func_0062A8A0(o);
+            Scissortail_SteerOffSurface(o);
         }
         /* Play the animation on at its walking speed (the first number of its gEnemySpeeds row). */
         Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col0);
@@ -122,7 +122,7 @@ void chase_target_using_motion9_route_goal(Thing *o) {
             } else {
                 o->rot[1] += S16_ClampAbs(o->targetAngle, o->turnSpeed2);
             }
-            func_0062A8A0(o);
+            Scissortail_SteerOffSurface(o);
         }
         /* Play the animation on at its running speed (the second number of its gEnemySpeeds row). */
         Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col1);
@@ -136,8 +136,9 @@ void chase_target_using_motion9_route_goal(Thing *o) {
 
 /* Action 1 (moving about), step 10: the scissortail walks away from its target. You see it crawl (its walking motion,
    8) turning so the target stays behind it (0x8000: half a turn), at most its turn speed a frame, until its time
-   (timer1) runs out; then it reacts to the target again. Each frame it also runs func_0062A8A0 (still in machine
-   code). Piece 10 starts the step again at piece 0.
+   (timer1) runs out; then it reacts to the target again. Each frame it also runs
+   Scissortail_SteerOffSurface (it turns it square to an edge it is about to cross). Piece 10 starts the step again at
+   piece 0.
    Name: worked out from what it does (first given by a fan's label list; an early name, still in lower case).
    Games: File 1 only.
    Versions: Japanese. */
@@ -157,7 +158,7 @@ void retreat_with_motion8_opposite_target(Thing *o) {
             Scissortail_ReactToTarget(o);
         } else {
             o->rot[1] += S16_ClampAbs(o->targetAngle + 0x8000, o->turnSpeed);
-            func_0062A8A0(o);
+            Scissortail_SteerOffSurface(o);
         }
         /* Play the animation on at its walking speed (the first number of its gEnemySpeeds row). */
         Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col0);
@@ -189,7 +190,7 @@ void retreat_with_motion9_opposite_target(Thing *o) {
             Scissortail_ReactToTarget(o);
         } else {
             o->rot[1] += S16_ClampAbs(o->targetAngle + 0x8000, o->turnSpeed2);
-            func_0062A8A0(o);
+            Scissortail_SteerOffSurface(o);
         }
         /* Play the animation on at its running speed (the second number of its gEnemySpeeds row). */
         Actor_AdvanceMotionTracks(o, gEnemySpeeds[o->speedRow].col1);

@@ -22,6 +22,7 @@
 #include "game_effects_decls.h"
 #include "game_effects_file_types.h"
 #include "world_state.h"
+#include "game_effects_types.h"
 
 typedef struct {
     u8 unk0[4];
@@ -50,11 +51,6 @@ typedef struct {
           /* 0x18 */
 
 /* What the splash effect keeps between frames. */
-typedef struct {
-    f32 prev[11][3];    /* 0x00: each bone's position last frame */
-    s8 waitA[11];       /* 0x84 */
-    s8 waitB[11];       /* 0x8F */
-} SplashState;
 
 extern u8 Effect_DrawQueuedPart[];
 extern SplashBone D_006D8220[];
@@ -170,117 +166,6 @@ void Effect_SpawnPlayerFollowers(DrawObjFull *player) {
         p->unk1FF = 0;
     }
 }
-#ifdef NON_MATCHING   /* s-register numbering; the original reads p[1] through an address register */
-/* The splashes a character makes: for each of its bones in the table of splash bones (the effect's kind picks the
-   set), one splash where the bone is in the water's band and one where it crosses the surface or moves along it,
-   each with its own wait.
-   Both games. */
-void Effect_SpawnCharacterSplashes(Obj250L *e) {
-    DrawObjFull *o = e->target;
-    SplashState *st = (SplashState *)&e->partIds;
-    SplashBone *d;
-    Mat44 *m;
-    Obj250L *x;
-    s32 i;
-    s32 fl;
-    s16 r;
-    f32 w;
-    f32 top;
-    f32 lo;
-    f32 hi;
-    u8 k;
-    f32 p[3];
-    f32 c[3];
-    s32 n;
-
-    if (o->active == 0 || o->visible == 0) {
-        Effect_Free(e);
-        return;
-    }
-    n = D_0023A940[e->unk4][1];
-    if (e->act[0] == 0) {
-        if (!(gWorldState.effectFlags & 1)) {
-            Effect_Free(e);
-            return;
-        }
-        for (i = 0; i < n; i++) {
-            st->waitB[i] = 1;
-        }
-        e->act[0] = 1;
-    }
-    *(Vec3 *)p = *(Vec3 *)o->pos;
-    p[1] += 200.0f;
-    w = Coll_GetFloorHeight(p, &k, 0x81);
-    if (k != 0x81) {
-        return;
-    }
-    top = 3.0f + w;
-    d = &D_006D8220[D_0023A940[e->unk4][0]];
-    for (i = 0; i < n; i++, d++) {
-        fl = 0;
-        m = ((Mat44 **)((u8 *)o->model + 0x820))[d->bone];
-        *(Vec3 *)p = *(Vec3 *)m->m[3];
-        lo = w + d->lo;
-        hi = w + d->hi;
-        if (st->waitA[i] >= 0) {
-            st->waitA[i]--;
-        }
-        if (!(p[1] < lo) && p[1] <= hi) {
-            fl = 4;
-            if (st->waitA[i] < 0) {
-                fl |= 1;
-            }
-        }
-        if (st->waitB[i] >= 0) {
-            st->waitB[i]--;
-        }
-        if (st->waitB[i] < 0) {
-            if ((st->prev[i][1] <= hi && !(p[1] <= hi)) || (!(st->prev[i][1] < hi) && p[1] < hi)) {
-                fl |= 2;
-            } else if (fl & 4) {
-                if (!(Math_SafeSqrt((p[0] - st->prev[i][0]) * (p[0] - st->prev[i][0]) +
-                                    (p[2] - st->prev[i][2]) * (p[2] - st->prev[i][2])) < 8.0f)) {
-                    fl |= 2;
-                }
-            }
-        }
-        *(Vec3 *)st->prev[i] = *(Vec3 *)p;
-        if (!(fl & 3)) {
-            continue;
-        }
-        c[0] = p[0];
-        c[1] = top;
-        c[2] = p[2];
-        if (e->unk4 == 1) {
-            flvecApplyMat33(p, D_006D8580[i], (f32 *)m);
-            c[0] += p[0];
-            c[2] += p[2];
-        }
-        r = random_number(1);
-        if (fl & 1) {
-            x = Effect_Spawn(NULL, c, D_006DE4B6[0], 0x36, 0,
-                0x1A193, Effect_UpdateSimple);
-            if (x != NULL) {
-                *(Vec3 *)x->velocity = *(Vec3 *)d->vel;
-                x->unk92 = r;
-                x->unk23E = 6;
-                Effect_SetDefaultTint(x);
-                st->waitA[i] = 10;
-            }
-        }
-        if (fl & 2) {
-            x = Effect_Spawn(NULL, c, D_006DE4B3[0], 0x33, 0,
-                0x1A193, Effect_UpdateSimple);
-            if (x != NULL) {
-                *(Vec3 *)x->velocity = *(Vec3 *)d->vel;
-                x->unk23E = 4;
-                Effect_SetDefaultTint(x);
-                st->waitB[i] = 15;
-            }
-        }
-    }
-}
-#endif
 
 /* Shows effect p while its bit in the global effect mask is set, and hides it otherwise.
    Both games. */

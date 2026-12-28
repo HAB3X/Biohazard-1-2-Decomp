@@ -37,8 +37,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Effect_SetBlastSize` | Sets how big an effect is, and how it is drawn in room 7 of scenario 40 |
 | `Effect_SpawnContactByKind` | Makes the effect of a contact of kind `kind` (1 to 14) at a spot; none for two weapons when rule bit 1 is set and we play together |
 | `Effect_SpawnWithFloorMark` | Makes two effects at a spot and one that fades out on the floor before it, all as big as `size` says, with a sound |
-| `Effect_SpawnFallingSpinners` | Makes up to four effects that spin as they fall: two to four that fly up (kind 0), or none to two (kinds 1 and 2) |
+| `Crow_SpawnFeathers` | Scatters the crow's feathers around it |
 | `Task_FlickerThenFadeLight` | Makes a light flicker, fades it out and frees it |
+
+### [effect_big_body_splashes.c](effect_big_body_splashes.c)
+
+| Function | What it does |
+|---|---|
+| `Effect_UpdateBigBodySplashes` | Makes the splashes of one player's character, while they are in the room on screen and over water |
 
 ### [effect_drifting_fragment_and_fade_f1.c](effect_drifting_fragment_and_fade_f1.c)
 
@@ -60,16 +66,35 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `func_0068FCB0` | Starts a short timer for a living character: a task (OwnerTimer_Task, a small job the game runs every frame) that counts 15 frames down (half a second at 30 a ... |
 | `EffectJob_SpawnDelayedEffectsAtList` | Starts effect number 4 (what it looks like is not known yet) at every place of a list, each waiting the job's second value in frames (30 a second) before it ... |
 
+### [effect_fill_piece_from_track_f1.c](effect_fill_piece_from_track_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_FillPieceFromTrack` | Fills one piece of an effect from the effect's track (the list of values the piece follows over time) at `index` (counted from 1; 0 or no piece: nothing, ... |
+
+### [effect_follow_then_fall_off.c](effect_follow_then_fall_off.c)
+
+| Function | What it does |
+|---|---|
+| `Effect_FollowThenFallOff` | The every-frame update of effect 0x65: it shows after five frames, plays its first ten, then rides on its owner |
+
 ### [effect_followers_f2.c](effect_followers_f2.c)
 
 **File 2 only.**
 
 | Function | What it does |
 |---|---|
-| `Shot_LinkEffectUntilHit` | Hides a shot and links an effect turned to its owner; frees both once it is hit or 0x4B frames have passed |
+| `Shot_LinkEffectUntilHit` | One frame of a shot of kind 21 (Shot_Update) |
 | `Effect_PlaceAtHeldMuzzle` | Puts an effect on the muzzle of the weapon its target holds, turned to point along it |
-| `Effect_SpawnAboveActor` | Spawns effect 0x83 lying flat, 150 above the actor |
-| `Effect_FollowTargetBone` | Keeps one of two followers (unk4 0 or 1) on its bone of its target: the bone's place and matrix |
+| `Effect_SpawnAboveActor` | Starts effect 0x83 lying flat, 150 game units above an actor (up as the actor stands) and turned with it |
+
+### [effect_hit_on_random_body_part.c](effect_hit_on_random_body_part.c)
+
+| Function | What it does |
+|---|---|
+| `Effect_HitOnRandomBodyPart` | Shows a hit: its effect at one of four bones picked by the hit's motion, turned to who did it |
 
 ### [effect_on_character_joint_f1.c](effect_on_character_joint_f1.c)
 
@@ -110,10 +135,27 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Effect_UpdateTimedParts` | Updates an effect of parts that follows its target's matrix, two frames at a time; at its end it starts again or is freed |
-| `Effect_UpdateFragmentShower` | Throws a fragment every 1 to 10 frames until 80 frames have gone |
-| `Effect_UpdateFallingFlare` | Falls, turning, from one of five points of its source, then fades out |
-| `Task_SoundWhenSwingPasses` | Makes one of two sounds when an effect that swings passes a point: up or down, in one of its two directions |
+| `Effect_UpdateTimedParts` | Updates an effect of parts that can follow its target, two sixtieths of a second a frame |
+| `Effect_UpdateFragmentShower` | Throws fragments about its place, one at a time with 2 to 11 frames between them, until the waits it has picked add up to 80 |
+| `Effect_UpdateFallingFlare` | Lets a flare fall, turning, from one of five points of its source |
+| `Task_SoundWhenSwingPasses` | Makes one of two sounds, by chance, each time a swinging effect passes a point |
+
+### [effect_place_child_part_f1.c](effect_place_child_part_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_PlaceChildPartFromTrack` | Places one child part of an effect from the effect's track number `id` (counted from 1): where it is (turned with what the effect rides on), its angles and ... |
+
+### [effect_place_part_by_track_f2.c](effect_place_part_by_track_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `sample_part_fade` | Reads how solid each material of a part is this frame, from its fade channels: one minus a sixteenth of the value |
+| `Effect_PlacePartByTrack` | Places a part of an effect by its track for this frame: place, turn, size, fade and how far its picture has slid |
 
 ### [effect_random_angle_and_follow_f2.c](effect_random_angle_and_follow_f2.c)
 
@@ -162,6 +204,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Effect_FollowParentAndPlaySound` | Runs one frame of an effect that follows a character: on its first frame it picks its sound by whether the target is a player, or frees itself when it has no ... |
 | `Effect_WaitThenStart` | Runs one frame of an effect's start delay: counts timer0 (frames) down, then switches to its simple update (Effect_UpdateSimple) and runs it at once |
 
+### [effect_room_motion_track_f2.c](effect_room_motion_track_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `turn_part` | Turns a part with its effect |
+| `Effect_UpdateRoomMotionTrack` | Runs a drop of the liquid an enemy spits (Effect_SpawnThrownLiquid makes five): it moves on and falls, with its parts moving by their tracks, until it meets ... |
+
 ### [effect_sample_part_channel11.c](effect_sample_part_channel11.c)
 
 | Function | What it does |
@@ -208,15 +259,85 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Effect_InitSpark` | Starts a drifting spark: it shows at its start point with two random spins, rises at 5 game units a frame, drifts sideways at random (up to 3.5 game units a ... |
 
+### [effect_spawn_at_muzzle_f2.c](effect_spawn_at_muzzle_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_SpawnAtMuzzle` | Makes the effect of a weapon at its muzzle, by `kind`: smoke, fire, a held spray or a tinted flash |
+
+### [effect_spawn_burst_around_f2.c](effect_spawn_burst_around_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_SpawnBurstAround` | Throws a handful of pieces from about a spot; they all fly the same way, turning, and fall (Effect_UpdateScatteredFragment) |
+
+### [effect_spawn_burst_forward.c](effect_spawn_burst_forward.c)
+
+| Function | What it does |
+|---|---|
+| `Effect_SpawnBurstForward` | Throws a handful of pieces about a spot in direction `dir`. Row `how` says how many and which |
+
+### [effect_spawn_character_splashes_f1.c](effect_spawn_character_splashes_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_SpawnCharacterSplashes` | The splashes a character makes: for each of its bones in the table of splash bones (the effect's kind picks the set), one splash where the bone is in the ... |
+
+### [effect_spawn_character_splashes_f2.c](effect_spawn_character_splashes_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_SpawnCharacterSplashes` | Makes the rings and splashes of a character in water |
+
+### [effect_spawn_held_spray_f2.c](effect_spawn_held_spray_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_SpawnHeldSpray` | Makes the spray of a weapon that is held down |
+
+### [effect_spawn_thrown_liquid_f1.c](effect_spawn_thrown_liquid_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_SpawnThrownLiquid` | Makes the effects of the liquid an enemy spits, for one stage of its flight: one effect where it leaves the mouth or lands, one on the water when there is ... |
+
+### [effect_spawn_thrown_liquid_f2.c](effect_spawn_thrown_liquid_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_SpawnThrownLiquid` | Makes the effects of the liquid an enemy spits, for one stage of its flight: one effect where it leaves the mouth or lands, one on the water when there is ... |
+
+### [effect_spawn_weapon_hit_f1.c](effect_spawn_weapon_hit_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_SpawnWeaponHit` | Shows what a hit looks like where it lands, by the weapon that made it |
+
 ### [effect_spawns_and_flash_f2.c](effect_spawns_and_flash_f2.c)
 
 **File 2 only.**
 
 | Function | What it does |
 |---|---|
-| `Effect_SpawnForEnemy` | Starts the effects of an enemy's death or arrival, by its type |
-| `Effect_SpawnRolledFragment` | Starts a fragment, rolled from the eight of a set, that is thrown any way and falls |
-| `Task_FlickerLightThenFade` | Flickers a light until its character's motion comes to one of three, then fades it out over a third of a second and ends |
+| `Effect_SpawnForEnemy` | Starts the effects that go with an enemy, by its type |
+| `Effect_SpawnRolledFragment` | Starts a fragment, picked by chance from the eight of a set, that flies up and off in any direction, turning, then falls and fades |
+| `Task_FlickerLightThenFade` | Flickers a light while its character does the action it was made for (action 2, step 0x12) |
 
 ### [effect_spawns_by_kind_f2.c](effect_spawns_by_kind_f2.c)
 
@@ -224,9 +345,31 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Effect_SpawnAtBoneByKind` | Starts the effect of number n for its owner, at its place from a bone; effects 10 and 14 are left out online under rule 1 |
-| `Effect_SpawnTintedGlintInTurn` | Starts one of three glints by chance at a place, tinted, and works out how long until the next of three turns |
-| `Char_SetPulseLight` | Lights a character brighter and darker again over 14 frames, in the colour of its pulse |
+| `Effect_SpawnAtBoneByKind` | Starts the casing that a fired weapon throws out, at its place on the weapon |
+| `Effect_SpawnTintedGlintInTurn` | Starts one of three glints, picked by chance, at a place, tinted, and says how long to wait for the next one |
+| `Char_SetPulseLight` | Lights a player brighter and then darker again over 14 frames, after they use a healing item or take a hit: the room's light with the colour of the pulse added |
+
+### [effect_start_from_table_f1.c](effect_start_from_table_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_StartFromTable` | Starts the effect with this number in the effect table: its parts, with their models and tracks, at a place, turned, and on the thing it follows if there is one |
+
+### [effect_start_from_table_f2.c](effect_start_from_table_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_StartFromTable` | Starts the effect with this number in the effect table: its parts, with their models and tracks, at a place, turned, and on the thing it follows if there is one |
+
+### [effect_step_splash_pieces.c](effect_step_splash_pieces.c)
+
+| Function | What it does |
+|---|---|
+| `Effect_StepSplashPieces` | Moves the pieces of a splash one frame |
 
 ### [effect_texture_offsets_and_spinners.c](effect_texture_offsets_and_spinners.c)
 
@@ -235,6 +378,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Effect_SampleTextureOffsets` | Gives a scene effect its picture shift for this frame |
 | `Effect_SpawnSurfaceEffectAtBone` | Starts surface effect kind (dust, a splash) on the floor under one joint of a model's skeleton (a moving point of the model, number node) |
 | `Effect_UpdateFallingSpinner` | Runs one frame of a falling, spinning effect: it waits a random 0 to 4 frames, then turns by a fixed random step (up to 0x800 of 0x10000 a turn a frame) while ... |
+| `Effect_UpdateBloodPool` | Runs one frame of the blood under an enemy that has gone down (the tentacle tip and enemy type 30): effect 0x74, which spawn_linked_effects_72_73_74 lays flat ... |
 | `Effect_UpdateTrailAfterParent` | Runs one frame of a trail: while the effect it follows is alive and of kind 15 (0xF) it copies that effect's turn and place (its matrix, a grid of numbers that ... |
 | `Effect_UpdateSimple` | Runs one frame of a simple effect: on its first frame it is placed at its offset (with a random heading when the effect's switch 0x80, "turn at random", is ... |
 | `Effect_UpdateThenFadeOnEventFlag` | Runs one frame of an effect that stays until a story flag is set |
@@ -246,6 +390,23 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Effect_UpdateFogFlash` | Runs the room flash for one frame |
+
+### [effect_update_room_motion_track_f1.c](effect_update_room_motion_track_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `turn_part` | Turns a part with its effect |
+| `Effect_UpdateRoomMotionTrack` | Runs a drop of the liquid an enemy spits (Effect_SpawnThrownLiquid makes five): it moves on and falls, with its parts moving by their tracks, until it meets ... |
+
+### [effect_update_thrown_casing_f2.c](effect_update_thrown_casing_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_UpdateThrownCasing` | Lets a casing fly out of a weapon and turn for 45 frames |
 
 ### [effect_update_with_sound_f2.c](effect_update_with_sound_f2.c)
 
@@ -272,8 +433,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Eff_SamplePieceChannels` | Samples every type-11 channel of a piece's track list at the effect's frame as 1 - value / 16 into scale |
 | `Eff_StepFacingParts` | Frees a facing effect when its lifetime ends, otherwise samples its parts and offsets their yaw by camera angle |
 
-Drafts that do not match the game yet: `Effect_SpawnCharacterSplashes`.
-
 ### [effects_f2.c](effects_f2.c)
 
 **File 2 only.**
@@ -297,9 +456,18 @@ Drafts that do not match the game yet: `Effect_SpawnCharacterSplashes`.
 
 | Function | What it does |
 |---|---|
-| `Effect_HitOnRandomBodyPart` | Shows a hit: its effect at one of four bones picked by the hit's motion, turned to who did it |
 | `Effect_UpdateStepSplashes` | Splashes at five bones of an enemy whenever one goes into the water, or moves fast in it, but not more often than every half second |
 | `Effect_UpdateHeldSpray` | Keeps a spray at the muzzle of what a character holds, in four turns, and ends when the character stops |
+
+### [effects_weapon_hit_and_shock_f2.c](effects_weapon_hit_and_shock_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `NextRandom` | The next number of a row of random ones, by the one before |
+| `Effect_SpawnWeaponHit` | Shows what a hit looks like where it lands, by the weapon that made it |
+| `Effect_SpawnShockSparks` | Lets sparks fly round a body, or round a spot when there is no body: one big flash and up to eight small ones about it |
 
 ### [landing_effects_f2.c](landing_effects_f2.c)
 
@@ -308,5 +476,38 @@ Drafts that do not match the game yet: `Effect_SpawnCharacterSplashes`.
 | Function | What it does |
 |---|---|
 | `RustedRods_SpawnLandingEffect` | Starts the effect a falling rusted rod sets off where it lands: in step 1 it counts its timer down (frames, 30 a second), then starts surface effect number 6 ... |
+
+### [smoke_cloud_on_character_f1.c](smoke_cloud_on_character_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Sparks_NextRandom` | The next number of a row of random ones, worked out from the one before |
+| `Effect_SpawnSmokeCloudOnChar` | Lets electric sparks fly round a character or an enemy that was shocked: one big flash (effect 0x8F) with a light, and up to twelve small ones (effect 0x90) at ... |
+
+### [task_pin_part_to_target_head_f2.c](task_pin_part_to_target_head_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `part_of` | A bone of a model |
+| `set_part_pos` | Puts a bone of a model at a place |
+| `Task_PinPartToTargetHead` | Keeps a part of an enemy on the head of the one it holds, as long as motion 0x15F runs |
+
+### [timeline_pose_part.c](timeline_pose_part.c)
+
+| Function | What it does |
+|---|---|
+| `Timeline_PosePart` | Evaluates an actor's timeline pose from its keyframe (single key when endFrame is 0xFFFF, else quadratic Bezier position and linear degree-to-angle ... |
+
+### [traced_surface_mark_f1.c](traced_surface_mark_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_LeaveTracedMark` | Leaves a mark on what is behind someone who was hit |
 
 Made by `tools/signs.py`.

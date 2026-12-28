@@ -1298,7 +1298,7 @@ void play_side_motion_and_classify_collision(DrawObjFull *o) {
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         angle = o->act[1] == 0x82 ? 0xC000 : 0x4000;
         /* the side test (the long name is a raw label: it looks a short way to that side, turned by angle) */
-        switch (classify_rotated_side_offset_forward_probe_surface_bits_candidate(o, angle)) {
+        switch (Char_FindSideWallForRoll(o, angle)) {
         case 0: /* nothing in the way: keep moving */
             break;
         case 1: /* blocked: no move this frame */
@@ -2641,7 +2641,7 @@ void Char_PlayMotionAndUseUpItem(DrawObjFull *o) {
         break;
     case 2:
         if (Motion_PassesFrame(o, 0, 16.0f, 1.0f)) { /* frame 16: use up what he carries (the helper's long label) */
-            consume_actor_content_one_nine_eight_with_parameterized_instance_paths_candidate(o, 0);
+            Char_ThrowItem198(o, 0);
             o->act[2] = 0xA;
         }
         /* runs on into piece 0xA */

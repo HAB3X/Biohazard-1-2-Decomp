@@ -67,9 +67,24 @@ void Dialog_Close(s32 yes) {
    Versions: Japanese; not in File 1's PAL release. */
 void Form_SetLoginId(u8 *id) {
     strcpy(gBrowserState->formLoginId, (char *)id);
+#if defined(NETFRONT_REGIONAL) && defined(VERSION_F2)
+    /* the US and PAL discs also keep the id outside the browser's work, for the game's own use */
+    {
+        extern char D_us_008A6950[];
+        void *plMemset(void *dst, int c, int n);
+
+        if (id == 0 || id[0] == 0) {
+            return;
+        }
+        gBrowserState->menuReached = 0;
+        plMemset(D_us_008A6950, 0, 0x10);
+        strcpy(D_us_008A6950, (char *)id);
+    }
+#else
     if (id != 0 && id[0] == 0) {
         return;
     }
+#endif
 }
 
 /* Opens a dialog box of the given kind (BDLG_KIND_*) with the choice cursor on the given line, hides the pointer and

@@ -139,8 +139,12 @@ void Browser_StartFirstPage(void) {
     memset(gBrowserState->field3, 0, 0x11);
     gBrowserState->unk32 = 0;
     gBrowserState->menuReached = 0;
+#if defined(NETFRONT_REGIONAL) && defined(VERSION_F2)
+    strncpy((char *)gBrowserState->loginId, gDefaultLoginId, 0x10);
+#else
     strncpy((char *)gBrowserState->loginId, gDefaultLoginId, 0xA);
     strncpy((char *)gBrowserState->password, gDefaultPassword, 8);
+#endif
     gBrowserState->page = PAGE_LOAD_NONE;
     gBrowserWork->dlgInputState = BDLG_INPUT_IDLE;
     /* Clear to black (render state 0x14, colour 0xFF000000), then start running pages. */

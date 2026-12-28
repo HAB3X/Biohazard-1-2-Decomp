@@ -11,6 +11,18 @@
    Games: Both games.
    Versions: Japanese. */
 void ResultScreen_DrawEventList(void) {
+#ifdef VERSION_F1_US
+    /* match: the disc's code needs this order of the locals */
+    s16 *pos;
+    s32 item;
+    s32 i;
+    s32 x;
+    s32 y;
+    s32 end;
+    u8 *name;
+    char text[64];
+    s32 page;
+#else
     char text[64];
     s32 item;
     s32 i;
@@ -30,6 +42,7 @@ void ResultScreen_DrawEventList(void) {
     char **texts;
 #else
     s32 page;
+#endif
 #endif
 
     /* The shared frame and this page's panels; an arrow up when events are above, down when more are below. */

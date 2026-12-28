@@ -4,6 +4,7 @@
    Versions: Japanese. */
 
 #include "common.h"
+#include "script_args.h"
 #include "enemy_zone.h"
 
 /* Room script instruction 0x167 (359): sets a flag when enemies are inside a zone. A zone is a box drawn in the room;
@@ -24,11 +25,11 @@ s32 Scr_SetFlagWhenEnemiesInZone(u32 *args) {
     Enemy *enemy;
     s32 found;
 
-    id = args[0];
-    scene = args[1];
-    flag = args[2];
-    group = args[3];
-    all = args[4];
+    id = SCR_NEXT(args, 0);
+    scene = SCR_NEXT(args, 1);
+    flag = SCR_NEXT(args, 2);
+    group = SCR_NEXT(args, 3);
+    all = SCR_NEXT(args, 4);
 
     /* no zones in the room at all */
     if (gFreeZoneCount == 0x80) {

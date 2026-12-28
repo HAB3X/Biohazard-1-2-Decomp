@@ -32,6 +32,6 @@ extern u8 D_00740A31[][2];          /* per character: how many items fit */
 extern u8 gItemSelecting[];
 
 void draw_local_extra_storage_icon();
-void draw_item_icon_entry(s32 unused, s32 x, s32 y, IconEntry *e, s32 unused2, s32 mode);
+void draw_item_icon_entry(s32 column, s32 x, s32 y, InvCell *cell, s32 chosen, s32 mode);
 
 #endif

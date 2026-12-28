@@ -9,6 +9,7 @@
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/types_4.h"
 #include "capcom/sk_g.h"
 #include "netwk_front.h"
@@ -17,6 +18,9 @@
 #include "netwk_lobby_screens.h"
 #include "room_list_and_entry_widgets_decls.h"
 #include "engine_maths_decls.h"
+
+/* Used by the US and PAL code below only. */
+void switch_front_subscreen(s8 *w, s32 how);
 
 void update_room_scenario_icon();
 void RoomList_RowMarkerWidgetCb();
@@ -219,7 +223,7 @@ void RoomList_DrawRow(NetWidget *w) {
                 }
 #ifndef VERSION_F2
                 count = cnLbc_CheckInFloorOrder(1);
-                length = strlen(line->text) + 8;
+                length = strlen(line->text) + F1_US(8, 0x13);
                 width = line->size / 2 * length;
                 sprintf(buf, D_005FA4C0, count);
                 draw_lobby_text(line->x + width, line->y, line->align, buf);
@@ -322,13 +326,19 @@ void cnLBS_Get_RoomPasswordInfo(u16, u8 *);
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void consume_room_browse_results(NetResult res) {
+void consume_room_browse_results(NET_RES(res)) {
+    NET_RES_TAKE(res)
+#ifdef VERSION_F1_US    /* match: US File 1 reads the second byte where it is used */
+#define BROWSE_SUB res.unk1[0]
+#else
+#define BROWSE_SUB sub
     s8 sub = res.unk1[0];
+#endif
 
     if (gNetFront[0] != 6 && (u8)(u8)gNetFrontAwaitedRequest[0] == BY_GAME(8, 9)) {
         /* Still running: show or move the progress bar. */
         if (res.val == 2) {
-            switch ((s8)sub) {
+            switch ((s8)BROWSE_SUB) {
             case 10: {
                 s32 count;
 
@@ -362,11 +372,17 @@ void consume_room_browse_results(NetResult res) {
             request_modal_close_by_id_or_all_marker(0x4C);
             progress_gauge_dismiss();
         } else {
+#ifdef VERSION_F1_US    /* US File 1 closes the notice and goes back to the first screen */
+            request_modal_close_by_id_or_all_marker(0x4C);
+            gNetFrontAwaitedRequest[0] = 0;
+            switch_front_subscreen(gNetFront, 0);
+#else
             /* Failed: keep the server's message. */
             gNetFrontAwaitedRequest[0] = 0;
             gNetFrontStep2[0] = 0;
             gNetFrontStep[0]++;
             cnLBS_Get_ServerMessage(gNetFrontServerMessage);
+#endif
         }
     }
 }
@@ -515,7 +531,7 @@ void place_scenario_icon_in_config(NetWidget *w) {
             w->drawn = 0;
         }
         if ((s = resolve_profile_record_name(*(s8 *)gLobbyDialogGrow)) != 0) {
-            w->x = strlen(s) * 10 + 0x84;
+            w->x = SHOWN_LENGTH(s) * 10 + 0x84;
             w->y = 0x6C;
             w->pic = (s8)read_profile_record_byte_one_when_valid(*(s8 *)gLobbyDialogGrow)
                     + BY_GAME(0x5F, 0x63);
@@ -688,7 +704,7 @@ void draw_room_entry_page(NetWidget *w) {
     } else {
         ui_draw_set_color(0);
     }
-    draw_lobby_text(0x11C, 0x16E, 0, D_005DE1F0[0][0]);
+    draw_lobby_text(JP_US(0x11C, 0x125), 0x16E, 0, D_005DE1F0[0][0]);
 }
 
 /* The room entry dialog's frames, by the widget's channel: 0 the frame on the room making screen's cursor line (its
@@ -1119,3 +1135,6 @@ s32 lookup_id_to_index(s32 id) {
     }
     return i;
 }
+
+/* A text this file uses. */
+char D_005FA508[] = "%s%s";

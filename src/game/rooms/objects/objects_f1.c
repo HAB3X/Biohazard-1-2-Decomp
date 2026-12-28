@@ -3,8 +3,6 @@
 
    - Grid_BuildFootprintQuad: the four corners of the floor an object covers.
    - Grid_Disable: takes an object out of the room (a room script does it).
-   - Grid_RebuildOccupancy (a NON_MATCHING draft; grid_occupancy_f1.c has the matching one): which grid squares
-     characters stand on.
    - Grid_EntryHalfHeight and Grid_ExitHalfHeight: how high a player climbs onto an object, or down from one.
 
    Games: File 1 only.
@@ -32,14 +30,7 @@ RoomExtraSlot *Grid_FindById(s8 id);
 void Model_ClearSlotFlag(u8 n);
 s32 Zone_Free();
 s32 ItemActor_Free(void *o);
-extern FootprintOffsets D_006E5880;     /* the eight points around an actor that count as its footprint (x, z) */
-extern u32 D_00710C00[][3];             /* the grid's squares taken this frame: 96 rows of 96 bits, one per square */
-extern u32 D_00711080[96][3];           /* the grid's squares the room itself takes */
 extern f32 D_00395EA4[];                /* the height of the grid's floor, in game units */
-extern u8 gPlayers[8][0x10E0];
-extern u8 gNpcPool[10][0x1170];
-extern u8 gEnemyPool[50][0xD90];
-s32 Grid_GetCell(s32 *xy, f32 *pos);
 
 /* Byte 1 of each room object kind's row (gRoomObjTypes is 8 bytes a row, at 0x00716000): how many players may
    stand on an object of that kind at once. */
@@ -137,63 +128,6 @@ void Grid_Disable(s8 id) {
     }
     Grid_AddAllCollision();
 }
-/* NOT USED BY THE BUILD: grid_occupancy_f1.c has the matching Grid_RebuildOccupancy. This draft is the same
-   function with other loop pointers: the same 258 compiled instructions, but 25 differ, as the loop counters and the
-   footprint's pointers end up in other places the compiler keeps numbers in.
-   MARK_OCCUPIED_CELLS: marks the grid squares under one character's footprint (eight points round it), when it
-   stands on the grid's floor level, in D_00710C00 (the squares taken this frame; 96 rows of three 32-bit words, square
-   c being mark c % 32 of word c / 32). */
-#ifdef NON_MATCHING
-#define MARK_OCCUPIED_CELLS(o)                                                                  \
-    if ((o)->active != 0 && (o)->visible != 0 &&                                                \
-        (s32)(1.0f + ((o)->pos[1] - D_00395EA4[0])) / 50 == 0) {                                \
-        pz = &(o)->pos[2];                                                                      \
-        px = &(o)->pos[0];                                                                      \
-        for (k = 0; k < 8; k++) {                                                               \
-            probe[0] = *px + offsets.v[k][0];                                                   \
-            *probeZ = *pz + offsets.v[k][1];                                                   \
-            if (Grid_GetCell(cell, probe) != 0) {                                            \
-                D_00710C00[cell[0]][*column >> 5] |= 1 << (*column & 0x1F);                     \
-            }                                                                                   \
-        }                                                                                       \
-    }
-
-/* Which grid squares are taken: the room's own (D_00711080, copied in: 0x480 bytes, 96 rows of 12), then every square
-   a player, NPC or enemy stands on (MARK_OCCUPIED_CELLS). The draft of the function in grid_occupancy_f1.c, which says
-   when the game runs it.
-   What the player sees: a box will not slide into a person standing in its way.
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
-void Grid_RebuildOccupancy(void) {
-    FootprintOffsets offsets = D_006E5880;
-    s32 i;
-    s32 cell[2];
-    f32 *probeZ;
-    s32 k;
-    f32 *pz;
-    f32 probe[3];
-    s32 *column;
-    f32 *px;
-
-    memcpy(D_00710C00, D_00711080, 0x480);
-    i = 0;
-    probeZ = &probe[2];
-    column = &cell[1];
-    for (; i < 8; i++) {
-        Occupant *o = (Occupant *)gPlayers[i];
-        MARK_OCCUPIED_CELLS(o)
-    }
-    for (i = 0; i < 10; i++) {
-        Occupant *o = (Occupant *)gNpcPool[i];
-        MARK_OCCUPIED_CELLS(o)
-    }
-    for (i = 0; i < 50; i++) {
-        Occupant *o = (Occupant *)gEnemyPool[i];
-        MARK_OCCUPIED_CELLS(o)
-    }
-}
-#endif
 
 /* How far player t climbs to get onto room object id: half the steps (of 50 game units) from t's level up to the
    object's top (d). Offline (is_session_submode_1_or_2 answers 0: not an online game) it also counts one more player

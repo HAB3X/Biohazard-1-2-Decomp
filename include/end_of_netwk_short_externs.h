@@ -51,8 +51,8 @@ int cnLBS_Read_RoomRuleAllocation(int room, int cb);
 int cnLBS_Set_RoomProperty(int property, int cb);
 int snapshot_area_data_block();
 s32 create_slot_sm_arm();
-void func_005D3010(NetResult);
-void RoomRules_OnResult(NetResult);
+void func_005D3010(NET_RES_T);
+void RoomRules_OnResult(NET_RES_T);
 void func_005D3170(void);
 void func_005D31C0(void);
 void QuickEntry_OnRoomMadeAnswer(void);            /* File 2's answers for the same two requests */

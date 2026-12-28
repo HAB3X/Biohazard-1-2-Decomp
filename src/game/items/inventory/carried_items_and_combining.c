@@ -773,7 +773,7 @@ void Char_ConsumeItemById(DrawObjFull *o, u16 item) {
     }
     /* The four hand slots. */
     for (i = 0; i < 4; i++) {
-        id = ((u8 *)o)[0xC84 + i];
+        id = ((u8 *)o)[CHR(0xC84) + i];
         if (id != 0) {
             it = &gRoomItems[id];
             if (it->itemId == item) {
@@ -784,9 +784,9 @@ void Char_ConsumeItemById(DrawObjFull *o, u16 item) {
         }
     }
     /* Yoko's extra slots (character 6). */
-    if (((u8 *)o)[0xB98] == 6) {
+    if (((u8 *)o)[CHR(0xB98)] == 6) {
         for (i = 1; i < 32; i++) {
-            id = ((u8 *)o)[0xC88 + i];
+            id = ((u8 *)o)[CHR(0xC88) + i];
             if (id != 0) {
                 it = &gRoomItems[id];
                 if (it->itemId == item) {

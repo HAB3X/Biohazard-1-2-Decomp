@@ -14,6 +14,9 @@
 #include "engine_starting_up_types.h"
 #include "syssave.h"
 
+/* Used by the US and PAL code below only. */
+extern u32 gSpareArena;         /* what is left of the small arena; nothing reads it */
+
 s32 flGetFrame(u32 *mark);
 #define init_new_game_state func_001AE160 /* the symbol lists' name for it */
 void init_new_game_state(void);
@@ -54,7 +57,13 @@ void clear_heap_checkpoints(void) {
    Games: File 1 only.
    Versions: Japanese. */
 void clear_session_settings(void) {
+#if defined(VERSION_F1_PAL)
+    memset(&gOptions, 0, 0xF4);
+#elif defined(VERSION_F1_US_V2_00)
+    memset(&gOptions, 0, 0xF0);
+#else
     memset(&gOptions, 0, 0xE0);
+#endif
     clear_heap_checkpoints();
 }
 
@@ -159,6 +168,17 @@ void initialize_small_unaligned_bump_arena(u32 base, u32 size) {
 u32 alloc_small_arena_bytes(u32 size) {
     GameInitArena *a = &gSmallArena;
     u32 p = 0;
+
+#ifdef VERSION_F1_PAL
+    if (size == -1) {
+        size = a->left;
+        if (size != 0) {
+            p = a->base + a->used;
+            a->used += size;
+            a->left = 0;
+        }
+    } else
+#endif
 
     if (a->left >= size) {
         p = a->base + a->used;
@@ -367,14 +387,29 @@ void allocate_game_system_memory(void) {
     D_00313824[0] = gScreenWorkMem[0] + 0x8000;
     D_003065F0[0] = gOptionsWorkMemory[0];
     D_00313820[0] = D_003065F0[0] + 0x180000;
+#ifdef VERSION_F2_PAL
+    gDictionaryBuffer[0] = ((u32)malloc(0xF7000 + 0x3F) + 0x3F) & ~0x3F;
+#else
     /* Step 5: the dictionary buffer, its start moved up to a 64-byte boundary. Step 6: the rest. */
     gDictionaryBuffer[0] = ((u32)malloc(0x110000 + 0x3F) + 0x3F) & ~0x3F;
+#endif
     start_new_game_state();
+#ifndef VERSION_F2_PAL
     Build_MakeStamp();
+#endif
     PatchInitCS();
+#if !defined(VERSION_F2_US) && !defined(VERSION_F2_PAL)
     func_001AC0C0();
+#endif
 }
 #else
+#ifdef VERSION_F1_PAL
+#define MAIN_ARENA_SIZE 0x6C0000
+#define DICTIONARY_SIZE 0x100000
+#else
+#define MAIN_ARENA_SIZE 0x5C0000
+#define DICTIONARY_SIZE 0x110000
+#endif
 /* Start-up of the game's systems: resets the frame counter, the pads and the session, takes the systems' 5.75 MB block
    (0x5C0000) from the heap and clears it, cuts its first 2.25 MB into areas (each kept in a field of the record
    D_003065D8, named by its address: the clay buffer, the screen work, the message pack, the main load buffer and the
@@ -396,8 +431,8 @@ void allocate_game_system_memory(void) {
     flSetFPS(1);
     /* Step 2: the systems' block, taken under a checkpoint and cleared; the work memory starts 2.25 MB in. */
     push_front_arena_checkpoint(D_0023BB68);
-    D_003065D8.a3065E0 = alloc_front_arena_bytes(0x5C0000);
-    memset((void *)D_003065D8.a3065E0, 0, 0x5C0000);
+    D_003065D8.a3065E0 = alloc_front_arena_bytes(MAIN_ARENA_SIZE);
+    memset((void *)D_003065D8.a3065E0, 0, MAIN_ARENA_SIZE);
     D_003065D8.a3065D8 = D_003065D8.a3065E0;
     D_003065D8.a3065DC = D_003065D8.a3065E0 + 0x240000;
     /* Step 3: cut the first 2.25 MB into areas, one after the other (the first is the clay buffer, the models'
@@ -419,6 +454,9 @@ void allocate_game_system_memory(void) {
     D_003065D8.a306628 = alloc_small_arena_bytes(0x4000);
     D_003065D8.a306634 = alloc_small_arena_bytes(0xC000);
     D_003065D8.a306638 = alloc_small_arena_bytes(0x5400);
+#ifdef VERSION_F1_PAL
+    gSpareArena = alloc_small_arena_bytes(-1);
+#endif
     /* Step 4: places inside the areas already cut. */
     D_003065D8.a306604 = D_003065D8.a3065F4 + 0x8000;
     D_003065D8.a3065F0 = D_003065D8.a3065DC;
@@ -426,10 +464,12 @@ void allocate_game_system_memory(void) {
     D_003065D8.a306610 = D_003065D8.a3065DC + 0xA0000;
     /* Step 5: the dictionary buffer, its start moved up to a 64-byte boundary (and one more place). Step 6: the
        rest. */
-    D_003065D8.a306630 = ((u32)malloc(0x110000 + 0x3F) + 0x3F) & ~0x3F;
+    D_003065D8.a306630 = ((u32)malloc(DICTIONARY_SIZE + 0x3F) + 0x3F) & ~0x3F;
     D_003065D8.a306620 = (u32)((u8 *)D_003065D8.a306610 + 0x18000);
     init_new_game_state();
+#ifndef VERSION_F1_PAL
     Build_MakeStamp();
     PatchInitCS();
+#endif
 }
 #endif

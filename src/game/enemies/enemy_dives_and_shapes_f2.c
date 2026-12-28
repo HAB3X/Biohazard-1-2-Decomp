@@ -124,7 +124,7 @@ void Enemy_ChangeShape(ActorF2 *o, u8 shape) {
 }
 
 /* Goes back to a set spot for 15 seconds, turning to it as it walks (motions 2 and 3); there, or when the time is up,
-   it goes on as func_0070D990 decides.
+   it goes on as Enemy44_ChooseNextStep decides.
    File 2 only. */
 void Enemy_StepGoBackToSpot(ActorF2 *o) {
     f32 dx;
@@ -143,7 +143,7 @@ void Enemy_StepGoBackToSpot(ActorF2 *o) {
         dz = D_00750850[0].z - o->pos[2];
         dist = Math_SafeSqrt(dx * dx + dz * dz);
         if ((--o->timer1 < 0 || dist < 200.0f) && (s8)func_0070F8F0(o) != 0) {
-            func_0070D990(o);
+            Enemy44_ChooseNextStep(o);
         } else if (o->motion == 2 || o->motion == 3) {
             o->rot[1] += S16_ClampAbs(Geom_HeadingTo(o->pos, &D_00750850[0].x) - o->rot[1], o->unkBF6);
         }

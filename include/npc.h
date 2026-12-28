@@ -14,6 +14,9 @@ typedef struct Npc {
         Person person;               /* and every person (character or NPC) */
         struct {
 #include "actor_fields.h"
+#ifdef VERSION_F1_PAL
+#define PAL_CHARACTER
+#endif
 #include "person_fields.h"
     u8 unk_DA2[6];
     u8 unkDA8;                       /* 0xDA8 / 0xDAC */
@@ -51,6 +54,10 @@ typedef struct Npc {
     union {
         f32 f2_unkFF4;
         u8 f2_unkFF4Byte; /* 0xFF4: 0xFF for a new one */
+        struct {
+            u8 pad_FF4[1];
+            s8 f2_unkFF5;            /* 0xFF5: File 1's unkFD7: 1 for a message's extra person, 0 for the others */
+        };
     };
 #endif
     f32 followDistance;              /* 0xFD8 / 0xFF8: how near it follows */

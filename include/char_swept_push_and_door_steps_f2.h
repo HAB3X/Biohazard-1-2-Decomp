@@ -9,14 +9,14 @@
 #include "row_views_f2.h"
 #include "effect.h"
 
-/* The motions of a kind of weapon, by the character's condition. */
+/* The motions of a hold style (how a weapon is held), by how high the character aims. */
 typedef struct {
     s16 id[16];
 } WeaponMotionIds;
 
-extern f32 D_002491B4;
+extern f32 kGpTwoPi;           /* a full turn, in radians: an angle of 0x10000 */
 extern u8 gOptionsHalfRate[];
-extern WeaponRowKind D_006E5945[];
+extern WeaponRowKind D_006E5945[];  /* per weapon: how it is held */
 extern RoomObjRec gRoomObjects[];
 extern MotRef D_00718ED0[];
 extern const char D_00752B48[];
@@ -61,7 +61,7 @@ s32 printf(const char *fmt, ...);
 void func_0068AA90(u8 idx, u8 bit);
 f32 func_0068B270(u8 idx);
 s32 is_session_up();
-void func_005A5000(DrawObjFull *o, MotRef *ref, f32 b, f32 c, s32 a);
+void Char_ApplyMotionRefToLayers(DrawObjFull *o, MotRef *ref, f32 b, f32 c, s32 a);
 
 void Char_StepSweptOff(DrawObjFull *o);
 void Char_SendPushRequestAndStandF2(DrawObjFull *o);
@@ -69,7 +69,7 @@ void Char_EndPushF2(DrawObjFull *o);
 void Char_StepHitByOwnDoor(DrawObjFull *o);
 void Char_StepGoIntoHiding(DrawObjFull *o);
 void Char_StepClimbOffRoomModel(DrawObjFull *o);
-void Char_StartWeaponKindMotion(DrawObjFull *o, s32 how);
+void Char_StartAimWalkMotion(DrawObjFull *o, s32 how);
 void Char_KeepOffWallAhead(DrawObjFull *o);
 u8 Char_FindSideOfRoomModel(DrawObjFull *o, s16 side);
 

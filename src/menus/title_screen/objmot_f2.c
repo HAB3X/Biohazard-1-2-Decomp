@@ -175,7 +175,11 @@ u8 blend_motion_track(DrawObjFull *o, u16 layer) {
        (0 to 1). */
     l->blendPos += l->blendStep;
     w = plFCVFcurveInterpolateHermite(l->blendPos, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f);
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    inv = 1.0f - w;
+#else
     inv = 1.0 - w;
+#endif
     /* Mix the bones. */
     if (*(void **)m[1] != NULL) {
         flBlendMotionEx(((ModelMotion *)m[0])->anim, *(void **)m[1], layer, w, inv);
@@ -766,6 +770,9 @@ s32 load_motion_file(void) {
     s32 size;
     s32 i;
     s32 *head;
+#ifdef VERSION_F2_PAL
+    s32 *data;
+#endif
 
     if (gCollectionWork->motionLoaded != 0) {
         return 1;
@@ -786,8 +793,14 @@ s32 load_motion_file(void) {
                12 hold 0xC8 (200) motions in eight groups. */
             for (i = 0, o = gCollectionWork->objs; i < 5; i++, o++) {
                 head = (s32 *)gCollectionWork->loadBuffer;
+#ifdef VERSION_F2_PAL
+                data = head;
+                ((u8 *)o->motions[0])[0] = *data++;
+                ((u8 *)o->motions[0])[1] = *data++;
+#else
                 ((u8 *)o->motions[0])[0] = head[0];
                 ((u8 *)o->motions[0])[1] = head[1];
+#endif
                 o->layerCount = ((u8 *)o->motions[0])[1];
                 switch (gCollectionWork->modelFile) {
                 case 0:
@@ -797,12 +810,21 @@ s32 load_motion_file(void) {
                 case 6:
                 case 8:
                 case 10:
+#ifdef VERSION_F2_PAL
+                    decode_motion_groups_20(head, o->motions[0], data, size, 0);
+#else
                     decode_motion_groups_20(head, o->motions[0], head + 2, size, 0);
+#endif
                     break;
                 case 1:
                 case 4:
                 case 7:
+#ifdef VERSION_F2_PAL
+                    data += 0x28;
+                    decode_motion_groups_20(head, o->motions[0], data, size, 0);
+#else
                     decode_motion_groups_20(head, o->motions[0], head + 0x2A, size, 0);
+#endif
                     break;
                 case 11:
                 case 12:
@@ -1109,8 +1131,19 @@ s32 Viewer_SetUpCharacter(DrawObjFull *o) {
     flSetRenderState(RS_UV_SCROLL, 1);
     flSetRenderState(RS_CULL, 0);
     flSetRenderState(RS_SPECULAR, 0);
+#ifdef VERSION_F2_PAL
+    switch (gCollectionWork->unkD2) {
+    case 0:
+        break;
+    default:
+#else
     if (gCollectionWork->unkD2 != 0) {
+#endif
+#ifdef VERSION_F2_PAL
+        goto failed;
+#else
         return -1;
+#endif
     }
     /* Load the model, clear the motion tracks (0x180 bytes, 384, from byte 0x1E4: twelve tracks of 32 bytes) and show
        every part but part 1. */
@@ -1128,7 +1161,15 @@ s32 Viewer_SetUpCharacter(DrawObjFull *o) {
        the first motion the model has. */
     gCollectionWork->motion = gCollectionWork->unkD2 == 6 ? 1 : 0x65;
     Viewer_StepMotion(-1, o);
+#ifdef VERSION_F2_PAL
+    flCompact();
     return 0;
+failed:
+    flCompact();
+    return -1;
+#else
+    return 0;
+#endif
 }
 
 /* Raises a value to low when it is below it. Viewer_UpdateCamera uses it to stop the camera at its limits.
@@ -1211,7 +1252,7 @@ void Viewer_ResetCharacter(DrawObjFull *o) {
     o->flags &= 0xFA9DFFFF;
     update_viewer_character(o);
     o->hasTarget = 0;
-    o->unk10A9 = 0;
+    o->pushedBack = 0;
     o->status |= 0x10000000;
     D_00491359[0] = 0;
     scale_viewer_first_block(o);

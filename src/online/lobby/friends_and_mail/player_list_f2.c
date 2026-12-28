@@ -7,6 +7,7 @@
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
 #include "netwk_f2.h"
@@ -24,7 +25,14 @@
 
 /* one player of the player list (D_005FE6C0) and of the shown copy (gPlayerListShown) */
 typedef struct {
+#if defined(NETFRONT_REGIONAL)
+    char name[0x14];                /* the US and PAL discs: the name, then the 16-byte player id */
+    char id[0x14];
+#define SEEN_ID(p) ((p)->id)
+#else
     char name[0x20];                /* the player id (8 bytes), then the name at 0xC */
+#define SEEN_ID(p) ((p)->name)
+#endif
     u32 key;                        /* 0x20: D_0062E210 when the player was last seen */
     u32 flag;                       /* 0x24: bit 0 set by the player, bit 7 that it changed */
 } F2SeenPlayer; /* 0x28 */
@@ -60,6 +68,9 @@ void PlayerList_Leave(NetF2Work *w) {
     s32 j;
     F2SeenPlayer *f;
     F2SeenPlayer *e;
+#if defined(NETFRONT_REGIONAL)
+    char *id;
+#endif
     u32 *flag;
 
     w->unk1 = 0;
@@ -72,9 +83,12 @@ void PlayerList_Leave(NetF2Work *w) {
     for (i = 0; i < 100; i++) {
         e = &gPlayerListShown[i];
         if (*(flag = &e->flag) & 0x80) {
+#if defined(NETFRONT_REGIONAL)
+            id = e->id;
+#endif
             f = D_005FE6C0;
             for (j = 0; j < 100; j++, f++) {
-                if (strncmp(f->name, e->name, 8) == 0) {
+                if (strncmp(SEEN_ID(f), F2_WEST(e->name, id), 8) == 0) {
                     f->flag = *flag & 0x7F;
                 }
             }
@@ -131,7 +145,7 @@ s32 PlayerList_Step(F2PlayerView *d) {
         }
     }
     /* Cancel: leave. */
-    if (input_pressed(0x10) != 0) {
+    if (input_pressed(PAD_BACK) != 0) {
         request_bank12_sound_by_event(2);
         return 1;
     }
@@ -265,13 +279,13 @@ void PlayerList_Build(F2PlayerView *d) {
     s32 n;
 
     clear_overlay_callback_pool();
-    if ((w = allocate_first_free_overlay_callback()) != NULL) {
+    if ((w = (NetWidget *)allocate_first_free_overlay_callback()) != NULL) {
         w->inUse = 1;
         w->drawn = 1;
         w->pic = 0x13A;
         w->unk30 = 1;
         w->channel = 0;
-        if ((w = allocate_first_free_overlay_callback()) != NULL) {
+        if ((w = (NetWidget *)allocate_first_free_overlay_callback()) != NULL) {
             w->inUse = 1;
             w->drawn = 1;
             w->pic = 0x13B;
@@ -282,7 +296,7 @@ void PlayerList_Build(F2PlayerView *d) {
             }
             /* Each of the up to 7 lines: its mark at x 40 and the line's text widget. */
             for (i = 0; i < n; i++) {
-                if ((w = allocate_first_free_overlay_callback()) == NULL) {
+                if ((w = (NetWidget *)allocate_first_free_overlay_callback()) == NULL) {
                     return;
                 }
                 w->inUse = 1;
@@ -294,7 +308,7 @@ void PlayerList_Build(F2PlayerView *d) {
                 w->task = PlayerList_ShowRowMark;
                 w->index = i;
                 w->unk10 = d;
-                if ((w = allocate_first_free_overlay_callback()) == NULL) {
+                if ((w = (NetWidget *)allocate_first_free_overlay_callback()) == NULL) {
                     return;
                 }
                 w->inUse = 1;
@@ -304,7 +318,7 @@ void PlayerList_Build(F2PlayerView *d) {
                 w->unk10 = d;
             }
             /* The two widgets at the cursor's line, the menu and the header. */
-            if ((w = allocate_first_free_overlay_callback()) != NULL) {
+            if ((w = (NetWidget *)allocate_first_free_overlay_callback()) != NULL) {
                 w->inUse = 1;
                 w->drawn = 0;
                 w->pic = 0x6D;
@@ -312,7 +326,7 @@ void PlayerList_Build(F2PlayerView *d) {
                 w->channel = 0;
                 w->task = PlayerList_DrawCaptions;
                 w->unk10 = d;
-                if ((w = allocate_first_free_overlay_callback()) != NULL) {
+                if ((w = (NetWidget *)allocate_first_free_overlay_callback()) != NULL) {
                     w->inUse = 1;
                     w->drawn = 0;
                     w->pic = 0x6E;
@@ -396,7 +410,14 @@ void PlayerList_DrawLine(NetWidget *w) {
         ui_draw_set_size(0x12);
         ui_draw_set_color(0);
         sprintf(buf, f2_D_005F8C90, n + 1);
-        draw_lobby_text(w->x + 0x26, w->y + 7, 0, buf);
+        draw_lobby_text(w->x + F2_WEST(0x26, 0x21), w->y + 7, 0, buf);
+#if defined(NETFRONT_REGIONAL)
+        /* the US and PAL discs show one text only */
+        ui_draw_set_color(0x10);
+        memset(buf, 0, 0x40);
+        memcpy(buf, gPlayerListShown[n].id, 0x10);
+        draw_lobby_text(w->x + 0x70, w->y + 7, 0, buf);
+#else
         ui_draw_set_size(0x12);
         ui_draw_set_color(0x10);
         memset(buf, 0, 0x40);
@@ -406,6 +427,7 @@ void PlayerList_DrawLine(NetWidget *w) {
         memset(buf, 0, 0x40);
         memcpy(buf, gPlayerListShown[n].name + 0xC, 0x10);
         draw_lobby_text(w->x + 0xD8, w->y + 7, 0, buf);
+#endif
         len = (s16)strlen(buf); /* Code note: the length gets its own named value, as in the original. */
         x = w->x + 0xDE + len * 9;
         if (d->sel == w->index) {
@@ -429,10 +451,17 @@ void PlayerList_DrawLine(NetWidget *w) {
    Games: File 2 only.
    Versions: Japanese. */
 static inline void SeenName(F2SeenPlayer *e, char *id, char *name) {
+#if defined(NETFRONT_REGIONAL)
+    memset(e->name, 0, 0x14);
+    memset(e->id, 0, 0x14);
+    memcpy(e->name, id, 0x10);
+    memcpy(e->id, name, 0x10);
+#else
     memset(e->name, 0, 0xC);
     memset(e->name + 0xC, 0, 0x14);
     memcpy(e->name, id, 8);
     memcpy(e->name + 0xC, name, 0x10);
+#endif
 }
 
 #pragma push
@@ -455,7 +484,7 @@ s32 PlayerList_MarkSeen(char *id, char *name, s32 skip) {
     u32 latest;
     F2SeenPlayer *e;
 
-    if (strncmp(D_0062FC0C, id, 8) == 0) {
+    if (strncmp(D_0062FC0C, F2_WEST(id, name), 8) == 0) {
         return 0;
     }
     if (skip != 0) {
@@ -463,7 +492,7 @@ s32 PlayerList_MarkSeen(char *id, char *name, s32 skip) {
     }
     /* Already listed: note the time seen. */
     for (i = 0, e = D_005FE6C0; i < 100; i++, e++) {
-        if (strncmp(e->name, id, 8) == 0) {
+        if (strncmp(SEEN_ID(e), F2_WEST(id, name), 8) == 0) {
             e->key = D_0062E210[0];
             return e->flag != 0;
         }
@@ -560,7 +589,7 @@ void FriendRows_Build(u8 *owner, s32 kind) {
     NetWidget *o;
 
     for (d = D_0024AB00[kind]; d->kind >= 0; d++) {
-        o = allocate_first_free_overlay_callback();
+        o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == 0) {
             return;
         }
@@ -583,3 +612,9 @@ void FriendRows_Build(u8 *owner, s32 kind) {
     }
     enable_special_black_overlay_pass();
 }
+
+/* How far down the screen each of the list's seven lines is: for a row's mark and texts, for the glow behind the chosen
+   row, and for the cursor's captions. */
+s16 D_005E8118[7] = { 120, 152, 184, 216, 248, 280, 312 };
+s16 D_005E8128[7] = { 124, 156, 188, 220, 252, 284, 316 };
+s16 D_005E8138[7] = { 120, 152, 184, 216, 248, 280, 312 };

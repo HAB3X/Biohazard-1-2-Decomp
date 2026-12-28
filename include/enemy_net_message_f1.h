@@ -17,7 +17,7 @@ typedef union {
 
 /* The end of the record of an enemy that walks on walls: the way its floor faces. */
 typedef struct {
-    u8 unk0[0xD00];
+    u8 unk0[ENM(0xD00)];
     f32 way[3];         /* 0xD00 */
     u8 unkD0C[0xD16 - 0xD0C];
     s16 holdsTarget;    /* 0xD16: it has a player in its grip */
@@ -25,7 +25,7 @@ typedef struct {
 
 /* The end of a zombie's record. */
 typedef struct {
-    u8 unk0[0xD3F];
+    u8 unk0[ENM(0xD3F)];
     u8 hitByMessage;    /* 0xD3F: a message told of a hit */
     u8 unkD40[8];
     f32 placeBefore[3]; /* 0xD48 */

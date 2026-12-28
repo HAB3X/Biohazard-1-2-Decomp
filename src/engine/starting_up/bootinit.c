@@ -24,6 +24,9 @@
 #include "engine_starting_up_types.h"
 #include "afs_files_decls.h"
 
+/* Used by the US and PAL code below only. */
+void PatchInit(void);
+
 void load_texture_list_file(u32 arg, s32 id);
 char *build_texture_file_name(s32 id, u32 arg, s32 kind, s32 alt);
 
@@ -53,6 +56,22 @@ u8 gBackgroundColourPresets[16][3] = {
 };
 
 extern TexSlot gTextureCache[0x100];
+#if defined(VERSION_F1_PAL)
+#define SHARED_TEXTURES 2
+#define DEMO_WORK (void *)buf
+#define DEMO_FIRST_TEXTURE 0x121840
+#define UI_TEXTURES 4
+#elif defined(VERSION_F1_US)
+#define SHARED_TEXTURES 3
+#define DEMO_WORK gOptionsWorkMemory[0]
+#define DEMO_FIRST_TEXTURE 0x1E2740
+#define UI_TEXTURES 5
+#else
+#define SHARED_TEXTURES 3
+#define DEMO_WORK gOptionsWorkMemory[0]
+#define DEMO_FIRST_TEXTURE 0x1E2740
+#define UI_TEXTURES 3
+#endif
 #ifdef VERSION_F2
 #else
 /* File 1 only. */
@@ -539,6 +558,13 @@ void rescache_decref_and_free(TexSlot *t) {
     }
 }
 
+#ifndef VERSION_F2
+/* The base number for the pictures loaded next; -1 while none is set.
+   Games: File 1 only.
+   Versions: Japanese. */
+s32 gAssetKeyBase = -1;
+#endif
+
 /* Frees every cached texture but slot 0 (the demo screens' shared picture) and clears the base id. Run when a game or
    menu ends and its pictures are no longer needed.
    Name: worked out from what it does.
@@ -805,6 +831,9 @@ s32 UpdatePatch_LoadStep(void) {
             DP_r_no = 0;
             DP_cnt = 0;
         } else if (r < 0) {
+#ifdef VERSION_F1_US
+            PatchInit();
+#endif
             PatchInitCS();
             DR_NO_0 = 0;
             DP_end = -1;
@@ -872,7 +901,7 @@ void release_asset_key_range_from_pair_table(s32 n) {
    Games: File 1 only.
    Versions: Japanese. */
 void release_common_ui_keys(void) {
-    release_assets_by_key_range(1, 3);
+    release_assets_by_key_range(1, UI_TEXTURES);
     flCompact();
 }
 

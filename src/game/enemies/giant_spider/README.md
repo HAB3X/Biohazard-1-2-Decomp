@@ -28,7 +28,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GiantSpider_Attack` | Action 2, attacking: runs the attack step the spider is in, from jtbl_006FD110 (its list of attack steps): 0 spit (GiantSpider_SpitStep), 1 leap at the target ... |
 | `GiantSpider_SpitStep` | Action 2, step 0: while it has a target, the spider plays its spit motion (9) and at animation frame 16 spits a shot at the target; when the motion ends it ... |
 | `GiantSpider_LeapAtTargetStep` | Action 2, step 1: the spider leaps at its target |
-| `GiantSpider_SpitSlowStep` | Action 2, step 2: the spider's slower spit, from the ceiling: its other spit motion (0xB), the shot at animation frame 30 from the offset D_006FD168; then it ... |
+| `GiantSpider_SpitSlowStep` | Action 2, step 2: the spider's slower spit, from the ceiling: its other spit motion (0xB), the shot at animation frame 30 from the offset D_006FD168 (0, 20, ... |
 | `prepare_drop` | Starts the fall of a drop from a surface: no floor holds it, it now counts as on the floor (posture 0) and it turns away from the surface it left ... |
 | `tick_drop` | One frame of a drop's fall: it falls faster each frame until the time GiantSpider_SetFallTimer worked out runs out, then it is on its floor and plays the ... |
 | `finish_drop` | The end of a drop: when the landing motion ends it goes to action 4, step 1 (get up) alive, else step 2 (die) |
@@ -120,6 +120,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GiantSpider_ChaseStep` | Action 1, step 4: the spider chases its target with its walking motion, turning toward it at most 0x16C a frame (about 2 degrees; 0x10000 is a full turn), ... |
 | `GiantSpider_TurnToTargetStep` | Action 1, step 5: the spider turns on the spot toward its target, with the turning motion for that side (7 or 8), at most 0xCC a 60th of a second (about 1.1 ... |
 
+### [giant_spider_init_f1.c](giant_spider_init_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `GiantSpider_Init` | Action 0 of the giant spider: sets it up as it appears |
+
 ### [giant_spider_start_f2.c](giant_spider_start_f2.c)
 
 **File 2 only.**
@@ -135,6 +143,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `GiantSpider_Update` | Runs the giant spider for one frame |
+
+### [giant_spider_update_f2.c](giant_spider_update_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `GiantSpider_UpdateF2` | Runs it for a frame: its target, a hit, its action, how it moves and changes to another surface, and what it tells the others |
 
 ### [giant_spider_walk_and_die_f2.c](giant_spider_walk_and_die_f2.c)
 

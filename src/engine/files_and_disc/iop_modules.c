@@ -84,6 +84,9 @@ void set_up_hdd_driver_stack(void) {
             return;
         }
     }
+#ifdef VERSION_F2_PAL   /* no hard disk support: only the expansion bay, for the network adapter */
+    ps2HddPowerOffSet();
+#else
     if (load_and_start_iop_module(gAtadIrxPath, 0, NULL) < 0) {
         return;
     }
@@ -105,6 +108,7 @@ void set_up_hdd_driver_stack(void) {
 #endif
     /* Look for the game's files on the drive and compare their sizes; this sets gHddPartitionState. */
     check_game_file_sizes();
+#endif
 }
 
 /* load_and_start_iop_module: loads one driver program from the disc and starts it, for the hard disk set-up above (iop:

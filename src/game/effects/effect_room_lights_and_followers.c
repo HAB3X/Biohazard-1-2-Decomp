@@ -27,6 +27,7 @@
 #include "game_effects_decls.h"
 #include "game_effects_shared_types.h"
 #include "enums/actor_type.h"
+#include "effect_room_lights_and_followers_decls.h"
 
 extern u8 Effect_DrawQueuedPart[];
 Obj250L *Effect_AllocForId(s16 id);
@@ -52,7 +53,6 @@ typedef struct {
 } EffectRoomLight;            /* 0x30 */
 
 /* A part of a light, a group of parts and a key of one of its channels (a value and its frame). */
-
 
 typedef struct {
     s16 a;
@@ -167,7 +167,6 @@ typedef struct {
     EffectAnchorView *parent;
 } FollowView;
 void Effect_UpdateWithSound(Obj250L *e, void *parent);
-
 
 /* Starts effect number 34 (0x22; what it looks like is not known yet) at point at. It does so only in scenario 24
    (0x18; a number not in the game's list of scenario names) and only inside a room sound area (a part of the room
@@ -521,3 +520,17 @@ void Effect_WaitThenStart(Obj250L *e) {
         Effect_UpdateSimple(e);
     }
 }
+
+#ifndef VERSION_F2
+/* Effect_RunSparkStep's steps: start, move, end. */
+void (*jtbl_006D5BE8[3])(Thing *t) = {
+    (void (*)(Thing *t))Effect_InitSpark, (void (*)(Thing *t))Effect_UpdateDriftingFragment,
+    (void (*)(Thing *t))Effect_ReleaseCopyB,
+};
+
+/* Effect_RunOwnerEffectStep's steps: place it on its owner's joint, move, end. */
+void (*jtbl_006D81B8[3])(Thing *t) = {
+    (void (*)(Thing *t))Effect_PlaceOnOwnerJoint, (void (*)(Thing *t))Effect_UpdateParts,
+    (void (*)(Thing *t))Effect_ReleaseCopyC,
+};
+#endif

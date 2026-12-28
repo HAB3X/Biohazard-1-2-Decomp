@@ -56,14 +56,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
+| `Neptune_PickStartPosition` | Puts the hidden shark where its leap starts |
 | `Neptune_Flinch` | Action 3, steps 0 to 2: the shark flinches from a hit |
 | `Neptune_StartIdleAction` | Puts the shark in action 1 (move): step 0 (wait hidden) for kind 0, step 1 (swim the route) for the other kind |
 | `Neptune_StartIdleOrAttackAction` | Kind 0 (the shark that waits out of sight) goes back to waiting hidden (action 1, step 0); kind 1 (the one that swims a route) attacks (action 2, step 1: lunge ... |
 | `Neptune_TakeHit` | Answers a hit on the shark |
 | `Neptune_SendActionOnline` | (Online) tells the other players' machines what the shark is doing, when an action asked for that |
 | `Neptune_DieAndFloat` | Action 4: the shark dies and floats |
-
-Drafts that do not match the game yet: `Neptune_PickStartPosition`.
 
 ### [neptune_shark_pick_target_f1.c](neptune_shark_pick_target_f1.c)
 

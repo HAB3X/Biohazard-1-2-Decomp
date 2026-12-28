@@ -6,7 +6,7 @@
 #include "scenario_callbacks.h"
 
 /* End of the Road */
-ScenarioTask D_0074ECF0[4] = {
+ScenarioTask D_0074ECF0[8] = {
     Task_FadeKindEffects,
     ModelTask_MoveByCurvesHere,
     func_006F7F80,
@@ -21,7 +21,7 @@ ScenarioTask D_00750ED0[3] = {
 };
 
 /* Desperate Times */
-ScenarioTask D_0074FDC0[4] = {
+ScenarioTask D_0074FDC0[8] = {
     ModelTask_SwingByKeys,
     ModelTask_MoveWhenSwitched,
     (ScenarioTask)Task_StartTableEffect,
@@ -29,6 +29,6 @@ ScenarioTask D_0074FDC0[4] = {
 };
 
 /* Flashback */
-ScenarioTask D_00750440[1] = {
+ScenarioTask D_00750440[8] = {
     Task_StartRoomSounds,
 };

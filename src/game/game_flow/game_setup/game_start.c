@@ -129,10 +129,37 @@ void Game_InitSession(void) {
     Claim_ClearOwners();
     (*(u16 *)0x3137BA) = (*(u8 *)0x308073);
 }
+#elif defined(VERSION_F1_PAL)
+extern u8 *gStartRoomsByPlayer[];
+/* SLES_515.89: as File 1's, and then, in a game of the kind that is_session_submode_1_or_2 answers for, the scenario
+   is taken from the start table of the game's mode (gStartRoomsByPlayer: four bytes for each player, the first is
+   the scenario).
+   Games: File 1 only.
+   Versions: The PAL release only. */
+void Game_InitSession(void) {
+    s32 mode;
+    u8 *ids;
+
+    Game_ClearAllSubsystems();
+    Players_SetUpFromBootInfo();
+    Talk_ResetTables();
+    D_0023BD84 = 0;
+    gGame.unk36 = 1;
+    D_0023BD85 = 0;
+    mode = gGame.unk20[gGame.unk27];
+    D_0048AEA4[0] = 0xFF;
+    initialize_claim_owner_arrays();
+    if (get_session_mode_byte() != 0 && is_session_submode_1_or_2() != 0) {
+        get_session_mode_byte();
+        ids = gStartRoomsByPlayer[mode];
+        ids += gGame.playerNo * 4;
+        gOptions.scenario = *ids;
+    }
+}
 #else
 /* File 1's copy: starts a game session as the opening above says (File 1 also clears D_0023BD84 and D_0023BD85).
    Games: File 1 only.
-   Versions: Japanese. */
+   Versions: Japanese; not in the PAL release. */
 void Game_InitSession(void) {
     Game_ClearAllSubsystems();
     Players_SetUpFromBootInfo();

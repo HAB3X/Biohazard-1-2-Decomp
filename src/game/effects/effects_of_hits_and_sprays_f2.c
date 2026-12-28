@@ -6,81 +6,6 @@
 #include "enums/actor_type.h"
 #include "effects_of_hits_and_sprays_f2.h"
 
-/* Shows a hit: its effect at one of four bones picked by the hit's motion, turned to who did it.
-   Runs when Actor_StepHitThenDie, Char_DieFromAttackA, Char_DieFromAttackB and 15 more call it.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-void Effect_HitOnRandomBodyPart(ActorF2 *o) {
-    Mat44 **bones;
-    Vec3 pos;
-    Vec3 way;
-    Vec3 off;
-    Vec3 local;
-    Mat44 m;
-    ActorF2 *by;
-    s32 n;
-    s32 kind;
-
-    if (o->hitKind == 10) {
-        func_005B22E0(o, 0);
-        return;
-    }
-    n = random_number(1) & 3;
-    bones = ((BonesOfModel *)o->model)->bones;
-    m = *bones[D_00728F80[o->hitMotion][n].bone];
-    pos.x = m.m[3][0];
-    pos.y = m.m[3][1];
-    pos.z = m.m[3][2];
-    local.x = 0.0f;
-    local.y = 0.0f;
-    local.z = D_00728F80[o->hitMotion][n].z;
-    if (o->hitterOwnerIndex != 0xFF) {
-        by = Char_Get(o->hitterOwnerType, o->hitterOwnerIndex);
-    } else {
-        by = Char_Get(o->hitterType, o->hitterIndex);
-    }
-    if (by != NULL) {
-        way.x = by->pos[0] - o->pos[0];
-        way.y = by->pos[1] - o->pos[1];
-        way.z = by->pos[2] - o->pos[2];
-        flvecNormalize(&way);
-        flmatInit(&m);
-        flmatSetXYZ33(&m, ((f32 *)&way)[0], ((f32 *)&way)[1], ((f32 *)&way)[2]);
-        flvecApplyMat33(&off, &local, &m);
-        pos.x += off.x;
-        pos.y += off.y;
-        pos.z += off.z;
-        switch (by->type) {
-        case ACTOR_TYPE_PLAYER:
-            kind = o->hitKind;
-            switch (kind) {
-            case 9:
-            case 3:
-                Effect_SpawnContactByKind(NULL, &m, &pos, 3);
-                return;
-            case 1:
-            case 6:
-            case 12:
-            case 13:
-                Effect_SpawnContactByKind(o, &m, &pos, (u8)kind);
-                return;
-            default:
-                break;
-            }
-            break;
-        default:
-            if (o->hitKind != 0) {
-                Effect_SpawnContactByKind(o, &m, &pos, o->hitKind);
-                if (o->hitKind == 1) {
-                    Effect_SpawnTintedAtSurface(o, &pos);
-                }
-            }
-            return;
-        }
-    }
-}
-
 /* Splashes at five bones of an enemy whenever one goes into the water, or moves fast in it, but not more often than
    every half second.
    Effect_SpawnForEnemy hands it on to be run.
@@ -150,7 +75,7 @@ void Effect_UpdateStepSplashes(Obj250L *e) {
 }
 
 /* Keeps a spray at the muzzle of what a character holds, in four turns, and ends when the character stops.
-   func_00544E90 hands it on to be run.
+   Effect_SpawnHeldSpray hands it on to be run.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -199,7 +124,7 @@ void Effect_UpdateHeldSpray(Obj250L *e) {
                         Effect_Free(e);
                         return;
                     }
-                    func_00544E90(who, e->mtx, e->ofs, e->unk4, e->timer0 | 0x80000000);
+                    Effect_SpawnHeldSpray(who, e->mtx, e->ofs, e->unk4, e->timer0 | 0x80000000);
                 }
             } else if (--e->timer1 < 0) {
                 e->act[0]++;

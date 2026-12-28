@@ -435,7 +435,7 @@ void AvatarScene_MoveDebugCamera(void) {
        0x400 move the camera up and down. */
     if (D_00306508[0] & 0x4000) {
         step = 5.0f;
-        if (D_00306500[0] == 0x10) {
+        if (D_00306500[0] == NET_PAD_BACK) {
             D_00306380[0] = 27.0f;
         }
         if (D_00306508[0] & 2) {

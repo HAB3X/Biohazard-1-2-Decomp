@@ -69,7 +69,7 @@ typedef struct {
     union {
         Thing e;
         struct {
-            u8 pad0[0xCE8];
+            u8 pad0[ENM(0xCE8)];
             u8 sharkSaveFlag;   /* 0xCE8 */
         };
     };

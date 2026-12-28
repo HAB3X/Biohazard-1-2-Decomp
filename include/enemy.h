@@ -102,7 +102,7 @@ typedef struct {
     s16 hp;             /* 0x1C: -1 dead */
     s16 maxHp;          /* 0x1E */
     union { u8 posture; u8 unk20; };  /* 0x20: Enemy.posture */
-    s8 unk21;
+    union { s8 downStep; s8 unk21; };  /* 0x21: Enemy.downStep */
     u8 room;            /* 0x22 */
     union {
         struct {
@@ -129,7 +129,8 @@ typedef struct {
     union { s8 routeGroup; u8 unk3A; };  /* 0x3A: Enemy.routeGroup */
     union {
         struct {
-            u8 unk3Ba[5];    /* (0x3C and 0x3E: two s16 a message carries) */
+            u8 unk3Ba[5];    /* (0x3C and 0x3E: two s16 a message carries; 0x3C is the seconds a set waits in a
+                                room before its route moves it on) */
             u8 routeNode; /* 0x40: the route node it was at (0xFF: off its route) */
         };
         u8 unk3B[0x41 - 0x3B];
@@ -248,7 +249,10 @@ typedef struct Enemy {
     u8 unkB9B;                       /* 0xB9B / 0xBB3 */
     u8 scripted;                     /* 0xB9C / 0xBB4: 1: it picks no target and tells nobody online */
     s8 routeGroup;                   /* 0xB9D / 0xBB5: which routes it walks */
-    u8 unkB9E;                       /* 0xB9E / 0xBB6 */
+    union {
+        u8 unkB9E;                   /* 0xB9E / 0xBB6 */
+        u8 downStep;                 /* the step of its down action it lies at (EnemySet.downStep) */
+    };
     s8 unkB9F;                       /* 0xB9F / 0xBB7 */
     u8 nextStep;                     /* 0xBA0 / 0xBB8: the step its wait leads to */
     u8 speedRow;                     /* 0xBA1 / 0xBB9: row of its speeds (gEnemySpeeds) */
@@ -257,7 +261,10 @@ typedef struct Enemy {
     u8 posture;
     u8 targetChoice;                 /* 0xBA4 / 0xBBC: 0 players only, 1 players first, 2 NPCs first */
     u8 noFloor;                      /* 0xBA5 / 0xBBD: do not put it on the floor */
-    s8 unkBA6;                       /* 0xBA6 / 0xBBE */
+    union {
+        s8 unkBA6;                   /* (the old name, for files not yet moved over) */
+        s8 forMessage;               /* 0xBA6 / 0xBBE: 1: made for a message (cutscene), so not saved with the room */
+    };
     u8 unkBA7;                       /* 0xBA7 / 0xBBF */
     u8 unkBA8;                       /* 0xBA8 / 0xBC0 */
     u8 group;                        /* 0xBA9 / 0xBC1: its group, from its set's flag byte: scripts pick enemies
@@ -301,7 +308,11 @@ typedef struct Enemy {
     u8 unkC28;                       /* 0xC28 / 0xC45 */
     u8 unkC29;                       /* 0xC29 / 0xC46 */
     u8 unkC2A;                       /* 0xC2A / 0xC47 */
-    u8 unkC2B;                       /* 0xC2B / 0xC48 */
+    union {
+        u8 unkC2B;                   /* 0xC2B / 0xC48: as byte 0x2A of its set (EnemySet.hiddenStep) */
+        u8 hiddenStep;               /* 0 not hidden, else which step of action 5 it waits in; for types 0x33 and 0x35
+                                        its owner's id */
+    };
 #ifdef VERSION_F2
     /* 0xC49 (File 2 only): Enemy_SendScenarioMessageOnce has told the others */
     u8 unkC49;
@@ -321,9 +332,13 @@ typedef struct Enemy {
     u8 unkC34[0x2];
 #endif
     s8 tellOthers;                   /* 0xC36 / 0xC54: event code to send (online; -1 none) */
-    u8 unkC37;                       /* 0xC37 / 0xC55 */
+    union {
+        u8 unkC37;                   /* 0xC37 / 0xC55 */
+        u8 hiding;                   /* (scissortail) 1 while it hides: not drawn, and it looks for nobody */
+    };
     union {
         u8 pickup;                   /* 0xC38 / 0xC56: the pickup it is heading for */
+        u8 ownFlags;                 /* (File 2's licker and scissortail) switches of its own, 1 and 2 */
         u8 underfoot;                /* (Gamma Hunter) the kind of surface it stands in: 0x81 water */
     };
     u8 hasGoal;                      /* 0xC39 / 0xC57: goalPos is set */
@@ -331,7 +346,14 @@ typedef struct Enemy {
     u8 unkC3A[0x2];
 #endif
     f32 prevTargetDist;              /* 0xC3C / 0xC58: targetDist last frame */
-    f32 unkC40;                      /* 0xC40 / 0xC5C: the start frame of the next motion 0x1A */
+    union {
+        f32 unkC40;                  /* 0xC40 / 0xC5C: each type's own: a height to fall, a motion's speed or start
+                                        frame */
+        f32 leapStretch;             /* (Gamma Hunter) how far its leap attack is stretched upward */
+        f32 motionStartFrame;        /* (scissortail) the frame its getting-up motion 0x1A starts from */
+        f32 chaseRate;               /* (zombies) how fast it plays its chase motion: 1 at normal speed */
+        f32 tongueStretch;           /* (Regis Licker) how long its tongue is drawn: 1 its own length */
+    };
     union {
         f32 goalPos[3];              /* 0xC44 / 0xC60: where its route leads next (Nav_GetNodePos) */
         Vec3 goalPosVec;
@@ -401,6 +423,7 @@ typedef struct Enemy {
     s8 unkCD7;                       /* 0xCD7 / 0xCEF */
     union {
         u8 unkCD8[2];                /* 0xCD8 / 0xCF0 */
+        u8 knockSlots[2];            /* (the types that use them) where its two Knock slots start: ENEMY_KNOCKS */
         struct {
             s8 crowdFirst;           /* 0xCD8 / 0xCF0 */
             s8 crowdCount;           /* 0xCD9 / 0xCF1 */
@@ -408,12 +431,23 @@ typedef struct Enemy {
     };
     u8 unkCDA;                       /* 0xCDA / 0xCF2 */
     u8 unkCDB[1];
-    f32 unkCDC;                      /* 0xCDC / 0xCF4 */
+    union {
+        f32 unkCDC;                  /* 0xCDC / 0xCF4 */
+        f32 riseSpeed;               /* (Neptune) how far it moves up each frame, below 0 down */
+    };
     s16 unkCE0;                      /* 0xCE0 / 0xCF8 */
     s16 unkCE2;                      /* 0xCE2 / 0xCFA */
-    s16 unkCE4;                      /* 0xCE4 / 0xCFC */
-    u8 unkCE6;                       /* 0xCE6 / 0xCFE */
-    u8 unk_CE7;                      /* 0xCE7 / 0xCFF */
+    union {
+        s16 unkCE4;                  /* 0xCE4 / 0xCFC */
+        s16 moveWait;                /* (Neptune, File 1) frames before it may leap or turn round again */
+    };
+    union {
+        struct {
+            u8 unkCE6;               /* 0xCE6 / 0xCFE */
+            u8 unk_CE7;              /* 0xCE7 / 0xCFF */
+        };
+        s16 secondWait;              /* (Neptune, File 1) counted down like moveWait, but nothing starts it */
+    };
     s16 unkCE8;                      /* 0xCE8 / 0xD00 */
     s16 unkCEA;                      /* 0xCEA / 0xD02 */
     u8 unkCEC;                       /* 0xCEC / 0xD04 */
@@ -435,7 +469,10 @@ typedef struct Enemy {
             u8 unkD24;               /* 0xD24 / 0xD3C */
             u8 unkD25[2];
             u8 unkD27;               /* 0xD27 / 0xD3F */
-            f32 unkD28;              /* 0xD28 / 0xD40 */
+            union {
+                f32 unkD28;          /* 0xD28 / 0xD40 */
+                f32 floorHeight;     /* (scissortail) the height of its floor (ScissortailWork.floorY) */
+            };
         };
     };
     u8 unkD2C;                       /* 0xD2C / 0xD44 */
@@ -452,14 +489,22 @@ typedef struct Enemy {
     s16 unkD3E;                      /* 0xD3E / 0xD56 */
     u8 unkD40;                       /* 0xD40 / 0xD58 */
     u8 unkD41[0x4];
-    s8 unkD45;                       /* 0xD45 / 0xD5D */
+    union {
+        s8 unkD45;                   /* 0xD45 / 0xD5D */
+        s8 slope;                    /* (zombies) the floor it stands on: 0 flat, 1 uphill, -1 downhill */
+    };
     s16 unk_D46;                     /* 0xD46 / 0xD5E */
-    s16 unkD48;                      /* 0xD48 / 0xD60 */
-    s16 unk_D4A;                     /* 0xD4A / 0xD62 */
-    s16 unkD4C;                      /* 0xD4C / 0xD64 */
-    s16 staggerHp;                   /* 0xD4E / 0xD66: hp at which it staggers next */
-    s16 unk_D50;                     /* 0xD50 / 0xD68 */
-    s16 unkD52;                      /* 0xD52 / 0xD6A */
+    union {
+        struct {
+            s16 unkD48;              /* 0xD48 / 0xD60 */
+            s16 unk_D4A;             /* 0xD4A / 0xD62 */
+            s16 unkD4C;              /* 0xD4C / 0xD64 */
+            s16 staggerHp;           /* 0xD4E / 0xD66: hp at which it staggers next */
+            s16 unk_D50;             /* 0xD50 / 0xD68 */
+            s16 unkD52;              /* 0xD52 / 0xD6A */
+        };
+        f32 doorSpot[3];             /* 0xD48 / 0xD60: (zombies) where to stand in front of its door */
+    };
     u8 unkD54;                       /* 0xD54 / 0xD6C */
     u8 unkD55;                       /* 0xD55 / 0xD6D */
     s16 unk_D56;                     /* 0xD56 / 0xD6E */
@@ -468,8 +513,13 @@ typedef struct Enemy {
     s8 unkD5B;                       /* 0xD5B / 0xD73 */
 #ifdef VERSION_F2
     u8 unkD5C[6];
-    u8 unkD62;                       /* 0xD7A */
-    u8 unkD63[1];
+    union {
+        struct {
+            u8 unkD62;               /* 0xD7A */
+            u8 unkD63[1];
+        };
+        s16 chaseMotion;             /* 0xD7A: (zombies) the motion it chases or patrols with */
+    };
     u8 f2_unkD7C;                    /* 0xD7C */
     u8 f2_unkD7D;                    /* 0xD7D */
     u8 unk_D66[3];
@@ -477,12 +527,18 @@ typedef struct Enemy {
     u8 unkD5C[2];
     s16 unkD5E;                      /* 0xD5E */
     s16 unkD60;                      /* 0xD60 */
-    u8 unkD62;                       /* 0xD62 */
-    u8 unkD63[2];
+    union {
+        u8 unkD62;                   /* 0xD62 */
+        s16 chaseMotion;             /* 0xD62: (zombies) the motion it chases or patrols with */
+    };
+    u8 unkD64[1];
 #endif
     u8 unkD65;                       /* 0xD65 / 0xD81 */
     u8 unkD66[0x2];
-    u8 unkD68;                       /* 0xD68 / 0xD84 */
+    union {
+        u8 unkD68;                   /* 0xD68 / 0xD84 */
+        u8 onRoute;                  /* (Thanatos) 1 while it chases by the route points, its way being blocked */
+    };
 #ifdef VERSION_F1
     s8 unk_D69;                      /* 0xD69 */
     u8 unkD6A[1];
@@ -502,7 +558,10 @@ typedef struct Enemy {
     u8 f2_unkD92;                    /* 0xD92 */
 #else
     u8 unkD79[1];
-    u8 unkD7A;                       /* 0xD7A */
+    union {
+        u8 unkD7A;                   /* 0xD7A */
+        u8 cameThrough;              /* (zombies) set to 1 when it starts through a door; its script waits for that */
+    };
 #endif
     u8 unkD7B;                       /* 0xD7B / 0xD93: (Zombie_RunScriptCommand) tries */
 #ifdef VERSION_F2

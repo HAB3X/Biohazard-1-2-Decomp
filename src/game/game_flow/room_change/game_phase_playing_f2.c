@@ -1,6 +1,6 @@
 /* FILE 2 ONLY | game > game flow > room change > game_phase_playing_f2.c */
-/* File 2's map check for phase 2 (play), and its scenario-ending test. Its play phase itself (GamePhase_RunPlay) is
-   still in assembly.
+/* File 2's map check for phase 2 (play), and its scenario-ending test. Its play phase itself (GamePhase_Playing) is in
+   ../play_phase_f2.c.
    Games: File 2 only.
    Versions: Japanese. */
 
@@ -45,7 +45,7 @@ void Map_OpenIfPadNotDualShock(void) {
 
 /* Opens or closes the map once a frame while you play offline (not session mode 1, online) and the setting D_0024ADA8
    is 0 (File 2 tests it where File 1 tests its "debug checks" setting): the map stays open while the map request
-   (gGame.unkC7[0]) is 1 and is shut while Map_IsBlocked says so; otherwise the map button (game bit 0x4000) opens or
+   (gGame.mapRequest) is 1 and is shut while Map_IsBlocked says so; otherwise the map button (game bit 0x4000) opens or
    shuts it, and a controller that is not a DualShock 2 opens it. Only parts of the game still kept as the original
    machine code call it.
    Name: worked out from what it does.
@@ -54,7 +54,7 @@ void Map_OpenIfPadNotDualShock(void) {
    Versions: Japanese. */
 void Map_UpdateOpenClose(void) {
     if (get_session_mode_byte() != 1 && D_0024ADA8 == 0) {
-        if (gGame.unkC7[0] == 1) {
+        if (gGame.mapRequest == 1) {
             gGame.mapOpen = 1;
         } else if (Map_IsBlocked(1) == 0) {
             if (gCtrl[0] & 0x4000) {
@@ -74,11 +74,11 @@ void Map_UpdateOpenClose(void) {
     }
 }
 
-/* Says whether the scenario is ending: the game record's "scenario is ending" mark (gGame.unkA6), set when our
+/* Says whether the scenario is ending: the game record's "scenario is ending" mark (gGame.scenarioEnding), set when our
    character is out (ScenarioEnd_Countdown) or the players asked to end it. The play phase checks it each frame.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s8 Game_IsScenarioEnding(void) {
-    return gGame.unkA6;
+    return gGame.scenarioEnding;
 }

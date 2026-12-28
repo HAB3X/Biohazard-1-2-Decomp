@@ -12,6 +12,7 @@
 #include "tentacle_tip.h"
 #include "enemy_placement.h"
 #include "enums/actor_type.h"
+#include "enums/enemy_type.h"
 
 
 
@@ -44,7 +45,7 @@ void Enemy_SaveRoomToSets(void) {
         e->rot[1] = t->rot[1];
         e->hp = t->hp;
         e->posture = t->posture;
-        e->unk21 = t->unkB9E;
+        e->downStep = t->downStep;
         e->target = t->targetIndex;
         if ((u8)t->targetIsNpc == 1) {
             e->target |= 0x80;
@@ -52,22 +53,20 @@ void Enemy_SaveRoomToSets(void) {
     }
 }
 
-/* Makes an enemy for a scripted scene or a scripted prop.
+/* Makes a whole enemy for a message (a short scripted scene): takes one from the enemy pool, loads its textures, model
+   and data, shows all its parts at full colour, and leaves it hidden and not in use until the message wants it.
 
-   In: slot, which model slot to load into; kind, the enemy type; def and form, which variant. Out: the enemy (not yet
-   in use or drawn; its update function is ScriptedEnemy_Update); NULL when the pool is empty. It loads the enemy's
-   textures, model and data, shows all its parts at full colour, and for the Leech Man (type 27, 0x1B; File 1) starts
-   the task that makes its body pulse. unk_CA0 and unk_CA1 start at "none" (-1, 0xFF), and the model's two pointers at
-   unk1464 and unk1460 are cleared (what these hold is not known yet).
-   When the game runs it: as a scripted scene sets up its enemies (no decompiled caller found yet).
+   In: slot, which model slot to load into; kind, the enemy type; def and form, which variant. Out: the enemy, run by
+   ScriptedEnemy_Update; NULL when the pool is empty. For the Leech Man in File 1 it also starts the task that makes its
+   body pulse. What unk_CA0, unk1464 and unk1460 hold is not known; they start at none.
+   When the game runs it: as a message places its cast (Msg_PlaceCast).
    Name: worked out from what it does.
 
    How the games differ: File 2 takes the size from the variant (def), File 1 from the form.
 
    Games: Both games.
    Versions: Japanese. */
-Thing *Enemy_AllocModelNode(u8 slot, u8 kind, s32 def,
-        u8 form) {
+Thing *Enemy_AllocModelNode(u8 slot, u8 kind, u8 def, u8 form) {
     Thing *t;
     s32 i;
 
@@ -79,7 +78,7 @@ Thing *Enemy_AllocModelNode(u8 slot, u8 kind, s32 def,
     t->type = ACTOR_TYPE_ENEMY;
     t->kind = kind;
     t->modelSlot = slot;
-    t->def = def & 0xFF;
+    t->def = def;
     t->form = form;
     t->update = ScriptedEnemy_Update;
     t->draw = (void (*)(Enemy *))Actor_DrawByKind;
@@ -103,12 +102,13 @@ Thing *Enemy_AllocModelNode(u8 slot, u8 kind, s32 def,
     t->unk_CA1 = 0xFF;
     t->model->unk1464 = NULL;
     t->model->unk1460 = NULL;
+    /* Table 2 holds the enemies' data; the enemies' slots for it come after the four players'. */
     if (Character_LoadDataBlock((DrawObjFull *)t, 2, t->kind) != 0) {
         Char_DataLoadHook(t, t->modelSlot + 4);
     }
 #ifndef VERSION_F2
     switch (t->kind) {
-    case 0x1B:
+    case ENEMY_LEECHMAN:
         create_callback_task(t, Leechman_UpdatePulses);
         break;
     }

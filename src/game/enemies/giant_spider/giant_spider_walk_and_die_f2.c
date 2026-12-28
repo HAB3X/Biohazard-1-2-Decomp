@@ -101,7 +101,8 @@ void GiantSpider_WalkAboutStep(Thing *t) {
         } else {
             GiantSpider_SteerOffSurface(t);
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* the animation at its row's walking speed */
+        /* the animation at its row's walking speed */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
         break;
     }
 }
@@ -146,7 +147,8 @@ void GiantSpider_ChaseStep(Thing *t) {
                 t->rot[1] += S16_ClampAbs(t->targetAngle, 0x16C);
             }
         }
-        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed); /* the animation at its row's walking speed */
+        /* the animation at its row's walking speed */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow].speed);
         break;
     }
 }
@@ -166,7 +168,7 @@ void GiantSpider_Flinch(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp <= 0) {
                 GiantSpider_StartDownAfterHit(t);
             } else if (gGame.playerNo == get_first_room_owner(t->room)
@@ -201,14 +203,14 @@ void GiantSpider_DieStep(Thing *t) {
         gEnemySets[t->set].dead = 1;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             GiantSpider_PlayMotion(t, 0x15, 0.0f);
             Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 2;
@@ -237,14 +239,14 @@ void GiantSpider_DieOtherSideStep(Thing *t) {
         gEnemySets[t->set].dead = 1;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             GiantSpider_PlayMotion(t, 0x14, 0.0f);
             Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 2;
@@ -258,7 +260,8 @@ void GiantSpider_DieOtherSideStep(Thing *t) {
    to the wall or ceiling it holds on to, scaled by its width and depth unless move flag 8 is on this frame (cleared
    here), and by its move scale (a speed factor). While it climbs round onto another surface (action 1, step 7) it uses
    its turn as it is (its matrix).
-   Called every frame from File 2's spider update (func_006ACB10, still in assembly); you see it move as its legs do.
+   Called every frame from File 2's spider update (GiantSpider_UpdateF2); you see it move as its
+   legs do.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

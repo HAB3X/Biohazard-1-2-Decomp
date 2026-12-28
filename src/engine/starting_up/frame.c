@@ -56,6 +56,11 @@ void flPS2DrawPreparation(void);
 #define T0_MODE 0x10000010
 s32 DmaQueue_AddChain(s32 mode, u32 entry, u32 *tag, DmaQueue *q);
 u32 flPS2GetSystemTmpBuff(u32 size, s32 align);
+#ifdef VERSION_F2_PAL
+#define SCREEN_WIDTH 512
+#else
+#define SCREEN_WIDTH 640
+#endif
 
 /* The main loop's one call per frame. The first time it starts the graphics at 640 by 448 dots (trying until it works),
    sets up the game's memory and systems and starts the boot task. Every time after that it runs one frame of system
@@ -66,7 +71,7 @@ u32 flPS2GetSystemTmpBuff(u32 size, s32 align);
 s32 run_system_frame_step(void) {
     switch (gFrameStepPhase) {
     case 0:
-        while (flInitialize(640, 448) == 0) {
+        while (flInitialize(SCREEN_WIDTH, 448) == 0) {
         }
         allocate_game_system_memory();
         start_boot_systems();
@@ -77,6 +82,12 @@ s32 run_system_frame_step(void) {
         /* One frame of system work; keep a copy of the paused flag (D_0023BBA8) and the last frame's time in seconds
            (D_0023BB60, always 0 in this build); the back-to-menus check never fires (it always answers 0). */
         Frame_RunSystemFrames(1);
+#if defined(VERSION_F1_PAL) || defined(VERSION_F2_PAL)
+        if (gOptions.unkCE == 1) {
+            gOptions.unkCF++;
+            gOptions.unkCF = gOptions.unkCF % 5;
+        }
+#endif
         D_0023BBA8 = gGamePaused;
         gFrameCounter++;
         D_0023BB60 = get_frame_seconds();
@@ -112,9 +123,9 @@ void service_adx_vblank(void) {
         ADXM_ExecVint(0);
     }
 }
-
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_US)   /* the US games of File 1 have File 2's delay */
 s32 Sound_SendRequests(s32 a);     /* File 2's sound control (not_sorted_yet/stubs_f2.c) */
+#define SOUND_CONTROL Sound_SendRequests
 void tick_sync_counter(void);      /* File 2: asks for the swap unless D_0024AC1C (File 2's swap counter) counts
    down (not_sorted_yet/own1_f2.c) */
 
@@ -124,10 +135,10 @@ void tick_sync_counter(void);      /* File 2: asks for the swap unless D_0024AC1
    of a plain v-blank wait). It notes which half of the TV picture is being shown (bit 13 of the GS's status register,
    GS_CSR: the TV draws odd and even lines in turn). Name: from Monster Hunter 1's decomp (flmw01.c flmwFlip, the same
    steps).
-   Games: File 2 only.
-   Versions: Japanese. */
+   Games: Both games.
+   Versions: Japanese; File 1's USA releases only. */
 void flmwFlip(void) {
-    Sound_SendRequests(1);
+    SOUND_CONTROL(1);
     if (flPs2State.vcount <= flPs2State.swapWait) {
         u64 csr = HW_REG64(GS_CSR);
         flPs2State.vsync = (csr >> 13) & 1;
@@ -156,7 +167,7 @@ void flmwFlip(void) {
    status register, GS_CSR: the TV draws odd and even lines in turn). Name: from Monster Hunter 1's decomp (flmw01.c
    flmwFlip, the same steps).
    Games: File 1 only.
-   Versions: Japanese. */
+   Versions: Japanese; not in the USA releases. */
 void flmwFlip(void) {
     flSndControll(1);
     if (flPs2State.vcount <= flPs2State.swapWait) {
@@ -219,7 +230,7 @@ void Frame_RunSystemFrames(s32 frames) {
     s32 i;
 
     for (i = 0; i < frames; i++) {
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_US)
         if (gOptions.inGame) {
             D_0024AC1C = 0;
         }

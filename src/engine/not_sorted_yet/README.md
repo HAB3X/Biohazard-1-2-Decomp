@@ -97,7 +97,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `get_card_job_save_block` | Returns the address of the save screen work's first buffer (256 KB, 0x40000 bytes; SaveScreenWork.buf1 in save_screens.c) |
 | `restore_saved_options_from_block` | Restores the saved option settings from a block |
 | `copy_game_state_from_block` | Copies the system save (gSystemSave: the records and unlocks, 5,236 bytes, 0x1474) from a block of a save just read |
-| `verify_save_block_84d0` | Verifies part 1 of the save (34,000 bytes, 0x84D0: the suspended game and the summary) in the save screen work's second buffer (SaveScreenWork.buf2 and its ... |
+| `SaveData_VerifyScenarioPart` | Verifies part 1 of the save (34,000 bytes, 0x84D0: the suspended game and the summary) in the save screen work's second buffer (SaveScreenWork.buf2 and its ... |
 | `verify_and_restore_update_patch_block` | Verifies part 2 of the save (65,616 bytes, 0x10050: the update patch) and, when valid, restores the update patch from it; returns -1 on failure |
 | `verify_and_restore_flag_block` | Verifies a save block of 261,320 bytes (0x3FCC8) and, when valid, restores the save switches (the flag sets) from it, which start 264 bytes (0x108) into the ... |
 | `get_session_status_code` | Returns the online session's code: D_00318334 plus 100 (0x64) when that is set, else D_00325930, else 0 when neither is set |
@@ -170,7 +170,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 |---|---|
 | `draw_list_entries_in_column` | Draws the lines of save screen text 0x48 ("saving writes over the scenario's save data") one under the other, 20 pixels apart, 80 pixels below the save ... |
 | `play_sound_table_entry` | Stops all sound and the three music streams, then plays what entry b of sound table a says: a sound from sound bank 12 (a bank is a set of short sounds loaded ... |
-| `start_save_of_file_n` | Points the memory card job at extra file n of its save layout (entry n + 4): its path and size |
+| `McAct_PickExtraFile` | Points the memory card job at extra file n of its save layout (entry n + 4): its path and size |
 | `draw_fade_overlay` | Draws the full-screen fade (gLevelFade) in its colour, with its level (0.0 to 1.0) as the see-through amount, when it is up and not 0 |
 | `draw_brightness_overlay` | Draws the brightness option over the whole screen each frame |
 | `draw_screen_effects_f2` | Draws the frame's screen effects each frame |

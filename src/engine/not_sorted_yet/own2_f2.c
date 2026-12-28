@@ -99,6 +99,15 @@ static void set_bit_in_array(u32 *bits, s32 n) {
 char **get_save_screen_text(s32 n) {
     return D_0021EC60[gOptionsLanguage[0]][n];
 }
+#ifdef VERSION_F2_PAL
+#define TEXT_LIST_LEFT 0x3C
+#define TEXT_LIST_TOP 0x28
+#define TEXT_LIST_LINE 0x12
+#else
+#define TEXT_LIST_LEFT 0x1E
+#define TEXT_LIST_TOP 0xB4
+#define TEXT_LIST_LINE 0x14
+#endif
 
 /* Draws the notice the game shows at start-up when no DualShock 2 is in the first controller port: the lines of the
    list D_0021F0A0, one under the other (20 pixels apart, from x 30, y 180), until the list ends.
@@ -110,21 +119,28 @@ void draw_text_list_fixed_lines(void) {
     s32 y;
 
     /* Letters 20 pixels high, white, no shadow. */
-    set_font_square_size(0x14);
+    set_font_square_size(TEXT_LIST_LINE);
     set_active_font_packed_rgba(0x80808080);
     set_text_no_shadow(1);
     p = D_0021F0A0;
-    y = 0xB4;
+    y = TEXT_LIST_TOP;
     /* One line of text per entry; the list ends with an empty entry. */
     while (*p != NULL) {
-        set_active_font_cursor_xy(0x1E, y);
+        set_active_font_cursor_xy(TEXT_LIST_LEFT, y);
         draw_text_at_cursor(*p);
         p++;
-        y += 0x14;
+        y += TEXT_LIST_LINE;
     }
     /* Shadows back on for the next text drawn. */
     set_text_no_shadow(0);
 }
+#ifdef VERSION_F2_PAL
+#define SAVE_FLAGS_1 0x235C
+#define SAVE_FLAGS_2 0x237C
+#else
+#define SAVE_FLAGS_1 0x4094
+#define SAVE_FLAGS_2 0x40F4
+#endif
 
 extern s32 flSystemRenderOperation;
 void merge_save_flags_into_game_state(s32 p);
@@ -386,7 +402,11 @@ void load_overlay_4_or_6(s32 a) {
    Games: File 2 only.
    Versions: Japanese. */
 void release_list_channels_and_flush(void) {
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    release_assets_by_key_range(1, 7);
+#else
     release_assets_by_key_range(1, 4);
+#endif
     release_assets_by_key_range(10, 1);
     flCompact();
 }
@@ -520,12 +540,20 @@ void Actor_PlayKindSound(u8 *obj, s32 kind, s32 part) {
 extern char gSuspendedGame[];
 extern char gSystemSave[][20];
 extern u8 D_002493F8[5];
+#ifdef VERSION_F2_PAL
+extern s32 *gTimedTextTimes[];   /* per language */
+extern s32 **gTimedTexts[];      /* per language */
+#endif
 typedef struct F2Menu {
     s32 unk0;
     s32 unk4;
     s32 *unk8;
     s32 *unkC;
+#ifdef VERSION_F2_PAL
+    char pad10[0x314];
+#else
     char pad10[0x210];
+#endif
 } F2Menu;
 extern F2Menu D_003160B0;
 void load_next_timed_text(F2Menu *m);
@@ -568,9 +596,15 @@ void store_update_patches_to_block(char *base) {
    Games: File 2 only.
    Versions: Japanese. */
 void start_timed_text(s32 n) {
+#ifdef VERSION_F2_PAL
+    memset(&D_003160B0, 0, sizeof(D_003160B0));
+    D_003160B0.unk8 = gTimedTextTimes[gOptions.language];
+    D_003160B0.unkC = gTimedTexts[gOptions.language][n];
+#else
     memset(&D_003160B0, 0, 0x220);
     D_003160B0.unk8 = D_0021EA20;
     D_003160B0.unkC = D_0021E9F0[n];
+#endif
     load_next_timed_text(&D_003160B0);
 }
 
@@ -645,7 +679,7 @@ void merge_save_flags_into_game_state(s32 block) {
     /* Code note: the cast keeps the loop's test where the original has it (as in fill_save_flag_sets). */
     /* 3. Each of the 31 unlocks the save has on is turned on in both lists. */
     for (k = 0; (u8)((u32)k < 31); k++) {
-        if (test_bit_in_array((u32 *)(obj + 0x40F4), D_0021BFE0[k])) {
+        if (test_bit_in_array((u32 *)(obj + SAVE_FLAGS_2), D_0021BFE0[k])) {
             set_bit_in_array((u32 *)(g + 0x13BC), D_0021C000[k]);
             set_bit_in_array((u32 *)(g + 0x1420), D_0021C000[k]);
         }
@@ -669,11 +703,11 @@ void fill_save_flag_sets(u8 *obj) {
     u8 v;
 
     /* Turn on the switches the five fixed lists name. */
-    set_bits_from_byte_list(D_0021BFE0, (u32 *)(obj + 0x4094), 0x1F);
-    set_bits_from_byte_list(D_0021C020, (u32 *)(obj + 0x4094), 0x3E);
-    set_bits_from_byte_list(D_0021C060, (u32 *)(obj + 0x4094), 0x3B);
-    set_bits_from_byte_list(D_0021C0A0, (u32 *)(obj + 0x4094), 0x10);
-    set_bits_from_byte_list(D_002493E0, (u32 *)(obj + 0x4094), 4);
+    set_bits_from_byte_list(D_0021BFE0, (u32 *)(obj + SAVE_FLAGS_1), 0x1F);
+    set_bits_from_byte_list(D_0021C020, (u32 *)(obj + SAVE_FLAGS_1), 0x3E);
+    set_bits_from_byte_list(D_0021C060, (u32 *)(obj + SAVE_FLAGS_1), 0x3B);
+    set_bits_from_byte_list(D_0021C0A0, (u32 *)(obj + SAVE_FLAGS_1), 0x10);
+    set_bits_from_byte_list(D_002493E0, (u32 *)(obj + SAVE_FLAGS_1), 4);
     /* Copy the unlock bytes and words (only the switches the tables allow). */
     for (i = 0; i < 8; i++) {
         v = g[8 + i];
@@ -686,7 +720,7 @@ void fill_save_flag_sets(u8 *obj) {
     /* Each of the 31 listed unlocks the player has is turned on in the save. */
     for (j = 0; (u8)(j < 31); j++) {
         if (test_bit_in_array((u32 *)(g + 0x1420), D_0021C000[j])) {
-            set_bit_in_array((u32 *)(obj + 0x40F4), D_0021BFE0[j]);
+            set_bit_in_array((u32 *)(obj + SAVE_FLAGS_2), D_0021BFE0[j]);
         }
     }
 }
@@ -704,10 +738,17 @@ void set_default_flag_bits(void) {
     u32 *e;
 
     for (i = 0; i < 5; i++) {
+#ifdef VERSION_F2_PAL
+        e = (u32 *)q[i];
+        for (j = 0; j < D_002493F8[i]; j++) {
+            set_bit_in_array(e + 0x13A8 / 4, j);
+        }
+#else
         e = (u32 *)(q[i] + 0x13A8);
         for (j = 0; j < D_002493F8[i]; j++) {
             set_bit_in_array(e, j);
         }
+#endif
     }
 }
 
@@ -727,10 +768,17 @@ void set_new_game_flags(void) {
     /* The first set of lists, then the second (at +0x140C) the same way. */
     set_default_flag_bits();
     for (i = 0; i < 5; i++) {
+#ifdef VERSION_F2_PAL
+        e = (u32 *)q[i];
+        for (j = 0; j < D_002493F8[i]; j++) {
+            set_bit_in_array(e + 0x140C / 4, j);
+        }
+#else
         e = (u32 *)(q[i] + 0x140C);
         for (j = 0; j < D_002493F8[i]; j++) {
             set_bit_in_array(e, j);
         }
+#endif
     }
     g = (u8 *)q;
     /* The starting unlock bytes and words from their tables. */
@@ -843,6 +891,21 @@ void load_update_patches_from_block(char *base) {
    Versions: Japanese. */
 s32 verify_and_restore_save_block(char *obj) {
     char *p;
+#ifdef VERSION_F2_PAL
+    char *image;
+
+    if (Profile_DecodeInPlace(*(s32 *)(obj + 0xEC), 0x248A, *(s32 *)(obj + 0x20)) < 0) {
+        return -1;
+    }
+    /* the records start at 0x4A: they are copied to an aligned place and back */
+    image = *(char **)(obj + 0xEC);
+    p = *(char **)(obj + 0xE8);
+    memcpy(p, image + 0x4A, 0x2440);
+    fill_save_flag_sets(p);
+    memcpy(image + 0x4A, p, 0x2440);
+    memcpy(p, image, 0x248A);
+    encode_profile_container(p, 0x248A, *(s32 *)(obj + 0x20));
+#else
 
     /* Unscramble the save and check it; a damaged save stops here. */
     if (Profile_DecodeInPlace(*(s32 *)(obj + 0xEC), 0x3FCC8, *(s32 *)(obj + 0x20)) < 0) {
@@ -853,6 +916,7 @@ s32 verify_and_restore_save_block(char *obj) {
     memcpy(p, *(char **)(obj + 0xEC), 0x3FCC8);
     fill_save_flag_sets(p + 0x108);
     encode_profile_container(p, 0x3FCC8, *(s32 *)(obj + 0x20));
+#endif
     return 0;
 }
 
@@ -1141,8 +1205,8 @@ void load_character_voice_bank(u8 *obj) {
 void *flFindGroupRoot(void *g);
 
 /* Blends one animation layer of a model's bones between its current pose (weight t) and the pose kept before (1 minus
-   t). Always 1. Two GAME.BIN functions not identified yet call it (func_005A7050, Char_StepDirectionalPose); you see a
-   character's motion change smoothly instead of jumping.
+   t). Always 1. Char_StartAimPose and Char_StepDirectionalPose call it; you
+   see a character's motion change smoothly instead of jumping.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

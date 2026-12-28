@@ -34,11 +34,11 @@ typedef struct {
     u8 nfloors;         /* 0x35: floor records (gMapScreen.floors, 0x5C bytes each) */
     u8 nused;           /* 0x36: floors with rooms */
     u8 shownLevel;      /* 0x37: the shown floor's level */
-    u8 *unk38;          /* 0x38 */
-    u8 *unk3C;          /* 0x3C */
-    s16 unk40;          /* 0x40 */
-    s16 unk42;          /* 0x42 */
-    u8 *unk44;          /* 0x44 */
+    union { u8 *rooms; u8 *unk38; };    /* 0x38: the map file's room records (MapRoom) */
+    union { u8 *floors; u8 *unk3C; };   /* 0x3C: its floor records (MapFloor) */
+    union { s16 pagesAcross; s16 unk40; };  /* 0x40: its picture's size, in pages of 256 pixels */
+    union { s16 pagesDown; s16 unk42; };    /* 0x42 */
+    union { u8 *pixels; u8 *unk44; };   /* 0x44: and the picture */
     u8 group[16];       /* 0x48: per floor record, its group (copy_up_to_sixteen_map_view_identifier) */
     u8 level[16];       /* 0x58: per floor record, its level (0xFF: not shown) */
 #ifdef VERSION_F2

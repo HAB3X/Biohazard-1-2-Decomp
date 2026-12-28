@@ -31,7 +31,7 @@ void Effect_HitOnRandomBodyPart();
 void Char_KnockDownF2();
 void Door_EndInteractionAdapter();
 void ItemSlot_PutAway();
-void func_0060F7C0();
+void Char_HurtHoldingEnemy();
 s32 Char_StepToDoorSpot();
 
 void Char_StepHitTurned(DrawObjFull *o);

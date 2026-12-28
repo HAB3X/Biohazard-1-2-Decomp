@@ -62,8 +62,8 @@ s32 Thanatos_ScriptedTryRetarget(Thing *t) {
         return 0;
     }
     if ((random_number(1) & 0xF) < 8 &&
-        Enemy_CanTargetPlayer((DrawObjFull *)t, (s16)D_0023C028->kind == 1)) {
-        d = D_0023C028->pos[1] - t->pos[1];
+        Enemy_CanTargetPlayer((DrawObjFull *)t, (s16)gScriptedThanatosTarget->kind == 1)) {
+        d = gScriptedThanatosTarget->pos[1] - t->pos[1];
         if (!(d <= 100.0f) || d < -100.0f) {
             t->act[0] = 2;
             t->act[1] = 3;
@@ -89,7 +89,7 @@ s32 Thanatos_ScriptedTryRetarget(Thing *t) {
         }
         if (r == 1) {
             t->targetIndex = t->unkBB6[k];
-            t->target = D_0023C028 = (Thing *)&gPlayers[t->unkBB6[k]];
+            t->target = gScriptedThanatosTarget = (Thing *)&gPlayers[t->unkBB6[k]];
             t->act[0] = 2;
             t->act[1] = 3;
             t->act[2] = 0xFF;

@@ -26,6 +26,91 @@
 #include "scissortail_leap_and_grab_decls.h"
 
 
+#ifndef VERSION_F2
+/* Attack, step 1: the scissortail leaps along the floor at its target.
+
+   What the player sees: the scissortail crouches, leaps the way it faces, 300 or 700 game units far (act[3] 0 or 1),
+   and grabs a character it touches on the way. Otherwise it lands and picks what to do next.
+   When the game runs it: once a frame while the scissortail is in action 2, step 1.
+   In: t, the scissortail. Out: nothing. Without a target, nothing happens.
+
+   The pieces, by the number in act[2]:
+        0  the crouch (animation 0x13)
+        1  wait for its timer; then leap (animation 0x14)
+        2  the flight. High enough and early in the animation its attack can hurt (and sound 0x19 plays); late and low,
+           it stops. If it caught someone it can take: grab (step 3)
+        3  land at the floor height noted before the leap (animation 0x15)
+        4  when the landing ends, pick its response to the target
+   Name: worked out from what it does.
+
+   Games: File 1 only.
+   Versions: Japanese. */
+void Scissortail_StepLeap(Thing *t) {
+    ScissortailLeapView *v = (ScissortailLeapView *)t;
+    f32 floor;
+
+    if (t->target == NULL) {
+        return;
+    }
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        Scissortail_StartMotion(t, 0x13);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
+        v->canGrab = 0;
+        t->timer0 = 0;
+        break;
+    case 1:
+        if (--t->timer1 < 0) {
+            RangePair range = D_0023ACB8;
+            Vec3 dir = {0};
+
+            t->act[2]++;
+            Scissortail_StartMotion(t, 0x14);
+            dir.z = range.v[t->act[3]] / 32.0f * gFrameStep;
+            flvecRotY(&dir, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
+            *(Vec3 *)v->leap = dir;
+            t->unkC40 = t->act[3] == 0 ? 1.5f : 1.0f;
+        } else {
+            Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        }
+        break;
+    case 2:
+        t->noFloor = 1;
+        t->pos[0] += v->leap[0];
+        t->pos[2] += v->leap[2];
+        floor = t->floorY;
+        if (t->timer0 == 0 && t->layers[0].frame < 16.0f && t->pos[1] - floor > D_00239E20) {
+            v->bits &= ~1;
+            Sound_StartFromBank((SndOwner *)t, 0x19, 1);
+            t->timer0 = 1;
+        } else if (!(t->layers[0].frame <= 16.0f) && t->pos[1] - floor < D_00239E20) {
+            v->bits |= 1;
+        }
+        if (v->canGrab == 1 && Enemy_TakeTouchedAsTarget(t)) {
+            v->inFront = Char_IsInFrontOf((DrawObjFull *)t, t->target, 0);
+            Scissortail_SetAction(t, 2, 3);
+            break;
+        }
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
+            t->act[2]++;
+            v->bits |= 1;
+        }
+        break;
+    case 3:
+        t->act[2]++;
+        t->pos[1] = v->landY;
+        Scissortail_StartMotion(t, 0x15);
+        break;
+    case 4:
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
+            Scissortail_ReactToTarget(t);
+        }
+        break;
+    }
+}
+#endif
+
 /* Attack, step 2: the scissortail leaps down from a wall or ceiling.
 
    What the player sees: the scissortail crouches, springs off the wall, turns in the air to land feet first, and grabs

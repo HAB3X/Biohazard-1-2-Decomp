@@ -49,7 +49,7 @@
 
 char *strcpy(char *dst, const char *src);
 #define PAGE_TITLE_MAX 60
-s32 strcmp(const void *a, const void *b);
+s32 strcmp(const char *a, const char *b);
 void Page_SetMargins(u8 mode, s32 marginMode);
 void stockTitle(u8 *text);
 
@@ -561,7 +561,8 @@ void Draw_Title(u8 *text) {
 // src: MH2 0x0072ADE0
 // src: MH1 0x005E1190
 void Draw_Text(u16 x, u16 y, s32 color, u8 size, u16 right, u16 bottom, u8 *text, u8 bold) {
-    if (strcmp(text, D_005F3490) == 0 || strcmp(text, D_005F3498) == 0) {
+    if (strcmp((const char *)text, (const char *)D_005F3490) == 0 ||
+        strcmp((const char *)text, (const char *)D_005F3498) == 0) {
         return;
     }
     Page_Extend(right, bottom);

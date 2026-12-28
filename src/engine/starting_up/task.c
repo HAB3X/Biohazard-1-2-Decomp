@@ -13,6 +13,19 @@
 #include "task.h"
 #include "options.h"
 #include "game.h"
+#if defined(VERSION_F1_PAL)
+#define OVL_ONLINE 9
+#define OVL_OFFLINE 4
+#elif defined(VERSION_F1_US)
+#define OVL_ONLINE 8
+#define OVL_OFFLINE 9
+#elif defined(VERSION_F2)
+#define OVL_ONLINE 9
+#define OVL_OFFLINE 8
+#else
+#define OVL_ONLINE 7
+#define OVL_OFFLINE 8
+#endif
 #include "game_setup.h"
 #include "engine_files_and_disc_decls.h"
 #include "engine_starting_up_decls.h"
@@ -157,10 +170,10 @@ void go_to_game(void) {
 #ifdef VERSION_F2
         request_overlays(2, 9);
 #else
-        request_overlays(2, 7);
+        request_overlays(2, OVL_ONLINE);
 #endif
     } else if (online == 0) {
-        request_overlays(2, 8);
+        request_overlays(2, OVL_OFFLINE);
     }
 }
 
@@ -179,7 +192,7 @@ void go_to_network_screens(void) {
 #ifdef VERSION_F2
     request_overlays(3, 9);
 #else
-    request_overlays(3, 7);
+    request_overlays(3, OVL_ONLINE);
 #endif
 }
 

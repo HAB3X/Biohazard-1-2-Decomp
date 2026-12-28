@@ -139,8 +139,8 @@ s32 Item_DeployType3201IfRoom(ItemSlot *item, DrawObjFull *o) {
 
    Games: File 1 only.
    Versions: Japanese. */
-s8 ItemSlot_CanUseByTypeFlag(u8 slot) {
-    s8 r = 0;
+s32 ItemSlot_CanUseByTypeFlag(u8 slot, DrawObjFull *o) {
+    s32 r = 0;
     ItemSlot *s = &gRoomItems[slot];
     u32 fl;
 
@@ -150,13 +150,13 @@ s8 ItemSlot_CanUseByTypeFlag(u8 slot) {
     if (s->owner != 0) {
         fl = ItemSlot_TypeInfo(s)->flags;
         if (fl & 4) {
-            r = resource_use_flag4_admission_returns_one(s);
+            r = (s8)resource_use_flag4_admission_returns_one(s);
         } else if (fl & 1) {
-            r = resource_use_flag1_admission_returns_one(s);
+            r = (s8)resource_use_flag1_admission_returns_one(s);
         } else if (fl & 8) {
-            r = Item_CanDeployType3201(s);
+            r = (s8)Item_CanDeployType3201(s);
         } else if (fl & 0x40) {
-            r = admit_use_flag40(s);
+            r = (s8)admit_use_flag40(s);
         }
     }
     return r;
@@ -483,6 +483,10 @@ s32 ItemSlot_MoveCountCopy(ItemSlot *dst, ItemSlot *src, s16 amount) {
     return r;
 }
 
+#ifdef VERSION_F1_PAL
+s32 disabled_feature_query_zero(s32 id);
+#endif
+
 /* Spends one of an item as it leaves the hand, and starts its model flying off on its own (ItemSlot_LetGoOfModel).
 
    When it runs: when a character throws the item it holds (Char_ThrowHeldItem, and a routine beside it not yet in
@@ -505,6 +509,11 @@ s32 ItemSlot_SpendAndLetGo(s32 slot, void *a, void *b) {
         ItemSlot_LetGoOfModel(slot, a, b);
         return 2;
     }
+#ifdef VERSION_F1_PAL
+    if (disabled_feature_query_zero(0x4E) != 0) {    /* SLES_515.89: feature 0x4E keeps the count as it is */
+        it->count++;
+    }
+#endif
     it->count--;
     ItemSlot_LetGoOfModel(slot, a, b);
     return it->count <= 0 ? 1 : 2;

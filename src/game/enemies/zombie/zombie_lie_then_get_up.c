@@ -45,14 +45,14 @@ void Zombie_LieThenGetUp(Thing *t) {
                 t->act[2] = 2;
             }
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         return;
     case 2:
         if (t->timer1 >= 0) {
             t->timer1--;
         }
 #ifdef VERSION_F2
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->act[2] = 1;
             t->timer0 = (random_number(1) % 120 + 0x3C) / gFrameStep;
         }
@@ -60,7 +60,7 @@ void Zombie_LieThenGetUp(Thing *t) {
             if (t->timer1 < 0) {
                 gEnemySets[t->set].dead = 0;
                 Enemy_EnterAction(t, 4, 3);
-                Actor_AdvanceMotionTracks(t, 0.0f);
+                Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f);
             }
         }
 #else
@@ -68,11 +68,11 @@ void Zombie_LieThenGetUp(Thing *t) {
             if (t->timer1 < 0) {
                 gEnemySets[t->set].dead = 0;
                 Enemy_EnterAction(t, 4, 3); /* to Zombie_GetUpNoBlend */
-                Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+                Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
                 break;
             }
         }
-        if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->act[2] = 1;
             t->timer0 = (random_number(1) % 120 + 0x3C) / gFrameStep;
         }
@@ -92,14 +92,14 @@ void Zombie_LieThenGetUp(Thing *t) {
                 Enemy_SetEventCode(t, 3);
             }
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 5:
         t->act[2] = 3;
         Zombie_SetMotionBlend(t, VER(0x33, 0x13), 0);
         t->posture = 1;
 #ifdef VERSION_F2
-        func_00687210(t, 1, 1);
+        Zombie_TiltBodyToFloor(t, 1, 1);
         t->unkD45 = 2;
 #endif
         break;
@@ -110,7 +110,7 @@ void Zombie_LieThenGetUp(Thing *t) {
         Zombie_SetMotionBlend(t, VER(0x33, 0x13), 0);
         t->posture = 1;
 #ifdef VERSION_F2
-        func_00687210(t, 1, 1);
+        Zombie_TiltBodyToFloor(t, 1, 1);
         t->unkD45 = 2;
 #endif
         break;

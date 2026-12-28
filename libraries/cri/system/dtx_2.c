@@ -20,7 +20,8 @@
 #include "cri/string_5.h"
 #define DTX_MAX_OBJ 8
 
-extern Sint32 dtx_rpc_id;
+/* the number the two processors know this service by */
+Sint32 dtx_rpc_id __attribute__((section(".data.dtx_rpc_id"))) = 0x90000200;
 
 extern intptr_t dtx_rpc_rcv_buf[64];
 
@@ -28,7 +29,11 @@ extern intptr_t dtx_rpc_snd_buf[64];
 
 void DTX_ExecServer();
 
-DTX_OBJ dtx_clnt[DTX_MAX_OBJ] = {0};
+DTX_OBJ dtx_clnt[DTX_MAX_OBJ] __attribute__((section(".data.dtx_clnt"))) = {0};
+
+/* Not used by this program. It has the size of the table above and follows it, so it is probably the library's table of
+   server links, which only the second processor needs. Its name is a guess. */
+DTX_OBJ dtx_svr[DTX_MAX_OBJ] __attribute__((section(".data.dtx_svr"))) = {0};
 
 extern sceSifClientData dtx_cd;
 

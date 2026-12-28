@@ -51,6 +51,8 @@
 #include "collision_and_npc_movement_decls.h"
 #include "enums/condition.h"
 #include "enums/actor_type.h"
+#include "enums/item_id.h"
+#include "door_zones.h"
 
 extern DrawObjFull *gShotFirst;     /* 0x1F0-byte objects in use */
 extern DrawObjFull *gTaskFirst;     /* 0xC0-byte objects in use */
@@ -679,7 +681,7 @@ u8 Zone_FindFacedBoxSide(f32 *pos, s32 yaw, Zone *zone, f32 *out) {
    one of its edges comes within radius of to. Gives the nearest hit, its normal and kind (0xFF for none), and
    returns how many triangles counted.
    Both games. */
-s32 Coll_NearestTriangleHitWithRadius(f32 radius, CollTri **list, const f32 *from, f32 *to, f32 *hit, f32 *normal,
+s32 Coll_NearestTriangleHitWithRadius(CollTri **list, const f32 *from, f32 *to, f32 radius, f32 *hit, f32 *normal,
                                       u32 mask, u32 b, s32 *kind) {
     f32 p[3];
     f32 q[3];
@@ -969,7 +971,7 @@ void Npc_StepWay(DrawObjFull *o) {
         Npc_WayRunTo(o);
         break;
     case 3:
-        tick_FB7_three_explicit_yaw_alignment_and_control_request_completion_candidate(o);
+        Npc_TurnThenAct(o);
         break;
     case 4:
         run_step_0f_until_within_50(o);
@@ -1437,7 +1439,7 @@ void Char_MoveCollSphere(DrawObjFull *o) {
     if (o->type == ACTOR_TYPE_ENEMY) {
         thing = 1;
     }
-    if (Coll_SweepSphereContacts(sph[3], from, to, n, push, q, o->collMask, o->collMask2
+    if (Coll_SweepSphereContacts(from, to, n, sph[3], push, q, o->collMask, o->collMask2
 , thing)) {
         to[0] += push[0];
         to[2] += push[2];
@@ -1466,69 +1468,112 @@ void register_hit_entry(DrawObjFull *o, s32 a, s32 b) {
     }
 }
 
-/* Sets off the trigger zone that a character or enemy of the given kind steps into at a position (the first by its
-   order number, within 200 units below to its bottom); r is the reach for the round zones.
-   Both games. */
-#ifdef NON_MATCHING   /* close: s-register choices; one store through a pointer */
-void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 kind) {
-    u8 k = kind;
+#ifdef VERSION_F1
+/* Sets off the trigger zone that somebody has stepped into.
+   When it runs: every frame for each character (Char_TouchZones, Npcs_RunFrame), and when an enemy tests the
+   place ahead of it (the zombie's door and zone probes, Enemy_UpdateChaseGoal); the player sees whatever the zone
+   does (a message, a flag, a door walk).
+   In: r, how near also counts, for zones 0x80 and 0x81; pos, the position to test; o_in, who is there; kind, what kind
+   of visitor this is (the zones say which kinds they are for).
+   It walks the list of zones and keeps those that are on, not blocked (blocked), meant for this kind, whose outline
+   holds the position, and whose height fits (the position is between 200 game units under the zone's top and its
+   bottom). Of those, the one with the lowest order number (order) is set off through Zone_RunKindCallback.
+   What each zone kind asks besides its outline: a door without another side (2) must be shut, unless its mode is 2; a
+   door (1) must admit the visitor (Zone_AdmitsActor); an item (0x80) also counts a near miss; a room object (0x81) does
+   too, and must allow the visitor (Zone_ItemAllows); kind 0x85 tests where the visitor stands, not pos.
+   Code note (match): the visitor is copied to a second local, and its used item and its place are reached through
+   pointers (slot, ox, oz); without them the function is 1 to 7 instructions shorter. Kind 4's five accepted kinds are
+   tested one by one, and every "not this zone" path steps to the next zone on its own line; as one test or a switch the
+   lengths differ too.
+   Name: worked out from what it does.
+   How the games differ: File 2 has its own copy (../rooms/zone_trigger_f2.c), which also passes over somebody lying on
+   the floor.
+   Games: File 1 only.
+   Versions: Japanese. */
+void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o_in, s32 kind) {
     s32 xz[2];
     s32 oxz[2];
-    Zone *best = NULL;
-    Zone *z = gZoneList;
-    u8 *slot = &o->usedSlot;
-    f32 *ox = &o->pos[0];
-    f32 *oz = &o->pos[2];
+    Zone *z;
+    Zone *best;
+    s32 k;
+    u8 *slot;
+    f32 *ox;
+    f32 *oz;
+    DrawObjFull *o = o_in;
     s32 hit;
-    f32 top;
     f32 y;
+    f32 top;
 
+    /* Where it stands, as whole numbers on the floor plan. */
+    best = NULL;
+    k = (u8)kind;
     xz[0] = pos[0];
     xz[1] = pos[2];
+    z = gZoneList;
+    slot = &o->usedSlot;
+    ox = &o->pos[0];
+    oz = &o->pos[2];
     while (z != NULL) {
         if (!z->on) {
             z = z->next;
             continue;
         }
-        if (z->unk3D) {
+        if (z->blocked) {
             z = z->next;
             continue;
         }
-        switch (z->unk31) {
-        case 4:
-            if (k == 0 || k == 2 || k == 5 || k == 6 || k == 4) {
+        /* 1. Is this zone for this kind of visitor? (forWhom: who the zone is for) */
+        switch (z->forWhom) {
+        case 4: /* for kinds 0, 2, 4, 5 and 6 */
+            if (k == 0) {
+                break;
+            }
+            if (k == 2) {
+                break;
+            }
+            if (k == 5) {
+                break;
+            }
+            if (k == 6) {
+                break;
+            }
+            if (k == 4) {
                 break;
             }
             z = z->next;
             continue;
-        case 2:
-            if (z->unk31 != k) {
+        case 2: /* for kind 2 holding the item the zone names */
+            if (z->forWhom != k) {
                 z = z->next;
                 continue;
             }
-            if (z->unk48 != gRoomItems[*slot].itemId) {
+            if (z->itemNeeded != gRoomItems[*slot].itemId) {
                 z = z->next;
                 continue;
             }
             break;
-        case 6:
-            if (k == 2 || k == 6) {
-                if (gRoomItems[*slot].itemId >= 0x19E && gRoomItems[*slot].itemId < 0x1A2) {
-                    break;
-                }
+        case 6: /* for kinds 2 and 6 holding one of items ITEM_LOCKPICK_I to ITEM_LOCKPICK_P (the lock picks) */
+            if (k != 2 && k != 6) {
+                z = z->next;
+                continue;
             }
-            z = z->next;
-            continue;
-        default:
-            if (z->unk31 != k) {
+            if (!(gRoomItems[*slot].itemId >= ITEM_LOCKPICK_I && gRoomItems[*slot].itemId <= ITEM_LOCKPICK_P)) {
+                z = z->next;
+                continue;
+            }
+            break;
+        default: /* for exactly this kind */
+            if (z->forWhom != k) {
                 z = z->next;
                 continue;
             }
             break;
         }
+        /* 2. Is the position inside the zone's outline? Some zone kinds ask for more. */
         switch (z->kind) {
         case 2:
-            if (FIELD(z, s32, 0x58) != 2 && D_00470090[0x4731 + z->u.id * 0x60] != 0) {
+            /* (gDoorOpen: this byte of the door's record is 0 while the door is shut) */
+            if (((DoorPanel *)z)->mode != 2 && ((DoorSlotWork *)D_00470090)->entries[z->u.id].model != 0) {
                 z = z->next;
                 continue;
             }
@@ -1538,7 +1583,7 @@ void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 kind) {
             }
             break;
         case 1:
-            if (!admit_collision_proxy_by_actor_class_policy_and_local_identity_candidate(z, o)) {
+            if (!Zone_AdmitsActor(z, o)) {
                 z = z->next;
                 continue;
             }
@@ -1548,7 +1593,7 @@ void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 kind) {
             }
             break;
         case 0x80:
-            if (!Polygon_IsPointInsideOrNear(z->corner, xz, r, 4)) {
+            if (!Polygon_IsPointInsideOrNear((void *)z, xz, r, 4)) {
                 z = z->next;
                 continue;
             }
@@ -1558,7 +1603,7 @@ void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 kind) {
                 z = z->next;
                 continue;
             }
-            if (!Polygon_IsPointInsideOrNear(z->corner, xz, r, 4)) {
+            if (!Polygon_IsPointInsideOrNear((void *)z, xz, r, 4)) {
                 z = z->next;
                 continue;
             }
@@ -1578,8 +1623,9 @@ void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 kind) {
             }
             break;
         }
-        top = z->top;
+        /* 3. Is the height right: from 200 units under the zone's top down to its bottom? */
         y = pos[1];
+        top = z->top;
         hit = 0;
         if (!(top <= y)) {
             if (top <= y + 200.0f) {
@@ -1592,9 +1638,10 @@ void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 kind) {
         } else {
             hit = 1;
         }
+        /* 4. Of the zones that pass, keep the one with the lowest order number. */
         if (hit) {
             if (best != NULL) {
-                if (z->unk32 < best->unk32) {
+                if (best->order > z->order) {
                     best = z;
                 }
             } else {
@@ -1603,9 +1650,10 @@ void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 kind) {
         }
         z = z->next;
     }
+    /* Set the chosen zone off: note who and what kind came in, and run its kind's handler. */
     if (best != NULL) {
         best->who = o;
-        best->unk3E = kind;
+        best->visitorKind = kind;
         Zone_RunKindCallback(best);
     }
 }

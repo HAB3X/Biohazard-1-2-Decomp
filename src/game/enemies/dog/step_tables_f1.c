@@ -61,7 +61,7 @@ EnemyStep gDogDownSteps[6] = {
 /* Action 5, hidden: its 6 steps. */
 EnemyStep gDogHiddenSteps[6] = {
     Dog_WaitForSignalStep,
-    Dog_WakeUpStep,
+    Dog_RunInStep,
     Dog_WaitOutDelayStep,
     Dog_DropInStep,
     Dog_AmbushRestStep,

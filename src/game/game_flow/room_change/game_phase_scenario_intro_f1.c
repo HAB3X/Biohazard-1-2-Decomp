@@ -56,7 +56,7 @@ void GamePhase_ScenarioIntro(void) {
     switch (g->step) {
     case 0:
         Scenario_SetFromBootInfo(g);
-        gGame.unk29 = 0;
+        gGame.endScenario = 0;
         Game_InitSession();
         Scenario_LoadData();
         g->unkA = 0;
@@ -164,6 +164,11 @@ void GamePhase_ScenarioIntro(void) {
             g->step2 = 1;
         }
         Msg_RunFrame();
+#ifdef VERSION_F1_PAL
+        if (g->step2 == 0) {    /* SLES_515.89 waits here until the film has started */
+            break;
+        }
+#endif
         if (get_session_mode_byte() == 1) {
             n = 0;
             for (i = 0; i < gCharacterCount; i++) {
@@ -209,6 +214,8 @@ void GamePhase_ScenarioIntro(void) {
 s32 IsMarkInGame(void) {
     s32 i;
 
+#ifndef VERSION_F1_PAL
+
     if (get_session_mode_byte() == 1) {
         for (i = 0; i < 4; i++) {
             if (gPeerCharacters[i][0] == CHARACTER_MARK) {
@@ -217,6 +224,7 @@ s32 IsMarkInGame(void) {
         }
         return 0;
     }
+#endif
     for (i = 0; i < gCharacterCount; i++) {
         if (gPlayers[i].character == CHARACTER_MARK) {
             return 1;

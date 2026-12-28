@@ -28,8 +28,8 @@ void request_spatial_actor_sound_bank12(ActorD *a, s32 bank, s32 id);
 void Sound_StartFromBank(ActorD *a, s32 bank, s32 x);
 #ifdef NON_MATCHING
 /* Picks step 1 for seven rolls in eight and step 0 for the eighth (the roll's low three bits all 0). Only the draft
-   below (func_0070D990) uses it, to pick which normal move a monster starts over in; the game itself still runs the
-   original machine code of that draft, so this copy is not in the built game.
+   below (Enemy44_ChooseNextStep) uses it, to pick which normal move a monster starts over in; the game itself still
+   runs the original machine code of that draft, so this copy is not in the built game.
    Name: worked out from what it does.
 
    Games: File 2 only.
@@ -138,34 +138,4 @@ void func_0062D980(ActorD *a) {
         break;
     }
 }
-#ifdef NON_MATCHING
 
-/* Draft (does not rebuild the original yet). Unless the monster is dying or hit (Enemy_CheckDeathOrHit), keeps its
-   action and step, then starts it over in normal moves (action 1) at step 1 (seven times in eight) or step 0, and
-   tells the others (message 1), when any of these holds: another player's machine runs its room; a count the monster
-   keeps (its field unkD24, not known yet) is above 0; or a test of the monster (Enemy44_AnswerNearestPlayer)
-   answers no. Nothing in the built game shows when it runs.
-   Code note: 4 machine words still differ from the original, only in which of the processor's working slots
-   (registers) hold the step; the game plays the same.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_0070D990(ActorF2 *a) {
-    u8 local;
-
-    if (Enemy_CheckDeathOrHit(a) == 0) {
-        a->unkBFC = a->act[0];
-        a->unkBFD = a->act[1];
-        local = gGamePlayerNo[0];
-        if (local != get_first_room_owner(a->room) || ((ActorAltF2 *)a)->unkD24 > 0 ||
-            Enemy44_AnswerNearestPlayer(a) == 0) {
-            a->act[0] = 1;
-            a->act[1] = Pick_Step(random_number(1));
-            a->act[2] = 0;
-            a->act[3] = 0;
-            Enemy44_SetStepTimer(a);
-            a->unkC54 = 1;
-        }
-    }
-}
-#endif

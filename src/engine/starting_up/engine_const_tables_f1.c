@@ -4,6 +4,7 @@
 #include "cri/sfd.h"
 #include "pad.h"
 #include "sprite2d.h"
+#include "engine_const_tables_f1_decls.h"
 
 char adxps2_rt_ver5[32] = " Build:Jul 28 2003 17:49:59\n";
 
@@ -842,6 +843,26 @@ char D_00237EF0[32] = "DATA\\ROM\\MODEL\\IT\\OBJS41";
 
 char D_00237F10[24] = "DATA\\ROM\\ETC\\DE01";
 
+/* The item files' names above, one pointer a kind of file: the pictures first, then the models (bootinit.c picks one by
+   the item's number). */
+char *D_0023A080[1] = { D_00236620 };
+char *D_0023A084[1] = { D_00236640 };
+char *D_0023A088[1] = { D_00236660 };
+char *D_0023A08C[1] = { D_00236680 };
+char *D_0023A090[1] = { D_002366A0 };
+char *D_0023A094[1] = { D_002366C0 };
+char *D_0023A098[1] = { D_002366E0 };
+char *D_0023A09C[1] = { D_00236700 };
+char *D_0023A0A0[1] = { D_00236720 };
+char *D_0023A0A4[1] = { D_00237E30 };
+char *D_0023A0A8[1] = { D_00237E50 };
+char *D_0023A0AC[1] = { D_00237E70 };
+char *D_0023A0B0[1] = { D_00237E90 };
+char *D_0023A0B4[1] = { D_00237EB0 };
+char *D_0023A0B8[1] = { D_00237ED0 };
+char *D_0023A0BC[1] = { D_00237EF0 };
+char *D_0023A0C0[1] = { D_00237F10 };
+
 char D_00237F40[16] = "DATA\\ROM\\MODEL\\";
 
 char D_00238C00[32] = "data/rom/netwk/player_03.tm2";
@@ -863,3 +884,8 @@ char D_00238CE0[32] = "data/rom/netwk/player_08.tm2";
 char D_00238D00[32] = "data/rom/netwk/player_10.tm2";
 
 char D_00238D60[24] = "libusbkb : bind errr\n";
+
+/* The scenarios' names in English, by the number enums/scenario.h gives; then the same names, all as long as each
+   other. */
+char *gScenarioNamesEnglish[8] = { D_00231B40, D_00231B50, D_00231B68, D_00231B78, D_00231B90, 0, 0, 0 };
+char *D_00216790[8] = { D_00231BB0, D_00231BD0, D_00231BF0, D_00231C10, D_00231C30, 0, 0, 0 };

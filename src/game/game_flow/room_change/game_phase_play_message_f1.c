@@ -17,6 +17,10 @@
 #include "room_change_decls.h"
 #include "engine_movies_decls.h"
 
+#ifdef VERSION_F1_PAL
+s32 Session_GetModeByJump(void);    /* SLES_515.89's main program, 0x1A8600: a jump to get_session_mode_byte */
+#endif
+
 
 
 
@@ -32,7 +36,7 @@
    2 stop the sounds, free the textures and start the message; when D_0048BF88[0] is 0 (not known yet; the scene's
      end and the results text clear it) it fades and goes to 4 instead;
    3 play the message until it ends, running its characters, enemies, faces, doors and effects each frame;
-   4 the scenario ends here when the "end the scenario" request (gGame.unk29) or ownCharOut (our character is out)
+   4 the scenario ends here when the "end the scenario" request (gGame.endScenario) or ownCharOut (our character is out)
      is set, else open the message screen;
    5 free the scene's models, load the room again, fade in and go back to phase 2.
    Name: worked out from what it does.
@@ -111,7 +115,7 @@ void GamePhase_PlayMessage(void) {
         break;
     /* The scene ended the scenario (unk29), or our character is out: go to the scenario's end. */
     case 4:
-        if (g->unk29 != 0) {
+        if (g->endScenario != 0) {
             MsgPlay_End();
             g->unkA6 = 1;
             g->ownCharOut = 0;
@@ -124,7 +128,7 @@ void GamePhase_PlayMessage(void) {
         if (g->ownCharOut != 0) {
             MsgPlay_End();
             g->unkA6 = 1;
-            g->unk29 = 1;
+            g->endScenario = 1;
             gOptions.scenario = D_0035FFFB[0];
             route_session_op_810AC0_or_812B80();
             GamePhase_Enter(GAME_PHASE_SCENARIO_END);
@@ -149,13 +153,13 @@ void GamePhase_PlayMessage(void) {
             g->unk65 = 0;
             Players_RestoreRooms();
         } else {
-            g->unk2B = 1;
+            g->charactersSetUp = 1;
         }
         if (gGame.unk37 == 0) {
             g->unk37 = 3;
         }
         Room_Reload();
-        gOptions.unk18 = 0;
+        gOptions.doorTaken = 0;
         for (p = gPlayers, i = 0; i < 8; p++, i++) {
             load_actor_weapon_sound_bank_sync(p);
         }
@@ -168,7 +172,12 @@ void GamePhase_PlayMessage(void) {
         Ingame_StartDrawing();
         select_font6_reset_text_workspace();
         ItemSlot_ClearAllReservations();
-        Claim_SendChanges();
+        Mark_SendChanges();
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+        /* SLES_515.89 and the US discs then ask for the session mode and drop the answer. The call goes to a jump
+           in the main program (0x1A8600 on PAL, 0x1AFFF0 on US v1.01) that leads to get_session_mode_byte. */
+        Session_GetModeByJump();
+#endif
         break;
     }
 }

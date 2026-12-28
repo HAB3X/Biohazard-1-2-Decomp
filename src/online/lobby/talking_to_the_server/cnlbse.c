@@ -173,7 +173,7 @@ int Annex_RequestEntry(int cb) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: guess in Capcom's pattern; MH1 0x005A9F50 has the same shape (it sends 0x6890)
 int __cnet_SendReq_AnnexEntry(void) {
-    int cmd = SetSendCommand(&send_work, LOBBY_CMD_ANNEX_ENTRY) & 0xFFFF;
+    int cmd = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ANNEX_ENTRY, 0xD8)) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return cmd;
@@ -319,7 +319,7 @@ void __cnet_bgProg_RoomSetRule(void) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A8F20 (same shape as MH1's __cnet_SendReq_RuleControl; sends 0x6608 ATTRDESCRIPT (query))
 int RoomRule_AskChoiceName(int room, int rule, int choice) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_RULE_CHOICE_NAME) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_RULE_CHOICE_NAME, 0x66)) & 0xFFFF;
     SetSendData16(&send_work, room);
     SetSendData8(&send_work, rule);
     SetSendData8(&send_work, choice);
@@ -336,7 +336,7 @@ int RoomRule_AskChoiceName(int room, int rule, int choice) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A91F0 (same shape as MH1's __cnet_SendReq_RoomSetName)
 int __cnet_SendReq_RoomSetPassword(int password) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_ROOM_SET_PASSWORD) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ROOM_SET_PASSWORD, 0x6C)) & 0xFFFF;
     SetSendStringData2(&send_work, password, strlen(password) & 0xFFFF);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -350,7 +350,7 @@ int __cnet_SendReq_RoomSetPassword(int password) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 int __cnet_SendReq_RoomSetRule(int rule, int choice) {
-    int seq = (u16)SetSendCommand(&send_work, LOBBY_CMD_ROOM_SET_RULE);
+    int seq = (u16)SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ROOM_SET_RULE, 0x6E));
 
     SetSendData8(&send_work, rule);
     SetSendData8(&send_work, choice);
@@ -367,7 +367,7 @@ int __cnet_SendReq_RoomSetRule(int rule, int choice) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: guess in Capcom's pattern: sends 0x6209; MH1 has no such function (same shape as MH1 0x005A8F20)
 int __cnet_SendReq_AppointJump(int plaza, int lobby, int room) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_APPOINT_JUMP) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_APPOINT_JUMP, 0x31)) & 0xFFFF;
     SetSendData16(&send_work, plaza);
     SetSendData16(&send_work, lobby);
     SetSendData16(&send_work, room);
@@ -384,7 +384,7 @@ int __cnet_SendReq_AppointJump(int plaza, int lobby, int room) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A91F0 (same shape as MH1's __cnet_SendReq_RoomSetName)
 int __cnet_SendReq_RoomSetName(int name) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_ROOM_SET_NAME) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ROOM_SET_NAME, 0x6A)) & 0xFFFF;
     SetSendStringData2(&send_work, name, strlen(name) & 0xFFFF);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -400,7 +400,7 @@ int __cnet_SendReq_RoomSetName(int name) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A8F20 (same shape as MH1's __cnet_SendReq_RuleControl; sends 0x660E ATTRATTRIB (query))
 int __cnet_SendReq_RuleControl(int room, int rule, int choice) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_RULE_CONTROL) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_RULE_CONTROL, 0x68)) & 0xFFFF;
     SetSendData16(&send_work, room);
     SetSendData8(&send_work, rule);
     SetSendData8(&send_work, choice);
@@ -417,7 +417,7 @@ int __cnet_SendReq_RuleControl(int room, int rule, int choice) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: guess in Capcom's pattern: sends 0x6882; MH1 has no such function (same shape as MH1 0x005A8F20)
 int __cnet_SendReq_DlData(int file, int offset, int length) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_DL_DATA) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_DL_DATA, 0xD0)) & 0xFFFF;
     SetSendData8(&send_work, file);
     SetSendData32(&send_work, offset);
     SetSendData32(&send_work, length);
@@ -441,13 +441,13 @@ int kind; {
 
     switch (kind & 0xFFFF) {
     case 0:
-        seq = SetSendCommand(&send_work, LOBBY_CMD_PLAZA_COUNT) & 0xFFFF;
+        seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_PLAZA_COUNT, 0x35)) & 0xFFFF;
         break;
     case 1:
-        seq = SetSendCommand(&send_work, LOBBY_CMD_LOBBY_COUNT) & 0xFFFF;
+        seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_LOBBY_COUNT, 0x49)) & 0xFFFF;
         break;
     case 2:
-        seq = SetSendCommand(&send_work, LOBBY_CMD_ROOM_COUNT) & 0xFFFF;
+        seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ROOM_COUNT, 0x7A)) & 0xFFFF;
         break;
     }
     SetSendCommandLen(&send_work);
@@ -471,13 +471,13 @@ int id; {
 
     switch (kind & 0xFFFF) {
     case 0:
-        seq = SetSendCommand(&send_work, LOBBY_CMD_PLAZA_NAME) & 0xFFFF;
+        seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_PLAZA_NAME, 0x37)) & 0xFFFF;
         break;
     case 1:
-        seq = SetSendCommand(&send_work, LOBBY_CMD_LOBBY_NAME) & 0xFFFF;
+        seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_LOBBY_NAME, 0x4B)) & 0xFFFF;
         break;
     case 2:
-        seq = SetSendCommand(&send_work, LOBBY_CMD_ROOM_NAME) & 0xFFFF;
+        seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ROOM_NAME, 0x7C)) & 0xFFFF;
         break;
     }
     SetSendData16(&send_work, id);
@@ -502,13 +502,13 @@ int id; {
 
     switch (kind & 0xFFFF) {
     case 0:
-        seq = SetSendCommand(&send_work, LOBBY_CMD_PLAZA_JOIN_USER) & 0xFFFF;
+        seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_PLAZA_JOIN_USER, 0x39)) & 0xFFFF;
         break;
     case 1:
-        seq = SetSendCommand(&send_work, LOBBY_CMD_LOBBY_JOIN_USER) & 0xFFFF;
+        seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_LOBBY_JOIN_USER, 0x4D)) & 0xFFFF;
         break;
     case 2:
-        seq = SetSendCommand(&send_work, LOBBY_CMD_ROOM_JOIN_USER) & 0xFFFF;
+        seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ROOM_JOIN_USER, 0x7F)) & 0xFFFF;
         break;
     }
     SetSendData16(&send_work, id);
@@ -534,13 +534,13 @@ int id; {
 
     switch (kind & 0xFFFF) {
     case 0:
-        seq = SetSendCommand(&send_work, LOBBY_CMD_PLAZA_STATUS) & 0xFFFF;
+        seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_PLAZA_STATUS, 0x3C)) & 0xFFFF;
         break;
     case 1:
-        seq = SetSendCommand(&send_work, LOBBY_CMD_LOBBY_STATUS) & 0xFFFF;
+        seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_LOBBY_STATUS, 0x50)) & 0xFFFF;
         break;
     case 2:
-        seq = SetSendCommand(&send_work, LOBBY_CMD_ROOM_STATUS) & 0xFFFF;
+        seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ROOM_STATUS, 0x82)) & 0xFFFF;
         break;
     }
     SetSendData16(&send_work, id);
@@ -564,13 +564,13 @@ int kind; {
 
     switch (kind & 0xFFFF) {
     case 0:
-        seq = SetSendCommand(&send_work, LOBBY_CMD_PLAZA_EXIT) & 0xFFFF;
+        seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_PLAZA_EXIT, 0x42)) & 0xFFFF;
         break;
     case 1:
-        seq = SetSendCommand(&send_work, LOBBY_CMD_LOBBY_EXIT) & 0xFFFF;
+        seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_LOBBY_EXIT, 0x47)) & 0xFFFF;
         break;
     case 2:
-        seq = SetSendCommand(&send_work, LOBBY_CMD_ROOM_EXIT) & 0xFFFF;
+        seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ROOM_EXIT, 0x74)) & 0xFFFF;
         break;
     }
     SetSendCommandLen(&send_work);
@@ -594,13 +594,13 @@ int id; {
 
     switch (kind & 0xFFFF) {
     case 0:
-        seq = SetSendCommand(&send_work, LOBBY_CMD_PLAZA_EXPLAIN) & 0xFFFF;
+        seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_PLAZA_EXPLAIN, 0x3F)) & 0xFFFF;
         break;
     case 1:
-        seq = SetSendCommand(&send_work, LOBBY_CMD_LOBBY_EXPLAIN) & 0xFFFF;
+        seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_LOBBY_EXPLAIN, 0x53)) & 0xFFFF;
         break;
     case 2:
-        seq = SetSendCommand(&send_work, LOBBY_CMD_ROOM_EXPLAIN) & 0xFFFF;
+        seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ROOM_EXPLAIN, 0x8F)) & 0xFFFF;
         break;
     }
     SetSendData16(&send_work, id);
@@ -625,13 +625,13 @@ int id; {
 
     switch (kind & 0xFFFF) {
     case 0:
-        seq = SetSendCommand(&send_work, LOBBY_CMD_PLAZA_ENTRY) & 0xFFFF;
+        seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_PLAZA_ENTRY, 0x33)) & 0xFFFF;
         break;
     case 1:
-        seq = SetSendCommand(&send_work, LOBBY_CMD_LOBBY_ENTRY) & 0xFFFF;
+        seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_LOBBY_ENTRY, 0x45)) & 0xFFFF;
         break;
     case 2:
-        seq = SetSendCommand(&send_work, LOBBY_CMD_ROOM_ENTRY) & 0xFFFF;
+        seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ROOM_ENTRY, 0x72)) & 0xFFFF;
         break;
     }
     SetSendData16(&send_work, id);
@@ -658,7 +658,7 @@ void __cnet_Recv_ByteString(void *a, void *b) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A8A90
 int __cnet_SendReq_RoomEntry(int room, int password) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_ROOM_ENTRY) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ROOM_ENTRY, 0x72)) & 0xFFFF;
     SetSendData16(&send_work, room);
     SetSendStringData2(&send_work, password, strlen(password) & 0xFFFF);
     SetSendCommandLen(&send_work);
@@ -718,7 +718,7 @@ void __cnet_Recv_PieceExplain(void *a, void *b) {
    Versions: Japanese; not in File 1's PAL release. */
 // src: MH1 0x005A9180
 int __cnet_SendReq_RoomCreate(int room) {
-    int seq = SetSendCommand(&send_work, LOBBY_CMD_ROOM_CREATE) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LBS_CMD(LOBBY_CMD_ROOM_CREATE, 0x56)) & 0xFFFF;
     SetSendData16(&send_work, room);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);

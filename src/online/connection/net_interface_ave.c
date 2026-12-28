@@ -21,6 +21,14 @@
 #include "online_lobby_friends_and_mail_decls.h"
 #include "net_interface_ave_decls.h"
 
+/* Used by the US and PAL code below only. */
+extern char gUsEmptyChat[];             /* the modem script of the US and PAL builds: no text */
+typedef struct UsNetDevice {
+    s32 deviceId;
+    u8 unk4[0x308];
+} UsNetDevice;
+extern UsNetDevice gUsNetDevices[4];    /* US File 1: 0x343C90 */
+
 char _ConexScriptBase[256] =
     "send \"ATZ\\r\"\n"
     "wait \"OK\\r\\n\",3\n"
@@ -103,6 +111,10 @@ s32 CpInetInterfaceProblemEnable(s32 enable) {
     return Inet_interface_problem_disable = !enable;
 }
 
+#ifdef VERSION_F2_PAL
+#define NET_IF_ERR_NO_LINK 3    /* the network device gives no status, or says it has no link */
+#endif
+
 /* CpInetInterfaceProblem: CpInet stands for network layer.
    CpInetInterfaceProblem (CpInet: the game's internet calls). Checks that the connection still works and answers its
    problem code: 0 none, 1 the link's status could not be read, 2 the link was lost (the adapter swapped, or the dial-up
@@ -118,6 +130,9 @@ s32 CpInetInterfaceProblemEnable(s32 enable) {
 s32 CpInetInterfaceProblem(s32 devType, s32 useDhcp) {
     NetConnInfo info;
     s32 change;
+#ifdef VERSION_F2_PAL
+    s32 linked;
+#endif
 
     if (Inet_interface_problem_status != 0) {
         return Inet_interface_problem_status;
@@ -135,6 +150,16 @@ s32 CpInetInterfaceProblem(s32 devType, s32 useDhcp) {
             Inet_interface_problem_status = NET_IF_ERR_QUERY;
             break;
         }
+#ifdef VERSION_F2_PAL
+        if (CpInetNdgGetStatus(&linked) < 0) {
+            Inet_interface_problem_status = NET_IF_ERR_NO_LINK;
+            break;
+        }
+        if (linked == 0) {
+            Inet_interface_problem_status = NET_IF_ERR_NO_LINK;
+            break;
+        }
+#endif
         switch (CpInetDevChanged(&change)) {
         case 0:
             break;
@@ -208,7 +233,9 @@ s32 CpInetDnsInitialize(char *domain, s32 primaryDns, s32 secondaryDns) {
     s32 result = Ave_DnsInit(domain, primaryDns, secondaryDns);
 
     switch (result) {
+#ifndef VERSION_F1_US   /* those builds' calls never give it */
     case AVE_ERR_RPC:
+#endif
     case -1:
         result = NET_DNS_ERROR;
         break;
@@ -230,7 +257,9 @@ s32 CpInetDnsDispose(void) {
     s32 result = Ave_DnsDisp();
 
     switch (result) {
+#ifndef VERSION_F1_US
     case AVE_ERR_RPC:
+#endif
     case -1:
         result = NET_DNS_ERROR;
         break;
@@ -254,9 +283,11 @@ s32 CpInetDnsLookUp(s16 id, s32 *addr) {
     s32 result = Ave_DnsLookUp(id, addr);
 
     switch (result) {
+#ifndef VERSION_F1_US
     case AVE_ERR_RPC:
         result = NET_DNS_ERROR;
         break;
+#endif
     case -1:
         result = NET_DNS_ERROR;
         break;
@@ -300,6 +331,18 @@ s32 CpInetPppGetDns(s32 *out) {
     return result;
 }
 
+#if defined(VERSION_F1_US) || defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+/* CpInetPppGetATScript: network layer, dial-up connection (PPP) get at script.
+   The US and PAL builds have no modem scripts: both are the same empty text.
+   Games: Both games.
+   Versions: File 1's USA releases only; File 2's USA and PAL releases only. */
+s32 CpInetPppGetATScript(s32 devType, s32 driver, s32 unused2, s32 unused3, char **chats) {
+    chats[0] = gUsEmptyChat;
+    chats[1] = gUsEmptyChat;
+    return 0;
+}
+#else
+
 /* CpInetPppGetATScript: CpInet stands for network layer, Ppp for dial-up connection (PPP).
    CpInetPppGetATScript (CpInet: the game's internet calls; Ppp: dial-up, PPP). Gives the two modem scripts for a
    device. A modem script is the list of commands the game types to a modem to set it up before dialling ("ATZ" resets
@@ -310,7 +353,7 @@ s32 CpInetPppGetDns(s32 *out) {
    dial-up job (prot_00) calls it before it dials. Answers 0.
    Name: from the game's symbols (Monster Hunter 1's symbol table).
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 1's USA releases; not in File 2's USA and PAL releases. */
 // src: MH2 0x00307FC0
 // src: MH1 0x00235CD0
 s32 CpInetPppGetATScript(s32 devType, s32 driver, s32 unused2, s32 unused3, char **chats) {
@@ -344,6 +387,7 @@ s32 CpInetPppGetATScript(s32 devType, s32 driver, s32 unused2, s32 unused3, char
     }
     return 0;
 }
+#endif
 
 /* CpInetPppIfDown: CpInet stands for network layer, Ppp for dial-up connection (PPP).
    CpInetPppIfDown (CpInet: the game's internet calls; Ppp: dial-up, PPP). Marks the dial-up connection closed when the
@@ -480,12 +524,27 @@ s32 CpInetDevChanged(s32 *out) {
     return result;
 }
 
+#ifdef VERSION_F1_US
+/* The US and PAL builds read every device's record (up to four) and give the id of record number query.
+   Games: File 1 only.
+   Versions: The USA releases only. */
+s32 CpInetDevGetStatus(s32 query, s32 *deviceId) {
+    s16 result;
+
+    Inet_device_change_flag = 0;
+    Inet_device_change_num = 0;
+    result = Ave_DgGetDeviceInfo(gUsNetDevices, 4);
+    *deviceId = gUsNetDevices[query].deviceId;
+    return result;
+}
+#else
+
 /* Forgets the noted adapter change and asks AVE about an adapter: its number goes in *deviceId; the other two numbers
    AVE gives are not kept. query picks which adapter (_device_check passes 0, the first). Answers AVE's result (above 0
    when a record was read). Called while the game checks the network device.
    Name: from the game's symbols (Monster Hunter 1's symbol table).
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 1's USA releases. */
 // src: MH2 0x00308B30
 // src: MH1 0x00236840
 s32 CpInetDevGetStatus(s32 query, s32 *deviceId) {
@@ -496,6 +555,7 @@ s32 CpInetDevGetStatus(s32 query, s32 *deviceId) {
     Inet_device_change_num = 0;
     return Ave_DgGetDeviceInfo(query, deviceId, &unk4, &unk8);
 }
+#endif
 
 /* Takes the lock on the game's sockets (the BSD-style network calls the web-page code, HTTP, uses: hence "http" in the
    name). The lock is a semaphore: only one job at a time may hold it, so a job waits here if another has it. Called

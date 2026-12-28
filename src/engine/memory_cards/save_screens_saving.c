@@ -1,12 +1,13 @@
 /* BOTH GAMES | engine > memory cards > save_screens_saving.c */
 /* The memory card screens that save the game, one frame at a time: File 1's "save your game" screen
-   (SaveScreen_Saving), its save after the player says yes (SaveScreen_ConfirmedSave) and its automatic save
+   (SaveScreen_Saving), its save after the player says yes (SaveScreen_EnableAutoSave) and its automatic save
    (SaveScreen_AutomaticSave), and File 2's saving screen (SaveScreen_CheckedSave). Card work takes many frames, so each
    piece is started as a job (the McAct...Set calls) and the frames after it ask McActResult whether it has finished
    (MC_BUSY: not yet). SaveScreen_Saving's opening explains the steps in full; the others follow the same plan.
    Games: Both games.
    Versions: Japanese. */
 #include "common.h"
+#include "menu_ver.h"
 #include "ctrl_bits.h"
 #include "options.h"
 #include "cri.h"
@@ -89,7 +90,7 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
             w->step = 5;
             w->msg = CARD_MSG_SAVING;
             McActSaveSet(w->port, w->buf1);
-            start_save_of_file_n(2, 0);
+            McAct_PickExtraFile(2, 0);
             break;
         case MC_BUSY:
             /* Still checking: look again next frame. */
@@ -154,7 +155,7 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
                         w->msg = CARD_MSG_FORMATTING;
                         McActFormatSet(w->port);
                         break;
-                    case SAVE_ASK_TAKE_OVER:
+                    case SAVE_ASK_OVERWRITE:
                         w->step = 5;
                         w->msg = CARD_MSG_SAVING;
                         McActSaveSet(w->port, w->buf1);
@@ -169,7 +170,8 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
             /* Left and right move the cursor between Yes and No (5 frames apart). */
             if (w->wait != 0) {
                 w->wait--;
-            } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
+            } else if (((w->pressed & CTRL_MENU_RIGHT) && w->cursor == 0) ||
+                       ((w->pressed & CTRL_MENU_LEFT) && w->cursor == 1)) {
                 Sound_PlayCursor();
                 w->cursor ^= 1;
                 w->wait = 5;
@@ -232,13 +234,13 @@ s32 SaveScreen_CheckedSave(SaveScreenWork *w) {
         break;
     case 6:
         /* Steps 6 and SAVE_STEP_ERROR: the last message stays until any button (0xFFF0) is pressed. */
-        if (w->pressed & 0xFFF0) {
+        if (w->pressed & CTRL_MENU_ANY_BUTTON) {
             request_card_confirm_sound();
             return 0;
         }
         break;
     case SAVE_STEP_ERROR:
-        if (w->pressed & 0xFFF0) {
+        if (w->pressed & CTRL_MENU_ANY_BUTTON) {
             request_card_confirm_sound();
             return 0;
         }
@@ -353,7 +355,7 @@ s32 SaveScreen_Saving(SaveScreenWork *w) {
                 w->msg = CARD_MSG_ASK_OVERWRITE;
                 w->step = SAVING_STEP_ASK;
                 w->subStep = 1;
-                w->question = SAVE_ASK_TAKE_OVER;
+                w->question = SAVE_ASK_OVERWRITE;
                 w->yesNo = 1;
                 w->cursor = 1;
                 w->wait = 5;
@@ -413,7 +415,7 @@ s32 SaveScreen_Saving(SaveScreenWork *w) {
                         w->msg = CARD_MSG_FORMATTING;
                         McActFormatSet(w->port);
                         break;
-                    case SAVE_ASK_TAKE_OVER:
+                    case SAVE_ASK_OVERWRITE:
                         /* "Overwrite it?" Yes. Put the save together and start writing it (step 5). */
                         w->step = SAVING_STEP_WRITE;
                         w->msg = CARD_MSG_SAVING;
@@ -478,7 +480,7 @@ s32 SaveScreen_Saving(SaveScreenWork *w) {
                 w->msg = CARD_MSG_ASK_OVERWRITE;
                 w->step = SAVING_STEP_ASK;
                 w->subStep = 1;
-                w->question = SAVE_ASK_TAKE_OVER;
+                w->question = SAVE_ASK_OVERWRITE;
                 w->yesNo = 1;
                 w->cursor = 1;
                 w->wait = 5;
@@ -578,14 +580,14 @@ s32 SaveScreen_Saving(SaveScreenWork *w) {
     case SAVING_STEP_RESULT:
         /* Step 6: the last message is up. Any button newly pressed that is not one of the four directions (the
            test 0xFFF0 leaves the direction buttons out) plays the "chosen" sound and closes the screen. */
-        if (w->pressed & 0xFFF0) {
+        if (w->pressed & CTRL_MENU_ANY_BUTTON) {
             request_card_confirm_sound();
             return 0;
         }
         break;
     case SAVE_STEP_ERROR:
         /* A card problem is being shown: the same wait for a button. */
-        if (w->pressed & 0xFFF0) {
+        if (w->pressed & CTRL_MENU_ANY_BUTTON) {
             request_card_confirm_sound();
             return 0;
         }
@@ -599,11 +601,11 @@ s32 SaveScreen_Saving(SaveScreenWork *w) {
 #endif
 
 /* File 1's screen 5: the save the game makes when the player turns the automatic save on. It checks the memory card,
-   asks one of three questions (create, format or overwrite), then formats and writes. When it fails or the player says
-   No, the automatic save setting is flipped back. Runs every frame after you turn the automatic save on in the
-   options (kind 3). Buttons: the decide button (0x20, O) answers, 8 (right) and 4 (left) move between Yes and No,
-   any button but the directions (0xFFF0) ends the last message. In: w, the save screens' notes. Returns 1 while the
-   screen is still up, 0 once it has closed.
+   asks one of three questions (create, format or overwrite), then formats and writes. When the card work fails or the
+   player says No, the automatic save setting is flipped back; when the save pack was never loaded (step 0) it is not.
+   Runs every frame after you turn the automatic save on in the options (kind 3). Buttons: O answers, left and right
+   move between Yes and No, any button but the directions ends the last message. In: w, the save screens' notes. Returns
+   1 while the screen is still up, 0 once it has closed.
    Name: worked out from what it does.
 
    Steps (w->step): 0 starts the check (-> 2); 1 the Yes / No question; 2 waits for the check and asks; 3 formats; 4
@@ -611,7 +613,7 @@ s32 SaveScreen_Saving(SaveScreenWork *w) {
 
    Games: File 1 only.
    Versions: Japanese. */
-s32 SaveScreen_ConfirmedSave(SaveScreenWork *w) {
+s32 SaveScreen_EnableAutoSave(SaveScreenWork *w) {
     s32 r;
 
     switch (w->step) {
@@ -646,8 +648,8 @@ s32 SaveScreen_ConfirmedSave(SaveScreenWork *w) {
                 w->yesNo = 0;
                 break;
             }
-            /* Confirm (0x20) pressed: Yes writes (a new save also drops a suspended game) or formats. */
-            if (w->pressed & 0x20) {
+            /* O pressed: Yes writes (a new save also drops a suspended game) or formats. */
+            if (w->pressed & PAD_OK) {
                 request_card_confirm_sound();
                 w->yesNo = 0;
                 if (w->cursor == 0) {
@@ -664,13 +666,15 @@ s32 SaveScreen_ConfirmedSave(SaveScreenWork *w) {
                         w->msg = CARD_MSG_FORMATTING;
                         McActFormatSet(w->port);
                         break;
-                    case SAVE_ASK_TAKE_OVER:
+                    case SAVE_ASK_OVERWRITE:
                         w->step = 4;
                         w->msg = CARD_MSG_SAVING;
                         build_save_image(w);
                         McActSaveSet(w->port, w->buf1);
                         break;
                     }
+                    /* The original stores the frame counter in the cursor's countdown too. Every question sets that
+                       countdown again before it is read. */
                     w->wait = w->lastPoll = ps2_v_counter;
                     break;
                 }
@@ -681,7 +685,8 @@ s32 SaveScreen_ConfirmedSave(SaveScreenWork *w) {
             /* Left and right move the cursor between Yes and No (5 frames apart). */
             if (w->wait != 0) {
                 w->wait--;
-            } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
+            } else if (((w->pressed & CTRL_MENU_RIGHT) && w->cursor == 0) ||
+                       ((w->pressed & CTRL_MENU_LEFT) && w->cursor == 1)) {
                 Sound_PlayCursor();
                 w->cursor ^= 1;
                 w->wait = 5;
@@ -725,7 +730,7 @@ s32 SaveScreen_ConfirmedSave(SaveScreenWork *w) {
             w->msg = CARD_MSG_ASK_OVERWRITE;
             w->step = 1;
             w->subStep = 1;
-            w->question = SAVE_ASK_TAKE_OVER;
+            w->question = SAVE_ASK_OVERWRITE;
             w->yesNo = 1;
             w->cursor = 1;
             w->wait = 5;
@@ -736,7 +741,8 @@ s32 SaveScreen_ConfirmedSave(SaveScreenWork *w) {
             break;
         default:
             /* A card problem: flip the setting back and show its message. */
-        /* Code note: one copy, which other steps jump to (goto), as in the original (tried). */
+        /* match: steps 3 and 4 jump (goto) to this one copy, as in the original; with the lines written out in both
+           the code is 63 instructions longer. */
         fail:
             gAutosaveOn[0] ^= 1;
             w->step = SAVE_STEP_ERROR;
@@ -814,14 +820,16 @@ s32 SaveScreen_ConfirmedSave(SaveScreenWork *w) {
         w->lastPoll = ps2_v_counter;
         break;
     case 5:
-        /* Steps 5 and SAVE_STEP_ERROR: the last message stays until any button (0xFFF0) is pressed. */
-        if (w->pressed & 0xFFF0) {
+        /* Steps 5 and SAVE_STEP_ERROR: the last message stays until a button is pressed.
+           match: the two steps have a copy each, as in the original; with one copy under both labels the code is 8
+           instructions shorter. */
+        if (w->pressed & CTRL_MENU_ANY_BUTTON) {
             request_card_confirm_sound();
             return 0;
         }
         break;
     case SAVE_STEP_ERROR:
-        if (w->pressed & 0xFFF0) {
+        if (w->pressed & CTRL_MENU_ANY_BUTTON) {
             request_card_confirm_sound();
             return 0;
         }
@@ -964,7 +972,7 @@ s32 SaveScreen_AutomaticSave(SaveScreenWork *w) {
         break;
     case SAVE_STEP_ERROR:
         /* A failure: the message stays until any button (0xFFF0) is pressed. */
-        if (w->pressed & 0xFFF0) {
+        if (w->pressed & CTRL_MENU_ANY_BUTTON) {
             request_card_confirm_sound();
             return 0;
         }

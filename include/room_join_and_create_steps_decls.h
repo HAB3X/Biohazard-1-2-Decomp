@@ -8,9 +8,9 @@
 #ifndef VERSION_F2
 void PlazaMenu_RunSteps(NetFrontWork *w);
 #endif
-void handle_lobby_list_answer(NetResult res);
-void handle_lobby_enter_answer(NetResult res);
-void handle_plaza_list_answer(NetResult res);
+void handle_lobby_list_answer(NET_RES_T res);
+void handle_lobby_enter_answer(NET_RES_T res);
+void handle_plaza_list_answer(NET_RES_T res);
 extern s8 gLobbyCount[];
 s32 RoomSearch_SettleCursor(u8, u8);
 void RoomSearch_StepChoice(u8);

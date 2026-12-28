@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | game > not sorted yet > collision_proxies_f2.c */
 /* File 2's collision stand-ins (zones the room data places): the loader that builds one for each record of the
    room's list, and three touch handlers (clear the zone, a shutter or a lock, start a job).
@@ -42,6 +43,7 @@
 #include "enums/actor_type.h"
 #include "game_not_sorted_yet_decls.h"
 #include "collision_proxies_f2_decls.h"
+#include "door_zones.h"
 
 /* A character touching a trigger zone, as the zone's callbacks read it. */
 typedef struct {
@@ -53,121 +55,138 @@ typedef struct {
     s32 unk40;          /* 0x40 */
     u8 unk44;           /* 0x44 */
 } ZoneTouch;
-extern void (*D_00718824[])(void *job);
-s32 is_locally_controlled_actor(DrawObjFull *o);
-void install_job(
-    s32 slot, s32 kind, void (*fn)(void *job), u8 player);
-extern u8 D_00470090[];
-#ifdef NON_MATCHING
-extern u8 D_00718E30[];
-Aot *Zone_Alloc(s32 at);
-Aot *create_type84_proxy(Aot *p);
-Aot *create_inactive_type85_proxy(Aot *p);
-void Zone_ResetKind5(Aot *p);
-void reproject_only_proxy_corners_one(Aot *p);
 
-/* Builds one collision stand-in for each record in the room's list of them. Each record starts with its kind (0 to
-   13) and is copied into the new zone in three parts (its shape, its size and its settings). Each kind then sets up
-   its own state: most are switched on or off; kinds 0 and 2 also make a second stand-in tied to a room model
-   (create_type84_proxy and create_inactive_type85_proxy) and note the model's number; kind 2 starts
-   off when two numbers of the game's memory (at 0x3137BA and 0x3137BC, not named yet) are both 1; kind 10 sets the
-   height a flying giant bee keeps to (the number at 0x47507C, which File 1's code calls D_0047092C). What each kind is
-   in the game is not worked out yet. It runs when a room's data is loaded; no caller or table naming it was found in
-   File 2's code.
-   Not finished: this C is a first draft that does not rebuild the original, so the build uses the original's machine
-   code. It still reads the room data's model table through a bare address (0x313814).
+/* The zone's settings as the two kinds of door keep them. */
+#define DOOR(z) ((DoorZone *)(z))
+#define PANEL(z) ((DoorPanel *)(z))
+
+/* Makes the room's zones from its zone data when the room loads. Each record starts with its kind (0 to 13) and is
+   copied into a new zone in three parts: its corners, its heights and its settings. Then each kind gets its start:
+     0 a door: its room model, that model's state in the room's work, and a zone where a character stands to use it
+       (create_type84_proxy);
+     1 a way into a door walk: on;
+     2 a door without another side: as kind 0, with a helper zone (create_inactive_type85_proxy); in room 1 of the
+       scenario Outbreak it starts off;
+     3 sets a flag when stepped in, 4 checks or uses up an item: off until a script switches them on;
+     5 a message: reset (Zone_ResetKind5);
+     6 a lift or ladder spot: its model from the second half of the table (32 on);
+     7 a thing a character uses: its model, and for five of its own kinds that model's state;
+     8, 11, 12 and 13 (room marks, a shutter that hits): off; 10 also sets the height a flying giant bee keeps to.
+   Runs when a room's data is loaded.
+   How the games differ: File 1's copy is Zone_LoadRoomZones (trigger_zones.c), without the rule for Outbreak.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-void CollisionProxy_LoadRoomRecords(u8 *list) {
-    u32 count = *(u32 *)(list + 4);
-    u8 *table = *(u8 **)(*(u8 **)0x313814 + 0x8000);
+void CollisionProxy_LoadRoomRecords(void *data) {
+    Aot *zone;
+    s32 script;
+    u32 count;
     u32 i;
+    RoomZoneRecord *rec;
+    u8 *models;
+    s32 *at;
+    RoomZoneList *list = data;
 
-    for (i = 0; i < count; i++) {
-        u8 *rec = list + ((u32 *)(list + 8))[i];
-        Aot *proxy = Zone_Alloc(0);
-        s32 kind = *(s32 *)rec;
-
-        proxy->type = kind;
-        proxy->unk31 = *(s32 *)(rec + 4);
-        proxy->unk3D = 0;
-        proxy->num = i + 1;
-        proxy->unk32 = D_00718E30[kind];
-        memcpy(proxy, rec + 8, 0x20);
-        memcpy((u8 *)proxy + 0x20, rec + 0x28, 8);
-        memcpy((u8 *)proxy + 0x40, rec + 0x30, 0x80);
-        switch (kind) {
+    /* match: the offsets are walked with a pointer of their own; read as list->at[i] the function is three instructions
+       shorter. The script's table is reached through a plain number; as a pointer, 0x8000 is added another way. */
+    at = (s32 *)list;
+    count = list->count;
+    script = (s32)(gOptions.script + 0x8000);
+    models = *(u8 **)script; /* the room model of each door (32), then of each other thing */
+    at += 2;
+    i = 0;
+    for (; i < count; i++, at++) {
+        rec = (RoomZoneRecord *)((u32)list + *at);
+        zone = Zone_Alloc(0);
+        zone->type = rec->kind;
+        zone->unk31 = rec->unk4;
+        zone->unk3D = 0;
+        zone->num = (u8)(i + 1);
+        zone->unk32 = D_00718E30[rec->kind];
+        memcpy(zone, rec->shape, 0x20);
+        memcpy(zone->unk20, rec->size, 8);
+        memcpy(&zone->p, rec->settings, 0x80);
+        switch (rec->kind) {
         case 0:
-            proxy->p.w[3] = table[proxy->p.w[0]];
-            D_00470090[proxy->p.w[3] + 0x2E80] = proxy->p.w[7];
-            proxy->p.h[20] = 0xFFFF;
-            proxy->on = 1;
-            proxy->p.w[11] = -1;
-            D_00470090[proxy->p.w[0] * 0x60 + 0x4F54] = *(s32 *)rec;
-            create_type84_proxy(proxy);
+            DOOR(zone)->model = models[DOOR(zone)->id];
+            D_00470090.model[DOOR(zone)->model] = DOOR(zone)->modelState;
+            DOOR(zone)->text = 0xFFFF;
+            zone->on = 1;
+            DOOR(zone)->key = -1;
+            D_00470090.door[DOOR(zone)->id].kind = rec->kind;
+            create_type84_proxy(zone);
             break;
         case 1:
-            proxy->on = 1;
-            proxy->p.h[0x23] = 0xFFFF;
-            if (proxy->p.w[11] == 8 || proxy->p.w[11] == 7 || proxy->p.w[11] == 0) {
-                proxy->p.w[10] = (proxy->p.w[6] - 0x8000) & 0xFFFF;
+            zone->on = 1;
+            zone->p.h[35] = 0xFFFF;
+            switch (zone->p.w[11]) {
+            case 0:
+            case 7:
+            case 8:
+                zone->p.w[10] = (u16)(zone->p.w[6] - 0x8000);
+                break;
             }
             break;
         case 2:
-            proxy->p.w[1] = table[proxy->p.w[0]];
-            proxy->p.h[20] = 0xFFFF;
-            D_00470090[proxy->p.w[1] + 0x2E80] = proxy->p.w[5];
-            proxy->p.w[11] = -1;
-            D_00470090[proxy->p.w[0] * 0x60 + 0x4F54] = *(s32 *)rec;
-            create_inactive_type85_proxy(proxy);
-            proxy->on = 1;
-            if (*(u16 *)0x3137BA == 1 && *(u16 *)0x3137BC == 1) {
-                proxy->on = 0;
+            PANEL(zone)->part = models[PANEL(zone)->slot];
+            PANEL(zone)->text = 0xFFFF;
+            D_00470090.model[PANEL(zone)->part] = zone->p.w[5];
+            PANEL(zone)->item = -1;
+            D_00470090.door[PANEL(zone)->slot].kind = rec->kind;
+            create_inactive_type85_proxy(zone);
+            zone->on = 1;
+            if (gOptions.scenario == SCENARIO_OUTBREAK && gOptions.room == 1) {
+                zone->on = 0;
             }
             break;
         case 3:
-            proxy->on = 0;
-            proxy->p.h[12] = 0xFFFF;
+            zone->on = 0;
+            zone->p.h[12] = 0xFFFF;
             break;
         case 4:
-            proxy->on = 0;
-            proxy->p.w[10] = -1;
+            zone->on = 0;
+            zone->p.w[10] = -1;
             break;
         case 5:
-            Zone_ResetKind5(proxy);
+            Zone_ResetKind5(zone);
             break;
         case 6:
-            proxy->on = 1;
-            proxy->p.w[8] = table[proxy->p.w[0] + 0x20];
-            reproject_only_proxy_corners_one(proxy);
+            zone->on = 1;
+            zone->p.w[8] = models[zone->p.w[0] + 32];
+            reproject_only_proxy_corners_one(zone);
             break;
         case 7:
-            proxy->on = 1;
-            if (proxy->p.w[3] == 0x21) {
-                proxy->p.w[14] = table[proxy->p.w[0]];
+            zone->on = 1;
+            if (zone->p.w[3] == 0x21) {
+                zone->p.w[14] = models[zone->p.w[0]];
             } else {
-                proxy->p.w[14] = table[proxy->p.w[0] + 0x20];
+                zone->p.w[14] = models[zone->p.w[0] + 32];
             }
-            if (proxy->p.w[3] == 0xD || proxy->p.w[3] == 0xE || proxy->p.w[3] == 4 || proxy->p.w[3] == 3
-                    || proxy->p.w[3] == 2) {
-                D_00470090[proxy->p.w[14] + 0x2E80] = proxy->p.w[13];
+            switch (zone->p.w[3]) {
+            case 2:
+            case 3:
+            case 4:
+            case 0xE:
+            case 0xD:
+                D_00470090.model[zone->p.w[14]] = zone->p.w[13];
+                break;
             }
             break;
         case 8:
+            zone->on = 0;
+            break;
+        case 10:
+            D_0047507C[0] = zone->unk20[1];
+            zone->on = 0;
+            break;
         case 11:
         case 12:
         case 13:
-            proxy->on = 0;
-            break;
-        case 10:
-            *(f32 *)0x47507C = proxy->unk20[1];
-            proxy->on = 0;
+            zone->on = 0;
             break;
         }
     }
 }
-#endif
 
 /* Switches the touched zone off (clears its "on" mark), so it does not act again until
    something switches it back on. It is the touch handler of collision

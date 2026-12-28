@@ -208,16 +208,16 @@ void Job_WatchDoorDamage(Job *j) {
             j->step = 3;
             request_bank2_sound_remapped(&D_0074E0D0[a->at].x, 0x56);
             EvFlag_PutAsOurs(a->flag, 1);
-            func_005B2C80(&D_0074E0D0[a->at].x, 1.0f, 0, 2, 1);
+            Door_SpawnSplinters(&D_0074E0D0[a->at].x, 1.0f, 0, 2, 1);
         } else if (left < a->half) {
             j->step = 2;
             request_bank2_sound_remapped(&D_0074E0D0[a->at].x, 0x57);
             EvFlag_PutAsOurs(a->halfFlag, 1);
-            func_005B2C80(&D_0074E0D0[a->at].x, 1.0f, 0, 2, 2);
+            Door_SpawnSplinters(&D_0074E0D0[a->at].x, 1.0f, 0, 2, 2);
         } else {
             if (a->last != left) {
                 request_bank2_sound_remapped(&D_0074E0D0[a->at].x, 0x58);
-                func_005B2C80(&D_0074E0D0[a->at].x, 1.0f, 0, 2, 0);
+                Door_SpawnSplinters(&D_0074E0D0[a->at].x, 1.0f, 0, 2, 0);
             }
             a->last = D_004776E0[a->room][a->slot];
         }
@@ -228,11 +228,11 @@ void Job_WatchDoorDamage(Job *j) {
             j->step = 3;
             request_bank2_sound_remapped(&D_0074E0D0[a->at].x, 0x56);
             EvFlag_PutAsOurs(a->flag, 1);
-            func_005B2C80(&D_0074E0D0[a->at].x, 1.0f, 0, 2, 1);
+            Door_SpawnSplinters(&D_0074E0D0[a->at].x, 1.0f, 0, 2, 1);
         } else {
             if (a->last != left) {
                 request_bank2_sound_remapped(&D_0074E0D0[a->at].x, 0x58);
-                func_005B2C80(&D_0074E0D0[a->at].x, 1.0f, 0, 2, 0);
+                Door_SpawnSplinters(&D_0074E0D0[a->at].x, 1.0f, 0, 2, 0);
             }
             a->last = D_004776E0[a->room][a->slot];
         }
@@ -266,7 +266,7 @@ void Job_FlagPlayersLowInRooms(Job *job) {
 }
 
 /* Counts the enemy sets of the kinds that count: `all` of them and those that are `gone`. Returns 1 while one is alive.
-   Runs when Job_SetFlagsWhenListedGone and render_registered_timer_digits_or_pulsing_status_glyph_candidate call it.
+   Runs when Job_SetFlagsWhenListedGone and Timer_Draw call it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -445,7 +445,9 @@ void Job_WalkThroughList(Job *j) {
     }
 }
 
-/* Makes effect 0x1F at the head of every player who is in the room.
+/* Keeps effect 0x1F going at the head of every player who is in the room: each player has a countdown, and at its end
+   the effect is made again and the countdown set to half the effect's life and up to 15 frames more. A player who is
+   dead or down (status 0x1C0) gets none.
    Runs as entry 3 of the table that ScenarioTask_RunTypeHandlerB reads.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -456,23 +458,21 @@ void Job_SpawnEffectOnRoomPlayers(Job *j) {
     Mat44 *bone;
     Obj250L *e;
     s32 i;
+    /* match: the height and depth go through pointers; with at.y and at.z, 14 instructions differ. */
     f32 *py = &at.y;
     f32 *pz = &at.z;
     s16 *t;
 
     for (i = 0; i < 4; i++) {
         p = &gPlayers[i];
-        if (p->room != gOptionsRoom[0]) {
+        if (p->room != gOptions.room || (p->status & 0x1C0)) {
             continue;
         }
-        if (p->status & 0x1C0) {
-            continue;
-        }
-        t = &(&j->unkC)[i];
+        t = &j->playerTimers[i];
         if (--*t >= 0) {
             continue;
         }
-        bone = ((BonesOfModel *)p->model)->bones[21];
+        bone = ((BonesOfModel *)p->model)->bones[21]; /* the head */
         at.x = 0.0f;
         *py = -10.0f;
         *pz = 20.0f;
@@ -483,7 +483,7 @@ void Job_SpawnEffectOnRoomPlayers(Job *j) {
         if ((e = Effect_SpawnStandard(0, &at, 0, 0x1F, 0, 0x1A193)) != NULL) {
             e->target = p;
             e->kind = 0x16;
-            *t = e->unk240 / 2 + (random_number(1) & 0xF);
+            *t = e->duration / 2 + (random_number(1) & 0xF);
         }
     }
 }

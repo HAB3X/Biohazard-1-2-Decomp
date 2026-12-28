@@ -114,20 +114,17 @@ typedef struct {
 
 extern u8 gEnemySetTimer[0x100]; /* one timer per row: 0xFF is "off" */
 extern s8 D_007200B0[0x80];         /* each room's first slot */
-extern s8 D_00720030[0x80];         /* each room's number of slots */
+extern u8 D_00720030[0x80];         /* each room's number of slots */
 
 void Enemy_FindRouteIndex(EnemySlot *s);
 s8 *EnemySet_FindRouteList(EnemySlot *s);
 s8 Route_FindRoom(s8 room, s8 *list);
 
-#ifdef NON_MATCHING /* 363 instructions against 369, 204 differ: the record pointer is in s0 (s5 in the original), the
-                       other locals are in shifted registers and the stores are in another order */
+#ifndef VERSION_F2 /* File 2 has its own in placement_load_enemy_list_f2.c */
 /* Loads the scenario's list of enemies and fills the room's record from it.
 
    When the game runs it: when a scenario starts (Scenario_LoadAllResources, Scenario_LoadData).
    Name: worked out from what it does (first given by a fan's label list).
-   Code note: this C does what the original does, but does not yet rebuild the same machine code (the line above
-   counts the differences), so the build uses the original's code here.
    Out: nothing; gEnemySets holds one row for each enemy that takes part, and two tables say where each room's rows
    start (D_007200B0) and how many each room has (D_00720030).
 
@@ -136,31 +133,32 @@ s8 Route_FindRoom(s8 room, s8 *list);
    type, place, room and behaviour numbers from the file, its health from a table by type and difficulty (one table
    offline, one online), and one of eight target orders in turn.
 
-   Not matched yet (see the note above).
+   match: buf holds the work memory's pointer before it goes on to r, so r stays in its register, and the first loops
+   count with n, so n takes its register ahead of variant.
 
-   Games: Both games.
+   Games: File 1 only.
    Versions: Japanese. */
 void Placement_LoadEnemyList(void) {
     char name[256];
-    EnemyEnemyRec *r;
-    EnemySlot *s;
-    s16 i;
-    s16 n;
-    s8 count;
-    u16 room;
-    u16 slot8;
-    u16 variant;
     u8 diff;
-    s16 hp;
+    EnemySlot *s;
+    EnemyEnemyRec *r;
+    s32 *buf;
+    s16 count;
+    u16 slot8;
+    u16 room;
+    s16 n;
+    u16 variant;
+    s16 i;
 
     /* Start clean: every row empty, every row's timer off. */
     memset(gEnemySets, 0, 0x100 * sizeof(EnemySet));
-    for (i = 0; i < 256; i++) {
-        gEnemySetTimer[i] = 0xFF;
+    for (n = 0; n < 256; n++) {
+        gEnemySetTimer[n] = 0xFF;
     }
-    r = (EnemyEnemyRec *)gOptions.workMemory;
-    for (i = 0; i < 256; i++) {
-        name[i] = 0;
+    buf = (s32 *)gOptions.workMemory;
+    for (n = 0; n < 256; n++) {
+        name[n] = 0;
     }
     /* Read the file into the work memory. */
     if (is_session_offline() == 1) {
@@ -170,14 +168,16 @@ void Placement_LoadEnemyList(void) {
     }
     /* gfx_decode_image_dispatch loads a file from the disc into memory (0x10001: how to load it; the name is old and
        says images, but it loads any file); 0 is a failure. */
-    if (gfx_decode_image_dispatch(name, r, 0x10001, 0) == 0) {
+    if (gfx_decode_image_dispatch(name, buf, 0x10001, 0) == 0) {
         return;
     }
-    diff = 1 << gGameDifficulty[0];
-    r = (EnemyEnemyRec *)((s32 *)r + *(s32 *)r / 4);
-    for (i = 0; i < 128; i++) {
-        D_007200B0[i] = 0;
-        D_00720030[i] = 0;
+    diff = 1;
+    diff <<= gGameDifficulty[0];
+    buf += *buf / 4;
+    r = (EnemyEnemyRec *)buf;
+    for (n = 0; n < 128; n++) {
+        D_007200B0[n] = 0;
+        D_00720030[n] = 0;
     }
     n = 0;
     count = 0;
@@ -226,18 +226,19 @@ void Placement_LoadEnemyList(void) {
         }
         /* Its health: from the table for its type and the difficulty; a health index of 8 or more is "cannot be killed"
            (0x7FFF). */
-        hp = 0x7FFF;
         if (r->hpIndex < 8) {
-            if (Session_IsOfflineGame()) {
-                hp = D_006F5EC0[s->type][gGameDifficulty[0] & 3][r->hpIndex];
-            } else {
-                hp = D_006F4F40[s->type][gGameDifficulty[0] & 3][r->hpIndex];
+            switch (Session_IsOfflineGame()) {
+            case 0:
+                s->hpMax = s->hp = D_006F4F40[s->type][gGameDifficulty[0] & 3][r->hpIndex];
+                break;
+            default:
+                s->hpMax = s->hp = D_006F5EC0[s->type][gGameDifficulty[0] & 3][r->hpIndex];
+                break;
             }
-            s->hp = hp;
         } else {
             s->hp = 0x7FFF;
+            s->hpMax = 0x7FFF;
         }
-        s->hpMax = hp;
         s->unk3C = r->unk44;
         s->unk20 = r->unk3A;
         s->unk26 = r->unk1D;
@@ -281,18 +282,18 @@ void Placement_LoadEnemyList(void) {
         }
         s->index = n;
         if (s->unk26 != 0) { /* unk26 set: it follows the players between rooms */
-            Room_RegisterActor(2, n);
+            Room_RegisterActor(2, (s32)n); /* match: the cast widens the row number again, as the original does */
         }
+        D_00720030[room]++;
+        r++;
         n++;
         count++;
-        D_00720030[room]++;
-        s->unk42 = slot8;
-        slot8 = (slot8 + 1) & 7;
+        s->unk42 = slot8++;
+        slot8 &= 7;
         /* An enemy that follows the players between rooms: find where its room is on its route. */
         if (s->unk26 != 0) {
             Enemy_FindRouteIndex(s);
         }
-        r++;
     }
     D_0048C01E[0] = n; /* the number of rows: gGame.enemySetCount, by its address */
     clear_scene_resource_trackers();

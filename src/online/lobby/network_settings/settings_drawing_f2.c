@@ -286,3 +286,8 @@ void Yn_CopyShortened(u8 *dst, u8 *src, s32 max) {
     }
     *dst = 0;
 }
+
+/* Texts this file uses. */
+/* 接続機器:%s/%s: connected device: maker and product */
+char D_005FC628[] = "\220\332\221\261\213@\212\355:%s/%s";
+char D_005FC9A8[] = "%s";

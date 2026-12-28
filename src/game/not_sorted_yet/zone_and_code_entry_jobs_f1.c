@@ -37,7 +37,7 @@ void Job_RunKind1ZoneForLocalPlayer(void *job) {
 
     proxy = Zone_FindKind1ById(0);
     *(s32 *)(proxy + 0x48) = v.b[*(u8 *)0x48BF7D];
-    *(u8 **)(proxy + 0x34) = (u8 *)gPlayers + *(u8 *)0x48BF7D * 0x10E0;
+    *(u8 **)(proxy + 0x34) = (u8 *)gPlayers + *(u8 *)0x48BF7D * CHARACTER_SIZE;
     proxy[0x3E] = proxy[0x31];
     Zone_RunKindCallback(proxy);
     Job_Clear(job);
@@ -166,7 +166,7 @@ void Job_GiveEventToPlayer(Job *j) {
                     PlayerFlag_Put(0x54, 1, 0);
                 }
                 PlayerFlag_Put(0x8B, 1, 0);
-                PlayerFlag_Put(D_00477969[i * 0x10E0] + 0x88, 1, 0);
+                PlayerFlag_Put(D_00477969[i * CHARACTER_SIZE] + 0x88, 1, 0);
                 PlayerFlag_Put(j->args[4], 0, who - 1);
                 break;
             }

@@ -62,9 +62,11 @@ void http_test_06(CpHttp *http) {
         http->len = size;
         /* Convert the letters when asked and the page is not Shift-JIS yet; the length is counted again. */
         if (http->convert != 0) {
+#ifndef VERSION_F2_PAL    /* no Japanese pages */
             if (is_sjis(http, http->buf, size) == 0) {
                 KanjiEuc2SjisEx(http->buf);
             }
+#endif
             http->len = strlen((char *)http->buf);
         }
     } else {

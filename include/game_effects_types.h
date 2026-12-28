@@ -20,4 +20,11 @@ typedef struct {
     s16 kind;               /* 0x06: 0 to 2 scale, 3 to 5 angles, 6 to 8 position */
 } TrackChannel;
 
+/* What a splash effect keeps about each of its bones. */
+typedef struct {
+    f32 prev[11][3];        /* 0x00: where it was a frame ago */
+    s8 waitA[11];           /* 0x84: frames until it may make effect 0x36 again */
+    s8 waitB[11];           /* 0x8F: frames until it may make effect 0x33 again */
+} SplashState;
+
 #endif

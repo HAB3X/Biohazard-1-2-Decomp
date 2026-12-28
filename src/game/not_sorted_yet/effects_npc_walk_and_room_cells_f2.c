@@ -31,10 +31,12 @@
 #include "game_not_sorted_yet_types.h"
 #include "game_types.h"
 #include "game_not_sorted_yet_f2_decls.h"
+#include "hit_sweep_f1.h"
 #include "alpha_hunter_actions.h"
 #include "game_not_sorted_yet_decls.h"
 #include "enums/scenario.h"
 #include "enums/actor_type.h"
+#include "coll_find_ball_hit_decl.h"
 
 /* The effect's child records: their ids, then their parts. */
 
@@ -93,7 +95,7 @@ void play_bank_12_sound_when_tagged(Thing *t, s32 a, f32 *pos);
 Obj250L *Effect_SpawnSurfaceEffect(Thing *t, s32 kind, f32 *pos);
 void build_matrix_from_rotation_and_position(SpinFx *e);
 void Sound_StartFromBank(Thing *t, s32 id, u8 flag);
-void func_00548520(void *owner, void *fx, s32 a, s32 b, s32 c);
+void Effect_SpawnThrownLiquid();
 void Actor_AddRotatedVelocity(Obj250L *t);
 void Shot_HideAndFree(void *w);
 
@@ -187,8 +189,6 @@ void set_missing_session_flag(s32 a, s32 b);
 
 
 
-s32 query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate(f32 r, f32 *prev, f32 *cur, f32 *hit,
-    f32 *nrm, u32 mask, s32 b, u32 *flags);
 
 extern u8 gDoorOpen[];
 extern s16 D_004776E0[][32];
@@ -202,15 +202,7 @@ static inline s32 Identity_S32(s32 v) {
     return v;
 }
 
-/* Gives back v unchanged, for the same reason as Identity_S32 above.
-   Name: worked out from what it does.
-   Games: File 2 only.
-   Versions: Japanese. */
-static inline f32 Identity_F32(f32 v) {
-    return v;
-}
-
-/* Part of an effect that falls (a File 2 routine not yet turned into C, func_00547AA0, calls it each frame): on its
+/* Part of an effect that falls (Effect_StepSplashPieces calls it each frame): on its
    first frame it plays its start sound once (the sound number the effect keeps in its third timer, a sound of sound
    bank 12 for its owner); until it lands it looks
    30 game units below pos, and on the first floor it finds it marks itself landed and starts splash effect 0x6A 3
@@ -250,7 +242,7 @@ void Effect_StartSplashOnFloorHit(Obj250L *e, f32 *pos) {
    its speed and speeds up. When its time (frames, 30 a second) runs out it fades a little each frame and ends once
    it has faded away. It is the second entry (step 1) of its effect's list of steps (jtbl_006D53C8); which particle
    the player sees has not been checked in the game.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Effect_UpdateSpinParticle(SpinFx *e) {
@@ -291,7 +283,7 @@ void Effect_UpdateSpinParticle(SpinFx *e) {
    part 15 game units toward the camera, so it draws in front of what it sits on; it ends when its time (60ths of a
    second, 2 off each frame) runs out. Effect starters such as Effect_StartAtTargetBone set it; which effect the player
    sees has not been checked in the game.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void update_camera_adjusted_effect(Obj250L *e) {
@@ -373,10 +365,10 @@ void Enemy_ResetKindBAndEDelays(void) {
 /* A thing thrown in an arc at a target point (a shot step: Shot_Update runs it each frame; the point is kept in the
    game's memory at D_00476E08, and who sets it is not traced yet): on its first frame it faces the target, starts
    upward at 15 game units a frame, plays sound 27 (0x1B) of its sound set and starts two trails behind it
-   (func_00548520, not turned into C yet). It then flies and falls; when it reaches the floor it plays sound 7 of
-   sound bank 12 for its owner, makes four shots of kind 3 there (Shot_Create; what they are in the game is not worked
-   out yet) and ends. File 1's copy is in pose_launch_arc_f1.c.
-   Name: worked out from what it does (first given by a fan's label list).
+   (Effect_SpawnThrownLiquid). It then flies and falls; when it reaches the floor it plays sound
+   7 of sound bank 12 for its owner, makes four shots of kind 3 there (Shot_Create; what they are in the game is not
+   worked out yet) and ends. File 1's copy is in pose_launch_arc_f1.c.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Pose_LaunchArc(PoseFx *e) {
@@ -401,8 +393,8 @@ void Pose_LaunchArc(PoseFx *e) {
         e->rot[0] = 0;
         e->rot[2] = 0;
         Sound_StartFromBank((Thing *)e, 0x1B, 1);
-        func_00548520(e->owner, e, 0, 0, 0);
-        func_00548520(e->owner, e, 1, 0, 0);
+        Effect_SpawnThrownLiquid(e->owner, e, 0, 0, 0);
+        Effect_SpawnThrownLiquid(e->owner, e, 1, 0, 0);
         break;
     /* flying: fall until the floor, then burst into four shots */
     case 1:
@@ -475,7 +467,7 @@ s8 Enemy_IsTypeAllowed(s32 id) {
    off; a computer-run person nothing. Each faces away from the door. A door marked to report itself
    (its "call" mark at 1) tells the online session once, with two numbers the door holds (set_missing_session_flag);
    the mark then goes to -1 so it never reports again.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void DoorZone_TouchPrompt(DoorTouch *z) {
@@ -523,7 +515,7 @@ void DoorZone_TouchPrompt(DoorTouch *z) {
    the character's size and divided by a second fixed number (D_00239E90); the change is never less than the size
    factor itself. It does nothing during a message (cutscene) for a character whose byte unkB40 is 1 (what that mark
    is is not named yet). The skeleton posers call it every frame (Character_PoseSkeleton, Enemies_PoseSkeletons).
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Model_AdjustRootY(DrawObjFull *o) {
@@ -597,27 +589,28 @@ void Room_FillCellsByDifficulty(void) {
     }
 }
 
-/* Moves one hit point of an attack (a ball on the actor's body, or on one of its bones) from where it was last frame
-   to where it is now, and tests that path: first against the characters (Hit_SweepBall, File 2's copy of
-   Hit_SweepBall), then, when the attack hits the room, against the room grid (the room's solid parts kept in a grid
-   of squares) twice (doors and walls, then other room parts), and, when the attack asks for it, against the room's
-   surfaces (its floor and walls as flat three-cornered pieces). The first hit is kept in the record (its hit mark: 1
-   for the grid, 2 for a surface), the caller's "hit" mark is set, and a hit effect starts unless the attack's record
-   turns it off.
-   Answers 1 for a door that is not open, 2 for another room part (the caller's out number gets the part's number),
-   else 0: both come from room hits; a hit on a character gives 0. When the moving thing is itself a thrown or flying
-   thing (actor type 9), a grid hit writes the hit place and the surface's direction into it, and a surface hit on a
-   water floor (kind 0x81) marks it as in water. An enemy in action 3 (the hurt action) tests nothing.
-   Attacks_UpdateInProgress calls it every frame for each hit point of an attack in progress; the player sees a blow
-   stop at a wall or a door, or land on someone.
+/* A bit of byte 22 of an attack's record: it is not tested against doors. */
+#define ATTACK_SKIPS_DOORS 8
+
+/* Moves one hit point of an attack (a ball on the actor's body, or on one of its bones) from where it was last frame to
+   where it is now, and tests that path: first against the characters (Hit_SweepBall), then, when the attack hits the
+   room, against the room grid (the room's solid parts kept in a grid of squares) twice (doors and walls, then other
+   room parts), and, when the attack asks for it, against the room's surfaces (its floor and walls as flat
+   three-cornered pieces). The first hit is kept in the record (its hit mark: 1 for the grid, 2 for a surface), the
+   caller's "hit" mark is set, and a hit effect starts unless the attack's record turns it off. Answers 1 for a door
+   that is not open, 2 for another room part (the caller's out number gets the part's number), else 0: both come from
+   room hits; a hit on a character gives 0. When the moving thing is itself a thrown or flying thing (actor type 9), a
+   grid hit writes the hit place and the surface's direction into it, and a surface hit on a water floor (kind 0x81)
+   marks it as in water. An enemy in action 3 (the hurt action) tests nothing. Attacks_UpdateInProgress calls it every
+   frame for each hit point of an attack in progress; the player sees a blow stop at a wall or a door, or land on
+   someone.
    How the games differ: File 1's copy is in contact_sweep_tracked_point.c; File 2's also tests the doors alone for
    some attacks, can mark the moving thing when a door part of the room's table is hit, and tests the surfaces only
    for attacks that ask for it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
-        SweepRef *ref, u32 *out, s32 *hit) {
+s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a, SweepRef *ref, u32 *out, s32 *hit) {
     u8 kind;
     u32 flags;
     Vec3 prev;
@@ -636,13 +629,15 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
     }
     if (p->bone == 0xFFFF) {
         flvecApplyMat33(&cur.x, p->v, (f32 *)a->unk50);
-        cur.x += Identity_F32(a->pos[0]);
+        cur.x += a->pos[0];
         cur.y += a->pos[1];
         cur.z += a->pos[2];
     } else {
+        /* match: the matrix of bone p->bone. Read as an element of the model's bone list, 21 instructions differ (the
+           list's place is worked out before the bone's). */
         m = *(f32 **)((s32)a->model + Identity_S32(p->bone << 2) + 0x820);
         flvecApplyMat33(&cur.x, p->v, m);
-        cur.x += Identity_F32(m[12]);
+        cur.x += m[12];
         cur.y += m[13];
         cur.z += m[14];
     }
@@ -653,16 +648,19 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
         prev = *(Vec3 *)rec->last;
     }
     *(Vec3 *)rec->last = cur;
-    if (Hit_SweepBall((f32)(u32)p->radius, rec, &prev.x, &cur.x) == 0) {
+    if (Hit_SweepBall((f32)(u32)p->radius, (HitSweep *)rec, &prev, &cur) == 0) {
         if (rec->flags & 0x50) {
             found = 0;
-            if (!(rec->info[22] & 8)) {
-                if (query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate((f32)(u32)p->radius,
+            if (!(rec->info[22] & ATTACK_SKIPS_DOORS)) {
+                /* match: the mask is narrowed to 16 bits before the 0x20000 is added; without that it is an instruction
+                   short. 0x4000 tests the doors alone, 0x4002 the walls too. */
+                if (Coll_FindBallHit((f32)(u32)p->radius,
                         &prev.x, &cur.x, rec->hitPos, nrm, (u16)(rec->flags & 0x40 ? 0x4000 : 0x4002) + 0x20000, 0,
-                        &flags) == 1) {
+                        (s32 *)&flags) == 1) {
+                    /* the part's number, bits 24 to 27. match: in one shift and one mask it is 3 instructions short. */
                     *out = ((flags & 0xFFFF0000) >> 16 & 0xF00) >> 8;
                     if (flags & 2) {
-                        if (gDoorOpen[*out * 0x60] == 0) {
+                        if (((u8 (*)[0x60])gDoorOpen)[*out][0] == 0) {
                             ret = 1;
                         }
                     } else {
@@ -671,10 +669,12 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
                     }
                     rec->hit = 1;
                     *hit = 1;
+                    /* match: a has been read long before, so these tests are always true; without them the code is
+                       short by an instruction each. */
                     if (a != NULL) {
                         if (flags & 0x4000) {
                             if (D_004776E0[gOptions.room][*out] != 0) {
-                                a->unkF4[0x11B - 0xF4] |= 1;
+                                ((Actor *)a)->unk11B |= 1;
                             }
                         }
                     }
@@ -687,9 +687,10 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
                     found = 1;
                 }
             }
+            /* match: without the mask, which changes nothing, it is an instruction short. */
             if (!(found & 0xFF)) {
-                if (query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate((f32)(u32)p->radius,
-                    &prev.x, &cur.x, rec->hitPos, nrm, 0x2FFFF, 0x4002, &flags) == 1) {
+                if (Coll_FindBallHit((f32)(u32)p->radius,
+                    &prev.x, &cur.x, rec->hitPos, nrm, 0x2FFFF, 0x4002, (s32 *)&flags) == 1) {
                     rec->hit = 1;
                     *hit = 1;
                     if (a != NULL) {
@@ -713,6 +714,7 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
             }
         }
         if (rec->hit != 0) {
+            /* bit 1 of the same byte turns off the effect of a grid hit, bit 2 that of a surface hit */
             if (!(rec->info[22] & (1 << rec->hit))) {
                 Eff_SpawnPlayerHitByFloor((ContactBasisHit *)rec, pa, nrm, pb, kind);
             }
@@ -721,7 +723,7 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
         *hit = 1;
     }
     if (*hit != 0) {
-        rec->unk28++;
+        rec->hitFrames++;
     }
     return ret;
 }

@@ -4,6 +4,7 @@
    The words these comments use are explained in libraries/README.md.
    Games: File 1 only. Versions: Japanese; the USA release also has it. */
 // src: OPENBN ref/sslc-2.1.0 SSL-C / RCOM / libhttp tables
+#include "nethttp/sslc/asn1.h"
 
 extern unsigned int D_00715100[];
 extern unsigned int D_00715178[];
@@ -1697,3 +1698,106 @@ char D_0071F958[48] = "./crypto/x509/../../crypto/x509/x509_st.c";
 char D_0071F988[48] = "./crypto/x509/../../crypto/x509/x509_st.c";
 
 char D_0071F9B8[24] = "/usr/local/ssl/private";
+
+extern char D_00719F80[];
+extern char D_0071C590[];
+extern char D_0071C5A0[];
+extern char D_0071C638[];
+extern char D_0071C648[];
+extern char D_0071C650[];
+extern char D_0071C660[];
+extern char D_0071CC40[];
+extern char D_0071CC50[];
+extern char D_0071CD50[];
+extern char D_0071CD60[];
+extern char D_0071CD70[];
+extern char D_0071CD80[];
+extern char D_0071CDD8[];
+extern char D_0071CDE0[];
+extern char D_0071CE58[];
+extern char D_0071CE60[];
+extern char D_0071CE68[];
+extern char D_0071CE70[];
+extern char D_0071CE78[];
+extern char D_0071CE80[];
+extern char D_0071CF28[];
+extern char D_0071CF30[];
+extern char D_0071CF38[];
+extern char D_0071CF40[];
+extern char D_0071CFA0[];
+extern char D_0071D190[];
+extern char D_0071D1A0[];
+extern char D_0071D9E0[];
+extern char D_0071D9E8[];
+extern char D_0071D9F0[];
+extern char D_0071F470[];
+extern char D_0071F7D0[];
+extern char D_0071F7D8[];
+extern char D_0071F7E0[];
+extern char D_0071F7E8[];
+extern char D_0071F7F0[];
+extern char D_0071F7F8[];
+extern char D_0071F800[];
+extern char D_0071F808[];
+extern char D_0071F810[];
+extern char D_0071F818[];
+extern char D_0071F820[];
+extern char D_0071F828[];
+
+/* Entries of SSL-C's list of known objects (OBJ_nid2obj): short name, long name, number, then the length and place
+   of its encoded identifier in the bytes at D_00716FD8. */
+ASN1_OBJECT D_00717258 = { (char *)D_0071D1A0, (char *)D_0071D190, 0, 1, (unsigned char *)D_00716FD8, 0 };   /* UNDEF */
+ASN1_OBJECT D_00717498 = { (char *)D_0071CFA0, (char *)D_0071CFA0, 24, 9, (unsigned char *)D_00716FD8 + 143, 0 };   /* pkcs7-signedAndEnvelopedData */
+ASN1_OBJECT D_00717528 = { (char *)D_0071CF40, (char *)D_0071CF38, 30, 5, (unsigned char *)D_00716FD8 + 192, 0 };   /* DES-CFB */
+ASN1_OBJECT D_00717540 = { (char *)D_0071CF30, (char *)D_0071CF28, 31, 5, (unsigned char *)D_00716FD8 + 197, 0 };   /* DES-CBC */
+ASN1_OBJECT D_007175E8 = { (char *)D_0071CE80, (char *)D_0071CE78, 38, 0, 0, 0 };   /* RC2-ECB */
+ASN1_OBJECT D_00717600 = { (char *)D_0071CE70, (char *)D_0071CE68, 39, 0, 0, 0 };   /* RC2-CFB */
+ASN1_OBJECT D_00717618 = { (char *)D_0071CE60, (char *)D_0071CE58, 40, 0, 0, 0 };   /* RC2-OFB */
+ASN1_OBJECT D_00717690 = { (char *)D_0071CDE0, (char *)D_0071CDD8, 45, 5, (unsigned char *)D_00716FD8 + 233, 0 };   /* DES-OFB */
+ASN1_OBJECT D_007176F0 = { (char *)D_0071CD80, (char *)D_0071CD80, 49, 9, (unsigned char *)D_00716FD8 + 255, 0 };   /* unstructuredName */
+ASN1_OBJECT D_00717708 = { (char *)D_0071CD70, (char *)D_0071CD70, 50, 9, (unsigned char *)D_00716FD8 + 264, 0 };   /* contentType */
+ASN1_OBJECT D_00717720 = { (char *)D_0071CD60, (char *)D_0071CD60, 51, 9, (unsigned char *)D_00716FD8 + 273, 0 };   /* messageDigest */
+ASN1_OBJECT D_00717738 = { (char *)D_0071CD50, (char *)D_0071CD50, 52, 9, (unsigned char *)D_00716FD8 + 282, 0 };   /* signingTime */
+ASN1_OBJECT D_007177F8 = { (char *)D_0071CC50, (char *)D_0071CC40, 60, 0, 0, 0 };   /* DES-EDE-CFB */
+ASN1_OBJECT D_00717C18 = { (char *)D_0071C660, (char *)D_0071C650, 104, 5, (unsigned char *)D_00716FD8 + 530, 0 };   /* RSA-NP-MD5 */
+ASN1_OBJECT D_00717C30 = { (char *)D_0071C648, (char *)D_0071C638, 105, 3, (unsigned char *)D_00716FD8 + 535, 0 };   /* SN */
+ASN1_OBJECT D_00717CC0 = { (char *)D_0071C5A0, (char *)D_0071C590, 111, 0, 0, 0 };   /* CAST5-OFB */
+
+/* A web request's method. */
+char D_0071A030[] = "PUT";
+
+/* The versions of Sony's secure web library (with no end mark) and of the RC4 code. No code uses them. */
+char D_00714E18[16] = "PsIIlibhttps2810";
+char D_0071D770[] = "RC4 part of RCOM 1.1.0 06-Mar-2001";
+
+/* How ssl_ciph_description.c writes one cipher. */
+char *D_00719944 = (char *)D_0071F470;
+
+/* The 64 characters base-64 text is written with. */
+const char *b64str = (const char *)D_00719F80;
+
+/* The letters SSL 3.0 mixes into the master secret: "A", "BB", "CCC". */
+char *D_00718C20[3] = { (char *)D_0071D9F0, (char *)D_0071D9E8, (char *)D_0071D9E0 };
+
+/* The version text of the SSL 3.0 code. No code uses this pointer. */
+char *D_00718C30[2] = { (char *)D_0071DBA0, 0 };
+
+/* The names of the months, for a certificate's dates. */
+char *D_00719A80[12] = {
+    (char *)D_0071F828, (char *)D_0071F820, (char *)D_0071F818, (char *)D_0071F810,
+    (char *)D_0071F808, (char *)D_0071F800, (char *)D_0071F7F8, (char *)D_0071F7F0,
+    (char *)D_0071F7E8, (char *)D_0071F7E0, (char *)D_0071F7D8, (char *)D_0071F7D0,
+};
+
+/* How many binary digits each number from 0 to 15 needs (BN_num_bits_word). */
+const unsigned char D_0071B438[16] = { 0, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4 };
+
+/* The number the next object added while running gets, and the table of the added ones (obj_added.c). */
+int D_0071849C = 140;
+void *added = 0;
+
+/* The days of the year before each month, in an ordinary and in a leap year (ps2_clock.c). */
+const unsigned short __mon_yday[2][13] = {
+    { 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365 },
+    { 0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335, 366 },
+};

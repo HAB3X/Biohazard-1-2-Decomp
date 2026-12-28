@@ -10,17 +10,11 @@
 #include "options.h"
 #include "effect.h"
 
-typedef struct {
-    u8 unk0;
-    u8 per;
-} AnimsPer;
-
 extern u8 gFrameStep;
 extern s16 gSharedLoopCounter;
 extern ActorF2 *gThanatosTarget;
 extern DrawObjFull gPlayers[];
 extern EnemySet gEnemySets[];
-extern EnemyRowByte gEnemySetsStartDelay[];
 extern EnemyRowByte gEnemySetsReleased[];
 extern FourFloats **D_007350EC[];
 extern s32 D_00707D70[];
@@ -44,7 +38,7 @@ void Enemy_ForgetTargets();
 void Thanatos_ChooseNext();
 void PlayerFlag_Put(u32 n, s32 on, u8 player);
 
-void Thanatos_Init(ActorF2 *o);
+void Thanatos_Init(Thing *t);
 void Thanatos_LeapIntoRoom();
 
 #endif

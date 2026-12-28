@@ -6,19 +6,8 @@
 #include "options.h"
 #include "enemy_f2_steps.h"
 #include "effect.h"
+#include "crow_feather.h"
 #include "clearbytes.h"
-
-/* An effect, as far as its size and how long it lasts. */
-typedef struct {
-    u8 unk0[0xB4];
-    f32 scaleX;         /* 0xB4 */
-    f32 scaleY;         /* 0xB8 */
-    f32 scaleZ;         /* 0xBC */
-    u8 unkC0[0x2C];
-    f32 lasts;          /* 0xEC */
-    u8 unkF0[0x14E];
-    s16 flags;          /* 0x23E */
-} SizedEffect;
 
 /* A light, as far as its reach. */
 typedef struct {
@@ -59,25 +48,13 @@ typedef struct {
     s16 flags;          /* 0x23E */
 } BlastEffect;
 
-/* An actor, as far as its matrix and turn. */
+/* The crow, as far as its matrix and the way it flies (CrowWork.glideYaw). */
 typedef struct {
     u8 unk0[0x50];
     Mat44 mtx;          /* 0x50 */
     u8 unk90[0xC94];
-    s16 turn;           /* 0xD24 */
+    s16 glideYaw;       /* 0xD24 */
 } SpinSource;
-
-/* An effect that spins as it falls. */
-typedef struct {
-    u8 unk0[4];
-    u8 kind;            /* 0x04 */
-    u8 left;            /* 0x05 */
-    u8 unk6[5];
-    u8 time;            /* 0x0B */
-    u8 unkC[0xB4];
-    Vec3 speed;         /* 0xC0 */
-    Vec3 slow;          /* 0xCC */
-} SpinnerEffect;
 
 extern u16 gOptionsScenario[];
 extern u16 gOptionsRoom[];
@@ -89,8 +66,6 @@ extern f32 D_0024915C;
 extern f32 D_00249160;
 extern Vec3 D_00719D20;
 extern f32 D_0024918C;
-extern f32 D_002492AC;
-extern f32 D_002492B0;
 
 s32 get_session_mode_byte(void);
 u16 random_number(s32 n);
@@ -102,9 +77,9 @@ Obj250L *Effect_Spawn();
 void Effect_UpdateSimple();
 Obj250L *Effect_SpawnStandard();
 void create_delayed_sample_effect();
-void spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate();
+void Effect_SpawnWeaponHit();
 void Effect_SpawnBurst72To75();
-void func_005B22E0();
+void Effect_SpawnShockSparks();
 void Effect_UpdateWithRandomPartAngle();
 f32 func_343080(s8 a);
 s32 Light_FreeSlot();
@@ -114,8 +89,8 @@ f32 Angle_Cos16(s16 a);
 void Effect_UpdateFallingSpinner();
 
 void Effect_SpawnContactByKind(ActorF2 *o, Mat44 *m, f32 *pos, s32 kind);
-void Effect_SpawnWithFloorMark(f32 *pos, s32 turn, s32 sound, f32 size);
-void Effect_SpawnFallingSpinners(SpinSource *o, s32 kind);
+void Effect_SpawnWithFloorMark(f32 *pos, s32 turn, f32 size, s32 sound);
+void Crow_SpawnFeathers(SpinSource *o, s32 kind);
 void Task_FlickerThenFadeLight(FlickerFadeTask *task);
 
 #endif

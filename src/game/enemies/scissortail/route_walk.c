@@ -13,9 +13,7 @@
 /* File 2's scissortail has its own routines for these three steps. */
 s32 Enemy_LookForTarget(Thing *t);
 void reroll_actor_step(Thing *t);
-void Scissortail_SteerOffSurface();
 #define Scissortail_StartIdle reroll_actor_step
-#define func_0062A8A0 Scissortail_SteerOffSurface
 #endif
 
 /* Action 1 (moving about), step 2: one of the scissortail's idle steps. You see it crawl about the room (its walking
@@ -23,10 +21,10 @@ void Scissortail_SteerOffSurface();
    turns toward the next node, at most 0xB6 a frame (0x10000 is a full turn: about 1 degree). With no route nodes in
    the room, touching a wall makes it turn on the spot (step 3). It stops when its time (timer1) runs out (another
    idle) or someone holds at least 250 interest (it reacts to them). Each frame of the walk it also runs
-   func_0062A8A0 (still in machine code; what it does is not known yet). Pieces 10 and 11 first play its getting-ready
-   motion (6).
+   Scissortail_SteerOffSurface (it turns it square to an edge it is about to cross). Pieces 10 and 11 first play its
+   getting-ready motion (6).
    How the games differ: File 2 uses its own routines here: its own target check (Enemy_LookForTarget), its own idle
-   pick (reroll_actor_step) and its own copy of func_0062A8A0 (Scissortail_SteerOffSurface).
+   pick (reroll_actor_step) and its own copy of Scissortail_SteerOffSurface.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -62,7 +60,7 @@ void Scissortail_WalkRoute(Thing *t) {
                 Scissortail_SetAction(t, 1, 3);
                 return;
             }
-            func_0062A8A0(t);
+            Scissortail_SteerOffSurface(t);
         }
         /* Play the animation on at its walking speed (its gEnemySpeeds row); the animation moves it. */
         Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][0]);

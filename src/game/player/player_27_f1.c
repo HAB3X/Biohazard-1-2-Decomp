@@ -35,7 +35,7 @@ typedef struct {
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 /* A character's flags word, as Char_UpdateHeadAim reads it. */
 typedef struct {
-    u8 pad[0xB3C];
+    u8 pad[CHR(0xB3C)];
     s32 flags;
 } FlagView;
 s32 Msg_TestLocalAck(u8 slot);
@@ -203,7 +203,7 @@ void build_actor_matrix_from_deltas(Thing *t) {
     Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)m);
     /* A tilted character: add the tilt (stored as a quaternion, four numbers for a turn). */
     if (t->posture != 0) {
-        flQuatCnv((f32 *)((u8 *)t + 0xD18), q);
+        flQuatCnv((f32 *)((u8 *)t + ENM(0xD18)), q);
         flmatMul33_2(m, q);
     }
     /* Turn the facing-way move into room directions, and add both moves to the place. */
@@ -303,14 +303,14 @@ s32 func_00652820(s32 who) {
 
 /* The scripted job of NPC model 0x64 (100), once a frame while it is well (Npc64_UpdateNormal, its state 2). The player
    sees this NPC wait for someone to come near, walk from spot to spot and make a move at the person it found. Its phase
-   (the number at 0x1150, moved on by each phase's job when it is done) picks the job:
+   (moved on by each phase's job when it is done) picks the job:
      0, 3, 6, 9, 12   wait until a character comes within 300 game units (select_motion_nine)
      1, 4, 7, 10, 13  walk to spot 0 to 4 of five fixed spots (steer_motion_seven)
      2, 5, 8, 11      make one of four moves, picked at random, at the character it found
-        (start_random_motion_c_variant)
+        (start_random_motion_c_variant; the number passed to it is not read)
      14               wait for a character within 300 game units (Npc_WaitForCharacterWithin300)
      20               walk to one more fixed spot (steer_motion_two)
-     21               a job not turned into C yet (its working name says it moves near a fixed spot)
+     21               walk to a fixed spot (Npc_WalkToFixedSpot)
    In phases 20 and 21 it also sets status bit 0x400000 (what that bit does is not worked out yet). An NPC of another
    model (Npc64_UpdateNormal also runs model 0x6A) cannot be hit and only waits for a signal (Npc_StepMotionEightIdle).
    In: t, the NPC. Out: nothing.
@@ -319,11 +319,11 @@ s32 func_00652820(s32 who) {
    Games: File 1 only.
    Versions: Japanese. */
 void dispatch_class64_script_phases(Thing *t) {
+    Npc *n = (Npc *)t;
     u32 phase;
 
-    /* Model 0x64 (the NPC's model number, kept at 0xBB4): do its phases. */
-    if (FIELD(t, u16, 0xBB4) == 0x64) {
-        phase = FIELD(t, u32, 0x1150);
+    if (n->npcModel == 0x64) {
+        phase = n->phase;
         switch (phase) {
         case 0:
         case 3:
@@ -349,17 +349,17 @@ void dispatch_class64_script_phases(Thing *t) {
             Npc_WaitForCharacterWithin300(t);
             return;
         case 20:
-            FIELD(t, s32, 0xBA0) |= 0x400000;
+            n->status |= 0x400000;
             steer_motion_two(t);
             return;
         case 21:
-            FIELD(t, s32, 0xBA0) |= 0x400000;
-            recompute_near_fixed_position_motion_e_state_and_stage_second_point_candidate(t);
+            n->status |= 0x400000;
+            Npc_WalkToFixedSpot(t);
             return;
         }
     } else {
         /* Any other model: it cannot be hit and only waits. */
-        FIELD(t, s32, 0xBA0) |= 0x400000;
+        n->status |= 0x400000;
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
         Npc_StepMotionEightIdle(t);
     }

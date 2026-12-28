@@ -61,7 +61,7 @@ typedef struct {
 #define MATCH_ROOM_SIZE 0x148
 
 s8 classify_member_field(void *, s32, s8, s8);
-void on_match_info_answer(NetResult);
+void on_match_info_answer(NET_RES_T);
 void load_lobby_player_textures(s32, s32, s32);
 void spawn_screen_widgets(void);
 void on_logout_answer(void);
@@ -73,7 +73,7 @@ void start_member_notice();
 void wait_member_notice();
 void end_member_notice();
 void reset_to_frontend_mode_11();
-void on_enter_levels_answer(NetResult);
+void on_enter_levels_answer(NET_RES_T);
 s32 alloc_menu_widget_obj(ObWidgetDef *);
 
 
@@ -347,6 +347,12 @@ void leave_lobby_for_game(NetFrontWork *w) {
         }
         break;
     case 3:
+#if defined(VERSION_F1_US) || (defined(NETFRONT_REGIONAL) && defined(VERSION_F2))
+        /* US File 1 and File 2's US and PAL discs stay logged in */
+        if (--w->countdown < 0) {
+            w->step2 = 5;
+        }
+#else
         /* Step 3: log out of the lobby server. */
         if (--w->countdown < 0) {
             w->step2++;
@@ -354,6 +360,7 @@ void leave_lobby_for_game(NetFrontWork *w) {
             w->awaitedRequest = BY_GAME(0x1A, 0x1B);
             cnLBS_LogoutLobbyServer(on_logout_answer);
         }
+#endif
         break;
     case 4:
         /* Step 4: wait for its answer (on_logout_answer moves on). */
@@ -368,7 +375,9 @@ void leave_lobby_for_game(NetFrontWork *w) {
         Match_TakeRoomMembers((u8 *)w);
 #else
         Match_TakeRoomMembers((u8 *)w);
+#ifndef VERSION_F1_US
         func_00821B50(0);
+#endif
 #endif
         enter_lobby_screen_mode_4();
         break;
@@ -431,12 +440,19 @@ void leave_lobby_after_reread(NetFrontWork *w) {
         }
         break;
     case 3:
+#if defined(VERSION_F1_US) || (defined(NETFRONT_REGIONAL) && defined(VERSION_F2))
+        /* US File 1 and File 2's US and PAL discs stay logged in */
+        if (--w->countdown < 0) {
+            w->step2 = 5;
+        }
+#else
         if (--w->countdown < 0) {
             w->step2++;
             start_request_timeout();
             w->awaitedRequest = BY_GAME(0x1A, 0x1B);
             cnLBS_LogoutLobbyServer(on_logout_answer);
         }
+#endif
         break;
     case 4:
         wait_request_or_leave();
@@ -449,7 +465,9 @@ void leave_lobby_after_reread(NetFrontWork *w) {
         Match_TakeRoomMembers((u8 *)w);
 #else
         Match_TakeRoomMembers((u8 *)w);
+#ifndef VERSION_F1_US
         func_00821B50(0);
+#endif
 #endif
         enter_lobby_screen_mode_4();
         break;
@@ -508,7 +526,7 @@ void open_member_notice_text(NetFrontWork *w) {
     if (w->step4 == 0) {
         create_predefined_modal_text_callback(0x4A);
     } else {
-        create_modal_for_tagged_text(0x14, (u8 *)w + BY_GAME(0x5C8, 0x5E4));
+        create_modal_for_tagged_text(0x14, (u8 *)w + BY_GAME(NFU(0x5C8), NF2(0x5E4)));
     }
     w->countdown = 0xA;
     fade_screen_in(0, 0xA);
@@ -625,6 +643,7 @@ void enter_lobby_levels(NetFrontWork *w) {
         start_request_timeout();
         w->awaitedRequest = BY_GAME(0x1B, 0x1C);
         w->unk967 = 0;
+        NET_ROOMS_STEP(w);
         LobbyReq_EnterLevels(0, 0, 0, on_enter_levels_answer);
         break;
     case 1:
@@ -718,7 +737,8 @@ void draw_big_text(char *s, s32 x, s32 y, s32 centred, s32 width) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void on_match_info_answer(NetResult res) {
+void on_match_info_answer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x19, 0x1A)) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -748,7 +768,8 @@ void on_logout_answer(void) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void on_enter_levels_answer(NetResult res) {
+void on_enter_levels_answer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     NetFrontWork *w = (NetFrontWork *)gNetFront;
 
     if (gNetFront[0] != 6 && w->awaitedRequest == BY_GAME(0x1B, 0x1C)) {

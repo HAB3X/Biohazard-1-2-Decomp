@@ -56,7 +56,7 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         t->parts[33] |= 1;
         return;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             t->act[2]++; /* on to the next piece */
             Enemy_StartMotionForSet(t, 0x11, 0, 0.0f, 10.0f);
             fwd.x = 0.0f;
@@ -72,7 +72,7 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         }
         return;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 36.0f)) {
             t->act[2]++; /* on to the next piece */
             t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
@@ -83,7 +83,7 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         t->noFloor = 1; /* it is not put on the floor */
         t->moveFlags = 1;
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         t->pos[1] += v->vel[1];
         v->vel[1] += v->accel[1];
         t->pos[0] += v->vel[0];
@@ -116,7 +116,7 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
             if (t->act[3] < 2) {
                 t->act[3] = 0x63;
                 Enemy_StepToWaypoint(t);
-                Geom_PitchAndHeadingTo(ang, t->pos, D_0023C028->pos);
+                Geom_PitchAndHeadingTo(ang, t->pos, gScriptedThanatosTarget->pos);
                 t->rot[1] = ang[1];
             }
         }
@@ -138,11 +138,11 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
             Actor_ClearTrackRestartMarks(&t->actor);
             flmatInit(&m);
             Effect_SpawnWithCounter(0x81, &m, t->pos, 0);
-            v->landed = 1;
+            v->cameraShake = 1;
         }
         break;
     case 7:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(t->layers[0].frame < 30.0f)) {
             t->act[2] = 2;
             t->act[3] = 0;
@@ -160,7 +160,7 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         }
         break;
     case 8:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             Enemy_RecoverFromHit(t);
             return;
         }
@@ -179,7 +179,7 @@ void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
         if (--t->timer3 <= 0 && t->act[2] >= 4) {
             t->act[3]++;
             Enemy_StepToWaypoint(t);
-            Geom_PitchAndHeadingTo(ang2, t->pos, D_0023C028->pos);
+            Geom_PitchAndHeadingTo(ang2, t->pos, gScriptedThanatosTarget->pos);
             t->rot[1] = ang2[1];
         }
         break;
@@ -228,7 +228,7 @@ void Thanatos_ScriptedJumpAtTarget(Thing *t) {
         t->parts[33] |= 1;
         return;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             t->act[2]++;
             Enemy_StartMotionForSet(t, 0x11, 0, 0.0f, 10.0f);
             fwd.x = 0.0f;
@@ -244,7 +244,7 @@ void Thanatos_ScriptedJumpAtTarget(Thing *t) {
         }
         return;
     case 2:
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         if (!(t->layers[0].frame < 36.0f)) {
             t->act[2]++;
             t->noHitTimer = 0xFF;
@@ -255,7 +255,7 @@ void Thanatos_ScriptedJumpAtTarget(Thing *t) {
         t->noFloor = 1;
         t->moveFlags = 1;
         t->noHitTimer = 0xFF;
-        Actor_AdvanceMotionTracks(t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         t->pos[1] += v->vel[1];
         v->vel[1] += v->accel[1];
         t->pos[0] += v->vel[0];
@@ -288,12 +288,12 @@ void Thanatos_ScriptedJumpAtTarget(Thing *t) {
             Enemy_PlayVariedSoundAtFrame(t->layers[0].frame, t, 0x33, 1, 1.0f);
             if (t->act[3] < 2) {
                 t->act[3] = 0x63;
-                ((RouteGoalView *)t)->goal = *(Vec3 *)D_0023C028->pos;
+                ((RouteGoalView *)t)->goal = *(Vec3 *)gScriptedThanatosTarget->pos;
                 t->pos[0] = ((RouteGoalView *)t)->goal.x;
                 t->pos[2] = ((RouteGoalView *)t)->goal.z;
             }
         }
-        Geom_PitchAndHeadingTo(ang, t->pos, D_0023C028->pos);
+        Geom_PitchAndHeadingTo(ang, t->pos, gScriptedThanatosTarget->pos);
         t->rot[1] = ang[1];
         break;
     case 6:
@@ -313,7 +313,7 @@ void Thanatos_ScriptedJumpAtTarget(Thing *t) {
         }
         break;
     case 7:
-        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f)) {
             Enemy_RecoverFromHit(t);
             return;
         }
@@ -331,7 +331,7 @@ void Thanatos_ScriptedJumpAtTarget(Thing *t) {
     case 1:
         if (--t->timer3 <= 0 && t->act[2] >= 4) {
             t->act[3]++;
-            ((RouteGoalView *)t)->goal = *(Vec3 *)D_0023C028->pos;
+            ((RouteGoalView *)t)->goal = *(Vec3 *)gScriptedThanatosTarget->pos;
             t->pos[0] = ((RouteGoalView *)t)->goal.x;
             t->pos[2] = ((RouteGoalView *)t)->goal.z;
         }

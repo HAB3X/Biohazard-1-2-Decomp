@@ -28,7 +28,8 @@ extern u8 *temp_top, *temp_end;
 extern int temp_page, old_temp, old_suji, entry2upd, mainlower, mainupper;
 extern u8 temp_updated;
 extern u8 header[0x400];
-extern u8 title[];
+/* The words every dictionary starts with. */
+u8 title[34] = "ASK Copyright (C) ACCESS CO.,LTD.";
 extern u8 mainindex[0x1000];
 extern u8 mydicname[];
 extern u8 *entry2code;

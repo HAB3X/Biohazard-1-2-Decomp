@@ -12,18 +12,18 @@ extern MapView *gMapDefinition;
 extern MapState gMapScreen;
 extern PositionRecord gPositionRecords[];
 extern DrawObjFull gPlayers[8];
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_PAL)    /* SLES_515.89 keeps the map file's address as File 2 does */
 /* The room map file (File 1: gOptions.mapBuf). */
 extern s32 gMapFile[];
 #endif
 s32 test_room_seen(s32 unused, s32 room);
-u8 *append_map_tile_sprite_packet_from_cached_uv_and_draw_state_candidate(MapState *map, u8 *p);
+u8 *Map_AddRoomSprite(MapState *map, u8 *p);
 s32 strlen(const s8 *s);
-s8 *strchr(const s8 *s, s32 c);
+char *strchr(char *s, s32 c);
 
 /* What is at an offset in the map file.
    Both games. */
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_PAL)    /* SLES_515.89 keeps the map file's address as File 2 does */
 #define MAP_FILE_AT(at) ((at) + gMapFile[0])
 #else
 #define MAP_FILE_AT(at) ((at) + (s32)gOptions.mapBuf)

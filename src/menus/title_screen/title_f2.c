@@ -87,6 +87,9 @@ void run_select_state_machineF2(TitleWork *w) {
             s->state = 20;
             s->sel = 0;
             s->sub = 0;
+#ifdef VERSION_F2_PAL
+            clear_frame_callbacks();
+#endif
         }
     }
     switch (s->state) {
@@ -260,7 +263,7 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
         /* Step 0: start the wheel at s->cur, show the scenario pictures, hide the list, fade in. */
         for (i = 0; i < 35; i++) {
             s->order[i] = i;
-            s->order2[i] = i;
+            s->nextOrder[i] = i;
         }
         for (i = 0; i < s->cur; i++) {
             for (k = 0; k < 35; k++) {
@@ -270,7 +273,7 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
                     v += 35;
                 }
                 *p = v;
-                s->order2[k] = v;
+                s->nextOrder[k] = v;
             }
         }
         Wheel_Layout(s);
@@ -296,12 +299,12 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
            on, right and left turn the wheel; the arrows hide at its ends. */
         if (s->timer2 != 0) {
             s->timer2--;
-        } else if ((s->pressed & 0x200) && s->cur != 0) {
+        } else if ((s->pressed & PAD_THIRD) && s->cur != 0) {
             s->sel = 3;
             setup_rank_elements(s);
             request_bank_twelve_sound_by_event(2);
             break;
-        } else if (s->pressed & 0x10) {
+        } else if (s->pressed & PAD_BACK) {
             hide_scenario_wheel_arrows(s);
             request_bank_twelve_sound_by_event(1);
             s->unk24 = 1;
@@ -310,7 +313,7 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
             AreaFade_Start(7);
             configure_stream_channel_level_ramp(0, 0, 0x14);
             break;
-        } else if (s->pressed & 0x20) {
+        } else if (s->pressed & PAD_OK) {
             hide_scenario_wheel_arrows(s);
             request_bank_twelve_sound_by_event(7);
             s->sel = 4;
@@ -345,7 +348,7 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
                 s->cur--;
             }
             for (i = 0; i < 35; i++) {
-                s->order[i] = s->order2[i];
+                s->order[i] = s->nextOrder[i];
             }
             Wheel_Layout(s);
             s->sel--;
@@ -355,12 +358,12 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
         /* Step 3: the event list: button 0x200 opens the second list (step 6; not for a special scenario), cancel goes
            back to the wheel, up and down scroll it, 12 lines at a time on screen. */
         v = func_0034B0C0(s->file[s->cur]);     /* the file's scenario number */
-        if ((s->pressed & 0x200) && s->cur != 0 && Scenario_IsSpecial(v) == 0) {
+        if ((s->pressed & PAD_THIRD) && s->cur != 0 && Scenario_IsSpecial(v) == 0) {
             s->sel = 6;
             s->extraScroll = 0;
             Select_HideElem89(s);
             request_bank_twelve_sound_by_event(2);
-        } else if (s->pressed & 0x10) {
+        } else if (s->pressed & PAD_BACK) {
             s->sel = 1;
             Wheel_ShowEntries(s);
             request_bank_twelve_sound_by_event(1);
@@ -411,11 +414,11 @@ void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
         return;
     case 6:
         /* Step 6: the second list, as step 3 (button 0x200 goes back to the first list). */
-        if ((s->pressed & 0x200) && s->cur != 0) {
+        if ((s->pressed & PAD_THIRD) && s->cur != 0) {
             s->sel = 3;
             Select_ShowElem89(s);
             request_bank_twelve_sound_by_event(2);
-        } else if (s->pressed & 0x10) {
+        } else if (s->pressed & PAD_BACK) {
             s->sel = 1;
             Wheel_ShowEntries(s);
             request_bank_twelve_sound_by_event(1);

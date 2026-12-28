@@ -55,7 +55,7 @@ extern u8 D_00389749[];      /* whether the action after each one exists */
 u8 *get_item_cell_text(void *s);
 void set_item_message(void *src, s32 v);
 s32 Char_ItemActionBlocked(DrawObjFull *o, u8 what);
-s32 handle_selected_resource_self_or_near_actor_use_with_slot_cleanup_candidate(DrawObjFull *o, s32 a);
+s32 Item_UsePickedSlot(DrawObjFull *o, u8 *slot);
 s32 Char_LetGoOfItem(DrawObjFull *o, u8 item);
 void clear_answer_and_send_item_message(DrawObjFull *o, u8 kind, u8 item);
 s32 Item_SwapHeldWithRoomItem(u8 item, u8 held);
@@ -342,6 +342,168 @@ s32 func_005C2370(void) {
     return 1;
 }
 
+#ifdef VERSION_F1
+/* The item menu's "combine" choice: with one item picked, pressing the confirm button on a second item mixes or
+   loads the two.
+   When it runs: every frame the item menu is on that choice, from the menu's table of handlers
+   (game_ptr_tables_f1.c);
+   the player sees the two items become one (or one get reloaded), hears a confirm or refusal sound, or watches the
+   character do the reload by hand.
+   In: o, our character; m, the picked item's slot byte in its inventory (cleared when the item is used up).
+   Out: 1 when the menu should stay as it is (nothing done, or refused), 0 when something was started or done.
+   Step map (gItemCursor[5]):
+     0. On the button: refuse (sound event 3) while status bit 0x80 is set, when the two items do not combine, or
+        when Item_FindPairAction says 0xFF. The second item is the one under the cursor (gItemCursor[2]: 0 to 3 the
+        carried items, 4 the extra slot; on the extra slot nothing happens for Yoko and the characters numbered after
+        her).
+        a. A pair that needs an animation (Item_FindPairAction not 0, and not combine kinds 7, 8, 0x16, 0x17): start
+           action 1, step 0x40 with that number in act[3], tell the other players, go to step 1.
+        b. Otherwise combine now (Item_Combine): 0 refused; 1 done, both kept; 2 the picked item is used up; 3 the
+           second item is used up. An item in hand that is used up, or (except for kinds 0x16 and 0x17) either item
+           being the one in hand, is put away first.
+     1. While the animation plays (motion kinds 0x17 and 0x1C) answer 0; any other motion kind answers 1.
+   Name: worked out from what it does.
+   How the games differ: File 2 has its own copy, not matched yet.
+   Games: File 1 only.
+   Versions: Japanese. */
+s32 ItemMenu_RunCombine(DrawObjFull *o, u8 *m) {
+    s32 defer;
+    s32 kind;
+
+    switch (gItemCursor[5]) {
+    case 0:
+        if (o->ctrl.pressed & CTRL_CONFIRM) {
+            /* Refusals. */
+            if (o->status & 0x80) {
+                request_bank_zero_sound_event_three();
+                return 1;
+            }
+            if (gItemCursor[2] < 4) {
+                kind = Item_GetCombineKind(m[0], o->items[gItemCursor[2]]);
+                if (kind == 0) {
+                    request_bank_zero_sound_event_three();
+                    return 1;
+                }
+            } else {
+                if (o->character >= CHARACTER_YOKO) {
+                    return 1;
+                }
+                kind = (s16)(Item_GetCombineKind(m[0], o->extraItems[0]) & 0xFF);
+                if (kind == 0) {
+                    request_bank_zero_sound_event_three();
+                    return 1;
+                }
+            }
+            /* Note the pair, and ask whether it needs an animation. */
+            o->loadItem = m[0];
+            if (gItemCursor[2] < 4) {
+                o->loadWith = o->items[gItemCursor[2]];
+            } else {
+                o->loadWith = o->extraItems[0];
+            }
+            defer = Item_FindPairAction(o, &o->loadItem, &o->loadWith);
+            switch ((s16)kind) {
+            case 7:
+            case 8:
+            case 0x16:
+            case 0x17:
+                defer = 0;
+                break;
+            }
+            if ((u8)defer == 0xFF) {
+                request_bank_zero_sound_event_three();
+                return 1;
+            }
+            /* a. It does: start the reload action and wait for it in step 1. */
+            if (defer != 0) {
+                o->useItem = o->loadItem;
+                o->motionKind = 0x1C;
+                o->act[0] = 1;
+                o->act[1] = 0x40;
+                o->act[2] = 0;
+                o->act[3] = 0;
+                Char_SaveStart(o);
+                o->act[3] = defer;
+                Char_SendUpdate(o, 1);
+                gItemCursor[5] = 1;
+                o->ctrl.pressed &= ~CTRL_CONFIRM;
+                request_bank_zero_sound_event_zero();
+                return 0;
+            }
+            /* b. Combine now. First put away the item in hand if it is one of the two. */
+            if ((s16)kind != 0x17 && (s16)kind != 0x16) {
+                if (o->loadItem == o->handItem || o->loadWith == o->handItem) {
+                    ItemSlot_PutAway(o->handItem);
+                    o->handItem = 0;
+                    o->weaponKind = 0;
+                }
+            }
+            o->itemA = m[0];
+            if (gItemCursor[2] < 4) {
+                o->itemB = o->items[gItemCursor[2]];
+            } else {
+                o->itemB = o->extraItems[0];
+            }
+            switch (Item_Combine(m[0], (gItemCursor[2] < 4) ? o->items[gItemCursor[2]] : o->extraItems[0])) {
+            case 0:
+                request_bank_zero_sound_event_three();
+                break;
+            case 1:
+                play_bank_sound_default(5, 0);
+                mark_own_items_changed(o);
+                request_bank_zero_sound_event_zero();
+                break;
+            case 2: /* the picked item is used up */
+                play_bank_sound_default(5, 0);
+                if (m[0] == o->handItem) {
+                    ItemSlot_PutAway(m[0]);
+                    o->handItem = 0;
+                    o->weaponKind = 0;
+                }
+                m[0] = 0;
+                Char_TidyItems(o);
+                mark_own_items_changed(o);
+                request_bank_zero_sound_event_zero();
+                break;
+            case 3: /* the second item is used up */
+                play_bank_sound_default(5, 0);
+                if (gItemCursor[2] < 4) {
+                    if (o->items[gItemCursor[2]] == o->handItem) {
+                        ItemSlot_PutAway(o->handItem);
+                        o->handItem = 0;
+                        o->weaponKind = 0;
+                    }
+                    o->items[gItemCursor[2]] = 0;
+                } else {
+                    if (o->extraItems[0] == o->handItem) {
+                        ItemSlot_PutAway(o->handItem);
+                        o->handItem = 0;
+                        o->weaponKind = 0;
+                    }
+                    o->extraItems[0] = 0;
+                }
+                Char_TidyItems(o);
+                mark_own_items_changed(o);
+                request_bank_zero_sound_event_zero();
+                break;
+            }
+        }
+        break;
+    case 1: /* the reload animation is playing */
+        switch (o->motionKind) {
+        case 0x17:
+        case 0x1C:
+            break;
+        default:
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+#endif
+
+/* The item screen's "check" action: shows the item's description text for 120 frames (2 seconds at 60 frames a
 /* The item screen's "check" action: shows the item's description text for 120 frames (4 seconds at 30 a
    second).
    In: p, the item's slot. Out: 1 (done).
@@ -493,10 +655,10 @@ s32 ItemMenu_UseSelected(DrawObjFull *o, s32 a) {
     if (Char_ItemActionBlocked(o, 7)) {
         return 1;
     }
-    return handle_selected_resource_self_or_near_actor_use_with_slot_cleanup_candidate(o, a);
+    return Item_UsePickedSlot(o, (u8 *)a);
 }
 
-/* An empty function: does nothing. Both games' item prompts (update_item_prompt, pickup_confirmation_ui_service) call
+/* An empty function: does nothing. Both games' item prompts (update_item_prompt, Menu_RunPickUpQuestion) call
    it with a character and 0; the original program has it, so it stays to rebuild the original exactly.
 
    Games: Both games.

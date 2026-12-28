@@ -360,7 +360,7 @@ void CharSelect_RunChoice(NetSelectWork *s) {
     s->frames++;
     s->idle++;
     if (s->idle >= 9000) {
-        s->pressed |= 0x20;
+        s->pressed |= NET_PAD_OK;
     }
     switch (s->sel) {
     case 0:
@@ -444,7 +444,7 @@ void CharSelect_RunChoice(NetSelectWork *s) {
                     }
                 }
                 /* Cancel: back out (result 1); fade out and turn the music down. */
-                if (s->pressed & 0x10) {
+                if (s->pressed & NET_PAD_BACK) {
                     CharSelect_HideGlow(s);
                     request_bank_twelve_sound_by_event(1);
                     s->result = 1;
@@ -452,7 +452,7 @@ void CharSelect_RunChoice(NetSelectWork *s) {
                     s->timer2 = 20;
                     AreaFade_Start(7);
                     configure_stream_channel_level_ramp(0, 0, 0x1C);
-                } else if (s->pressed & 0x20) {
+                } else if (s->pressed & NET_PAD_OK) {
                     /* Confirm: the character's voice (sound 8 and on, by character); fade out and turn the music
                        down. */
                     CharSelect_HideGlow(s);
@@ -486,16 +486,24 @@ void CharSelect_RunChoice(NetSelectWork *s) {
                     wp = &s->order[i];
                     *wp = (*wp + 1) & 7;
                 }
+#ifdef VERSION_F1_US    /* US File 1 goes back to the first costume on every turn */
+                s->subSel = 0;
+#endif
             } else {
                 s->cursor = (s->cursor + 1) & 7;
                 for (i = 0; i < 8; i++) {
                     wp = &s->order[i];
                     *wp = (*wp - 1) & 7;
                 }
+#ifdef VERSION_F1_US
+                s->subSel = 0;
+#endif
             }
+#ifndef VERSION_F1_US
             if (s->cursor < 5 && s->subSel > 1) {
                 s->subSel = 1;
             }
+#endif
             s->sel--;
         } else {
             advance_char_carousel((NetSwingWork *)s);

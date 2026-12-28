@@ -154,10 +154,19 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Enemy45_StepWalkUpToDoor` | Turns to the door, walks up to it, and goes on to the step that opens it, or gives up |
 
+### [type_45_walk_to_spot_f2.c](type_45_walk_to_spot_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy45_StepWalkToSpot` | Walks to the door or the spot of its room, round what is in the way, and starts the step that belongs to it |
+
 ### [zombie.c](zombie.c)
 
 | Function | What it does |
 |---|---|
+| `EvFlag_IsSet` | Tells whether an event flag is set (not 0 when it is) |
 | `Enemy_PickRoutePoint` | Picks a point near a zombie's route (a route is a set of points, nodes, joined by paths that enemies walk along) |
 | `Zombie_Update` | The zombie's frame: it keeps its old position and angles, looks at its target, answers a hit, runs the function of its current action, moves, applies pushes ... |
 | `Zombie_SendEventOnce` | Tells the other players, once, a message about the zombie from the scenario's table (Enemy_SendScenarioMessageOnce sends it only the first time) |
@@ -213,13 +222,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Zombie_WaitForSetThenStand` | Action 5, step 6: stays still in its waiting motion until its enemy set may start, then, after that set's delay in seconds, starts action 4 step 5 ... |
 | `Zombie_WaitLyingThenRise` | Action 5, step 9: hidden until its enemy set may start; then it lies in its lying motion, from a random frame, for that set's delay and gets up (action 4 step ... |
 | `Zombie_HideInPlace` | Action 5, step 17: stays hidden and out of play |
+| `Zombie_WaitForEventThenLeave` | Action 5, step 24: the zombie stands swaying in its waiting motion until an event flag is set, then walks off and is hidden |
 | `Zombie_UseDoor` | Action 7 (door): runs the function of its current step |
 | `Zombie_DoorDelay` | Action 7, step 2 (waiting by a door): makes the zombie unhittable and runs the function of its current piece (gZombieDoorDelayPieces) |
 | `Zombie_DoorDelayStart` | Action 7, step 2, piece 0: starts its idle motion and a wait of two seconds |
 | `Zombie_HasAltBody` | Tells whether this zombie uses the other body (other bones and hit shape): its variant's entry in the enemy type table (gThingKinds[kind].defs[def], the row ... |
 | `Zombie_ApplyPushes` | Applies the zombie's two pushes: how far a hit bends its body (two turns of its body's bones) |
-
-Drafts that do not match the game yet: `Zombie_WaitForEventThenLeave`.
 
 ### [zombie_f1.c](zombie_f1.c)
 
@@ -327,6 +335,7 @@ Drafts that do not match the game yet: `Zombie_WaitForEventThenLeave`.
 | `Enemy45_SetStepTimers` | Sets the waits of the step a type 45 enemy is starting: walking its route, 2 to 5 seconds (60 to 150 frames); standing and watching, 1 or 2 seconds; turning to ... |
 | `Enemy45_StartHurt` | A type 45 enemy is hit: it starts its hurt action (action 3) at step 0 (Zombie_TurnAndRecoil, a recoil) for a light hit (hitStrength 0), or step 1 ... |
 | `Enemy45_MoveThroughDoor` | Sends a type 45 enemy through door `x` into another room: its set moves on along its route list, the other players are told (message 0x23) where it comes out, ... |
+| `Enemy45_IsStrongerHit` | 1 when a type 45 enemy is in its light-hit reaction (action 3, step 0) and the new hit is harder than light (hitStrength 1 or 2); else 0 |
 | `Zombie_IsDeadToRespawnF2` | 1 when the enemy has no health left and its enemy set says it comes back (respawn 1): it will fade out and come back at a respawn point instead of lying where ... |
 | `Zombie_CanApproachSavedSpot` | Whether a type 45 enemy can slide back to the place it was saved at: only when its saved action is moving about (action 1) at step 0 to 5 |
 | `Enemy45_StartSlideToSavedPlace` | Starts a type 45 enemy sliding back to the place it was saved at (action 1, step 8, glide_actor_to_stored_point) |
@@ -355,8 +364,6 @@ Drafts that do not match the game yet: `Zombie_WaitForEventThenLeave`.
 | `Zombie_ComeInByDoor` | Action 7, step 4, coming in by a door: while it comes in, walls do not stop it, it keeps to its floor, nothing hits it, its motion moves it (moveFlags 0xF), ... |
 | `Zombie_WalkOutOfDoor` | Action 7, step 5, walking out of a doorway into the room, with the same protection as Zombie_ComeInByDoor; then its current piece (jtbl_249DE8: ... |
 | `Zombie_ReturnToRoom` | Action 10, coming back into the room: runs its current step (gZombieReenterSteps): 0 Zombie_ReturnToRoomStart, 1 Zombie_EntranceWait, 2 Zombie_EntranceGetUp, 3 ... |
-
-Drafts that do not match the game yet: `Enemy45_IsStrongerHit`.
 
 ### [zombie_chase_f2.c](zombie_chase_f2.c)
 
@@ -450,7 +457,15 @@ Drafts that do not match the game yet: `Enemy45_IsStrongerHit`.
 
 **File 1 only.**
 
-Drafts that do not match the game yet: `Identity_F32`, `Zombie_ChooseStepByHomeDistance`.
+Drafts that do not match the game yet: `Identity_F32`.
+
+### [zombie_choose_by_home_f2.c](zombie_choose_by_home_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Zombie_ChooseStepByHomeDistance` | Chooses the step by how far it is from its home: it goes back when it is too far |
 
 ### [zombie_choose_door_step_f1.c](zombie_choose_door_step_f1.c)
 
@@ -459,6 +474,14 @@ Drafts that do not match the game yet: `Identity_F32`, `Zombie_ChooseStepByHomeD
 | Function | What it does |
 |---|---|
 | `Zombie_ChooseDoorStep` | Action 7 (the door): the zombie reaches the door and picks its next piece from what the door is doing |
+
+### [zombie_choose_step_by_home_distance_f1.c](zombie_choose_step_by_home_distance_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Zombie_ChooseStepByHomeDistance` | Picks its next step by how far it is from home (its home circle, D_006E5380, by its variant: a centre and a radius): idling (action 1, step 0) when it is ... |
 
 ### [zombie_door_f2.c](zombie_door_f2.c)
 
@@ -501,7 +524,7 @@ Drafts that do not match the game yet: `Identity_F32`, `Zombie_ChooseStepByHomeD
 | `func_005E7E20` | A type 45 enemy at a door starts standing again (motion 0), out of reach; one frame only, then the next piece (10, Enemy45_DoorRecheck) |
 | `Enemy45_DoorRecheck` | A type 45 enemy stands at a door, out of reach, and checks it again: opened by the room's flags or a kind 2 door, it goes to piece 3 (Enemy45_OpenDoorStart); a ... |
 | `Enemy45_ReturnWalking` | A type 45 enemy comes back into the room walking: it is shown in motion 1 at full colour, its route starts from the route node it stands in, and the other ... |
-| `Zombie_AppearAndRoute` | A type 45 enemy comes back into the room by motion 0xD (not put on the floor while it plays): it is shown at full colour, its route starts from the route node ... |
+| `Enemy45_ReturnByMotion` | A type 45 enemy comes back into the room by motion 0xD (not put on the floor while it plays): it is shown at full colour, its route starts from the route node ... |
 | `Enemy45_GoWatchTarget` | A type 45 enemy that has seen a target goes after it: when this machine runs the enemy (online, one machine runs each enemy) it walks after the target (action ... |
 | `Enemy45_SetStep` | Moves a type 45 enemy to a new action and step (keeping the old pair), sets the new step's wait and marks the change to be sent to the other players' machines ... |
 | `Enemy45_ApplyPushes` | Bends a type 45 enemy's body by its two pushes (each turns one body part a little: a push is a part number and an angle); they last one frame unless its keep ... |
@@ -516,9 +539,9 @@ Drafts that do not match the game yet: `Identity_F32`, `Zombie_ChooseStepByHomeD
 | `Zombie_TurnAttackStart` | Starts a File 2 zombie's turn-and-attack: it keeps the target's heading, then, with the target behind it (more than about 112 degrees round), starts its ... |
 | `Zombie_TurnAttackHalfTurn` | In a File 2 zombie's turn-and-attack, when its turning motion ends it swings round half a turn and starts motion 0x41 (it now faces the target behind it) |
 | `func_0067C150` | The end of a File 2 zombie's swipe: plays the swipe motion at 1.5 times normal speed and, when it ends, turns its contact off and ends the action ... |
-| `f2_func_0067C1A0` | Runs the current piece of a File 2 zombie's turn-and-swipe (jtbl_00726BE0): 0 func_0067C1C0 picks the turn, 1 func_0067C260 swings round, 2 f2_func_0067C2D0 ... |
+| `f2_func_0067C1A0` | Runs the current piece of a File 2 zombie's turn-and-swipe (jtbl_00726BE0): 0 func_0067C1C0 picks the turn, 1 Zombie_TurnSwipeTurn swings round, 2 ... |
 | `func_0067C1C0` | Starts a File 2 zombie's turn-and-swipe: the same as Zombie_TurnAttackStart, with the swipe motion 0x1B in place of 0x1A. With the target behind it, the ... |
-| `func_0067C260` | In a File 2 zombie's turn-and-swipe, when its turning motion ends it swings round half a turn and starts motion 0x41 (it now faces the target behind it) |
+| `Zombie_TurnSwipeTurn` | In a File 2 zombie's turn-and-swipe, when its turning motion ends it swings round half a turn and starts motion 0x41 (it now faces the target behind it) |
 | `f2_func_0067C2D0` | In a File 2 zombie's turn-and-swipe, it plays motion 0x41 until frame 12 (0.4 seconds at 30 a second), then starts its swipe (motion 0x1B) and goes on to the ... |
 | `Zombie_PlayMotion3FThenEnd` | A File 2 kind 6 zombie (the one that stands at its set's place) is hit: it plays its hit motion 0x3F where it stands, its contact off and walls not stopping ... |
 | `Zombie_WaitToAppear` | Action 5 of a File 2 zombie, waiting out of play until its enemy set lets it in: runs its current step (the 50 in D_007266B0, step_tables_f2.c) and sets enemy ... |
@@ -526,7 +549,7 @@ Drafts that do not match the game yet: `Identity_F32`, `Zombie_ChooseStepByHomeD
 | `Zombie_WaitHiddenThenLieStill` | A File 2 zombie hidden until its enemy set is released |
 | `Zombie_LieThenStart` | A File 2 zombie shown lying, held still in motion 0x13 (speed 0), until its enemy set is released (a room script lets the set in); it waits the set's seconds ... |
 | `Zombie_LieThenStartOtherPose` | The same as Zombie_LieThenStart in its other lying motion, 0x12: held still until its enemy set is released, then the set's seconds, then action 1, step 0x23 ... |
-| `func_006829C0` | A test step left in the game by its makers: the zombie stands in motion 0, and pad button 0x100 switches a per-frame test (Zombie_PickHeadTurn, still in ... |
+| `Zombie_HeadTurnTestStep` | A test step left in the game by its makers: the zombie stands in motion 0, and pad button 0x100 switches a test of its head turning (Zombie_PickHeadTurn, run ... |
 | `Zombie_WalkToDoorSpot` | A File 2 zombie going through a door turns to face the door's way (standHeading), at most 1/32 of a turn a frame, and steps 5 units a frame toward its spot in ... |
 | `Zombie_DoorWaitStart` | A File 2 zombie at a door starts standing (motion 0) while it waits for the door; nothing can hit it |
 | `Zombie_WaitForDoorB` | A File 2 zombie stands at a door and checks it each frame: opened by the room's flags or a kind 2 door, it goes to piece 3 (Zombie_OpenDoorWalkStart); an ... |
@@ -623,13 +646,20 @@ Drafts that do not match the game yet: `Identity_F32`, `Zombie_ChooseStepByHomeD
 | `Zombie_DropToFloor` | A File 1 zombie that drops to the floor: once its enemy set is released it is shown at once, standing (motion 0), and waits in view for its story event flag ... |
 | `Zombie_WaitThenAttackIn` | A hidden File 1 zombie: after its enemy set is released and the set's seconds pass (the other players are told), it is shown and swipes at once (action 2, step ... |
 
+### [zombie_hide_then_burst_up_f2.c](zombie_hide_then_burst_up_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `near_target` | Whether the target is near, by two distances that are kept apart |
+| `Zombie_StepHideThenBurstUp` | Hides under the floor with a glint now and then, and bursts up when a target is near |
+
 ### [zombie_hit_and_wait.c](zombie_hit_and_wait.c)
 
 | Function | What it does |
 |---|---|
 | `Zombie_ReactToHit` | Answers a hit on a zombie, whatever it is doing: it finds who hit it and from which side, plays the hit's effect, takes the damage (Enemy_ApplyHitDamage: it ... |
-
-Drafts that do not match the game yet: `Zombie_SetWait`.
 
 ### [zombie_hold_set_offset_f2.c](zombie_hold_set_offset_f2.c)
 
@@ -778,11 +808,11 @@ Drafts that do not match the game yet: `Zombie_SetWait`.
 | `Zombie_LieUntilTargetNearOtherPose` | The same as Zombie_LieUntilTargetNear in its other lying motion (0x32, held still): it lies until a target comes within 100 x params[5] units, waits params[6] ... |
 | `Zombie_GrabAStart` | Starts a File 1 zombie's first kind of grab: a one-second timer (timer2) for its reach; then the next piece |
 | `Zombie_HalfTurnGrabFace` | In a File 1 zombie's half-turn grab, after it swings round: when the one it touches is caught (grabAnswer 1) and can be its target, it grabs with its grab ... |
-| `Zombie_TurnAttackFinish` | The end of a File 1 zombie's turn-and-attack: when its motion ends its contact goes off and it goes back to moving about (Enemy_StartAction1ByOnline, still in ... |
+| `Zombie_TurnAttackFinish` | The end of a File 1 zombie's turn-and-attack: when its motion ends its contact goes off and it goes back to moving about (Enemy_StartAction1ByOnline picks the ... |
 | `Zombie_TurnSwipeEnd` | The end of a File 1 zombie's swipe: its motion plays at 1.5 times normal speed; when it ends its contact goes off and it ends the move ... |
 | `Zombie_SwipeFinish` | The end of a File 1 zombie's turn-and-swipe: its motion plays at 1.5 times normal speed; when it ends its contact goes off and it goes back to moving about ... |
 | `Zombie_RecoverFromHit` | Action 3, step 2: a File 1 zombie hit lightly falls: it plays its fall motion 0x29 from frame 16 (on a slope it lies along it from frame 100), then goes down: ... |
-| `Zombie_ReactByHitSide` | Action 3, step 3: a File 1 zombie hit harder staggers for the side it was hit on (motion 0x21 or 0x22, by its byte at 0xB1F), then falls (motion 0x29; on a ... |
+| `Zombie_ReactByHitSide` | Action 3, step 3: a File 1 zombie hit harder staggers for the side it was hit on (motion 0x21 or 0x22, by hitWhere), then falls (motion 0x29; on a slope it ... |
 | `Zombie_EndActionStep` | For the action 5 steps File 1 leaves empty in its table: ends the action at once (Enemy_EndAction, zombie_state.c), so a zombie set up with one of them just ... |
 | `Zombie_LieThenStart` | A File 1 zombie shown lying, held still in its lying motion 0x33 (speed 0), until its enemy set is released (a room script lets the set in); it waits the set's ... |
 | `Zombie_LieThenStartOtherPose` | The same as Zombie_LieThenStart in its other lying motion, 0x32: held still until its set is released, then the set's seconds, then action 1, step 35 ... |
@@ -826,7 +856,7 @@ Drafts that do not match the game yet: `Zombie_SetWait`.
 | Function | What it does |
 |---|---|
 | `FlagTest` | Whether flag number n is on in a flag array (32 flags to a word: word n / 32, switch n % 32) |
-| `Zombie_ChaseDirectLoop` | A zombie walks straight at its target: it plays its chase motion at its chase rate, makes where the target stands its goal and turns toward it |
+| `Zombie_ChaseDirectLoop` | A zombie walks straight at its target: it plays its first motion at its chase rate, makes where the target stands its goal and turns toward it |
 | `Zombie_HopToSetPlaceLoop` | A zombie hops to its enemy set's place: it moves by its step each frame (set by the start piece) while its hop motion plays; at frame 18 (0.6 seconds in) it ... |
 | `Zombie_PlacedGrabHold` | The catch of a zombie's placed grab: it stays 42 units forward from its set's place while its catch motion plays; then it starts its bite (0x70 in File 1, 0x3C ... |
 | `Zombie_HoldAtPlace` | A zombie's placed grab holds on, 42 units forward from its set's place, and bites |
@@ -834,6 +864,14 @@ Drafts that do not match the game yet: `Zombie_SetWait`.
 | `Zombie_SetSideSpeedFromFacing` | Sets a zombie's step a frame (the three numbers at 0xCC) to 40 units forward along the heading kept at 0xAC8 (standHeading, the way its door's spot faces) |
 | `Zombie_TurnToDoorFacing` | A zombie at a door turns to face the door's way (at most 0x80, 1/512 of a turn, a frame in File 1; 0x800, 1/32, in File 2); once it faces that way it is put on ... |
 | `Zombie_ChooseActionKind6` | What a kind 6 zombie (one that stands at its set's place) does next, keeping its old action: while its event flag (bank 6, number params[3]) is off it stands ... |
+
+### [zombie_probe_ahead_f2.c](zombie_probe_ahead_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Zombie_ProbeAhead` | Walks on and looks for a door before it |
 
 ### [zombie_route_door_and_head_f2.c](zombie_route_door_and_head_f2.c)
 
@@ -863,6 +901,26 @@ Drafts that do not match the game yet: `Zombie_SetWait`.
 | `Zombie_WalkOutOfDoorStart` | Starts a File 1 zombie walking out of a door into the room: it is drawn (its model tinted again if its set says so), the door opens, it is put on the door's ... |
 | `Zombie_ReturnToRoomStart` | The start of a File 1 zombie's return to a room |
 
+### [zombie_set_wait_f1.c](zombie_set_wait_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Zombie_SetWait` | Sets an enemy's wait before its next move from its action and step: a fixed, random or difficulty-scaled number of frames (-1 when a downed fighter should not ... |
+
+### [zombie_set_wait_f2.c](zombie_set_wait_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Zombie_SetWait` | Sets how long the zombie stays in its step, by its action |
+
+### [zombie_shape_lists_f1.c](zombie_shape_lists_f1.c)
+
+**File 1 only.**
+
 ### [zombie_slope_and_door_f1.c](zombie_slope_and_door_f1.c)
 
 **File 1 only.**
@@ -874,6 +932,14 @@ Drafts that do not match the game yet: `Zombie_SetWait`.
 | `Zombie_GoAroundObstacleStart` | Starts a File 1 zombie walking (motion 8) round an obstacle to its destination |
 | `Zombie_ComeInDoorStart` | A File 1 zombie comes in by a door |
 | `Zombie_ComeInLinkedDoorStart` | As Zombie_ComeInDoorStart, for a door linked to another room: it first reads where the door's link leads (read_zone_link_endpoint) |
+
+### [zombie_start_at_door_f2.c](zombie_start_at_door_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Zombie_StartAtDoor` | Lets a zombie come in by the door of its set, and picks the step that opens it, breaks it or walks through |
 
 ### [zombie_state.c](zombie_state.c)
 
@@ -951,8 +1017,8 @@ Drafts that do not match the game yet: `Zombie_SetWait`.
 | `Zombie_WaitForSetThenGetUp` | Waits in its lying motion until its enemy set may start, tells the other players (Enemy_ClearAndSendEvent sends event 0x32), then, after the set's seconds, ... |
 | `Zombie_WaitForSetThenDown` | Waits in its other lying motion until its enemy set may start, tells the other players, then, after the set's seconds, gets up (action 4, step 1, ... |
 | `Zombie_WaitForSetThenDownVariant` | Waits in one of two lying motions (its parameter picks) until its enemy set may start, tells the other players, then, after the set's seconds, gets up (action ... |
-| `Zombie_WaitForSetThenWalk` | Waits in its other lying motion until its enemy set may start, then, after the set's seconds, reaches for its target (action 1, step 9, Zombie_ReachForTarget) |
-| `Zombie_WaitForSetThenReach` | Starts its lying motion and goes straight to lying in wait (action 1 step 30, Zombie_LieInWait); its later pieces wait for its enemy set and the set's seconds, ... |
+| `Zombie_WaitForSetThenWalk` | Waits in its other lying motion until its enemy set may start, then, after the set's seconds, reaches for its target (action 1, step 9, Zombie_ReachForTarget) ... |
+| `Zombie_WaitForSetThenReach` | Starts its lying motion and goes straight to lying in wait (action 1 step 30, Zombie_LieInWait) |
 | `Zombie_EnterHoldPose` | Starts holding a pose (action 1 step 11, Zombie_HoldPose): for this frame walls do not stop it and nothing can hit it (moveFlags 5), aim skips it, and it tells ... |
 | `Zombie_ShowAndWalk` | Shows the zombie and starts its walking motion, then keeps playing it without moving it: it walks on the spot |
 | `Zombie_WaitThenDropIn` | Action 5, waiting step of a zombie that drops in: stays hidden until its enemy set may start, tells the other players (Enemy_ClearAndSendEvent with 1: it takes ... |
@@ -998,7 +1064,14 @@ Drafts that do not match the game yet: `Zombie_SetWait`.
 | `Zombie_ReturnWalking` | A zombie walks back into the room |
 | `Zombie_StartHurtStep` | Starts the zombie's hit reaction (action 3) and picks its step and its pose (unkBBB, the posture) |
 
-Drafts that do not match the game yet: `Zombie_ProbeAhead`.
+### [zombie_tilt_body_to_floor_f2.c](zombie_tilt_body_to_floor_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `part_floor` | The place of a bone, on the floor under it |
+| `Zombie_TiltBodyToFloor` | Tilts the upper and the lower half of a lying zombie to the floor under them, at once or a step at a time |
 
 ### [zombie_timed_entrances_f1.c](zombie_timed_entrances_f1.c)
 
@@ -1009,6 +1082,15 @@ Drafts that do not match the game yet: `Zombie_ProbeAhead`.
 | `Zombie_HideThenWalkAndGetUp` | Action 5, timed entrance: it stays hidden until its enemy set is ready, tells the other players and waits that set's delay; then it shows itself |
 | `EvFlagIsSet` | Tells whether event flag id is on |
 | `Zombie_StandThenRaiseFlag` | Action 5, entrance with an event flag: the zombie stands in view, waits for its enemy set, counts the set's delay down, raises its event flag, plays its next ... |
+
+### [zombie_wait_for_event_then_leave_f2.c](zombie_wait_for_event_then_leave_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `EvFlag_IsSet` | Whether event flag n is set |
+| `Zombie_WaitForEventThenLeave` | Waits hidden until its event flag is set, then plays its motion and goes away |
 
 ### [zombie_walk_and_grab_f1.c](zombie_walk_and_grab_f1.c)
 
@@ -1024,7 +1106,7 @@ Drafts that do not match the game yet: `Zombie_ProbeAhead`.
 | `Zombie_ChaseSlopePlusLoop` | Action 1, step 7, piece 1: turns towards its target as it goes, at half its turning speed unless its fast-walk mark is on, until its wait runs out or it is no ... |
 | `Zombie_ChaseSlopeMinusStart` | Action 1, step 8, piece 0: starts chasing down a slope, in the fast walking motion when its fast-walk mark is on, else the normal one |
 | `Zombie_ChaseSlopeMinusLoop` | Action 1, step 8, piece 1: turns towards its target as it goes, at half its turning speed unless its fast-walk mark is on, until its wait runs out or it is no ... |
-| `Zombie_PatrolEntry` | Action 1, step 10, piece 1: turns to the next point of its route (route group unkB9D) while its first motion plays, then starts the motion the patrol's first ... |
+| `Zombie_PatrolEntry` | Action 1, step 10, piece 1: turns to the next point of its route (of its route group) while its first motion plays, then starts the motion the patrol's first ... |
 | `Zombie_ChaseAroundStart` | Action 1, step 13, piece 0: starts the chase: for its target, or for a route point when a wall blocks the way (the test line runs 20 game units above the floor) |
 | `Zombie_ChaseAroundLoop` | Action 1, step 13, piece 4: chases, its motion slowing by a small fixed amount each frame (D_00239E78) down to normal speed, and attacks its target when it ... |
 | `Zombie_ActAtMarkNext` | Action 1, step 22, piece 2: when its motion ends, starts the next one (motion 0xA), which the next piece repeats |
@@ -1072,10 +1154,18 @@ Drafts that do not match the game yet: `Zombie_ProbeAhead`.
 | `Zombie_ProbeZoneAhead` | Action 7, step 1, piece 2: looks 60 game units ahead for a door zone (zone check of kind 1, 50-unit radius) |
 | `Zombie_ClearDoorwayStart` | Action 7, step 3, piece 0: starts its idle motion and clears its fast-walk mark |
 | `Zombie_ProbeBlockedZoneAhead` | Action 7, step 3, piece 1: looks 60 game units ahead for a door (zone check of kind 4, 50-unit radius) |
-| `Zombie_WaitForDoorSwitch` | Action 7, steps 4 and 6, piece 7: waits on the door its enemy set names (Switch_GetStatus) |
+| `Zombie_WaitForDoorSwitch` | Action 7, steps 4 and 6, piece 7: waits on the door its enemy set names (its states are listed at the top of zombie_enemy45_f2.c) |
 | `Zombie_ChooseIdleStep` | Kind 5 zombies: picks how to idle: walk its route (step 1) when its word at 0xD60 is not 0 (it is in its zone), else patrol (step 10), and tells the other ... |
 | `Zombie_ChooseGoToTargetStep` | Picks the step of action 1 for going to its target: uphill step 7 (Zombie_ChaseSlopePlus), downhill step 8 (Zombie_ChaseSlopeMinus), else the plain chase (step ... |
 | `Zombie_PickFlinchMotion` | Action 3, step 0: picks one of the flinch motions at random, from one list for a hit on side 0 (hitWhere) and another for any other side |
 | `Zombie_PickStagger` | Picks one of the motions for a hit that knocks it down, at random from one of two lists by where the hit landed: action 3 step 4 (Zombie_StandUp), with ... |
+
+### [zombie_walk_route_to_next_door_f1.c](zombie_walk_route_to_next_door_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Zombie_WalkRouteToNextDoor` | Walks to the next door of its route: finds the door's pose (none, back to walking), then every 60 frames heads straight for it when nothing blocks the way or ... |
 
 Made by `tools/signs.py`.

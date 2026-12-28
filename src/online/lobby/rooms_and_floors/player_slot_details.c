@@ -126,3 +126,6 @@ void PlayerSlot_DrawDetails(NetWidget *w) {
         break;
     }
 }
+
+/* A text this file uses. */
+char D_005FE678[] = "%s%s";

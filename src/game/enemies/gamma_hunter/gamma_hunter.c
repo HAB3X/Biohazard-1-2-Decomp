@@ -6,13 +6,13 @@
    from a table (step_tables_f1.c and step_tables_f2.c):
      Action 1 (GammaHunter_Move): 0 IdleCycle, 1 WalkRoute, 2 TurnInPlaceStep, 3 IdleStep, 4 ChaseTarget, 5
        SideStepTurnStep, 6 and 7 LeapStep, 8 GlideToSavedSpot (File 2: 6 LeapStep, 7 GlideToSavedSpot).
-     Action 2 (GammaHunter_Attack): 0 BehindAttackStep, 1 LungeFromWaterStep, 2 StepSwallowPull, 3 GrabAttackStep, 4
+     Action 2 (GammaHunter_Attack): 0 LeapAttackStep, 1 LungeFromWaterStep, 2 StepSwallowPull, 3 GrabAttackStep, 4
        GrabSwallowFront, 5 GrabAttackOtherStep, 6 GrabSwallowJump, 7 SwipeStep.
      Action 3 (GammaHunter_Hurt): 0 Flinch, 1 FlinchBySide, 2 FinishFall, 3 KnockbackFlyStep.
      Action 4 (GammaHunter_Down): 0 LieDownStep, 1 GetUpTurnedStep, 2 CollapseStep, 3 LieDownAgainStep, 4 GetUpStep,
        5 DieStep, 6 LieDownLastStep, 7 GetUpLastStep, 8 DieInWaterStep.
-   File 2's copies of action 4's steps 2, 3, 5, 6 and 8 still have address names. File 2 makes a hunter with no
-   health unhittable in the hurt and down actions themselves; File 1 does it in each step.
+   In File 2, action 4's steps 2, 5 and 8 are its own: StepFallAndLie, StepDieForward and StepDieBackward. File 2 makes
+   a hunter with no health unhittable in the hurt and down actions themselves; File 1 does it in each step.
 
    When the game runs them: each step and piece function here runs every frame the enemy is in that step or piece.
    Timers count game frames, 30 a second in play. A count written N / gFrameStep is in 60ths of a second
@@ -68,7 +68,7 @@ void GammaHunter_IdleStep(Thing *t) {
         Actor_SetTrackRestartMarks(t); /* mark every animation layer to start over */
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GammaHunter_ChooseAction(t);
         }
         break;
@@ -90,13 +90,11 @@ void GammaHunter_Attack(Thing *t) {
    head's height above the hunter divided by 200 game units, at most 2.5 times (GammaHunter_ApplyRootMotion uses it).
    When the motion ends it idles (action 1, step 3).
    Runs every frame it is in action 2, step 0, while it has a target; you see it spring at you.
-   Name: worked out from what it does (the symbol list's first guess, the target's back, was wrong: it faces the
-   target).
+   Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
-void GammaHunter_BehindAttackStep(Thing *t) {
+void GammaHunter_LeapAttackStep(Thing *t) {
     Thing *p = t->target;
-    f32 d;
 
     if (p != NULL) {
         t->noFloor = 1; /* it is not put on the floor */
@@ -104,22 +102,20 @@ void GammaHunter_BehindAttackStep(Thing *t) {
         case 0:
             t->act[2]++; /* on to the next piece */
             /* Its attack can hurt again (bit 0 of its contact byte off). */
-            t->parts[33] &= 0xFE;
+            t->contactFlags &= ~1;
             /* Turns to face the target. */
             t->rot[1] = Enemy_GetBearingToPlayer(t, (s8)p->kind);
             GammaHunter_PlayMotion(t, 0xF, 0.0f);
             Sound_StartFromBank(t, VER(0x4D, 0x4E), 1);
-            /* How far up to stretch the leap: the target's head height (from its model) above the hunter, over 200. */
-            d = (*(f32 *)(*(u8 **)((u8 *)p->model + 0x844) + 0x34) - t->pos[1]) / 200.0f;
-            /* Kept as the stretch (unkC40), at most 2.5. Code note: the first store is written through a plain
-               address so it rebuilds the original exactly; the game plays the same. */
-            *(f32 *)((s32)t + VER(0xC40, 0xC5C)) = d;
-            if (d > 2.5f) {
-                FIELD(t, f32, VER(0xC40, 0xC5C)) = 2.5f;
+            /* How far up to stretch the leap: how high the target's head (bone 9 of its model) is above the hunter,
+               over the 200 game units the plain leap is made for; at most 2.5. */
+            t->leapStretch = (((FlBone **)p->model->blockTable)[9]->world[3][1] - t->pos[1]) / 200.0f;
+            if (t->leapStretch > 2.5f) {
+                t->leapStretch = 2.5f;
             }
             break;
         case 1:
-            if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+            if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
                 GammaHunter_StartAction(t, 1, 3);
             }
             break;
@@ -183,7 +179,7 @@ void GammaHunter_LungeFromWaterStep(Thing *t) {
         break;
     case 1:
         t->moveFlags |= 5; /* for this frame: walls do not stop it, nothing can hit it */
-        if ((s8)Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if ((s8)Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             break;
         }
@@ -214,7 +210,7 @@ void GammaHunter_LungeFromWaterStep(Thing *t) {
         break;
     }
     case 3:
-        if ((s8)Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if ((s8)Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GammaHunter_StartAction(t, 1, 3);
         }
         if (--t->timer1 > 0) {
@@ -285,7 +281,7 @@ void GammaHunter_StepSwallowPull(Thing *t) {
             t->pos[0] += gh->pullVel[0];
             t->pos[2] += gh->pullVel[2];
         }
-        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
         }
         break;
@@ -301,7 +297,7 @@ void GammaHunter_StepSwallowPull(Thing *t) {
         GammaHunter_PlayMotion(t, 0x12, 0.0f);
         break;
     case 3:
-        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 GammaHunter_StartAction(t, 1, 3);
             } else {
@@ -332,7 +328,7 @@ void GammaHunter_SwipeStep(Thing *t) {
         Sound_StartFromBank(t, 0x6A, 1);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GammaHunter_StartAction(t, 1, 3);
         }
         break;
@@ -377,7 +373,7 @@ void GammaHunter_Flinch(Thing *t) {
         }
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GammaHunter_ChooseAction(t);
         }
         break;
@@ -443,14 +439,14 @@ void GammaHunter_LieDownStep(Thing *t) {
         if (--t->timer1 < 0) {
             GammaHunter_StartAction(t, 4, 1);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
 #ifdef VERSION_F1
     case 2:
         if (gEnemySetTimer[t->set] == 0xFF) {
             GammaHunter_StartAction(t, 4, 1);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
 #endif
     case 5:
@@ -488,7 +484,7 @@ void GammaHunter_FlinchBySide(Thing *t) {
         }
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GammaHunter_ChooseAction(t);
         }
         break;

@@ -8,6 +8,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import build
 import mwo_sections
+import vu1asm
 
 
 class GameTables(unittest.TestCase):
@@ -33,6 +34,30 @@ class GameTables(unittest.TestCase):
                              [(self.obj, ".rodata.msg", 0x200008, 33)])
             with self.assertRaises(SystemExit):
                 build.game_tables([(self.obj, ".rodata.msg", 0x200004)])
+
+    def test_a_section_may_start_where_its_own_alignment_allows(self):
+        """The first section keeps the compiler's alignment, so a table of shorts can sit between two words. The
+        sections after it are placed on words, as before."""
+        sections = [(".data.gShorts", 6)]
+        with (patch.object(build.mwo_sections, "sections", return_value=sections),
+              patch.object(build.mwo_sections, "section_alignments", return_value={".data.gShorts": 2})):
+            self.assertEqual(build.game_tables([(self.obj, ".data.gShorts", 0x200002)]),
+                             [(self.obj, ".data.gShorts", 0x200002, 6)])
+            with self.assertRaises(SystemExit):
+                build.game_tables([(self.obj, ".data.gShorts", 0x200001)])
+
+    def test_a_pooled_file_gives_main_only_the_tables_inside_mains_data(self):
+        places = {"gInMain": 0x200010, "gInOverlay": 0x500000}
+        with (patch.object(build, "DATA_PLACED", []), patch.object(build, "DISCARDED", []),
+              patch.object(build.mwo_sections, "defined_objects", side_effect=lambda _, s: [(0, s.split(".")[2])]),
+              patch.object(build.mwo_sections, "undefine") as undefine):
+            for name in places:
+                build.place_data("f1.main", "a.c", self.obj, f".data.{name}", places.get, None, None, [(0x200000, 0x300000)])
+            self.assertEqual(build.DATA_PLACED, [(self.obj, ".data.gInMain", 0x200010)])
+            self.assertEqual(build.DISCARDED, [(self.obj, ".data.gInOverlay")])
+            undefine.assert_called_once_with(self.obj, "gInOverlay")
+            with self.assertRaises(SystemExit):     # the program's own file: every table must have an address
+                build.place_data("f1.main", "a.c", self.obj, ".data.gUnknown", places.get, None, None)
 
     def test_only_loaded_sections_count(self):
         lines = (" .rodata.action\n   0x00200010 0xc build/main/c/test.o\n"
@@ -86,6 +111,57 @@ D_00200028:
             with self.assertRaises(SystemExit):
                 build.splice_game_data(bad, self.live, self.tables, folder, 0x200000, 0, [])
 
+    def test_read_only_objects_are_linked_on_8_bytes(self):
+        with TemporaryDirectory() as tmp:
+            game, library = Path(tmp) / "game.o", Path(tmp) / "library.o"
+            game.write_bytes(b"MW MIPS C Compiler (3.0.0)")
+            library.write_bytes(b"GCC: (GNU) 2.96")
+            aligns = {".rodata.f": 4, ".rodata.g": 16, ".data.f": 4}
+            with patch.object(mwo_sections, "section_alignments", return_value=aligns):
+                self.assertEqual([mwo_sections.linked_alignment(game, s) for s in aligns], [8, 16, 4])
+                self.assertEqual(mwo_sections.linked_alignment(game, ".data.f", overlay=True), 8)
+                self.assertEqual(mwo_sections.linked_alignment(library, ".rodata.f"), 4)
+
+    def test_linker_makes_only_the_zeros_alignment_explains(self):
+        def found(words, address=0x200010, align=16, label=""):
+            asm = f""".section .data, "aw"
+.global D_00200000
+D_00200000:
+    .word 1
+{label}    .word {words}
+.global D_00200010
+D_00200010:
+    .word 2, 3
+"""
+            tables = [(self.obj, ".data.a", 0x200000, 4), (self.obj, ".data.b", address, 8)]
+            with (TemporaryDirectory() as tmp,
+                  patch.object(mwo_sections, "section_alignments", return_value={".data.b": align})):
+                src = Path(tmp) / "x.data.s"
+                src.write_text(asm)
+                pads = []
+                pieces = build.splice_game_data(src, [t[:3] for t in tables], tables, Path(tmp), 0x200000, 0, [], pads=pads)
+                self.assertEqual(any(sec == ".gap_200004" for _, sec, _ in pieces), not pads)
+                return pads
+        self.assertEqual(found("0, 0, 0"), [(0x200004, 12, 16)])
+        self.assertEqual(found("0, 0, 0", align=8), [])                 # 8 would put the object at 0x200008
+        self.assertEqual(found("0, 7, 0"), [])                          # not zeros
+        self.assertEqual(found("0, 0, D_00200010"), [])                 # a pointer
+        self.assertEqual(found("0, 0, 0", label=".global D_00200004\nD_00200004:\n"), [])   # something uses it
+
+    def test_vu1_assembler(self):
+        head = ".program p\n.reg pos = vf02\n.reg n = vi03\n.const AT = 1021\n.vif nop\n.mpg 0\n"
+        body = ("loop:\n    MULAx.xyzw ACC, vf01, pos.x | LQ.xyzw pos, AT(vi00)\n    [I] NOP | LOI 128.0\n"
+                "    NOP | IBNE n, vi00, loop\n    [E] NOP | NOP  ; done\n")
+        packet = vu1asm.Source(head + body).assemble()
+        self.assertEqual(packet[:16].hex(), "0200006000000000" "00000000" "0000044a")
+        self.assertEqual(packet[16:48].hex(), "fd03e201bc09e201" "00000043ff020080" "fd070352ff020000" "3c030080ff020040")
+        tag = vu1asm.Source(head + "    NOP | NOP\n.unpack AT 0x8000 1 2 3\n.vif nop\n").assemble()
+        self.assertEqual(tag[24:44].hex(), "fd03016c" "00800000" "01000000" "02000000" "03000000")
+        with self.assertRaises(ValueError):
+            vu1asm.Source(head + "    NOP | NOP\n.unpack AT 1 2 3\n").assemble()
+        for bad in ("NOP | LQ.xyzw n, 0(vi00)", "NOP | B nowhere", "NOP | LOI 1.0", "NOP | IADDI n, n, 16", "NOP"):
+            with self.assertRaises(ValueError):
+                vu1asm.Source(head + bad + "\n").assemble()
 
     def test_gnu_and_mwcc_global_data_renaming(self):
         asm = """.section .data, "aw"
@@ -211,6 +287,7 @@ own_fn:
             lib.jumps = {}
             lib.pieces = {0x700000: "func_00700000", 0x700100: "func_00700100"}
             lib.dropped_syms = set()
+            lib.others = set()
             orig = bytearray(0x60000)
             struct.pack_into("<III", orig, 0x50000, 0x751008, 0x751000, 0x700100)
             loads = [("data", 0x750000, 0x50000, [(None, ".data", 0)], 0x10000)]
@@ -273,6 +350,141 @@ gSecondPtr:
             self.assertEqual(secs[".data.gSecondPtr"], 8)
             self.assertEqual(mwo_sections.relocation_symbols(obj, ".data.gFirstPtr"), {"gFirstStr"})
             self.assertEqual(mwo_sections.relocation_symbols(obj, ".data.gSecondPtr"), {"gSecondStr"})
+
+    def test_split_gnu_data_keeps_an_alignment_the_source_asks_for(self):
+        asm = """.section .data, "aw"
+.balign 16
+.global gA
+.type gA, @object
+.size gA, 8
+gA:
+    .word 1, 2
+.balign %d
+.global gB
+.type gB, @object
+.size gB, 8
+gB:
+    .word 3, 4
+"""
+        with TemporaryDirectory() as tmp:
+            src, obj = Path(tmp) / "a.s", Path(tmp) / "a.o"
+            src.write_text(asm % 16)
+            build.run_as(src, obj)
+            mwo_sections.rename_gnu_data(obj, ".data", {"gB": 16})
+            aligns = mwo_sections.section_alignments(obj)
+            self.assertEqual((aligns[".data.gA"], aligns[".data.gB"]), (8, 16))
+            src.write_text(asm % 8)
+            build.run_as(src, obj)
+            with self.assertRaises(SystemExit):   # the compiler put it on 8
+                mwo_sections.rename_gnu_data(obj, ".data", {"gB": 16})
+
+    def test_rodata_address_excludes_external_struct_member_offsets(self):
+        asm = (
+            "/* 26100 00565E00 6D00023C */  lui $v0, %hi(D_006D5C44)\n"
+            "/* 26104 00565E04 445C40C4 */  lwc1 $f0, %lo(D_006D5C44)($v0)\n"
+            "/* 26108 00565E08 7100033C */  lui $v1, %hi(jtbl_00709980)\n"
+            "/* 2610C 00565E0C 8099628C */  lw $v0, %lo(jtbl_00709980)($v1)\n"
+        )
+        with (patch.object(build.mwo_sections, "undefined_symbols", return_value={"D_006D5C40"}),
+              patch.object(build.mwo_sections, "sections", return_value=[(".rodata.MotEvent_Effect", 32)]),
+              patch.object(build.mwo_sections, "non_rodata_symbols", return_value=set()),
+              patch.object(build.mwo_sections, "defined_objects", return_value=[]),
+              patch.object(build.mwo_sections, "text_symbol_offsets", return_value={("D_006D5C40", 4)}),
+              patch.object(build.mwo_sections, "relocation_symbols", return_value=set())):
+            addr = build.rodata_address("MotEvent_Effect", self.obj, asm, 0x565DA0,
+                                        ".rodata.MotEvent_Effect", {"D_006D5C40": 0x6D5C40}, "f1")
+            self.assertEqual(addr, 0x709980)
+
+    def test_rodata_address_prefers_jtbl_for_switch_tables_in_f2(self):
+        asm = (
+            "/* 28200 0056B200 7100023C */  lui $v0, %hi(D_00717DB0)\n"
+            "/* 28204 0056B204 B07D40C4 */  lwc1 $f0, %lo(D_00717DB0)($v0)\n"
+            "/* 28208 0056B208 7500033C */  lui $v1, %hi(jtbl_007515C0)\n"
+            "/* 2820C 0056B20C C015628C */  lw $v0, %lo(jtbl_007515C0)($v1)\n"
+        )
+        with (patch.object(build.mwo_sections, "undefined_symbols", return_value={"D_006D5C40"}),
+              patch.object(build.mwo_sections, "sections", return_value=[(".rodata.MotEvent_Effect", 32)]),
+              patch.object(build.mwo_sections, "non_rodata_symbols", return_value=set()),
+              patch.object(build.mwo_sections, "defined_objects", return_value=[]),
+              patch.object(build.mwo_sections, "text_symbol_offsets", return_value={("D_006D5C40", 0x10)}),
+              patch.object(build, "shared_rodata", return_value=None),
+              patch.object(build.mwo_sections, "relocation_symbols", return_value={".text.MotEvent_Effect"})):
+            addr = build.rodata_address("MotEvent_Effect", self.obj, asm, 0x56B150,
+                                        ".rodata.MotEvent_Effect", {"D_006D5C40": 0x717DA0}, "f2")
+            self.assertEqual(addr, 0x7515C0)
+
+    def test_rodata_address_skips_a_const_table_in_its_own_section(self):
+        asm = (
+            "/* 26100 00565E00 7000023C */  lui $v0, %hi(D_00708000)\n"
+            "/* 26104 00565E04 0080448C */  lw $a0, %lo(D_00708000)($v0)\n"
+            "/* 26108 00565E08 7100033C */  lui $v1, %hi(D_00709980)\n"
+            "/* 2610C 00565E0C 8099628C */  lw $v0, %lo(D_00709980)($v1)\n"
+        )
+        sections = [(".rodata.D_00708000", 16), (".rodata.own_fn", 32)]
+        with (patch.object(build.mwo_sections, "undefined_symbols", return_value=set()),
+              patch.object(build.mwo_sections, "sections", return_value=sections),
+              patch.object(build.mwo_sections, "non_rodata_symbols", return_value=set()),
+              patch.object(build.mwo_sections, "defined_objects", return_value=[]),
+              patch.object(build.mwo_sections, "text_symbol_offsets", return_value=set())):
+            addr = build.rodata_address("own_fn", self.obj, asm, 0x565DA0, ".rodata.own_fn",
+                                        {"D_00708000": 0x708000}, "f1")
+            self.assertEqual(addr, 0x709980)
+
+    def test_references_to_a_table_of_the_same_file_use_its_name(self):
+        asm = """
+.section .data.gTable, "aw"
+.global gTable
+.type gTable, @object
+gTable:
+    .word 1
+.section .data.gUser, "aw"
+.global gUser
+.type gUser, @object
+gUser:
+    .word .data.gTable
+.section .text.own_fn, "ax"
+.global own_fn
+.type own_fn, @function
+own_fn:
+    lui $2, %hi(.data.gTable)
+    lw $2, %lo(.data.gTable)($2)
+    jr $31
+    nop
+"""
+        with TemporaryDirectory() as tmp:
+            src, obj = Path(tmp) / "a.s", Path(tmp) / "a.o"
+            src.write_text(asm)
+            build.run_as(src, obj)
+            self.assertEqual(mwo_sections.relocation_symbols(obj, ".text.own_fn"), {".data.gTable"})
+            mwo_sections.name_table_references(obj)
+            self.assertEqual(mwo_sections.relocation_symbols(obj, ".text.own_fn"), {"gTable"})
+            self.assertEqual(mwo_sections.relocation_symbols(obj, ".data.gUser"), {"gTable"})
+
+    def test_undefine_sends_a_table_and_its_references_elsewhere(self):
+        asm = """
+.section .data.gTable, "aw"
+.global gTable
+.type gTable, @object
+gTable:
+    .word 1
+    .word 2
+.section .text.own_fn, "ax"
+.global own_fn
+.type own_fn, @function
+own_fn:
+    lui $2, %hi(gTable)
+    lw $2, %lo(gTable)($2)
+    jr $31
+    nop
+"""
+        with TemporaryDirectory() as tmp:
+            src, obj = Path(tmp) / "a.s", Path(tmp) / "a.o"
+            src.write_text(asm)
+            build.run_as(src, obj)
+            mwo_sections.name_table_references(obj)
+            mwo_sections.undefine(obj, "gTable")
+            self.assertIn("gTable", mwo_sections.undefined_symbols(obj))
+            self.assertEqual(mwo_sections.relocation_symbols(obj, ".text.own_fn"), {"gTable"})
 
 
 if __name__ == "__main__":

@@ -62,7 +62,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 **File 1 only.**
 
-Drafts that do not match the game yet: `Npc_WalkRouteToNextRoom`.
+| Function | What it does |
+|---|---|
+| `Npc_WalkRouteToNextRoom` | Walks an NPC to the end of its route and on through the link to the next room; you see a survivor walk off and leave |
 
 ### [commands_f2.c](commands_f2.c)
 

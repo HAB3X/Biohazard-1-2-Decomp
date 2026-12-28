@@ -24,8 +24,8 @@ extern EnemyRowHalf D_0071A04C[];
 extern s16 D_0071A0D4[8];
 
 s8 Actor_AdvanceMotionTracks(DrawObjFull *, f32);
-void func_00708360(Thing *, s32, u8, f32, f32);
-void func_00701F10(Thing *, s32, u8, f32, f32);
+void Enemy41_StartMotionB(Thing *, s32, u8, f32, f32);
+void Enemy41_StartMotion(Thing *, s32, u8, f32, f32);
 void Enemy_RunHitReaction();
 void Player_CountHit();
 void EvFlag_PutAsOurs();

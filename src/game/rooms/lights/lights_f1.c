@@ -4,7 +4,7 @@
 
    Words used here (see lights.c): a light of the "second set" (D_007123A0) lights characters and items; a light of the
    room's own list (D_007131A0) lights the scenery. A preset (LightDef) is a light's colours, falloff and reach kept in
-   the game's data. A task is a small job the game runs once a frame; the light tasks here (the code at 0x005A7B30 and
+   the game's data. A task is a small job the game runs once a frame; the light tasks here (Task_FadeOutRoomLights and
    0x005A7D70, not in C yet) keep their lights for a moment and then free them. A group of the room is the floor
    sub-kind under a point (Coll_GetFloorSubKind) or the one an actor stands in (its byte 0x175): it says which part of
    the room a light lights.
@@ -73,7 +73,7 @@ extern u8 *D_007122A0[32];              /* the light works */
 
 /* Lights a short flash at pos for actor t: the preset D_006EC0F0 placed there becomes both a light of the second set
    (in the actor's group of the room, byte 0x175) and one of the room's lights (in the group of the floor the actor
-   stands on), and a light task (the code at 0x005A7B30) keeps the two for a moment and then frees them.
+   stands on), and a light task (Task_FadeOutRoomLights) keeps the two for a moment and then frees them.
    What the player sees: a flash lights the character and the room around it.
    When the game runs it: when a character is hit at a door (Char_StepDoorHit).
    Name: worked out from what it does (first given by a fan's label list: "dual pool" is the two lists of lights,
@@ -86,7 +86,7 @@ void construct_positioned_dual_pool_transient(Thing *t, f32 *pos) {
     u8 *task;
 
     *(Vec3 *)l.pos = *(Vec3 *)pos;
-    if ((task = create_callback_task(0, func_005A7B30)) != NULL) {
+    if ((task = create_callback_task(0, Task_FadeOutRoomLights)) != NULL) {
         /* match: (kept this way to rebuild the original exactly) the two groups are read in two different ways; read
            one way for both, the game would read the byte only once. The task keeps the second set's light at byte
            0x28 and the room's light at byte 0x24. */
@@ -96,7 +96,7 @@ void construct_positioned_dual_pool_transient(Thing *t, f32 *pos) {
 }
 
 /* Lights a short white flash at pos: the preset D_006EC130 placed there becomes both a light of the second set and one
-   of the room's lights, in the group of the floor under pos, and a light task (the code at 0x005A7B30) keeps the two
+   of the room's lights, in the group of the floor under pos, and a light task (Task_FadeOutRoomLights) keeps the two
    for a moment and then frees them. As Light_SpawnBlueAt, with the white preset.
    What the player sees: a white flash lights the characters and the room around that point.
    When the game runs it: when a shot flies and is replaced (Shot_FlyStraightThenReplace) and when enemy type 58
@@ -111,7 +111,7 @@ void Light_SpawnWhiteAt(f32 *pos) {
     u8 sub;
 
     *(Vec3 *)l.pos = *(Vec3 *)pos;
-    if ((task = create_callback_task(0, func_005A7B30)) != NULL) {
+    if ((task = create_callback_task(0, Task_FadeOutRoomLights)) != NULL) {
         /* the group: the floor's sub-kind under pos; the task keeps the two lights at bytes 0x28 and 0x24 */
         Coll_GetFloorSubKind(pos, &sub, 0xFF);
         *(s32 *)(task + 0x28) = allocate_lighting_primary_record(&l, sub, 0);
@@ -140,8 +140,8 @@ void construct_actor_surface_tagged_orange(Thing *t, f32 *pos) {
 }
 
 /* Lights a short blue flash at pos: the preset D_006EC1F0 placed there becomes both a light of the second set and one
-   of the room's lights, in the group of the floor under pos (its sub-kind), and a light task (the code at
-   0x005A7B30) keeps the two for a moment and then frees them.
+   of the room's lights, in the group of the floor under pos (its sub-kind), and a light task
+   (Task_FadeOutRoomLights) keeps the two for a moment and then frees them.
    What the player sees: a blue flash lights the characters and the room around that point.
    When the game runs it: when a room job starts a shot effect with its light (Job_SpawnShotEffectAndLight).
    Name: worked out from what it does (first given by a fan's label list).
@@ -154,7 +154,7 @@ void Light_SpawnBlueAt(f32 *pos) {
     u8 sub;
 
     *(Vec3 *)l.pos = *(Vec3 *)pos;
-    if ((task = create_callback_task(0, func_005A7B30)) != NULL) {
+    if ((task = create_callback_task(0, Task_FadeOutRoomLights)) != NULL) {
         /* the group: the floor's sub-kind under pos; the task keeps the two lights at bytes 0x28 and 0x24 */
         Coll_GetFloorSubKind(pos, &sub, 0xFF);
         *(s32 *)(task + 0x28) = allocate_lighting_primary_record(&l, sub, 0);
@@ -166,7 +166,7 @@ void Light_SpawnBlueAt(f32 *pos) {
    (D_0023BF64), when it is there and in use. Out: 1 when it was freed, else 0. The room-list partner of
    Light_FreeSlot.
    What the player sees: that light of the room goes out.
-   When the game runs it: when a light task ends and frees its lights (the code at 0x005A7B30, not in C yet).
+   When the game runs it: when a light task ends and frees its lights (Task_FadeOutRoomLights).
 
    Games: File 1 only.
    Versions: Japanese. */

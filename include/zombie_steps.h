@@ -129,8 +129,8 @@ void Zombie_WaitThenSlowWalkIn(ActorF2 *a);
 void Zombie_FadeOutAfterMotions(Thing *t);
 void Zombie_HideThenWalkAndGetUp(ActorF2 *a);
 void Zombie_StandThenRaiseFlag(ActorF2 *a);
-void func_006825F0(Thing *t);
-void func_006829C0(Thing *t);
+void Zombie_StepHideThenBurstUp();
+void Zombie_HeadTurnTestStep(Thing *t);
 #else
 void Zombie_HoldUntilReleased(Thing *t);
 void Zombie_WaitLyingThenRise(Thing *t);

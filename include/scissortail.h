@@ -61,7 +61,7 @@ s16 Geom_HeadingTo(const f32 *a, const f32 *b);
 void Enemy_ForgetTargets(Thing *t);
 void Scissortail_SetAction(Thing *t, s32 act, s32 step);
 void Scissortail_BuildMatrixAndMove(Thing *t);
-void func_0062A8A0(Thing *t);
+void Scissortail_SteerOffSurface(Thing *t);
 s16 heading_to_target_aligned(HeadingView *v, f32 *target);
 u16 random_number(s32 n);
 void Char_BounceHeadingOffWall(Actor *t, f32 *v);

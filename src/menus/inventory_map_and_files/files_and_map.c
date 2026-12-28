@@ -23,6 +23,7 @@
    Versions: Japanese. */
 
 #include "common.h"
+#include "menu_ver.h"
 #include "ctrl_bits.h"
 #include "capcom/render_state.h"
 #include "options.h"
@@ -61,7 +62,7 @@ extern s32 D_0023BFB4;
 extern DrawObjFull gPlayers[8];
 extern MapState gMapScreen;
 extern FilesBackground *gFilesBackground;      /* the files screen's background */
-extern u8 D_00723F9E;
+extern u8 D_00723F9E[];
 #ifdef VERSION_F2
 extern DrawObjFull gPlayers[8];
 #endif
@@ -70,11 +71,9 @@ extern Entry358F00 gNpcIdRecords[]; /* ends with id 999 */
 
 void reload_map_if_loaded(void);
 void list_room_map_parts(s32 room, s32 *parts);
-u8 *append_palette_uploads(MapState *st, u8 *p);
+u8 *append_palette_uploads();   /* match: one caller hands it a third value, which it does not use */
 void init_files_background(s32 a, u8 *img, s32 count, s32 tbp, s32 size);
-s32 load_files_screen_data(void);
-void initialize_map_texture_three_palettes(s32 a, u8 *p, u16 tbp, MapView *m);
-s32 find_floor_of_room(u8 room, s16 y);
+void initialize_map_texture_three_palettes(s32 a, u8 *p, s32 tbp, MapView *m);
 
 void clear_answer_and_send_item_message(void *p, s32 a, u8 b);
 
@@ -120,64 +119,52 @@ void on_text_window_ended(void) {
 
    Games: File 1 only.
    Versions: Japanese. */
-#ifdef NON_MATCHING /* memset's argument is reloaded from the global in the original */
-s32 load_files_screen_data(void) {
-    char name[256];
-    u8 *buf;
-    s32 n;
 
-    /* First time: put the background after the map (at most 0x80000 bytes, 512 KB), starting on a multiple of 64
-       bytes; the background's notes take 0x594 bytes (1,428) and its picture follows them. */
-    if (gGame.filesScreenLoaded == 0) {
-        gFilesBackground = (FilesBackground *)(buf = (u8 *)(((s32)gOptions.mapBuf + 0x8003F) / 64 * 64));
-        memset(gFilesBackground, 0, 0x594);
-        buf = (u8 *)(((s32)buf + 0x5D3) / 64 * 64);
-        /* Read the background's picture and set it up. */
-        n = gfx_decode_image_dispatch(D_0070D970, buf, 1, 0);
-        if (n == 0) {
-            gFilesBackground = NULL;
-        } else {
-            init_files_background(0, buf, 0x20, gOptions.unk_56 + 0x400, n);
-            gGame.filesScreenLoaded = 1;
-        }
-        if (gFilesBackground != NULL) {
-            buf += (gFilesBackground->used + 0x3F) & ~0x3F;
-        }
-        /* Then the scenario's file texts, by the language. */
-        if (gOptions.language == 0) {
-            sprintf(name, D_0070D998, D_0070D9B0, gOptions.scenario);
-        } else {
-            sprintf(name, D_0070D9D0, D_0070D9B0, gOptions.scenario);
-        }
-        if (gfx_decode_image_dispatch(name, buf, 0x10001, 0) == 0) {
-            buf = NULL;
-        }
-    } else {
-        /* Already loaded: give the texts loaded before. */
-        buf = (u8 *)D_0023BFB4;
-    }
-    return (s32)buf;
-}
-#endif
-
+#ifdef VERSION_F1
+#pragma push
+/* match: only level 4 gives the original's order in the two loops at its end */
+#pragma optimization_level 4
 /* Sets the files page's background up from its picture: 16 colour tables (palettes: the lists of colours a picture's
    dots pick from) after the picture, two lists of copy orders after them that send those to the graphics chip, and
    32 sparks placed at random. Runs when the files page's background loads (load_files_screen_data, File 2's
    start_files_background).
-
-   Not matching yet: the steps are right; the compiled code keeps two values in each other's places and one
-   comparison uses another working place than the original's.
    Name: worked out from what it does.
 
-   Games: Both games.
+   Games: File 1 only.
    Versions: Japanese. */
-#ifdef NON_MATCHING
 void init_files_background(s32 a, u8 *img, s32 count, s32 tbp, s32 size) {
+#ifdef VERSION_F1_US
+    /* match: the disc's code needs this order of the locals */
+    FilesBackground *bg = gFilesBackground;
+    s32 vtbp;
+    u8 *b;
+    u8 *q;
+    FileBgPart *e;
+    s32 w;
+    s32 ofs;
+    s32 h;
+    s32 etbp;
+    u32 *c;
+    u8 *p;
+    s32 i;
+    s32 j;
+    s32 bw;
+    s32 x;
+    u32 *src;
+    u8 *vsrc;
+    FilesBackground *b8;
+    FilesBackground *bo;
+    s32 i2;
+#else
     FilesBackground *bg = gFilesBackground;
     u32 *src;
     u8 *b;
     u8 *q;
     FileBgPart *e;
+    s32 w;
+    s32 ofs;
+    s32 h;
+    s32 etbp;
     u32 *c;
     u8 *p;
     s32 i;
@@ -186,28 +173,30 @@ void init_files_background(s32 a, u8 *img, s32 count, s32 tbp, s32 size) {
     s32 x;
     s32 vtbp;
     u8 *vsrc;
+    FilesBackground *b8;
+    FilesBackground *bo;
+    s32 i2;
+#endif
 
     if (bg == NULL) {
         return;
     }
-    /* Note the picture and put the palettes after it. */
-    bg->nclut = 16;
-    bg->unk44 = count;
-    bg->src = img;
+    p = (u8 *)bg;
+    ((FilesBackground *)p)->nclut = 16;
+    ((FilesBackground *)p)->unk44 = count;
+    ((FilesBackground *)p)->src = img;
     img = (u8 *)(((u32)img + size + 0x3F) & ~0x3F);
     bg->clut = (u32 *)img;
-    c = (u32 *)bg->clut;
+    c = bg->clut;
     p = (u8 *)(((u32)img + bg->nclut * 64 + 0x3F) & ~0x3F);
     memset(c, 0, 4);
     src = D_006FF680;
-    /* Palettes 0 to 2 copied whole from the table. */
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i <= 2; i++) {
         for (j = 0; j < 16; j++) {
             *c++ = *src++;
         }
     }
-    /* Palettes 3 to 12: one colour, then the next fifteen times. */
-    for (; i < 13; i++) {
+    for (; i <= 12; i++) {
         *c++ = src[0];
         for (j = 1; j < 16; j++) {
             *c++ = src[1];
@@ -215,31 +204,34 @@ void init_files_background(s32 a, u8 *img, s32 count, s32 tbp, s32 size) {
         src += 2;
     }
     b = D_006FF790;
-    /* Palette 13: white at the table's strengths; 14 and 15 black at them. */
-    for (; i < 14; i++) {
+    for (; i <= 13; i++) {
         for (j = 0; j < 16; j++) {
             *c++ = (*b++ << 24) | 0xFFFFFF;
         }
     }
-    for (; i < 16; i++) {
+    for (; i <= 15; i++) {
         for (j = 0; j < 16; j++) {
             *c++ = *b++ << 24;
         }
     }
     bg->tbp = tbp;
     bg->tbp2 = tbp + 0x140;
-    /* The two upload packets: the palettes, then each part of the picture. */
     for (i = 0; i < 2; i++) {
         bg->pkt[i] = p;
-        q = append_palette_uploads((MapState *)bg, p);
+        c = (u32 *)p;
         p += 0x8000;
-        for (e = D_006FF7C0, vtbp = bg->tbp, vsrc = bg->src; e->w != 0; e++) {
-            bw = e->w / 64;
+        q = append_palette_uploads((MapState *)bg, (u8 *)c);
+        for (e = D_006FF7C0, vtbp = bg->tbp, vsrc = bg->src; *(u32 *)&e->w != 0;) {
+            w = e->w;
+            ofs = e->ofs;
+            h = e->h;
+            etbp = e->tbp;
+            e++;
+            bw = w / 64;
             if (bw == 0) {
                 bw = 1;
             }
-            q = (u8 *)append_gs_image_upload_dma_packet((u32 *)q, (u32)(vsrc + e->ofs), vtbp
-                    + e->tbp, bw, 0x14, 0, 0, e->w, e->h);
+            q = (u8 *)append_gs_image_upload_dma_packet((u32 *)q, (u32)(vsrc + ofs), vtbp + etbp, bw, 0x14, 0, 0, w, h);
         }
         bg->pktEnd[i] = q;
     }
@@ -253,23 +245,27 @@ void init_files_background(s32 a, u8 *img, s32 count, s32 tbp, s32 size) {
     bg->unk68[3] = 0x5A0;
     bg->scrollU = 0x1F0;
     bg->unk7C = -0x40;
-    /* The sparks: a random turn, speed and place near (542, 368). */
     for (i = 0; i < 32; i++) {
         bg->ang[i] = (u16)((random_number(1) & 0xFFFF) % 16 << 12);
         bg->unk42C[i] = 0;
         bg->unk4AC[i] = 0;
-        bg->step[i].x = 0;
-        bg->step[i].y = 0;
+        b8 = (FilesBackground *)((u8 *)bg + i * 8);
+        b8->step[0].x = 0;
+        b8->step[0].y = 0;
         bg->unk56C[i] = (random_number(1) & 0xFFFF) % 2;
-        bg->vel[i].x = 0.5f * flSin(D_00239D30 * (random_number(1) & 0xFFFF) / 65536.0f);
-        bg->vel[i].y = 0.5f * flCos(D_00239D30 * (random_number(1) & 0xFFFF) / 65536.0f);
-        bg->ofs[i][0] = (s32)(16.0f * flSin(D_00239D30 * (random_number(1) & 0xFFFF) / 65536.0f)) + 4;
-        bg->ofs[i][1] = (s32)(16.0f * flCos(D_00239D30 * (random_number(1) & 0xFFFF) / 65536.0f)) - 8;
+        b8->vel[0].x = 0.5f * flSin(D_00239D30 * (random_number(1) & 0xFFFF) / 65536.0f);
+        b8->vel[0].y = 0.5f * flCos(D_00239D30 * (random_number(1) & 0xFFFF) / 65536.0f);
+        x = (s32)(16.0f * flSin(D_00239D30 * (random_number(1) & 0xFFFF) / 65536.0f)) + 4;
+        i2 = i << 1;
+        bo = (FilesBackground *)((u8 *)bg + i2);
+        ((FilesBackground *)((u8 *)bg + i2))->ofs[0][0] = x;
+        bo->ofs[0][1] = (s32)(16.0f * flCos(D_00239D30 * (random_number(1) & 0xFFFF) / 65536.0f)) - 8;
         x = 0x21E;
-        bg->pos[i].x = x + bg->ofs[i][0];
-        bg->pos[i].y = 368.0f + bg->ofs[i][1];
+        b8->pos[0].x = (f32)x + ((FilesBackground *)((u8 *)bg + i2))->ofs[0][0];
+        b8->pos[0].y = 368.0f + bo->ofs[0][1];
     }
 }
+#pragma pop
 #endif
 
 /* Reads the scenario's map file (its name built from the scenario number) into buf, from the disc folder or the
@@ -300,6 +296,11 @@ s32 Map_LoadFile(void *buf) {
     return size;
 }
 
+#ifdef VERSION_F1_PAL
+extern s32 gScreenDataEntries[];   /* SLES_515.89: what the screen data loader read */
+extern s32 gMapPictureMemory[];    /* where the map's palettes and lists go */
+#endif
+
 /* Opens the map when the player looks at it: loads the map file (once per room), reads its header, notes which floors
    the player may see, and starts on the floor the player is on. Out: where the file texts are (load_files_screen_data),
    or 0 when the map is not ready or did not load.
@@ -312,7 +313,9 @@ s32 open_map_view(MapView *m) {
     u8 cnt[16];
     u8 *buf;
 #ifndef VERSION_F2
+#ifndef VERSION_F1_PAL
     MapFloor *r;
+#endif
 #endif
     s32 *hdr;
     u8 *q;
@@ -320,6 +323,9 @@ s32 open_map_view(MapView *m) {
 #ifdef VERSION_F2
     MapFloor *r;
     s32 r2;
+#endif
+#ifdef VERSION_F1_PAL
+    MapFloor *r;    /* match: declared after i here, as in File 2 */
 #endif
     s32 j;
     s32 f;
@@ -337,6 +343,23 @@ s32 open_map_view(MapView *m) {
     hdr = gMapFile[0];
     m->file = (u8 *)hdr;
 #else
+#ifdef VERSION_F1_PAL
+    /* SLES_515.89 takes the map from the screen data its loader read (entry 8), as File 2 does, and returns where
+       the free memory starts. */
+    s32 r2;
+    s32 old = gMapPictureMemory[0];
+
+    if (gScreenDataEntries[8] == 0) {
+        return old;
+    }
+    Movie_SetFullScreenVram();
+    if (gOptions.unk45 != 1) {
+        return old;
+    }
+    memset(&gMapScreen, 0, 0xD4);
+    hdr = (s32 *)gScreenDataEntries[8];
+    m->file = (u8 *)hdr;
+#else
     Movie_SetFullScreenVram();
     /* The map is not ready: the options' screen-effects switch (gOptions.unk45, 1 while the game draws its screen
        effects) is not 1. */
@@ -346,7 +369,7 @@ s32 open_map_view(MapView *m) {
     buf = gOptions.mapBuf;
     memset(&gMapScreen, 0, 0xD4);
     if (gGame.mapLoaded == 0) {
-        if (VER(Map_LoadFile, func_006B6110)(buf) == 0) {
+        if (VER(Map_LoadFile, Map_InitTexture)(buf) == 0) {
             return 0;
         }
         gGame.mapLoaded = 1;
@@ -354,6 +377,7 @@ s32 open_map_view(MapView *m) {
     /* Read the header: where the picture, rooms and floors are in the file. */
     m->file = buf;
     hdr = (s32 *)buf;
+#endif
 #endif
     q = m->file + hdr[0];
     m->unk34 = hdr[1];
@@ -364,10 +388,14 @@ s32 open_map_view(MapView *m) {
     m->unk42 = hdr[6];
     m->unk44 = m->file + hdr[7];
 #ifdef VERSION_F2
-    r2 = func_006B6110(0, q, gOptions.unk_56, m);
+    r2 = Map_InitTexture(0, q, gOptions.unk_56, m);
     r = gMapScreen.floors;
 #else
+#ifdef VERSION_F1_PAL
+    r2 = Map_InitTexture(0, q, gOptions.unk_56, m);
+#else
     initialize_map_texture_three_palettes(0, q, gOptions.unk_56, m);
+#endif
     r = gMapScreen.floors;
 #endif
     m->nused = 0;
@@ -416,29 +444,30 @@ s32 open_map_view(MapView *m) {
     r = VER(gMapScreen.floors, gMapScreen.floors);
     r += m->floor;
     m->shownLevel = r->level;
+#ifdef VERSION_F1_PAL
+    return r2;
+#else
     return VER(load_files_screen_data(), r2);
+#endif
 }
 
+#ifdef VERSION_F1
 /* Sets the map screen (gMapScreen) up from the opened map: its tables, its picture size, three palettes (the second
    colour is dark green in the second and dark red in the third) and two lists of copy orders after them in p, which
    send them to the graphics chip. Runs when the map opens (open_map_view).
-
-   Not matching yet: the steps are right; the compiled code keeps some values in other working places than the
-   original's.
    Name: worked out from what it does (first given by a fan's label list).
 
    Games: File 1 only.
    Versions: Japanese. */
-#ifdef NON_MATCHING /* register allocation */
-void initialize_map_texture_three_palettes(s32 a, u8 *p, u16 tbp, MapView *m) {
+void initialize_map_texture_three_palettes(s32 a, u8 *p, s32 tbp, MapView *m) {
+    u32 i;
+    s32 size;
     MapState *st = &gMapScreen;
     u8 *c;
-    u32 *src;
-    u8 *q;
-    u32 i;
     s32 j;
+    u32 *src;
+    s32 *slot;
     s32 k;
-    s32 size;
 
     gMapScreen.nfloors = m->nfloors;
     gMapScreen.unk70 = m->unk34;
@@ -446,7 +475,6 @@ void initialize_map_texture_three_palettes(s32 a, u8 *p, u16 tbp, MapView *m) {
     gMapScreen.floors = (MapFloor *)m->unk3C;
     gMapScreen.width = (u16)m->unk40 << 8;
     gMapScreen.height = (u16)m->unk42 << 8;
-    /* The picture's width and height as powers of two (256 to 1024). */
     switch (gMapScreen.width) {
     case 0x100:
         st->tw = 8;
@@ -486,10 +514,8 @@ void initialize_map_texture_three_palettes(s32 a, u8 *p, u16 tbp, MapView *m) {
     st->unk44 = 0x80;
     st->clut = p;
     c = st->clut;
-    /* Three palettes from the table; colour 1 changed in the second and third. */
     for (i = 0; i < st->nclut; i++) {
-        src = D_006FF640;
-        for (j = 0; j < 16; j++, src++, c += 4) {
+        for (j = 0, src = D_006FF640; j < 16; j++, src++, c += 4) {
             if (j == 1 && i != 0) {
                 if (i == 1) {
                     c[3] = 7;
@@ -511,13 +537,14 @@ void initialize_map_texture_three_palettes(s32 a, u8 *p, u16 tbp, MapView *m) {
         }
     }
     p += st->nclut * 64;
-    size = (st->unk44 * 0x90 + (st->nclut * 0x90 + 0x11F)) & ~0x3F;
+    size = (st->nclut * 0x90 + 0x11F + st->unk44 * 0x90) & ~0x3F;
     st->tbp = tbp;
     st->tbp2 = tbp + 0x600;
-    /* Two upload packets: a header, the palettes, then the picture. */
     for (k = 0; k < 2; k++) {
-        q = p;
-        st->pkt[k] = p;
+        u8 *q = p;
+
+        slot = (s32 *)st + k;
+        slot[8] = (s32)p;
         p += size;
         ((u32 *)q)[0] = 0x10000003;
         ((u32 *)q)[1] = 0;
@@ -529,9 +556,8 @@ void initialize_map_texture_three_palettes(s32 a, u8 *p, u16 tbp, MapView *m) {
         ((u64 *)q)[5] = 0x42;
         ((u64 *)q)[6] = 5;
         ((u64 *)q)[7] = 8;
-        st->pktEnd[k] = append_map_psm4_texture_upload_reference(st, append_palette_uploads(st, q + 0x40));
+        slot[10] = (s32)append_map_psm4_texture_upload_reference(st, append_palette_uploads(st, q + 0x40, q));
     }
-    /* Start drawing from the first packet, colours at full. */
     st->side = 0;
     st->cursor = st->pktEnd[0];
     st->used = p - m->file;
@@ -589,42 +615,6 @@ void list_room_map_parts(s32 room, s32 *parts) {
         }
     }
 }
-
-/* Finds which floor of the map a room is on, given a height y (game units): it looks only at floors lower than the
-   floor above y, and gives the first of them whose parts include the room. Out: the floor, or -1 when none. Runs when
-   the map opens and when a room or a character is placed on the map (open_map_view, list_room_map_parts,
-   find_npc_floor).
-
-   Not matching yet: the original works out the next floor a second time from its number; the C keeps it.
-   Name: worked out from what it does.
-
-   Games: Both games.
-   Versions: Japanese. */
-#ifdef NON_MATCHING /* the next floor is recomputed from its index in the original */
-s32 find_floor_of_room(u8 room, s16 y) {
-    u8 *buf = gOptions.mapBuf;
-    MapState *st = &gMapScreen;
-    u32 n = gMapScreen.nfloors;
-    MapFloor *f;
-    u8 *p;
-    u32 i;
-    u32 j;
-    s32 k;
-
-    for (i = 0; i < n; i++) {
-        f = &st->floors[i];
-        if (i == n - 1 || st->floors[j = i + 1].group != f->group || y < (s16)(s32)st->floors[j].height) {
-            p = (u8 *)(f->parts + (s32)buf);
-            for (k = 0; k < f->nparts; p += 6, k++) {
-                if (room == st->rooms[p[0]].id) {
-                    return i;
-                }
-            }
-        }
-    }
-    return -1;
-}
-#endif
 
 /* Copies each floor's level number into out (at most 16). Runs when the map opens (open_map_view), which uses the
    level numbers to know which floors share a level.
@@ -742,6 +732,11 @@ void MapData_SaveSnapshot(void *buf) {
     r->src2 = (u8 *)0x680;
 }
 #endif
+#ifdef VERSION_F1_PAL
+/* SLES_515.89 reads its screen data with one loader, as File 2 does (regional/). */
+extern s32 gScreenDataEnd[];   /* where what it read ends */
+extern s32 gScreenDataFree[];  /* the next free place after that */
+#endif
 
 /* NOT USED BY FILE 2: its own is in menus/inventory_map_and_files/map_screen_loading_f2.c. */
 /* Loads the map again when one is open. Runs when a room is marked seen (mark_room_seen).
@@ -750,7 +745,12 @@ void MapData_SaveSnapshot(void *buf) {
    Versions: Japanese. */
 void reload_map_if_loaded(void) {
     if (gMapDefinition != NULL) {
+#ifdef VERSION_F1_PAL
+        /* SLES_515.89 gives back the memory after the screen data, as File 2 does. */
+        gScreenDataFree[0] = gScreenDataEnd[0];
+#else
         Map_LoadFile(gOptions.mapBuf);
+#endif
         open_map_view(gMapDefinition);
     }
 }
@@ -773,6 +773,35 @@ void String_CopyInverted(s8 *src, s8 *dst) {
     }
     *dst = 0;
 }
+#ifdef VERSION_F1_PAL
+extern s32 gScreenDataSizes[];
+extern s32 gLoadTextMemory[];      /* the word after gOptions: the memory the text window area is in */
+void load_screen_data_packs(void);
+
+/* Sets up the text window's loading text. SLES_515.89 has File 2's form (select_loading_message_pack): the load
+   messages are entry 9 of the screen data, which mode 0 reads (load_screen_data_packs, regional/), and the map is
+   entry 8.
+   Games: File 1 only.
+   Versions: The PAL release only. */
+void load_loading_message(s32 mode) {
+    if (D_0023BB98 != 1) {
+        memset(D_007209B0, 0, sizeof(D_007209B0));
+        D_0023BFCC = gLoadTextMemory[0] + 0x22000;
+        if (mode == 0) {
+            if (gScreenDataSizes[9] == 0) {
+                D_0023BFC8 = 0;
+            } else {
+                load_screen_data_packs();
+                D_0023BFC8 = gScreenDataEntries[9];
+            }
+        } else if (gScreenDataSizes[8] == 0) {
+            D_0023BFC8 = 0;
+        } else {
+            D_0023BFC8 = gScreenDataEntries[8];
+        }
+    }
+}
+#else
 
 /* Sets up the text window's loading text. Mode 0 loads the scenario's dlmsg%03d.dat (its name built from the scenario
    number; 1 to 8 KB, from the disc or the scenario archive) and points the loading text at it; any other mode loads
@@ -781,7 +810,7 @@ void String_CopyInverted(s8 *src, s8 *dst) {
    calls when it changes room and when it shows a message (GamePhase_ChangeRoom, Msg_ShowNext).
    Name: worked out from what it does.
    Games: File 1 only.
-   Versions: Japanese. */
+   Versions: Japanese; not in the PAL release. */
 void load_loading_message(s32 mode) {
     char name[256];
     u8 *buf;
@@ -822,6 +851,7 @@ void load_loading_message(s32 mode) {
         }
     }
 }
+#endif
 
 /* Clears the text window: no text, no work area, its notes emptied, and two options bytes (unk2A and unk3E, not named
    yet) set back to 0, which closes the message.
@@ -838,11 +868,41 @@ void clear_text_window(void) {
     gOptions.unk3E = 0;
 }
 
+#ifdef VERSION_F1_PAL
+extern s16 gMenuInputPad[];    /* gMenu.pad, by its own address (the disc's code does not go through m) */
+#endif
+#ifdef VERSION_F1_PAL
+/* SLES_515.89 has File 2's form: the held buttons are the local player's (the first player's when the session is
+   not mode 1 or 2), and no two buttons are swapped.
+   Games: File 1 only.
+   Versions: The PAL release only. */
+void copy_controller_to_menu_input(void) {
+    Ctrl *c;
+    Menu *m;
+
+    m = &gMenu;
+    c = &gMenuPad;
+    gMenuInputPad[0] = D_0048C020[0];
+    if (is_session_submode_1_or_2() == 1) {
+        m->held = gPlayers[gGame.playerNo].ctrl.cur;
+    } else {
+        m->held = gPlayers[0].ctrl.cur;
+    }
+    m->repeat = c->repeat;
+    m->rx = c->rx;
+    m->ry = c->ry;
+    m->rmag = c->rmag;
+    m->lx = c->lx;
+    m->ly = c->ly;
+    m->lmag = c->lmag;
+}
+#else
+
 /* Copies the pad (held buttons, repeats, both sticks) into the menu's state each frame, first swapping the two buttons
    the chosen button layout (gOptions.buttonType) swaps.
    Name: worked out from what it does.
    Games: File 1 only.
-   Versions: Japanese. */
+   Versions: Japanese; not in the PAL release. */
 void copy_controller_to_menu_input(void) {
     Ctrl *c;
     Menu *m;
@@ -879,6 +939,7 @@ void copy_controller_to_menu_input(void) {
     m->ly = c->ly;
     m->lmag = c->lmag;
 }
+#endif
 
 /* On the item, special item and file pages (page 0 to 2 of the item screen), puts the page back at its start: clears
    the menu's step and the three counters after it, and one more mark of the item screen (its byte 0x33B4, not named
@@ -897,7 +958,7 @@ void reset_ui_state_for_previous_subpage(void) {
         m[2] = 0;
         m[1] = 0;
         m[0] = 0;
-        m[0x33B4] = 0;
+        m[MENU_AT(0x33B4)] = 0;
         break;
     }
 }
@@ -933,18 +994,25 @@ s32 Menu_IsOptionsPageOpen(void) {
     return gOpenMenuPage[0] == 4;
 }
 
+#ifdef VERSION_F1
+/* The PAL discs can switch the options page off; the others always have it. */
+#ifdef VERSION_F1_PAL
+#define OPTIONS_PAGE_ALLOWED (disabled_feature_query_zero(0x54) == 0)
+#else
+#define OPTIONS_PAGE_ALLOWED 1
+#endif
+
+#pragma push
+/* match: only level 4 gives the original's steps in the places just after a jump */
+#pragma optimization_level 4
 /* Runs the in-game menu for one frame during play: reads the pad, updates the virus meter, then acts on the open page
    (see the file's top). While closed it opens the item page with the menu button (CTRL_MENU_CLOSE), and with the
-   button whose bit is 0x200 (not named yet) the same page at its second part (through func_006AE420, mode 1);
+   button whose bit is 0x200 (not named yet) the same page at its second part (through Menu_Open, mode 1);
    online, the button whose bit is 0x4000 opens the options page.
-
-   Not matching yet: 6 instructions too many. The original puts three small steps in the places just after a jump,
-   where the C build leaves empty steps; everything else matches.
    Name: worked out from what it does (first given by a fan's label list).
 
-   Games: Both games.
+   Games: File 1 only.
    Versions: Japanese. */
-#ifdef NON_MATCHING
 void gameplay_ui_update_dispatch(void) {
     Menu *m = &gMenu;
     DrawObjFull *p;
@@ -953,65 +1021,49 @@ void gameplay_ui_update_dispatch(void) {
     if ((u8)gGame.unk63 == 0) {
         return;
     }
-    /* Read the pad; online, act for the local player. */
     copy_controller_to_menu_input();
     if (is_session_submode_1_or_2() == 1) {
         p = &gPlayers[gGame.playerNo];
     } else {
         p = gPlayers;
     }
-    /* The virus meter, while the item pages and the options page are shut. */
     if (m->open != 1 && m->open < 4) {
         update_virus_meter(m->open);
     }
     switch (m->open) {
     case 0:
-        /* Closed: open a page when the player may (Player_CanOpenMap). */
         if (gGame.unk1E[0] != 0) {
             break;
         }
         r = (u8)Player_CanOpenMap(p);
-        if (get_session_mode_byte() == 1 && (m->pressed & 0x4000)) {
+        if (OPTIONS_PAGE_ALLOWED && get_session_mode_byte() == 1 && (m->pressed & 0x4000)) {
             if (r != 0) {
-                func_006AE420(4, gGame.playerNo);
+                Menu_Open(4, gGame.playerNo);
             }
-            return;
+            break;
         }
         if (r != 1) {
             break;
         }
-        /* Button 0x200: the page at its second part. */
         if (m->pressed & 0x200) {
-            gGame.unk38 = 0;
             gGame.unk1E[0] = p->kind + 1;
+            gGame.unk38 = 0;
             memset(gItemCursor, 0, sizeof(gItemCursor));
-            func_006AE420(1, p->kind);
-        } else if (m->pressed & CTRL_MENU_CLOSE) {
-            /* The menu button (it also shuts the menu): the item page, items tidied. */
+            Menu_Open(1, p->kind);
+        } else if (m->pressed & 0x8000) {
             m->pressed &= 0x7FFF;
-            gGame.unk38 = 0;
             gGame.unk1E[0] = p->kind + 1;
+            gGame.unk38 = 0;
             memset(gItemCursor, 0, sizeof(gItemCursor));
             Char_TidyItems(p);
-            func_006AE420(0, p->kind);
+            Menu_Open(0, p->kind);
             gItemCursor[0] = 0;
         }
         break;
     case 1:
-        /* The item and file pages. */
         cycle_ui_subpage();
         update_files_background_tint();
-        switch (D_00723F9E) {
-        default:
-            /* A page with no code: cancel closes, the page buttons turn the page. */
-            if (m->pressed & CTRL_MENU_CANCEL) {
-                close_status_menu();
-            } else if (gMenu.pressed & CTRL_MENU_NEXT_PAGE) {
-                m->changePage = 1;
-            } else if (m->pressed & CTRL_MENU_PREV_PAGE) {
-                m->changePage = 2;
-            }
-            break;
+        switch (D_00723F9E[0]) {
         case 0:
             update_item_page();
             break;
@@ -1020,6 +1072,15 @@ void gameplay_ui_update_dispatch(void) {
             break;
         case 2:
             update_file_reader_page();
+            break;
+        default:
+            if (m->pressed & 0x10) {
+                close_status_menu();
+            } else if (gMenu.pressed & 0x400) {
+                m->changePage = 1;
+            } else if (m->pressed & 0x800) {
+                m->changePage = 2;
+            }
             break;
         }
         break;
@@ -1036,6 +1097,7 @@ void gameplay_ui_update_dispatch(void) {
         break;
     }
 }
+#pragma pop
 #endif
 
 /* hide_virus_meter: takes the virus meter off the screen.
@@ -1242,8 +1304,8 @@ void draw_held_item_marker(s32 n) {
 }
 
 /* Writes the picked record's name (its text from 8 bytes in) into a text line and gives it, or a stand-in text when
-   none is picked. It also clears one of the item screen's marks (unk3073, not named yet). Runs when an item is used on
-   a character (ItemScreen_UseOnCharacter).
+   none is picked. It also clears the count of frames the item page's words wait. Runs when an item is used on a
+   character (ItemScreen_UseOnCharacter).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -1253,7 +1315,7 @@ char *format_selected_item_text(void) {
     } else {
         strcpy(D_007204E0, D_0070DDE8);
     }
-    gUiScreen->unk3073 = 0;
+    gUiScreen->wordsWait = 0;
     return D_007204E0;
 }
 
@@ -1317,3 +1379,6 @@ void draw_menu_backdrop(void) {
     set_blend_mode(4, 5);
 #endif
 }
+
+/* A text this file uses. */
+char D_0070DDE8[] = "\216g\227p\202\265\202\334\202\265\202\275";   /* 使用しました: "used it" */

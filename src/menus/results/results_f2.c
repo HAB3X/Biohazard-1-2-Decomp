@@ -24,6 +24,10 @@
 #include "results_f2_decls.h"
 #include "enums/scenario.h"
 
+/* Used by the US and PAL code below only. */
+void Frame_RunSystemFrames(s32 n);
+void set_text_no_shadow(s32 on);
+
 /* The stats page's text colours (0xAARRGGBB): gResultsColours[0] white for the values, and the three words after it,
    each with a name of its own: pale orange for the headings, green for a row that is marked, dark grey for a heading
    that is switched on. */
@@ -112,8 +116,13 @@ void draw_single_item_list_page_f2(void) {
     s16 *py0;
     s16 *px1;
     s16 *py1;
+#ifdef NETFRONT_REGIONAL
+    u32 *color;
+    s32 factPlace;
+#else
     s32 factPlace;
     u32 *color;
+#endif
     char *text;
 
     /* The background, the menu's frame and the page's pictures, with depth writes off (the depth buffer keeps what is
@@ -171,6 +180,22 @@ void draw_single_item_list_page_f2(void) {
     /* The facts, size 16: chapters 6 to 11 draw eight 160-pixel boxes (one a place); the others write each fact found
        (gWorldState.files). */
     if (gSglText->chapter >= 6 && gSglText->chapter < 12) {
+#ifdef VERSION_F2_PAL
+        for (k = 0; k < 8; k++, factPlace++) {
+            x = D_007EEE40[factPlace].x;
+            y = D_007EEE40[factPlace].y;
+            if (x == 0x140) {
+                x = 0x113;
+            }
+            y += 8;
+            box.x0 = x;
+            box.y0 = y;
+            box.x1 = x + 0xA0;
+            box.y1 = y;
+            box.color = 0xFFFFFFFF;
+            Sprite2D_DrawRectGame(&box);
+        }
+#else
         /* match: the box is written through pointers taken at the loop's start, as the original. */
         for (k = 0, py0 = &box.y0, px1 = &box.x1, py1 = &box.y1, color = &box.color; k < 8; k++, factPlace++) {
             x = D_007EEE40[factPlace].x;
@@ -186,6 +211,7 @@ void draw_single_item_list_page_f2(void) {
             *color = 0xFFFFFFFF;
             Sprite2D_DrawRectGame(&box);
         }
+#endif
     } else {
         for (k = 0; k < D_00490109[0]; factPlace++, k++) {
             set_active_font_cursor_xy(D_007EEE40[factPlace].x, D_007EEE40[factPlace].y);
@@ -199,14 +225,17 @@ void draw_single_item_list_page_f2(void) {
         set_active_font_packed_rgba(gStatsTitleColour);
         set_active_font_cursor_xy(pos->x, pos->y);
         draw_text_at_cursor(func_001C1EC0(gSglText->chapter));
+#ifndef NETFRONT_REGIONAL    /* the chapter's second name */
         draw_text_at_cursor(gResultsSpaceStr);
         set_font_square_size(0x14);
         w = measure_text_width(func_001C1EC0(gSglText->chapter));
         set_active_font_cursor_xy(pos->x + w * 16 + 0xA, pos->y + 8);
         draw_text_at_cursor(func_001C1EF0(gSglText->chapter));
+#endif
     }
     flSetRenderState(RS_ZWRITE, 1);
 }
+#define PAGE_BUTTON 0x200
 
 /* match: built at the compiler's level 4, as the original. */
 #pragma push
@@ -223,6 +252,10 @@ s32 run_results_screen_f2(void) {
     s32 k;
     s32 t;
     u32 bits;
+
+#ifdef NETFRONT_REGIONAL
+    set_text_no_shadow(1);
+#endif
 
     gSglText->pressed = gMenuPad.pressed;
     gSglText->repeat = gMenuPadRepeat[0];
@@ -257,7 +290,12 @@ s32 run_results_screen_f2(void) {
         } else {
             t = t - gSglText->hours * 108000;
             gSglText->minutes = t / 1800;
+#ifdef NETFRONT_REGIONAL
+            t -= gSglText->minutes * 1800;
+            gSglText->seconds = t / 30;
+#else
             gSglText->seconds = (t - gSglText->minutes * 1800) / 30;
+#endif
         }
         gSglText->nfound = 0;
         gSglText->note = 0;
@@ -289,7 +327,7 @@ s32 run_results_screen_f2(void) {
         switch (gSglText->sub) {
         case 0:
             /* The confirm button leaves the pages: to the first note found, or to the close when there is none. */
-            if (gSglText->wait <= 0 && gSglText->pressed == 0x20) {
+            if (gSglText->wait <= 0 && gSglText->pressed == PAD_OK) {
                 request_bank_twelve_sound_by_event(3);
                 if (gSglText->nfound == 0) {
                     gSglText->state = 3;
@@ -309,14 +347,14 @@ s32 run_results_screen_f2(void) {
                    list (step 1); on the list, up and down move it a line. */
                 switch (gSglText->step) {
                 case 0:
-                    if (gSglText->pressed == 0x200) {
+                    if (gSglText->pressed == PAGE_BUTTON) {
                         gSglText->step++;
                         gSglText->unk4 = 0;
                         request_bank_twelve_sound_by_event(4);
                     }
                     break;
                 case 1:
-                    if (gSglText->pressed == 0x200) {
+                    if (gSglText->pressed == PAGE_BUTTON) {
                         gSglText->step--;
                         request_bank_twelve_sound_by_event(4);
                     }
@@ -355,7 +393,7 @@ s32 run_results_screen_f2(void) {
             }
             break;
         case 1:
-            if (gSglText->pressed == 0x20) {
+            if (gSglText->pressed == PAD_OK) {
                 gSglText->step++;
                 gSglText->timer = 10;
                 request_bank_twelve_sound_by_event(3);
@@ -385,8 +423,14 @@ s32 run_results_screen_f2(void) {
         break;
     case 3:
         if (--gSglText->timer == 0) {
+#ifdef VERSION_F2_PAL
+            Frame_RunSystemFrames(3);
+#endif
             /* State 3: after 10 frames, stop drawing, free the pictures, done. */
             unregister_render_callback(ResultsScreen_Draw);
+#ifdef NETFRONT_REGIONAL
+            set_text_no_shadow(0);
+#endif
             release_assets_by_key_range(0x2600, 5);
             gSglText = NULL;
             return 1;
@@ -425,7 +469,6 @@ SglPos gStatsValuePlaces[12] = {
     { 0, 0 },
     { 0, 0 },
 };
-
 
 /* draw_single_stats_page_f2: draws the first page of the results screen, the one with the player's numbers.
 
@@ -539,22 +582,42 @@ void draw_single_stats_page_f2(void) {
     } else {
         set_active_font_packed_rgba(gResultsGreyColour[0]);
     }
+#ifdef VERSION_F2_PAL
+    set_active_font_cursor_xy(pos->x, pos++->y);
+    head += 6;
+    draw_text_at_cursor(*head);
+    head++;
+#else
     set_active_font_cursor_xy(pos[0].x, pos[0].y);
     draw_text_at_cursor(head[6]);
+#endif
     if (D_0038AE15[0] == 0) {
         set_active_font_packed_rgba(gResultsHeadingColour[0]);
     } else {
         set_active_font_packed_rgba(gResultsGreyColour[0]);
     }
+#ifdef VERSION_F2_PAL
+    set_active_font_cursor_xy(pos->x, pos++->y);
+    draw_text_at_cursor(*head);
+    head++;
+    p8 = head;
+    head++;
+#else
     set_active_font_cursor_xy(pos[1].x, pos[1].y);
     draw_text_at_cursor(head[7]);
     /* Heading 9 in bigger letters (0x18, 24 dots) and the value colour (white). p8 is where heading 8, the
        word for the rank row, is kept: the rank row below uses it. */
     p8 = head + 8;
+#endif
     set_font_square_size(0x18);
     set_active_font_packed_rgba(gResultsColours[0]);
+#ifdef VERSION_F2_PAL
+    set_active_font_cursor_xy(pos->x, pos->y);
+    draw_text_at_cursor(*head);
+#else
     set_active_font_cursor_xy(pos[2].x, pos[2].y);
     draw_text_at_cursor(head[9]);
+#endif
     /* Part 4, the nine values. gStatsValuePlaces lists where each goes. Each turn of the loop makes one value's text,
        then draws it; the letter size and colour start the same for all and a value may change them. */
     for (j = 0, at = gStatsValuePlaces; j < 9; j++) {
@@ -652,7 +715,11 @@ void draw_single_stats_page_f2(void) {
                points row's switch is on. */
             set_font_square_size(0x18);
             text = buf;
+#ifdef VERSION_F2_PAL
+            sprintf(text, gResultsPointsFmt, gResultsPointsTotal[0], ((char **)get_results_heading_group(0))[11]);
+#else
             sprintf(text, gResultsPointsFmt, gResultsPointsTotal[0]);
+#endif
             if (gResultsPointsMarked[0] != 0) {
                 set_active_font_packed_rgba(gResultsMarkedColour[0]);
             }
@@ -678,11 +745,13 @@ void draw_single_stats_page_f2(void) {
         set_active_font_packed_rgba(gStatsTitleColour);
         set_active_font_cursor_xy(pos->x, pos->y);
         draw_text_at_cursor(func_001C1EC0(gSglText->chapter));
+#ifndef NETFRONT_REGIONAL    /* the chapter's second name */
         draw_text_at_cursor(gResultsSpaceStr);
         set_font_square_size(0x14);
         w = measure_text_width(func_001C1EC0(gSglText->chapter));
         set_active_font_cursor_xy(pos->x + w * 16 + 0xA, pos->y + 8);
         draw_text_at_cursor(func_001C1EF0(gSglText->chapter));
+#endif
     }
     /* Depth writing back on for whatever is drawn next. */
     flSetRenderState(RS_ZWRITE, 1);

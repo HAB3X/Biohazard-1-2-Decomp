@@ -29,6 +29,8 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | [func_0010C2D8.c](func_0010C2D8.c) | Both games | `_initRefImages` |
 | [func_00109150.c](func_00109150.c) | Both games | `_getPtsDtsFlags` |
 | [mpc.c](mpc.c) | Both games | `_motionCompensation`, `_getAllRefs`, `_getRef0`, `_doMC`, `_ipuSetMpeg1` and 19 more |
+| [mpc_2.c](mpc_2.c) | Both games |  |
+| [mpc_port.c](mpc_port.c) | Both games |  |
 | [mpeg.c](mpeg.c) | Both games | `sceMpegInit`, `sceMpegCreate`, `sceMpegDelete`, `sceMpegAddBs`, `sceMpegGetPicture` and 33 more |
 | [output.c](output.c) | Both games | `_checkImageBuffer`, `_cpr8`, `_endPicture`, `_outputFrame`, `_outputFieldPair` |
 | [picture.c](picture.c) | Both games | `_decPicture`, `_sceMpegOutputFrame`, `_updateRefImage` |

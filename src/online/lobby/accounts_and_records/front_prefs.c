@@ -117,10 +117,17 @@ void save_personal_data_and_load_dictionary(NetFrontWork *w) {
         reset_typing_engine();
         r = load_lobby_dictionary_into_workspace();
         if (r != 0) {
-            AskRom_SetDictionary(gScreenWorkMem[0] + BY_GAME(0x47640, 0x32100), r);
+            AskRom_SetDictionary(gScreenWorkMem[0] + BY_GAME(0x47640, F2_WEST(0x32100, 0x38000)), r);
         } else {
             AskRom_SetDictionary(0, 0);
         }
         break;
     }
 }
+
+/* A text this file uses.
+   Games: File 1 only.
+   Versions: Japanese; not in the PAL release. */
+#ifndef VERSION_F2
+char D_005F29D8[] = "afs://02/3";
+#endif

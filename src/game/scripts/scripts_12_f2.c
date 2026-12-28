@@ -61,7 +61,7 @@ void *EnemySet_FindRouteList(void *rec);
 void EnemySet_AdvanceRouteCursor(void *rec, void *seq);
 void Enemy_PickRoutePoint(void *out, s32 node, s32 scen);
 s32 Char_StartDoorOrPose(s32 mode, s32 id, Thing *t);
-extern Thing *D_0023C028;
+extern Thing *gScriptedThanatosTarget;
 void Thanatos_ChooseNext(Thing *t);
 void Enemy_ForgetTargets(Thing *t);
 
@@ -597,51 +597,53 @@ void func_006DB4C0(Thing *t) {
     D_0074DA90[t->act[1]](t);
 }
 
-/* File 2's copy of the room script Thanatos's hit-reaction step (File 1's func_006D1360, scripts_12_f1.c, has the same
-   steps). Its own step number (act[2]) runs: 255 (0xFF) or 0 to start, 1, 2, 3. To start, it picks by the motion now
-   playing: when that is one particular motion (the first of a small fixed list), it plays motion 5 first (blended
-   over 5 motion frames), then motion 25 or 26 (0x19 or 0x1A, by the action's sub-number: 0 picks 25); otherwise it
-   plays 25 or 26 at once (blended over 10 frames). While that plays, it notes when the target comes into his view
-   (within 0x1554 of his heading, about 30 degrees; 0x10000 is a full turn) by setting his first timer to -1. When the
-   motion ends it hands over to Enemy_RecoverFromHit. Starting from 255 also tells the other players (message 0x3C).
-   Runs every frame while he is in this action: you see him reel from the hit.
+/* The first two attacks of the Thanatos a room's script drives, steps 0 and 1 of his action 2 (attack): he attacks with
+   one of two motions. Runs every frame while he is in one of these steps (Enemy_RunActionWithTimer).
+   Pieces (act[2]):
+     255 (0xFF)  start, and tell the other players (message 0x3C)
+     0           start, telling no one
+     1           the lead-in motion, which only follows his motion 4; then the attack: motion 25 in step 0, 26 in
+                 step 1 (act[1])
+     2           the attack, until it ends; then Enemy_RecoverFromHit. When his target comes into view (within 0x1554
+                 of his heading, about 30 degrees; 0x10000 is a full turn) timer0 is set to -1
+     3           as piece 2, without watching for the target; this step never sets it
    Games: File 2 only.
    Versions: Japanese. */
 void func_006D1360(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
         t->act[2] = 2;
-        if (D_0070951C[0] != ((ActorF2 *)t)->unk1F2) {
-            Enemy_StartMotionForSet(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
+        if (D_00709500[4].motion != (u16)t->layers[0].motion) {
+            Enemy_StartMotionForSet(t, t->act[1] == 0 ? 25 : 26, 0, 0.0f, 10.0f);
         } else {
             t->act[2] = 1;
             Enemy_StartMotionForSet(t, 5, 0, 0.0f, 5.0f);
-            ((ActorF2 *)t)->contactFlags |= 1;
+            t->contactFlags |= 1;
         }
         t->tellOthers = 0x3C;
         break;
     case 0:
         t->act[2] = 2;
-        if (D_0070951C[0] != ((ActorF2 *)t)->unk1F2) {
-            Enemy_StartMotionForSet(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
+        if (D_00709500[4].motion != (u16)t->layers[0].motion) {
+            Enemy_StartMotionForSet(t, t->act[1] == 0 ? 25 : 26, 0, 0.0f, 10.0f);
             break;
         }
         t->act[2] = 1;
         Enemy_StartMotionForSet(t, 5, 0, 0.0f, 5.0f);
-        ((ActorF2 *)t)->contactFlags |= 1;
+        t->contactFlags |= 1;
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
-            t->act[2]++; /* on to the next piece */
-            Enemy_StartMotionForSet(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
+            t->act[2]++;
+            Enemy_StartMotionForSet(t, t->act[1] == 0 ? 25 : 26, 0, 0.0f, 10.0f);
         }
         break;
     case 2:
-        if (Enemy_IsInView(&t->actor, D_0023C028->pos, 0x1554)) {
-            t->act[2] = 2;
-            ((ActorF2 *)t)->timer0 = -1;
+        if (Enemy_IsInView(&t->actor, gScriptedThanatosTarget->pos, 0x1554)) {
+            t->act[2] = 2; /* it is 2 already; the original stores it again */
+            t->timer0 = -1;
         }
-    /* Step 2 runs on into step 3 (no break): it keeps playing the animation. */
+        /* fallthrough */
     case 3:
         if (Actor_AdvanceMotionTracks(t, 1.0f)) {
             Enemy_RecoverFromHit(t);

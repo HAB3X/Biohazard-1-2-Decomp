@@ -30,29 +30,29 @@ void Npc_RunRoomStep(ActorF2 *o) {
     NpcRecord *r = &gNpcRecords[o->unkFD1];
 
     if (r->unk3 == 0) {
-        switch (o->unk1168) {
+        switch (o->scriptPhase) {
         case 0:
             Npc_StepFollowPlayer(o);
             func_006F8750(o);
             break;
         case 1:
-            func_006F89F0(o);
-            func_006F8AF0(o);
+            Npc_WalkToRoomSpot(o);
+            Npc37_WaitToArrive(o);
             break;
         case 2:
             if (o->room == 0x3F) {
                 Npc_ShowInStep(o, 0);
                 if (gEventFlags[1] & 0x400) {
                     func_006F8730(o);
-                    o->unk1168 = 10;
+                    o->scriptPhase = 10;
                     o->unk103E = 0;
                     Npc_SendActionToOthers(o, 1);
                 } else {
-                    func_006F93C0(o);
+                    Npc37_ReturnIfStrayed(o);
                 }
             } else {
                 func_006F8730(o);
-                o->unk1168 = 0;
+                o->scriptPhase = 0;
                 Npc_SendActionToOthers(o, 1);
             }
             break;
@@ -72,29 +72,29 @@ void Npc_RunRoomStep(ActorF2 *o) {
             Npc_WalkFixedRoute(o);
             break;
         case 11:
-            func_006F91F0(o);
+            Npc37_WaitForFlag84(o);
             break;
         case 12:
             func_006F92F0(o);
             break;
         }
     } else if (r->unk3 == 4) {
-        switch (o->unk1168) {
+        switch (o->scriptPhase) {
         case 0:
             Npc_ShowInStep(o, 0);
             if (gEventFlags[1] & 0x800) {
-                o->unk1168++;
+                o->scriptPhase++;
             }
             break;
         case 1:
             Npc_ShowInStep(o, 3);
             o->unkFE8 = 1;
-            o->unk1168++;
+            o->scriptPhase++;
         case 2:
             if ((D_47C8E8[gGame.playerNo].v & 0x2000000) || o->unkFE8 == 0) {
                 o->visible = 0;
                 EvFlag_PutAsOurs(0x2C, 1);
-                o->unk1168++;
+                o->scriptPhase++;
             }
             break;
         case 3:

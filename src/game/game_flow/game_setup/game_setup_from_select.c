@@ -42,6 +42,11 @@ void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 color, s32 s
 void draw_choice_cursor();
 void Job_Hook(s32 a, SideJob *j, void (*fn)(SideJob *j));
 void route_six_byte_type_six_two_argument(u8 i, s8 v);
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+#define PROMPT_SIZE 0x40
+#else
+#define PROMPT_SIZE 0x28
+#endif
 
 /* Finds which route list an enemy set in room room uses. It looks through the groups of enemy sets loaded for the
    scenario (two in File 1, three in File 2; their kinds are in gWorldState.type) for the first of kind type, and
@@ -70,10 +75,17 @@ u16 lookup_halfword_from_one_two_matching(s8 type, s16 room) {
    Games: Both games.
    Versions: Japanese. */
 void Prompt_CachePromptStrings(void) {
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+    s32 j;    /* match: the PAL and US registers come out with j and n the other way round */
+    s32 i;
+    char *src;
+    s32 n;
+#else
     s32 n;
     s32 i;
     char *src;
     s32 j;
+#endif
     char *dst;
 
     for (i = 0; i < VER(10, 0xB); i++) {
@@ -205,6 +217,11 @@ void display_two_cached_confirmation_strings(u16 color) {
     create_text_message_unless_suppressed(0, 0x188, 0x198, color, 0x18, (u8 *)gPromptStrings[0]);
     create_text_message_unless_suppressed(0, 0x1D0, 0x198, color, 0x18, (u8 *)gPromptStrings[1]);
 }
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+#define GRID_CELL_WIDTH 12
+#else
+#define GRID_CELL_WIDTH 24
+#endif
 
 /* Draws a box in color round w by h cells of 24 pixels at x, y. The choice cursor is drawn with it.
    Name: worked out from what it does (first given by a fan's label list).
@@ -215,7 +232,7 @@ void Prompt_DrawBox(s16 x, s16 y, s16 w, s16 h, u32 color) {
 
     b.x0 = x - 3;
     b.y0 = y - 1;
-    b.x1 = x + w * 24 + 5;
+    b.x1 = x + w * GRID_CELL_WIDTH + 5;
     b.y1 = y + h * 24 + 3;
     b.color = color;
     Sprite2D_DrawRectScreen(&b);

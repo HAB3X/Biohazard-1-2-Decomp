@@ -29,6 +29,11 @@
 #include "scripts_12_f1_decls.h"
 #include "thanatos_leap_along_route_decls.h"
 
-extern u32 D_00709280[];
+/* How his collision sphere grows during a motion: up to what size, and how much a frame. */
+typedef struct {
+    u16 limit;
+    u16 step;
+} ThanatosReachGrowth;
+extern ThanatosReachGrowth D_00709280[];
 
 #endif

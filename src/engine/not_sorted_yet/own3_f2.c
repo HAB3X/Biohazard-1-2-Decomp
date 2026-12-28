@@ -7,6 +7,7 @@
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/render_state.h"
 #include "mcjob.h"
 #include "model.h"
@@ -54,9 +55,17 @@ typedef struct {
 typedef struct F2MenuEntry {
     s32 unk0;
     s32 unk4;
+#ifdef VERSION_F2_PAL
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+} F2MenuEntry;
+#else
     s32 unk8;
     s32 unkC;
 } F2MenuEntry;
+#endif
 
 typedef struct F2MenuText {
     s32 unk0;
@@ -66,9 +75,17 @@ typedef struct F2MenuText {
     s32 unk10;
     s32 unk14;
     char unk18[0x100];
+#ifdef VERSION_F2_PAL
+    char unk118[0x100];
+    char thirdLine[0x100];     /* a third line */
+    s32 unk218;
+    s32 unk21C;
+    s32 unk220;
+#else
     char unk118[0x100];
     s32 unk218;
     s32 unk21C;
+#endif
 } F2MenuText;
 
 extern SoundTableEntry *D_564900[];
@@ -157,7 +174,7 @@ s32 play_sound_table_entry(s32 a, s32 b) {
    before the card writes one of the extra files. Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-void start_save_of_file_n(s32 n, s32 clear) {
+void McAct_PickExtraFile(s32 n, s32 clear) {
     SaveDesc *d;
     s32 idx = n + 4;
     McJob *m = &MemcardWork;
@@ -298,6 +315,12 @@ void draw_save_yes_no_choice(void) {
     if (w->yesNo != 0) {
         text = get_save_screen_text(1);
         set_font_square_size(0x14);
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+        if (w->mode == 4) {
+            draw_save_yes_no_choice_no_shadow(text, w);
+            return;
+        }
+#endif
         if (gOptions.unk3 == 2) {
             draw_text_at_cursor(D_00243830);
         } else {
@@ -333,29 +356,57 @@ void load_next_timed_text(F2MenuText *m) {
     m->unk14 = m->unkC->unk4;
     m->unk18[0] = 0;
     m->unk118[0] = 0;
+#ifdef VERSION_F2_PAL
+    m->thirdLine[0] = 0;
+#endif
     n = 0;
     if (m->unkC->unk8 != -1) {
         decode_ff_xor_message_string(m->unk8[m->unkC->unk8], m->unk18);
         n++;
     }
+#ifdef VERSION_F2_PAL
+    if (m->unkC->unkA != -1) {
+        decode_ff_xor_message_string(m->unk8[m->unkC->unkA], m->unk118);
+        n++;
+    }
+    if (m->unkC->unkC != -1) {
+        decode_ff_xor_message_string(m->unk8[m->unkC->unkC], m->thirdLine);
+        n++;
+    }
+#else
     if (m->unkC->unkC != -1) {
         decode_ff_xor_message_string(m->unk8[m->unkC->unkC], m->unk118);
         n++;
     }
+#endif
     m->unkC++;
     /* Where the lines go: none, one at y 374, or two (the second 24 pixels lower). */
     switch (n) {
     case 0:
+#ifdef VERSION_F2_PAL
+        m->unk220 = 0;
+#endif
         m->unk21C = 0;
         m->unk218 = 0;
         break;
     case 1:
         m->unk218 = 0x176;
         m->unk21C = 0;
+#ifdef VERSION_F2_PAL
+        m->unk220 = 0;
+#endif
         break;
     case 2:
         m->unk218 = 0x176;
         m->unk21C = m->unk218 + 0x18;
+#ifdef VERSION_F2_PAL
+        m->unk220 = 0;
+        break;
+    case 3:
+        m->unk218 = 0x16A;
+        m->unk21C = m->unk218 + 0x18;
+        m->unk220 = m->unk21C + 0x18;
+#endif
         break;
     }
 }
@@ -399,6 +450,11 @@ void TimedText_Update(void) {
         if (m->unk118[0] != 0 && m->unk21C != 0) {
             create_text_message_unless_suppressed(1, 0, m->unk21C, 1, 0x18, m->unk118);
         }
+#ifdef VERSION_F2_PAL
+        if (m->thirdLine[0] != 0 && m->unk220 != 0) {
+            create_text_message_unless_suppressed(1, 0, m->unk220, 1, 0x18, m->thirdLine);
+        }
+#endif
         break;
     }
     /* While a list runs, count the frames. */
@@ -432,7 +488,7 @@ s32 card_confirm_msg37(SaveScreenWork *w) {
     case 1:
         /* Step 1: confirm takes the answer; left (4) and right (8) move the cursor. */
         pressed = w->pressed;
-        if (pressed & 0x20) {
+        if (pressed & PAD_OK) {
             request_card_confirm_sound();
             w->yesNo = 0;
             if (w->cursor == 1) {
@@ -517,7 +573,7 @@ s32 card_confirm_msg38(SaveScreenWork *w) {
     case 1:
         /* Step 1: confirm takes the answer; left (4) and right (8) move the cursor. */
         pressed = w->pressed;
-        if (pressed & 0x20) {
+        if (pressed & PAD_OK) {
             request_card_confirm_sound();
             w->yesNo = 0;
             if (w->cursor == 1) {
@@ -600,7 +656,7 @@ s32 card_confirm_msg47_with_list(SaveScreenWork *w) {
     case 1:
         /* Step 1: confirm takes the answer (and takes the warning down); left (4) and right (8) move the cursor. */
         pressed = w->pressed;
-        if (pressed & 0x20) {
+        if (pressed & PAD_OK) {
             w->msg = 0;
             request_card_confirm_sound();
             if (get_session_mode_byte() == 0) {

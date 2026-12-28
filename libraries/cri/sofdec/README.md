@@ -252,7 +252,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [mwsfsfx_2_f2.c](mwsfsfx_2_f2.c) | File 2 only | `MWSFSFX_SetColAdj`, `MWSFD_IsFrmDivField`, `MWSFD_SetMaxAlpha` |
 | [mwsfsfx_scan.c](mwsfsfx_scan.c) | Both games | `MWSFTAG_CreateAinfSj`, `MWSFTAG_DestroyAinfSj`, `MWSFTAG_SetAinfSj`, `MWSFTAG_ResetAinfSj`, `MWSFTAG_SetTagInf` and 7 more |
 | [mwsfsfx_scan2.c](mwsfsfx_scan2.c) | Both games | `MWSFSFX_GetSfxHn`, `MWSFSFX_SetSfxHn`, `MWSFD_SetSfxCnvTbl`, `MWSFD_GetSfxCnvTbl`, `mwPlyFxCnvFrmZ16` and 22 more |
-| [mwsfsfx_scan3.c](mwsfsfx_scan3.c) | Both games | `mwPlyFxSetCompoMode` |
+| [mwsfsfx_scan3.c](mwsfsfx_scan3.c) | Both games | `mwPlyFxSetCompoMode`, `mwPlyFxGetLumiPrm` |
 | [mwsfsst.c](mwsfsst.c) | Both games | `MWSST_CalcWorkAlt`, `MWSST_CalcWorkLarge`, `MWSST_CalcAixWorkSize`, `MWSST_SetStmNo`, `MWSST_Init` and 16 more |
 | [mwsfsst_f2.c](mwsfsst_f2.c) | File 2 only | `MWSST_Init`, `MWSST_Finish`, `MWSST_CalcWorkSize`, `MWSST_CreateCoreHn`, `MWSST_DestroyCoreHn` and 9 more |
 | [mwsfsst_2_f2.c](mwsfsst_2_f2.c) | File 2 only | `MWSST_GetOutVol` |
@@ -523,7 +523,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [sfmpv_scan2.c](sfmpv_scan2.c) | Both games | `sfmpv_GoDdelim`, `sfmpv_IsVbvEnough`, `sfmpv_FixedStartTtu`, `sfmpv_SetTermDst`, `SFD_SetPicUsrBuf` and 21 more |
 | [sfmpv_scan3.c](sfmpv_scan3.c) | Both games | `sfmpv_SetMpvHd`, `sfmpv_GetHd` |
 | [sfmpv_scan4.c](sfmpv_scan4.c) | Both games | `SFMPV_Seek` |
-| [sfmpv_scan5.c](sfmpv_scan5.c) | Both games | `sfmpv_Nfrm2Pts`, `sfmpv_ReformTc`, `sfmpv_DetectTcErr`, `sfmpv_DoReformTc`, `sfmpv_Pts2Tc` and 5 more |
+| [sfmpv_scan5.c](sfmpv_scan5.c) | Both games | `sfmpv_Nfrm2Pts`, `sfmpv_ReformTc`, `sfmpv_DetectTcErr`, `sfmpv_DoReformTc`, `sfmpv_Pts2Tc` and 6 more |
 | [sfmpv_scan6.c](sfmpv_scan6.c) | Both games | `SFMPV_Create` |
 | [sfmpv_scan7.c](sfmpv_scan7.c) | Both games | `sfmpv_CalcVideoTotTime`, `sfmpv_CalcAudioTotTime` |
 | [sfmpv_scan8.c](sfmpv_scan8.c) | Both games | `sfmpv_GetTermDst`, `sfmpv_GetTermSrc`, `sfmpv_ChkMpvErr`, `sfmpv_ReadPtsQue`, `sfmpv_InitComplementPts` and 4 more |

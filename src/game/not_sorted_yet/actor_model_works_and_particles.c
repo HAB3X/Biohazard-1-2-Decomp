@@ -110,7 +110,7 @@ void spawn_effect_b9_burst(DrawObjFull *src, f32 *at) {
 }
 
 /* Starts three effects 5 game units above an actor: 0x74, lying flat (a quarter turn, 0x4000 of 0x10000) along its
-   heading and following it (Effect_UpdateParentBoundFadeAndEmit), and 0x72 and 0x73; they are numbered 0, 1 and 2
+   heading and following it (Effect_UpdateBloodPool), and 0x72 and 0x73; they are numbered 0, 1 and 2
    and get the same tint. The death and fall steps of the tentacle tip and of enemy type 30 call it, so the player
    sees them where the enemy goes down (the same three effects as Effect_SpawnBurst72To75's burst and floor mark).
    Name: worked out from what it does.
@@ -126,7 +126,7 @@ void spawn_linked_effects_72_73_74(DrawObjFull *o) {
     flmatInit(m.m[0]);
     Mtx_SetAngles(0x4000, o->rot[1], 0, &m);
     e = Effect_Spawn(
-        &m, at, 0xFF, 0x74, 0, 0x1A193, Effect_UpdateParentBoundFadeAndEmit);
+        &m, at, 0xFF, 0x74, 0, 0x1A193, Effect_UpdateBloodPool);
     if (e != NULL) {
         e->unk4 = 0;
         e->target = o;
@@ -173,7 +173,17 @@ void create_three_model_works(DrawObjFull *o, s32 arg) {
         ((BurstStep *)main)->step[0] = (mat->col2[0] - D_00239D14) / 120.0f;
         ((BurstStep *)main)->step[1] = (mat->col2[1] - D_00239D18) / 120.0f;
         ((BurstStep *)main)->step[2] = (mat->col2[2] - D_00239D18) / 120.0f;
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
+        {
+            /* match: read this way, the US and PAL builds load the first value first, as the discs do */
+            f32 x = *(volatile f32 *)&D_00239D14;
+            f32 yz = D_00239D18;
+
+            set_three_model_instance_scale_fields(o, x, yz, yz);
+        }
+#else
         set_three_model_instance_scale_fields(o, D_00239D14, D_00239D18, D_00239D18);
+#endif
     }
 }
 

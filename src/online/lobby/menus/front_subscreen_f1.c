@@ -113,7 +113,7 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
         n = v->count;
         if (n) {
             cursor_nav_byte(&m->pick, (u8)(n - 1), 2);
-            if (input_pressed(0x20) != 0) {
+            if (input_pressed(NET_PAD_OK) != 0) {
                 if (v->count == m->pick) {
                     request_bank12_sound_by_event(1);
                     return -2;
@@ -127,12 +127,12 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
                 v->line[m->pick].unread = 0;
                 break;
             }
-        } else if (input_pressed(0x20) != 0) {
+        } else if (input_pressed(NET_PAD_OK) != 0) {
             request_bank12_sound_by_event(2);
             return -2;
         }
         /* Cancel leaves the mailbox. */
-        if (input_pressed(0x10) != 0) {
+        if (input_pressed(NET_PAD_BACK) != 0) {
             request_bank12_sound_by_event(2);
             return -2;
         }
@@ -207,7 +207,7 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
         case 1:
             /* Sub-step 1: the reply menu. Confirm picks the entry; cancel moves the cursor to "back" first. */
             Cursor_NavRepeatKeyboard(&m->cur8, 2, 3);
-            if (input_pressed(0x20) != 0) {
+            if (input_pressed(NET_PAD_OK) != 0) {
                 m->sub1 = 3;
                 m->unkB = 1;
                 m->timer = 8;
@@ -476,7 +476,7 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
                     m->sub1 = 5;
                     m->timer = 6;
                     request_modal_close_by_id_or_all_marker(0x5D);
-                    if (add_name_to_first_free_slot((char (*)[0x30])D_8B5440, v->open.id) != 0) {
+                    if (add_name_to_first_free_slot((char (*)[NET_FRIEND_SIZE])D_8B5440, v->open.id) != 0) {
                         m->sub1 = 6;
                     }
                 } else {
@@ -523,7 +523,8 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
         case 0:
             m->sub1++;
             row = find_first_name_row((NetListName *)tmp_friend_data, 0x32, v->open.id);
-            if ((row != -1) && (strncmp((char *)tmp_friend_data + row * 0x30 + 8, v->open.name, 0x10) == 0)) {
+            if ((row != -1) && (strncmp((char *)tmp_friend_data + row * NET_FRIEND_SIZE + NET_ID_LEN, v->open.name,
+                                        0x10) == 0)) {
                 m->sub1 = 9;
                 m->timer = 0x88;
                 create_predefined_modal_text_callback(5);

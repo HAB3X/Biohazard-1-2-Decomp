@@ -25,10 +25,19 @@ typedef struct Job {
             u8 pad9[3];
         } interaction;
     };
-    s16 unkC;                        /* 0xC / 0xC */
     union {
-        u8 unkE[14];
-        s16 round;      /* 0x0E: how many times a job that repeats has done its step */
+        struct {
+            s16 unkC;                /* 0xC / 0xC */
+            union {
+                u8 unkE[14];
+                s16 round;      /* 0x0E: how many times a job that repeats has done its step */
+                struct {
+                    u8 unkEa[12];
+                    s16 timer;  /* 0x1A: frames left of its step */
+                };
+            };
+        };
+        s16 playerTimers[4];    /* 0x0C: (Job_SpawnEffectOnRoomPlayers) per player, frames to its next effect */
     };
     void (*fn)(struct Job *j); /* 0x1C */
     u8 unk20[0x60 - 0x20];

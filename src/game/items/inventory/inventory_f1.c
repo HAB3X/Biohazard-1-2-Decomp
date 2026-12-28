@@ -163,7 +163,6 @@ void Char_TidyItems(DrawObjFull *o);
 s32 Char_LetGoOfItem(DrawObjFull *o, u8 slot);
 
 s32 ItemSlot_UseOnceByKind(void *o, s32 slot);
-#ifdef NON_MATCHING
 #include "game_items_inventory_f1_decls.h"
 /* Uses an item up by its kind: one comes off an item that gets used up (row flag 0x40000; the last one goes), or the
    item turns into its next item (row flag 0x80000; the timed item 0x3717, a Decisions, Decisions item of its own,
@@ -174,18 +173,15 @@ s32 ItemSlot_UseOnceByKind(void *o, s32 slot);
    In: o, the character; slot, the item slot. Out: 1 when something happened, 0 when not.
    When the character is run by this machine, the scenario's event for the item also starts.
 
-   Not finished: this C does not rebuild the original yet, so the build uses the original's machine code. The
-   compiler keeps two working values in each other's places, and the two early "nothing happened" exits come out in
-   a different order (about half of its 83 instructions differ).
+   The player sees one fewer of the item, or the new item in its place.
    Name: worked out from what it does (uses an item once, by its kind flags).
 
    Games: File 1 only.
    Versions: Japanese. */
 s32 ItemSlot_UseOnceByKind(void *o, s32 slot) {
+    s32 result = 0;
     ItemSlot *item;
-    s32 result;
 
-    result = 0;
     if (o == 0) {
         return 0;
     }
@@ -193,30 +189,29 @@ s32 ItemSlot_UseOnceByKind(void *o, s32 slot) {
     if (item->active == 0) {
         return 0;
     }
+    /* Our own player: tell the scenario the item was used. */
     if (is_locally_controlled_actor(o) == 1) {
         trigger_scenario_event(item->itemId);
     }
+    /* A kind that gets used up: one fewer; the last one leaves the character's hands and the slot. */
     if (ItemSlot_TypeInfo(item)->flags & 0x40000) {
         item->count = item->count - 1;
-        result = 1;
         if (item->count <= 0) {
             Char_LetGoOfItem(o, (u8)slot);
             Char_TidyItems(o);
             ItemSlot_UseUp((u8)slot);
-            result = 1;
         }
-        return result;
-    } else if (ItemSlot_TypeInfo(item)->flags & 0x80000) {
-        ItemSlot_SetItem(item, ItemSlot_TypeInfo(item)->becomes);
         result = 1;
+    } else if (ItemSlot_TypeInfo(item)->flags & 0x80000) {
+        /* A kind that turns into another item; item 0x3717 starts with a full count. */
+        ItemSlot_SetItem(item, ItemSlot_TypeInfo(item)->becomes);
         if (item->itemId == 0x3717) {
             item->count = ItemSlot_GetFullCount((u8)slot);
-            result = 1;
         }
+        result = 1;
     }
     return result;
 }
-#endif
 
 s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, s16 *out);
 s8 ItemSlot_SwapCounts(ItemSlot *a, ItemSlot *b);

@@ -20,9 +20,41 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Task_ShakeCameraByKeys` | Moves the camera and what it looks at up and down by a table of keys, for so many frames or until the table's end |
+| `Task_ShakeCameraByKeys` | Moves the camera and the point it looks at up and down together, so that the picture shakes, by a list of heights that starts over at its end |
+
+### [room_cam_choose_and_update_f2.c](room_cam_choose_and_update_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `RoomCam_ChooseAndUpdate` | Picks the camera whose box holds the player, or the one that is forced; sets its light, fog and what it shows, and moves it |
+
+### [room_cam_is_player_in_box_f2.c](room_cam_is_player_in_box_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `RoomCam_IsPlayerInBox` | Tells whether the player stands inside the box that a room camera covers: behind all six of its sides |
 
 ### [room_camera_data.c](room_camera_data.c)
+
+### [room_camera_update_override_f1.c](room_camera_update_override_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `RoomCamera_UpdateOverride` | Every frame of play (Game_UpdateFrame): runs the special view something asked for (gRoomCameras.view), or picks the room's normal camera when there is none or ... |
+
+### [room_camera_update_override_f2.c](room_camera_update_override_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `RoomCamera_UpdateOverride` | Every frame of play (Game_UpdateFrame): runs the special view something asked for (gRoomCameras.view), or picks the room's normal camera when there is none or ... |
 
 ### [room_cameras.c](room_cameras.c)
 
@@ -30,8 +62,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `RoomCam_Load` | Sets up the room's cameras from the room's camera file |
 | `RoomCam_BuildZoneEdges` | Works out one end of a camera's zone: two of its corners on the floor, and the direction of each of the two edges there |
+| `RoomCam_ChooseAndUpdate` |  |
 | `UnitNormalVectorCCW` | Works out which way a triangle faces: a direction of length 1 at right angles to it |
 | `Plane_IsInFront` | Returns 1 when point p is on the front side of the flat surface through q that faces direction n; 0 when not |
+| `RoomCam_IsPlayerInside` | Tells whether our player's character stands inside a camera's zone |
 | `RoomCam_SetFixed` | Points the game's camera for a fixed room camera (type 1) |
 | `RoomCam_PlayerRatio` | Returns how far our player is from one end of a camera's zone to the other: 0 at that end, 1 at the far side |
 | `RoomCam_PointRatio` | Returns how far a point on the floor is across one end of a camera's zone: its distance in from the first edge, divided by the sum of that and its distance in ... |
@@ -41,7 +75,5 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `RoomCam_SetPath` | Points the game's camera for a path camera (type 8) |
 | `MsgCam_UpdateKeys` | Moves the camera through a message scene, from key frames |
 | `MsgCam_UpdateCut` | Moves the camera through a "cut": a camera move stored as twelve curves |
-
-Drafts that do not match the game yet: `RoomCam_IsPlayerInside`, `RoomCam_ChooseAndUpdate`.
 
 Made by `tools/signs.py`.

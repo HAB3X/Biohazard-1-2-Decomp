@@ -20,6 +20,7 @@ typedef struct {
     u8 playerNo;           /* 0x1D: our player number */
     union {
         u8 unk1E[0x2];
+        u8 busyPlayer;  /* 0x1E: the player (number + 1) a screen such as the map keeps busy, 0 none */
         struct {
             s8 unk_1E;               /* 0x1E / 0x1E */
             u8 unk1F[1];
@@ -28,9 +29,9 @@ typedef struct {
     s8 unk20[7];        /* 0x20: (indexed by unk27) the player-id table to use */
     s8 unk27;           /* 0x27 */
     s8 msgPlaying;      /* 0x28: a message (scripted cutscene) plays: Msg_BeginNext sets it, MsgPlay_End clears it */
-    s8 unk29;           /* 0x29 */
+    s8 endScenario;     /* 0x29: 1: play ends at once (a room script, the server or a debug button asks for it) */
     u8 unk2A;
-    s8 unk2B;           /* 0x2B: the characters are set up already */
+    s8 charactersSetUp; /* 0x2B: the characters are set up already */
     u8 unk2C[3];
     u8 unk2F;           /* 0x2F */
     u8 timeH;           /* 0x30: play time (hours, minutes, seconds, frames) */
@@ -61,7 +62,10 @@ typedef struct {
     u8 unk9F[1];
     u8 unkA0;                        /* 0xA0 / 0xA0 */
     u8 unkA1[5];        /* 0xA1: per player, its voice bank (character kind + 1; 0: none) */
-    s8 unkA6;           /* 0xA6 */
+    union {
+        s8 unkA6;       /* (the old name, for files not yet moved over) */
+        s8 scenarioEnding;  /* 0xA6: the scenario is ending */
+    };
     s8 ownCharOut;      /* 0xA7: our character is out (collapsed or gone): ScenarioEnd_Countdown fades out and ends */
     u8 unkA8[2];
     s8 unkAA;                        /* 0xAA / 0xAA */
@@ -73,7 +77,8 @@ typedef struct {
     u8 unkB0;           /* 0xB0: the map was opened for the virus gauge */
     u8 unkB1;           /* 0xB1: 0 watching the gauge, 1/2 the map open for it */
     s16 unkB2;          /* 0xB2: frames before it closes */
-    u8 unkB4[2];
+    u8 pickUpStep;      /* 0xB4: how far the pick-up question is: from 2 the answer below counts */
+    u8 pickUpAnswer;    /* 0xB5: the left-or-right answer the player chose on it */
     u8 unkB6;           /* 0xB6: (offline) a bit per ... */
     s8 unkB7;           /* 0xB7 */
     u8 unkB8;
@@ -87,7 +92,10 @@ typedef struct {
     union {
         u8 unkC0[0x4];
         struct {
-            u32 unk_C0;              /* 0xC0 / 0xC0 */
+            union {
+                u32 unk_C0;     /* (the old name, for files not yet moved over) */
+                u32 pressed;    /* 0xC0: the buttons our player pressed this frame */
+            };
         };
     };
     union {
@@ -98,7 +106,11 @@ typedef struct {
             union {
                 u8 unkC7[0x3];
                 struct {
-                    u8 unk_C7;               /* 0xC7 / 0xC7 */
+                    union {
+                        u8 unk_C7;      /* (the old name, for files not yet moved over) */
+                        u8 mapRequest;  /* 0xC7: 0 the map button opens and shuts the map, 1 it stays open, 2 (File 1)
+                                           leaves the game from it */
+                    };
                     u8 unk_C8[2];
                 };
             };

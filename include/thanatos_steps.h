@@ -34,8 +34,8 @@ void Thanatos_Hidden(Thing *t);
 /* Roaming. */
 void Thanatos_WanderStep(Thing *t);
 void Thanatos_TurnAndWaitStep(Thing *t);
-void func_006BFE80(Thing *t);
-void func_006C0220(Thing *t);
+void Thanatos_StepWalkAbout(Thing *t);
+void Thanatos_StepGoToSpot(Thing *t);
 
 /* Attacks. */
 void Thanatos_StrikeStep(Thing *t);

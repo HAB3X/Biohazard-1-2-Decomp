@@ -35,10 +35,9 @@ void Neptune_WaitForPlayerStep(Thing *t) {
         t->moveFlags = 7;
         break;
     case 1:
-        /* Piece 1: when its wait is over (its first wait counter, cool0 in neptune_shark_actions_f1.c, read here at
-           its place in the enemy's data: 0xCE4 in File 1, 0xD00 in File 2) and a player is in the box, put the shark
-           at its start and attack. */
-        if (FIELD(t, s16, VER(0xCE4, 0xD00)) == 0 && Neptune_FindPlayerInTriggerBox(t) != 0) {
+        /* Piece 1: when its wait since the last leap is over (moveWait) and a player is in the box, put the shark at
+           its start and attack. */
+        if (t->moveWait == 0 && Neptune_FindPlayerInTriggerBox(t) != 0) {
             Neptune_PickStartPosition(t);
             t->act[0] = 2;
             t->act[1] = 0;

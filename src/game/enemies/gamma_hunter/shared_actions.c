@@ -238,8 +238,8 @@ static inline f32 Gamma_F32Val(f32 v) {
 /* Moves the gamma hunter as far as its animation moves it this frame (root motion: the move built into each animation),
    turned to its heading and tilt, and stretched by what it is doing: the leap (action 1, step 6) by its row of
    D_006D6360 (see GammaHunter_LeapStep); File 1's leap step 7, 2.5 times upward; the leap attack (action 2, step 0)
-   upward by its reach (unkC40); anything else by its size, unless moveFlags 8 is on this frame (cleared here). The move
-   is then multiplied by moveScale (its speed factor) and added to its place.
+   upward by its reach (leapStretch); anything else by its size, unless moveFlags 8 is on this frame (cleared here). The
+   move is then multiplied by moveScale (its speed factor) and added to its place.
    Called by GammaHunter_Update every frame; you see its feet stay on the ground as it walks and its leaps reach as far
    as they should.
    Name: worked out from what it does (first given by a fan's label list).
@@ -264,7 +264,7 @@ void GammaHunter_ApplyRootMotion(Thing *t) {
         flmatMul33_2(rotMat, scaleMat);
 #endif
     } else if (t->act[0] == GAMMA_HUNTER_ACT_ATTACK && t->act[1] == 0) {
-        flmatMakeScale(scaleMat, 1.0f, t->unkC40, 1.0f);
+        flmatMakeScale(scaleMat, 1.0f, t->leapStretch, 1.0f);
         flmatMul33_2(rotMat, scaleMat);
     } else if (!(t->moveFlags & 8)) {
         flmatMakeScale(scaleMat, t->scale[0], t->scale[1], t->scale[2]);

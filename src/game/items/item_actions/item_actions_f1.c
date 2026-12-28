@@ -75,17 +75,17 @@ s32 remap_item_content(DrawObjFull *o, s32 mode, s8 slot) {
 
    Games: File 1 only.
    Versions: Japanese. */
-void report_item_transfer(DrawObjFull *o, s32 owner, s32 item) {
+void report_item_transfer(DrawObjFull *o, s32 owner, u8 item) {
     s32 index;
 
     if (owner != 0) {
         index = (u8)owner;
-        if (!(*(s32 *)(D_00476890 + index * 0x10E0) & 0x5E4)) {
+        if (!(*(s32 *)(D_00476890 + index * CHARACTER_SIZE) & 0x5E4)) {
             if (is_locally_controlled_actor(o) == 1) {
                 gItemsGivenCount[0]++;
-                Log_EventRecordWithValues(0xB, gRoomItemId[(u8)item * 30], D_00476888[index * 0x10E0]);
+                Log_EventRecordWithValues(0xB, gRoomItemId[(u8)item * 30], D_00476888[index * CHARACTER_SIZE]);
             }
-            if (is_locally_controlled_actor((DrawObjFull *)(gPlayers + (index - 1) * 0x10E0)) == 1) {
+            if (is_locally_controlled_actor((DrawObjFull *)(gPlayers + (index - 1) * CHARACTER_SIZE)) == 1) {
                 gItemsTakenCount[0]++;
                 Log_EventRecordWithValues(0xA, gRoomItemId[(u8)item * 30], o->character);
             }

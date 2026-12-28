@@ -7,7 +7,7 @@
 
 /* Actions. */
 EnemyStep D_0071F660[6] = {
-    func_00629DC0,
+    Scissortail_InitF2,
     func_0062A270,
     Scissortail_RunAttackAction,
     (EnemyStep)Boss_UpdateTable2,
@@ -35,7 +35,7 @@ EnemyStep D_0071F680[13] = {
 /* Attacks. */
 EnemyStep jtbl_006DE630[4] = {
     (EnemyStep)Scissortail_AttackTarget,
-    func_0062B8A0,
+    Scissortail_StepLeap,
     Scissortail_LeapDownAttack,
     Scissortail_GrabTarget,
 };

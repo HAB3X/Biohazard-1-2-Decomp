@@ -7,6 +7,7 @@
    Versions: Japanese. */
 
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/render_state.h"
 #include "map_view.h"
 #include "object.h"
@@ -15,6 +16,12 @@
 #include "options.h"
 #include "uiscreen.h"
 #include "sprite2d.h"
+#ifdef VERSION_F1_PAL
+s32 measure_text_width();
+#define TEXT_LENGTH(s) measure_text_width(s)      /* its text has accented letters */
+#else
+#define TEXT_LENGTH(s) strlen(s)
+#endif
 #include "actor_step.h"
 #include "inventory_screens_f2.h"
 #include "partner_ai.h"
@@ -30,6 +37,21 @@
 #include "menus_collection_f1_decls.h"
 #include "game_items_inventory_decls.h"
 #include "enums/character.h"
+#include "item_screen_icons_f1_decls.h"
+
+/* Used by the US and PAL code below only. */
+extern s32 D_00720AA4[];
+extern s32 D_00720AAC[];
+extern s32 D_00720AB0[];
+extern s32 D_00720AB4[];
+extern s32 D_00720ABC[];
+extern s32 D_00720AE4[];
+extern s32 D_00720B34[];
+extern s32 D_00720B38[];
+extern s32 D_00720B3C[];
+extern s32 D_00720B40[];
+extern s32 D_00720B44[];
+extern s32 D_00720B48[];
 
 extern MapState gMapScreen;
 extern s32 gImagePacketBase[];
@@ -69,13 +91,13 @@ extern u8 D_00720B80[];
 extern u8 gItemModelShown[];
 extern s16 D_0023B208;
 
-s32 item_shows_count(s32 flags, u16 content);
+s32 item_shows_count(u32 flags, u16 content);
 void draw_held_item_marker(s32 n);
 s32 count_sprites(UiSprite *s);
-void func_006B5B60(s32 player, s32 slot);
+void Menu_DrawPlayerItems(s32 player, s32 slot);
 void draw_item_action_buttons(void);
 void send_item_icon_packets(void);
-void func_006B4C70(void);
+void Menu_DrawItemPageText(void);
 void draw_item_message(void);
 void append_consecutive_item_icon_uploads(s32 id, s32 b, s32 n, s32 x, s32 y, s32 mode);
 void reset_ui_state_for_previous_subpage(void);
@@ -97,6 +119,9 @@ void set_font_square_size(s32 size);
 void set_active_font_packed_rgba(u32 rgba);
 u8 *get_inventory_menu_label(s32 n);
 void draw_text_at_cursor(u8 *text);
+#ifdef VERSION_F1_PAL
+extern s32 gScreenDataEntries[];    /* SLES_515.89: the loaded screen data's entries, as in File 2 */
+#endif
 
 /* Sets out the memory for the map page's picture from `base` (its notes are gMapScreen): the picture, then its colour
    lists (palettes), then two lists of copy orders that send the colour lists to the graphics chip (one for each of
@@ -119,6 +144,21 @@ s32 setup_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clutBase)
     u8 *end;
     s32 i;
 
+#ifdef VERSION_F1_PAL
+    /* SLES_515.89 has File 2's form: the picture is already in memory, among the loaded screen data, and only the
+       two packet lists go into the buffer. */
+    D_00720AA4[0] = 0x30;
+    D_00720AAC[0] = 0x75;
+    D_00720AB0[0] = 0x900;
+    D_00720AB4[0] = 2;
+    D_00720AE4[0] = 0x28;
+    aligned = gScreenDataEntries[3];
+    gImagePacketBase[0] = aligned;
+    aligned = (aligned + D_00720AB0[0] * D_00720AAC[0] + 0x3F) & ~0x3F;
+    D_00720ABC[0] = aligned;
+    if (D_0048C00C[0] == 2) {
+#else
+
     gImagePacketBase[0] = base;
     gMapScreen.width = 0x30;
     gMapScreen.rows = 0x75;
@@ -129,6 +169,7 @@ s32 setup_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clutBase)
     gMapScreen.clut = (u8 *)aligned;
     end = (u8 *)((aligned + (gMapScreen.nclut << 10) + 0x3F) & ~0x3F);
     if (D_0048C00C[0] == 0) {
+#endif
         for (alpha = buf->clut, alpha += 3, n = 0; n < (s32)(buf->nclut << 8); n++, alpha += 4) {
             a = *alpha;
             if (a != 0) {
@@ -143,6 +184,9 @@ s32 setup_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clutBase)
             }
         }
     }
+#ifdef VERSION_F1_PAL
+    end = (u8 *)base;
+#endif
     listSize = (buf->nclut * 0x90 + 0x9F + buf->unk44 * 0x120) & ~0x3F;
     buf->tbp = clutBase;
     buf->tbp2 = clutBase + 0x20;
@@ -175,7 +219,11 @@ s32 setup_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clutBase)
     buf->spriteZ = -2;
     buf->palette = 0;
     buf->rgba = 0x80808080;
+#ifdef VERSION_F1_PAL
+    return ((u32)end + 0x3F) & ~0x3F;
+#else
     return (s32)end;
+#endif
 }
 
 /* The same for the files page's picture: its sizes, its colour lists' see-through amount halved, and the two lists
@@ -195,6 +243,20 @@ s32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
     u8 *end;
     s32 i;
 
+#ifdef VERSION_F1_PAL
+    /* SLES_515.89 has File 2's form: the picture is already in memory, among the loaded screen data, and only the
+       two packet lists go into the buffer. */
+    D_00720B34[0] = 0x80;
+    D_00720B38[0] = 7;
+    D_00720B3C[0] = 0x4000;
+    D_00720B40[0] = 7;
+    aligned = gScreenDataEntries[2];
+    D_00720B44[0] = aligned;
+    aligned = (aligned + D_00720B3C[0] * D_00720B38[0] + 0x3F) & ~0x3F;
+    D_00720B48[0] = aligned;
+    if (D_0048C00C[0] == 2) {
+#else
+
     gMapScreen.filePixels = (u8 *)base;
     gMapScreen.fileHeight = 0x80;
     gMapScreen.fileRows = 7;
@@ -204,6 +266,7 @@ s32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
     gMapScreen.fileClut = (u8 *)aligned;
     end = (u8 *)((aligned + (gMapScreen.fileNclut << 10) + 0x3F) & ~0x3F);
     if (D_0048C00C[0] == 0) {
+#endif
         for (alpha = buf->fileClut, alpha += 3, n = 0; n < (s32)(buf->fileNclut << 8); n++, alpha += 4) {
             a = *alpha;
             if (a != 0) {
@@ -218,6 +281,9 @@ s32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
             }
         }
     }
+#ifdef VERSION_F1_PAL
+    end = (u8 *)base;
+#endif
     listSize = (buf->fileNclut * 0x90 + 0x1BF) & ~0x3F;
     buf->fileTbp = clutBase;
     buf->fileTbp2 = clutBase + 0x40;
@@ -245,7 +311,11 @@ s32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
     buf->fileSide = 0;
     buf->fileCursor = (u32 *)buf->filePktEnd[0];
     buf->fileUsed = (s32)end - (s32)buf->filePixels;
+#ifdef VERSION_F1_PAL
+    return ((u32)end + 0x3F) & ~0x3F;
+#else
     return (s32)end;
+#endif
 }
 
 /* Puts player's place on the view's map in out (x, y); 0 when no map is loaded or the map is not placed.
@@ -385,7 +455,7 @@ void draw_item_icon_entry(s32 unused, s32 x, s32 y, u8 *e, s32 unused2, s32 mode
     s32 n;
 
     if (e[0] != 0) {
-        d = FIELD(e, u8 *, 0x94);
+        d = FIELD(e, u8 *, 0x94 + INVCELL_EXTRA);
         if (d != NULL) {
             id = d[1];
             if (id != 0xFF) {
@@ -526,6 +596,10 @@ void draw_item_action_buttons(void) {
     s16 y;
     s32 i;
     u8 *action;
+#ifdef VERSION_F1_PAL
+    u8 *label;
+    s32 len;
+#endif
     /* match: the two pictures' places are reached through pointers set once, as the original. */
     s16 *rowX;
     s16 *rowY;
@@ -561,12 +635,24 @@ void draw_item_action_buttons(void) {
                 *highlightY = y;
                 draw_ui_sprites(&highlight, 1, -1);
             }
+#ifdef VERSION_F1_PAL
+            /* SLES_515.89 centres the label in the button, whatever its length. */
+            if (gItemPopupKind[0] == 9 && *action == 4) {
+                label = get_inventory_menu_label(0xB);
+            } else {
+                label = get_inventory_menu_label(*action - 1);
+            }
+            len = TEXT_LENGTH(label);
+            set_active_font_cursor_xy(x + (0x70 - len * 8) / 2, y + 4);
+            draw_text_at_cursor(label);
+#else
             set_active_font_cursor_xy(x + 0x12, y + 4);
             if (gItemPopupKind[0] == 9 && *action == 4) {
                 draw_text_at_cursor(get_inventory_menu_label(0xB));
             } else {
                 draw_text_at_cursor(get_inventory_menu_label(*action - 1));
             }
+#endif
         }
     }
 }
@@ -617,14 +703,14 @@ void draw_inventory_screen(void) {
         /* Each player's item list. */
         for (i = 0; i < 4; i++) {
             if (gUiScreen->players[i] != 0xFF) {
-                func_006B5B60(gUiScreen->players[i], i);
+                Menu_DrawPlayerItems(gUiScreen->players[i], i);
             }
         }
         /* Then the buttons, icons, counts, message, virus meter and item model. */
         draw_item_action_buttons();
         send_item_icon_packets();
         draw_item_counts(gGamePlayerNo[0]);
-        func_006B4C70();
+        Menu_DrawItemPageText();
         draw_item_message();
         Inventory_DrawVirusPercent();
         if (gItemModelShown[0] != 0) {
@@ -652,6 +738,9 @@ void open_found_file(s32 n) {
     gUiScreen->pageCount = 0;
     gUiScreen->page = 0;
     gUiScreen->pages = NULL;
+#ifdef VERSION_F1_PAL
+    gUiScreen->unk3077 = 0xFF;    /* SLES_515.89 also keeps the file's number */
+#endif
     p = (s32 *)D_0023BFB4;
     base = (u8 *)p;
     if (p != NULL) {
@@ -661,6 +750,9 @@ void open_found_file(s32 n) {
             for (i = 0; i < gUiScreen->fileCount; i++) {
                 if (FlagBank_Test(i) == 1) {
                     if (k == n) {
+#ifdef VERSION_F1_PAL
+                        gUiScreen->unk3077 = i;
+#endif
                         break;
                     }
                     k++;
@@ -671,6 +763,9 @@ void open_found_file(s32 n) {
             for (i = 0; i < n; i++) {
                 p = (s32 *)(base + *p);
             }
+#ifdef VERSION_F1_PAL
+            gUiScreen->unk3077 = n;
+#endif
         }
         len = p[0];
         flags = p[1];
@@ -686,7 +781,7 @@ void open_found_file(s32 n) {
 /* Opens file n of the scenario's file texts for reading: walks to its entry (each entry says where the next one
    starts) and hands its text to decode_message_text_range to unscramble; returns 0 when no file texts are loaded.
    Name: worked out from what it does.
-   Runs when the menu opens straight on a file (func_006AE420, the menu's opener, not named yet).
+   Runs when the menu opens straight on a file (Menu_Open, the menu's opener).
    Games: File 1 only.
    Versions: Japanese. */
 s32 open_file_by_number(s32 n) {
@@ -717,5 +812,8 @@ s32 open_file_by_number(s32 n) {
     gUiScreen->pageCount = flags & 0xFFFF;
     gUiScreen->unk3108 = (flags & 0xFFFF0000) >> 16;
     gUiScreen->bankEnd = base + len;
+#ifdef VERSION_F1_PAL
+    gUiScreen->unk3077 = n;    /* SLES_515.89 also keeps the file's number */
+#endif
     return 1;
 }

@@ -7,7 +7,7 @@
 void Movie_Destroy(void);
 s32 Movie_FindMessageMovieId(const char *name);
 void Movie_FreeGsMemory(void);
-u8 Movie_GetState(void);
+s32 Movie_GetState(void);
 s32 Movie_IsRunning(void);
 void Movie_PlayEnding(s32 english);
 void Movie_PlayMessageMovies(void);

@@ -5,10 +5,12 @@
    Versions: Japanese. */
 
 #include "common.h"
+#include "effect_switches.h"
 #include "world_state.h"
 #include "ver.h"
 #include "object.h"
 #include "effect.h"
+#include "enums/enemy_type.h"
 #include "camera.h"
 #include "vu0.h"
 #include "gamedecl.h"
@@ -22,6 +24,8 @@
 #include "game_effects_types.h"
 #include "game_types.h"
 #include "game_effects_decls.h"
+#include "effect_texture_offsets_and_spinners_decls.h"
+#include "effect_child_pose.h"
 
 /* A group of channels (the count is the byte at 7). */
 typedef struct TrackGroup {
@@ -49,18 +53,6 @@ typedef struct EffectSpinFx {
     f32 acc[3];         /* 0xCC */
 } EffectSpinFx;
 
-/* The scene effect's texture offsets (a larger record; only these are written). */
-typedef struct TextureOffsets {
-    u8 unk0[0x1C];
-    f32 u;              /* 0x1C */
-    f32 v;              /* 0x20 */
-} TextureOffsets;
-
-void Effect_ReleaseParts(Obj250L *e);
-typedef struct ChildTrackPart ChildTrackPart;
-s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags);
-f32 Key_Interpolate(void *keys, s32 frame, s32 n);
-
 void Effect_UpdateStandard(Obj250L *e);
 void Effect_AdjustPartFade(Obj250L *e, f32 delta);
 
@@ -87,10 +79,10 @@ void Effect_SampleTextureOffsets(Obj250L *p, TextureOffsets *uv, u16 track, s32 
         keys = data + c->keys;
         switch (c->kind) {
         case 9:
-            uv->u = flFraction(Key_Interpolate(keys, p->timer2, c->count) / 4096.0f);
+            uv->u = flFraction(Key_Interpolate((LightKey *)keys, p->timer2, c->count) / 4096.0f);
             break;
         case 10:
-            uv->v = flFraction(Key_Interpolate(keys, p->timer2, c->count) / 4096.0f);
+            uv->v = flFraction(Key_Interpolate((LightKey *)keys, p->timer2, c->count) / 4096.0f);
             break;
         }
     }
@@ -209,6 +201,98 @@ void Effect_UpdateFallingSpinner(Obj250L *p) {
         p->timer1 -= 2;
         p->timer2 += 2;
         break;
+    }
+}
+
+/* Runs one frame of the blood under an enemy that has gone down (the tentacle tip and enemy type 30): effect 0x74,
+   which spawn_linked_effects_72_73_74 lays flat and red under the body. Its motion plays, it stays for 10 seconds (1
+   second under a tentacle tip that lies in water), fades out over 100 frames and frees itself. Under type 30 it also
+   sends up small dark red puffs (effect 0x73) around it, six to nine frames apart, for the first second or so.
+   act[1] is what the puffs do: 0 wait for the first, 1 puff, 2 stop.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
+void Effect_UpdateBloodPool(Obj250L *e) {
+    Vec3 pos;
+    s16 rnd;
+    EffectPartTable *parts;
+    s32 i;
+    DrawObjFull *enemy = e->target;
+    Obj250L *puff;
+
+    if (enemy == NULL) {
+        Effect_ReleaseParts(e);
+        Effect_Free(e);
+        return;
+    }
+    switch (e->act[0]) {
+    case 0:
+        e->act[0] = 1;
+        e->act[1] = 0;
+        e->visible = 1;
+        e->timer0 = 56;     /* frames to the next puff */
+        e->timer3 = 30;     /* how long it puffs */
+        if (enemy->kind == ENEMY_TENTACLE_TIP) {
+            e->unk5 = enemy->inWater;   /* not 0: the short stay */
+        }
+        /* fall through */
+    case 1:
+        /* Its motion plays. */
+        if (e->timer1 > 0) {
+            parts = (EffectPartTable *)e->partIds;
+            for (i = 0; i < e->nparts; i++) {
+                e->unkF4[i] = Effect_SamplePartPose(e, parts->parts[i], parts->ids[i]);
+            }
+            e->timer1 -= 2;
+            e->timer2 += 2;
+        } else {
+            e->act[0] = 2;
+            if (e->unk5 == 0) {
+                e->timer1 = 300;
+            } else {
+                e->timer1 = 30;
+            }
+        }
+        break;
+    case 2:
+        /* It stays. */
+        if (--e->timer1 < 0) {
+            e->act[0] = 3;
+            e->unkF0 = -0.01f;
+            e->timer1 = 100;
+        }
+        break;
+    case 3:
+        /* It fades (unkF0 is the change a frame). */
+        if (--e->timer1 < 0) {
+            Effect_ReleaseParts(e);
+            Effect_Free(e);
+        } else {
+            Effect_AdjustPartFade(e, e->unkF0);
+        }
+        break;
+    }
+    if (e->active != 0 && enemy->kind == 30) {
+        if (e->act[1] == 1 && --e->timer3 < 0) {
+            e->act[1] = 2;
+        }
+        if (--e->timer0 < 0 && e->act[1] != 2) {
+            e->act[1] = 1;
+            rnd = random_number(1);
+            e->timer0 = (rnd & 3) + 6;
+            pos = *(Vec3 *)e->ofs;
+            pos.x += (f32)(rnd & 0x1F) - 15.0f;
+            pos.z += (f32)((rnd >> 8) & 0x1F) - 15.0f;
+            puff = Effect_Spawn(NULL, &pos.x, 0, 0x73, 0, EFFECT_FLAGS_STANDARD, Effect_UpdateSimple);
+            if (puff != NULL) {
+                f32 size = 0.8f + (f32)(random_number(1) % 4) / 10.0f;
+
+                puff->size.x = puff->size.y = puff->size.z = size;
+                puff->placeFlags = EFFECT_PLACE_SCALED;
+                puff->unk4 = 2;
+                Effect_SetTint(puff, 0.2f, 0.0f, 0.0f);
+            }
+        }
     }
 }
 

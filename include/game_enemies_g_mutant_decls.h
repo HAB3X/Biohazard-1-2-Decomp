@@ -5,8 +5,8 @@
 #include "common.h"
 #include "thing.h"
 
-extern u8 D_0023ACD8[8];
-extern u8 D_0023ACE0[8];
+extern u8 gGMutantFlinchMotionsSide1[8];
+extern u8 gGMutantFlinchMotionsSide2[8];
 extern f32 D_0023BF20;
 extern s8 D_0023BF2C;
 extern u16 D_0070BF30[];

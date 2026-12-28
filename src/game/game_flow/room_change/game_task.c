@@ -25,13 +25,20 @@
 void GamePhase_Start(void);
 void GamePhase_EnterRoom(void);
 
+#ifdef VERSION_F1_PAL
+/* SLES_515.89 only: the game runs at 50 frames a second there, so every so often (gOptions.unkCF reaching 4
+   while gOptions.unkCE is 1) the phase runs twice in a frame. */
+extern s32 gPhaseRanTwice;         /* the second run of this frame is done */
+void GameTask_ReadPadsAgain(void);  /* reads the controllers for the second run (SLES_515.89 only, 0x5BA510) */
+void Fade_StepFullAndArea(void);
+#endif
+
 #ifdef VERSION_F2
 s32 func_1AC0A0(void);
 void func_1AC0F0(void);
-void GamePhase_RunPlay(void);
 void GamePhase_PlayMessage(void);
 void GamePhase_ResumeSuspendedGame(void);
-void func_005CFFF0(void);
+void GamePhase_RunEnding(void);
 void GamePhase_ShowResults(void);
 void GamePhase_ScenarioIntro(void);
 #endif
@@ -42,12 +49,17 @@ void GamePhase_ScenarioIntro(void);
    end-of-frame work; phase 15 (leaving the game) returns before the end-of-frame work. GameTask_Run calls it.
    Name: worked out from what it does.
    How the games differ: File 2 skips the phase on a frame where func_1AC0A0() is not 0, calls func_1AC0F0 after it,
-   and several of its phases are still unnamed (GamePhase_RunPlay is play, GamePhase_ResumeSuspendedGame back in the
-   room, func_005CFFF0 the scenario's end, GamePhase_ShowResults the results, GamePhase_ScenarioIntro the scenario's
-   opening).
+   and has some phases of its own (GamePhase_ResumeSuspendedGame back in the
+   room, GamePhase_RunEnding the scenario's end, GamePhase_ShowResults the results, GamePhase_ScenarioIntro the
+   scenario's opening).
    Games: Both games.
    Versions: Japanese. */
 void GameTask_RunPhase(void) {
+#ifdef VERSION_F1_PAL
+    /* SLES_515.89 runs the phase a second time in the same frame when it is due (see the end). */
+    gPhaseRanTwice = 0;
+again:
+#endif
     route_session_op_810200_or_811DE0();
 #ifdef VERSION_F2
     if (func_1AC0A0() == 0) {
@@ -61,11 +73,7 @@ void GameTask_RunPhase(void) {
         GamePhase_EnterRoom();
         break;
     case GAME_PHASE_PLAYING:
-#ifdef VERSION_F2
-            GamePhase_RunPlay();
-#else
         GamePhase_Playing();
-#endif
         break;
     case GAME_PHASE_CHANGE_ROOM:
 #ifdef VERSION_F2
@@ -99,9 +107,9 @@ void GameTask_RunPhase(void) {
         break;
     case GAME_PHASE_SCENARIO_END:
 #ifdef VERSION_F2
-            func_005CFFF0();
+            GamePhase_RunEnding();
 #else
-        func_005CECA0();
+        GamePhase_RunEnding();
 #endif
         break;
     case GAME_PHASE_SHOW_RESULTS:
@@ -131,6 +139,14 @@ void GameTask_RunPhase(void) {
     func_1AC0F0();
 #endif
     route_session_op_810840_or_812920();
+#ifdef VERSION_F1_PAL
+    if (gOptions.unkCE == 1 && gOptions.unkCF == 4 && gPhaseRanTwice == 0) {
+        GameTask_ReadPadsAgain();
+        gPhaseRanTwice = 1;
+        Fade_StepFullAndArea();
+        goto again;
+    }
+#endif
 }
 
 /* The game task, run once a frame from the start of a game to its end: on its first frame it sets the game up
@@ -162,22 +178,32 @@ void GamePhase_Enter(s8 state) {
     gGame.step2 = 0;
     gGame.step = 0;
     gGame.timer = 0;
+#ifdef VERSION_F1_PAL
+    if ((u8)state == 0xF) {    /* SLES_515.89 starts phase 15 with 3 on the timer */
+        gGame.timer = 3;
+    }
+#endif
 }
 
 /* Phase 0, the first frame of a game (GameTask_RunPhase). Offline, a suspended game the player chose to go on with
    (gBootInfo.resume) is loaded and goes to phase 8 (back into the saved room); a new game goes to phase 14 (the
    scenario's opening). Online it waits two frames, marks the session and goes to phase 5 (before the online wait).
    First it clears the options record's mark unk19 and runs func_001B69A0 (not named yet). When that sets unk19 again,
-   a resumed game clears the "end the scenario" request (gGame.unk29) and a new or online game sets it, so that game
-   ends at once.
+   a resumed game clears the "end the scenario" request (gGame.endScenario) and a new or online game sets it, so that
+   game ends at once.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
 void GamePhase_Start(void) {
     switch (gGame.step) {
     case 0:
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+        D_0023BE98 = 0;    /* SLES_515.89 clears the two the other way round */
+        gOptions.unk19 = 0;
+#else
         gOptions.unk19 = 0;
         D_0023BE98 = 0;
+#endif
         /* Online games take steps 1 and 2. */
         if (gOptions.online == 1) {
             gGame.step++;
@@ -187,7 +213,7 @@ void GamePhase_Start(void) {
         /* Going on with a suspended game: load it and return to its room. */
         if (gBootInfo.resume != 0) {
             if (gOptions.unk19 != 0) {
-                gGame.unk29 = 0;
+                gGame.endScenario = 0;
                 gOptions.unk19 = 0;
             }
             Game_InitSession();
@@ -199,7 +225,7 @@ void GamePhase_Start(void) {
         } else {
             if (gOptions.unk19 != 0) {
                 gOptions.unk19 = 0;
-                gGame.unk29 = 1;
+                gGame.endScenario = 1;
             }
             GamePhase_Enter(GAME_PHASE_SCENARIO_INTRO);
         }
@@ -214,7 +240,7 @@ void GamePhase_Start(void) {
         func_001B69A0();
         if (gOptions.unk19 != 0) {
             gOptions.unk19 = 0;
-            gGame.unk29 = 1;
+            gGame.endScenario = 1;
         }
         GamePhase_Enter(GAME_PHASE_BEFORE_ONLINE_WAIT);
         break;

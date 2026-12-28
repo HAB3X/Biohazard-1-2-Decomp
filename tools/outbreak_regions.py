@@ -12,6 +12,8 @@ import versions
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSIONS = json.loads((ROOT / "config/bytematch.json").read_text())
+# Programs the regional tools keep out of the disc reports: DNAS is scrambled, so its functions cannot be followed.
+UNTRACKED = frozenset({"netdnas", "insdnas"})
 
 
 def regional_discs(region=None):

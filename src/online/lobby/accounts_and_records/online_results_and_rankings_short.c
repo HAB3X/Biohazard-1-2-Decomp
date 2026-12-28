@@ -6,6 +6,8 @@
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 #include "common.h"
+#include "menu_ver.h"
+#include "netwk_ver.h"
 #include "netwk_front.h"
 #include "netwk_widget.h"
 #include "actor_step.h"
@@ -17,6 +19,9 @@
 #include "online_lobby_types.h"
 #include "cri/string_2.h"
 #include "results_and_rankings_short_decls.h"
+#ifdef VERSION_F2
+#include "menu_screens_f2.h"
+#endif
 
 typedef struct {
     u32 unk0, unk4, unk8, unkC, unk10, unk14;
@@ -42,7 +47,7 @@ s32 open_chat_line_on_key(void) {
     return 0;
 }
 
-typedef struct { u8 pad[0xE74]; s32 unkE74; s32 unkE78; s32 unkE7C; } NetScroll;
+typedef struct { u8 pad[0xE74 + F2_WEST(0, 0x190)]; s32 unkE74; s32 unkE78; s32 unkE7C; } NetScroll;
 
 s32 SoftKeyboard_move();
 unsigned strlen(const char *);
@@ -120,7 +125,7 @@ s32 run_chat_line(void) {
         } else {
             request_bank12_sound_by_event(1);
         }
-    } else if (gChatFocus[0] != 0 && input_pressed(CTRL_MENU_CANCEL) != 0) {
+    } else if (gChatFocus[0] != 0 && input_pressed(PAD_BACK) != 0) {
         gChatFocus[0] = 0;
         request_bank12_sound_by_event(2);
         return 1;
@@ -136,7 +141,7 @@ s32 run_chat_line(void) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void advance_chat_window_line(void) {
-    NetScroll *s = (NetScroll *)(gScreenWorkMem[0] + BY_GAME(0xD7640, 0xC2100));
+    NetScroll *s = (NetScroll *)(gScreenWorkMem[0] + BY_GAME(0xD7640, F2_WEST(0xC2100, 0xC8000)));
 
     /* The newest line moves on one, wrapping after 50 (0x32). */
     s->unkE74++;
@@ -307,7 +312,8 @@ void RoomList_DrawWidgets(NetWidget *o) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void handle_lobby_enter_answer(NetResult res) {
+void handle_lobby_enter_answer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == 5) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -340,8 +346,11 @@ void init_dir3_room_frontend(void) {
     NetFront_ResetBackground((u8 *)gNetFront);
     gLobbyArea[0] = 0;
     gLobbyFloor[0] = 0;
-    memset(gLobbyRecords, 0, 0x1464);
+    memset(gLobbyRecords, 0, F2_WEST(0x1464, 0x828));
     memset(gLobbySelection, 0, 0x20);
+#if defined(NETFRONT_REGIONAL) && defined(VERSION_F2)
+    ListRefresh_Start(gNetFront, 1);
+#endif
 }
 #else
 /* Opens File 1's room list (screen 3) from its first step: closes the on-screen keyboard, resets the member list
@@ -402,7 +411,7 @@ void switch_front_subscreen(s8 *w, s32 how) {
         break;
     }
     w[1] = 0;
-    w[BY_GAME(0x962, 0x98A)] = 0;
+    w[BY_GAME(NFU(0x962), NF2(0x98A))] = 0;
     NetFront_ResetBackground((u8 *)w);
     request_modal_close_by_id_or_all_marker(0x4C);
     w[0x443] = 1;
@@ -534,7 +543,7 @@ void cnLBS_Get_ServerMessage(void *);
 void show_lobby_message(s8);
 
 void CharChoice_Build(NetFrontWork *);
-void handle_room_create_answer(NetResult);
+void handle_room_create_answer(NET_RES_T);
 
 /* The first part of making a room. Frame 0 builds the character choice for the new room (CharChoice_Build), starts
    the request timer and asks the server to make a room in the floor picked (cnLBS_RoomCreate, request 9; File 2 10);
@@ -559,7 +568,7 @@ void select_room_as_host(NetFrontWork *w) {
     }
 }
 
-void func_005AF970(NetResult);
+void func_005AF970(NET_RES_T);
 void Lobby_ReadRoomName(u16, u8 *);
 
 /* The second part of making a room, after the server made it. Step 0 shows the waiting message (box 0x76) for 16
@@ -661,7 +670,8 @@ void RoomEntry_ReadRules(NetFrontWork *w) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void handle_room_create_answer(NetResult res) {
+void handle_room_create_answer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(9, 10)) {
         if (res.val == 0) {
             gNetFrontAwaitedRequest[0] = 0;
@@ -680,7 +690,8 @@ void handle_room_create_answer(NetResult res) {
    a room is being made. Success moves on to copying the rules; a refusal shows a failure notice (box 0x48).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void func_005AF970(NetResult res) {
+void func_005AF970(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0xA, 0xB)) {
         if (res.val == 0) {
             gNetFrontAwaitedRequest[0] = 0;
@@ -721,7 +732,8 @@ void RoomAttributes_OnResult(void) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void handle_short_record_send_answer(NetResult res) {
+void handle_short_record_send_answer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0xC, 0xD)) {
         if (res.val == 0 || res.val == -1) {
             gNetFrontAwaitedRequest[0] = 0;
@@ -735,7 +747,8 @@ void handle_short_record_send_answer(NetResult res) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void handle_room_rules_answer(NetResult res) {
+void handle_room_rules_answer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0xE, 0xF)) {
         if (res.val == 0) {
             gNetFrontAwaitedRequest[0] = 0;
@@ -767,7 +780,8 @@ void handle_room_members_answer(void) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void handle_leave_lobby_answer(NetResult r) {
+void handle_leave_lobby_answer(NET_RES(r)) {
+    NET_RES_TAKE(r)
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == BY_GAME(0x11, 0x12)) {
         gNetFrontAwaitedRequest[0] = 0;
         if (r.val == 0) {
@@ -785,7 +799,8 @@ void handle_leave_lobby_answer(NetResult r) {
    the room list again; a failure sends the front end to its screen 4 (enter_screen_mode(4)).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void func_005AFC50(NetResult res) {
+void func_005AFC50(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x12, 0x13)) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -806,7 +821,8 @@ void func_005AFC50(NetResult res) {
    none); a failure sends the front end to its screen 4.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void func_005AFCC0(NetResult res) {
+void func_005AFCC0(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == 0x13) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -825,7 +841,8 @@ void func_005AFCC0(NetResult res) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void handle_room_enter_answer(NetResult res) {
+void handle_room_enter_answer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x10, 0x11)) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -854,6 +871,11 @@ void advance_screen_sub_step(void) {
 #else
 #define MEMBER_VIEW_STEP MemberView_Step
 #endif
+#ifdef VERSION_F1_US
+#define SHOWN_NAME unk288
+#else
+#define SHOWN_NAME name
+#endif
 
 /* The hand-over screen's member page (the screen before a match where the room's players are listed), every frame
    while it is up. It builds the room's detail or the match details, shows the picked member's record (copied from the
@@ -876,12 +898,11 @@ void Handoff_RunMemberScreen(NetFrontWork *w) {
         /* Step 0: build the room's detail (step3 0) or the match details; show the picked member's record. Then wait
            11 frames, set the page's flag bytes unk456 and unk43A (what reads them is not yet worked out) and put the
            record's scroll line (D_0023C1C8) and the other view's (unk97E) back to the top. */
-        /* Code note: both builders get w though they do not use it; the original code passes it, so ours must. */
         if (w->step3 == 0) {
             RoomDetail_Build(w);
         } else {
 #ifdef VERSION_F2
-            func_005B00C0(w);
+            MatchDetails_BuildF2((NetF2Work *)w);
 #else
             MatchDetails_Build(w);
 #endif
@@ -893,10 +914,11 @@ void Handoff_RunMemberScreen(NetFrontWork *w) {
         D_0023C1C8 = 0;
         w->unk97E = 0;
         p = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(0xD8588, 0xC3048));
-        shown = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(0xDA608, 0xC50C8));
+        shown = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(F1_US(0xDA608, 0xDA648), 0xC50C8));
         p += l->cur;
         memcpy(shown, p, sizeof(NetPlayerRec));
-        memcpy((void *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
+        memcpy((void *)(gScreenWorkMem[0] + BY_GAME(F1_US(0xDD6C0, 0xDD740), 0xC9180)), l->rec[l->cur].info,
+               F1_US(0xD0, 0xD4));
         memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
         break;
     case 1:
@@ -913,7 +935,7 @@ void Handoff_RunMemberScreen(NetFrontWork *w) {
         w->unk962 = 1;
         if (w->step3 == 0) {
             p = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(0xD8588, 0xC3048));
-            shown = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(0xDA608, 0xC50C8));
+            shown = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(F1_US(0xDA608, 0xDA648), 0xC50C8));
             if (shown->unk3 == 0) {
                 for (i = 0; i < 4; i++, p++) {
                     if (p->name[0] != 0 && strcmp(shown->name, p->name) == 0 && p->unk3 != 0) {
@@ -936,7 +958,7 @@ void Handoff_RunMemberScreen(NetFrontWork *w) {
                     if (D_0023C1C4 > 5) {
                         cursor_nav_short(&D_0023C1C8, (u16)(D_0023C1C4 - 5), 2);
                     }
-                    if (input_pressed(CTRL_CONFIRM) != 0) {
+                    if (input_pressed(NET_PAD_OK) != 0) {
                         switch (l->choice) {
                         case 0:
                             break;
@@ -953,31 +975,33 @@ void Handoff_RunMemberScreen(NetFrontWork *w) {
                             w->step3 ^= 1;
                             l->unk8D8 = l->choice;
 #ifdef VERSION_F2
-                            if (l->rec[l->cur].name[0] == 0) {
+                            if (l->rec[l->cur].SHOWN_NAME[0] == 0) {
                                 l->cur = 0;
                             }
                             p = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(0xD8588, 0xC3048));
                             p += l->cur;
                             if (w->step3 == 0) {
-                                shown = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(0xDA608, 0xC50C8));
+                                shown = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(F1_US(0xDA608, 0xDA648), 0xC50C8));
                                 memcpy(shown, p, sizeof(NetPlayerRec));
-                                memcpy((void *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info,
-                                       0xD0);
+                                memcpy((void *)(gScreenWorkMem[0] + BY_GAME(F1_US(0xDD6C0, 0xDD740), 0xC9180)),
+                                       l->rec[l->cur].info,
+                                       F1_US(0xD0, 0xD4));
                                 memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
                             }
 #else
                             p = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(0xD8588, 0xC3048));
-                            shown = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(0xDA608, 0xC50C8));
+                            shown = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(F1_US(0xDA608, 0xDA648), 0xC50C8));
                             p += l->cur;
                             memcpy(shown, p, sizeof(NetPlayerRec));
-                            memcpy((void *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
+                            memcpy((void *)(gScreenWorkMem[0] + BY_GAME(F1_US(0xDD6C0, 0xDD740), 0xC9180)),
+                                   l->rec[l->cur].info, F1_US(0xD0, 0xD4));
                             memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
 #endif
                             request_bank12_sound_by_event(1);
                             break;
                         }
                         w->countdown = 1;
-                    } else if (input_pressed(CTRL_MENU_CANCEL) != 0) {
+                    } else if (input_pressed(NET_PAD_BACK) != 0) {
                         if (l->choice != 1) {
                             request_bank12_sound_by_event(2);
                             l->choice = 1;
@@ -985,10 +1009,11 @@ void Handoff_RunMemberScreen(NetFrontWork *w) {
                     } else if (MEMBER_VIEW_STEP(w) != 0) {
                         D_0023C1C8 = 0;
                         p = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(0xD8588, 0xC3048));
-                        shown = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(0xDA608, 0xC50C8));
+                        shown = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(F1_US(0xDA608, 0xDA648), 0xC50C8));
                         p += l->cur;
                         memcpy(shown, p, sizeof(NetPlayerRec));
-                        memcpy((void *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
+                        memcpy((void *)(gScreenWorkMem[0] + BY_GAME(F1_US(0xDD6C0, 0xDD740), 0xC9180)),
+                               l->rec[l->cur].info, F1_US(0xD0, 0xD4));
                         memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
                     }
                 }
@@ -996,10 +1021,11 @@ void Handoff_RunMemberScreen(NetFrontWork *w) {
         } else {
             if (MEMBER_VIEW_STEP(w) != 0) {
                 p = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(0xD8588, 0xC3048));
-                shown = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(0xDA608, 0xC50C8));
+                shown = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(F1_US(0xDA608, 0xDA648), 0xC50C8));
                 p += l->cur;
                 memcpy(shown, p, sizeof(NetPlayerRec));
-                memcpy((void *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
+                memcpy((void *)(gScreenWorkMem[0] + BY_GAME(F1_US(0xDD6C0, 0xDD740), 0xC9180)), l->rec[l->cur].info,
+                       F1_US(0xD0, 0xD4));
                 memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
             } else if (input_pressed(0x80) != 0) {
                 (*(s8 *)&w->unk97B)++;
@@ -1012,7 +1038,7 @@ void Handoff_RunMemberScreen(NetFrontWork *w) {
             } else if (gMemberLineCount[0] <= 9
                        || cursor_nav_byte((s8 *)&w->unk97E, (u8)(gMemberLineCount[0] - 9), 2) == 0) {
                 cursor_nav_byte(&l->choice, 2, 3);
-                if (input_pressed(CTRL_CONFIRM) != 0) {
+                if (input_pressed(NET_PAD_OK) != 0) {
                     switch (l->choice) {
                     case 0:
                         break;
@@ -1029,43 +1055,46 @@ void Handoff_RunMemberScreen(NetFrontWork *w) {
                         w->step3 ^= 1;
                         l->unk8D8 = l->choice;
 #ifdef VERSION_F2
-                        if (l->rec[l->cur].name[0] == 0) {
+                        if (l->rec[l->cur].SHOWN_NAME[0] == 0) {
                             l->cur = 0;
                         }
                         p = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(0xD8588, 0xC3048));
                         p += l->cur;
                         if (w->step3 != 0) {
-                            shown = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(0xDA608, 0xC50C8));
+                            shown = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(F1_US(0xDA608, 0xDA648), 0xC50C8));
                             memcpy(shown, p, sizeof(NetPlayerRec));
-                            memcpy((void *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
+                            memcpy((void *)(gScreenWorkMem[0] + BY_GAME(F1_US(0xDD6C0, 0xDD740), 0xC9180)),
+                                   l->rec[l->cur].info, F1_US(0xD0, 0xD4));
                             memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
                         }
 #else
                         p = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(0xD8588, 0xC3048));
-                        shown = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(0xDA608, 0xC50C8));
+                        shown = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(F1_US(0xDA608, 0xDA648), 0xC50C8));
                         p += l->cur;
                         memcpy(shown, p, sizeof(NetPlayerRec));
-                        memcpy((void *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
+                        memcpy((void *)(gScreenWorkMem[0] + BY_GAME(F1_US(0xDD6C0, 0xDD740), 0xC9180)),
+                               l->rec[l->cur].info, F1_US(0xD0, 0xD4));
                         memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
 #endif
                         request_bank12_sound_by_event(1);
                         break;
                     }
                     w->countdown = 1;
-                } else if (input_pressed(CTRL_MENU_CANCEL) != 0 && l->choice != 1) {
+                } else if (input_pressed(NET_PAD_BACK) != 0 && l->choice != 1) {
                     request_bank12_sound_by_event(2);
                     l->choice = 1;
                 }
             }
             PlayRecord_FillPage(w);
         }
-        if (l->picked.name[0] == 0) {
+        if (l->picked.SHOWN_NAME[0] == 0) {
             D_0023C1C8 = 0;
             p = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(0xD8588, 0xC3048));
-            shown = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(0xDA608, 0xC50C8));
+            shown = (NetPlayerRec *)(gScreenWorkMem[0] + BY_GAME(F1_US(0xDA608, 0xDA648), 0xC50C8));
             p += l->cur;
             memcpy(shown, p, sizeof(NetPlayerRec));
-            memcpy((void *)(gScreenWorkMem[0] + BY_GAME(0xDD6C0, 0xC9180)), l->rec[l->cur].info, 0xD0);
+            memcpy((void *)(gScreenWorkMem[0] + BY_GAME(F1_US(0xDD6C0, 0xDD740), 0xC9180)), l->rec[l->cur].info,
+                   F1_US(0xD0, 0xD4));
             memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
         }
         break;
@@ -1079,7 +1108,7 @@ void Lobby_ReadRoomJoinedUsers(u16, u8 *);
 void cnLBS_Get_RoomMemberList(u16, u8 *, u8 *, u8 *);
 
 typedef struct { char name[0x3A8]; } NetSlotName;
-typedef struct { u8 unk0[BY_GAME(0x2C24, 0x2E6C)]; NetSlotName slots[4]; } NetSlotsView;
+typedef struct { u8 unk0[BY_GAME(0x2C24, F2_WEST(0x2E6C, 0x30AC))]; NetSlotName slots[4]; } NetSlotsView;
 
 /* Finds the next of the room's four member slots after slot i that holds a player other than the one named in
    D_00631CF4 (the name that slot is compared with; what writes it is not yet worked out), going up when dir is set and
@@ -1111,30 +1140,32 @@ found:
     return i;
 }
 
-/* A hand-over screen step, run every frame by the hand-over screens (dispatch_handoff_phases, File 2's
-   Room_SubpageDispatcher). Step 0 shows the server's message (box 0x14) and sets a countdown of 76 frames (about 2.5
-   seconds); step 1 counts it down, then resets the screen and closes the keyboard; step 2 asks the server to leave the
-   annex (the side room players wait in before a match; Annex_RequestExit, request 0x21, File 2 0x22); step 3 waits
-   for the answer.
+/* How long the server's message stays up before the hand-over screen closes, in frames (about 2.5 seconds). */
+#define HANDOFF_MESSAGE_FRAMES 76
+
+/* Ends the hand-over screen (the screen between the room and the game). From step 0 it shows the server's message for a
+   moment, then resets the screen and closes the keyboard. From step 2 it asks the server to let us out of the annex
+   (where players wait before a match) and waits for the answer. Runs every frame while the hand-over screen is in this
+   part (dispatch_handoff_phases, File 2's Room_SubpageDispatcher).
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void func_005B3B30(s8 *w) {
-    switch (w[0xF]) {
+void func_005B3B30(NetFrontWork *w) {
+    switch (w->step2) {
     case 0:
-        w[0xF]++;
-        *(s16 *)(w + 0x16) = 0x4C;
-        create_modal_for_tagged_text(0x14, w + BY_GAME(0x5C8, 0x5E4));
+        w->step2++;
+        w->countdown = HANDOFF_MESSAGE_FRAMES;
+        create_modal_for_tagged_text(MODAL_SERVER_MESSAGE, w->serverMessage);
         break;
     case 1:
-        (*(s16 *)(w + 0x16))--;
-        if (*(s16 *)(w + 0x16) < 0) {
+        w->countdown--;
+        if (w->countdown < 0) {
             reset_screen_object_and_close_keyboard((u8 *)gNetFront);
         }
         break;
     case 2:
-        w[0xF]++;
+        w->step2++;
         start_request_timeout();
-        w[0x42B] = BY_GAME(0x21, 0x22);
+        w->awaitedRequest = BY_GAME(0x21, 0x22);
         Annex_RequestExit(complete_handoff_exit);
         break;
     case 3:
@@ -1149,17 +1180,19 @@ void func_005B3B30(s8 *w) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void handle_room_member_slots_answer(NetResult res) {
+void handle_room_member_slots_answer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     s32 i;
 
     if (gNetFront[0] != 6) {
-        memset(gRoomMembers, 0, 0xEA0);
+        memset(gRoomMembers, 0, F2_WEST(0xEA0, 0xEC0));
         if (res.val == 0) {
             for (i = 0; i < 4; i++) {
-                u8 *r = (u8 *)gNetFront + i * 0x3A8;
+                u8 *r = (u8 *)gNetFront + i * F2_WEST(0x3A8, 0x3B0);
 
-                cnLBS_Get_RoomMemberList(i, r + BY_GAME(0x2C24, 0x2E6C), r + BY_GAME(0x2C2C, 0x2E74),
-                        r + BY_GAME(0x2C40, 0x2E88));
+                cnLBS_Get_RoomMemberList(i, r + BY_GAME(0x2C24, F2_WEST(0x2E6C, 0x309C)), r
+                                         + BY_GAME(0x2C2C, F2_WEST(0x2E74, 0x30AC)),
+                        r + BY_GAME(0x2C40, F2_WEST(0x2E88, 0x30C0)));
             }
         }
     }
@@ -1174,7 +1207,8 @@ void cnLBS_Get_RoomProperty(u16, u8 *);
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void handle_room_property_answer(NetResult r) {
+void handle_room_property_answer(NET_RES(r)) {
+    NET_RES_TAKE(r)
     if (gNetFront[0] != 6) {
         u32 n = gLobbyFloor[0];
 
@@ -1193,7 +1227,8 @@ void handle_room_property_answer(NetResult r) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void handle_room_user_count_answer(NetResult res) {
+void handle_room_user_count_answer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6) {
         s32 n = gLobbyFloor[0];
 
@@ -1212,10 +1247,18 @@ void handle_room_user_count_answer(NetResult res) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void handle_match_entry_answer(NetResult res) {
+void handle_match_entry_answer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (res.val == 0) {
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)
+        u16 num; /* SLUS_207.65 keeps the room number in a local of its own */
+
+        cnetGet_Room_LastRecvNumber(&num);
+        cnLBS_Get_MatchEntryJoinUser(num, D_0062E682, D_0062E684);
+#else
         cnetGet_Room_LastRecvNumber((u16 *)((u8 *)&res + 6));
         cnLBS_Get_MatchEntryJoinUser(res.unk6, D_0062E682, D_0062E684);
+#endif
     } else {
         D_0062E682[0] = 0;
         D_0062E684[0] = 0;
@@ -1228,7 +1271,8 @@ void handle_match_entry_answer(NetResult res) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void handle_room_name_answer(NetResult res) {
+void handle_room_name_answer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6) {
         s32 i = cnLbc_CheckInFloorOrder(2) - 1;
 
@@ -1248,7 +1292,8 @@ void cnLBS_Get_RoomJoinInfo(u16, u16 *, u16 *, u16 *, u16 *, u16 *);
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void handle_room_join_info_answer(NetResult res) {
+void handle_room_join_info_answer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6) {
         s32 i = cnLbc_CheckInFloorOrder(2) - 1;
 
@@ -1270,7 +1315,8 @@ void handle_room_join_info_answer(NetResult res) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void Room_TakeRulesAnswer(NetResult res) {
+void Room_TakeRulesAnswer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x15, 0x16)) {
         if (res.val == 0) {
             gNetFrontAwaitedRequest[0] = 0;
@@ -1288,7 +1334,8 @@ void Room_TakeRulesAnswer(NetResult res) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void RoomPropertyOn_OnResult(NetResult res) {
+void RoomPropertyOn_OnResult(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x16, 0x17)) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -1300,13 +1347,14 @@ void RoomPropertyOn_OnResult(NetResult res) {
     }
 }
 
-/* The server's answer to setting the room's property back to 0 (request 0x17; File 2 0x18), sent by func_005B2660
-   when the host closes the match's entry. Success goes on to the next part; a failure jumps to part 6 of the
-   joined-room screen.
+/* The server's answer to setting the room's property back to 0 (request 0x17; File 2 0x18), sent by
+   JoinedRoom_CancelMatchEntry when the host closes the match's entry. Success goes on to the next part; a failure jumps
+   to part 6 of the joined-room screen.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void RoomPropertyOff_OnResult(NetResult res) {
+void RoomPropertyOff_OnResult(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x17, 0x18)) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -1324,7 +1372,8 @@ void RoomPropertyOff_OnResult(NetResult res) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void Room_TakeLeaveAnswer(NetResult res) {
+void Room_TakeLeaveAnswer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x18, 0x19)) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -1350,7 +1399,8 @@ void Room_TakeLeaveAnswer(NetResult res) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void handle_timing_value_answer(NetResult res) {
+void handle_timing_value_answer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x20, 0x21)) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -1407,10 +1457,13 @@ void start_room_list_request(s8 *w) {
     switch (w[0xF]) {
     case 0:
         w[0xF]++;
-        w[0x974] = 0;
+        w[F2_WEST(0x974, 0x97C)] = 0;
         alloc_room_browser_rows();
         create_predefined_modal_text_callback(0x76);
         w[0x45A] = 1;
+#if defined(NETFRONT_REGIONAL)
+        ListRefresh_Stop(w);
+#endif
         break;
     case 1:
         w[0xF]++;
@@ -1443,7 +1496,7 @@ void start_room_list_request(s8 *w) {
         w[0xF]++;
         w[0x445] = 0;
         w[0x444] = 0;
-        w[0x94C] = 0;
+        w[NFU(0x94C)] = 0;
         alloc_room_browser_rows();
         create_predefined_modal_text_callback(0x76);
         break;
@@ -1474,7 +1527,8 @@ void Cnet_GetAnnexMember(u16, u8 *, u8 *, u8 *);
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void handle_plaza_list_answer(NetResult res) {
+void handle_plaza_list_answer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     s32 i;
     u8 *plaza;
 
@@ -1509,17 +1563,18 @@ void handle_plaza_list_answer(NetResult res) {
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void handle_room_member_names_answer(NetResult res) {
+void handle_room_member_names_answer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     s32 i;
     u8 *row;
     u8 *slot;
 
     if (gNetFront[0] != 6) {
-        memset(gRoomMembers, 0, 0xEA0);
+        memset(gRoomMembers, 0, F2_WEST(0xEA0, 0xEC0));
         if (res.val == 0) {
             row = (u8 *)(gScreenWorkMem[0] + 0xD8588);
             for (i = 0; i < 4; i++, row += 0x820) {
-                slot = (u8 *)gNetFront + i * 0x3A8;
+                slot = (u8 *)gNetFront + i * F2_WEST(0x3A8, 0x3B0);
                 Cnet_GetAnnexMember(i, slot + 0x2C24, slot + 0x2C2C, slot + 0x2C40);
                 memset(row, 0, 0x820);
                 strcpy((char *)row + 4, (char *)slot + 0x2C24);
@@ -1544,7 +1599,8 @@ void Lobby_CopyExplanation(u16, u8 *);
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
-void handle_lobby_list_answer(NetResult res) {
+void handle_lobby_list_answer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     s32 i;
     u8 *lobby;
 
@@ -1581,7 +1637,7 @@ void handle_lobby_list_answer(NetResult res) {
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
 void cycle_scenario_choices(u8 *w) {
-    s32 row = *(s16 *)(w + BY_GAME(0x520, 0x534));
+    s32 row = *(s16 *)(w + BY_GAME(NFU(0x520), NF2(0x534)));
     s32 tries;
 
     if (input_pressed(0x40004) != 0) {
@@ -1590,7 +1646,7 @@ void cycle_scenario_choices(u8 *w) {
         if (row < ROW_FIRST) {
             row = ROW_LAST;
         }
-        for (; *(s16 *)(w + BY_GAME(0x49E, 0x4B2) + row * 2) < 0;) {
+        for (; *(s16 *)(w + BY_GAME(NFU(0x49E), NF2(0x4B2)) + row * 2) < 0;) {
             if (--row < ROW_FIRST) {
                 row = ROW_LAST;
             }
@@ -1599,17 +1655,17 @@ void cycle_scenario_choices(u8 *w) {
                 break;
             }
         }
-        if (*(s16 *)(w + BY_GAME(0x520, 0x534)) != row) {
+        if (*(s16 *)(w + BY_GAME(NFU(0x520), NF2(0x534))) != row) {
             request_bank12_sound_by_event(0);
         }
-        *(s16 *)(w + BY_GAME(0x520, 0x534)) = row;
+        *(s16 *)(w + BY_GAME(NFU(0x520), NF2(0x534))) = row;
     } else if (input_pressed(0x80008) != 0) {
         row++;
         tries = 0;
         if (row > ROW_LAST) {
             row = ROW_FIRST;
         }
-        for (; *(s16 *)(w + BY_GAME(0x49E, 0x4B2) + row * 2) < 0;) {
+        for (; *(s16 *)(w + BY_GAME(NFU(0x49E), NF2(0x4B2)) + row * 2) < 0;) {
             if (++row > ROW_LAST) {
                 row = ROW_FIRST;
             }
@@ -1618,12 +1674,12 @@ void cycle_scenario_choices(u8 *w) {
                 break;
             }
         }
-        if (*(s16 *)(w + BY_GAME(0x520, 0x534)) != row) {
+        if (*(s16 *)(w + BY_GAME(NFU(0x520), NF2(0x534))) != row) {
             request_bank12_sound_by_event(0);
         }
-        *(s16 *)(w + BY_GAME(0x520, 0x534)) = row;
+        *(s16 *)(w + BY_GAME(NFU(0x520), NF2(0x534))) = row;
     }
-    *(s16 *)(w + 6) = ((s16 *)(w + BY_GAME(0x49E, 0x4B2)))[*(s16 *)(w + BY_GAME(0x520, 0x534))];
+    *(s16 *)(w + 6) = ((s16 *)(w + BY_GAME(NFU(0x49E), NF2(0x4B2))))[*(s16 *)(w + BY_GAME(NFU(0x520), NF2(0x534)))];
 }
 #undef ROW_FIRST
 #undef ROW_LAST
@@ -1634,7 +1690,8 @@ void cycle_scenario_choices(u8 *w) {
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release. */
-void handle_room_count_answer(NetResult res) {
+void handle_room_count_answer(NET_RES(res)) {
+    NET_RES_TAKE(res)
     if (gNetFront[0] != 6) {
         s32 id = gLobbyFloor[0];
 

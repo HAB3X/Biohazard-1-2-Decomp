@@ -6,15 +6,37 @@
 
 /* The commands a message gives its actors, and the actor they act on (game_flow/messages/message_actors_f*.c). */
 
-/* One of the loaded message's character entries (D_00360E80[i][7]): 0xFFFF in time means unused. */
+/* What one of a message's cast is (CastEntry.kind): how Msg_ReserveCharacters and Msg_PlaceCast get it. */
+enum CastKind {
+    CAST_CHARACTER = 0,     /* the character `param` names */
+    CAST_NPC = 1,           /* an NPC of model `param` */
+    CAST_ENEMY = 2,         /* an enemy: `param` is its type * 100 + its variant */
+    CAST_PLAYER = 3         /* one of the players in the message's room */
+};
+
+/* What one of a loaded message's cast is (D_00360E80[i][7]), or one of its things (D_00360AE0[i][2]): 0xFFFF in time
+   marks an entry not used. */
 typedef struct {
     u16 unk0;
     u16 time;           /* 0x02 */
-    s16 kind;           /* 0x04: 0 a character by id, 3 one of the players listed in the message */
-    s16 param;          /* 0x06: the character id (kind 0); 0 for the first free one (kind 3) */
-    u8 unk8[2];
-    s16 flag;           /* 0x0A */
-    u8 unkC[0x24 - 0xC];
+    union {
+        struct {
+            s16 kind;   /* 0x04: enum CastKind */
+            s16 param;  /* 0x06: which one (enum CastKind); for CAST_PLAYER, 0 the first free one */
+        };
+        s32 thingWord;  /* 0x04: (a thing's entry) goes into MsgThing.unk117C */
+    };
+    union {
+        struct {
+            u8 unk8[2];
+            s16 flag;   /* 0x0A: 0 the detailed model (form 1), 1 the other (form 0) */
+        };
+        s32 fileNumber; /* 0x08: (a thing's entry) the number in its texture's and model's file names */
+    };
+    u8 unkC[0x14 - 0xC];
+    s32 keepsSize;      /* 0x14: not 0: its size is not set to 1 */
+    s32 partsShown;     /* 0x18: a bit per model part that is drawn */
+    u8 unk1C[0x24 - 0x1C];
 } CastEntry;
 
 typedef union {

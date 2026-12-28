@@ -30,6 +30,14 @@ static inline void hang_from_jaws(DrawObjFull *o, Enemy *by, Vec3 *at) {
     o->pos[2] -= ACTOR_BONES(o)[2]->local[3][2];
 }
 
+
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
+extern f32 kOneTenth;
+#define JAWS_FLOOR_STEP kOneTenth
+#else
+#define JAWS_FLOOR_STEP 0.1f
+#endif
+
 /* Action 5, step 0x13: caught by a Gamma Hunter from the front. Runs once a frame while the character is held; the
    player sees it turn to the hunter, hang in its jaws while it bites, and be swallowed when the hunter says so
    (GRAB_KILL), or get away and drop to the floor or into the water. Nothing can hit it from anything else meanwhile.
@@ -192,7 +200,7 @@ void Char_HeldInJaws(DrawObjFull *o) {
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         ground = 0;
         if (o->inWater) {
-            floor = Coll_GetFloorHeight(o->pos, &ground, 0xFF) - 0.1f;
+            floor = Coll_GetFloorHeight(o->pos, &ground, 0xFF) - JAWS_FLOOR_STEP;
             if (ground == 2 || ground == 0) {
                 if (o->pos[1] + o->rootMove[1] < floor) {
                     o->act[2]++; /* on to the next piece */
@@ -210,7 +218,7 @@ void Char_HeldInJaws(DrawObjFull *o) {
                 }
             }
         } else {
-            floor = Coll_GetFloorHeight(o->pos, &ground, 0xFF) - 0.1f;
+            floor = Coll_GetFloorHeight(o->pos, &ground, 0xFF) - JAWS_FLOOR_STEP;
             if (o->pos[1] + o->rootMove[1] < floor) {
                 o->act[2]++; /* on to the next piece */
                 o->rootMove[1] = 0.0f;
@@ -449,7 +457,7 @@ void Char_HeldInLeapingJaws(DrawObjFull *o) {
         Actor_AdvanceMotionTracks(o, 1.0f); /* move the animation on by one frame */
         ground = 0;
         if (o->inWater) {
-            floor = Coll_GetFloorHeight(o->pos, &ground, 0xFF) - 0.1f;
+            floor = Coll_GetFloorHeight(o->pos, &ground, 0xFF) - JAWS_FLOOR_STEP;
             if (ground == 2 || ground == 0) {
                 if (o->pos[1] + o->rootMove[1] < floor) {
                     o->act[2]++; /* on to the next piece */
@@ -467,7 +475,7 @@ void Char_HeldInLeapingJaws(DrawObjFull *o) {
                 }
             }
         } else {
-            floor = Coll_GetFloorHeight(o->pos, &ground, 0xFF) - 0.1f;
+            floor = Coll_GetFloorHeight(o->pos, &ground, 0xFF) - JAWS_FLOOR_STEP;
             if (o->pos[1] + o->rootMove[1] < floor) {
                 o->act[2]++; /* on to the next piece */
                 o->rootMove[1] = 0.0f;

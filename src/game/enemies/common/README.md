@@ -14,9 +14,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
-### [actor_motion_by_layout_f2.c](actor_motion_by_layout_f2.c)
-
-**File 2 only.**
+### [actor_motion_by_layout.c](actor_motion_by_layout.c)
 
 | Function | What it does |
 |---|---|
@@ -89,6 +87,30 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_FallToFloorAction` | An enemy drops down to the floor |
 | `Enemy_ReappearAction` | An enemy that was killed comes back |
 
+### [enemy_run_knockbacks_f1.c](enemy_run_knockbacks_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_RunKnockbacks` | Runs an enemy's two knockbacks for a frame: a hit makes a body part jolt back, then ease straight again |
+
+### [enemy_run_knockbacks_f2.c](enemy_run_knockbacks_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_RunKnockbacks` | Runs an enemy's two knockbacks for a frame: a hit makes a body part jolt back, then ease straight again |
+
+### [enemy_update_all_f2.c](enemy_update_all_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_UpdateAll` | Runs every enemy that is there for a frame, keeps what is marked of its set, and turns it back when its time is over |
+
 ### [fall_fade_wait_f2.c](fall_fade_wait_f2.c)
 
 **File 2 only.**
@@ -104,8 +126,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Actor_CountDownMoveDistance` | Counts down the distance an enemy has left to move, by how far its animation moved it this frame |
-| `Model_RestoreBoneParts` | Gives each bone of an enemy's model back the number of the model part it belongs to, from the table gBonePartNumbers (36 bones, or 73 when the enemy's form is ... |
-| `Model_ClearBonePartsForMotion` | Clears the part number (EmBone.id, at 0xC6) of each bone of the model that one animation moves, so those bones are no longer tied to their model part ... |
 | `Actor_KeepMotion` | Keeps an enemy playing one animation: starts it (fading over 10 frames from the old one) if another is playing, otherwise moves it on by one frame |
 | `RustedRods_GetOwnerMotionCode` | Returns a code for the animation the Queen Leech is playing, for the rusted rods to copy: 3 for 0xD2, 4 for 0xD3, 2 for 0xD4, 5 for 0xCA, 0 for any other |
 
@@ -167,5 +187,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `SlidingModel_Run` | Runs the sliding model for one frame: it cannot be hit, then its current action runs (gSlidingModelActions) |
 | `SlidingModel_Init` | Action 0: sets the sliding model up, over two frames |
+
+### [spare_shapes_f1.c](spare_shapes_f1.c)
+
+**File 1 only.**
+
+### [spare_shapes_f2.c](spare_shapes_f2.c)
+
+**File 2 only.**
 
 Made by `tools/signs.py`.

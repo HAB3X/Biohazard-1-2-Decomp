@@ -162,8 +162,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Player_PutAwayHandItem` | For our own player only: notes that the item in hand was used: it records it as the item in use (useItem, with the player's number kept beside it) and sets the ... |
 | `Char_PickAimTarget` | Picks what a character aims at: the nearest enemy within its weapon's range (the weapon's range number in the weapon table gWeapons, times 100 game units) |
 
-Drafts that do not match the game yet: `Char_FindEnemyInView`.
-
 ### [character_contacts_update.c](character_contacts_update.c)
 
 | Function | What it does |
@@ -191,6 +189,14 @@ Drafts that do not match the game yet: `Char_FindEnemyInView`.
 | `tick_item_action_nine_task` | Task of a character using or handing over an item in the "use item" pose (step 36, 0x24, of action 1): puts the item above its holder ... |
 | `Render_ClearUpperMaskBit` | Clears bit 28 + n of the room grid's mask word (D_003938E8; one bit for each moving room part n) |
 | `Render_SetUpperMaskBit` | Sets bit 28 + n of the room grid's mask word (D_003938E8; one bit for each moving room part n) |
+
+### [code_entry_digits_f1.c](code_entry_digits_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `CodeEntry_EditDigitsAndRedrawLine` | One frame of entering the code: any arrow press plays the click (sound 0xB); up and down change the digit under the cursor (0 to `max`, wrapping round), left ... |
 
 ### [code_entry_menus_f1.c](code_entry_menus_f1.c)
 
@@ -254,6 +260,7 @@ Drafts that do not match the game yet: `Char_FindEnemyInView`.
 | `Task_HideTakenItem` | Each frame, keeps the item in the owner's hand hidden until the time is up or the owner stops taking it (motion 23), then shows it again and ends the task |
 | `Char_MoveCollSphere` | Moves a character's collision sphere with it, from where it was to where it is now, and pushes the character out of any wall it meets |
 | `register_hit_entry` | Adds a request (a, b) for a character to the queue of 32 that the game empties each frame |
+| `Zone_Trigger` | Sets off the trigger zone that somebody has stepped into |
 | `Zone_Contains` | Whether p stands in zone z: inside its outline (Polygon_ContainsPointInt) and between its bottom and up to 200 below its top |
 | `Item_SpawnSlotEffects` | Sets up the parts of a room item by its id (four ids have their own part numbers) |
 | `Char_StepAlwaysZero` | Always answers no (the entry of a step table that has nothing to do) |
@@ -264,19 +271,16 @@ Drafts that do not match the game yet: `Char_FindEnemyInView`.
 | `Coll_FindNearestTriHit` | Finds the nearest two-sided triangle hit along from..to in list, writing hit, normal, and kind |
 | `Char_StepDirectionalPose` | Evaluates all four directional pose track combinations and blends primary and secondary nodes |
 
-Drafts that do not match the game yet: `Zone_Trigger`.
-
 ### [collision_proxies_f2.c](collision_proxies_f2.c)
 
 **File 2 only.**
 
 | Function | What it does |
 |---|---|
+| `CollisionProxy_LoadRoomRecords` | Makes the room's zones from its zone data when the room loads |
 | `CollisionProxy_ClearTouch` | Switches the touched zone off (clears its "on" mark), so it does not act again until something switches it back on |
 | `Zone_StepShutterHitF2` | What a player does at a shutter or a lock zone they touch (entry 13 of the touch table D_006D6D00): at a shutter (kind 2) the player starts door action 42 ... |
 | `CollisionProxy_StartJobOnTouch` | When a player this machine controls touches the zone (entry 6 of the touch table D_006D6D40), it starts a job (a small task the game runs each frame) of kind 9 ... |
-
-Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
 
 ### [contact_effect_spawners.c](contact_effect_spawners.c)
 
@@ -308,6 +312,7 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
 | `Identity_F32` | Gives back v unchanged, for the same reason as Identity_S32 above (see Contact_SweepTrackedPoint's note) |
 | `Contact_SweepTrackedPoint` | Moves one hit point of an attack (a ball on the actor's body, or on one of its bones) from where it was last frame to where it is now, and tests that path: ... |
 | `Contact_SweepSegmentWithMargin` | Tests one hit line of an attack (a line of len game units from a point on the actor's body or a bone) against the room grid, the room's triangles and then the ... |
+| `Contact_SweepCone` | As Contact_SweepSegmentWithMargin for a cone: the room shortens it (and narrows it by as much) before the characters inside the cone are tested |
 
 ### [effect_and_shot_tasks_f1.c](effect_and_shot_tasks_f1.c)
 
@@ -316,8 +321,9 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
 | Function | What it does |
 |---|---|
 | `Pose_FallForward` | Per-frame task of a falling pose effect: the first step starts the fall (speed -2, the floor height under it); the second moves it forward by 1.5 times its ... |
+| `Crowd_DebugMoveFigure` | A debug tool the makers left in, for the crowd: outside an online game, the held pad bits 4/8 and 1/2 move the chosen figure 10 game units along x and z, a ... |
 | `Effect_SpawnAtTargetBone` | Starts effect 100 on the effect's target at a fixed offset turned by the target's yaw and carried by one of its bones (bone 14, or bone 21 when the target's ... |
-| `func_00547E10` | Plays the effect's start sound once, then casts a segment 30 units down from the given position; on the first hit it marks the effect and starts the splash ... |
+| `Effect_StartSplashOnFloorHit` | Plays the effect's start sound once, then casts a segment 30 units down from the given position; on the first hit it marks the effect and starts the splash ... |
 | `Effect_FollowHeldItemMuzzle` | Per-frame task: copies the held item's muzzle position and matrix each frame until the item is gone or its owner's flag 1 is set, then marks the effect done ... |
 | `Effect_UpdateOnJoint` | Refreshes the matrix an effect follows from a bone of its target, samples each of its parts into the part flags, then steps its two render counters by 2 |
 | `Char_PickFollowUpOrInterrupt` | Tells whether the character's action may move on: in step 2 or 5 a press of control 0x20 picks the next step (3 or 6 inside the motion's frame window, 10 or 11 ... |
@@ -358,7 +364,7 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
 | `Char_PlayShortMotionThenStandF2` | Plays a short motion of a character (the one named in the program's data at D_0023A7D0) with no blend, and starts a count of half a second on the character (15 ... |
 | `Char_WalkToDoorSpotThenPlayMotionF2` | Walks a character to its standing spot in front of a door (Char_StepToDoorSpot), then plays a short motion there (the one named in the program's data at ... |
 | `Effect_StartTurnedDelayed` | Starts effect 0x62 at a point, turned a random way about the up-down line, after life frames (30 a second), and scales it unless scale is 1 (full size) |
-| `Effect_SpawnFromRequest` | Starts the effects a request names at its point: kind 0 the group of effects that func_005B2C80 (not turned into C yet) starts, for life frames; kind 1 effects ... |
+| `Effect_SpawnFromRequest` | Starts the effects a request names at its point: kind 0 the group of effects that Door_SpawnSplinters (not turned into C yet) starts, for life frames; kind 1 ... |
 | `Effect_StartNearMatrixTowardCamera` | Starts effect 0x62 at a random point near a matrix's place (42 to 57 game units across, 109 to 140 up, turned with it), moved 30 game units toward the camera ... |
 | `Effect_StartThreeGroundEffects` | Starts three effects 1 game unit above the floor below a point near a character (0x28 with a random spin, 0x29 and 0x2A), all lying flat on the floor (turned a ... |
 | `ModelSlot_RaiseAlongCurve` | A task that lifts one of the room's models (a model slot) along a curve (D_0024A5F0 in the program's data: a list of keys, each a height in game units at a ... |
@@ -371,8 +377,7 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
 |---|---|
 | `Identity_U32` | Gives back v unchanged |
 | `Identity_S32` | Gives back v unchanged |
-| `Identity_F32` | Gives back v unchanged, for the same reason as Identity_S32 above |
-| `Effect_StartSplashOnFloorHit` | Part of an effect that falls (a File 2 routine not yet turned into C, func_00547AA0, calls it each frame): on its first frame it plays its start sound once ... |
+| `Effect_StartSplashOnFloorHit` | Part of an effect that falls (Effect_StepSplashPieces calls it each frame): on its first frame it plays its start sound once (the sound number the effect keeps ... |
 | `Effect_UpdateSpinParticle` | Moves a spinning particle one frame: it turns, its offset from its base point turns with the spin angle, moves by its speed and speeds up |
 | `update_camera_adjusted_effect` | The every-frame update of an effect whose parts lean toward the camera: on its first frame it shows at its offset; each frame it places its parts (the pieces ... |
 | `Enemy_RaiseEventFlagWhenTimeUp` | An enemy step (the fourth entry of a File 2 enemy's step table, D_007173F0; which enemy is not worked out yet) run every frame: nothing can hit the enemy, and ... |
@@ -450,8 +455,6 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
 | `Zone_StepShutterHit` | A zone's function, when a player touches a shutter or a lock (any other character is ignored) |
 | `Task_StepCamHeightCurve` | Each frame of the room camera's height-curve view (special view 5; Camera_AskForKind5View asks for it): after its wait, it raises or lowers the camera's eye ... |
 
-Drafts that do not match the game yet: `RoomCamera_UpdateOverride`.
-
 ### [empty_job_slots_f2.c](empty_job_slots_f2.c)
 
 **File 2 only.**
@@ -505,8 +508,6 @@ Drafts that do not match the game yet: `RoomCamera_UpdateOverride`.
 | `Enemy_GetScale` | Answers an enemy's size: the scale of its variant (each enemy type has several variants, its look and strength settings; this is the variant's size number, 1.0 ... |
 | `Enemy_StartReactionTimer` | When an enemy goes down or hides, starts its enemy set's timer: the time until the set acts again (for example a zombie getting back up), counted in steps of ... |
 | `Enemy_StartReactionTimerAtStep` | As Enemy_StartReactionTimer (the enemy set's timer, in steps of five seconds of game time), but it saves the given step (byte 0xB9E) in place of the current one |
-
-Drafts that do not match the game yet: `Enemy_RunKnockbacks`.
 
 ### [enter_steps_and_enemy_frames_f2.c](enter_steps_and_enemy_frames_f2.c)
 
@@ -580,6 +581,7 @@ Drafts that do not match the game yet: `Enemy_RunKnockbacks`.
 | `Enemy_PlayMotion2Step` | An enemy step: on its first frame it starts animation 2 (Enemy_PlayOrContinueMotion), then moves it on one frame each frame |
 | `Enemy_PlayOrContinueMotion` | Starts an animation for an enemy, blended in over 10 times gFrameStep (the game's frame step: 2 in normal play at 30 frames a second, so 20; 1 at 60 a second), ... |
 | `Enemy_RunFrameSavingPlace` | The every-frame update of enemy type 62 (not named yet; File 2's enemy update table gives it this function): nothing can hit it and it is not put on the floor; ... |
+| `Crowd_DebugMoveFigure` | Moves one figure of the crowd with the second controller, ten game units at a time, and shows where it is |
 
 ### [floor_effects_and_bone_points.c](floor_effects_and_bone_points.c)
 
@@ -618,6 +620,14 @@ Drafts that do not match the game yet: `Enemy_RunKnockbacks`.
 |---|---|
 | `Enemy_HideAndZeroHealth` | The set-up of one variant of enemy type 58 (File 1: variant 3, the last row of gEnemy58VariantInits; File 2: rows 0, 1 and 4 of D_0073F170): hides the enemy ... |
 
+### [integrate_type7_local_displacement_apply_two_f1.c](integrate_type7_local_displacement_apply_two_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Effect_UpdateLocalFlight` | Steps a kind-7 flying effect started by Effect_StartLocalFlight: integrates its local offset and velocity, tests wall and floor segment hits to bounce or ... |
+
 ### [item_and_owner_effects.c](item_and_owner_effects.c)
 
 | Function | What it does |
@@ -636,6 +646,14 @@ Drafts that do not match the game yet: `Enemy_RunKnockbacks`.
 |---|---|
 | `Item_FollowBoneBasis` | Keeps an item's model in a character's hand, every frame (Char_ShowHeldItem calls it) |
 | `Task_MoveItemAlongKeyCurves` | Jim's coin toss (character 2, Jim; item 0x193, his coin), File 1 |
+
+### [item_select_use_action_f1.c](item_select_use_action_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Item_SelectUseAction` | Chooses the character action (reload, melee, throw, heal or weapon use) for the held item and weapon flags, starts it and saves the action start |
 
 ### [item_use_and_interaction_jobs.c](item_use_and_interaction_jobs.c)
 
@@ -684,6 +702,7 @@ Drafts that do not match the game yet: `Enemy_RunKnockbacks`.
 | `write_record_position_flags` | The same for the position and two flag bytes, with event 0x4F |
 | `EnemySet_MoveToRoomAndTell` | In an online game, stores a position, room and flag in an enemy set that this machine runs, tells the other players (event 0x33) and brings the live enemy up ... |
 | `Enemy_AlignToFloorByType` | Sets an enemy upright on the floor below it and moves it, by a function of its own type (the licker, giant bee, giant spider and two more) |
+| `CodeInput_EditDigits` | Lets the player edit a four-digit code: up and down change the digit under the cursor (0 up to a limit, wrapping), left and right move the cursor, confirm ... |
 | `Job_SpawnEffectsOnPlayer` | Spawns a group of contact effects at a fixed place on the selected player's character and ends the job |
 | `Job_SetPlayerFlagAfterRandomDelay` | Waits for one of eight random times and then sets a player flag; a time of 0 ends the job without the flag |
 | `Job_SetStepOfOwnJob` | Sets the step of this machine's player's first active job of a kind that still runs that kind's own function |
@@ -704,7 +723,16 @@ Drafts that do not match the game yet: `Enemy_RunKnockbacks`.
 | `Actor_PlaceFromRoomData` | When the room matches, places the actor from the room data of the given kind, then stores the room id and refreshes the actor's room |
 | `Job_RandomizeEightFlags` | Picks one of 22 8-flag scenario presets (0x1F2..0x1F9), sets player flag 0x5E, and sets one of 0x20..0x23 |
 
-Drafts that do not match the game yet: `Map_AddTileSprite`, `CodeInput_EditDigits`, `Job_SpawnEffectOnRoomPlayers`.
+Drafts that do not match the game yet: `Map_AddTileSprite`.
+
+### [job_ask_three_choices_f1.c](job_ask_three_choices_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `MaskAnd` | The bits of w that m picks |
+| `Job_AskThreeChoicesThenReply` | The Hive (job 3 of its list, D_006D52D0): asks a question with three answers (message msg), with the room shown from the job's camera, while our player stands ... |
 
 ### [job_ask_to_use_item_f2.c](job_ask_to_use_item_f2.c)
 
@@ -716,11 +744,67 @@ Drafts that do not match the game yet: `Map_AddTileSprite`, `CodeInput_EditDigit
 | `EvFlag_IsSet` | Whether event flag n is set |
 | `Job_AskThenUseUpItem` | Asks the player; for a yes it sets its flag and uses up the item, for a no, or when its event flag is set already or the player is held, it takes its flags back |
 
+### [job_ask_yes_no_set_player_flag_f1.c](job_ask_yes_no_set_player_flag_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Job_AskYesNoSetPlayerFlag` | Below Freezing Point (job 3 of its list): asks our player a yes/no question (message args[4]) |
+
+### [job_claim_spot_and_queue_reaction_f1.c](job_claim_spot_and_queue_reaction_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Job_ClaimSpotAndBendToIt` | Our player claims spot args[0] of the room and, once it is theirs, walks to where it is (args[1]) and bends down to it |
+
 ### [job_spawn_effect_list_then_sound.c](job_spawn_effect_list_then_sound.c)
 
 | Function | What it does |
 |---|---|
 | `Job_SpawnEffectListThenSound` | Decisions, Decisions (job 18 of its list, D_00708230): starts an effect at a set spot (D_00708420) for each of the script's five numbers that is not 0 (each ... |
+
+### [job_spawn_effect_on_room_players_f1.c](job_spawn_effect_on_room_players_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Job_SpawnEffectOnRoomPlayers` | Every so often makes effect 0x1F at the head (model bone 21) of each player who is in the room on screen and still standing (none of the status bits 0x160: ... |
+
+### [job_watch_room_counter_with_bursts_a_f1.c](job_watch_room_counter_with_bursts_a_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Job_WatchRoomCounterWithBurstsA` | A job that watches one of the room's counters |
+
+### [job_watch_room_counter_with_bursts_b_f1.c](job_watch_room_counter_with_bursts_b_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Job_WatchRoomCounterWithBurstsB` | The same job as Job_WatchRoomCounterWithBurstsA with another set of effects, sounds and event flags (0x105 at 80, 0x104 at 0) |
+
+### [lift_menu_f1.c](lift_menu_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Job_RunLiftMenu` | The lift menu: it takes our player into the lift's zone (reaction 41), dims the models of the rooms not unlocked (player flags 0x10 to 0x15), shows message 0xE ... |
+
+### [lift_menu_seven_stops_f1.c](lift_menu_seven_stops_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Job_RunSevenStopLiftMenu` | The menu of the seven-stop lift, the same as Job_RunLiftMenu with seven stops (player flags 0x10 to 0x16): it ends at once if the room has changed since it ... |
 
 ### [light_puzzle_and_blink_jobs_f1.c](light_puzzle_and_blink_jobs_f1.c)
 
@@ -749,10 +833,11 @@ Drafts that do not match the game yet: `Map_AddTileSprite`, `CodeInput_EditDigit
 | `update_model_hierarchy` | Places every bone of a skeleton again, starting at its root bone (the first bone, which all others hang from) under the model's own place and turn in the world ... |
 | `walk_model_node_child` | Places a bone, then its children (the bones that hang from it) and the bones beside it under the same parent, one after another |
 | `IkMiddleBone_NoOp` | Does nothing: a leg chain's middle bone (the knee) is placed by the chain's first bone (solve_two_link_model_constraint) |
+| `solve_two_link_model_constraint` | Bends a two-bone limb (an arm or a leg) so its end reaches a target: the first bone turns toward the target and the limb folds at the middle joint by just ... |
+| `Ik_Vec3Add` | Adds two places |
+| `construct_two_link_constraint_frames` | Runs the route of a record of kind 0: y 0 starts it, y 1 moves it on |
 | `Char_PoseSkeletonWithFootIk` | Places a character's skeleton every frame and keeps its feet on the floor |
 | `Char_SetupLegIk` | Sets up the two leg chains of a character's model (bones 7 to 9 and 4 to 6), so the feet can follow the floor, with the knee hints 1 and -1 across ... |
-
-Drafts that do not match the game yet: `solve_two_link_model_constraint`, `construct_two_link_constraint_frames`.
 
 ### [model_component_parameters.c](model_component_parameters.c)
 
@@ -809,12 +894,12 @@ Drafts that do not match the game yet: `solve_two_link_model_constraint`, `const
 | `Enemy_SpawnEffect80OnBody` | Every fifth or sixth call (picked at random each time), makes effect 0x80 (128; what it looks like is not known yet) within 25 game units of one of ten parts ... |
 | `test_actor_below_surface_type81_query` | Answers 1 when the floor found from 200 game units above a character is water (floor kind 0x81) and the character is at or below it (under the water's ... |
 
-Drafts that do not match the game yet: `Char_ApplyMotionRef`.
-
 ### [not_sorted_yet.c](not_sorted_yet.c)
 
 | Function | What it does |
 |---|---|
+| `Char_FloorUnder` | Puts o's floor under the spot at, keeping o where it is |
+| `Vec_AddTo` |  |
 | `NoTagsLeft` | Answers 1 when no colour tags are left to change (`tags` is 0) |
 | `Identity_S32` | Gives back the number it is handed, unchanged |
 | `func_005426E0` | Each frame of an effect that rides on something that moves (a bone or a room part; the effect keeps a pointer to its place and turn): copies that place and ... |
@@ -837,7 +922,7 @@ Drafts that do not match the game yet: `Char_ApplyMotionRef`.
 | `Room_StartColourEffects` | When a room loads: makes a hidden worker for each of the room's colour records (D_003632F0) that runs its colour program (a list of colour changes over time, ... |
 | `RoomLight_UpdateEffect` | Each frame of a room light's effect (a glow, a beam, a lamp's halo), from RoomLight_StartEffect |
 | `func_00547F30` | Each frame of a burst piece from Effect_SpawnBurst72To75 (effects 0x72 to 0x75): runs the step it is in (its first step number) from its step table ... |
-| `func_005488B0` | The every-frame update of a room effect (func_00548520 makes them; what they look like is not known yet): runs the step it is in from the room-effect step ... |
+| `func_005488B0` | The every-frame update of a room effect (Effect_SpawnThrownLiquid makes them; what they look like is not known yet): runs the step it is in from the ... |
 | `func_005488D0` | Step 0 of a room effect (row 0 of the room-effect step table D_006D5480): moves it to step 1, hides it, slows its forward speed by a fifth for each count in ... |
 | `Player_StartGrabbed` | Reaction 0xC (Char_StartReaction runs it when an enemy grab queues it): sets the struggle count to 127 (the presses it takes to break free), turns on status ... |
 | `Player_GrabbedMash` | Every frame while an enemy holds the player: shakes the pad every 2 seconds (60 frames) and takes this frame's button presses off the struggle count; once a ... |
@@ -853,7 +938,7 @@ Drafts that do not match the game yet: `Char_ApplyMotionRef`.
 | `Char_StartAction2Step1OnControl` | A control check (each frame of a step, it may start another action from the player's buttons): answers 1 when the player's character steps into a zone or ... |
 | `Char_CanBreakOffAction` | The same check as Char_MayBreakOffAction, kept as a second copy in the game: answers 1 when the player's character steps into a zone or stops, or after the ... |
 | `Char_HasItem198` | Answers 1 when the character carries the wrench (item 0x198, ITEM_WRENCH) and that item still exists |
-| `func_0055F560` | Each frame of a burst piece made by spawn_table_counted_directional_type19_effect_burst_candidate: runs the step it is in from its step table jtbl_006D5BD8 |
+| `func_0055F560` | Each frame of a burst piece made by Effect_SpawnBurstForward: runs the step it is in from its step table jtbl_006D5BD8 |
 | `InteractionJob_ClaimItemSlot` | Step 1 of an interaction job (a job is a small piece of work the game runs for a character, step by step): asks to hold room thing `args[2]` for this character ... |
 | `Job_DigitsMatchCode` | Answers 1 when the four digits entered on a code lock (the task's bytes 0x14, 0x16, 0x18 and 0x1A) match the four of `code`, else 0 |
 | `display_at_most_two_indexed_resource` | Shows message `msg` of the loaded set of messages (the message pack, gMsgPack) as up to two lines at the bottom of the screen (x 0x50, y 0x17C and 0x198 ... |
@@ -877,10 +962,12 @@ Drafts that do not match the game yet: `Char_ApplyMotionRef`.
 | `collision_proxy_request_class_zero_actor` | What a zone of one kind does when touched (a zone is an invisible area of the room that does something): when the character that touched it is a player this ... |
 | `set_three_model_instance_scale_fields` | Sets the three numbers at 4, 8 and 0xC of the material (the surface look a model's faces use) of `o`'s model; the game uses them as a size across, up and along |
 | `create_delayed_sample_effect` | Makes effect 1, the contact effect (a hit spark or puff, from Effect_SpawnContactByKind), at `pos`, with look `variant`, riding on a copy of the place and turn ... |
+| `Effect_SpawnContactStyle` | Makes the contact effect of a style (0 to 8) at pos, following a copy of m when given: styles 3 and 7 are made by Effect_CreateOwnedByMode (modes 0 and 4); the ... |
 | `Eff_SpawnPlayerHitByFloor` | When player 1's shot or blow hits something (only for an owner whose kind, its player number, is 0): builds the direction the hit effect faces and makes the ... |
 | `Eff_StepSpinShrinkFade` | The wait step of a falling particle: when its wait (frames, 30 a second) runs out it shows it, moves it up to 7 game units at random each way, gives it a ... |
 | `Char_LerpBreathNodes` | Moves two bones of the character's model (24 and 26; which bones those are is not known yet: set_head_node_height_by_mode moves the same two) up or down for ... |
 | `Eff_SpawnAtItemSlotOffset` | Makes effect `resId` at the spot of place `slot` on a room item (the offset D_006D7DB0[slot], turned with the item; a room item is a thing lying in the room ... |
+| `Char_WalkOnThroughDoorway` | Walks on through a doorway: steps forward for the spot's walk-on distance (motion kind 0x44, 0xA for action 0x68), the model's root pulled back by what is left ... |
 | `Job_InitFourTargetPoses` | Step 1 of a pose job (D_006D5E70; the pose job is kind 12 of the job table of Outbreak and Hellfire), once: for args[0] 0x30, 0x31, 0x33 or 0x34 gives the ... |
 
 ### [not_sorted_yet_f1.c](not_sorted_yet_f1.c)
@@ -904,16 +991,14 @@ Drafts that do not match the game yet: `Char_ApplyMotionRef`.
 | `Job_RunLightPuzzleB` | The second 4 by 4 light puzzle (as Job_RunLightPuzzle, with other start patterns, other masks and other event flags): once world flag 0x4E is set (bit 0x4000 ... |
 | `EnemySet_ApplyToEnemy` | Loads an enemy set entry's state into its enemy when the entry moves room (EnemySet_MoveToRoomOnline, EnemySet_MoveToRoomAndTell) |
 
-Drafts that do not match the game yet: `Char_StepReadyWeapon`, `Shot_FlyStraightThenReplace`, `Zone_StartDoorWalkFromKind1`, `Effect_FillPieceFromTrack`, `CodeEntry_EditDigitsWithRedraw`, `CodeEntry_EditDigitsAndRedrawLine`, `CodeEntry_EditDigitsAndWriteGlyphs`.
-
 ### [not_sorted_yet_f2.c](not_sorted_yet_f2.c)
 
 **File 2 only.**
 
 | Function | What it does |
 |---|---|
-| `func_00545410` | One of the scenario's enemy set commands (EnemySet_RunScenarioOp runs it for an enemy set, a group of enemies the room places): for `x` 0 it starts the set's ... |
-| `func_005454A0` | The same code as func_00545410 (start an enemy set's route in one of two ways), a second copy that EnemySet_RunScenarioOp also uses for another of the ... |
+| `EnemySet_RunEndOfTheRoadOp` | The scenario End of the Road's own code for an enemy set (a group of enemies the room places) or an NPC that the scenario moves itself (EnemySet_RunScenarioOp ... |
+| `EnemySet_RunFlashbackOp` | The scenario Flashback's own code for an enemy set or an NPC it moves itself: a second copy of EnemySet_RunEndOfTheRoadOp |
 | `resolve_scenario_callback_pointer` | Answers entry `idx` of the playing scenario's list of room tasks (small functions a room script can start; one list each for End of the Road, Underbelly, ... |
 | `Effect_FreePartsAndSlotAF2` | The last step of an effect: lets go of its parts (the pieces it draws) and frees its place in the effect store |
 | `Effect_FreePartsAndSlotBF2` | The same last step as Effect_FreePartsAndSlotAF2 (copy B): lets go of the effect's parts and frees it |
@@ -958,7 +1043,7 @@ Drafts that do not match the game yet: `Char_StepReadyWeapon`, `Shot_FlyStraight
 | `Effect_FindByKind` | Answers the first effect of kind `kind` in File 2's list of live effects (D_0024AF94, the start of that list), or nothing (NULL) when there is none |
 | `Characters_StepMoveAll` | Every frame of play (Game_UpdateFrame): settles each of the eight players' characters and every computer-run character after its move (Char_SettleAfterMove: ... |
 | `Actor_ClearContactsAndQueueShape` | Every frame, for each enemy, computer character and player (the contacts update): clears the character's hits for the frame (damage, hit stop, touches and its ... |
-| `func_005B14E0` | Only calls Effect_SpawnWithFloorMark with 1.0 (by its other use in Task_StartTableEffect, a size or strength; not confirmed) |
+| `Effect_SpawnWithFloorMarkFullSize` | Starts the effect that leaves a mark on the floor (Effect_SpawnWithFloorMark) at its full size, 1.0 |
 | `Effect_SpawnWithCounter` | Makes effect `id` at offset `ofs` from the place and turn `m`, waiting `counter` frames before it shows (Effect_SpawnWithDelay) |
 | `Enemy_StepWithInterest10` | Action 1 of the crow (row 1 of its action table D_0071A160), every frame: updates its interest in the players (the last number passed on to ... |
 | `Char_StartAction3ByFlag` | Puts the character into action 3 (reeling from a hit), step 7 when its byte 0xBBD is set, else step 6 (which reactions those two steps are is not known yet) |
@@ -1023,6 +1108,7 @@ Drafts that do not match the game yet: `Char_StepReadyWeapon`, `Shot_FlyStraight
 
 | Function | What it does |
 |---|---|
+| `IsFlagged` | Says whether any bit of `mask` is on in the flag word `set` (the result is not 0 then) |
 | `PoseAt` | Returns a pointer to the pose stored in slot slot of a pose table |
 | `Job_FollowRoomCounterWithTwoTasks` | Follows one counter of the room: starts two child tasks, wakes them whenever the counter changes (the second one also sounds 0x8C), and when they are done sets ... |
 | `Job_DropRoomModelByChance` | Starts a child that lowers a room model |
@@ -1030,18 +1116,20 @@ Drafts that do not match the game yet: `Char_StepReadyWeapon`, `Shot_FlyStraight
 | `Zombie_StartAction3IfFlagZero` | When the flag is 0, puts the zombie in action 3, step 2 and makes it wait |
 | `GiantSpider_AlignAndMove` | Rebuilds the giant spider's up-direction alignment and applies its movement; in action 1, step 7 it first copies its position into its matrix |
 | `GiantSpider_StartAction1Step8` | Puts the giant spider in action 1, step 8 |
+| `Char_PlaceAtDoor` | Places a character on the last kind-0 zone of a category: on its room model's pose, moved by the zone's spot offset, facing the zone's way |
 | `Actor_PlaceFromScenarioRecord` | Places a character where the last kind-1 zone of a category says (position, facing, action and timer by the zone's own kind) and sets the zone's event flag; ... |
 | `Actor_PlaceAtSwitch` | As Actor_PlaceFromScenarioRecord, for a switch: a player takes its stand and motion by the kind of the zone; NPCs and enemies are put on the spot of a zone of ... |
 | `Task_SlideRoomModelAlongX` | Written this way so it rebuilds the original exactly; the game plays the same |
 | `Task_SlideRoomModelAlongY` | Written this way so it rebuilds the original exactly; the game plays the same |
+| `Job_MoveRoomLift` | Runs the lift of a puzzle room while a player is in room 62: it raises or lowers the room's models, and when its time is up sets its event flag and ends |
 | `Zone_StartKind1ForPlayer` | Starts the link between this actor and the player: closes the status menu, plays sound 184, stores the actor and the player in the zone of kind 1 with id 0, ... |
 | `Job_SpawnEffectTripleList` | Spawns the three-part effect at a table spot for each of the job's five numbers that is set (1 based), then ends the job |
 | `CodeEntry_DigitsMatch` | Tells whether four code digits match the four digits entered in the task |
 | `CodeEntry_WriteGlyphs` | Fills the four entries of the code menu's table: a mark that shows which digit is selected and the glyph of each digit |
 | `Job_PlaySoundWhenFlagSet` | A job that waits for event flag 15 (bit 0x8000 of word 0), plays sound 56 once and ends |
+| `CodeEntry_EditDigitsAndWriteGlyphs` | One frame of entering the code: a click on any arrow key; up and down turn the selected digit (0 to max, wrapping round), left and right move the selection (0 ... |
+| `Task_RunCodeEntryWithHint` | Runs the four-digit code lock of camera 9: asks first, lets the player enter the digits (with a hint when event flag 7 is set), then compares them with one of ... |
 | `Job_WalkPlayerOutOfRoom` | Job: walks our player out of this room |
-
-Drafts that do not match the game yet: `Job_WatchRoomCounterWithBurstsA`, `Job_WatchRoomCounterWithBurstsB`, `Job_MoveRoomLift`.
 
 ### [pose_launch_arc_f1.c](pose_launch_arc_f1.c)
 
@@ -1059,6 +1147,7 @@ Drafts that do not match the game yet: `Job_WatchRoomCounterWithBurstsA`, `Job_W
 | `Vec3_StepTowardIfClose` | Takes one step from a start point toward an end point, but only when the end is close |
 | `tick_falling_pose_work` | A thing an enemy throws that falls to the floor (shot kind 13; the code that throws it is still in assembly) |
 | `tick_upward_falling_pose_work` | Another thrown thing that falls to the floor (shot kind 16; the code that throws it is still in assembly) |
+| `Shot_UpdateThrownBottle` | Launches a thrown pose work along an arc chosen by its turn index (or its owner's counter when turn is 0xFF), attaches its contact descriptor, lands it on the ... |
 
 ### [prompt_jobs_and_helpers.c](prompt_jobs_and_helpers.c)
 
@@ -1070,6 +1159,7 @@ Drafts that do not match the game yet: `Job_WatchRoomCounterWithBurstsA`, `Job_W
 | `Char_FindItemPlaceForUse` | Finds which of a character's item places goes with a room item it wants to use, so a reload knows which item to take |
 | `Job_PlayModelCurvesOnCountdowns` | Below Freezing Point (job 16 of its list): moves two room models each time a countdown of the room goes down, and sets a flag when a countdown reaches 0 |
 | `Job_AskThenSetThreeFlags` | The Hive (job 10 of its list): a yes/no question (message args[0]) |
+| `Job_AskThenSwapCameras` | The Hive (job 9 of its list): shows the room from camera args[3] and asks a yes/no question (message args[1]) |
 | `Job_AskAllInRoomThenSetFlags` | The Hive (job 4 of its list): a yes/no question (message args[2]) |
 | `tick_selected_player_request8_message` | Below Freezing Point (job 1 of its list): a yes/no question (message args[4]; Yoko gets the next message, args[4] + 1) |
 | `Job_AskWithCameraThenText` | Below Freezing Point (job 4 of its list): shows the room from camera args[3] (unless it is 0xFF: no camera) and asks a yes/no question (message args[4]) |
@@ -1081,9 +1171,9 @@ Drafts that do not match the game yet: `Job_WatchRoomCounterWithBurstsA`, `Job_W
 | `Job_AskWithCameraThenFlag` | File 1 (job 0 of the list D_006D67A0, started by room script command 0xD1): shows the room from camera args[2] (unless it is 0xFF: no camera) and asks a yes/no ... |
 | `Job_AskWithCameraThenFlagBusy` | File 1 (job 1 of the list D_006D67A0, started by room script command 0xD1): the same question as job 0 (camera args[2], message args[4], yes sets event flag ... |
 | `tick_prompt_with_flag64_completion` | File 1 (job 2 of the list D_006D67A0, started by room script command 0xD1): shows the room from camera args[2] (unless 0xFF) and asks a yes/no question ... |
+| `Job_ClaimSpotAndHoldDoor` | Our player claims spot args[0] of the room and, once it is theirs, goes to a door (args[1]) and holds it: the spot's flag is set as they start and, when it is ... |
+| `select_hit_response_motion` | Picks the motion a character plays when hit: one at random from the four of its hit strength and side (dir 0 front, 1 back) that it has and did not play last ... |
 | `Job_StepRoom18VisitGate` | Below Freezing Point (job 6 of its list): an event that waits until the players have entered room 0x18 (room 24) as many times as the random set-up picked |
-
-Drafts that do not match the game yet: `Job_AskThenSwapCameras`, `Job_AskYesNoSetPlayerFlag`, `select_hit_response_motion`.
 
 ### [response_serial_and_break_off_check.c](response_serial_and_break_off_check.c)
 
@@ -1118,8 +1208,6 @@ Drafts that do not match the game yet: `Job_AskThenSwapCameras`, `Job_AskYesNoSe
 | `Job_SlideTwoDoorSlots` | The Hive (job 5 of its list, D_006D52D0, and of the list D_006D5300): slides two room models the script names (which two depend on the room; the task's name ... |
 | `Job_ReturnPlayerFromZone` | File 1, six rooms (job 11 of the list D_006D5300; Char_StartRequestWithNearbyActor also starts it): walks our player back out of an area of the room |
 
-Drafts that do not match the game yet: `Job_AskThreeChoicesThenReply`.
-
 ### [room_model_lift.c](room_model_lift.c)
 
 | Function | What it does |
@@ -1134,8 +1222,7 @@ Drafts that do not match the game yet: `Job_AskThreeChoicesThenReply`.
 | Function | What it does |
 |---|---|
 | `Job_RunThreePieces` | Decisions, Decisions (job 10 of its list, D_00708230): the puzzle of the three pieces |
-
-Drafts that do not match the game yet: `Job_RunDialPuzzle`.
+| `Job_RunDialPuzzle` | Decisions, Decisions (job 12 of its list, D_00708230): the puzzle of the dial |
 
 ### [room_puzzle_jobs_f2.c](room_puzzle_jobs_f2.c)
 
@@ -1199,6 +1286,14 @@ Drafts that do not match the game yet: `Job_RunDialPuzzle`.
 | `Timer_DrawGlyph` | Draws a glyph of the timer at one of its places in the given colour |
 | `Timer_DrawWhiteGlyph` | Draws one of the white glyphs at one of their places |
 
+### [sliding_model_push_f1.c](sliding_model_push_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `SlidingModel_PushActorsOut` | Pushes every registered character, NPC and enemy that touches the sliding model out of its floor rectangle, along the axis it is least far in on |
+
 ### [sliding_model_slide_back.c](sliding_model_slide_back.c)
 
 | Function | What it does |
@@ -1231,6 +1326,7 @@ Drafts that do not match the game yet: `Job_RunDialPuzzle`.
 |---|---|
 | `Task_SlideModelSlotKeyframes` | A small task that slides one room model across the room along a set path, in two moves with a wait between, so the player sees it slide one way and then on ... |
 | `Job_ReleaseCameraAndPlayerFlag` | Ends a job tidily: lets go of the room camera the job held (if it is still the one in use), frees our player to move again (reaction 0), clears the job's ... |
+| `Job_PickOneOfTwoModels` | Decisions, Decisions (one of its room jobs): a choice between two models of the room |
 | `Job_SpawnShotEffectAndLight` | Decisions, Decisions (job 14 of its list, D_00708230): at one of two set places (the script picks which), makes a shot (Shot_CreateFromItem, kind 2), effect ... |
 | `Job_TurnRoomModelsAndBack` | Decisions, Decisions (job 15 of its list, D_00708230): turns some of the room's models one way while they sink, then back while they rise, with the room seen ... |
 
@@ -1254,6 +1350,7 @@ Drafts that do not match the game yet: `Job_RunDialPuzzle`.
 | `RoomSound_ClearData` | Clears the room's sound data (its sound areas, its sounds from set places, and its echo) and sets the echo's depth to its starting mark (0x80000000, which ... |
 | `RoomSound_Load` | Reads the room's sound data f when a room is loaded: its sound areas (up to 32, each a box in the room with a sound number and a rank, the higher rank winning ... |
 | `Plane_IsPointInFront` | Answers 1 when point p is on the front side of a flat surface (a "plane"): the one through point q that faces the way n points; else 0 |
+| `SoundSource_BoxContainsPoint` | Answers 1 when point p, raised 10 game units, is inside sound area z's box (eight corners), testing it against each of the box's six faces in turn; 0 at the ... |
 | `RoomSound_FindAtPoint` | Answers the sound number of the room at a place: that of the highest-ranked sound area whose box holds the place, else the room's own number (also when no ... |
 | `Zone_FindKind1ById` | Finds the room's doorway zone (a zone of kind 1: an area of the room that leads somewhere else) with number id |
 | `Shot_ResetPool` | Empties the list of 64 shots (bullets, thrown things and other moving hits) and marks every place in it free to use |
@@ -1270,7 +1367,13 @@ Drafts that do not match the game yet: `Job_RunDialPuzzle`.
 | `SoundSlot_ResetPool` | Empties the list of 64 sound places (one for each sound playing from a thing in the room) and marks every place free to use |
 | `Sound_StartFromBank` | Plays sound number id from one of the game's three sound lists (table 0, 1 or 2: gSoundDefsMain, gSoundDefsSecond, gSoundDefsThird; which sounds each holds is ... |
 
-Drafts that do not match the game yet: `SoundSource_BoxContainsPoint`.
+### [timer_draw_f1.c](timer_draw_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Timer_Draw` | Draws the scenario's countdown on the screen: minutes, seconds and hundredths, from the script timer its job names (the job's third flag picks which of two), ... |
 
 ### [trigger_zones.c](trigger_zones.c)
 
@@ -1279,6 +1382,8 @@ Drafts that do not match the game yet: `SoundSource_BoxContainsPoint`.
 | `Zone_Free` | Gives a zone back: marks its place among the room's 128 zones free and takes it out of the room's list of zones, so it no longer reacts |
 | `Zone_IsNearCamera` | Answers 1 when a place, lifted 100 game units, is nearer the camera than the drawing distance picked by range (0 to 3: 20, 80, 180 or 300 game units), else 0 |
 | `Zone_Alloc` | Takes a free zone from the room's 128, clears it and adds it to the room's list of zones: as the newest when at is 0, else as the oldest |
+| `Zone_LoadRoomZones` | Makes the room's zones from its zone data when the room loads (the room loader calls it from its list of room parts, part 10) |
+| `create_type84_proxy` | For a door zone (kind 0), makes the zone of kind 0x84 a character must be in to use the door: the door's box turned into the door model's own frame, its two ... |
 | `create_inactive_type85_proxy` | For a kind-2 zone (a door a character touches), makes a helper zone of kind 0x85 that starts switched off: the same area, with its corners set 60 game units ... |
 | `Zone_ResetKind5` | Switches a message zone (kind 5) off and clears its settings: shown more than once again, no message, no flag, no characters with their own message, no run of ... |
 | `reproject_only_proxy_corners_one` | Was meant to move corners 1 and 2 of a lift or ladder zone (kind 6) with the zone's room model at room load (Zone_LoadRoomZones calls it) |
@@ -1287,13 +1392,12 @@ Drafts that do not match the game yet: `SoundSource_BoxContainsPoint`.
 | `create_active_type82_proxy` | Makes the zone of kind 0x82 on one side of a room object (side 0 or 1: which of the object's two sides is in the room's object data), where a player stands to ... |
 | `create_active_type83_proxy` | Makes the zone of kind 0x83 on top of a room object, where a player climbs onto it |
 | `Zone_RunKindCallback` | Runs what a zone does when a character steps into it: the step for its kind from the room's kinds 0 to 13 (a door, a message, a flag and the others), or for ... |
+| `Zone_SetFlagOnEntry` | The kind-3 zone handler: when a player steps in, sets the flag the zone names (its low 9 bits) for the players it is for |
 | `set_missing_session_flag` | Sets flag n if it is not set yet: when which is 0 an event flag (told to the other players), else a player flag of the first flag bank |
 | `Zone_GetKind6Value` | Looks through the room's lift and ladder zones (kind 6) for the first one with number id whose own kind of spot is 2 or 6 (what these two mean is not known ... |
 | `Zone_CreateKind86` | Makes a zone of kind 0x86 around the typewriter (where a player saves): a copy of the four corners in src, heights b (bottom) and c (top), switched on |
 | `Zone_PlaceActorAtSide` | Stands a character at one end of a lift or ladder, as Zone_PlaceActorAtLift does, and also sets which way it goes through: door action 0x10 at the low end (the ... |
 | `Zone_CheckLiftFloor` | Each frame while a character rides a lift or ladder, tells whether it has reached the end |
-
-Drafts that do not match the game yet: `Zone_LoadRoomZones`, `create_type84_proxy`, `Zone_SetFlagOnEntry`, `Zone_ShowMessageOnEntry`.
 
 ### [variant_e_motion_chain_f1.c](variant_e_motion_chain_f1.c)
 
@@ -1337,5 +1441,29 @@ Drafts that do not match the game yet: `Zone_LoadRoomZones`, `create_type84_prox
 |---|---|
 | `dispatch_first_proxy_outside_polygon` | Looks for the switched-on zone on top of room object number subKind (a zone of kind 0x83, where a player climbs onto the object) |
 | `find_fixed_interaction_pose` | Looks for the last doorway zone (kind 1) with number id; answers 1 when there is one, else 0 |
+
+### [zone_show_message_on_entry_f1.c](zone_show_message_on_entry_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Zone_ShowMessageOnEntry` | The step of a message zone (kind 5): when our own player steps in, shows the zone's message for 60 frames (2 seconds) |
+
+### [zone_start_door_walk_from_kind1_f1.c](zone_start_door_walk_from_kind1_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Zone_StartDoorWalkFromKind1` | Zone kind 1, run when a character stands in a door's zone (trigger_zones.c): hands it its door: the door's id, the move for the zone's kind (D_006D6D70), its ... |
+
+### [zone_start_reaction_on_touch_f1.c](zone_start_reaction_on_touch_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Zone_StartReactionOnTouch` | Decides how a player or enemy that touches a room object's zone (kinds 2, 4, 5 and 6; kind 3 does nothing) reacts: ladder or door route when motionKind is ... |
 
 Made by `tools/signs.py`.

@@ -83,7 +83,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Crow_AttackStep0` | Attack step 0 of the crow, the dive and peck: runs the piece it is in |
 | `Crow_AttackSetUp` | Attack piece 0 of the crow: clears its tilt, sets a half-second countdown, a climb of 4 game units a frame, and starts motion 9 (rising) |
-| `func_005B7A30` | Attack piece 1 of the crow: rises by its climb speed (its animation does not move it), turning toward its target |
+| `Crow_AttackClimb` | Attack piece 1 of the crow: it climbs before its dive, by the climb speed Crow_AttackSetUp gave it (unkD0; its motion does not move it), and turns toward its ... |
 | `func_005B7DE0` | Starts the crow pulling out of its dive: moves on to the next piece, stops it touching anything, sets a timer of 10 / frame step frames (5 frames at the normal ... |
 | `Crow_AttackStep1` | Attack step 1 of the crow, the dive that clings on: runs the piece it is in, the same six pieces as step 0 |
 | `Crow_PeckGrabbedPlayer` | Action 2, step 2: the crow clings to the character it dived on and pecks, as File 1's Crow_PeckGrabbedPlayer does (actions_f1.c has the pieces) |
@@ -161,6 +161,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `SetVector` | Sets the three parts of a direction or place (across, up, along: x, y and z) at once |
 | `Actor_BuildRotationFromTurns` | Builds the table of numbers (a rotation matrix) that turns things by three angles, given in 65536ths of a full turn (0x10000 is one turn) |
 
+### [crow_init_f1.c](crow_init_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `start_step` | Starts a step of an action, from its first part |
+| `Crow_Init` | Action 0 of the crow: sets it up as it appears, by what its enemy set remembers |
+
 ### [crow_motion_and_next_step.c](crow_motion_and_next_step.c)
 
 | Function | What it does |
@@ -198,6 +207,30 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Crow_StartF2` | Sets up a crow: its shapes and its first step: sitting, in the air, or dead when its set was |
 | `Crow_StartCopyF2` | As Crow_StartF2, for the second kind of crow |
+
+### [crow_step_fly_about_f2.c](crow_step_fly_about_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Crow_StepFlyAbout` | Flies about without a goal: turns now and then, stays at its height, and keeps clear of walls |
+
+### [crow_step_follow_target_f2.c](crow_step_follow_target_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Crow_StepFollowTarget` | Flies after its target, at the height of its head, until it is near enough to attack or has lost it |
+
+### [effect_spawn_falling_spinners_f1.c](effect_spawn_falling_spinners_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Crow_SpawnFeathers` | Scatters the crow's feathers around it |
 
 ### [perch_and_landing.c](perch_and_landing.c)
 

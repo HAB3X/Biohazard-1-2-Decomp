@@ -295,18 +295,19 @@ void Char_StepSingleShot(DrawObjFull *o) {
     }
 }
 
-/* Step 0x32: walks with the weapon drawn, follows the target with it, and fires, again and again with a weapon that
-   can.
-   match: a goto here, as the original jumps the same way.
+/* Walks with the weapon drawn: action 1, step 0x32. The aim follows its target as the character walks, and each shot
+   returns to the aim. A weapon that repeats goes on firing, a shot every four frames, for as long as the step stays in
+   its firing pieces. With nothing loaded it only makes a sound and the aim starts again (our own player and NPCs).
+   Pieces (act[2]): 0 starts and runs on into 10, which raises the aim; 11 holds it, and goes back to 10 when the aim
+   moves between up, level and down; 20 fires; 21 to 23 play the shot.
    Runs through a table of functions; no code calls it by name.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Char_StepAimWhileWalking(DrawObjFull *o) {
-    f32 speed;
     u32 flags;
     u16 style;
-    u8 height;
+    u8 oldHeight;
     u32 tracked;
     u8 ended;
 
@@ -322,8 +323,8 @@ void Char_StepAimWhileWalking(DrawObjFull *o) {
     o->weaponKind = Char_GetHeldWeaponKind(o);
     style = D_006E5945[(u16)o->weaponKind].kind;
     flags = gWeapons[(u16)o->weaponKind].flags;
-    tracked = flags & 2;
-    height = o->aimHeight;
+    tracked = flags & WEAPON_FOLLOWS_TARGET;
+    oldHeight = o->aimHeight;
     if (tracked) {
         if (o->aimPitch == 0) {
             o->aimHeight = 1;
@@ -339,16 +340,17 @@ void Char_StepAimWhileWalking(DrawObjFull *o) {
     case 0:
         o->act[2] = 10;
         o->motionKind = 0x80;
-        o->unkD10[0] = 1;
+        o->startingMotion = 1;
         Char_ClearStart(o);
         o->motionSpeed = 1.0f;
         o->flags &= ~0x800;
         o->motion = 0;
+        /* fallthrough */
     case 10:
         or_primary_motion_track_flags_82(o);
         if (tracked) {
-            func_005A7750(o, 2);
-            if (func_005A8320(o)) {
+            Char_StartAimPoseWhileWalking(o, 2);
+            if (Char_StepWalkWhileAiming(o)) {
                 advance_track_and_extract_motion(o, 0, 1.0f);
             }
         } else {
@@ -366,10 +368,10 @@ void Char_StepAimWhileWalking(DrawObjFull *o) {
             Actor_AdvanceMotionTracks(o, 1.0f);
         }
         Char_TurnRootMoveToStick(o);
-        func_005A8320(o);
+        Char_StepWalkWhileAiming(o);
         Char_StopAtTarget(o);
         Room_ClearUnusedScratch(o);
-        if (o->aimHeight != height) {
+        if (o->aimHeight != oldHeight) {
             o->act[2] = 10;
         }
         break;
@@ -379,10 +381,10 @@ void Char_StepAimWhileWalking(DrawObjFull *o) {
             o->act[2] = 10;
             return;
         }
-        o->unkD10[0] = 4;
+        o->startingMotion = 4;
         if (tracked) {
-            func_005A7750(o, 1);
-            if (flags & 8) {
+            Char_StartAimPoseWhileWalking(o, 1);
+            if (flags & WEAPON_REPEATS) {
                 Actor_SetTrackRestartMarks(o);
             }
             advance_track_and_extract_motion(o, 0, 1.0f);
@@ -396,44 +398,40 @@ void Char_StepAimWhileWalking(DrawObjFull *o) {
         break;
     case 21:
         if (tracked) {
-            speed = 1.0f;
-            ended = Char_AdvanceWithAimTrack((TrackedCharF2 *)o, speed);
+            ended = Char_AdvanceWithAimTrack((TrackedCharF2 *)o, 1.0f);
             advance_track_and_extract_motion(o, 0, 1.0f);
         } else {
-            speed = 1.0f;
-            ended = Actor_AdvanceMotionTracks(o, speed);
+            ended = Actor_AdvanceMotionTracks(o, 1.0f);
         }
         Char_TurnRootMoveToStick(o);
-        func_005A8320(o);
+        Char_StepWalkWhileAiming(o);
         Char_StopAtTarget(o);
         Room_ClearUnusedScratch(o);
+        /* match: the three firing pieces jump to one end; leaving the switch by break, 1 instruction more. */
         goto fire;
     case 22:
         o->act[2]++;
-        Char_StartWeaponKindMotion(o, 1);
-        speed = 1.0f;
-        ended = Char_AdvanceWithAimTrack((TrackedCharF2 *)o, speed);
+        Char_StartAimWalkMotion(o, 1);
+        ended = Char_AdvanceWithAimTrack((TrackedCharF2 *)o, 1.0f);
         goto fire;
     case 23:
-        speed = 1.0f;
-        ended = Char_AdvanceWithAimTrack((TrackedCharF2 *)o, speed);
+        ended = Char_AdvanceWithAimTrack((TrackedCharF2 *)o, 1.0f);
         advance_track_and_extract_motion(o, 0, 1.0f);
         goto fire;
     }
     return;
 fire:
-    if (!(flags & 8)) {
+    if (!(flags & WEAPON_REPEATS)) {
         if (ended == 1) {
-            o->motionSpeed = speed;
+            o->motionSpeed = 1.0f;
             o->act[2] = 10;
         }
     } else {
         if (ended == 1) {
+            /* match: a switch for one test; as an if, 3 instructions fewer. */
             switch (D_006E5945[(u16)o->weaponKind].kind) {
             case 8:
-                func_005A7750(o, 1);
-                break;
-            default:
+                Char_StartAimPoseWhileWalking(o, 1);
                 break;
             }
             o->act[2] = 21;

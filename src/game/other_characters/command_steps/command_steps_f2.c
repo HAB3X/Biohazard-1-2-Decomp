@@ -27,7 +27,7 @@ void func_006A55F0(Npc *n);
 void func_006A5660(Npc *n);
 void func_006A5630(Npc *n);
 void func_006A5610(Npc *n);
-void func_006A5620(Npc *n);
+void Npc79_WalkRoute(Npc *n);
 void func_006A5640(Npc *n);
 void func_006A5650(Npc *n);
 
@@ -70,7 +70,7 @@ void func_006A54C0(Npc *n) {
         func_006A5610(n);
         break;
     case 6:
-        func_006A5620(n);
+        Npc79_WalkRoute(n);
         break;
     case 7:
         func_006A5640(n);

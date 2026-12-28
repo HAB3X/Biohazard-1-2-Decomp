@@ -8,10 +8,11 @@
 #include "capcom/libc.h"
 #include "capcom/lobby_net.h"
 #include "entities_in_text_decls.h"
-
 #ifdef VERSION_F2
 #define check_special_character text_token_expand
 #define ENTITY_COUNT 9
+#elif defined(VERSION_F1_US)
+#define ENTITY_COUNT 9     /* US File 1 has File 2's nine */
 #else
 #define ENTITY_COUNT 5
 #endif
@@ -19,7 +20,7 @@
 
 char *gEntityNames[ENTITY_COUNT] = {
     "lt;", "gt;", "quot;", "amp;", "nbsp;",
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_US)  /* US File 1: the loop runs nine; its table is not checked yet */
     "#034;", "#34;", "#039;", "#39;",
 #endif
 };

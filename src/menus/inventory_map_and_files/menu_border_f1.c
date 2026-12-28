@@ -76,6 +76,10 @@ void draw_menu_border(void) {
     flSetRenderState(RS_ZWRITE, 1);
 }
 
+#ifdef VERSION_F1_US
+extern u8 gItemUseLineFormatUs[];
+#endif
+
 /* After an item has been given to or used on someone, shows a line with that character's name followed by one of two
    of the menu's help texts, centred near the bottom of the screen, for 3 seconds. The texts' words are not read yet.
    Runs when the player confirms on an item's give or use screen (run_item_confirm_screen_a and _b).
@@ -108,7 +112,13 @@ void show_item_use_message(u8 *o, u8 mode) {
     }
     /* Into the menu's line of text (D_00720890): a new line, then the name, then the text (pattern D_0070DC78). */
     if (mode == 0) {
+#ifdef VERSION_F1_US
+        /* The US text of this line starts with the words and ends with the name and a full stop. It has a format
+           of its own, in front of the shared one. */
+        sprintf(D_00720890, gItemUseLineFormatUs, get_inventory_action_help_text_unchecked(0x13), name);
+#else
         sprintf(D_00720890, D_0070DC78, name, get_inventory_action_help_text_unchecked(0x13));
+#endif
     } else {
         sprintf(D_00720890, D_0070DC78, name, get_inventory_action_help_text_unchecked(0x16));
     }

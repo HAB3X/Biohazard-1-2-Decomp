@@ -6,6 +6,6 @@
 
 /* File 2's own request that sends the player's short record; onReply gets the server's answer. Its file keeps Monster
    Hunter 2's types, so the callers see the reply function without its parameters. */
-s32 PersonalData_RequestSendF2(u8 *data, s32 len, void (*onReply)());
+s32 PersonalData_RequestSendF2();
 
 #endif

@@ -1,7 +1,7 @@
 // cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 2 ONLY | menus > inventory map and files > files_background_f2.c */
-/* File 2's menu background: how a sprite of it is put in the drawing packet, the strip of tabs, and the virus picture
-   with its drifting sparks. */
+/* File 2's menu background: how a sprite of it is put in the drawing packet, the strip of tabs, the panels of the item
+   page, and the virus picture with its drifting sparks. */
 
 #include "files_background_f2.h"
 
@@ -297,6 +297,162 @@ void draw_screen_tab_strip(void) {
     spr.y = 28;
     append_background_sprite(&spr);
     write_background_scroll_uv(bg, bg->tabUv[bg->uvSlot]);
+}
+
+/* Draws the panels of the item page: the moving stripes in the colour of the health, a panel for each player, the frame
+   round the chosen cell, and the list of what can be done with it. The number it gets is not used.
+   File 2 only. */
+void Menu_DrawItemPagePanels(s32 onlySpark) {
+    s32 j;
+    FileBgSprite *t;
+    s16 *place;
+    s32 k;
+    u8 *list;
+    s16 x;
+    s32 row;
+    s16 y;
+    s32 who;
+    s32 i;
+    u32 *clut;
+    FilesBackground *bg = gFilesBackground;
+    s32 level;
+    s32 bottom;
+    s32 n;
+    s32 left;
+    FileBgSprite spr;
+
+    t = D_00740700;
+    bottom = ((u8 *)gMenuPlayerHealth)[gGamePlayerNo[0]];
+    if (bottom > 3) {
+        return;
+    }
+    bg->unk7C += 0x18;
+    if (bg->unk7C >= 0x280) {
+        bg->unk7C = -0x30;
+    }
+    for (i = 0; i < 7; i++, t++) {
+        spr = *t;
+        if (i == 1) {
+            spr.v = (s16)bottom * 64;
+        }
+        if (i == 2) {
+            clut = bg->clut;
+            clut += 241;
+            for (j = 1; j < 16; j++) {
+                *clut = (*clut & 0xFF000000) | (D_00740660[bottom] & 0xFFFFFF);
+                clut++;
+            }
+            spr.x = bg->unk7C;
+        }
+        if (i >= 4) {
+            spr.color = D_00740650[bottom];
+        }
+        append_background_sprite(&spr);
+    }
+    k = 0;
+    spr = D_00740800;
+    spr.x += D_0073F9C0[k].x;
+    spr.y += D_0073F9C0[k].y;
+    if (gItemSelecting[0] == 1) {
+        spr.color = 0x19003000;
+    } else {
+        spr.color = 0x19300000;
+    }
+    append_background_sprite(&spr);
+    for (k++; k < 4; k++) {
+        i = gUiScreen->players[k];
+        if (i != 0xFF) {
+            spr = D_00740800;
+            spr.x += D_0073F9C0[k].x;
+            spr.y += D_0073F9C0[k].y;
+            if (8 == gUiScreen->itemCursor[i] && D_00720B80.boxOpen[i] == 1) {
+                spr.h *= 2;
+            }
+            spr.color = 0x19300000;
+            append_background_sprite(&spr);
+            if (i != gGamePlayerNo[0] && D_00720B80.boxOpen[i] == 0 && gPlayers[i].character == 6) {
+                spr.y += 0x62;
+                spr.color = 0x19003000;
+                append_background_sprite(&spr);
+            }
+        }
+    }
+    if (gItemSelecting[0] == 0) {
+        append_background_sprite(D_00740824);
+    }
+    for (i = 0; i < 4; i++) {
+        if (gUiScreen->players[i] == gUiScreen->sel) {
+            break;
+        }
+    }
+    place = D_0073FF60[i];
+    if (gItemPagePart[0] == 1 && gItemMessageShown[0] == 0) {
+        goto standard;
+    }
+    if (gItemMessageShown[0] != 0) {
+        goto other;
+    }
+    if (gBoxPickEnded[0] != 0) {
+        if (gUiScreen->sel == gGamePlayerNo[0] && gItemRequestRow[0] == 4) {
+            goto standard;
+        }
+        row = gItemRequestRow[0];
+        if (row % 2 != 0) {
+            place++;
+        }
+        y = D_0024A218[(u8)row / 2];
+        x = *place;
+        goto draw;
+    }
+    if (gItemMessageShown[0] == 0) {
+        goto popup;
+    }
+other:
+    row = gBoxTargetRow[0];
+    if (row == 4) {
+        goto standard;
+    }
+    if (row % 2 != 0) {
+        place++;
+    }
+    y = D_0024A218[(u8)row / 2];
+    x = *place;
+    goto draw;
+standard:
+    x = D_0024A220.x;
+    y = D_0024A220.y;
+draw:
+    spr = D_00740848[0];
+    spr.uvSlots = (void **)bg->tabUv;
+    spr.x = x;
+    spr.y = y;
+    append_background_sprite(&spr);
+    write_background_scroll_uv(bg, bg->tabUv[bg->uvSlot]);
+popup:
+    if (gItemPopupOpen[0] != 0) {
+        list = gItemActionLists[gItemPopupKind[0]];
+        if (list != NULL) {
+            spr = D_0074086C[0];
+            for (j = 0; *list != 0xFF; list++, j++) {
+                bottom = D_0073FB60[j].y + 3;
+                left = D_0073FB60[j].x + 7;
+                spr.x = D_0073FB60[j].x + 7;
+                spr.y = bottom;
+                append_background_sprite(&spr);
+                if (gItemChoice[0] == j) {
+                    spr = D_00740890[0];
+                    spr.uvSlots = (void **)bg->tabUv;
+                    spr.x = left;
+                    spr.y = bottom;
+                    append_background_sprite(&spr);
+                    write_background_scroll_uv(bg, bg->tabUv[bg->uvSlot]);
+                    spr = D_0074086C[0];
+                }
+            }
+        }
+    }
+    append_background_sprite(D_007408FC);
+    append_background_sprite(D_00740920);
 }
 
 /* Keeps spark i of the files screen's background inside its box (x 522 to 580, y 334 to 392 on screen): a spark

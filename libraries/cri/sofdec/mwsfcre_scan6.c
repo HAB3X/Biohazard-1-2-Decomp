@@ -29,7 +29,7 @@ extern SfdAdxCfg mwsfd_adxtpara;
 extern SfdCrePrm mwsfd_sfdmps_crepara;
 extern SfdCrePrm mwsfd_sfdmpv_crepara;
 extern SfdCrePrm mwsfd_vonlysfd_crepara;
-extern int mwsfd_packsize;
+int mwsfd_packsize = 2048;   /* the size of one unit read from a movie file */
 const char E2053002_not_enough_work[] = "E2053002: not enough work";
 const char E20010703C_mwPlyCreateSofdec_create_error[] = "E20010703C mwPlyCreateSofdec: create error";
 const char E20010703D_mwPlyCreateSofdec_set_errcb[] = "E20010703D mwPlyCreateSofdec: set errcb";

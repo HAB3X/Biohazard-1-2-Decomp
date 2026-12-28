@@ -12,6 +12,7 @@
 #include "uiscreen.h"
 #include "options.h"
 #include "enemy.h"
+#define TEXT_LENGTH(s) strlen(s)
 #include "actor_step.h"
 #include "gamedecl.h"
 #include "inventory_screens_f2.h"
@@ -39,12 +40,138 @@ s32 fptodp(f32 v);
 s32 strlen(void *s);
 void String_CopyInverted();
 
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+/* Draws the open file's text page: the title, the page counter, then the page body with its line breaks and the
+   <c0> and <c1> colour tags, and the arrows for the neighbouring pages.
+   SLES_515.89 and the US discs: the letters are one size in every language, and the body is walked to its end
+   mark.
+   Games: File 1 only.
+   Versions: The USA and PAL releases only. */
+void draw_file_text_page(void) {
+    /* match: the disc's code needs this order of the locals */
+#ifdef VERSION_F1_US
+    s32 chars;      /* the US discs count the letters, as the Japanese disc does */
+#endif
+    char line[256];
+    s32 ty;
+    char *dst;
+    s32 start;
+    u32 len;
+    s32 *entry;
+    s32 i;
+    s32 end;
+    u8 *base;
+    s32 x;
+    s32 n;
+    char *src;
+    char text[256];
+#ifdef VERSION_F1_US
+    s32 pos;
+#endif
+
+    base = D_0023BFB4;
+    entry = gUiScreen->pages;
+    for (i = 0; i < gUiScreen->page; i++) {
+        entry++;
+    }
+    if (i == gUiScreen->pageCount - 1) {
+        end = (s32)gUiScreen->bankEnd - (s32)base;
+    } else {
+        end = entry[1];
+    }
+    start = entry[0];
+    len = end - start;
+    if (len < 0x100) {
+        set_active_font_draw_order(-2);
+        set_active_font_packed_rgba(0x80808080);
+        set_active_font_palette_index(0);
+        set_font_square_size(0x14);
+        set_active_font_cursor_xy(0x8C, 0x9C);
+        sprintf(line, D_0070DDF8, gUiScreen->title);
+        draw_text_at_cursor(line);
+        set_font_square_size(0x14);
+        x = 0x1D8;
+        sprintf(line, D_0070DE00, gUiScreen->page + 1, gUiScreen->pageCount);
+        n = TEXT_LENGTH(line) - 3;
+        if (n > 0) {
+            x -= n * 10;
+        }
+        set_active_font_cursor_xy(x, 0x80);
+        draw_text_at_cursor(line);
+        memcpy(line, (u8 *)(start + (s32)base), len);   /* match: the offset is added first */
+        line[len] = 0;
+        set_font_square_size(0x14);
+        x = 0x82;
+        if (gOptions.language == 0) {
+            x = 0x8C;
+            ty = 0xB8;
+        } else {
+            ty = 0xB8;
+        }
+        String_CopyInverted(line, text);
+        set_active_font_cursor_xy(x, ty);
+        set_active_font_packed_rgba(0x80808080);
+#ifdef VERSION_F1_US
+        src = text;
+        line[0] = 0;
+        dst = line;
+        chars = strlen(src);
+        for (pos = 0; pos < chars; pos++) {
+#else
+        line[0] = 0;
+        dst = line;
+        src = text;
+        while (*src != 0) {
+#endif
+            if (*src == '\n') {
+                *dst = 0;
+                draw_text_at_cursor(line);
+                ty += 0x14;
+                set_active_font_cursor_xy(x, ty);
+                line[0] = 0;
+                dst = line;
+                src++;
+            } else if (*src == '<') {
+                if (src[1] == 'c' && src[3] == '>') {
+                    *dst = 0;
+                    draw_text_at_cursor(line);
+                    line[0] = 0;
+                    dst = line;
+                    if (src[2] == '0') {
+                        set_active_font_packed_rgba(0x80808080);
+                    } else {
+                        set_active_font_packed_rgba(0x80008000);
+                    }
+                    src += 4;
+                } else {
+                    *dst = *src;
+                    src++;
+                    dst++;
+                }
+            } else {
+                *dst = *src;
+                src++;
+                dst++;
+            }
+        }
+        *dst = 0;
+        draw_text_at_cursor(line);
+        if (gUiScreen->page != 0) {
+            draw_ui_sprites(D_006FF188, 1, -1);
+        }
+        if (gUiScreen->page != gUiScreen->pageCount - 1) {
+            draw_ui_sprites(D_006FF194, 1, -1);
+        }
+    }
+}
+#else
+
 /* Draws the open file's text page: the title, the page counter ("2/5"), then the page's text with its line breaks and
    colour tags (<c0> grey, <c1> green), and the arrows when there is a page before or after. Runs every frame while a
    file is open in the menu (draw_file_reader_page). Pages longer than 255 bytes (about 127 Japanese letters) are not
    drawn. The text is 20 dots a line in Japanese, 18 in other languages. Name: worked out from what it does.
    Games: File 1 only.
-   Versions: Japanese. */
+   Versions: Japanese; not in the USA and PAL releases. */
 void draw_file_text_page(void) {
     char line[256];
     char text[256];
@@ -173,6 +300,7 @@ void draw_file_text_page(void) {
         }
     }
 }
+#endif
 
 /* Draws the file list page each frame while it is up (draw_item_file_pages): the frame, then the open file (its icon
    and text page) when one is open (menu step 3), or else up to six file names from the scenario's file texts, from
@@ -295,7 +423,7 @@ void Inventory_DrawVirusPercent(void) {
         draw_ui_sprites(D_006FEDEC, 1, -1);
         /* The percentage as text, right-aligned in 6 places (14 pixels each). */
         sprintf(text, D_0070DE08, fptodp(Player_GetVirusPercent()));
-        len = strlen(text);
+        len = TEXT_LENGTH(text);
         x = 0x214;
         pad = 6 - len;
         if (pad > 0) {
@@ -404,6 +532,9 @@ void update_file_reader_page(void) {
             gUiScreen->unk3074 = 0;
             gUiScreen->unk3075 = 0;
             gUiScreen->row = 0;
+#ifdef VERSION_F1_PAL
+            *((u8 *)gUiScreen + MENU_AT(0x3077)) = 0xFF;    /* SLES_515.89: no file open yet */
+#endif
             gUiScreen->entryCount = (u8)count_found_files();
             gUiScreen->scroll = 0;
             menu->step++;
@@ -509,6 +640,11 @@ void update_file_reader_page(void) {
     }
 }
 
+#ifdef VERSION_F1_PAL
+extern s16 gListTabPlaces[];            /* 0x6F2AA0: the three tabs' x, then their widths */
+extern s16 gListTabLabelWidths[];       /* 0x6F2AB0: each tab's label width in each of the six languages */
+#endif
+
 /* Draws the special item list page each frame: the frame, then either the chosen item's name and description (menu step
    3) or up to six names from the scroll place with the selection bars on the chosen row, and the scroll arrows. Without
    the game's switch 0x5B (a developer setting), the list holds only the items found. Runs each frame while the page is
@@ -516,6 +652,18 @@ void update_file_reader_page(void) {
    Games: File 1 only.
    Versions: Japanese. */
 void draw_special_item_list_page(void) {
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
+    /* match: the disc's code needs this order of the locals */
+    UiSprite s;
+    UiSprite *q;
+    s32 id;
+    s32 count;
+    s32 k;
+    s32 i;
+    s32 j;
+    s16 *ys;
+    s16 *py;
+#else
     UiSprite s;
     UiSprite *q;
     s16 *py;
@@ -525,15 +673,47 @@ void draw_special_item_list_page(void) {
     s32 i;
     s32 j;
     s16 *ys;
+#endif
+#ifdef VERSION_F1_PAL
+    s16 *pw;
+    s16 *px;
+    s32 x;
+    s32 lang;
+    s16 *place;
+#endif
 
     set_font_square_size(0x14);
     set_active_font_packed_rgba(0x80808080);
     q = D_006FEAD0;
     count = count_sprites(q) - 1;
+#ifdef VERSION_F1_PAL
+    /* SLES_515.89 draws the frame piece by piece: every second piece is a tab's label, which it centres in the
+       tab for the chosen language. */
+    i = 0;
+    pw = &s.w;
+    px = &s.x;
+    for (; i < count; i++) {
+        s = *q;
+        q++;
+        if (i % 2 != 0) {
+            k = i / 2;
+            lang = gOptions.language;
+            place = &gListTabPlaces[k];
+            x = place[0];
+            x += (0x50 - gListTabLabelWidths[lang + k * 6]) / 2;
+            *pw = place[3];
+            *px = x;
+        }
+        draw_ui_sprites(&s, 1, -1);
+    }
+    s = *q;
+    *px = D_0023B20A;
+#else
     draw_ui_sprites(q, count, -1);
     q += count;
     s = *q;
     s.x = D_0023B20A;
+#endif
     draw_ui_sprites(&s, 1, -1);
     draw_ui_sprites(D_006FF060, count_sprites(D_006FF060), -1);
     /* An item is open: its name and description. */
@@ -588,3 +768,5 @@ void draw_special_item_list_page(void) {
     flSetRenderState(RS_ZWRITE, 1);
     set_blend_mode(4, 5);
 }
+
+u8 D_0070DDF8[7] = "\201u%s\201v";   /* 「%s」: the title in quotation marks */

@@ -5,6 +5,12 @@
 #include "common.h"
 #include "game_player_types.h"
 
+typedef struct {
+    void *anim;
+    void *root;
+    f32 *bones;
+} DoorModelAnim;
+
 s32 Char_TakeMotionChange(DrawObjFull *o);
 void Char_ClearStart(DrawObjFull *o);
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
@@ -22,4 +28,7 @@ extern s16 D_0048AE50[]; /* its value */
 extern s16 gClaimCounts[];
 void route_claim_slot_owner_timer_update(u8 a, u8 b, u8 c, s16 d);
 
+s32 flCalcTransVelocity(f32 t0, f32 t1, f32 *out, void *b);
+extern s16 D_006E77E0[];
+extern f32 D_006E76F0[][4][6];
 #endif

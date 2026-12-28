@@ -140,3 +140,10 @@ void Effect_PlaceOnOwnerJoint(Obj250L *e) {
     e->draw = Effect_DrawQueuedPart;
     Effect_UpdateParts(e);
 }
+
+#ifndef VERSION_F2
+/* How far in front of its owner's joint the effect sits.
+   Games: File 1 only.
+   Versions: Japanese. */
+Vec3 D_006D81C8 = { 0.0f, 0.0f, 15.0f };
+#endif

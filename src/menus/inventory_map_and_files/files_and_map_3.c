@@ -32,6 +32,10 @@
 #include "files_and_map_3_decls.h"
 #include "ctrl_bits.h"
 
+/* Used by the US and PAL code below only. */
+s32 func_0034B080();
+extern u8 gSuspendedFile[];     /* 0x323B0D on v1.01: the suspended game's file plus 1, 0 for none */
+
 extern MapState gMapScreen;
 
 
@@ -120,29 +124,6 @@ s32 project_integer_world_xz(MapView *view, s32 x, s32 z, f32 *out) {
     return 1;
 }
 
-#ifdef VERSION_F1
-/* Writes the drawing commands for one picture of an item message (64 bytes of commands: which picture, then two
-   corners, each with the place on the picture sheet it shows) and gives where the commands end. In: uv, when given,
-   gets where the sheet places go. Runs when the menu's background picture is drawn (append_background_sprite).
-   Name: worked out from what it does (first given by a fan's label list).
-   Games: File 1 only.
-   Versions: Japanese. */
-void *append_sprite_geometry(u8 *p, s32 *s, void **uv) {
-    ((u64 *)p)[0] = 0x8001 | ((u64)0x64000000 << 32);
-    ((u64 *)p)[1] = 0x535310;
-    ((u64 *)p)[2] = 0x156;
-    ((u64 *)p)[3] = (u32)s[9];
-    if (uv != NULL) {
-        *uv = p + 0x20;
-    }
-    ((u64 *)p)[4] = (s64)(s[4] + 8) | ((s64)(s[5] + 8) << 16);
-    ((u64 *)p)[5] = ((u64)(u32)s[8] << 32) | (s[0] | ((s64)s[1] << 16));
-    ((u64 *)p)[6] = (s64)(s[6] + 8) | ((s64)(s[7] + 8) << 16);
-    ((u64 *)p)[7] = ((u64)(u32)s[8] << 32) | (s[2] | ((s64)s[3] << 16));
-    return p + 0x40;
-}
-#endif
-
 /* Finds the map's index-th group of door marks (the doors the map draws for a room). With countOut: gives the group's
    marks and how many there are. Without:
    marks every mark of the group as seen and gives NULL. NULL also when the map is not loaded or the group is not there.
@@ -191,31 +172,31 @@ void *get_or_mark_marker_group(s32 index, s32 *countOut) {
     return NULL;
 }
 
-/* The draft below: the same 89 instructions; 52 words differ only in register choice: the loop counters and
-   temporaries sit in other registers (a0/v0 instead of a1/v1) and the zero of the count starts in another slot. */
-#ifdef NON_MATCHING
-
+#ifdef VERSION_F1
+#pragma push
+/* match: with this pass off the count of groups, which nothing uses, keeps its register as in the original */
+#pragma opt_dead_assignments off
 /* Marks a room as seen on the map (reloading the map first when it is loaded) and marks every door mark of the room's
-   groups. Out: how many groups the room has. Runs when the player enters a room, once it has loaded
-   (Room_FinishLoading); the room then shows on the map.
+   groups. Runs when the player enters a room, once it has loaded (Room_FinishLoading); the room then shows on the map.
+   match: it gives nothing back, although its declaration says it gives a number; with a "return" the registers differ.
    Name: worked out from what it does (first given by a fan's label list).
-   Games: Both games.
+   Games: File 1 only.
    Versions: Japanese. */
 s32 mark_room_seen(s32 room) {
-    s32 groups[16];
     s32 i;
-    s32 used;
-    s32 j;
-    s32 idx;
-    MarkerGroup *g;
     MarkerEntry *e;
+    s32 used;
     s32 k;
     MarkerTable *tab;
+    MarkerGroup *g;
+    s32 idx;
+    s32 groups[16];
+    s32 count;
+    s32 j;
 
-    /* Note the room as seen, then list its groups (up to 16, -1 for none). */
     reload_map_if_loaded();
-    tab = gMapData;
     used = 0;
+    tab = gMapData;
     if (gMapData[0].loaded != 0) {
         tab->admitted[room] = 1;
         for (i = 15; i >= 0; i--) {
@@ -227,18 +208,18 @@ s32 mark_room_seen(s32 room) {
                 used++;
             }
         }
-        /* For each group: step to it and mark its marks (a group starting with -1 has none). */
         for (k = 0; k < 16; k++) {
             idx = groups[k];
             if (idx != -1) {
                 g = tab->groups;
                 for (j = 0; j < idx; j++) {
-                    g = (MarkerGroup *)(g->entries + g->count);
+                    g = (MarkerGroup *)((s32)g->entries + g->count * 8);
                 }
                 if (g < tab->end) {
                     e = g->entries;
+                    count = g->count;
                     if (e != NULL && *(s16 *)e != -1) {
-                        for (j = 0; j < g->count; j++) {
+                        for (j = 0; j < count; j++) {
                             e->marked = 1;
                             e++;
                         }
@@ -247,8 +228,8 @@ s32 mark_room_seen(s32 room) {
             }
         }
     }
-    return used;
 }
+#pragma pop
 #endif
 
 /* Draws the current message as subtitles. When the game runs it: each frame while a message shows. The speaker's text
@@ -368,7 +349,7 @@ void load_storage_cells(StorageOwner *owner) {
    cell's mark 2) with the same id, or the same item twice among recovery medicine, hemostat, antidote, large recovery
    medicine, antivirus and large antivirus (0x136, 0x137, 0x13A to 0x13D), the coloured bottles (0x9C to 0x9F; File 2
    also the empty bottle, 0x9B) and the firebomb (0x72). Out: 1 yes, 0 no (also when b is empty). The item screen's
-   code asks when the player puts one item on another (func_006B4C70, not named yet).
+   code asks when the player puts one item on another (Menu_DrawItemPageText).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -980,6 +961,13 @@ void deactivate_type_four_position_records(void) {
         }
     }
 }
+#ifdef VERSION_F1_PAL
+#define ADJUST_LIMIT 16
+#define ADJUST_X_STEP 2
+#else
+#define ADJUST_LIMIT 10
+#define ADJUST_X_STEP 1
+#endif
 
 /* Runs one frame of the in-game OPTIONS page. When the game runs it: each frame while the page is open. Up and down
    move between the rows; left and right change the row's setting at once (with a click sound). Rows: 0 button layout (A
@@ -1174,11 +1162,11 @@ void update_options_screen(void) {
             break;
         case 6:
             /* The screen's place left-right (-10 to 10). */
-            if ((buttons & CTRL_MENU_RIGHT) && gOptions.adjustX < 10) {
+            if ((buttons & CTRL_MENU_RIGHT) && gOptions.adjustX < ADJUST_LIMIT) {
                 gOptions.adjustX++;
                 set_screen_adjust(gOptions.adjustX, gOptions.adjustY);
                 request_bank_zero_sound_event_two();
-            } else if ((buttons & CTRL_MENU_LEFT) && gOptions.adjustX > -10) {
+            } else if ((buttons & CTRL_MENU_LEFT) && gOptions.adjustX > -ADJUST_LIMIT) {
                 gOptions.adjustX--;
                 set_screen_adjust(gOptions.adjustX, gOptions.adjustY);
                 request_bank_zero_sound_event_two();
@@ -1186,11 +1174,11 @@ void update_options_screen(void) {
             break;
         case 7:
             /* Up-down (-10 to 10, in steps of 2). */
-            if ((buttons & CTRL_MENU_RIGHT) && gOptions.adjustY < 10) {
+            if ((buttons & CTRL_MENU_RIGHT) && gOptions.adjustY < ADJUST_LIMIT) {
                 gOptions.adjustY += 2;
                 set_screen_adjust(gOptions.adjustX, gOptions.adjustY);
                 request_bank_zero_sound_event_two();
-            } else if ((buttons & CTRL_MENU_LEFT) && gOptions.adjustY > -10) {
+            } else if ((buttons & CTRL_MENU_LEFT) && gOptions.adjustY > -ADJUST_LIMIT) {
                 gOptions.adjustY -= 2;
                 set_screen_adjust(gOptions.adjustX, gOptions.adjustY);
                 request_bank_zero_sound_event_two();
@@ -1348,6 +1336,9 @@ void SuspendScreen_Run(void) {
             gGame.mapLoaded = 0;
             request_bank_zero_sound_event_zero();
             gHasSuspendedGame[0] = 1;
+#ifdef VERSION_F1_US
+            gSuspendedFile[0] = func_0034B080(gOptionsScenario[0]) + 1;     /* the US discs note which file */
+#endif
             menu->autosave = gAutosaveOn[0];
             Card_SetUpScreen(3, 1);
             menu->step++;
@@ -1384,6 +1375,9 @@ void SuspendScreen_Run(void) {
             break;
         }
         gHasSuspendedGame[0] = 0;
+#ifdef VERSION_F1_US
+        gSuspendedFile[0] = 0;
+#endif
         menu->step = 0;
         break;
     case 3:

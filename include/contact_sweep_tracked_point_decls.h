@@ -7,6 +7,19 @@
 #include "thing.h"
 #include "contact_basis.h"
 
+typedef struct {
+    f32 from[3];        /* 0x00 */
+    f32 dir[3];         /* 0x0C */
+    u16 spread;         /* 0x18: how wide it opens at its end */
+    u16 len;            /* 0x1A */
+    u16 bone;           /* 0x1C */
+} SegConeDef;
+
+typedef struct {
+    s32 kind;           /* 0x00 */
+    SegConeDef *seg;    /* 0x04 */
+} SegConeHolder;
+
 
 
 

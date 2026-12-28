@@ -28,6 +28,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `RoomItems_DrawAll` | Draws every item model in the room, once a frame (the chain of item things from gLastItemObj; the types named Effect here are item things) |
 
+### [request_take_item_from_zone_f1.c](request_take_item_from_zone_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `request_take_item_from_zone` | Sets the pending pick-up and its height band on the character in an item spot |
+
 ### [room_items.c](room_items.c)
 
 | Function | What it does |
@@ -73,8 +81,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `RoomItem_DrawLit` | Draws one item model that RoomItems_DrawAll queued by camera distance, lit by the two lights nearest it |
 | `Item_StartDelayedUpdate` | Starts an item object for model id that appears only after a wait (activate_delayed_item_at_zero counts it down) |
 | `rebind_room_item_to_id` | Changes the model an item object shows to model id: the function that moves it each frame (picked by the item row's kind from the table D_006D5C30) and the ... |
-
-Drafts that do not match the game yet: `request_take_item_from_zone`.
 
 ### [room_items_f2.c](room_items_f2.c)
 

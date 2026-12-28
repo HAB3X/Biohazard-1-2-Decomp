@@ -47,7 +47,7 @@ void _cnet_RecvFromLbs_AnswerLogOut(void) {
             res.val = -1;
             __cnet_Recv_ServerMessage();
         }
-        __cnetSub_Return_BgProcess(res, 1, 0);
+        __cnetSub_Return_BgProcess(CNET_RES_PASS(res), 1, 0);
     }
 }
 
@@ -69,7 +69,7 @@ void _cnet_RecvFromLbs_AnswerShutDown(void) {
             res.val = -1;
             __cnet_Recv_ServerMessage();
         }
-        __cnetSub_Return_BgProcess(res, 1, 0);
+        __cnetSub_Return_BgProcess(CNET_RES_PASS(res), 1, 0);
     }
 }
 

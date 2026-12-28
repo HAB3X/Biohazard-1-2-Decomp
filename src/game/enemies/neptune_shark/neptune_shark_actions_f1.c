@@ -25,12 +25,6 @@
 #include "gamma_hunter.h"
 #include "capcom/lobby_a.h"
 
-/* Two waits the shark counts down each frame, in its own part of its record (Enemy names these places otherwise). */
-typedef struct {
-    u8 pad0[0xCE4];
-    s16 cool0; /* the wait before it may turn round again (Neptune_SwimAndSpotTarget sets it, as unkCE4) */
-    s16 cool1; /* a second wait (what sets it is not known yet) */
-} CoolView;
 extern void (*D_006FC480[])(Thing *t);
 extern void (*D_006FC4A0[])(Thing *t);
 f32 Enemy_GetPlayerDistance(Thing *t, s8 p);
@@ -38,11 +32,6 @@ void Neptune_ForceDepth(u8 *o);
 extern void (*jtbl_006FC4C0[])(Thing *t);
 extern void (*jtbl_006FC4D0[])(Thing *t);
 extern u8 gFrameStep;
-/* The first of those two waits again, under another name. */
-typedef struct {
-    u8 pad0[0xCE4];
-    s16 wait;
-} ActionsTimerView;
 extern void (*D_0023B0A0[2])(Thing *);
 extern void (*jtbl_006FC4E0[])(Thing *);
 
@@ -104,18 +93,16 @@ void Neptune_Update(Thing *t) {
         memset(t->vel, 0, 0xC); /* no movement this frame (its speed: three numbers, 12 bytes) */
     }
     Neptune_ForceDepth((u8 *)t); /* back to the surface height if nothing changed that */
-    /* Count its two waits down to 0, one a frame (30 a second). Code note: the writes name the waits by their places
-       (0xCE4, 0xCE6), not cool0 and cool1, so the rebuilt code is the same (match: the writes go through the places'
-       offsets; with the names the compiler builds different code). */
-    if (((CoolView *)t)->cool0 > 0) {
-        FIELD(t, s16, 0xCE4) = ((CoolView *)t)->cool0 - 1;
+    /* Count its two waits down to 0, one a frame (30 a second). */
+    if (t->moveWait > 0) {
+        t->moveWait--;
     } else {
-        FIELD(t, s16, 0xCE4) = 0;
+        t->moveWait = 0;
     }
-    if (((CoolView *)t)->cool1 > 0) {
-        FIELD(t, s16, 0xCE6) = ((CoolView *)t)->cool1 - 1;
+    if (t->secondWait > 0) {
+        t->secondWait--;
     } else {
-        FIELD(t, s16, 0xCE6) = 0;
+        t->secondWait = 0;
     }
     Enemy_AddToHittableList(t); /* put it on this frame's list of things that can be hit */
     Neptune_SendActionOnline(t); /* (online) tell the other players if the action changed */
@@ -145,12 +132,12 @@ void Neptune_Attack(Thing *t) {
 
 /* Attack, step 0: the leap of the hidden shark.
 
-   What the player sees: the shark bursts up out of the water, flies across, turns round and sinks again. x is its
-   place across the pool: the walkway side is probably past x = 500 (Neptune_PickStartPosition starts it at 450).
-   When the game runs it: once a frame in action 2, step 0.
+   What the player sees: the shark bursts up out of the water, flies across, turns round and sinks again. x is its place
+   across the pool: it starts at 450 (Neptune_PickStartPosition) and leaps once it has swum past 500. When the game runs
+   it: once a frame in action 2, step 0.
    In: t, the shark. Out: nothing.
 
-   The pieces, by the number in o->act[2]:
+   The pieces, by the number in act[2]:
         0xFF, 0  appear at the deep position with the swimming animation
         1        swim until past x = 500; then the leap animation (5), at the surface
         2        play the leap to its end; then one of the two turn animations (2 or 3)
@@ -164,8 +151,6 @@ void Neptune_Attack(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void Neptune_LeapStep(Thing *t) {
-    ActionsTimerView *tv = (ActionsTimerView *)t;
-
     switch (t->act[2]) {
     case 0xFF:
         t->act[2] = 0;
@@ -178,58 +163,57 @@ void Neptune_LeapStep(Thing *t) {
         t->visible = 1; /* drawn */
         Actor_StartFollowEffect(t, 1); /* the splash that follows the shark */
         t->pos[1] = -1380.0f; /* its deep position, 100 below the surface */
-        /* Swim (row 0; D_006FC5D4 holds the game's number for it), unless it is swimming already. */
+        /* Swim (row 0; D_006FC5D4 holds the game's number for it), unless it is swimming already; 10 is the frames each
+           new motion is blended in over. */
         if (D_006FC5D4[0] != (u16)t->layers[0].motion) {
-            Neptune_StartMotion(t, 0, 0xA, 0, 0.0f);
+            Neptune_StartMotion(t, 0, 10, 0, 0.0f);
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         if (!(t->pos[0] <= 500.0f)) {
             t->act[2]++; /* on to the next piece */
             t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
             t->act[3] = 2;
             t->pos[1] = -1280.0f;
-            Neptune_StartMotion(t, 5, 0xA, 0, 0.0f);
+            Neptune_StartMotion(t, 5, 10, 0, 0.0f);
         }
         break;
     case 2:
         t->noHitTimer = NO_HIT_FOREVER; /* nothing can hit it */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
-            Neptune_StartMotion(t, (gGamePlayFrames[0] & 1) + 2, 0xA, 0, 0.0f);
+            Neptune_StartMotion(t, (gGamePlayFrames[0] & 1) + 2, 10, 0, 0.0f);
             Actor_ClearTrackRestartMarks(t);
         }
         break;
     case 3:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             t->rot[1] ^= 0x8000; /* face the other way (half a turn) */
             Neptune_StartMotion(t, 0, 0, 0, 0.0f);
         }
         break;
     case 4:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         t->pos[0] -= 1.0f;
         if (t->pos[0] < 250.0f) {
             t->act[2]++; /* on to the next piece */
-            /* Its own up-and-down speed (kept at 0xCDC in its data): 6 game units a frame down. unkD0, the change
-               in speed each frame, is 0. */
-            FIELD(t, f32, 0xCDC) = -6.0f;
-            t->unkD0 = 0.0f;
+            t->riseSpeed = -6.0f; /* 6 game units a frame down */
+            t->accel[1] = 0.0f;
         }
         break;
     case 5:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
-        t->pos[1] += FIELD(t, f32, 0xCDC);
-        t->vel[1] += t->unkD0;
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
+        t->pos[1] += t->riseSpeed;
+        t->vel[1] += t->accel[1];
         if (t->pos[1] <= -1380.0f) {
             Neptune_ResetForNextAttack(t);
             /* The wait before the next attack, which Neptune_Update counts down once a frame: 120 / gFrameStep (120
                60ths of a second: 2 seconds), plus 0 to 63 frames at random that are not halved (up to about 2
                seconds more at 30 a second). */
-            tv->wait = 0x78 / gFrameStep;
-            tv->wait += (s16)(random_number(1) & 0x3F);
+            t->moveWait = 120 / gFrameStep;
+            t->moveWait += (s16)(random_number(1) & 0x3F);
         }
         break;
     }
@@ -237,12 +221,12 @@ void Neptune_LeapStep(Thing *t) {
     switch (t->act[3]) {
     case 0:
         t->act[3]++;
-        FIELD(t, f32, 0xCDC) = 10.0f;
-        t->unkD0 = 0.0f;
+        t->riseSpeed = 10.0f;
+        t->accel[1] = 0.0f;
         break;
     case 1:
-        t->pos[1] += FIELD(t, f32, 0xCDC);
-        t->vel[1] += t->unkD0;
+        t->pos[1] += t->riseSpeed;
+        t->vel[1] += t->accel[1];
         if (!(t->pos[1] < -1280.0f)) {
             t->act[3]++;
             t->pos[1] = -1280.0f;

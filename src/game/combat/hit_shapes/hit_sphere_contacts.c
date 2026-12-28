@@ -11,17 +11,6 @@
 
 /* The things held to be hit this frame. */
 
-/* A wall the players can't pass while it is on (push_players_behind_wall in hit_shapes.c). */
-typedef struct {
-    u8 on;              /* 0x0 */
-    u8 kind;            /* 0x1: 0 is the only one */
-    u8 unk2[2];
-    DrawObjFull *obj;   /* 0x4 */
-} PushWall;
-
-
-
-
 #ifndef VERSION_F2   /* File 2 has its own copy of this function */
 #endif
 

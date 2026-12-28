@@ -272,3 +272,7 @@ void RoomSlots_Blink(NetWidget *w) {
     w->colour &= 0xFFFFFF;
     w->colour |= (u32)a << 24;
 }
+
+/* Texts this file uses. */
+char D_005FD340[] = "%s%s";
+char D_005FD348[] = "\207]%02d";   /* Ⅹ%02d: number sign and two digits */

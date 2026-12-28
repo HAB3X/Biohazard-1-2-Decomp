@@ -21,4 +21,11 @@ void Player_ClearFrameCounterD2C(DrawObjFull *o);
 void Net_ReportHit(DrawObjFull *o);
 void Knockback_StartRandomPair(u8 *pairs, Knock *slots);
 void *memset(void *p, s32 c, u32 n);
+
+extern u32 D_006DE7F0[];
+extern u32 D_006DE830[];
+extern u32 D_006DE870[];
+extern u32 D_006DE8C0[];
+extern u32 D_006DE910[];
+
 #endif

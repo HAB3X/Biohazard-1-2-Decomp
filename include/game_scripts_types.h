@@ -3,6 +3,7 @@
 #define GAME_SCRIPTS_TYPES_H
 
 #include "common.h"
+#include "job.h"
 
 typedef struct {
     s16 player; /* 0x00: the player's slot */
@@ -32,5 +33,11 @@ typedef struct ResNode {
     u16 c;
 } ResNode;
 
+
+typedef struct {
+    s32 unk0;
+    Job *j;
+    void (*fn)(Job *j);
+} JobHook;
 
 #endif

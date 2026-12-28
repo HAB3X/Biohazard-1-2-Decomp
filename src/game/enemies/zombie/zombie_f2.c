@@ -814,7 +814,7 @@ void Enemy45_ComeOutOfDoor(ActorD *a) {
 }
 
 /* Action 10 of a type 45 enemy, coming back into the room: runs its current step (jtbl_0071CD20): 0
-   Zombie_ReturnThroughDoor, 1 Enemy45_ReturnWalking, 2 Zombie_AppearAndRoute.
+   Zombie_ReturnThroughDoor, 1 Enemy45_ReturnWalking, 2 Enemy45_ReturnByMotion.
    Runs every frame a type 45 enemy is in action 10 (row 10 of D_0071CC50).
    Name: ours, from what it does; the number is its address (a better one is still to come).
    Games: File 2 only.
@@ -971,27 +971,24 @@ void Enemy45_MoveThroughDoor(ActorD *a, s8 node, s32 x) {
     Enemy45_SetStep(a, 5, 1);
 }
 
-#ifdef NON_MATCHING   /* 18 instructions against 19, 16 differ: the original sets the result before it tests the step */
 /* 1 when a type 45 enemy is in its light-hit reaction (action 3, step 0) and the new hit is harder than light
    (hitStrength 1 or 2); else 0.
-   Called by the code at address 0x5E9250 (still in assembly), which answers a hit on it.
-   Code note: a draft, not matched yet: the original sets its answer before it tests the step (18 instructions
-   against 19), so the game builds from the original's assembly.
+   Called by the code that answers a hit on it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 s32 Enemy45_IsStrongerHit(ActorD *a) {
-    if (a->act[0] == 3) {
-        if (a->act[1] == 1) {
-            return 0;
-        }
-        if (a->act[1] == 0) {
-            return a->hitStrength > 0;
-        }
+    switch (a->act[0]) {
+    case 3:
+        break;
+    default:
+        return 0;
     }
-    return 0;
+    if (a->act[1] == 1 || a->act[1] != 0) {
+        return 0;
+    }
+    return a->hitStrength > 0;
 }
-#endif
 
 /* 1 when the enemy has no health left and its enemy set says it comes back (respawn 1): it will fade out and come
    back at a respawn point instead of lying where it fell.

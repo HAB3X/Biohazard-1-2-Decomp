@@ -53,7 +53,7 @@ void GammaHunter_GetUpTurnedStep(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GammaHunter_ChooseAction(t);
         } else if (!(t->layers[0].frame <= 80.0f)) {
             r = 2;
@@ -83,7 +83,7 @@ void GammaHunter_CollapseStep(Thing *t) {
         GammaHunter_PlayMotion(t, 0x2D, 0.0f);
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GammaHunter_StartAction(t, 4, 0);
         }
         break;
@@ -128,13 +128,13 @@ void GammaHunter_LieDownAgainStep(Thing *t) {
         if (n < 0) {
             GammaHunter_StartAction(t, 4, 4);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
         if (gEnemySetTimer[t->set] == 0xFF) {
             GammaHunter_StartAction(t, 4, 4);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 2;
@@ -167,7 +167,7 @@ void GammaHunter_GetUpStep(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GammaHunter_ChooseAction(t);
         } else if (!(t->layers[0].frame <= 80.0f)) {
             r = 2;
@@ -216,13 +216,13 @@ void GammaHunter_LieDownLastStep(Thing *t) {
         if (n < 0) {
             GammaHunter_StartAction(t, 4, 7);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 2:
         if (gEnemySetTimer[t->set] == 0xFF) {
             GammaHunter_StartAction(t, 4, 7);
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         break;
     case 5:
         t->act[2] = 2;
@@ -252,7 +252,7 @@ void GammaHunter_GetUpLastStep(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             GammaHunter_ChooseAction(t);
         }
         break;

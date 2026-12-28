@@ -4,6 +4,6 @@
 
 #include "common.h"
 
-void func_0062CF10(DrawObjFull *o, u8 item);
+void Char_FireHeldWeapon(DrawObjFull *o, u8 item);
 
 #endif

@@ -496,3 +496,6 @@ void Html_PopFont(void) {
     }
     Html_SetCharWidths(bold);
 }
+
+/* A text this file uses. */
+const char gHtmlMapNoSrc[] = "";

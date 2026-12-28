@@ -7,6 +7,7 @@
    Versions: Japanese. */
 
 #include "common.h"
+#include "script_args.h"
 #include "world_state.h"
 #include "ver.h"
 #include "gamedecl.h"
@@ -28,6 +29,9 @@
 #include "neptune_shark.h"
 #include "hit_shapes_decls.h"
 #include "game_enemies_alpha_hunter_decls.h"
+
+/* Used by the US and PAL code below only. */
+extern s16 D_0048B5B0[][0x80];
 
 void Claim_RequestOrRelease(u32 i, u8 take, u32 value);
 void *ItemPlace_PutBack(s32 place, s32 a);
@@ -118,7 +122,7 @@ typedef struct {
     s16 timer; /* 0xD56 */
 } TimerView;
 
-extern DrawObjFull *D_0023C028;   /* the target */
+extern DrawObjFull *gScriptedThanatosTarget;   /* the target */
 
 extern s16 D_0070951C[];
 extern s16 D_0070958E[];
@@ -199,9 +203,9 @@ s32 script_op_condition_predicate_equals_one(u32 *args) {
    Versions: Japanese. */
 s32 script_op_set_type_one_packed_parameter(u32 *args) {
     ZoneRec *a;
-    u32 id = args[0];
-    u32 hi = args[1];
-    u32 lo = args[2];
+    u32 id = SCR_NEXT(args, 0);
+    u32 hi = SCR_NEXT(args, 1);
+    u32 lo = SCR_NEXT(args, 2);
 
     if (gFreeZoneCount == 0x80) {
         return 0;
@@ -252,9 +256,9 @@ s32 Script_SetDoorValue(u32 *args) {
     s32 id;
     s32 sub;
 
-    id = args[0];
-    v = args[1];
-    sub = args[2];
+    id = SCR_NEXT(args, 0);
+    v = SCR_NEXT(args, 1);
+    sub = SCR_NEXT(args, 2);
     if (gFreeZoneCount == 0x80) {
         return 0;
     }
@@ -379,9 +383,9 @@ s32 Script_DisableZonesGroupA(u32 *args) {
    Versions: Japanese. */
 s32 Script_SetDoorValueAndByte(u32 *args) {
     ZoneRec *a;
-    s32 id = args[0];
-    s32 v = args[1];
-    u8 b = args[2];
+    s32 id = SCR_NEXT(args, 0);
+    s32 v = SCR_NEXT(args, 1);
+    u8 b = SCR_NEXT(args, 2);
 
     if (gFreeZoneCount == 0x80) {
         return 0;
@@ -652,10 +656,10 @@ s32 Script_PlaySoundAtPosition(u32 *args) {
 
     task = create_callback_task(NULL, Sound_StepPositional);
     if (task != NULL) {
-        task->id = args[0];
-        task->x = (f32)args[1];
-        task->y = (f32)args[2];
-        task->z = (f32)args[3];
+        task->id = SCR_NEXT(args, 0);
+        task->x = (f32)SCR_NEXT(args, 1);
+        task->y = (f32)SCR_NEXT(args, 2);
+        task->z = (f32)SCR_NEXT(args, 3);
     }
     return 0;
 }
@@ -810,7 +814,7 @@ s32 script_op_store_global_word_49f784(u32 *args) {
    Versions: Japanese. */
 s32 script_op_create_linked_task_type_five(u32 *args) {
     void *cb;
-    u8 id = args[0];
+    u8 id = SCR_NEXT(args, 0);
     LinkedTask *t;
 
     if ((cb = resolve_scenario_callback_pointer(id)) == NULL) {
@@ -825,8 +829,8 @@ s32 script_op_create_linked_task_type_five(u32 *args) {
     t->unk18 = 0;
     t->unk3 = id;
     t->unk28 = 0;
-    t->unk4 = args[1];
-    t->unk5 = args[2];
+    t->unk4 = SCR_NEXT(args, 1);
+    t->unk5 = SCR_NEXT(args, 2);
     t->callback = cb;
     return 0;
 }
@@ -1045,17 +1049,38 @@ s32 Script_ShowTimedText(u16 *args) {
     TimedText_ShowMode0WithPriority(args[0], 0x3C, 1);
     return 0;
 }
+#ifdef VERSION_F2_PAL
+/* The PAL build reads the list into locals through a stepping copy of its pointer.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+s32 script_op_store_banked_halfword_4ba420(u32 *args) {
+    u32 *q = args;
+    u32 a0;
+    u32 a1;
+    u32 a2;
+
+    a0 = args[0];
+    a1 = args[1];
+    q++;
+    q++;
+    a2 = q[0];
+
+    D_0048B5B0[a0][a1] = a2;
+    return 0;
+}
+#else
 
 /* Room script op 0x140: sets place args[1] of area list args[0] to args[2]. The world state keeps a few lists with one
    number per room (an "area" number; the enemy set code and the leech-man op compare these numbers between
    rooms). Returns 0 (the script goes on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 2's PAL release. */
 s32 script_op_store_banked_halfword_4ba420(u32 *args) {
     gWorldState.area[args[0]][args[1]] = args[2];
     return 0;
 }
+#endif
 
 /* Room script op 0x165: switches enemy group args[0] off: it clears the group's mark in the world state's list of
    switched-on enemy groups (gWorldState.setFlags; the same place as gEnemyGroupsGone). When the room's enemies are
@@ -1166,7 +1191,7 @@ void Enemy_StepTurnToPoint(Thing *t) {
 }
 
 /* Action 2 of the room script's Thanatos: runs this frame's sub-step from his list of action-2 steps (by act[1]; his
-   hit reactions and attacks) and counts down a timer of his (frames, by 1 each frame at 30 a second). While the timer
+   attacks) and counts down a timer of his (frames, by 1 each frame at 30 a second). While the timer
    runs, nothing can hit him.
    Name: worked out from what it does.
    Games: Both games.
@@ -1195,7 +1220,8 @@ void Enemy_RunActionWithTimer(Thing *t) {
    Games: Both games.
    Versions: Japanese. */
 s32 Enemy_IsTargetClose(Thing *t) {
-    if ((((u32)(D_0023C028->condition - 2) <= 1U) || FIELD(t, u8, VER(0xD6B, 0xD87)) != 0) && t->targetDist <= 200.0f) {
+    if ((((u32)(gScriptedThanatosTarget->condition - 2) <= 1U) || FIELD(t, u8, VER(0xD6B, 0xD87)) != 0) &&
+        t->targetDist <= 200.0f) {
         return 1;
     }
     if (t->targetDist <= 150.0f) {

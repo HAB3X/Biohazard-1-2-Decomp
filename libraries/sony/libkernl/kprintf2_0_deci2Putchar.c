@@ -10,7 +10,7 @@
 #include "sdk/libkernl.h"
 #define DECI2_LINE_MAX 128
 
-extern int count;
+int count = 0;
 
 extern char linebuf[DECI2_LINE_MAX];
 

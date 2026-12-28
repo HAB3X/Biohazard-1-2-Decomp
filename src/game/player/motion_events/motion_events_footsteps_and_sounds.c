@@ -47,7 +47,7 @@
 
 void request_actor_sound_or_class1_remap(DrawObjFull *o, u16 se);
 void Sound_StartFromBank(DrawObjFull *o, u8 a, s32 b);
-void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
+void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, u16 b, s32 c, f32 speed);
 
 /* MotEvent_Footstep: Mot stands for motion.
    File 1's footstep event: the step sound of kind se (play_footstep_sound: 0 and 1 the left and right foot, 2 to 4
@@ -220,92 +220,6 @@ void MotEvent_Attack(s32 frame, DrawObjFull *o, s32 what, s32 b, f32 speed) {
     }
 }
 
-#ifdef NON_MATCHING   /* the original keeps the unused offset vector's stores; registers */
-/* MotEvent_Effect: Mot stands for motion.
-   An effect event. a picks the kind:
-   - 0: a contact effect (a burst where a blow meets the body) at the model's bone b, turned and moved by row c of a
-     table of small offsets, and a mark on the surface (create_random_surface_mark); when one game-wide setting is on
-     (gGame.unk60, not known yet), a zombie (enemy kind 1) uses bone 0x12 instead;
-   - 1: status bit 0x80000000 on and the item in hand put away;
-   - 2: an effect in the character's zone, at its position (Effect_SpawnInZone);
-   - 3: a water splash, kind b;
-   - 4: the item in hand's flight effect (Effect_StartLocalFlight);
-   - 5: an effect of kind b that follows the item in hand and plays its sound;
-   - 6: in scenario 35 (Below Freezing Point) only, the character's own effect b.
-   What the player sees: the effect (a burst, a splash, a trail) at that moment of the animation.
-   When it runs: from the motion-event lists of both games, once a frame while the animation plays.
-   In: frame; o, the character; a; b; c; speed. Out: nothing.
-   Name: worked out from what it does.
-   Code note: a draft (NON_MATCHING), not yet rebuilt byte for byte: the original also writes an offset it never uses,
-   and it keeps its numbers in other working slots of the processor. The game runs the original machine code
-   meanwhile.
-
-   Games: Both games.
-   Versions: Japanese. */
-void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed) {
-    Mat44 **bones = (Mat44 **)((u8 *)o->model + 0x820);
-    u8 *obj;
-    u32 *e;
-    Mat44 m;
-    f32 v[4];
-    f32 pos[4];
-
-    if (Motion_PassesFrame(o, 1, frame, speed)) {
-        switch ((u16)a) {
-        case 0: /* a contact effect at bone b, offset by row c of the offset table, and a mark on the surface */
-            if ((u8)gGame.unk60 != 0 && o->type == ACTOR_TYPE_ENEMY && o->kind == 1) {
-                b = 0x12;
-            }
-            /* turn by the row's angles, move by its offset, then place it at the bone */
-            flmatInit(&m);
-            c = (u16)c;
-            flmatSetXYZ33(&m, D_006D5C40[c].rx, D_006D5C40[c].ry, 0.0f);
-            v[0] = D_006D5C40[c].ofs[0];
-            v[1] = D_006D5C40[c].ofs[1];
-            v[2] = D_006D5C40[c].ofs[2] + D_006D5C40[c].dy;
-            flmatMul2(&m, bones[(u16)b]);
-            flmatGetTrans(pos, &m);
-            flmatMakeScale(&m, 1.0f, 1.0f, 1.0f);
-            Effect_SpawnContactByKind(0, &m, pos, 1);
-            create_random_surface_mark(o);
-            return;
-        case 1: /* put the item in hand away */
-            o->status |= 0x80000000;
-            Player_PutAwayHandItem(o);
-            break;
-        case 6: /* the character's own effect, in Below Freezing Point only */
-            if (gOptions.scenario == SCENARIO_BELOW_FREEZING_POINT) {
-                Effect_StartOwnerEffect(o, (u16)b);
-            }
-            break;
-        case 3: /* a water splash */
-            Eff_SpawnWaterSplash(o, (u16)b);
-            break;
-        case 2: /* an effect at the character's position */
-            Effect_SpawnInZone(o->pos);
-            break;
-        case 4: /* the item in hand's flight effect */
-            if (gRoomItems[o->handItem].obj != NULL) {
-                Effect_StartLocalFlight(o,
-                        gRoomItems[o->handItem].obj + 0x1C0, o->weaponKind - 1);
-            }
-            break;
-        case 5: /* an effect that follows the item in hand (it keeps the character and the item) */
-            obj = gRoomItems[o->handItem].obj;
-            if (obj != NULL) {
-                flmatInit(&m);
-                flmatCopy33(&m, (u8 *)o + 0x50);
-                e = (u32 *)Effect_Spawn(&m, pos, 0xFF, (u16)b, 0, 0x1A193, Effect_FollowParentAndPlaySound);
-                if (e != NULL) {
-                    e[9] = (u32)o;
-                    e[10] = (u32)obj;
-                }
-            }
-            break;
-        }
-    }
-}
-#endif
 
 /* A weapon event: what 2, 3 or 4 switches the character's weapon animations to set 1, 2 or 3 (Weapon_SelectMotionSet);
    what 5 switches back to set 0 once, when the character's flag 0x100000 is on (what sets that flag is not known
@@ -406,3 +320,17 @@ void start_effect_for_motion_3_or_0x35(DrawObjFull *o, f32 speed) {
         break;
     }
 }
+
+#ifndef VERSION_F2
+/* Where an effect that comes out of a held weapon starts, by the kind of weapon: which way it is turned (two angles, in
+   radians), how far out it is, and a shift from the hand (x, y, z). MotEvent_Effect reads it.
+   Games: File 1 only.
+   Versions: Japanese. */
+MuzzleDef D_006D5C40[5] = {
+    { 0.0f, 0.0f, 0.0f, { 0.0f, 0.0f, 0.0f } },
+    { 0.0f, -1.39626336f, 8.0f, { 0.0f, 0.0f, 0.0f } },
+    { 0.0f, -1.18682384f, 10.0f, { 0.0f, 0.0f, 0.0f } },
+    { 3.14159274f, -1.39626336f, 10.0f, { 0.0f, 0.0f, 0.0f } },
+    { 0.0f, -1.39626336f, 8.0f, { 0.0f, -20.0f, 0.0f } },
+};
+#endif

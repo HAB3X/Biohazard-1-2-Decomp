@@ -83,9 +83,12 @@ static inline void Licker_SetAction(Thing *t, s32 act, s32 step) {
 #endif
 void Licker_StartFall(Thing *t, f32 height, f32 speed);
 void Licker_LeaveRestingPoseStep(Thing *t);
+void Licker_ChooseNextAction(Thing *t);
+void Licker_AfterHitStep(Thing *t);
 s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
+void Sound_StartFromBank(struct SndOwner *owner, s32 id, u8 table);
 
-f32 Coll_GetFloorHeight(f32 *pos, u8 *kind, s32 want);
+f32 Coll_GetFloorHeight(const f32 *pos, u8 *kind, s32 want);
 void flCalcTransSISub(FlBone *bone, f32 *parent, f32 sx, f32 sy, f32 sz);
 void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 

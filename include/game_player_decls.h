@@ -76,9 +76,9 @@ void clear_actor_ba0_bit_80000(DrawObjFull *o);
 void clear_nonnull_class_zero_actor_d28_word(DrawObjFull *o);
 Npc *Npc_FindByModel(s32 id);
 #ifdef VERSION_F2
-s32 pickup_confirmation_ui_service(DrawObjFull *o);
+s32 Menu_RunPickUpQuestion();
 #else
-s32 pickup_confirmation_ui_service(DrawObjFull *o, s32 a);
+s32 Menu_RunPickUpQuestion();
 #endif
 void Player_StartOwnMotion(DrawObjFull *o, s32 motion, u16 layer, f32 start, f32 blend);
 u8 Char_IsFloorKind1Ahead(DrawObjFull *o, f32 *out);
@@ -94,7 +94,7 @@ extern f32 D_006E78FC[];
 extern u8 D_006D5A20[];
 extern u8 D_006D5A30[];
 extern f32 D_006E6C30[];
-s32 admit_related_actor_and_update_shared_distance_bound_candidate(DrawObjFull *o, DrawObjFull *other, f32 *bound,
+s32 Char_TestPickTarget(DrawObjFull *o, DrawObjFull *other, f32 *bound,
 s32 mode);
 void Char_StepScriptedMotionAtStep23(DrawObjFull *o);
 extern s32 D_0023BF1C;
@@ -107,7 +107,7 @@ extern u8 D_006D5930[];
 extern u8 D_006D5938[];
 extern u8 D_006D5940[];
 u8 roll_periodic_reduction(DrawObjFull *o);
-void instantiate_table_driven_render_effect_or_delayed_effect_spawner(s32 id, s32 on, f32 *pos, s16 *rot);
+Obj250L *Effect_StartFromTable();
 extern u8 D_006D5958[];
 extern u8 D_006D5968[];
 extern u8 D_006D5998[];
@@ -149,7 +149,7 @@ extern u8 D_0023AC60[];
 extern u16 D_0023A7F8;
 extern u8 D_006D5980[];
 void Char_KeepOffWallAhead(DrawObjFull *o);
-u8 classify_rotated_side_offset_forward_probe_surface_bits_candidate(DrawObjFull *o, s16 angle);
+u8 Char_FindSideWallForRoll(DrawObjFull *o, s16 angle);
 void Actor_CountDownMoveDistance(Thing *t, s32 step);
 extern f32 D_0023BE50;
 extern f32 D_0023BE54;

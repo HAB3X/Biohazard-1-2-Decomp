@@ -28,6 +28,15 @@
 #include "alpha_hunter_actions.h"
 #include "place_actor_from_scene_record_decls.h"
 
+extern u16 D_0048AFB4[][6];
+/* Says whether any bit of `mask` is on in the flag word `set` (the result is not 0 then).
+   Name: zm2283145's, a guess from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
+static inline s32 IsFlagged(u16 set, s32 mask) {
+    return set & mask;
+}
+
 void Job_Clear(void *j);
 void Actor_QueueReaction(void *o, u8 code);
 
@@ -48,7 +57,7 @@ typedef struct {
     BurstTail t;
 } BurstJob;
 
-void spawn_table_counted_directional_type19_effect_burst_candidate(f32 *pos, s32 yaw, s32 n);
+void Effect_SpawnBurstForward();
 
 /* Counts a room counter down to zero: a burst of effects at each drop and an event flag at 0x50 and at 0. */
 
@@ -182,154 +191,6 @@ void Zone_RunKindCallback(u8 *proxy);
 void Effect_SpawnThreeAtSpot(Vec3 *pos, s32 yaw, s32 arg);
 extern u8 *D_0070E2A4[];
 
-/* draft, same behaviour: registers match; the original tests value <= 0x50 once in the delay slot of the first branch,
-   the draft tests it again (186 against 181 instructions) */
-#ifdef NON_MATCHING
-
-#ifdef VERSION_F1
-/* A job that watches one of the room's counters. Each time it drops it makes a burst of effects and a sound; at 80
-   or below it warns once and sets event flag 16; at 0 it sets event flag 17, makes a bigger burst and ends.
-   File 1 only. */
-void Job_WatchRoomCounterWithBurstsA(BurstJob_11F0 *j) {
-    Vec3 pos = D_006D5D90;
-    BurstArgs *a = &j->a;
-    s16 value;
-
-    switch (j->step) {
-    case 0:
-        j->step++;
-        a->unk29 = 0;
-        a->seen = gRoomCounters[a->row][a->col];
-        j->count = 0x22;
-        j->last = gRoomCounters[a->row][a->col];
-        return;
-    case 1:
-        value = gRoomCounters[a->row][a->col];
-        if (value <= 0) {
-            a->flag = 0x11;
-            EvFlag_PutAsOurs(a->flag, 1);
-            j->step++;
-            j->step++;
-            request_bank2_sound_remapped(0, 5);
-            request_bank2_sound_remapped(0, 0x93);
-            spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 2);
-            return;
-        }
-        if (value <= 0x50) {
-            if (j->warned == 0) {
-                j->warned = 1;
-                request_bank2_sound_remapped(0, 6);
-                request_bank2_sound_remapped(0, 0x93);
-            }
-            a->flag = 0x10;
-            EvFlag_PutAsOurs(a->flag, 1);
-            j->step++;
-            spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 1);
-            j->last = value;
-            return;
-        }
-        if (value < j->last) {
-            spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 0);
-            j->last = value;
-            request_bank2_sound_remapped(0, 0x93);
-        }
-        return;
-    case 2:
-        value = gRoomCounters[a->row][a->col];
-        if (value <= 0) {
-            a->flag = 0x11;
-            EvFlag_PutAsOurs(a->flag, 1);
-            j->step++;
-            request_bank2_sound_remapped(0, 5);
-            request_bank2_sound_remapped(0, 0x93);
-            spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 2);
-            return;
-        }
-        if (value < j->last) {
-            spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 0);
-            j->last = value;
-            request_bank2_sound_remapped(0, 0x93);
-        }
-        return;
-    case 3:
-        Job_Clear(j);
-        return;
-    }
-}
-#endif
-#endif
-
-/* The same job as Job_WatchRoomCounterWithBurstsA with another set of effects, sounds and event flags (0x105 at 80,
-   0x104 at 0). A draft: 5 instructions more than the original.
-   File 1 only. */
-/* same behaviour, 167 against 162 instructions: the original fills five branch delay slots (the switch compares, the
-   effect call's pointer argument) that ours leaves as nops
-   File 1 only. */
-#ifdef NON_MATCHING
-#ifdef VERSION_F1
-void Job_WatchRoomCounterWithBurstsB(BurstJob *j) {
-    BurstTail *a = &j->t;
-    Vec3 pos = D_006D5DA0;
-    s16 value;
-
-    switch (j->step) {
-    case 0:
-        j->step++;
-        a->unk29 = 0;
-        a->args[1] = gRoomCounters[a->args[3]][a->args[4]];
-        j->count = 0x22;
-        j->last = gRoomCounters[a->args[3]][a->args[4]];
-        return;
-    case 1:
-        value = gRoomCounters[a->args[3]][a->args[4]];
-        if (value <= 0) {
-            a->args[0] = 0x104;
-            EvFlag_PutAsOurs(a->args[0], 1);
-            request_bank2_sound_remapped(0, 0x64);
-            j->step++;
-            j->step++;
-            spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 4);
-            return;
-        }
-        if (value <= 0x50) {
-            if (j->warned == 0) {
-                j->warned = 1;
-                request_bank2_sound_remapped(0, 0x63);
-            }
-            a->args[0] = 0x105;
-            EvFlag_PutAsOurs(a->args[0], 1);
-            j->step++;
-            spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 3);
-            j->last = value;
-            return;
-        }
-        if (value < j->last) {
-            Effect_Spawn62AtPoint(&pos.x);
-            j->last = value;
-        }
-        return;
-    case 2:
-        value = gRoomCounters[a->args[3]][a->args[4]];
-        if (value <= 0) {
-            a->args[0] = 0x104;
-            EvFlag_PutAsOurs(a->args[0], 1);
-            j->step++;
-            request_bank2_sound_remapped(0, 0x64);
-            spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 4);
-            return;
-        }
-        if (value < j->last) {
-            Effect_Spawn62AtPoint(&pos.x);
-            j->last = value;
-        }
-        return;
-    case 3:
-        Job_Clear(j);
-        return;
-    }
-}
-#endif
-#endif
 
 #ifdef VERSION_F1
 /* Follows one counter of the room: starts two child tasks, wakes them whenever the counter changes (the second one
@@ -501,7 +362,7 @@ void GiantSpider_AlignAndMove(Thing *t) {
         t->mtx[13] = t->pos[1];
         t->mtx[14] = t->pos[2];
     }
-    Quat_AlignToAxis((u8 *)t + 0xD18, (u8 *)t + 0xD00, FIELD(t, s8, 0xBA3));
+    Quat_AlignToAxis((u8 *)t + ENM(0xD18), (u8 *)t + ENM(0xD00), FIELD(t, s8, ENM(0xBA3)));
     GiantSpider_ApplyMovement((u8 *)t);
 }
 
@@ -513,6 +374,91 @@ void GiantSpider_StartAction1Step8(Thing *t) {
     t->act[2] = 0;
     t->act[3] = 0;
 }
+#endif
+
+#define POSE_MATRIX(i) ((f32 *)(D_00470090 + ((i) << 6) + 0xB20))
+#ifdef VERSION_F1
+/* Places a character on the last kind-0 zone of a category: on its room model's pose, moved by the zone's spot
+   offset, facing the zone's way. The zone's own kind picks the action (and a wait of 168 for kinds 1 and 3, or for
+   kind 0 once the room's switch for the category is done or in mode 5).
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
+void Char_PlaceAtDoor(PlacedActor *o, s32 category, s32 mode) {
+    ModelZone *rec;
+    ModelZone *last;
+    f32 dir[3];
+
+    if (gFreeZoneCount == 0x80) {
+        return;
+    }
+    rec = (ModelZone *)gZoneList;
+    last = NULL;
+    while (rec != NULL) {
+        if (rec->type != 0) {
+            rec = rec->next;
+            continue;
+        }
+        if (rec->category != (u8)category) {
+            rec = rec->next;
+            continue;
+        }
+        last = rec;
+        rec = rec->next;
+    }
+    if (last == NULL) {
+        return;
+    }
+    flmatGetTrans(&o->pos.x, POSE_MATRIX(last->pose));
+    o->unkABB = last->pose;
+    switch (last->kind) {
+    case 0:
+        if (IsFlagged(D_0048AFB4[gOptions.room][0], 1 << last->category)) {
+            o->unkACC = 168.0f;
+            o->action = D_0023A8F0[last->spot] + 0x1F;
+        } else if ((u8)mode == 5) {
+            o->unkACC = 168.0f;
+            o->action = D_0023A8F0[last->spot] + 0x1F;
+        } else {
+            o->action = D_0023A8F0[last->spot] + 1;
+        }
+        break;
+    case 1:
+        if ((u8)mode == 5) {
+            o->unkACC = 168.0f;
+            o->action = 0x2F;
+        } else {
+            o->unkACC = 168.0f;
+            o->action = 0x1A;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        if ((u8)mode == 5) {
+            o->unkACC = 168.0f;
+            o->action = 0x30;
+        } else {
+            o->unkACC = 168.0f;
+            o->action = 0x29;
+        }
+        break;
+    }
+    if (o->action == 0x1A || o->action == 0x29) {
+        flvecApplyMat33(dir, &gDoorWalkOffsets[last->spot].x, POSE_MATRIX(last->pose));
+    } else {
+        flvecApplyMat33(dir, &gDoorStandOffsets[last->spot].x, POSE_MATRIX(last->pose));
+    }
+    Vec3_Add(&o->pos.x, &o->pos.x, dir);
+    o->yaw = o->unkAC8 = last->yaw;
+    o->target = o->pos;
+    o->placed = 1;
+}
+#endif
+#ifdef VERSION_F1_PAL
+#define SHARED_MOTIONS(o) FIELD(o, u8, CHR(0xB99))
+#else
+#define SHARED_MOTIONS(o) ((o)->unkB99)
 #endif
 
 /* Places a character where the last kind-1 zone of a category says (position, facing, action and timer by the
@@ -560,26 +506,26 @@ void Actor_PlaceFromScenarioRecord(PlacedActor *o, s32 category) {
     case 1:
         o->yaw = o->unkAC8 = last->yaw - 0x8000;
         Mtx_SetAngles(0, o->yaw, 0, (Mat44 *)mat);
-        flvecApplyMat33(dir, &D_006D7720[o->unkB99].x, mat);
+        flvecApplyMat33(dir, &D_006D7720[SHARED_MOTIONS(o)].x, mat);
         Vec3_Add(&o->pos.x, &last->pos.x, dir);
         o->target = o->pos;
         o->unkACC = 0.0f;
         o->unkABB = last->pose;
         break;
     case 2:
-    case VER(3, 4):   /* File 2 pairs kinds 2 and 4, and 3 and 5 */
+    case 4:
         o->yaw = o->unkAC8 = last->yaw;
         Mtx_SetAngles(0, o->yaw, 0, (Mat44 *)mat);
-        flvecApplyMat33(dir, &D_006D7780[o->unkB99].x, mat);
+        flvecApplyMat33(dir, &D_006D7780[SHARED_MOTIONS(o)].x, mat);
         Vec3_Add(&o->pos.x, &last->pos.x, dir);
         o->target = o->pos;
         o->unkACC = last->timer;
         break;
-    case VER(4, 3):
+    case 3:
     case 5:
         o->yaw = o->unkAC8 = last->yaw;
         Mtx_SetAngles(0, o->yaw, 0, (Mat44 *)mat);
-        flvecApplyMat33(dir, &D_006D7780[o->unkB99].x, mat);
+        flvecApplyMat33(dir, &D_006D7780[SHARED_MOTIONS(o)].x, mat);
         Vec3_Add(&o->pos.x, &last->pos.x, dir);
         o->target = o->pos;
         o->unkACC = last->timer;
@@ -815,21 +761,20 @@ void Task_SlideRoomModelAlongY(CurveTask *task) {
 #endif
 #pragma pop
 
-/* Runs the lift of a puzzle room while a player is in room 62: it raises or lowers the room's models, and when its
-   time is up sets its event flag and ends. A draft: the same instructions, other registers.
-   File 1 only. */
-/* REG-ONLY, 17 words off: same 193 instructions; in the group loop the original keeps the group counter in a2, the
-   constant 5 in a1 and the model offset in a0, mine uses t0, a0 and a1
-   File 1 only. */
-#ifdef NON_MATCHING
 #ifdef VERSION_F1
+#pragma push
+/* match: only level 4 gives the original's registers in the loop over the lift's groups */
+#pragma optimization_level 4
+/* Runs the lift of a puzzle room while a player is in room 62: it raises or lowers the room's models, and when its
+   time is up sets its event flag and ends.
+   Games: File 1 only.
+   Versions: Japanese. */
 void Job_MoveRoomLift(LiftJob *job) {
     s32 *args = job->args;
     u8 *scene = D_00470090;
     s32 i;
     s32 occupied = 0;
     s32 j;
-    s32 g;
 
     for (i = 0; i < gCharacterCount; i++) {
         if (gPlayers[i].room == 0x3E && (Char_IsOutOfGame(&gPlayers[i], 0) & 0xFF) == 0) {
@@ -864,17 +809,18 @@ void Job_MoveRoomLift(LiftJob *job) {
                 job->offset = -0xBB8;
             }
         }
-        for (g = 0; g < scene[3]; g++) {
-            u8 *group = scene + g;
+        for (i = 0; i < scene[3]; i++) {
+            u8 *group = scene + i;
             u8 *first = group + 0x2B20;
             u8 *count = group + 4;
 
             for (j = 0; j < *count; j++) {
                 s32 model = *first + j;
+                f32 rest;
 
                 if (model != 5) {
-                    ((f32 *)(scene + (model << 6) + 0xB20))[13] = ((f32 *)(scene + (model << 6) + 0x4D30))[13]
-                            + job->offset;
+                    rest = ((f32 *)(scene + (model << 6) + 0x4D30))[13];
+                    ((f32 *)(scene + (model << 6) + 0xB20))[13] = rest + job->offset;
                 }
             }
         }
@@ -894,7 +840,7 @@ void Job_MoveRoomLift(LiftJob *job) {
         break;
     }
 }
-#endif
+#pragma pop
 #endif
 
 #ifdef VERSION_F1
@@ -981,6 +927,146 @@ void Job_PlaySoundWhenFlagSet(Job *j) {
         break;
     case 1:
         Job_Clear(j);
+        break;
+    }
+}
+#endif
+
+#ifdef VERSION_F1
+/* One frame of entering the code: a click on any arrow key; up and down turn the selected digit (0 to max, wrapping
+   round), left and right move the selection (0 to 3, stopping at the ends), the confirm button goes on to the next step
+   and the cancel button goes to cancelStep. Then it writes the digits and shows message msg.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
+void CodeEntry_EditDigitsAndWriteGlyphs(struct CodeLockTask *task, s32 max, s32 cancelStep, s32 msg) {
+    if (gMenuPadRepeat[0] & 0xF) {
+        play_bank_sound_default(0xB, 0);
+    }
+    if (gMenuPadRepeat[0] & 1) {
+        task->digits[task->cursor] = ((s16)max <= task->digits[task->cursor]) ? 0 : task->digits[task->cursor] + 1;
+    } else if (gMenuPadRepeat[0] & 2) {
+        task->digits[task->cursor] = (0 >= task->digits[task->cursor]) ? (s16)max : task->digits[task->cursor] - 1;
+    } else if (gMenuPad.pressed & 4) {
+        task->cursor = (0 >= task->cursor) ? 0 : task->cursor - 1;
+    } else if (gMenuPad.pressed & 8) {
+        task->cursor = (task->cursor >= 3) ? 3 : task->cursor + 1;
+    } else if (D_0048C020[0] & 0x20) {
+        task->step++;
+        play_bank_sound_default(0xC, 0);
+        return;
+    } else if (D_0048C020[0] & 0x10) {
+        task->step = cancelStep;
+    }
+    CodeEntry_WriteGlyphs((Thing *)task);
+    Prompt_ShowMessage(msg, 1);
+    Prompt_DrawLines(D_0070E2A4, 1, 1, 0x50, 0x198);
+}
+#endif
+
+#ifdef VERSION_F1
+extern u8 gRoomCamerasCurrent[];
+extern u32 gEventFlags[];
+extern u32 D_0048AC14[];
+extern u8 D_0048C019[];
+extern u8 D_00708220[][4];
+s32 Player_IsBusy(void);
+void RoomCamera_ReleaseForced(void);
+void Camera_ForceRoomCamera(u8 id, u16 duration);
+void Prompt_StartChoice(void *task, s8 side);
+void Prompt_ShowMessageAndConfirm(s32 message, u16 color);
+void Prompt_ShowMessage(s32 index, s32 a);
+void Prompt_DrawLines(void *lines, s32 a, s32 b, s32 x, s32 y);
+s8 Prompt_StepChoice(void *task, s32 yes, s32 no);
+void TimedText_ShowMode0(u16 id, s32 frames);
+void Job_ReleaseCameraAndPlayerFlag(void *task);
+void CodeEntry_EditDigitsAndWriteGlyphs(struct CodeLockTask *task, s32 max, s32 cancelStep, s32 msg);
+s32 CodeEntry_DigitsMatch(u8 *task, u8 *code);
+void CodeEntry_WriteGlyphs(Thing *t);
+/* Runs the four-digit code lock of camera 9: asks first, lets the player enter the digits (with a hint when event
+   flag 7 is set), then compares them with one of four codes chosen by room flags. The right code sets its event flag
+   and flag 0x97; a wrong one, a refusal or the player being busy ends the task.
+   Name: a guess from what it does, not checked.
+   Games: File 1 only.
+   Versions: Japanese. */
+void Task_RunCodeEntryWithHint(CodeLockTask *task) {
+    s32 sel;
+
+    if ((gPlayers[gGamePlayerNo[0]].status & 0x20000) ||
+        Player_IsBusy()) {
+        task->step = 7;
+        if (gRoomCamerasCurrent[0] == 9) {
+            RoomCamera_ReleaseForced();
+        }
+    }
+    switch (task->step) {
+    case 0:
+        task->step++;
+        Actor_QueueReaction(&gPlayers[gGamePlayerNo[0]], 5);
+        task->camera = 9;
+        Camera_ForceRoomCamera(task->camera, 0xFFFF);
+        Prompt_StartChoice(task, 1);
+        task->cursor = task->digits[0] = task->digits[1] = task->digits[2] = task->digits[3] = 0;
+        CodeEntry_WriteGlyphs((Thing *)task);
+        Prompt_ShowMessageAndConfirm(task->text, 1);
+        break;
+    case 1:
+        if (gEventFlags[0] & 0x80) {
+            if (Prompt_StepChoice(task, 3, 7) == 3) {
+                Prompt_ShowMessage(task->text, 1);
+                Prompt_DrawLines(D_0070E2A4, 1, 1, 0x50, 0x198);
+            } else {
+                Prompt_ShowMessageAndConfirm(task->text, 1);
+            }
+        } else {
+            Prompt_StepChoice(task, 2, 7);
+            Prompt_ShowMessageAndConfirm(task->text, 1);
+        }
+        break;
+    case 2:
+        task->text = 0xDF;
+        TimedText_ShowMode0(task->text, 0x3C);
+        Job_ReleaseCameraAndPlayerFlag(task);
+        break;
+    case 3:
+        task->text = 0x74;
+        CodeEntry_EditDigitsAndWriteGlyphs(task, 9, 7, task->text);
+        break;
+    case 4:
+        D_0048C019[0] = 3;
+        sel = 0;
+        if (D_0048AC14[0] & 0x80) {
+            sel = 1;
+        }
+        if (D_0048AC14[0] & 0x100) {
+            sel = 2;
+        }
+        if (D_0048AC14[0] & 0x200) {
+            sel = 3;
+        }
+        if (CodeEntry_DigitsMatch((u8 *)task, D_00708220[sel]) == 1) {
+            EvFlag_PutAsOurs(task->solved, 1);
+            EvFlag_PutAsOurs(0x97, 1);
+            RoomCamera_ReleaseForced();
+            task->step = 5;
+            task->timer = 0x78;
+            request_bank2_sound_remapped(NULL, 0x4F);
+            request_bank2_sound_remapped(NULL, 0xB3);
+            task->text = 0x75;
+            TimedText_ShowMode0(task->text, 0x3C);
+        } else {
+            task->step = 6;
+            task->text = 0xE1;
+            TimedText_ShowMode0(task->text, 0x3C);
+        }
+        break;
+    case 5:
+        D_0048C019[0] = 3;
+        Job_ReleaseCameraAndPlayerFlag(task);
+        break;
+    case 6:
+    case 7:
+        Job_ReleaseCameraAndPlayerFlag(task);
         break;
     }
 }

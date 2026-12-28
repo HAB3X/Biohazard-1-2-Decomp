@@ -32,7 +32,7 @@ typedef struct {
     u8 padC50[VER(0xD6F, 0xD8B) - VER(0xC50, 0xC6C)];
     u8 step; /* 0xD6F */
 } RouteView;
-extern Thing *D_0023C028;
+extern Thing *gScriptedThanatosTarget;
 extern WaypointUsed gRoomNavNodes[];
 extern WaypointPos D_00394F24[];
 
@@ -101,7 +101,7 @@ void Enemy_StepToWaypoint(Thing *t) {
     s8 wp;
 
     if (v->step == 0) {
-        *(Vec3 *)v->dest = *(Vec3 *)D_0023C028->pos;
+        *(Vec3 *)v->dest = *(Vec3 *)gScriptedThanatosTarget->pos;
         t->pos[0] = v->dest[0];
         t->pos[2] = v->dest[2];
         return;
@@ -113,7 +113,7 @@ void Enemy_StepToWaypoint(Thing *t) {
         t->pos[0] = v->dest[0];
         t->pos[2] = v->dest[2];
     } else {
-        *(Vec3 *)v->dest = *(Vec3 *)D_0023C028->pos;
+        *(Vec3 *)v->dest = *(Vec3 *)gScriptedThanatosTarget->pos;
         t->pos[0] = v->dest[0];
         t->pos[2] = v->dest[2];
     }

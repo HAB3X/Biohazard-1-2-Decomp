@@ -207,7 +207,7 @@ extern u8 D_006D5A98[];
 extern f32 D_006D5AB0[][3];
 extern u8 D_363950[];
 extern u8 D_341EB0[];
-extern u8 integrate_type7_local_displacement_apply_two_contact_queries_and_throttle_sound[];
+extern u8 Effect_UpdateLocalFlight[];
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 s32 Mat_GetHeading(f32 *m);
 
@@ -216,8 +216,8 @@ void Effect_StartLocalFlight(void *owner, f32 *m, s32 style);
    (0xFF: no effect for this style), which gives the effect (D_006D5A98) and where it starts as a distance from the
    character's hand or body part (D_006D5AB0). That distance is turned the way the part faces (its matrix: the grid of
    numbers that holds a model part's place and turn) and added to the part's place; the effect faces where the part
-   faces. Character motions call it through MotEvent_Effect, and the item-use step func_0062CF10 (still in assembly)
-   calls it too.
+   faces. Character motions call it through MotEvent_Effect, and Char_FireHeldWeapon calls
+   it too.
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
@@ -245,7 +245,7 @@ void Effect_StartLocalFlight(void *owner, f32 *m, s32 style) {
             p->unk23A = Effect_FindModelIndex(p->id);
             p->unk1F4 = D_363950;
             p->kind = 7;
-            p->update = integrate_type7_local_displacement_apply_two_contact_queries_and_throttle_sound;
+            p->update = Effect_UpdateLocalFlight;
             p->unk4 = idx;
             p->draw = D_341EB0;
             p->target = owner;

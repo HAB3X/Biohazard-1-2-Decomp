@@ -6,6 +6,7 @@
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
 #include "netwk_widget.h"
@@ -99,7 +100,7 @@ s32 WriteMail_Step(u8 *w, s32 unk) {
    Versions: Japanese. */
 s32 WriteMail_StepMenu(NetF2Work *w, NetF2Dialog *d) {
     if (cursor_nav_byte(&d->sel, 4, 2) == 0) {
-        if (input_pressed(0x20) != 0) {
+        if (input_pressed(PAD_OK) != 0) {
             switch (d->sel) {
             case 0:
                 /* A recipient: open its choice with the current id and name. */
@@ -128,15 +129,15 @@ s32 WriteMail_StepMenu(NetF2Work *w, NetF2Dialog *d) {
                 }
                 break;
             }
-        } else if (input_pressed(0x10) != 0) {
+        } else if (input_pressed(PAD_BACK) != 0) {
             request_bank12_sound_by_event(2);
             return 1;
-        } else if (input_pressed(0x200) != 0) {
+        } else if (input_pressed(PAD_THIRD) != 0) {
             switch (d->sel) {
             case 0:
             case 1:
             case 2:
-                if (w->target[d->sel].id[0] != 0) {
+                if (NETF2_TARGET_KEY(w->target[d->sel])[0] != 0) {
                     d->state = 5;
                     d->step = 0;
                     request_bank12_sound_by_event(1);
@@ -282,7 +283,7 @@ s32 MsgTarget_AnySet(NetF2Work *w) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        if (w->target[i].id[0] != 0) {
+        if (NETF2_TARGET_KEY(w->target[i])[0] != 0) {
             found = 1;
         }
     }
@@ -389,7 +390,11 @@ s32 MsgTarget_OpenKeyboard(NetF2Work *w, NetF2Dialog *d, NetF2Target *to) {
     d->step++;
     d->sub = 0;
     SoftKeyboard_pos_set(76.0f, 0x118);
+#if defined(NETFRONT_REGIONAL) && defined(VERSION_F2)
+    SoftKeyboard_set(1, 0, 0xF, to->name);
+#else
     SoftKeyboard_set(1, 6, 6, to->id);
+#endif
     return 0;
 }
 
@@ -401,6 +406,14 @@ s32 MsgTarget_OpenKeyboard(NetF2Work *w, NetF2Dialog *d, NetF2Target *to) {
    Versions: Japanese. */
 s32 MsgTarget_TakeFriend(NetF2Work *work, NetF2Dialog *dlg) {
     work->unk443 = 1;
+#if defined(NETFRONT_REGIONAL)
+    /* the US and PAL discs have no mail: always the player search */
+    dlg->state = 5;
+    dlg->step = 0;
+    UserSearch_Open();
+    strncpy(work->target[0].id, work->edit.id, NETF2_ID_LEN);
+    strncpy(work->target[0].name, work->edit.name, 0x10);
+#else
     if (*(s16 *)dlg->unkE == 0) {
         dlg->state = 6;
         dlg->step = 0;
@@ -414,6 +427,7 @@ s32 MsgTarget_TakeFriend(NetF2Work *work, NetF2Dialog *dlg) {
         strncpy(work->target[0].id, work->edit.id, 8);
         strncpy(work->target[0].name, work->edit.name, 0x10);
     }
+#endif
     memset(&work->target[1], 0, 0x1D);
     memset(&work->target[2], 0, 0x1D);
     return -1;
@@ -444,3 +458,7 @@ s32 WriteMail_StepSetup(s32 unused, u8 *step) {
     ui_alloc_render_record((s32)step, 2);
     return 0;
 }
+
+/* Texts this file uses. */
+char D_005FD1F8[] = "\201yID:%s\201z<BR>";   /* 【ID:%s】<BR>: the ID in brackets */
+char D_005FD208[] = "<BR><BR>";

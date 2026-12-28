@@ -6,7 +6,9 @@
 
 typedef struct DEVW {
     s32 state;          /* -1: no device in this slot; 1: ready */
-    u8 unk04[0x10];
+    s32 unk04;
+    s32 unk08;          /* US File 1 reads this one where the others read state */
+    u8 unk0C[8];
     char *vendor;
     char *product;
 } DEVW;

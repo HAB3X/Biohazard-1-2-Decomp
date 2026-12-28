@@ -157,35 +157,6 @@ void Enemy_StepAction(ActorF2 *a) {
         Npc_TickLoopTimer(a);
     }
 }
-#ifdef NON_MATCHING
-/* The arguments of func_00661020 below (a room script op). */
-typedef struct {
-    u8 area; /* 0x00 */
-    u8 pad1[3];
-    u8 bit; /* 0x04 */
-} BitArgs;
-
-/* A room script op (one instruction of a room's script): sets one yes-or-no mark (number `bit`) of one area of the
-   room state (the bytes of gGame from 0xCE, one per area; area counted from 1, and 0 is taken as 1). What the marks
-   stand for in the game is not known yet, and nothing in our C or the disassembly names it. Not matched yet: 15 of its
-   machine instructions differ, all in the order the original works the numbers out; it does the same thing.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-void func_00661020(BitArgs *args) {
-    s32 row = args->area - 1;
-    u16 mask = 1 << args->bit;
-    u8 *p;
-
-    if (row < 0) {
-        row = 0;
-    }
-    p = (u8 *)&gGame + row;
-    p[0xCE] &= ~mask;
-    p[0xCE] |= mask;
-}
-#endif
-
 void Enemy_SetMotion(Thing *t, s32 motion, f32 start);
 void Actor_SetTrackRestartMarks(ActorF2 *a);
 f32 Angle_Sin16(s16 angle);

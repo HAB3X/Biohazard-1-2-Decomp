@@ -300,7 +300,7 @@ void set_head_node_height_by_mode(DrawObjFull *o, u8 mode) {
 /* Finds the middle of up to two points fixed to a character's bones: each point's offset is turned the way its bone
    faces and moved to the bone; a bone number below 0 is skipped. Answers how many bones it used, with the point (or
    the middle of the two) in `out`; `out` is 0 when none. The sliding model's push
-   (push_shape_contacts_outside_sliding_model_xz_rectangle_candidate) calls it to find where a character's body is,
+   (SlidingModel_PushActorsOut) calls it to find where a character's body is,
    so it can push the character out of the moving part.
    Name: worked out from what it does.
    Games: File 1 only.

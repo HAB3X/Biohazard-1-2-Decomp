@@ -17,7 +17,7 @@ typedef struct {
 } NetBsLink;
 
 s32 Page_ScrollToItem(u16 item, s32 scrollToIt);
-int strcmp(const u8 *, const u8 *);
+int strcmp(const char *, const char *);
 
 /* Gives the item the focus, and returns 1 from the caller when Page_ScrollToItem took it. */
 #define FOLLOW_ITEM(item, scrollToIt) \
@@ -80,7 +80,7 @@ s32 PageObj_Activate(u16 item, s32 scrollToIt) {
         return 0;
     case 2:
         prev = (NetBsLink *)gBrowserWork->pageObj[item - 1];
-        if (prev != NULL && prev->kind != 0 && strcmp(prev->target, link->target) == 0) {
+        if (prev != NULL && prev->kind != 0 && strcmp((const char *)prev->target, (const char *)link->target) == 0) {
             return 0;
         }
         FOLLOW_ITEM(item, scrollToIt);

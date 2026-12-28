@@ -9,7 +9,7 @@
 extern DrawObjFull gPlayers[];
 
 f32 Enemy_MeasurePlayerDistance(Thing *t, s8 p);
-void Enemy_DecayInterest(Thing *t, s32 unused, u8 divisorIdx, u8 group, u8 slot);
+void Enemy_DecayInterest(Thing *t, u32 dist, u8 kind, u8 row, u8 col);
 void Enemy_ScoreTargetInView(Thing *t, Thing *target, f32 c, u32 a, f32 d, f32 *bonePos, u8 group, u8 slot);
 
 void Enemy_ScorePlayers(ActorF2 *o, u32 a, f32 c, f32 *bone, f32 d);

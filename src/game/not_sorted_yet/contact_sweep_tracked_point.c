@@ -33,6 +33,7 @@
 #include "prompt_jobs_and_helpers_decls.h"
 #include "enums/actor_type.h"
 #include "contact_sweep_tracked_point_decls.h"
+#include "coll_find_ball_hit_decl.h"
 #ifdef VERSION_F2
 #include "contact_sweep_tracked_point_f2_names.h"
 #endif
@@ -50,8 +51,6 @@ static inline s32 Identity_S32(s32 v) { return v; }
    Versions: Japanese. */
 static inline f32 Identity_F32(f32 v) { return v; }
 
-s32 query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate(f32 r, f32 *prev, f32 *cur, f32 *hit,
-        f32 *nrm, u32 mask, s32 b, u32 *flags);
 s32 Grid_FirstTriangleHit(f32 *prev, f32 *cur, f32 *a, f32 *b, s32 c, s32 d,
         u8 *kind);
 extern u8 gDoorOpen[];
@@ -115,8 +114,8 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
         if (rec->flags & 0x10) {
             found = 0;
             if (!(rec->info[22] & 8)) {
-                if (query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate((f32)(u32)p->radius,
-                        &prev.x, &cur.x, rec->hitPos, nrm, 0x24002, 0, &flags) == 1) {
+                if (Coll_FindBallHit((f32)(u32)p->radius,
+                        &prev.x, &cur.x, rec->hitPos, nrm, 0x24002, 0, (s32 *)&flags) == 1) {
                     *out = ((flags & 0xFFFF0000) >> 16 & 0xF00) >> 8;
                     if (flags & 2) {
                         if (gDoorOpen[*out * 0x60] == 0) {
@@ -138,8 +137,8 @@ s32 Contact_SweepTrackedPoint(ContactRec *rec, DrawObjFull *a,
                 }
             }
             if (!(found & 0xFF)) {
-                if (query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate((f32)(u32)p->radius,
-                        &prev.x, &cur.x, rec->hitPos, nrm, 0x2FFFF, 0x4002, &flags) == 1) {
+                if (Coll_FindBallHit((f32)(u32)p->radius,
+                        &prev.x, &cur.x, rec->hitPos, nrm, 0x2FFFF, 0x4002, (s32 *)&flags) == 1) {
                     rec->hit = 1;
                     *hit = 1;
                     if (a != NULL) {
@@ -274,3 +273,92 @@ s32 Contact_SweepSegmentWithMargin(SegHit *h, SegOwner *o, SegMarginHolder *d, s
     }
     return r;
 }
+
+#ifdef VERSION_F1
+/* As Contact_SweepSegmentWithMargin for a cone: the room shortens it
+   (and narrows it by as much) before the characters inside the cone are tested.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
+s32 Contact_SweepCone(SegHit *h, SegOwner *o, SegConeHolder *d, s32 *k, s32 *done) {
+    SegConeDef *s = d->seg;
+    f32 *m;
+    Vec3 from;
+    Vec3 dir;
+    Vec3 to;
+    Vec3 end;
+    Vec3 point;
+    Vec3 normal;
+    Vec3 hitPoint;
+    f32 len;
+    f32 spread;
+    s32 kind;
+    u8 kind2;
+    s32 r = 0;
+
+    if (s->bone == 0xFFFF) {
+        flvecApplyMat33(&from.x, (f32 *)s, (f32 *)o->mat);
+        from.x += o->pos[0];
+        from.y += o->pos[1];
+        from.z += o->pos[2];
+        flvecApplyMat33(&dir.x, s->dir, (f32 *)o->mat);
+    } else {
+        m = ((f32 **)o->bones)[0x208 + s->bone];
+        flvecApplyMat33(&from.x, (f32 *)s, (f32 *)m);
+        from.x += m[0xC];
+        from.y += m[0xD];
+        from.z += m[0xE];
+        flvecApplyMat33(&dir.x, s->dir, (f32 *)m);
+    }
+    len = (u32)s->len;
+    spread = (u32)s->spread;
+    to.x = from.x + dir.x * len;
+    to.y = from.y + dir.y * len;
+    to.z = from.z + dir.z * len;
+    end = to;
+    if (h->flags & 0x10) {
+        if (Grid_ShortenSegment(&from.x, &to.x, h->end, &point.x, 0x2FFFF, 0, &kind) == 1) {
+            if ((kind & 0x4002) && !(h->def->blockMask & 8)) {
+                *k = (((u32)(kind & 0xFFFF0000) >> 16) & 0xF00) >> 8;
+                if (kind & 2) {
+                    if (gDoorOpen[*k * 0x60] == 0) {
+                        r = 1;
+                    }
+                } else {
+                    r = 2;
+                    *k += 0x10;
+                }
+                end = *(Vec3 *)h->end;
+                h->result = 1;
+                *done = 1;
+            } else {
+                end = *(Vec3 *)h->end;
+                h->result = 1;
+                *done = 1;
+            }
+        }
+    }
+    if (Grid_FirstTriangleHit(&from.x, &end.x, &hitPoint.x, &normal.x, 0, 0, &kind2) == 1) {
+        to = hitPoint;
+        h->result = 2;
+        *done = 1;
+        r = 0;
+        if (o->kind == 9 && kind2 == 0x81) {
+            o->unk188 = 1;
+        }
+        len = flvecCalcDistance(&from.x, &to.x);
+        spread *= len / (u32)s->len;
+    }
+    if (Hit_SweepAngle(spread, len, (HitSweep *)h, &from, &dir) != 0) {
+        h->result = 0;
+        r = 0;
+        *done = 1;
+    } else if (h->result != 0 && !(h->def->blockMask & (1 << h->result))) {
+        Eff_SpawnPlayerHitByFloor((ContactBasisHit *)h, &hitPoint.x, &point.x, &normal.x, kind2);
+    }
+    if (*done != 0) {
+        h->unk28++;
+    }
+    return r;
+}
+#endif

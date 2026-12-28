@@ -30,7 +30,6 @@
 extern u32 gCtrl[];        /* buttons pressed this frame (unsized: not $gp-relative) */
 s32 Movie_GetState(void);
 #ifdef VERSION_F2
-void func_005C10C0(void);
 void Msg_Play(void);   /* File 2's own Msg_Play */
 s32 func_1BB080(void);       /* File 2's LevelFade_IsDone */
 #endif
@@ -177,7 +176,7 @@ void Msg_Play(void) {
             }
             MsgCam_UpdateKeys();
             for (i = 0; i < gMsgWork.unk1C; i++) {
-                VER(LightKey_Interpolate, func_0068F4A0)(i);
+                VER(LightKey_Interpolate, Light_SetFromKeys)(i);
             }
             MsgCam_UpdateCut();
             Backdrop_UpdateColour();
@@ -241,7 +240,7 @@ s32 Msg_PlayQueued(void) {
             gMsgWork.owner = gWorldState.flagOwner[gMsgWork.item];
         }
         memset(gMsgWork.sets, 0, 0x9D8);
-        VER(func_005BC7D0, func_005C10C0)();
+        Msg_ReleaseRoomAndListChars();
         Room_ClearForLeaving();
         if (Msg_LoadResources() != 0) {
             gGame.msgPlaying = 0;

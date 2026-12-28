@@ -19,10 +19,15 @@
 void load_room_part_partition(const char *name, RoomPart *part, s32 unused);
 void func_822180(void);     /* NETAQ.BIN: keep the connection going while loading */
 
-extern ADXF gReadingFile;     /* file being read */
+#ifdef VERSION_F1_US
+void update_loading_screen(void);     /* regional/ */
+#endif
 
+extern ADXF gReadingFile;     /* file being read */
 #ifdef VERSION_F2   /* is_overlay_loaded's number for the online overlay (File 2 numbers them differently) */
 #define ONLINE_CHECK 9
+#elif defined(VERSION_F1_US)
+#define ONLINE_CHECK 8
 #else
 #define ONLINE_CHECK 7
 #endif
@@ -50,7 +55,9 @@ s32 find_archive_member_index_by_name(RoomPart *pt, const char *name) {
     char base[256];
     char *p;
     char tmp[17];
+#ifndef VERSION_F2_PAL
     char *e;
+#endif
 
     strcpy(up, name);
     /* An archive of kind 0 keeps its names in a plain table: look the name up there as it is. */
@@ -93,10 +100,16 @@ s32 find_archive_member_index_by_name(RoomPart *pt, const char *name) {
        number. */
     names = pt->names;
     i = 0;
+#ifndef VERSION_F2_PAL
     e = &tmp[0x10];
+#endif
     for (; i < pt->count; names += 0x10, i++) {
         memcpy(tmp, names, 0x10);
+#ifdef VERSION_F2_PAL
+        tmp[0x10] = 0;
+#else
         *e = 0;
+#endif
         if (strcmp(base, tmp) == 0) {
             return i + pt->base;
         }
@@ -115,13 +128,19 @@ s32 find_archive_member_index_by_name(RoomPart *pt, const char *name) {
 void service_online_file_load(void) {
     s32 m;
 
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
+    update_loading_screen();
+#endif
+
     if (gOptions.sessionReady == 0) {
         return;
     }
     m = get_session_mode_byte();
     switch (m) {
     case 1:
+#ifndef VERSION_F1_PAL
         func_822180();
+#endif
         break;
     case 0:
     case 2:
@@ -298,7 +317,11 @@ s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumb
         return read_room_file(name, buf);
     }
     if ((flags & 0xFFFF) == 0) {
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
+        return read_default_archive_member_by_number(name, buf);
+#else
         return 0;
+#endif
     }
     return read_default_archive_member(name, buf);
 }

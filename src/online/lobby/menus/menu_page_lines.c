@@ -48,6 +48,12 @@ void draw_menu_page_lines(u32 page) {
     case 10:
     case 11:
     case 12:
+#ifdef VERSION_F1_US    /* US File 1 has four more pages */
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+#endif
         for (i = 0; i < gNetPageLineCounts[page]; i++) {
             row = &gNetPageLines[page][i];
             x = row->x;

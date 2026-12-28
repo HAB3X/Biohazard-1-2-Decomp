@@ -13,6 +13,7 @@
    full-width, inbuf = the keyboard's input text. */
 #define gKbdSymbolCands yn_kigou_tbl
 #include "common.h"
+#include "netwk_ver.h"
 #include "libc/string_3.h"
 #include "src/online/lobby/japanese_typing/ask_engine.h"
 #include "keyboard_functions.h"
@@ -151,10 +152,16 @@ void load_first_page_of_choices(void) {
     int n;
     int i;
 
+#if defined(VERSION_F1_US) || defined(NETFRONT_REGIONAL)
+    if (lpSKey->symbolMode == 0) {
+        return;
+    }
+#endif
+
     lpSKey->candIdx = 0;
     lpSKey->candPage = 0;
     if (lpSKey->candCount != 0) {
-        memset(kouho_work, 0, CAND_WORK_SIZE);
+        memset(kouho_work, 0, US_F1(32 * CAND_ENTRY_SIZE, CAND_WORK_SIZE));
         memset(kouhogun, 0, CAND_LINES_SIZE);
         n = lpSKey->candCount - 1;
         if (lpSKey->candCount > CANDS_PER_PAGE) {

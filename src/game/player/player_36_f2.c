@@ -38,6 +38,7 @@
 #include "game_player_f2_decls.h"
 #include "game_items_item_actions_decls.h"
 #include "player_36_f2_decls.h"
+#include "room_object_push_f2.h"
 #include "enums/floor_kind.h"
 #include "enums/actor_type.h"
 
@@ -52,8 +53,6 @@ void Enemy_SendChangedMessage(ActorD *a, s32 action);
 void Enemy_SetSpawnSpot(ActorD *a, s32 i);
 void Scissortail_StartMotion(ActorD *a, s32 motion);
 void Sound_StartFromBank(ActorD *a, s32 x, s32 y);
-s32 func_0063E440(RoomObjRec *rec, f32 *out);
-s32 func_0063E600(RoomObjRec *rec, f32 *out);
 void Scissortail_ReactToTarget(ActorD *a);
 
 f32 Virus_GetPercent(DrawObjFull *o);
@@ -67,7 +66,7 @@ void Enemy_UpdatePlayerInterest(ActorF2 *a, f32 c, s32 n, f32 d, s32 m);
 void Zone_CheckFloorSwitches(void *a);
 void update_held_item(void *a);
 void Char_UpdateHeadLook(void *a, u8 mode);
-void Char_UpdateFace(void *a);
+void Char_UpdateFace(DrawObjFull *o);
 
 /* A job that sends one player's actor an interaction code: its step at 4, a countdown at 0xC, the proxy id at 0x60 and
    the player at 0x100. */
@@ -498,18 +497,18 @@ s32 Char_CannotBeDisturbed(DrawObjFull *o) {
 
 /* Keeps a character on a room object that pushes it, once a frame from Players_Update. The player sees the character
    moved along by the object. It does nothing when the character's flags or this frame's moves forbid it, or when it
-   stands on no object (func_0063E290: one within 90 game units of its height) or one that does not push (unk2C 0). Else
+   stands on no object (func_0063E290: one within 90 game units of its height) or on one with no model in the room. Else
    it moves the character by the push: the move that keeps it 51 game units from the object (func_0063E440), when that
-   move points to none of the sides in the object's mask (func_0063E600); or else the push func_0063E650 (not named yet)
-   works out.
+   move points to no side with a wall next to it (Grid_FindBlockedSides); or else the way func_0063E650 finds
+   round the walls.
    In: a, the character. Out: 1 when it moved the character, else 0.
    Name: worked out from what it does.
 
    Games: File 2 only.
    Versions: Japanese. */
 s32 nudge_actor_by_surface_offset(ActorD *a) {
-    RoomObjRec *rec;
-    f32 delta[3];
+    RoomExtraSlot *rec;
+    Vec3 delta;
 
     if ((a->unkBB8.word & 0x1000000) != 0) {
         return 0;
@@ -524,24 +523,24 @@ s32 nudge_actor_by_surface_offset(ActorD *a) {
     if (rec->used == 0) {
         return 0;
     }
-    if (rec->unk2C == 0) {
+    if (rec->obj == NULL) {
         return 0;
     }
-    delta[0] = 0.0f;
-    delta[1] = 0.0f;
-    delta[2] = 0.0f;
-    if (func_0063E440(rec, delta) == 0) {
-        if (func_0063E600(rec, delta) == 0) {
-            a->pos[0] += delta[0];
-            a->pos[1] += delta[1];
-            a->pos[2] += delta[2];
+    delta.x = 0.0f;
+    delta.y = 0.0f;
+    delta.z = 0.0f;
+    if (func_0063E440(rec, &delta) == 0) {
+        if (Grid_FindBlockedSides(rec, &delta) == 0) {
+            a->pos[0] += delta.x;
+            a->pos[1] += delta.y;
+            a->pos[2] += delta.z;
             return 1;
         }
     }
-    if (func_0063E650(rec, a->pos, delta) == 0) {
-        a->pos[0] += delta[0];
-        a->pos[1] += delta[1];
-        a->pos[2] += delta[2];
+    if (func_0063E650(rec, (Vec3 *)a->pos, &delta) == 0) {
+        a->pos[0] += delta.x;
+        a->pos[1] += delta.y;
+        a->pos[2] += delta.z;
         return 1;
     }
     return 0;
@@ -619,7 +618,7 @@ void Actors_UpdateInOurRoom(void) {
         Char_SwapWadingWalkF2((struct Character *)n);
         Char_UpdateHeadLook(n, 6);
         n->unkFBB = 0;
-        Char_UpdateFace(n);
+        Char_UpdateFace((DrawObjFull *)n);
         n = n->next;
     }
 }
@@ -945,14 +944,15 @@ void Npc_ApplyBoneAngles(ActorF2 *a) {
     }
 }
 
-/* An NPC's conversation, once a frame from Npc_RunTalk: runs the conversation's phase (unk1168): 0 starts it
-   (Npc_StartConversation), 1 to 3 run func_007038F0, func_007039B0 and func_00703A00 (not named yet).
+/* Runs the phase an NPC's conversation has reached (scriptPhase), once a frame from Npc_RunTalk: 0 waits for the story
+   to reach the talk (Npc_StartConversation), 1 makes the NPC safe from hits and starts its scripted action
+   (func_007038F0), 2 waits for that action to end (func_007039B0), 3 keeps the NPC standing by (func_00703A00).
    In: t, the NPC. Out: nothing.
 
    Games: File 2 only.
    Versions: Japanese. */
 void func_007037C0(ActorF2 *t) {
-    switch (t->unk1168) {
+    switch (t->scriptPhase) {
     case 0:
         Npc_StartConversation(t);
         break;
@@ -1212,7 +1212,8 @@ s32 func_0070F8F0(ActorLinksF2 *a) {
 }
 
 /* Sends a monster to its action 4 when it should be: with no health left to step 2 (its death), or when
-   Enemy44_HurtSecondPart says it was hit to step 0. Called by func_0070C2B0 and func_0070D990, two of its steps.
+   Enemy44_HurtSecondPart says it was hit to step 0. Called by func_0070C2B0 and Enemy44_ChooseNextStep, two of its
+   steps.
    In: a, the monster. Out: 1 when it changed action, else 0.
    Name: worked out from what it does.
 

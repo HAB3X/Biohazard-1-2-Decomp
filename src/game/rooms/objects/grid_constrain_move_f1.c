@@ -40,6 +40,42 @@
    Games: File 1 only.
    Versions: Japanese. */
 void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+    /* match: the disc's code needs this order of the locals */
+    s8 i;
+    MoveGridCell cell;
+    MoveDir dir;
+    f32 p[3];
+    f32 q[3];
+    f32 e[3];
+    MoveDir d0;
+    f32 lim[4];
+    s8 tries;
+    s8 lift;
+    s8 side;
+    s8 floor;
+    s8 k;
+    RoomExtraSlot *o;
+    f32 dd;
+    f32 bx;
+    f32 bz;
+    f32 r;
+    f32 sz;
+    f32 sx;
+    f32 best;
+    f32 dz;
+    f32 tx;
+    f32 tz;
+    f32 x1;
+    f32 x0;
+    f32 z1;
+    f32 z0;
+    f32 right;
+    f32 back;
+    s32 n;
+    s8 zfirst;
+    s8 hit;
+#else
     s8 floor;
     MoveGridCell cell;
     MoveDir dir;
@@ -73,6 +109,7 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
     s32 n;
     s8 zfirst;
     s8 hit;
+#endif
 
     tries = 0;
     lift = 0;

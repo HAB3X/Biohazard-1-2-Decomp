@@ -153,7 +153,7 @@ void Msg_TickCue(void);
 void ItemMenu_CloseStatus(void);
 void GamePhase_Playing(void);
 f32 Coll_GetFloorSubKind(const f32 *p, u8 *sub, s32 want);
-s32 Coll_SweepSphereContacts(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *q,
+s32 Coll_SweepSphereContacts(f32 *from, f32 *to, f32 *n, f32 r, f32 *push, f32 *q,
         u32 mask, u32 mask2, s32 thing);
 void func_005E8600(void);
 void Nav_ResetNodes(void);   /* (game/rooms/rooms.c) clears the nodes */
@@ -165,7 +165,7 @@ void Room_RegisterActor(u8 type, s32 id);     /* match: the id goes unextended *
 #else
 void Room_RegisterActor(u8 type, s16 id);
 #endif
-void Claim_SendChanges(void);
+void Mark_SendChanges(void);
 void clear_room_queue_counts(void);
 void invalidate_registry_owner(u8 player);
 void Npcs_RunFrame(void);
@@ -193,7 +193,7 @@ void load_item_message_files(s32 a);
 s32 func_006AC490(void);
 void gameplay_ui_update_dispatch(void);
 void show_virus_meter(void);
-void func_006AE420(s32 mode, u8 player);
+void Menu_Open();
 void Ingame_StartDrawing(void);
 void Effect_UpdateAll(void);
 s32 flFileLength(const char *name);

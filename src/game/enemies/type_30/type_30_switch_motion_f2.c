@@ -41,6 +41,6 @@ void switch_motion_with_action_blend(Thing *t, s32 motion) {
         }
         Enemy_StartMotionF2(t, motion, 0.0f, blend);
     } else {
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     }
 }

@@ -63,12 +63,6 @@ typedef struct {
     u8 data[0x24];
 } OwnerMsg;
 
-typedef struct {
-    s32 n;              /* 0x00: queued */
-    s32 changes;        /* 0x04 */
-    u8 msg[0x40][5];    /* 0x08 */
-} MarkQueue;
-
 
 /* A switch move message: up to 10 switch changes (room, switch number, how far it moved), sent by
    RoomSwitches_BroadcastChanges and Switch_HoldCounter below. */
@@ -95,9 +89,7 @@ void EventFlagOwner_Set(s32 id, u8 on, s32 player);
 void cancel_four_pending_commands(void);
 s32 Char_IsOutOfGame(DrawObjFull *o, s32 a);
 void service_disconnected_timed_claim_owners(void);
-void memcpy(void *dst, const void *src, s32 n);
-u8 derive_actor_registry_owner(Mark *m);
-void Mark_Update(Mark *m);
+void *memcpy(void *dst, const void *src, u32 n);
 
 /* Each mark's own update, by what the mark stands for: 0 a player (single_actor_goal_support_no_op, which does
    nothing), 1 an NPC (its record in gNpcRecords), 2 an enemy set (a group of monsters the room places). */
@@ -285,7 +277,7 @@ void initialize_action3b_then_play(DrawObjFull *o) {
    route; 2, walk it round seven fixed places, one every 5 seconds; 3, let the scenario's own code move it
    (EnemySet_RunScenarioOp). Here state 1 sets the wait to delaySeconds times 30 frames (30 a second), state 2 starts at
    the first place with a 150-frame (5-second) wait, and state 3 clears both and runs the scenario's code once.
-   Runs online when the NPC's mark loses its owner and this machine takes it over (initialize_scene_record_request).
+   Runs online when the NPC's mark loses its owner and this machine takes it over (Mark_RestartTimers).
    Name: worked out from what it does.
    Code note: match: (kept this way to rebuild the original exactly) the operation test is written as a switch with
    one case.
@@ -320,7 +312,7 @@ void NpcMark_InitTimers(Mark *m) {
 /* The enemy-set twin of NpcMark_InitTimers: starts an enemy set's mark timers again by the mark's state (1 with
    operation 1: wait delaySeconds times 30 frames, then move the set on to the next room of its route; 2: a 150-frame
    (5-second) wait; 3: run the scenario's own code once). An enemy set is a group of monsters the room places. Runs
-   online when the set's mark loses its owner and this machine takes it over (initialize_scene_record_request).
+   online when the set's mark loses its owner and this machine takes it over (Mark_RestartTimers).
    Name: worked out from what it does.
 
    Games: Both games.
@@ -352,7 +344,7 @@ void EnemySetMark_InitTimers(Mark *m) {
 
 /* Runs one room mark's update by what the mark stands for: 0 a player (nothing to do), 1 an NPC
    (NpcMark_UpdateRoute), 2 an enemy set (EnemySetMark_UpdateRoute). Runs once a frame online for each mark that no
-   player's machine owns (Claim_SendChanges).
+   player's machine owns (Mark_SendChanges).
    Name: worked out from what it does.
 
    Games: Both games.
@@ -922,7 +914,7 @@ static s32 test_room_actor_registry_contains_kind(u8 type, s16 id) {
 }
 
 /* Gives a person or monster group a room mark (one of 64), unless it has one. type: 0 a player, 1 an NPC, 2 an enemy
-   set; id: its number. A new mark starts with its timers at 0 and no owner (0xFF); Claim_SendChanges then gives it
+   set; id: its number. A new mark starts with its timers at 0 and no owner (0xFF); Mark_SendChanges then gives it
    the machine of the player in its room. Runs when the room places its NPCs, partners and monsters
    (Npc_PlaceFromScenario, Npc_PlaceModel, Partner_ResetBrain, Placement_LoadEnemyList).
    Name: worked out from what it does.
@@ -942,8 +934,8 @@ void Room_RegisterActor(u8 type, s16 id) {
             m->type = type;
             m->id = id;
             /* timers cleared, no owner yet */
-            m->unk16 = 0;
-            m->unk14 = 0;
+            m->refreshTime = 0;
+            m->waitTime = 0;
             m->unk12 = 0;
             m->unk10 = 0;
             m->owner = 0xFF;
@@ -954,12 +946,12 @@ void Room_RegisterActor(u8 type, s16 id) {
 
 /* Works out which machine should run a mark's person or monster group: the first player in the room it is in, stored
    as that player's number plus 1 (so 0 is never a player). Answers 0xFF when no player is in that room (no owner) and
-   0 for a mark of unknown type. Runs once a frame online for each mark (Claim_SendChanges).
+   0 for a mark of unknown type. Runs once a frame online for each mark (Mark_SendChanges).
    Name: worked out from what it does.
 
    Games: Both games.
    Versions: Japanese. */
-u8 derive_actor_registry_owner(Mark *m) {
+u8 Mark_FindOwner(Mark *m) {
     Rec3614F0 *rec;
     EnemySet *es;
     DrawObjFull *o;
@@ -997,87 +989,6 @@ u8 derive_actor_registry_owner(Mark *m) {
     }
 }
 
-/* Once a frame: keeps the room marks in step with the other players' machines. Online it first runs the update of
-   each mark no machine owns (Mark_Update); a new mark waits one frame first. Then it sends the queued short messages
-   about the marks (each 5 bytes: the mark and four numbers; message 0xA). Online it last works out each mark's owner
-   again and sends the marks whose owner changed, as (mark, new owner) pairs; a mark left with no owner has its timers
-   started again here (initialize_scene_record_request). Called by GamePhase_PlayMessage and Game_UpdateFrame.
-   Name: worked out from what it does.
-   Code note: a draft. It does what the original does, but 7 of its 129 machine instructions differ, because the
-   original keeps two of its working values in other places.
-
-   Games: Both games.
-   Versions: Japanese. */
-#ifdef NON_MATCHING
-void Claim_SendChanges(void) {
-    MarkQueue *q = (MarkQueue *)D_0070F8B0;
-    u8 msg[16];
-    NetMsg *pm = (NetMsg *)msg;
-    u8 *src;
-    u8 *out;
-    Mark *m;
-    s32 i;
-    u8 s;
-    s32 up = is_session_up();
-
-    src = q->msg[0];
-    if (up != 0) {
-        for (i = 0, m = gRoomEntityRegistry; i < 64; i++, m++) {
-            if (m->used != 0) {
-                /* a new mark waits one frame; after that, a mark with no owner runs its own update here */
-                if (m->unk2 == 0) {
-                    m->unk2 = 1;
-                } else if (m->owner == 0xFF) {
-                    Mark_Update(m);
-                }
-            }
-        }
-        src = q->msg[0];
-    }
-    while (q->n != 0) {
-        pm->type = 0;
-        pm->len = 9;
-        pm->unk3 = 0;
-        pm->idx = gGame.playerNo | 0x80;
-        memcpy(pm->data, src, 5);
-        Session_SendMessage(0xA, pm, 0, 4);
-        src += 5;
-        q->n--;
-    }
-    if (up == 0) {
-        return;
-    }
-    out = (u8 *)q + 0xC + q->changes * 2;
-    if ((u32)(q->changes * 2 + 4) >= 0x141) {
-        return;
-    }
-    for (i = 0, m = gRoomEntityRegistry; i < 64; i++, m++) {
-        if (m->used == 0) {
-            continue;
-        }
-        s = derive_actor_registry_owner(m);
-        if (m->owner != s) {
-            m->owner = s;
-            out[0] = i;
-            out[1] = s;
-            out += 2;
-            q->changes++;
-            if (s == 0xFF) {
-                /* nobody runs it now: start its timers again on this machine */
-                initialize_scene_record_request((Character *)m);
-            }
-        }
-    }
-    if (q->changes > 0) {
-        ((u8 *)q)[8] = 1;
-        ((u8 *)q)[9] = q->changes * 2 + 4;
-        ((u8 *)q)[0xB] = 0;
-        ((u8 *)q)[0xA] = 0xFF;
-        Session_SendMessage(0xA, (NetMsg *)((u8 *)q + 8), 0, 4);
-    }
-}
-#endif
-
 /* Finds the room mark of one person or monster group (type and id, as for Room_RegisterActor) that the given player's
    machine owns (player -1: one that nobody owns). Answers the mark's number (0 to 63), or -1 when there is none.
    Room_QueueActorMessage uses it to say which mark a message is about.
@@ -1102,7 +1013,7 @@ static s32 find_actor_registry_index_matching_kind(Mark *m, s32 type, s32 id, s3
     return -1;
 }
 
-/* Puts a short message about one person or monster group in the queue that Claim_SendChanges sends next frame: the
+/* Puts a short message about one person or monster group in the queue that Mark_SendChanges sends next frame: the
    number of its mark and four numbers from b (what they say depends on the caller, such as an enemy's flag change or a
    partner's move). Does nothing when the mark is not found or the queue holds 64 already. Called by
    Enemy_TellOthersFlag, Partner_SendRoomMessage, queue_actor_message_with_zero_payload and queue_pair_actor_message.
@@ -1128,7 +1039,7 @@ void Room_QueueActorMessage(s32 type, s32 id, u8 *b, s32 player) {
 
 /* Takes one mark's news from another player's message. Kind 0 carries the mark's state, operation, target room and
    wait (see NpcMark_InitTimers). Kind 1 carries its new owner, which is taken only while is_session_up answers 0
-   (while it answers 1, this machine works the owners out itself in Claim_SendChanges). Called by RoomMark_ReadMessage.
+   (while it answers 1, this machine works the owners out itself in Mark_SendChanges). Called by RoomMark_ReadMessage.
    Name: worked out from what it does.
    How the versions differ: the PAL File 2 release reads the four numbers one after another; the others read each by
    its place. Both give the same result.
@@ -1141,7 +1052,7 @@ void RoomMark_ApplyUpdate(u8 id, u8 *data, u8 sender, u8 kind) {
 
     if (kind == 0) {
 #ifdef VERSION_F2_PAL
-        /* the PAL File 2 release reads the four bytes one after another */
+        /* match: the PAL File 2 reader advances the pointer between the two pairs. */
         m->state = *data++;
         m->operation = *data++;
         m->targetRoom = *data++;
@@ -1158,7 +1069,7 @@ void RoomMark_ApplyUpdate(u8 id, u8 *data, u8 sender, u8 kind) {
 }
 
 /* Reads a room-mark message from another player. Kind 0 carries the news of one mark; other kinds carry a list of
-   (mark, new owner) pairs, as Claim_SendChanges sends them, and each is applied in turn (RoomMark_ApplyUpdate). Runs
+   (mark, new owner) pairs, as Mark_SendChanges sends them, and each is applied in turn (RoomMark_ApplyUpdate). Runs
    when such a message arrives, online and in the offline stand-in session (dispatch_received_gameplay_message,
    dispatch_single_gameplay_message).
    Name: worked out from what it does.
@@ -1322,7 +1233,7 @@ void invalidate_local_registry_ownership(void) {
    Games: Both games.
    Versions: Japanese. */
 s16 IdList_IndexOf(s16 id) {
-    MarkIdList *w = (MarkIdList *)(gOptions.workMemory + 0x2FF000);
+    MarkIdList *w = (MarkIdList *)(gOptions.workMemory + WORK(0x2FF000));
     s16 n = w->n;
     s32 i;
 

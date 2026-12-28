@@ -9,7 +9,6 @@
 #include "object.h"
 #include "savedtarget.h"
 #include "gamedecl.h"
-#include "batch_gameplay_step.h"
 #include "collection_f2.h"
 #include "game_setup.h"
 #include "room_model_turn.h"
@@ -17,6 +16,9 @@
 #include "enemy.h"
 #include "world_state.h"
 #include "enums/enemy_type.h"
+
+/* match: the answer read as a whole word, as the original does here (batch_gameplay_step.h says a byte). */
+s32 Char_IsOutOfGame(DrawObjFull *o, s32 a);
 
 
 DrawObjFull *Char_Get(s32 kind, s32 id);
@@ -45,35 +47,31 @@ s32 script_op_set_flag_on_actor_pair_match(s32 *args) {
     return 0;
 }
 
-/* Draft state: the steps are right, only the compiler's choice of working places differs; 124 four-byte words of the
-   built code differ from the original. Next step to rebuild it: walk the player list and the set list with moving
-   pointers. */
-#ifdef NON_MATCHING
 /* Room script instruction 0x169 (361), in The Hive only (scenario 28): moves the leech-man enemy set the script names
    into the room of a living player, when the world state lists that room in the area its current map mode marks
    (world state type 0x1B; what that mode is is not known yet). It does nothing when two other switched-on leech-man
    sets already stand there. Then it marks the out-of-game player whose character number is the set's number minus
    16 (status mark 0x1000; what that mark does is not known yet). Returns 0 (the script goes on).
    Runs from The Hive's room scripts: you may meet a leech man in the room you are in.
-   Draft: does the same as the original, but does not rebuild it byte for byte: it builds 199 instructions where the
-   original has 185, because the original keeps the player and set places in its own working slots and reads the
-   player count as a number that can be below 0.
+   Code note: the player count is a byte that can be below 0 as this function reads it, and not as
+   script_op_set_flag_on_actor_pair_match above does.
    Name: worked out from what it does (first given by a fan's label list).
    Games: File 1 only.
    Versions: Japanese. */
 s32 ScriptOp_MoveEnemySetToPlayer(u8 *op) {
-    s8 count[36];
+    u8 room;
     s16 i;
-    s16 j;
-    u8 room = 0;
+    DrawObjFull *p;
+    EnemySet *rec;
+    s8 count[36];
     u8 id;
 
+    room = 0;
     if (gOptionsScenario[0] != 0x1C) {
         return 0;
     }
-    for (i = 0; i < gCharacterCount; i++) {
-        DrawObjFull *p = &gPlayers[i];
-
+    p = gPlayers;
+    for (i = 0; i < *(s8 *)&gCharacterCount; i++, p++) {
         if (p->active == 0 || Char_IsOutOfGame(p, 0) != 0) {
             continue;
         }
@@ -95,10 +93,9 @@ s32 ScriptOp_MoveEnemySetToPlayer(u8 *op) {
     /* count the switched-on leech-man sets per room, leaving out this one */
     id = op[0];
     memset(count, 0, sizeof(count));
-    for (j = 0; j < (u8)D_0048C01E[0]; j++) {
-        EnemySet *rec = &gEnemySets[j];
-
-        if (rec->type == ENEMY_LEECHMAN && (gWorldState.setFlags[rec->flag >> 5] & (1 << (rec->flag & 0x1F)))
+    rec = gEnemySets;
+    for (i = 0; i < (u8)D_0048C01E[0]; i++, rec++) {
+        if (rec->type == ENEMY_LEECHMAN && (gWorldState.setFlags[(u32)rec->flag >> 5] & (1 << (rec->flag & 0x1F)))
             && rec->room < 0x24 && id != rec->flag) {
             count[rec->room]++;
         }
@@ -107,23 +104,20 @@ s32 ScriptOp_MoveEnemySetToPlayer(u8 *op) {
     if (count[room] >= 2) {
         return 0;
     }
-    for (j = 0; j < (u8)D_0048C01E[0]; j++) {
-        EnemySet *rec = &gEnemySets[j];
-
+    rec = gEnemySets;
+    for (i = 0; i < (u8)D_0048C01E[0]; i++, rec++) {
         if (rec->flag == id && rec->type == ENEMY_LEECHMAN) {
             rec->room = room;
             rec->hiddenStep = 5;
             break;
         }
     }
-    for (i = 0; i < gCharacterCount; i++) {
-        DrawObjFull *p = &gPlayers[i];
-
+    p = gPlayers;
+    for (i = 0; i < *(s8 *)&gCharacterCount; i++, p++) {
         if (p->active != 0 && Char_IsOutOfGame(p, 0) != 0 && p->character == id - 0x10) {
             p->status |= 0x1000;
-            return 0;
+            break;
         }
     }
     return 0;
 }
-#endif

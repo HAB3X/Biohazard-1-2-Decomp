@@ -139,7 +139,7 @@ typedef struct ActorD {
     u8 padACC[0xAD0 - 0xACC];
     u8 doorId; /* 0xAD0 */
     u8 padAD1[0xB35 - 0xAD1];
-    u8 unkB35; /* 0xB35 */
+    u8 grabPartner; /* 0xB35: the row of gEnemySets of the enemy that holds it */
     u8 padB36[0xB37 - 0xB36];
     u8 unkB37; /* 0xB37 */
     u8 padB38[0xB4C - 0xB38];

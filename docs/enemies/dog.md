@@ -142,7 +142,7 @@ Source: File 1: `gDogHiddenSteps` in `src/game/enemies/dog/step_tables_f1.c`; Fi
 | Step (act[1]) | File 1 function | File 2 function | What the code says it does |
 |---|---|---|---|
 | 0 (0x0) | `Dog_WaitForSignalStep` | `Dog_WaitForSignalStepF2` | File 1: Keeps the dog hidden until its set is released, then, on the machine that owns the room, tells the others and goes to action 5, step 1. File 2: File 2's version of Dog_WaitForSignalStep: step 0 hides the dog; step 1 starts action 5, step 1 once this machine owns the room and the flag of its set is raised. |
-| 1 (0x1) | `Dog_WakeUpStep` | same | Action 5, step 1: plays motion 8 (7 in File 2) for as many seconds as its parameter says, then releases the dog: tells the other machines and picks its next action. |
+| 1 (0x1) | `Dog_RunInStep` | same | Action 5, step 1: plays motion 8 (7 in File 2) for as many seconds as its parameter says, then releases the dog: tells the other machines and picks its next action. |
 | 2 (0x2) | `Dog_WaitOutDelayStep` | same | A dog hidden until its enemy set calls it while this machine owns the room; after the number of seconds the set gives it tells the others and enters action 5, step 3. |
 | 3 (0x3) | `Dog_DropInStep` | `Dog_DropInStepF2` | Written this way so it rebuilds the original exactly; the game plays the same. (File 2: no C yet) |
 | 4 (0x4) | `Dog_AmbushRestStep` | `Dog_HiddenReturnStepF2` | File 1: Action 5, step 4: rests, with motions 0x14 and 0x15 in turn, until its set may start. File 2: File 2's version of Dog_HiddenReturnStep: step 0 hides the dog; step 1, once this machine owns the room and the timer of its set is off, finds a place for it in the room and moves it there. |

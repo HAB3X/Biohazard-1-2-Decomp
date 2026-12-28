@@ -128,7 +128,7 @@ void func_005BA2B0(void) {
     Materials_Clear();
     DrawCb_Init();
     DrawCb_Reset();
-    gOptions.unk18 = 0;
+    gOptions.doorTaken = 0;
     gOptions.unk19 = 0;
     gOptions.scenario = 0;
     gOptions.room = 0;
@@ -139,7 +139,7 @@ void func_005BA2B0(void) {
     gOptions.unk26 = 0;
     gOptions.unk28 = 0;
     gOptions.unk29 = 0;
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_PAL)
     memset(&gGame, 0, 0xD4);
 #else
     memset(&gGame, 0, sizeof(gGame));
@@ -206,6 +206,9 @@ void Scenario_LoadAllResources(void) {
     release_assets_by_key_range(0x2600, 2);
     StatusScreen_LoadTextures();
     flCompact();
+#ifdef VERSION_F1_PAL
+    func_006BA8C0();    /* as File 2's scenario load does */
+#endif
     load_door_records();
     clear_position_records();
     func_0060DE80();
@@ -221,6 +224,9 @@ void Scenario_LoadAllResources(void) {
    Versions: Japanese. */
 void Loading_ShowStatusOnce(void) {
     if (gOptions.unk3E == 0) {
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US_V2_00)   /* SLUS_207.65 v2.00 clears the colour too */
+        set_background_colour(0);
+#endif
         Loading_DrawPictureThrice();
         gOptions.unk3E = 1;
     }
@@ -389,13 +395,17 @@ void Room_FinishLoading(void) {
 #endif
     read_vblank_counter();
     invoke_overlay_810F40_in_mode1();
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_PAL)
     func_006BA8C0();
 #endif
     mark_room_seen(gOptions.room);
     load_item_message_files(-1);
     gOptions.unk3E = 0;
 }
+
+#ifdef VERSION_F1_PAL
+void register_unique_render_callback_up(void (*fn)(void));
+#endif
 
 /* When the players leave a room: hides them, saves the enemy sets and frees the models, then clears the shots,
    sounds, zones, effects, tasks, jobs, routes, the room grid and the crowd. When the debug setting D_0023BB98 ("debug
@@ -453,4 +463,7 @@ void Room_ClearForLeaving(void) {
         clear_single_room_navigation_banks();
     }
     flCompact();
+#ifdef VERSION_F1_PAL
+    register_unique_render_callback_up(draw_queued_messages);   /* SLES_515.89 draws the queued text from here on */
+#endif
 }

@@ -1,3 +1,4 @@
+// cc: mwcps2-3.0b38-030307 -O4 -str readonly
 /* FILE 1 ONLY | game > player > commands > commands_f1.c */
 /* File 1's walk of an NPC (one of the room's other people) along its route and on into the next room.
 
@@ -44,16 +45,13 @@ void Npc_WalkRouteToNextRoom(Npc *n);
      3  in another room: shown only when that room is ours
    Walls do not stop it and nothing can hit it on the way; status bit 0x1000000 is put on every frame (not named
    yet). Name: worked out from what it does.
-   Code note: a draft: it does the same work, but 8 extra machine words come out (steps the compiler copies to a
-   jump's slot stay on the other path too), so it does not rebuild the original yet.
 
    Games: File 1 only.
    Versions: Japanese. */
-#ifdef NON_MATCHING   /* 8 extra words: instructions copied into branch delay slots are also left on the fall-through */
 void Npc_WalkRouteToNextRoom(Npc *n) {
-    u8 sp3F;
-    u8 sp3E;
-    u8 sp3D;
+    u8 hasNext;
+    u8 nextRoom;
+    u8 nextLink;
     s32 placeHeading;
     DrawObjFull *p;
     f32 d;
@@ -64,7 +62,7 @@ void Npc_WalkRouteToNextRoom(Npc *n) {
     switch (n->scriptStep[0]) {
     case 0:
         *(Vec3 *)n->walkGoal = *(Vec3 *)n->pos;
-        Char_FindPosePlace(n->unk1154, (Character *)n, n->walkGoal, &placeHeading);
+        Char_FindPosePlace(n->unk1154, (Character *)n, n->walkGoal, &placeHeading, 0);
         n->walkHeading = placeHeading;
         n->scriptStep[0]++;
         if (n->unk1154 >= 0x10) {
@@ -76,7 +74,7 @@ void Npc_WalkRouteToNextRoom(Npc *n) {
             n->unk1020 = 0;
             Npc_QueueTransitionMessage(n, 1);
             Npc_SetAction(n, 2);
-            return;
+            break;
         }
         n->status &= ~0x80000;
         if (n->unk1154 < 0x10) {
@@ -89,7 +87,7 @@ void Npc_WalkRouteToNextRoom(Npc *n) {
                 }
                 func_00347240(160.0f, n->walkGoal, n->walkHeading);
                 n->scriptStep[0]++;
-                return;
+                break;
             }
             SET_WAY(n, 1)
         } else {
@@ -101,7 +99,7 @@ void Npc_WalkRouteToNextRoom(Npc *n) {
                     SET_WAY(n, 0)
                     Npc_QueueTransitionMessage(n, 1);
                 }
-                return;
+                break;
             }
             SET_WAY(n, 1)
         }
@@ -110,13 +108,13 @@ void Npc_WalkRouteToNextRoom(Npc *n) {
         d = Char_GetDistance((Character *)n, n->walkGoal);
         p = &gPlayers[n->unk1020 - 1];
         if (!(30.0f <= d && n->room == p->room)) {
-            sp3F = 0;
-            if (read_zone_link_endpoint(n->unk1154, &sp3F, &sp3E, &sp3D) == 1) {
-                if (sp3F != 0) {
+            hasNext = 0;
+            if (read_zone_link_endpoint(n->unk1154, &hasNext, &nextRoom, &nextLink) == 1) {
+                if (hasNext != 0) {
                     n->scriptStep[0] = 2;
-                    n->unk1154 = sp3D;
-                    n->room = sp3E;
-                    queue_pair_actor_message(n->slot, sp3E, 4);
+                    n->unk1154 = nextLink;
+                    n->room = nextRoom;
+                    queue_pair_actor_message(n->slot, nextRoom, 4);
                     Npc_QueueTransitionMessage(n, 2);
                 } else {
                     Npc_QueueTransitionMessage(n, 1);
@@ -136,4 +134,3 @@ void Npc_WalkRouteToNextRoom(Npc *n) {
         break;
     }
 }
-#endif

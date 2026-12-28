@@ -26,6 +26,14 @@
 #include "neptune_shark.h"
 #include "game_not_sorted_yet_decls.h"
 #include "zone_proxy_and_fixed_pose_decls.h"
+#include "pose_works_rise_and_fall_decls.h"
+
+/* On the US and PAL File 1 discs the falling pose work reads this value from a place of its own. */
+#if defined(VERSION_F1_US) || defined(VERSION_F1_PAL)
+extern f32 gFallingPoseAccel;
+#else
+#define gFallingPoseAccel D_00239D7C
+#endif
 
 /* A pose work that rises: its height (pos y) grows by a speed that itself grows each frame. */
 typedef struct {
@@ -72,7 +80,7 @@ typedef struct {
 extern f32 kMinusPointEight;
 void Shot_HideAndFree(void *w);
 void Actor_AddRotatedVelocity(void *w);
-void func_00548520(s32 owner, void *w, s32 a, s32 b, s32 c);
+void Effect_SpawnThrownLiquid();
 
 /* File 1's queen leech spit (shot kind 11; the queen leech fires four at once from its head): each one drops straight
    down, starting at 0.8 game units a frame and falling 0.07 a frame faster each frame (D_00239D58), and ends after 3
@@ -119,9 +127,16 @@ s32 Vec3_StepTowardIfClose(const f32 *from, const f32 *to, f32 *out, f32 step, f
     dir[1] = to[1] - from[1];
     dir[2] = to[2] - from[2];
     flvecNormalize(dir);
+#ifdef VERSION_F1_PAL
+    /* SLES_515.89 gives the point reached, not the step to it. */
+    out[0] = from[0] + dir[0] * step;
+    out[1] = from[1] + dir[1] * step;
+    out[2] = from[2] + dir[2] * step;
+#else
     out[0] = dir[0] * step;
     out[1] = dir[1] * step;
     out[2] = dir[2] * step;
+#endif
     return 1;
 }
 
@@ -168,7 +183,8 @@ void tick_falling_pose_work(FallingWork *w) {
 /* Another thrown thing that falls to the floor (shot kind 16; the code that throws it is still in assembly). Runs every
    frame as the shot's step (Shot_Update). It works as tick_falling_pose_work does, but starts 4 game units a frame up
    and 8 a frame away from the way it faces, and moves 0.2 a frame faster that way each frame (D_00239D7C); and on its
-   first frame it adds two extra parts to itself (numbers 0 and 1, through func_00548520, still in assembly).
+   first frame it adds two extra parts to itself (numbers 0 and 1, through Effect_SpawnThrownLiquid, in File 1 still in
+   assembly).
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
@@ -186,10 +202,10 @@ void tick_upward_falling_pose_work(FallingWork *w) {
         w->vel[2] = 8.0f;
         w->vel[3] = 0;
         w->accel[0] = D_00239D74;
-        w->accel[1] = D_00239D7C;
+        w->accel[1] = gFallingPoseAccel;
         w->heading += (s16)(w->turn << 14);
-        func_00548520(w->owner, w, 0, 0, 0);
-        func_00548520(w->owner, w, 1, 0, 0);
+        Effect_SpawnThrownLiquid(w->owner, w, 0, 0, 0);
+        Effect_SpawnThrownLiquid(w->owner, w, 1, 0, 0);
         break;
     case 1:
         Actor_AddRotatedVelocity(w);
@@ -202,6 +218,102 @@ void tick_upward_falling_pose_work(FallingWork *w) {
             w->flags |= 1;
             Shot_HideAndFree(w);
         }
+        break;
+    }
+}
+
+/* Launches a thrown pose work along an arc chosen by its turn index (or its owner's counter when turn is 0xFF),
+   attaches its contact descriptor, lands it on the floor (noting kind-0x81 surfaces) and releases it after a delay.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
+void Shot_UpdateThrownBottle(ThrownItemWork *w) {
+    u8 kind;
+    f32 probe[3];
+    Mat44 unused;
+    s32 r;
+
+    flmatInit(unused.m[0]);
+    switch (w->state) {
+    case 0:
+        w->state++;
+        w->landedSpecial = 0;
+        if (w->turn != 0xFF) {
+            w->vel[0] = D_006D5520[(s32)w->turn % 4];
+            w->vel[1] = D_006D5540[(s32)w->turn % 4];
+            w->vel[2] = D_006D5560[(s32)w->turn % 6];
+            w->accel[0] = 0.0f;
+            w->accel[1] = D_006D5590[(s32)w->turn % 5];
+            w->accel[2] = D_006D55C0[(s32)w->turn % 6];
+            Sound_StartFromBank((DrawObjFull *)w, 0x50, 1);
+            w->heading = 0;
+        } else {
+            r = ((u8 *)w->owner)[VER(0xCF2, 0xD0A)];
+            w->vel[0] = D_006D5530[r % 4];
+            w->vel[1] = D_006D5550[r % 4];
+            w->vel[2] = D_006D5578[r % 6];
+            w->accel[0] = 0.0f;
+            w->accel[1] = D_006D55A4[r % 5];
+            w->accel[2] = D_006D55D8[r % 6];
+            w->timer = 30 / gFrameStep;
+            w->heading = 0;
+        }
+        w->angleX = 0;
+        w->angleZ = 0;
+        if (w->turn == 0 || w->turn == 0xFF) {
+            Effect_SpawnThrownLiquid((s32)w->owner, w, 0, 0, 0);
+        }
+        Effect_SpawnThrownLiquid((s32)w->owner, w, 1, 0, 0);
+        w->boxA.w = 50.0f;
+        w->boxA.x = 0.0f;
+        w->boxA.y = 0.0f;
+        w->boxA.z = 0.0f;
+        w->boxB = w->boxA;
+        break;
+    case 1:
+        if (w->hit != 0) {
+            w->state = 3;
+            w->landedSpecial = 2;
+            w->flags |= 1;
+            break;
+        }
+        if (w->turn == 0xFF) {
+            if (--w->timer <= 0) {
+                Sound_StartFromBank((DrawObjFull *)w, 0x50, 1);
+                w->turn = 0;
+            }
+        }
+        Actor_AddRotatedVelocity(w);
+        w->vel[0] += w->accel[0];
+        w->vel[1] += w->accel[1];
+        w->vel[2] += w->accel[2];
+        if (w->vel[1] <= 0.0f) {
+            *(Vec3 *)probe = *(Vec3 *)w->pos;
+            probe[1] += 200.0f;
+            w->floor = Coll_GetFloorHeight(probe, &kind, 0x81);
+            if (kind != 0x81) {
+                w->floor = Coll_GetFloorHeight(probe, &kind, 0xFF);
+            }
+            if (w->pos[1] < w->floor) {
+                w->state++;
+                w->pos[1] = w->floor;
+                w->timer = 180 / gFrameStep;
+                Effect_SpawnThrownLiquid((s32)w->owner, w, 2, 0, 0);
+                if (kind == 0x81) {
+                    w->landedSpecial = 1;
+                    Effect_SpawnThrownLiquid((s32)w->owner, w, 3, 0, 0);
+                }
+            }
+        }
+        break;
+    case 2:
+        if (--w->timer < 0) {
+            w->flags |= 1;
+            Shot_HideAndFree(w);
+        }
+        break;
+    case 3:
+        Shot_HideAndFree(w);
         break;
     }
 }

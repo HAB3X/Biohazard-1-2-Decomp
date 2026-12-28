@@ -693,3 +693,9 @@ sceNetcnfifCheckCapacity = 0x005C61C8; // type:func
 sceNetcnfifDeleteAll = 0x005C6170; // type:func
 // src: BEHAVIOUR File 1's name for the same function (the same request, 9)
 sceNetcnfifCheckAdditionalAT = 0x005C6220; // type:func
+// src: BEHAVIOUR step 0 of RoomMembers_RunScreen, first view: makes the page's widgets, caption and menu
+RoomMembers_BuildSummaryPage = 0x005AF620; // type:func
+// src: BEHAVIOUR step 0 of RoomMembers_RunScreen, second view: makes the page's widgets, caption and menu
+RoomMembers_BuildDetailPage = 0x005AF780; // type:func
+// src: BEHAVIOUR File 2's page where File 1 runs MatchDetails_Build (Handoff_RunMemberScreen, step 0)
+MatchDetails_BuildF2 = 0x005B00C0; // type:func

@@ -16,7 +16,7 @@ void func_00595390(f32 a, s32 b, s32 c, s8 d, s32 e);
 
 /* The camera sequence's mode and countdown. */
 typedef struct {
-    u8 pad0[VER(0xD6D, 0xD89)];
+    u8 pad0[ENM_VER(0xD6D, 0xD89)];
     u8 mode;
     s8 timer;
 } CamView;

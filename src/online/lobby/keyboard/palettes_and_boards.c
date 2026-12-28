@@ -11,6 +11,7 @@
    Games: Both games.
    Versions: Japanese; not in File 1's PAL release (it has no online play). */
 #include "common.h"
+#include "netwk_ver.h"
 #include "capcom/types_4.h"
 #include "keyboard_functions.h"
 #include "sce.h"
@@ -189,12 +190,19 @@ u8 *board; {
         cur = *board;
     }
     switch (q) {
+#ifdef VERSION_F1_US
+    /* US File 1 has no width switch (SLUS_207.65 0x5828D0). */
+    case KBD_SWITCH_TO_HALF:
+    case KBD_SWITCH_TO_FULL:
+        break;
+#else
     case KBD_SWITCH_TO_HALF:
     case KBD_SWITCH_TO_FULL:
         if (sk_zen_han_check(cur) >= 0) {
             return 0;
         }
         break;
+#endif
     case KBD_SWITCH_SHIFT:
         if (sk_daisyo_check(cur) >= 0 && !(lpSKey->board & KBD_SET_SHIFTED)) {
             return 0;
@@ -322,24 +330,36 @@ void sk_backspace(s32 unused) {
             n = lpSKey->kanaPos;
             if (n != 0) {
                 t = s + n;
-                t[-2] = 0;
+                t[-F1_US(2, 1)] = 0;
                 strcat((char *)s, (char *)t);
-                lpSKey->kanaPos -= 2;
+                lpSKey->kanaPos -= F1_US(2, 1);
                 if (lpSKey->kanaPos == 0) {
                     sk_key_repeat(0, 0);
                 }
                 goto done;
             }
         } else {
+#ifdef VERSION_F1_US
+            s = (u8 *)lpSKey->text;
+            n = lpSKey->textPos;
+#else
             /* Else from the text (a letter is one or two bytes: sk_letlenB). */
             n = lpSKey->textPos;
             s = (u8 *)lpSKey->text;
+#endif
             if (n != 0) {
+#ifdef VERSION_F1_US
+                t = s + n;
+                t[-1] = 0;
+                strcat((char *)s, (char *)t);
+                lpSKey->textPos = lpSKey->textPos - 1;
+#else
                 len = sk_letlenB(s, n);
                 t = s + n;
                 t[-len] = 0;
                 strcat((char *)s, (char *)t);
                 lpSKey->textPos = lpSKey->textPos - len;
+#endif
                 if (lpSKey->textPos == 0) {
                     sk_key_repeat(0, 0);
                 }
@@ -487,7 +507,11 @@ void sk_board_ptr_replace(void) {
     }
     /* A free-key palette whose keys failed shows the first layout. */
     if (lpSKey->mode == SK_PALETTE_FREE && (lpSKey->freeKeysFailed & SK_FREE_KEYS_FAILED)) {
+#ifdef VERSION_F1_US
+        lpSKey->layout = &board_tbl[7];     /* US File 1 (SLUS_207.65 0x582B90) */
+#else
         lpSKey->layout = &board_tbl[0];
+#endif
     }
 }
 
@@ -543,8 +567,7 @@ s32 yn_mask_char_check(u8 *key) {
     }
     return r;
 }
-
-#ifdef VERSION_F2
+#if defined(VERSION_F2) || defined(VERSION_F1_US)
 s32 softkbd_stub_check_zero(KbdKey *key);
 
 /* SoftKeyboard_IsKeyRefused: says whether a key of the on-screen keyboard cannot be used right now.

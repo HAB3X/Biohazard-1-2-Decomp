@@ -695,3 +695,13 @@ s8 Grid_ProbeGridFor(GridXY *out, f32 *pos, s8 skip) {
     }
     return r;
 }
+
+/* Texts this file uses.
+   Games: File 1 only.
+   Versions: Japanese. */
+#ifndef VERSION_F2
+char D_0070BE88[] = "r%03d.sto";
+/* Games: File 1 only.
+   Versions: Japanese. */
+char D_0070BEC8[] = "obj%03d.dat";
+#endif

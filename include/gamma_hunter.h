@@ -19,9 +19,8 @@ void Enemy_StartReactionTimer(Thing *t);
 extern void (*jtbl_006D6280[])(Thing *t);
 u16 Enemy_GetBearingToPlayer(Thing *t, s8 p);
 s16 Enemy_RollWaitByDifficulty(Thing *t, u8 p);
-s32 select_actor_surface_variant_transition_from_target_geometry_candidate(Thing *t);
 void Enemy_StartMotionF2(Thing *t, s16 motion, f32 start, f32 blend);
-s32 GammaHunter_TryStepByWater(); /* File 2's own version of the surface variant selection */
+s32 GammaHunter_TryLeapByWater();
 void GammaHunter_StartMoving(Thing *t);
 void GammaHunter_SetStepTimers(Thing *t);
 void or_primary_motion_track_flags_82(Thing *t);
@@ -29,7 +28,7 @@ extern void (*D_00718460[])(Thing *t); /* the steps of action 1 */
 
 void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
 void GammaHunter_StartAction(Thing *t, s32 a, s32 b);
-s32 select_interaction_response_code_from_actor_policy_and_contact_candidate(Thing *t, s32 range, s32 a, f32 far);
+s32 Enemy_ChooseAnswerToTarget(Thing *t, s32 range, s32 a, f32 far);
 void GammaHunter_PlayMotion(Thing *t, s32 motion, f32 start);
 
 #endif

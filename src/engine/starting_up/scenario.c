@@ -27,6 +27,10 @@
 #include "engine_starting_up_types.h"
 #include "online_lobby_network_settings_decls.h"
 
+/* Used by the US and PAL code below only. */
+extern char *gLanguageBinSuffixes[];
+char *localize_file_name(char *name);   /* adds the language to a file name */
+
 
 
 
@@ -185,12 +189,27 @@ void load_scenario_movie_archive(void) {
     while (ADXF_GetPtStat(2) != 3) {
     }
 }
+#elif defined(VERSION_F1_PAL)
+s32 func_0034B080(u16 scenario);
+extern const char kMovieArchiveName[];      /* "BIN/%02d.dat" */
+
+/* The scenario's movie archive: partition 2, named by the scenario's place in the scenario list.
+   Games: File 1 only.
+   Versions: The PAL release only. */
+void load_scenario_movie_archive(void) {
+    char name[16];
+
+    sprintf(name, kMovieArchiveName, func_0034B080(gOptions.scenario));
+    begin_filename_AFS_load_using_shared_aligned_scratch_mode_zero(2, name, 0, D_0035C580);
+    while (ADXF_GetPtStat(2) != 3) {
+    }
+}
 #else
 /* Opens the scenario's movie archive ("movie<scenario>.afs", the file holding the scenario's movies) as part 2 of the
    disc's archives. Scenario_LoadData and the demo scenes run it while a scenario loads.
    Name: worked out from what it does.
    Games: File 1 only.
-   Versions: Japanese. */
+   Versions: Japanese; not in the PAL release. */
 void load_scenario_movie_archive(void) {
     char name[16];
 
@@ -429,20 +448,34 @@ void load_scenario_message_binary(void) {
     s32 *buf = gOptions.message;
 
     if (gOptions.useArchives == 0) {
+#ifdef VERSION_F1_PAL
+        sprintf(name, D_002386C8, opt->scenario, gLanguageBinSuffixes[opt->language]);
+#else
         if (gOptions.language == 0) {
             sprintf(name, D_002386C8, D_002386E0, opt->scenario);
         } else {
             sprintf(name, D_002386F8, D_002386E0, opt->scenario);
+#ifdef VERSION_F2_PAL
+            strcpy(name, localize_file_name(name));
+#endif
         }
+#endif
         if (gfx_decode_image_dispatch(name, buf, 1, 0) <= 0) {
             *buf = 0;
         }
     } else {
+#ifdef VERSION_F1_PAL
+        sprintf(name, D_00238708, opt->scenario, gLanguageBinSuffixes[opt->language]);
+#else
         if (gOptions.language == 0) {
             sprintf(name, D_00238708, opt->scenario);
         } else {
             sprintf(name, D_00238718, opt->scenario);
+#ifdef VERSION_F2_PAL
+            strcpy(name, localize_file_name(name));
+#endif
         }
+#endif
         if (read_room_file(name, buf) <= 0) {
             *buf = 0;
         }
@@ -502,9 +535,30 @@ void load_missing_lobby_textures(void) {
     buf = gOptionsWorkMemory[0];
     for (i = 0; i < FILE_PICS; i++) {
         if (!rescache_lookup_current(0x4000 + i)) {
+#ifdef VERSION_F2_PAL
+            s32 read;
+
+            switch (i) {
+            case 0:             /* the pictures with words on them */
+            case 2:
+            case 4:
+            case 5:
+            case 8:
+            case 22:
+                read = gfx_decode_image_dispatch(localize_file_name(gLobbyPictureFiles[i]), (void *)buf, 0x10001, 0);
+                break;
+            default:
+                read = gfx_decode_image_dispatch(gLobbyPictureFiles[i], (void *)buf, 0x10001, 0);
+                break;
+            }
+            if (read) {
+                rescache_alloc_load_variantA(0x4000 + i, buf);
+            }
+#else
             if (gfx_decode_image_dispatch(gLobbyPictureFiles[i], (void *)buf, 0x10001, 0)) {
                 rescache_alloc_load_variantA(0x4000 + i, buf);
             }
+#endif
         }
     }
 }
@@ -587,8 +641,11 @@ void StatusScreen_LoadTextures(void) {
 #define SPK_FILE_SIZE 0x12800
 #define SPM_FILES 0x5C000
 #define SPM_FILE_SIZE VER(0x5C00, 0x8000)
+#define SPEECH_LANGUAGE
+#define ADD_SPEECH_LANGUAGE(name)
 
 #ifndef VERSION_F2
+#define CLEAR_SPEECH(buf, size)
 /* Loads the room's speech files (the lines the characters say in this room) for the scene variant
    Room_GetSpeechVariant picks: each character's sp file and spm file, then the shared ones (place 4), into their fixed
    places in gOptions.speech, and binds their tables. Room_ReloadResources runs it as a room's resources load. Nothing
@@ -622,47 +679,62 @@ void refresh_spk_spm_resource_tables(void) {
     /* Each character's sp file, then the common one (place 4). */
     for (buf = (u32)gOptions.speech + SPK_FILES, i = 0, path = name; i < (s32)gCharacterCount;
          i++, buf += SPK_FILE_SIZE) {
+        CLEAR_SPEECH(buf, SPK_FILE_SIZE);
         if (gOptions.useArchives == 0) {
             sprintf(name, D_00238760, o->scenario, o->scenario, v, gPlayers[i].character);
         } else {
             sprintf(name, D_00238790, o->scenario, v, gPlayers[i].character);
         }
+        ADD_SPEECH_LANGUAGE(name);
         if (gfx_decode_image_dispatch(path, (u8 *)buf, 0x10001, 0) > 0) {
             bind_actor_or_common_spk_subtables((u8 *)buf, 0, i);
         }
     }
     buf = (u32)gOptions.speech + SPK_FILES;
+    CLEAR_SPEECH(buf + 4 * SPK_FILE_SIZE, SPK_FILE_SIZE);
     if (gOptions.useArchives == 0) {
         sprintf(name, D_002387B0, o->scenario, o->scenario, v);
     } else {
         sprintf(name, D_002387E0, o->scenario, v);
     }
+    ADD_SPEECH_LANGUAGE(name);
     if (gfx_decode_image_dispatch(path, (u8 *)(buf + 4 * SPK_FILE_SIZE), 0x10001, 0) > 0) {
         bind_actor_or_common_spk_subtables((u8 *)(buf + 4 * SPK_FILE_SIZE), 0, 4);
     }
     /* Each character's spm file, then the common one. */
     for (i = 0, buf = (u32)gOptions.speech + SPM_FILES; i < (s32)gCharacterCount; i++, buf += SPM_FILE_SIZE) {
+        CLEAR_SPEECH(buf, SPM_FILE_SIZE);
         if (gOptions.useArchives == 0) {
             sprintf(name, D_00238800, o->scenario, o->scenario, v, gPlayers[i].character);
         } else {
             sprintf(name, D_00238830, o->scenario, v, gPlayers[i].character);
         }
+        ADD_SPEECH_LANGUAGE(name);
         if (gfx_decode_image_dispatch(path, (u8 *)buf, 0x10001, 0) > 0) {
             bind_actor_or_common_spk_subtables((u8 *)buf, 1, i);
         }
     }
     buf = (u32)gOptions.speech + SPM_FILES;
+    CLEAR_SPEECH(buf + 4 * SPM_FILE_SIZE, SPM_FILE_SIZE);
     if (gOptions.useArchives == 0) {
         sprintf(name, D_00238850, o->scenario, o->scenario, v);
     } else {
         sprintf(name, D_00238880, o->scenario, v);
     }
+    ADD_SPEECH_LANGUAGE(name);
     if (gfx_decode_image_dispatch(path, (u8 *)(buf + 4 * SPM_FILE_SIZE), 0x10001, 0) > 0) {
         bind_actor_or_common_spk_subtables((u8 *)(buf + 4 * SPM_FILE_SIZE), 1, 4);
     }
     gWorldState.speechPlayed = v;
 }
 #else
+#ifdef VERSION_F2_PAL
+#define SPEECH_PTR u8 *
+#define SHARED_FILE(buf, size) (buf + 4 * (size))
+#else
+#define SPEECH_PTR u32
+#define SHARED_FILE(buf, size) ((u8 *)(buf + 4 * (size)))
+#endif
 /* Loads the room's speech files as File 1's copy above does, with three changes. An NPC partner (a character with an
    NPC model) loads its own file, character + 9, except model 0x5B, which uses the character's. A character file that is
    missing or bigger than its place leaves that character without speech. The shared files load only when smaller than
@@ -680,7 +752,7 @@ void refresh_spk_spm_resource_tables(void) {
     char name[128];
     char *path;
     s32 i;
-    u32 buf;
+    SPEECH_PTR buf;
     Options *o = &gOptions;
     s32 v = Room_GetSpeechVariant();
     u8 *kind;
@@ -698,7 +770,7 @@ void refresh_spk_spm_resource_tables(void) {
     if (v < 0) {
         return;
     }
-    for (buf = (u32)gOptions.speech + SPK_FILES, i = 0, path = name; i < (s32)gCharacterCount;
+    for (buf = (SPEECH_PTR)gOptions.speech + SPK_FILES, i = 0, path = name; i < (s32)gCharacterCount;
          i++, buf += SPK_FILE_SIZE) {
         if ((model = gPlayers[i].npcModel) != 0) {
             if (model == 0x5B) {
@@ -713,9 +785,9 @@ void refresh_spk_spm_resource_tables(void) {
             ch = *kind;
         }
         if (gOptions.useArchives == 0) {
-            sprintf(name, D_00238760, o->scenario, o->scenario, v, ch);
+            sprintf(name, D_00238760, o->scenario, o->scenario, v, ch SPEECH_LANGUAGE);
         } else {
-            sprintf(name, D_00238790, o->scenario, v, ch);
+            sprintf(name, D_00238790, o->scenario, v, ch SPEECH_LANGUAGE);
         }
         n = gfx_decode_image_dispatch(path, (u8 *)buf, 0x10001, 0);
         if (n <= 0 || n > SPK_FILE_SIZE) {
@@ -724,15 +796,15 @@ void refresh_spk_spm_resource_tables(void) {
             bind_actor_or_common_spk_subtables((u8 *)buf, 0, i);
         }
     }
-    buf = (u32)gOptions.speech + SPK_FILES;
+    buf = (SPEECH_PTR)gOptions.speech + SPK_FILES;
     if (gOptions.useArchives == 0) {
-        sprintf(name, D_002387B0, o->scenario, o->scenario, v);
+        sprintf(name, D_002387B0, o->scenario, o->scenario, v SPEECH_LANGUAGE);
     } else {
-        sprintf(name, D_002387E0, o->scenario, v);
+        sprintf(name, D_002387E0, o->scenario, v SPEECH_LANGUAGE);
     }
-    n = gfx_decode_image_dispatch(path, (u8 *)(buf + 4 * SPK_FILE_SIZE), 0x10001, 0);
+    n = gfx_decode_image_dispatch(path, SHARED_FILE(buf, SPK_FILE_SIZE), 0x10001, 0);
     if (n > 0 && n < 0xC000) {
-        bind_actor_or_common_spk_subtables((u8 *)(buf + 4 * SPK_FILE_SIZE), 0, 4);
+        bind_actor_or_common_spk_subtables(SHARED_FILE(buf, SPK_FILE_SIZE), 0, 4);
     }
     for (spm = (u32)gOptions.speech + SPM_FILES, j = 0; j < (s32)gCharacterCount; j++, spm += SPM_FILE_SIZE) {
         if ((model = gPlayers[j].npcModel) != 0) {
@@ -748,9 +820,9 @@ void refresh_spk_spm_resource_tables(void) {
             ch = *kind2;
         }
         if (gOptions.useArchives == 0) {
-            sprintf(name, D_00238800, o->scenario, o->scenario, v, ch);
+            sprintf(name, D_00238800, o->scenario, o->scenario, v, ch SPEECH_LANGUAGE);
         } else {
-            sprintf(name, D_00238830, o->scenario, v, ch);
+            sprintf(name, D_00238830, o->scenario, v, ch SPEECH_LANGUAGE);
         }
         n = gfx_decode_image_dispatch(path, (u8 *)spm, 0x10001, 0);
         if (n <= 0 || n > SPM_FILE_SIZE) {
@@ -759,15 +831,15 @@ void refresh_spk_spm_resource_tables(void) {
             bind_actor_or_common_spk_subtables((u8 *)spm, 1, j);
         }
     }
-    buf = (u32)gOptions.speech + SPM_FILES;
+    buf = (SPEECH_PTR)gOptions.speech + SPM_FILES;
     if (gOptions.useArchives == 0) {
-        sprintf(name, D_00238850, o->scenario, o->scenario, v);
+        sprintf(name, D_00238850, o->scenario, o->scenario, v SPEECH_LANGUAGE);
     } else {
-        sprintf(name, D_00238880, o->scenario, v);
+        sprintf(name, D_00238880, o->scenario, v SPEECH_LANGUAGE);
     }
-    n = gfx_decode_image_dispatch(path, (u8 *)(buf + 4 * SPM_FILE_SIZE), 0x10001, 0);
+    n = gfx_decode_image_dispatch(path, SHARED_FILE(buf, SPM_FILE_SIZE), 0x10001, 0);
     if (n > 0 && n < 0x8000) {
-        bind_actor_or_common_spk_subtables((u8 *)(buf + 4 * SPM_FILE_SIZE), 1, 4);
+        bind_actor_or_common_spk_subtables(SHARED_FILE(buf, SPM_FILE_SIZE), 1, 4);
     }
     gWorldState.speechPlayed = v;
 }

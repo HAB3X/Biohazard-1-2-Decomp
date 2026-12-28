@@ -34,6 +34,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_CheckNothingAfterZonesB` | An empty check: it never starts anything, so the next check runs |
 | `Char_CheckMarkRunAim` | Starts Mark's own special action when you play Mark and hold run and an aim button (0x40 or 0x400) together: action 2, step 0x15, started at piece 10 (the ... |
 | `Char_CheckObstacle` | Looks at what is in front of the character and, when you press confirm (0x20) there, starts the move for it |
+| `Char_DoZoneAction` | Does the action of a door or zone the character asked for (doorPending, doorAction): starts the step that the game's table of zone actions gives for that ... |
 | `Char_CheckZonesAndIdle` | What a character does where it stands: it touches the zones around it, starts a pending reaction or door, takes a zone action, or leans against a pushable ... |
 | `Char_CheckTurn` | Starts a turn from the turn buttons (left 4, right 8) with the turning steps of the step list for the ground it is on (`set`) |
 | `Char_CheckStandActions` | The control check of standing (steps 0 and 0x46): when you press a button while the character stands still, this picks what it starts |
@@ -53,8 +54,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_CheckZonesInStep16` | The control check of step 0x16, picking something up: for a player, runs Char_CheckZonesAndIdle, so a zone or a door can still take over while the character ... |
 | `Char_ChooseActionQuickTurning` | The control check of step 0x15 (the quick turn) |
 | `Char_CheckActionButton` | What the action button does where the character stands |
-
-Drafts that do not match the game yet: `Char_DoZoneAction`.
 
 ### [action_checks_f2.c](action_checks_f2.c)
 

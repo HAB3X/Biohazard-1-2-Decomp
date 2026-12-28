@@ -37,7 +37,7 @@ extern FourFloats *D_00249C3C[];
 void Actor_ChangeMotion(ActorF2 *a, s32 motion, f32 start);
 void hand_actor_over_to_target();
 void func_00595390(s16 a, u8 b, f32 d, s16 c, s32 mode);
-void func_00701F10(Thing *, s32, u8, f32, f32);
+void Enemy41_StartMotion(Thing *, s32, u8, f32, f32);
 void Actor_ClearTrackRestartMarks();
 void *Effect_SpawnWithCounter();
 void func_00701FE0();

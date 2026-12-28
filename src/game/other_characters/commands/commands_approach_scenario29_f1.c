@@ -13,7 +13,7 @@ f32 Char_GetDistance(void *o, f32 *pos);
 void Npc_AdvanceScriptPhase(void *o);
 
 typedef struct {
-    u8 pad[0xFB7];
+    u8 pad[CHR(0xFB7)];
     u8 mode;
     s8 sub;
     u8 padFB9[0x1124 - 0xFB9];
@@ -34,7 +34,7 @@ void approach_scenario29_fixed_position(Thing *t) {
     g->goal.y = v.y;
     g->goal.z = v.z;
     Npc_WalkTo(t, &g->goal.x);
-    if (!(FIELD(t, s32, 0xBA0) & 0x80000)) {
+    if (!(FIELD(t, s32, CHR(0xBA0)) & 0x80000)) {
         if (g->mode != 1) {
             t->act[0] = 0;
             t->act[1] = 0;

@@ -70,10 +70,17 @@ void DrawList_PublishMain(void) {
                 Render_ApplyState(RS_ZWRITE, 0);
             }
             p = dl->ptr;
+#ifdef VERSION_F2_PAL
+            *p++ = 0xF0000000;
+            *p++ = 0;
+            *p++ = 0;
+            *p++ = 0;
+#else
             p[0] = 0xF0000000;
             p[1] = 0;
             p[2] = 0;
             p[3] = 0;
+#endif
             flPS2DmaAddQueue(dl->head[dl->cur] & 0x0FFFFFFF, &flPs2VIF1Control);
         }
         /* Flip to the other buffer and start it empty. */
@@ -83,13 +90,24 @@ void DrawList_PublishMain(void) {
         dl->count = 0;
     }
 }
+#ifdef VERSION_F2_PAL
+/* Builds the second list, as the copy below does for the other releases.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+void DrawList_BuildSecond(void) {
+    if (gDrawList.unk88 == 0) {
+        gDrawList.unk88++;
+    }
+    func_6AC010();
+}
+#else
 
 /* Builds the second list: a function of the game program GAME.BIN (func_6AC010, not named yet) adds its commands to it,
    then it is closed with an end mark. Text goes back to the main list afterwards. Runs once a frame from
    DrawList_SendFrame when the second list is in use.
    Name: worked out from what it does.
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 2's PAL release. */
 void DrawList_BuildSecond(void) {
     DrawList *gl = &gFontDrawList;
     u32 *p;
@@ -98,6 +116,20 @@ void DrawList_BuildSecond(void) {
     if (gDrawList.unk88 == 0) {
         gDrawList.unk88++;
     }
+#if defined(VERSION_F1_US_V2_00) || defined(VERSION_F1_PAL)
+    if (gOptions.unk3 != 2) {
+        select_draw_list(1);
+        func_6AC010();
+        p = gl->ptr;
+        p[0] = 0xF0000000;
+        p[1] = 0;
+        p[2] = 0;
+        p[3] = 0;
+        select_draw_list(0);
+    } else {
+        func_6AC010();
+    }
+#else
     select_draw_list(1);
     func_6AC010();
     p = gl->ptr;
@@ -106,7 +138,76 @@ void DrawList_BuildSecond(void) {
     p[2] = 0;
     p[3] = 0;
     select_draw_list(0);
+#endif
 }
+#endif
+#ifdef VERSION_F2_PAL
+/* PAL File 2 draws all its text through the one list, so the second list only gets its packet ended here.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+void DrawList_SendFrame(void) {
+    DrawList *l = &gDrawList;
+    u32 *p;
+
+    if (gOptions.fontTbp == 0) {
+        return;
+    }
+    if (l->sendNow != 0) {
+        l->bytesLeft = l->bufferBytes;
+        goto flip;
+    }
+    if (l->mode == 7) {
+        DrawList_PublishMain();
+        return;
+    }
+    if (gOptions.fontReady == 0 && gOptions.unk2A == 0) {
+        return;
+    }
+    Render_ApplyState(RS_ALPHA_TEST, RS_CMP_NOTEQUAL);
+    Render_ApplyState(RS_ALPHA_REF, 0);
+    Render_ApplyState(RS_ZWRITE, 0);
+    if (l->unk88 > 0) {
+        if (gOptions.unk2A != 0) {
+            if (flPs2VIF1Control.count[0] != 0 || flPs2VIF1Control.count[1] != 0) {
+                flPS2DmaWait();
+            }
+            DrawList_BuildSecond();
+            if (l->count != 0) {
+                p = l->ptr;
+                *p++ = 0xF0000000;
+                *p++ = 0;
+                *p++ = 0;
+                *p++ = 0;
+                flPs2State.dmaChan[2]->chcr.TTE = 1;
+                flPs2State.dmaChan[2]->chcr.TIE = 1;
+                FlushCache(0);
+                while (HW_REG32(D2_CHCR) & 0x100) {
+                }
+                sceDmaSend(flPs2State.dmaChan[2], (void *)l->head[l->cur]);
+            }
+        } else if (l->count != 0) {
+            p = l->ptr;
+            *p++ = 0xF0000000;
+            *p++ = 0;
+            *p++ = 0;
+            *p++ = 0;
+            flPS2DmaAddQueue(l->head[l->cur] & 0x0FFFFFFF, &flPs2VIF1Control);
+            Render_ApplyState(RS_ZWRITE, 1);
+        }
+    flip:
+        l->cur ^= 1;
+        l->start = l->ptr = l->buf[l->cur];
+        l->lastCount = l->count;
+        l->count = 0;
+        Loading_Request();
+        return;
+    }
+    if (gOptions.unk2A == 0 && gDrawList.unk88 == 0) {
+        gDrawList.unk88++;
+    }
+    Loading_Request();
+}
+#else
 
 /* Sends the frame's draw lists, once a frame at the end of drawing (draw_frame, Frame_RunSystemFrames). Two lanes reach
    the graphics chip: the copier's queue (VIF1, filled through flPS2DmaAddQueue) and a direct lane (the GIF, channel 2)
@@ -126,7 +227,7 @@ void DrawList_BuildSecond(void) {
    Name: worked out from what it does.
 
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 2's PAL release. */
 void DrawList_SendFrame(void) {
     DrawList *l;
     u32 *p;
@@ -150,6 +251,43 @@ void DrawList_SendFrame(void) {
         return;
     }
     if (l->unk88 > 0) {
+#if defined(VERSION_F1_US_V2_00) || defined(VERSION_F1_PAL)
+        if (gOptions.unk2A != 0) {
+            if (flPs2VIF1Control.count[0] != 0 || flPs2VIF1Control.count[1] != 0) {
+                flPS2DmaWait();
+            }
+            if (gOptions.unk3 != 2) {
+                l = &gFontDrawList;
+                DrawList_BuildSecond();
+                flPs2State.dmaChan[2]->chcr.TTE = 1;
+                flPs2State.dmaChan[2]->chcr.TIE = 1;
+                FlushCache(0);
+                while (HW_REG32(D2_CHCR) & 0x100) {
+                }
+                sceDmaSend(flPs2State.dmaChan[2], (void *)l->head[l->cur]);
+                l->cur ^= 1;
+                l->ptr = l->buf[l->cur];
+                l->lastCount = l->count;
+                l->count = 0;
+                return;
+            }
+            DrawList_BuildSecond();
+            if (l->count != 0) {
+                p = l->ptr;
+                p[0] = 0xF0000000;
+                p[1] = 0;
+                p[2] = 0;
+                p[3] = 0;
+                flPs2State.dmaChan[2]->chcr.TTE = 1;
+                flPs2State.dmaChan[2]->chcr.TIE = 1;
+                FlushCache(0);
+                while (HW_REG32(D2_CHCR) & 0x100) {
+                }
+                sceDmaSend(flPs2State.dmaChan[2], (void *)l->head[l->cur]);
+            }
+            goto flip;
+        }
+#else
         /* The second list: wait for the copier's queue, build it, wait for the direct lane (channel 2) to be free (its
            control word's 0x100 is "still sending"), send it, flip it. */
         if (gOptions.unk2A != 0) {
@@ -173,6 +311,7 @@ void DrawList_SendFrame(void) {
 #endif
             return;
         }
+#endif
         /* Else the main list: end mark, queue, then flip (below). */
         if (l->count != 0) {
             p = l->ptr;
@@ -215,6 +354,7 @@ void DrawList_SendFrame(void) {
     }
     Loading_Request();
 }
+#endif
 
 /* Copies Shift-JIS text (the Japanese text code: one byte for plain letters, two for kana and kanji) to dst, turning
    each one-byte letter into its two-byte, full-width form (gDoubleByteForms), and ends dst with 0. The mail screens and

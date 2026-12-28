@@ -17,7 +17,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [hit_shapes/](hit_shapes) | The shapes used to test hits: whether two of them overlap, and pushing them apart | 20 |
+| [hit_shapes/](hit_shapes) | The shapes used to test hits: whether two of them overlap, and pushing them apart | 24 |
 
 ## Files here
 
@@ -29,6 +29,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Actor_ClearContactsAndQueueShape` | Clears o's hits for the frame and, unless it is still in its hit wait (0x32; 0xFF: never), lists it among the targets (when it has a hit shape, 0x1D8) |
 | `Char_UpdateContactSpheres` | Where o's hit spheres are this frame (into 0x1DC, their number into 0x1E0), by its bones |
 | `Actor_UpdateContactSpheres` | The same for a thing, by its own matrix (0x50) |
+
+### [contact_sweep_cone_f2.c](contact_sweep_cone_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Contact_SweepCone` | Looks for the first thing in a cone from a bone, or from the body: a wall or a door shortens it, then the room, then the characters in it |
 
 ### [contact_tables_f1.c](contact_tables_f1.c)
 
@@ -62,10 +70,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Hit_SweepLine` | Sends an attack along the line from `from` to `to`, `radius` thick |
-| `Hit_SweepBall` | Hits the targets within `radius` of the line from `from` to `to`: the nearest, or all of them for an attack that goes through |
-| `Hit_SweepAngle` | Hits the targets inside an angle that opens from `from` along `aim`: the nearest, or all of them for an attack that goes through |
-| `Hit_AddDamage` | Adds an attack's damage to what target t takes this frame, by what the two are to each other, and puts how strong the hit is in strength |
+| `Hit_SweepLine` | Sends an attack along the line from `from` to `to`, `radius` thick, and hits the nearest target it meets, or all of them |
+| `Hit_SweepBall` | Moves a ball of the given radius from `from` to `to` and hits the nearest target it touches, or all of them: a swing, for example |
+| `Hit_SweepAngle` | Hits the nearest target inside a cone, or all of them: the cone's tip is at `from`, it points along `aim`, reaches `range` far and has the radius `width` there |
+| `Hit_AddDamage` | Adds an attack's damage to what a target takes this frame |
 
 ### [shot_may_hit_f2.c](shot_may_hit_f2.c)
 
@@ -73,6 +81,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `Shot_MayHit` | Whether a shot may hit a character: not who fired it or who owns that one, and only the kinds its mask has |
+| `Shot_MayHit` | Tells whether an attack may hit a target at all: 1 or 0 |
 
 Made by `tools/signs.py`.

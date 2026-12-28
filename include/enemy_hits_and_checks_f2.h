@@ -71,4 +71,8 @@ void Enemy_RunWithTarget(ActorF2 *o);
 s32 Enemy_ReactToHitAndRelease(ActorF2 *o);
 void Enemy_ChooseTurnSide(ActorF2 *o);
 
+void Enemy48_StepFlyRoute();
+void Enemy48_StepFlyToSpot();
+void Enemy48_StepSpinAndDrift();
+
 #endif

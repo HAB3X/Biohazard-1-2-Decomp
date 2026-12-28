@@ -13,6 +13,11 @@
    Versions: Japanese. */
 #include "common.h"
 #include "capcom/render_state.h"
+#if defined(NETFRONT_REGIONAL)
+#define RECORDS_NEXT PAD_OK
+#else
+#define RECORDS_NEXT PAD_THIRD
+#endif
 #include "collection.h"
 #include "demopages.h"
 #include "demoui.h"
@@ -43,6 +48,12 @@
 #include "menus_collection_f2_decls.h"
 #include "character_portrait_f1_decls.h"
 #include "afs_files_decls.h"
+
+/* Used by the US and PAL code below only. */
+char *get_character_first_name(s32 id);     /* only on the US and PAL discs (regional/) */
+void load_demo_common_pictures(s32 *tex);
+void load_demo_common_texture(void);
+void rescache2_release_by_handle(s32 handle);
 
 /* Each of eight rows' ids picked so far. */
 typedef struct {
@@ -884,16 +895,27 @@ void draw_scenario_stepF2(void) {
         if (Scenario_ItemListMode(s) != 0) {
             set_active_font_packed_rgba(0x80806080);
             set_font_square_size(0x20);
-            set_active_font_cursor_xy(0x38, 0x48);
+            set_active_font_cursor_xy(JP_PAL_F2(0x38, 0x2C), 0x48);
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)   /* the English names have no reading beside them */
+            draw_text_at_cursor(func_001C1EC0(s->file[s->cur]));
+#else
             file = s->file[s->cur];
             draw_text_at_cursor(func_001C1EC0(file));
             draw_text_at_cursor(D_0056C360);
             set_font_square_size(0x14);
             set_active_font_cursor_xy(measure_text_width(func_001C1EC0(file)) * 16 + 0x42, 0x50);
             draw_text_at_cursor(func_001C1EF0(file));
+#endif
             set_font_square_size(0x14);
             set_active_font_packed_rgba(0x80808080);
             if (s->sel == 3) {
+#ifdef VERSION_F2_PAL    /* PAL names the first list too */
+                set_font_square_size(0x16);
+                set_active_font_packed_rgba(0x80808080);
+                set_active_font_cursor_xy(0x40, 0x6C);
+                draw_text_at_cursor(get_achievement_list_text()[3]);
+                set_font_square_size(0x14);
+#endif
                 if (s->itemCount[s->file[s->cur]] == 0) {
                     set_font_square_size(0x14);
                     set_active_font_cursor_xy(0x90, 0xEA);
@@ -904,9 +926,15 @@ void draw_scenario_stepF2(void) {
                         if (i - s->scroll > 11) {
                             break;
                         }
-                        set_active_font_cursor_xy(0x90, y);
+                        set_active_font_cursor_xy(JP_WEST_F2(0x90, 0x38), y);
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+                        set_text_no_shadow(1);
+#endif
                         file = s->file[s->cur];
                         draw_text_at_cursor(decode_event_list_text(file, (u8)s->items[file][i]));
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+                        set_text_no_shadow(0);
+#endif
                     }
                     set_active_font_cursor_xy(0x1F4, 0x6E);
                     sprintf(buf, D_0056C368, s->eventsFoundPercent[s->file[s->cur]]);
@@ -930,7 +958,7 @@ void draw_scenario_stepF2(void) {
                         if (id == -1) {
                             break;
                         }
-                        set_active_font_cursor_xy(0x90, y);
+                        set_active_font_cursor_xy(JP_PAL_F2(0x90, 0x38), y);
                         draw_text_at_cursor(get_message_table_entry_text(id));
                     }
                 }
@@ -941,6 +969,12 @@ void draw_scenario_stepF2(void) {
         set_active_font_cursor_xy(0x54, 0x12A);
         lines = func_001C1A40(s->file[s->cur]);
         if (lines != NULL) {
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+            set_active_font_packed_rgba(D_00569FC8[0]);
+            while (*lines != NULL) {
+                draw_text_at_cursor(*lines++);
+            }
+#else
             file = s->file[s->cur];
             if (file > 0 && file < 6) {
                 c = 0;
@@ -954,6 +988,7 @@ void draw_scenario_stepF2(void) {
                     set_active_font_packed_rgba(D_00569FC8[0]);
                 }
             }
+#endif
             set_active_font_packed_rgba(0x80808080);
         }
         if (disabled_feature_query_zero(0) != 0) {
@@ -1077,7 +1112,7 @@ void run_character_stepF2(TitleWork *w, SelectWork *s) {
             return;
         }
         s->f2_unkACF8 = 0;
-        if ((s->pressed & 0x200) && s->cur != 0) {
+        if ((s->pressed & PAD_THIRD) && s->cur != 0) {
             s->sel = 6;
             setup_choice_rank_elements((RankWork *)s);
             request_bank_twelve_sound_by_event(2);
@@ -1132,7 +1167,7 @@ void run_character_stepF2(TitleWork *w, SelectWork *s) {
             }
         }
         /* Cancel: back towards the scenario step. */
-        if (s->pressed & 0x10) {
+        if (s->pressed & PAD_BACK) {
             Title_HideArrowsAndHighlights((WheelListWork *)s);
             request_bank_twelve_sound_by_event(1);
             s->unk24 = 1;
@@ -1142,7 +1177,7 @@ void run_character_stepF2(TitleWork *w, SelectWork *s) {
             return;
         }
         /* Confirm: the extra entry, or a character (each has its own voice, sound 8 + character). */
-        if (s->pressed & 0x20) {
+        if (s->pressed & PAD_OK) {
             Title_HideArrowsAndHighlights((WheelListWork *)s);
             if (s->extraEntry != -1 && w->cursor == s->extraEntry) {
                 request_bank_twelve_sound_by_event(7);
@@ -1304,14 +1339,14 @@ void run_character_stepF2(TitleWork *w, SelectWork *s) {
     case 6:
         /* Step 6: the events list. */
         v = func_0034B0C0(s->file[s->cur]);
-        if ((s->pressed & 0x200) && s->cur != 0 && Scenario_IsSpecial(v) == 0) {
+        if ((s->pressed & PAD_THIRD) && s->cur != 0 && Scenario_IsSpecial(v) == 0) {
             s->sel = 7;
             s->extraScroll = 0;
             Choice_HideElem84(s);
             request_bank_twelve_sound_by_event(2);
             return;
         }
-        if (s->pressed & 0x10) {
+        if (s->pressed & PAD_BACK) {
             s->sel = 1;
             Choice_HideGroup(s);
             request_bank_twelve_sound_by_event(1);
@@ -1333,13 +1368,13 @@ void run_character_stepF2(TitleWork *w, SelectWork *s) {
         break;
     case 7:
         /* Step 7: the messages list. */
-        if ((s->pressed & 0x200) && s->cur != 0) {
+        if ((s->pressed & PAD_THIRD) && s->cur != 0) {
             s->sel = 6;
             Choice_ShowElem84(s);
             request_bank_twelve_sound_by_event(2);
             return;
         }
-        if (s->pressed & 0x10) {
+        if (s->pressed & PAD_BACK) {
             s->sel = 1;
             Choice_HideGroup(s);
             request_bank_twelve_sound_by_event(1);
@@ -1470,16 +1505,27 @@ void draw_character_stepF2(TitleWork *w, SelectWork *s) {
         draw_select_pictures(s, &s->elems[234], 1);
         set_active_font_packed_rgba(0x80806080);
         set_font_square_size(0x20);
-        set_active_font_cursor_xy(0x38, 0x48);
+        set_active_font_cursor_xy(JP_PAL_F2(0x38, 0x2C), 0x48);
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)   /* the English names have no reading beside them */
+        draw_text_at_cursor(func_001C1EC0(s->file[s->cur]));
+#else
         file = s->file[s->cur];
         draw_text_at_cursor(func_001C1EC0(file));
         draw_text_at_cursor(D_0056C360);
         set_font_square_size(0x14);
         set_active_font_cursor_xy(measure_text_width(func_001C1EC0(file)) * 16 + 0x42, 0x50);
         draw_text_at_cursor(func_001C1EF0(file));
+#endif
         set_font_square_size(0x14);
         set_active_font_packed_rgba(0x80808080);
         if (s->sel == 6) {
+#ifdef VERSION_F2_PAL    /* PAL names the first list too */
+            set_font_square_size(0x16);
+            set_active_font_packed_rgba(0x80808080);
+            set_active_font_cursor_xy(0x40, 0x6C);
+            draw_text_at_cursor(get_achievement_list_text()[3]);
+            set_font_square_size(0x14);
+#endif
             if (s->itemCount[s->file[s->cur]] == 0) {
                 set_font_square_size(0x14);
                 set_active_font_cursor_xy(0x90, 0xEA);
@@ -1490,9 +1536,15 @@ void draw_character_stepF2(TitleWork *w, SelectWork *s) {
                     if (i - s->scroll > 11) {
                         break;
                     }
-                    set_active_font_cursor_xy(0x90, y);
+                    set_active_font_cursor_xy(JP_WEST_F2(0x90, 0x38), y);
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+                    set_text_no_shadow(1);
+#endif
                     file = s->file[s->cur];
                     draw_text_at_cursor(decode_event_list_text(file, (u8)s->items[file][i]));
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+                    set_text_no_shadow(0);
+#endif
                 }
                 set_active_font_cursor_xy(0x1F4, 0x6E);
                 sprintf(buf, D_0056C368, s->eventsFoundPercent[s->file[s->cur]]);
@@ -1516,7 +1568,7 @@ void draw_character_stepF2(TitleWork *w, SelectWork *s) {
                     if (id == -1) {
                         break;
                     }
-                    set_active_font_cursor_xy(0x90, y);
+                    set_active_font_cursor_xy(JP_PAL_F2(0x90, 0x38), y);
                     draw_text_at_cursor(get_message_table_entry_text(id));
                 }
             }
@@ -1639,20 +1691,36 @@ void draw_character_stepF2(TitleWork *w, SelectWork *s) {
         char **lines;
         s32 k;
         s32 px;
+#ifdef VERSION_F2_PAL
+        s16 *p;     /* match: PAL steps through the line's three numbers in two goes */
+#else
         ProfileLine *p;
+#endif
         s32 py;
         s32 size;
 
+#ifdef VERSION_F2_PAL
+        p = (s16 *)D_00568C20;
+#else
+
         p = D_00568C20;
+#endif
         if (row == 8 && PickList_SumCounts((u8 *)s) == 0) {
             row = 9;
         }
         for (k = 0; k < 5; k++) {
+#ifdef VERSION_F2_PAL
+            px = p[0];
+            py = p[1];
+            p += 2;
+            set_font_square_size(*p++);
+#else
             px = p->x;
             py = p->y;
             size = p->size;
             p++;
             set_font_square_size(size);
+#endif
             lines = get_character_profile_text();
             set_active_font_packed_rgba(0x80000000);
             set_active_font_cursor_xy(px + 2, py + 2);
@@ -1744,7 +1812,11 @@ void draw_select_step_15F2(TitleWork *w, SelectWork *s) {
     UiElem *e;
 
     white = -1;
+#ifdef VERSION_F2_PAL
+    if (s->f2_unk8B64 == 0) {
+#else
     if (s->state != 10) {
+#endif
         UiElem_InitFromDef(&s->elems[151], &D_00569B60, white);
     } else {
         UiElem_InitFromDef(&s->elems[151], &D_00569B74, white);
@@ -1788,16 +1860,27 @@ void draw_select_step_15F2(TitleWork *w, SelectWork *s) {
         draw_select_pictures(s, &s->elems[234], 1);
         set_active_font_packed_rgba(0x80806080);
         set_font_square_size(0x20);
-        set_active_font_cursor_xy(0x38, 0x48);
+        set_active_font_cursor_xy(JP_PAL_F2(0x38, 0x2C), 0x48);
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)   /* the English names have no reading beside them */
+        draw_text_at_cursor(func_001C1EC0(s->file[s->cur]));
+#else
         file = s->file[s->cur];
         draw_text_at_cursor(func_001C1EC0(file));
         draw_text_at_cursor(D_0056C360);
         set_font_square_size(0x14);
         set_active_font_cursor_xy(measure_text_width(func_001C1EC0(file)) * 16 + 0x42, 0x50);
         draw_text_at_cursor(func_001C1EF0(file));
+#endif
         set_font_square_size(0x14);
         set_active_font_packed_rgba(0x80808080);
         if (s->sel == 6) {
+#ifdef VERSION_F2_PAL    /* PAL names the first list too */
+            set_font_square_size(0x16);
+            set_active_font_packed_rgba(0x80808080);
+            set_active_font_cursor_xy(0x40, 0x6C);
+            draw_text_at_cursor(get_achievement_list_text()[3]);
+            set_font_square_size(0x14);
+#endif
             if (s->itemCount[s->file[s->cur]] == 0) {
                 set_font_square_size(0x14);
                 set_active_font_cursor_xy(0x90, 0xEA);
@@ -1808,9 +1891,15 @@ void draw_select_step_15F2(TitleWork *w, SelectWork *s) {
                     if (i - s->scroll > 11) {
                         break;
                     }
-                    set_active_font_cursor_xy(0x90, y);
+                    set_active_font_cursor_xy(JP_WEST_F2(0x90, 0x38), y);
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+                    set_text_no_shadow(1);
+#endif
                     file = s->file[s->cur];
                     draw_text_at_cursor(decode_event_list_text(file, (u8)s->items[file][i]));
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+                    set_text_no_shadow(0);
+#endif
                 }
                 set_active_font_cursor_xy(0x1F4, 0x6E);
                 sprintf(buf, D_0056C368, s->eventsFoundPercent[s->file[s->cur]]);
@@ -1834,7 +1923,7 @@ void draw_select_step_15F2(TitleWork *w, SelectWork *s) {
                     if (id == -1) {
                         break;
                     }
-                    set_active_font_cursor_xy(0x90, y);
+                    set_active_font_cursor_xy(JP_PAL_F2(0x90, 0x38), y);
                     draw_text_at_cursor(get_message_table_entry_text(id));
                 }
             }
@@ -1923,30 +2012,56 @@ void draw_select_step_15F2(TitleWork *w, SelectWork *s) {
     set_active_font_draw_order(-2);
     set_active_font_palette_index(0);
     {
+#ifdef NETFRONT_REGIONAL
+        char **lines;       /* match: a variable of its own for the entry, and this order, give the registers */
+        s32 px;
+        s32 k;
+        s32 py;
+        s32 who;
+#define ENTRY who
+#else
         char **lines;
         s32 k;
         s32 px;
         s32 py;
+#define ENTRY id
+#endif
+#ifdef VERSION_F2_PAL
+        s16 *p;     /* match: PAL steps through the line's three numbers in two goes */
+#else
         ProfileLine *p;
+#endif
         s32 size;
 
+#ifdef VERSION_F2_PAL
+        p = (s16 *)D_00568C20;
+#else
+
         p = D_00568C20;
-        id = get_pick_list_entry(s, w->cursor, w->subSel);
-        if (id != -1) {
+#endif
+        ENTRY = get_pick_list_entry(s, w->cursor, w->subSel);
+        if (ENTRY != -1) {
             for (k = 0; k < 5; k++) {
+#ifdef VERSION_F2_PAL
+                px = p[0];
+                py = p[1];
+                p += 2;
+                set_font_square_size(*p++);
+#else
                 px = p->x;
                 py = p->y;
                 size = p->size;
                 p++;
                 set_font_square_size(size);
+#endif
                 lines = get_character_profile_text();
                 if (k == 0) {
                     set_active_font_packed_rgba(0x80000000);
                     set_active_font_cursor_xy(px + 2, py + 2);
-                    draw_text_at_cursor(get_alternate_character_name(id));
+                    draw_text_at_cursor(get_alternate_character_name(ENTRY));
                     set_active_font_packed_rgba(0x80808080);
                     set_active_font_cursor_xy(px, py);
-                    draw_text_at_cursor(get_alternate_character_name(id));
+                    draw_text_at_cursor(get_alternate_character_name(ENTRY));
                 }
                 set_active_font_packed_rgba(0x80000000);
                 set_active_font_cursor_xy(px + 2, py + 2);
@@ -1967,8 +2082,13 @@ void draw_select_step_15F2(TitleWork *w, SelectWork *s) {
     draw_select_pictures(s, &s->elems[223], 1);
     flSetRenderState(RS_ZWRITE, 0);
     if (s->sel != 2 && gBootInfo.file != 0) {
+#ifdef NETFRONT_REGIONAL
+        s32 ty;
+        s32 tx;
+#else
         s32 tx;
         s32 ty;
+#endif
 
         id = get_pick_list_entry(s, w->cursor, w->subSel);
         if (s->pickCount[w->cursor] > 1) {
@@ -2116,7 +2236,7 @@ void run_partner_stepF2(TitleWork *w, SelectWork *s) {
             return;
         }
         s->f2_unkACF8 = 0;
-        if ((s->pressed & 0x200) && s->cur != 0) {
+        if ((s->pressed & PAD_THIRD) && s->cur != 0) {
             s->sel = 6;
             setup_choice_rank_elements((RankWork *)s);
             request_bank_twelve_sound_by_event(2);
@@ -2170,7 +2290,7 @@ void run_partner_stepF2(TitleWork *w, SelectWork *s) {
                 }
             }
         }
-        if (s->pressed & 0x10) {
+        if (s->pressed & PAD_BACK) {
             Title_HideArrowsAndHighlights((WheelListWork *)s);
             request_bank_twelve_sound_by_event(1);
             s->unk24 = 1;
@@ -2178,7 +2298,7 @@ void run_partner_stepF2(TitleWork *w, SelectWork *s) {
             s->timer2 = 8;
             return;
         }
-        if (s->pressed & 0x20) {
+        if (s->pressed & PAD_OK) {
             Title_HideArrowsAndHighlights((WheelListWork *)s);
             if (w->cursor == 9 || (w->cursor == 8 && s->extraEntry == -1)) {
                 request_bank_twelve_sound_by_event(0x18);
@@ -2354,14 +2474,14 @@ void run_partner_stepF2(TitleWork *w, SelectWork *s) {
     case 6:
         /* Step 6: the events list. */
         v = func_0034B0C0(s->file[s->cur]);
-        if ((s->pressed & 0x200) && s->cur != 0 && Scenario_IsSpecial(v) == 0) {
+        if ((s->pressed & PAD_THIRD) && s->cur != 0 && Scenario_IsSpecial(v) == 0) {
             s->sel = 7;
             s->extraScroll = 0;
             Choice_HideElem84(s);
             request_bank_twelve_sound_by_event(2);
             return;
         }
-        if (s->pressed & 0x10) {
+        if (s->pressed & PAD_BACK) {
             s->sel = 1;
             Choice_HideGroup(s);
             request_bank_twelve_sound_by_event(1);
@@ -2383,13 +2503,13 @@ void run_partner_stepF2(TitleWork *w, SelectWork *s) {
         break;
     case 7:
         /* Step 7: the messages list. */
-        if ((s->pressed & 0x200) && s->cur != 0) {
+        if ((s->pressed & PAD_THIRD) && s->cur != 0) {
             s->sel = 6;
             Choice_ShowElem84(s);
             request_bank_twelve_sound_by_event(2);
             return;
         }
-        if (s->pressed & 0x10) {
+        if (s->pressed & PAD_BACK) {
             s->sel = 1;
             Choice_HideGroup(s);
             request_bank_twelve_sound_by_event(1);
@@ -2635,17 +2755,26 @@ void Options_RunScreen(OptionTask *w) {
         OPT->unk30 = w->unk2C;
         OPT->unk34 = w->unk30;
         OPT->unk194 = gOptions.language;
+#ifndef VERSION_F2_PAL
         OPT->unk190 = gOptions.language;
         load_font_and_start_text_list(7);
+#endif
         if (disabled_feature_query_zero(0x52) != 0) {
             OPT->itemCount = 6;
-        } else if (D_003137B1[0] >= 2) {
+        } else
+#ifndef VERSION_F2_PAL
+ if (D_003137B1[0] >= 2)
+#endif
+ {
             OPT->itemCount = 8;
             OPT->extended = 1;
-        } else {
+        }
+#ifndef VERSION_F2_PAL
+ else {
             OPT->itemCount = 7;
             OPT->extended = 0;
         }
+#endif
         w->sub++;
         break;
     case 1:
@@ -2662,17 +2791,40 @@ void Options_RunScreen(OptionTask *w) {
             w->sub++;
             Card_SetUpScreenF2(1, 1);
         } else {
+#ifdef VERSION_F2_PAL
+            release_assets_by_key_range(0, 10);
+            flCompact();
+            w->sub = 4;
+#else
             Lists_StopAudioAndFont();
             return_to_main_menu(w);
+#endif
         }
         break;
     case 3:
         /* Step 3: run the save screen until it ends, then leave. */
         if (SaveScreen_RunF2() == 0) {
+#ifdef VERSION_F2_PAL
+            release_assets_by_key_range(0, 10);
+            flCompact();
+            w->sub++;
+#else
             Lists_StopAudioAndFont();
             return_to_main_menu(w);
+#endif
         }
         break;
+#ifdef VERSION_F2_PAL
+    case 4:         /* the pictures again, in the language picked */
+        rescache2_release_by_handle(rescache_lookup_current(0));
+        release_common_ui_keys_1_to_6();
+        flCompact();
+        load_demo_common_texture();
+        load_demo_common_pictures((s32 *)&w->unk2[0x10 - 2]);
+        Lists_StopAudioAndFont();
+        return_to_main_menu(w);
+        break;
+#endif
     }
 }
 
@@ -2704,6 +2856,9 @@ void HddInstall_RunScreen(PageTask *w) {
     case 0:
         /* Step 0: set the work up, start drawing the background and pages, and fade in. */
         load_font_and_start_text_list(7);
+#ifdef VERSION_F2_US
+        set_text_no_shadow(1);
+#endif
         gDemoWork = (DemoScreenWork *)w->menu;
         memset(gDemoWork, 0, sizeof(PageMenu));
         gDemoWork->page.unk20 = w->tex;
@@ -2749,6 +2904,9 @@ void HddInstall_RunScreen(PageTask *w) {
             unregister_render_callback(draw_scrolling_menu_background);
             unregister_render_callback(draw_install_overlay);
             load_font_and_start_text_list(6);
+#ifdef VERSION_F2_US
+            set_text_no_shadow(0);
+#endif
             flSndAllStop();
             Fade_ResetAll();
             func_001DAC60();
@@ -2823,7 +2981,7 @@ void step_options_menu(OptionTask *w, u16 pressed, u16 held) {
         break;
     case 3:
         /* Step 3: the list. */
-        if (pressed & 0x10) {
+        if (pressed & PAD_BACK) {
             request_bank_twelve_sound_by_event(1);
             if (OPT->cursor != OPT->itemCount - 1) {
                 OPT->cursor = OPT->itemCount - 1;
@@ -2836,7 +2994,7 @@ void step_options_menu(OptionTask *w, u16 pressed, u16 held) {
             }
         }
         /* Confirm: fade out to the chosen screen. */
-        if (pressed & 0x20) {
+        if (pressed & PAD_OK) {
             request_bank_twelve_sound_by_event(4);
             OPT->timer = 10;
             AreaFade_Start(9);
@@ -2873,6 +3031,7 @@ void step_options_menu(OptionTask *w, u16 pressed, u16 held) {
         }
         break;
     case 5:
+#ifndef VERSION_F2_PAL
         /* Step 5: run the chosen screen. */
         if (OPT->extended == 0) {
             switch (OPT->cursor) {
@@ -2897,7 +3056,9 @@ void step_options_menu(OptionTask *w, u16 pressed, u16 held) {
             case 6:
                 break;
             }
-        } else {
+        } else
+#endif
+ {
             switch (OPT->cursor) {
             case 0:
                 step_pad_settings_screen(w, pressed, held);
@@ -3091,6 +3252,13 @@ void draw_options_menu(void) {
 
 void set_screen_adjust(s32 x, s32 y);
 void draw_screen_position_screen(void);
+#ifdef VERSION_F2_PAL
+#define ADJUST_MAX 16
+#define ADJUST_X_STEP 2
+#else
+#define ADJUST_MAX 10
+#define ADJUST_X_STEP 1
+#endif
 
 /* The screen position option, one frame at a time: the player moves the whole picture on the TV. Holding left and
    right moves it across one step at a time (-10 to 10), up and down two steps at a time; the defaults button (bit
@@ -3120,7 +3288,7 @@ void step_screen_position_screen(void *unused, u16 pressed, u16 held) {
         break;
     case 2:
         /* Step 2: read the buttons. */
-        if (pressed & 0x10) {
+        if (pressed & PAD_BACK) {
             request_bank_twelve_sound_by_event(1);
             AW->step++;
         } else {
@@ -3130,25 +3298,25 @@ void step_screen_position_screen(void *unused, u16 pressed, u16 held) {
                 AW->adjustY = 0;
             }
             if (held & 8) {
-                if (AW->adjustX < 10) {
+                if (AW->adjustX < ADJUST_MAX) {
                     AW->adjustX++;
                     request_bank_twelve_sound_by_event(2);
                 }
             }
             if (held & 4) {
-                if (AW->adjustX > -10) {
+                if (AW->adjustX > -ADJUST_MAX) {
                     AW->adjustX--;
                     request_bank_twelve_sound_by_event(2);
                 }
             }
             if (held & 2) {
-                if (AW->adjustY < 10) {
+                if (AW->adjustY < ADJUST_MAX) {
                     AW->adjustY += 2;
                     request_bank_twelve_sound_by_event(2);
                 }
             }
             if (held & 1) {
-                if (AW->adjustY > -10) {
+                if (AW->adjustY > -ADJUST_MAX) {
                     AW->adjustY -= 2;
                     request_bank_twelve_sound_by_event(2);
                 }
@@ -3225,7 +3393,7 @@ void step_sound_screen(void *unused, u16 pressed, u16 held) {
         SND->step++;
     case 3:
         /* Step 3: read the buttons. */
-        if (pressed & 0x10) {
+        if (pressed & PAD_BACK) {
             request_bank_twelve_sound_by_event(1);
             stop_three_stream_channels();
             SND->step++;
@@ -3333,7 +3501,7 @@ void step_pad_settings_screen(void *unused, u16 pressed, u16 held) {
         break;
     case 2:
         /* Step 2: read the buttons. */
-        if (pressed & 0x10) {
+        if (pressed & PAD_BACK) {
             request_bank_twelve_sound_by_event(1);
             SW_->step++;
         } else if (pressed & 0x4000) {
@@ -3431,6 +3599,9 @@ LitBox D_0056A9F0[22] = {
 /* Positions of the three title lines. */
 s16 D_0056AAF8[][2] = { { 242, 50 }, { 130, 414 }, { 320, 414 } };
 char **get_screen_adjust_text(void);
+#ifdef VERSION_F2_PAL
+void draw_menu_pictures_at_depth(Item12 *t, s32 n, u32 color, s32 depth);
+#endif
 
 /* Draws the controller option every frame: its boxes (the chosen line lit, the button rows in
    the layout's colour, the vibration on or off picture), the names of the eight actions, the three button lines of
@@ -3459,14 +3630,42 @@ void draw_pad_settings_screen(void) {
     char ***layouts;
     char letter[8];
     s32 size;
+#ifdef VERSION_F2_PAL
+    s16 *pw;
+    s16 *px;
+    MenuText part;
+    u32 white;
+#endif
 
     /* The 52 boxes, less boxes 44 and 46, which are never drawn; of the two vibration pictures only the one for the
        setting is drawn. */
-    for (k = 0, t = D_0056A650; k < 52; k++, t++) {
+    for (k = 0, t = D_0056A650; k < JP_PAL_F2(52, 51); k++, t++) {
+#ifdef VERSION_F2_PAL     /* PAL draws these after the loop, at their own depths */
+        if (k == 0x10 || (k >= 0x25 && k <= 0x28)) {
+            continue;
+        }
+#endif
         if (k == 0x2C || k == 0x2E || (k == 0xD && SW_->vibration == 0) || (k == 0xE && SW_->vibration == 1)) {
             continue;
         }
         if (t->kind == 0) {
+#ifdef VERSION_F2_PAL     /* a wider heading in three parts */
+            if (k == 0x20 || k == 0x21) {
+                part = *t;
+                part.id = 0x47;
+                part.x -= 0x10;
+                part.w = 0x10;
+                MenuText_DrawList((Item12 *)&part, 1, -1);
+                part.id = 0x48;
+                part.x += 0x10;
+                part.w = 0x10;
+                MenuText_DrawList((Item12 *)&part, 1, -1);
+                part.id = 0x49;
+                part.x += 0x10;
+                part.w = 0x90;
+                MenuText_DrawList((Item12 *)&part, 1, -1);
+            } else
+#endif
             MenuText_DrawList((Item12 *)t, 1, -1);
         } else if (k >= 7 && k < 9) {
             if (k - 7 == SW_->line) {
@@ -3475,16 +3674,47 @@ void draw_pad_settings_screen(void) {
                 MenuText_DrawList((Item12 *)t, 1, D_002496B0);
             }
         } else if (k >= 0x11 && k < 0x1E) {
+#ifdef VERSION_F2_PAL
+            if (k >= 0x18 && k < 0x1C) {
+                draw_menu_pictures_at_depth((Item12 *)t, 1, D_0056A8C0[SW_->unk17], -0x18);
+            } else
+#endif
             MenuText_DrawList((Item12 *)t, 1, D_0056A8C0[SW_->unk17]);
         } else {
             MenuText_DrawList((Item12 *)t, 1, D_002496B0);
         }
     }
+#ifdef VERSION_F2_PAL
+    for (k = 37; k <= 40; k++) {
+        if (k == 0x26) {
+            part = D_0056A650[k];
+            part.id = 0x47;
+            pw = &part.w;
+            *pw = 0x10;
+            white = -1;
+            part.h = 0x1E;
+            draw_menu_pictures_at_depth((Item12 *)&part, 1, white, -0x10);
+            px = &part.x;
+            part.id = 0x48;
+            *px += 0x10;
+            *pw = 0x10;
+            draw_menu_pictures_at_depth((Item12 *)&part, 1, white, -0x10);
+            part.id = 0x49;
+            *px += 0x10;
+            *pw = 0x34;
+            draw_menu_pictures_at_depth((Item12 *)&part, 1, white, -0x10);
+        } else {
+            white = -1;
+            draw_menu_pictures_at_depth((Item12 *)&D_0056A650[k], 1, white, -0x10);
+        }
+    }
+    draw_menu_pictures_at_depth((Item12 *)&D_0056A650[0x10], 1, white, -0x20);
+#endif
     names = get_button_action_names();
     layouts = get_button_layout_lists();
     set_active_font_draw_order(-2);
     set_active_font_palette_index(0);
-    set_font_square_size(0x14);
+    set_font_square_size(JP_PAL_F2(0x14, 0x12));
     set_active_font_packed_rgba(0x80808080);
     /* The eight action names, centred in their boxes. */
     for (i = 0; i < 8; i++) {
@@ -3492,7 +3722,7 @@ void draw_pad_settings_screen(void) {
         x = D_0056A5D0[i].x;
         y = D_0056A5D0[i].y;
         width = D_0056A5D0[i].w;
-        off = (width - measure_text_width(s) * 10) / 2;
+        off = (width - measure_text_width(s) * JP_PAL_F2(10, 9)) / 2;
         set_active_font_cursor_xy(x + off, y + 2);
         draw_text_at_cursor(s);
     }
@@ -3503,7 +3733,7 @@ void draw_pad_settings_screen(void) {
         y = D_0056A5D0[i].y;
         width = D_0056A5D0[i].w;
         line = &buttons[i] - 8;   /* match: entry i - 8, written this way so it builds as the original. */
-        off = (width - measure_text_width(*line) * 10) / 2;
+        off = (width - measure_text_width(*line) * JP_PAL_F2(10, 9)) / 2;
         set_active_font_cursor_xy(x + off, y + 2);
         draw_text_at_cursor(*line);
     }
@@ -3512,7 +3742,7 @@ void draw_pad_settings_screen(void) {
         x = D_0056A5D0[i].x;
         y = D_0056A5D0[i].y;
         width = D_0056A5D0[i].w;
-        off = (width - measure_text_width(s) * 10) / 2;
+        off = (width - measure_text_width(s) * JP_PAL_F2(10, 9)) / 2;
         set_active_font_cursor_xy(x + off, y + 2);
         draw_text_at_cursor(s);
     }
@@ -3545,6 +3775,13 @@ void draw_pad_settings_screen(void) {
         }
     }
 }
+#ifdef VERSION_F2_PAL
+#define SHOWN_X(v) (-((v) / 2))
+#define SHOWN_Y(v) (-((v) / 2))
+#else
+#define SHOWN_X(v) (v)
+#define SHOWN_Y(v) ((v) / 2)
+#endif
 
 /* Draws the screen position option every frame: its boxes, a centred title and two help lines, then how far the
    picture is moved across and down (the down value is shown halved, as it moves in twos), with a sign for left or
@@ -3592,9 +3829,9 @@ void draw_screen_position_screen(void) {
     if (v == 0) {
         strcpy(buf, D_0056C608);
     } else if (v > 0) {
-        sprintf(buf, D_0056C610, v);
+        sprintf(buf, D_0056C610, SHOWN_X(v));
     } else {
-        sprintf(buf, D_0056C618, v);
+        sprintf(buf, D_0056C618, SHOWN_X(v));
     }
     draw_text_at_cursor(buf);
     set_active_font_cursor_xy(0x120, 0x108);
@@ -3602,9 +3839,9 @@ void draw_screen_position_screen(void) {
     if (v == 0) {
         strcpy(buf, D_0056C620);
     } else if (v > 0) {
-        sprintf(buf, D_0056C628, v / 2);
+        sprintf(buf, D_0056C628, SHOWN_Y(v));
     } else {
-        sprintf(buf, D_0056C630, v / 2);
+        sprintf(buf, D_0056C630, SHOWN_Y(v));
     }
     draw_text_at_cursor(buf);
 }
@@ -3683,7 +3920,7 @@ void step_brightness_screen(void *unused, u16 pressed, u16 held) {
         break;
     case 3:
         /* Step 3: read the buttons. */
-        if (pressed & 0x10) {
+        if (pressed & PAD_BACK) {
             request_bank_twelve_sound_by_event(1);
             BW->step++;
         } else if (pressed & 0x4000) {
@@ -3799,6 +4036,9 @@ void func_0055D0C0(void) {
 
     msg = get_brightness_screen_text();
     gOptions.brightness = BRIGHT->brightness;
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    Title_DrawColourGrid();
+#endif
     for (b = D_0056A8E0, i = 0; i < 17; i++, b++) {
         if (b->lit == 0) {
             MenuText_DrawList((Item12 *)b, 1, -1);
@@ -3826,7 +4066,9 @@ void func_0055D0C0(void) {
     for (i = 0; i < 2; i++, b++) {
         MenuText_DrawList((Item12 *)b, 1, -1);
     }
+#if !defined(VERSION_F2_US) && !defined(VERSION_F2_PAL)
     Title_DrawColourGrid();
+#endif
     set_active_font_draw_order(-2);
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(0x80808080);
@@ -3897,10 +4139,10 @@ void step_data_screen(void *unused, u16 pressed, u16 held) {
         break;
     case 2:
         /* Step 2: read the buttons. */
-        if (pressed & 0x10) {
+        if (pressed & PAD_BACK) {
             request_bank_twelve_sound_by_event(1);
             DW->step = 8;
-        } else if (pressed & 0x20) {
+        } else if (pressed & PAD_OK) {
             switch (DW->line) {
             case 0:
                 request_bank_twelve_sound_by_event(4);
@@ -3969,7 +4211,9 @@ void step_data_screen(void *unused, u16 pressed, u16 held) {
         /* Step 7: after a load, keep the options and check the network data (step 10). */
         if (SaveScreen_RunF2() == 0) {
             Title_SaveDemoOptionsF2();
+#ifndef VERSION_F2_PAL
             DW->unk190 = D_003137DD[0];
+#endif
             DW->step = 10;
             reset_data_check_state();
         }
@@ -3996,13 +4240,121 @@ void step_data_screen(void *unused, u16 pressed, u16 held) {
         break;
     }
 }
+#ifdef VERSION_F2_PAL
+/* PAL's sound screen: the choices' boxes are as wide as their texts, which differ by language.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+void func_0055DF80(void) {
+    s32 x;
+    s32 y;
+    s32 i;
+    ChoiceBox box;
+    s32 w;
+    s32 size;
+    char **msg;
+    u8 *p;
+    s32 first;
+    s32 wide;
+
+    msg = get_sound_settings_text();
+    p = D_0056AB10;
+    first = measure_text_width(msg[4]);
+    wide = measure_text_width(msg[5]);
+    if (wide < first) {
+        wide = first;
+    }
+    for (i = 0; i < 10; i++, p += 0xC) {
+        if (((LitBox *)p)->lit == 0) {
+            MenuText_DrawList((Item12 *)p, 1, -1);
+        } else {
+            MenuText_DrawList((Item12 *)p, 1, D_002496B0);
+        }
+    }
+    for (i = 13, p = &D_0056AB10[13 * 0xC]; i < 20; i++, p += 0xC) {
+        box = *(ChoiceBox *)p;
+        if (i - 13 < SND->bgmVol) {
+            MenuText_DrawList((Item12 *)&box, 1, -1);
+        } else {
+            MenuText_DrawList((Item12 *)&box, 1, 0xFF404040);
+        }
+        box.p[1].b += 0x30;
+        MenuText_DrawList((Item12 *)&box, 1, 0xFF404040);
+        if (i - 13 < SND->seVol) {
+            MenuText_DrawList((Item12 *)&box, 1, -1);
+        } else {
+            MenuText_DrawList((Item12 *)&box, 1, 0xFF404040);
+        }
+    }
+    for (; i < 22; i++, p += 0xC) {
+        box = *(ChoiceBox *)p;
+        MenuText_DrawList((Item12 *)&box, 1, -1);
+    }
+    p = D_0056AB10;
+    set_active_font_draw_order(-2);
+    set_active_font_palette_index(0);
+    set_active_font_packed_rgba(0x80808080);
+    wide *= 10;
+    for (i = 0; i < 12; i++) {
+        if (i == 0) {
+            size = 0x18;
+        } else {
+            size = 0x14;
+        }
+        if (i == 2 && SND->sound != 0) {
+            continue;
+        }
+        if (i == 3 && SND->sound == 0) {
+            continue;
+        }
+        x = D_0056AC20[i][0];
+        y = D_0056AC20[i][1];
+        w = measure_text_width(msg[i]);
+        w *= size / 2;
+        switch (i) {
+        case 0:
+            x = (0x280 - w) / 2;
+            break;
+        case 1:
+            box = *(ChoiceBox *)&p[10 * 0xC];
+            box.p[2].a = w + 0x28;
+            x -= wide;
+            box.p[1].a = x - 0x14;
+            if (SND->line == 0) {
+                MenuText_DrawList((Item12 *)&box, 1, D_002496B4);
+            } else {
+                MenuText_DrawList((Item12 *)&box, 1, D_002496B0);
+            }
+            break;
+        case 2:
+        case 3:
+            x += (0x68 - w) / 2;
+            break;
+        case 4:
+        case 5:
+            box = *(ChoiceBox *)(p + i * 0xC + 7 * 0xC);
+            box.p[2].a = w + 0x28;
+            x -= wide;
+            box.p[1].a = x - 0x14;
+            if (i - 3 == SND->line) {
+                MenuText_DrawList((Item12 *)&box, 1, D_002496B4);
+            } else {
+                MenuText_DrawList((Item12 *)&box, 1, D_002496B0);
+            }
+            break;
+        }
+        set_font_square_size(size);
+        set_active_font_cursor_xy(x, y);
+        draw_text_at_cursor(msg[i]);
+    }
+}
+#else
 
 /* Draws the sound option every frame: its boxes (the chosen line lit), the two volume bars (lit
    up to each volume, music then effects), and the words: the title centred, then "mono" or "stereo" as the setting
    says, and the other labels.
    Runs every frame while the sound screen is up (step_sound_screen adds it to the frame's drawing jobs).
    Games: File 2 only.
-   Versions: Japanese. */
+   Versions: Japanese; not in the PAL release. */
 void func_0055DF80(void) {
     s32 x;
     s32 y;
@@ -4088,6 +4440,7 @@ void func_0055DF80(void) {
         draw_text_at_cursor(*line);
     }
 }
+#endif
 
 char **get_save_load_settings_text(void);
 
@@ -4220,7 +4573,7 @@ void func_0055EF20(void *unused, u16 pressed) {
         break;
     case 2:
         /* Step 2: read the buttons. */
-        if (pressed & 0x10) {
+        if (pressed & PAD_BACK) {
             request_bank_twelve_sound_by_event(1);
             switch_file_source_hdd_or_disc(gFilesFromHddOption[0]);
             CW->step = 3;
@@ -4389,7 +4742,7 @@ void step_quit_confirm_screen(void *unused, u16 pad) {
         if ((pad & 8) || (pad & 4)) {
             CW->yes ^= 1;
             request_bank_twelve_sound_by_event(2);
-        } else if (pad & 0x20) {
+        } else if (pad & PAD_OK) {
             request_bank_twelve_sound_by_event(4);
             CW->step++;
         }
@@ -4420,6 +4773,11 @@ s32 flPS2DmaWait(void);
 void RemoveIntcHandler(s32 ch, s32 id);
 s32 sceGsSyncVCallback(s32 fn);
 
+#ifdef VERSION_F2_PAL
+extern char *gRestartWords[], gRestartLanguageLetters[];
+extern u8 gOptionsPictureRate[], gOptionsLanguage[];
+#endif
+
 /* Leaves the game for another program on the disc: the network settings program (cdrom0:\NTGUI2\YN_FILEJ.BIN).
    Before loading it, it stops the music, waits for drawing to end, closes the memory card and controller connections
    and takes the game's own interrupt handlers (functions the hardware calls) away.
@@ -4446,7 +4804,13 @@ void yn_scecom_reboot(void) {
     sceGsSyncVCallback(0);
     sceCdInit(5);
     sceSifExitCmd();
+#ifdef VERSION_F2_PAL     /* PAL also hands over the picture rate and the language */
+    gRestartWords[1][0] = gOptionsPictureRate[0] == 0 ? '0' : '1';
+    gRestartWords[2][0] = gRestartLanguageLetters[gOptionsLanguage[0]];
+    LoadExecPS2(D_0056C6F0, 3, gRestartWords);
+#else
     LoadExecPS2(D_0056C6F0, 2, &D_002496D0);
+#endif
 }
 
 /* Draws the frame and the title of the "install to hard disk" screens.
@@ -5611,18 +5975,58 @@ s32 fill_play_summary_menu(s32 player) {
     strcpy(D_0056CA90[line + 7], msg[3]);
     Records_GetCharacterPercents(player, pct);
     if (D_003137DD[0] == 0) {
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+        sprintf(D_0056CA90[line + 8], D_0056C750, get_character_first_name(0), pct[0], get_character_first_name(1),
+                pct[1],
+                get_character_first_name(2), pct[2]);
+#else
         sprintf(D_0056CA90[line + 8], D_0056C750, pct[0], pct[1], pct[2]);
+#endif
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+        sprintf(D_0056CA90[line + 9], D_0056C790, get_character_first_name(3), pct[3], get_character_first_name(4),
+                pct[4],
+                get_character_first_name(5), pct[5]);
+#else
         sprintf(D_0056CA90[line + 9], D_0056C790, pct[3], pct[4], pct[5]);
+#endif
         line += 10;
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+        sprintf(D_0056CA90[line], D_0056C7D0, get_character_first_name(6), pct[6], get_character_first_name(7), pct[7],
+                msg[17],
+                pct[8]);
+#else
         sprintf(D_0056CA90[line], D_0056C7D0, pct[6], pct[7], msg[17], pct[8]);
+#endif
     } else {
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+        sprintf(D_0056CA90[line + 8], D_0056C800, get_character_first_name(0), pct[0], get_character_first_name(1),
+                pct[1],
+                get_character_first_name(2), pct[2]);
+#else
         sprintf(D_0056CA90[line + 8], D_0056C800, pct[0], pct[1], pct[2]);
+#endif
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+        sprintf(D_0056CA90[line + 9], D_0056C840, get_character_first_name(3), pct[3], get_character_first_name(4),
+                pct[4],
+                get_character_first_name(5), pct[5]);
+#else
         sprintf(D_0056CA90[line + 9], D_0056C840, pct[3], pct[4], pct[5]);
+#endif
         line += 10;
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+        sprintf(D_0056CA90[line], D_0056C880, get_character_first_name(6), pct[6], get_character_first_name(7), pct[7],
+                msg[17],
+                pct[8]);
+#else
         sprintf(D_0056CA90[line], D_0056C880, pct[6], pct[7], msg[17], pct[8]);
+#endif
     }
     strcpy(D_0056CA90[line + 2], msg[4]);
+#ifdef VERSION_F2_US
+    dist = 0.62f * ((f32)*(s32 *)(D_00311E14 + player * 0x964) / (f32)100000);     /* in miles */
+#else
     dist = (f32)*(s32 *)(D_00311E14 + player * 0x964) / (f32)100000;
+#endif
     if (dist > 9999.999f) {
         dist = 9999.999f;
     }
@@ -5683,7 +6087,11 @@ s32 fill_character_records_menu(s32 id, s32 entry, s32 player) {
     msg = get_character_log_scenario_text();
     memset(D_0056CA90, 0, 0x40000);
     strcpy(D_0056CA90[0], msg[0]);
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    sprintf(D_0056CA90[1], D_0056C8D8, func_001C1EC0(id));
+#else
     sprintf(D_0056CA90[1], D_0056C8D8, func_001C1EC0(id), func_001C1EF0(id));
+#endif
     strcpy(D_0056CA90[2], msg[1]);
     h = CAP9999(PERCHAR(u16, (u8 *)D_00311E20));
     m = CAP9999(PERCHAR(u16, D_00311E18));
@@ -5692,9 +6100,27 @@ s32 fill_character_records_menu(s32 id, s32 entry, s32 player) {
     for (i = 0; i < 9; i++) {
         v[i] = CAP9999(((CharTable *)(gSystemSave + player * 0x964 + id * 0x90))->count[i][entry]);
     }
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    sprintf(D_0056CA90[6], D_0056C900, get_character_first_name(0), v[0], msg[7], get_character_first_name(1), v[1],
+            msg[7],
+            get_character_first_name(2), v[2], msg[7]);
+#else
     sprintf(D_0056CA90[6], D_0056C900, v[0], msg[7], v[1], msg[7], v[2], msg[7]);
+#endif
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    sprintf(D_0056CA90[7], D_0056C930, get_character_first_name(3), v[3], msg[7], get_character_first_name(4), v[4],
+            msg[7],
+            get_character_first_name(5), v[5], msg[7]);
+#else
     sprintf(D_0056CA90[7], D_0056C930, v[3], msg[7], v[4], msg[7], v[5], msg[7]);
+#endif
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    sprintf(D_0056CA90[8], D_0056C960, get_character_first_name(6), v[6], msg[7], get_character_first_name(7), v[7],
+            msg[7], msg[8],
+            v[8], msg[7]);
+#else
     sprintf(D_0056CA90[8], D_0056C960, v[6], msg[7], v[7], msg[7], msg[8], v[8], msg[7]);
+#endif
     strcpy(D_0056CA90[10], msg[3]);
     t = PERCHAR(u32, D_00311E28);
     t = (u32)t > 100 * 108000 - 1 ? 100 * 108000 - 1 : t;
@@ -5743,8 +6169,12 @@ s32 fill_character_entries_menu(s32 id, s32 player) {
         sprintf(D_0056CA90[n], D_0056C9D0, a, b, func_00350CE0(id));
     } else {
         a = func_001C1EC0(id);
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+        sprintf(D_0056CA90[n], D_0056C9F0, a, func_00350CE0(id));
+#else
         b = func_001C1EF0(id);
         sprintf(D_0056CA90[n], D_0056C9F0, a, b, func_00350CE0(id));
+#endif
     }
     if (HasBit(((u32 (*)[0x259])D_00312758)[player][id >> 5], id)) {
         n++;
@@ -5786,7 +6216,12 @@ s32 func_00561E20(s32 id, s32 player) {
     n = 0;
     strcpy(D_0056CA90[0], title[0]);
     a = func_001C1EC0(id);
+/* no second name: the English names have no reading beside them */
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    sprintf(D_0056CB90, D_0056C8D8, a);
+#else
     sprintf(D_0056CB90, D_0056C8D8, a, func_001C1EF0(id));
+#endif
     k = id - 1;
     if (k < 0) {
         k = 0;
@@ -6037,13 +6472,13 @@ void func_00562A20(void *p, u16 pad, u16 hold, s32 how) {
     case 0:
     case 1:
     case 2:
-        if (pad & 0x10) {
+        if (pad & PAD_BACK) {
             RW->step = 1;
             request_bank_twelve_sound_by_event(1);
             unregister_render_callback(func_005638A0);
             register_unique_render_callback_up(draw_records_menu);
         }
-        if (pad & 0x20) {
+        if (pad & PAD_OK) {
             if (RW->unk6 == 2) {
                 RW->unk1A8 = RW->list[RW->unk1E4 + RW->unk1E0];
                 if (RW->unk1A8 != -1) {
@@ -6124,12 +6559,12 @@ void func_00562A20(void *p, u16 pad, u16 hold, s32 how) {
             goto refill2;
         }
     case 4:
-        if (pad & 0x10) {
+        if (pad & PAD_BACK) {
             request_bank_twelve_sound_by_event(1);
             RW->unk6 = 2;
             goto refill2;
         }
-        if (pad & 0x200) {
+        if (pad & RECORDS_NEXT) {
             request_bank_twelve_sound_by_event(4);
             if (RW->unk6 == 5) {
                 RW->unk6 = 3;
@@ -6160,12 +6595,12 @@ void func_00562A20(void *p, u16 pad, u16 hold, s32 how) {
         RW->unk8 = 0;
         break;
     case 5:
-        if (pad & 0x10) {
+        if (pad & PAD_BACK) {
             request_bank_twelve_sound_by_event(1);
             RW->unk6 = 2;
             goto refill2;
         }
-        if (pad & 0x200) {
+        if (pad & RECORDS_NEXT) {
             request_bank_twelve_sound_by_event(4);
             if (RW->unk6 == 5) {
                 RW->unk6 = 3;
@@ -6468,7 +6903,7 @@ void func_005638A0(void) {
         x = D_0056B130[9][0];
         y = D_0056B130[9][1];
         box = D_0056B1E0[30];
-        box.x = x - 0x26;
+        box.x = x - JP_WEST_F2(0x26, 0x2E);
         box.y = y + 1;
         MenuText_DrawList((Item12 *)&box, 1, -1);
         set_active_font_cursor_xy(x, y);
@@ -6618,6 +7053,11 @@ static inline void LeaveList(ModeListTask *list, ModeListWork *w) {
         break;
     }
 }
+#ifdef VERSION_F2_PAL
+#define TMP_FIELD(ptr, field) tmp.field
+#else
+#define TMP_FIELD(ptr, field) (*ptr)
+#endif
 
 /* Draws the difficulty step of the select screen every frame: its pictures opening and closing, the rows, the cursor
    and the difficulty names. File 2's twin of draw_difficulty_step. The third row shows the fourth row's name when
@@ -6667,11 +7107,15 @@ void func_00557110(void) {
         s->blink2 += 0x20;
     }
     e = &s->elems[256];
+#ifdef VERSION_F2_PAL
+    for (i = 0; i < 5; i++, e++) {
+#else
     for (i = 0, page = &tmp.page; i < 5; i++, e++) {
+#endif
         if ((gBootInfo.playerModel[0] == 0 || i != 0) && e->visible != 0) {
             if (i == 0) {
                 tmp = *e;
-                *page += gBootInfo.playerCharacter[0];
+                TMP_FIELD(page, page) += gBootInfo.playerCharacter[0];
                 draw_select_pictures(s, &tmp, 1);
             } else {
                 draw_select_pictures(s, e, 1);
@@ -6680,16 +7124,26 @@ void func_00557110(void) {
     }
     e = &s->elems[270];
     d = D_00569CBC;
+#ifdef VERSION_F2_PAL
+    for (i = 14; i < 17; i++, e++) {
+#else
     for (i = 14, vis = &tmp.visible, color = &tmp.color, bw = &tmp.bw; i < 17; i++, e++) {
+#endif
         if (i - 14 == 1 || i - 14 == 2) {
             UiElem_InitFromDef(e, d++, -1);
             tmp = *e;
+#ifdef VERSION_F2_PAL
+            vis = &tmp.visible;
+#endif
             *vis = 1;
-            *color = ((u32)(255.0f * s->open[i - 14]) << 24) | 0xFFFFFF;
+            TMP_FIELD(color, color) = ((u32)(255.0f * s->open[i - 14]) << 24) | 0xFFFFFF;
         } else {
             tmp = *e;
+#ifdef VERSION_F2_PAL
+            vis = &tmp.visible;
+#endif
             *vis = 1;
-            *bw = (f32)*bw * s->open[i - 14];
+            TMP_FIELD(bw, bw) = (f32)TMP_FIELD(bw, bw) * s->open[i - 14];
         }
         draw_select_pictures(s, &tmp, 1);
     }
@@ -6697,26 +7151,26 @@ void func_00557110(void) {
         tmp = s->elems[264];
         *vis = 1;
         tmp.by = s->elems[275 + w->rowSel * 2].by + 4;
-        *color = 0xFF804000;
+        TMP_FIELD(color, color) = 0xFF804000;
         tmp.b = 1;
         tmp.u0 = s->blink2;
         draw_select_pictures(s, &tmp, 1);
     }
     tmp = s->elems[275];
     *vis = 1;
-    *bw = (f32)*bw * s->open[3];
+    TMP_FIELD(bw, bw) = (f32)TMP_FIELD(bw, bw) * s->open[3];
     draw_select_pictures(s, &tmp, 1);
     tmp = s->elems[277];
     *vis = 1;
-    *bw = (f32)*bw * s->open[4];
+    TMP_FIELD(bw, bw) = (f32)TMP_FIELD(bw, bw) * s->open[4];
     draw_select_pictures(s, &tmp, 1);
     tmp = s->elems[279];
     *vis = 1;
-    *bw = (f32)*bw * s->open[5];
+    TMP_FIELD(bw, bw) = (f32)TMP_FIELD(bw, bw) * s->open[5];
     draw_select_pictures(s, &tmp, 1);
     tmp = s->elems[281];
     *vis = 1;
-    *bw = (f32)*bw * s->open[6];
+    TMP_FIELD(bw, bw) = (f32)TMP_FIELD(bw, bw) * s->open[6];
     draw_select_pictures(s, &tmp, 1);
     if (s->sel == 5) {
         tmp = s->elems[265];
@@ -6832,10 +7286,10 @@ void step_main_menu_list(ModeListTask *list, ModeListWork *w) {
                 break;
             }
         }
-        if (w->pressed & 0x20) {
+        if (w->pressed & PAD_OK) {
             request_bank_twelve_sound_by_event(4);
             LeaveList(list, w);
-        } else if (w->pressed & 0x10) {
+        } else if (w->pressed & PAD_BACK) {
             request_bank_twelve_sound_by_event(1);
             w->confirmed = 1;
             LeaveList(list, w);
@@ -6931,6 +7385,23 @@ void step_main_menu_list(ModeListTask *list, ModeListWork *w) {
    Games: File 2 only.
    Versions: Japanese. */
 void func_00557DC0(void) {
+#ifdef VERSION_F2_PAL   /* match: this build's registers need this order of the locals */
+    s32 y;
+    TitleWork *w;
+    s32 i;
+    UiElem tmp;
+    u32 *color;
+    UiDef *d;
+    s32 *page;
+    s32 x;
+    SelectWork *s;
+    s16 *vis;
+    char *name;
+    s16 *bw;
+    UiElem *e;
+    s32 len;
+    s32 *an;
+#else
     s32 y;
     UiElem *e;
     s32 i;
@@ -6946,6 +7417,7 @@ void func_00557DC0(void) {
     TitleWork *w;
     s32 len;
     s32 *an;
+#endif
 
     s = *(SelectWork **)&D_0024B080;
     w = s->title;
@@ -6967,11 +7439,15 @@ void func_00557DC0(void) {
         s->blink2 += 0x20;
     }
     e = &s->elems[256];
+#ifdef VERSION_F2_PAL
+    for (i = 0; i < 5; i++, e++) {
+#else
     for (i = 0, page = &tmp.page; i < 5; i++, e++) {
+#endif
         if ((gBootInfo.playerModel[0] == 0 || i != 0) && e->visible != 0) {
             if (i == 0) {
                 tmp = *e;
-                *page += gBootInfo.playerCharacter[0];
+                TMP_FIELD(page, page) += gBootInfo.playerCharacter[0];
                 draw_select_pictures(s, &tmp, 1);
             } else {
                 draw_select_pictures(s, e, 1);
@@ -6984,16 +7460,26 @@ void func_00557DC0(void) {
     } else {
         d = D_00569DD4;
     }
+#ifdef VERSION_F2_PAL
+    for (i = 14; i < 17; i++, e++) {
+#else
     for (i = 14, vis = &tmp.visible, color = &tmp.color, bw = &tmp.bw; i < 17; i++, e++) {
+#endif
         if (i - 14 == 1 || i - 14 == 2) {
             UiElem_InitFromDef(e, d++, -1);
             tmp = *e;
+#ifdef VERSION_F2_PAL
+            vis = &tmp.visible;
+#endif
             *vis = 1;
-            *color = ((u32)(255.0f * s->open[i - 14]) << 24) | 0xFFFFFF;
+            TMP_FIELD(color, color) = ((u32)(255.0f * s->open[i - 14]) << 24) | 0xFFFFFF;
         } else {
             tmp = *e;
+#ifdef VERSION_F2_PAL
+            vis = &tmp.visible;
+#endif
             *vis = 1;
-            *bw = (f32)*bw * s->open[i - 14];
+            TMP_FIELD(bw, bw) = (f32)TMP_FIELD(bw, bw) * s->open[i - 14];
         }
         draw_select_pictures(s, &tmp, 1);
     }
@@ -7001,26 +7487,26 @@ void func_00557DC0(void) {
         tmp = s->elems[264];
         *vis = 1;
         tmp.by = s->elems[275 + w->rowSel * 2].by + 4;
-        *color = 0xFF804000;
+        TMP_FIELD(color, color) = 0xFF804000;
         tmp.b = 1;
         tmp.u0 = s->blink2;
         draw_select_pictures(s, &tmp, 1);
     }
     tmp = s->elems[275];
     *vis = 1;
-    *bw = (f32)*bw * s->open[3];
+    TMP_FIELD(bw, bw) = (f32)TMP_FIELD(bw, bw) * s->open[3];
     draw_select_pictures(s, &tmp, 1);
     tmp = s->elems[277];
     *vis = 1;
-    *bw = (f32)*bw * s->open[4];
+    TMP_FIELD(bw, bw) = (f32)TMP_FIELD(bw, bw) * s->open[4];
     draw_select_pictures(s, &tmp, 1);
     tmp = s->elems[279];
     *vis = 1;
-    *bw = (f32)*bw * s->open[5];
+    TMP_FIELD(bw, bw) = (f32)TMP_FIELD(bw, bw) * s->open[5];
     draw_select_pictures(s, &tmp, 1);
     tmp = s->elems[281];
     *vis = 1;
-    *bw = (f32)*bw * s->open[6];
+    TMP_FIELD(bw, bw) = (f32)TMP_FIELD(bw, bw) * s->open[6];
     draw_select_pictures(s, &tmp, 1);
     if (s->sel == 5) {
         tmp = s->elems[265];
@@ -7119,10 +7605,10 @@ void func_00558430(ModeListTask *list, ModeListWork *w) {
         } else if ((w->nav & 2) && list->cursor != list->count - 1) {
             list->cursor++;
             request_bank_twelve_sound_by_event(2);
-        } else if (w->pressed & 0x20) {
+        } else if (w->pressed & PAD_OK) {
             request_bank_twelve_sound_by_event(4);
             LeaveList(list, w);
-        } else if (w->pressed & 0x10) {
+        } else if (w->pressed & PAD_BACK) {
             request_bank_twelve_sound_by_event(1);
             w->confirmed = 1;
             LeaveList(list, w);
@@ -7268,11 +7754,11 @@ void func_00558970(ModeListTask *list, ModeListWork *w) {
         } else if ((w->nav & 2) && list->cursor != list->count - 1) {
             list->cursor++;
             request_bank_twelve_sound_by_event(2);
-        } else if (w->pressed & 0x20) {
+        } else if (w->pressed & PAD_OK) {
             request_bank_twelve_sound_by_event(4);
             configure_stream_channel_level_ramp(0, 0, 0x1C);
             LeaveList(list, w);
-        } else if (w->pressed & 0x10) {
+        } else if (w->pressed & PAD_BACK) {
             request_bank_twelve_sound_by_event(1);
             w->confirmed = 1;
             LeaveList(list, w);
@@ -7400,7 +7886,7 @@ void run_select_step_15F2(TitleWork *w, SelectWork *s) {
             s->timer2--;
             return;
         }
-        if (s->pressed & 0x200) {
+        if (s->pressed & PAD_THIRD) {
             s->sel = 6;
             setup_choice_rank_elements((RankWork *)s);
             request_bank_twelve_sound_by_event(2);
@@ -7455,7 +7941,7 @@ void run_select_step_15F2(TitleWork *w, SelectWork *s) {
                 return;
             }
         }
-        if (s->pressed & 0x10) {
+        if (s->pressed & PAD_BACK) {
             Title_HideArrowsAndHighlights((WheelListWork *)s);
             request_bank_twelve_sound_by_event(1);
             s->unk24 = 1;
@@ -7463,7 +7949,7 @@ void run_select_step_15F2(TitleWork *w, SelectWork *s) {
             s->timer2 = 1;
             return;
         }
-        if (s->pressed & 0x20) {
+        if (s->pressed & PAD_OK) {
             Title_HideArrowsAndHighlights((WheelListWork *)s);
             request_bank_twelve_sound_by_event(0x19);
             s->sel = 4;
@@ -7596,14 +8082,14 @@ void run_select_step_15F2(TitleWork *w, SelectWork *s) {
         return;
     case 6:
         v = func_0034B0C0(s->file[s->cur]);
-        if ((s->pressed & 0x200) && s->cur != 0 && Scenario_IsSpecial(v) == 0) {
+        if ((s->pressed & PAD_THIRD) && s->cur != 0 && Scenario_IsSpecial(v) == 0) {
             s->sel = 7;
             s->extraScroll = 0;
             Choice_HideElem84(s);
             request_bank_twelve_sound_by_event(2);
             return;
         }
-        if (s->pressed & 0x10) {
+        if (s->pressed & PAD_BACK) {
             s->sel = 1;
             Choice_HideGroup(s);
             request_bank_twelve_sound_by_event(1);
@@ -7624,13 +8110,13 @@ void run_select_step_15F2(TitleWork *w, SelectWork *s) {
         }
         break;
     case 7:
-        if ((s->pressed & 0x200) && s->cur != 0) {
+        if ((s->pressed & PAD_THIRD) && s->cur != 0) {
             s->sel = 6;
             Choice_ShowElem84(s);
             request_bank_twelve_sound_by_event(2);
             return;
         }
-        if (s->pressed & 0x10) {
+        if (s->pressed & PAD_BACK) {
             s->sel = 1;
             Choice_HideGroup(s);
             request_bank_twelve_sound_by_event(1);

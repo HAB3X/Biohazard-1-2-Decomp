@@ -24,9 +24,9 @@ extern s16 gMsgQueueReadPos;          /* read position */
 /* A message's set of positions (0x8C bytes). */
 typedef struct {
     s8 type;            /* 0x00: 0-2 its moves play */
-    s8 unk1;
-    s8 loaded;          /* 0x02: its character is loaded */
-    s8 unk3;
+    s8 player;          /* 0x01: the player its character was copied from (-1: none) */
+    s8 loaded;          /* 0x02: 1: its character's model is loaded for the message; 0: it is the player's own */
+    s8 form;            /* 0x03: which of its character's models (Character.form) */
     s32 id;            /* 0x04: (its character, a DrawObjFull *) */
     s32 n;              /* 0x08 */
     u16 a[16][2];       /* 0x0C */
@@ -44,8 +44,11 @@ typedef struct {
     u8 unkC[4];
     s32 count;          /* 0x10: entries in the loaded messages (MsgFile_Append's counts[0]) */
     s16 unk14;
-    s16 unk16;
-    s16 unk18;
+    union {
+        s16 unk16;      /* (the old name, for files not yet moved over) */
+        s16 castCount;  /* 0x16: its sets in use: characters, NPCs and enemies */
+    };
+    s16 thingCount;     /* 0x18: its things in use */
     s16 n2;             /* 0x1A: counts[2] */
     s16 unk1C;
     s16 n3;             /* 0x1E: counts[3] */
@@ -63,7 +66,7 @@ typedef struct {
     u8 who;             /* 0x32: the speaker's character */
     u8 unk33;
     s32 who2;           /* 0x34 */
-    u8 unk38[4];
+    s32 enemyCount;     /* 0x38: how many of its cast are enemies */
     s32 owner;          /* 0x3C: who has the item (player + 1), then its place in the list + 1 */
     s32 item;           /* 0x40 */
     u8 unk44[4];
@@ -164,8 +167,11 @@ typedef struct {
     u8 unk1172[0x1178 - 0x1172];
     void *placed;       /* 0x1178: the move that placed it */
     s32 unk117C;        /* 0x117C */
-    u16 id;             /* 0x1180 */
-    u8 unk1182[0x118C - 0x1182];
+    union {
+        u16 id;         /* 0x1180: its number in the names of its model and texture files */
+        s32 fileNumber; /* (the same, as Msg_PlaceCast stores it) */
+    };
+    u8 unk1184[0x118C - 0x1184];
     s32 flags;          /* 0x118C: 1 unk117C set, 2 placed */
     u8 unk1190[0x1198 - 0x1190];
     s32 taken;          /* 0x1198: claimed by Msg_ClaimActorSlot */
@@ -246,6 +252,7 @@ s32 Msg_LoadResources(void);
 s32 Msg_LoadShown(s32 mode);   /* defined in game_flow/game_setup/event_messages.c */
 void Msg_ClearActors(void);
 void Msg_ReleaseForNext(void);
+void Msg_ReleaseRoomAndListChars(void);
 s32 Msg_AllSeenToEnd(void);
 void Msg_RunNothing(void);
 s32 *Msg_FindCameraChunk(s32 idx);
@@ -254,8 +261,6 @@ s32 Msg_PlayQueued(void);
 void Msg_BeginNext(void);
 void Msg_ResumeStream(void);
 void Msg_StopStream(void);
-void Msg_AddReservedCharacter(u8 v);
-s32 Msg_IsCharacterReserved(s32 v);
 void Msg_SetCharacterLists(void *src, s8 n);
 s32 Msg_TestLocalAck(void);
 

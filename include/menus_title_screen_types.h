@@ -2,6 +2,7 @@
 #ifndef MENUS_TITLE_SCREEN_TYPES_H
 #define MENUS_TITLE_SCREEN_TYPES_H
 
+#include "menu_ver.h"
 #include "common.h"
 #include "demoui.h"
 #include "sprite2d.h"
@@ -63,6 +64,18 @@ typedef struct {
 #endif
 } TitleWork;
 
+/* The places on the scenario wheel, as many as the select screen's scenario lists hold. */
+#define SCENARIO_SLOTS 35
+
+/* Where the scenario step's pictures start in SelectWork.elems. Places 0 to 34 are the scenarios' own pictures. */
+enum SelectPicture {
+    SELECT_PIC_WHEEL_PAGE = 35,     /* the wheel page's other pictures, up to 61 */
+    SELECT_PIC_ARROW_LEFT = 36,
+    SELECT_PIC_ARROW_RIGHT = 37,
+    SELECT_PIC_EVENT_LIST = 62,     /* the event list's pictures */
+    SELECT_PIC_LIST_HEADINGS = 83   /* and its headings, one for each scenario */
+};
+
 typedef struct {
     u8 unk0[4];
 #ifdef VERSION_F2
@@ -70,8 +83,8 @@ typedef struct {
                            and 0x140 from items */
 #endif
     s8 state;           /* 0x04 */
-    s8 sel;             /* 0x05: yes/no */
-    s8 sub;             /* 0x06 */
+    s8 sel;             /* 0x05: the step inside the state (on a question, the answer picked) */
+    s8 sub;             /* 0x06: on the scenario wheel, which way it turns: 0 to the next, 1 to the one before */
     s8 unk7;            /* 0x07 */
     u16 held;           /* 0x08 */
     u16 pressed;        /* 0x0A */
@@ -80,7 +93,7 @@ typedef struct {
     s32 timer;          /* 0x10 */
     u8 unk14[0xC];
     s32 timer2;         /* 0x20 */
-    s32 unk24;
+    s32 unk24;          /* 0x24: 1 once the player backs out of the step */
     s32 shown[35];      /* 0x28 */
     s32 unkB4;
     s32 file[35];       /* 0xB8: the save files listed (-1: none) */
@@ -98,7 +111,7 @@ typedef struct {
     f32 dy[35];         /* 0x638 */
     u8 unk6C4[0x750 - 0x6C4];
     s32 order[35];      /* 0x750: the files' places on the wheel */
-    s32 order2[35];     /* 0x7DC: during a turn */
+    s32 nextOrder[35];  /* 0x7DC: the same after the turn under way */
     u8 unk868[0x8F4 - 0x868];
     s32 tex[0x1B];      /* 0x8F4: select.tex pictures */
     u8 unk960[0x974 - 0x960];
@@ -186,7 +199,10 @@ typedef struct {
     s32 f2_unkACF8;
     u8 f2_unkACFC[4];
 #endif
-} SelectWork;           /* 0x8570 (File 2: 0xAD00) */
+#ifdef VERSION_F1_PAL
+    s32 pal_unk8570;        /* 0x8570: PAL File 1 only: the language when the select screens opened */
+#endif
+} SelectWork;           /* 0x8570 (File 2: 0xAD00; PAL File 1: 0x8574) */
 
 typedef struct {
     u8 unk0;
@@ -198,7 +214,7 @@ typedef struct {
     s16 unk8;
     s16 unkA;
 #ifdef VERSION_F2
-    u8 f2_unkC[8];      /* File 2: the saved options are at 0x14 */
+    u8 f2_unkC[8 + SCREEN_MORE];     /* File 2: the saved options are at 0x14 */
 #endif
     u8 sound;           /* 0x0C: the options the demo saved (Title_RestoreDemoOptions puts them back) */
     u8 bgmVol;          /* 0x0D */
@@ -208,7 +224,12 @@ typedef struct {
     u8 brightness;      /* 0x11 */
     s8 adjustX;         /* 0x12 */
     s8 adjustY;         /* 0x13 */
+#ifdef VERSION_F1_PAL
+    s8 language;        /* 0x14 */
+    u8 unk15[3];
+#else
     u8 unk14[4];
+#endif
     s32 tex2;           /* 0x18: copies of the title's textures 2 and 3 */
     s32 tex3;           /* 0x1C */
     s32 unk20;          /* 0x20: the sliding puzzle's picture */
@@ -235,7 +256,7 @@ typedef struct {
     s32 hits1;                      /* 0x19C: the same for 1 */
     s32 perShot0;                   /* 0x1A0: Records_GetAverageVirusPercent(0), here func_350B80 */
     s32 perShot1;                   /* 0x1A4: the same for 1 */
-    u8 f2_unk1A8[0x624 - 0x1A8];
+    u8 f2_unk1A8[0x624 + SCREEN_MORE * 2 - 0x1A8];
 #endif
 } DemoWork;             /* 0x188; File 2: 0x624 */
 

@@ -50,7 +50,7 @@
 #include "crow_attack_steps_f2_names.h"
 
 /* Attack step 0 of the crow, the dive and peck: runs the piece it is in. The six pieces: set up the climb
-   (Crow_AttackSetUp), climb toward the target (func_005B7A30), tip over and dive (Crow_StartDiveAtTarget and
+   (Crow_AttackSetUp), climb toward the target (Crow_AttackClimb), tip over and dive (Crow_StartDiveAtTarget and
    Crow_CheckDiveEnd,
    still machine code), tumble after the dive (Crow_AttackSpinFall), and fly off to come round again
    (Crow_AttackTurnAway).
@@ -65,7 +65,7 @@ void Crow_AttackStep0(Thing *t) {
         Crow_AttackSetUp(t);
         break;
     case 1:
-        func_005B7A30(t);
+        Crow_AttackClimb(t);
         break;
     case 2:
         Crow_StartDiveAtTarget(t);
@@ -98,25 +98,24 @@ void Crow_AttackSetUp(Thing *t) {
     Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
 }
 
-/* Attack piece 1 of the crow: rises by its climb speed (its animation does not move it), turning toward its target. A
-   crow whose variant is not 0 (a variant is a version of the type) stays 20 game units below the room's ceiling
-   height. When the half-second countdown runs out it goes on to piece 2, with motion 0xA (tipping over) and
-   its cry (sound 8).
-   Runs once a frame in that piece of attack steps 0 and 1; you see the crow rise before its dive.
-   Called by Crow_AttackStep0 and Crow_AttackStep1.
+/* Attack piece 1 of the crow: it climbs before its dive, by the climb speed Crow_AttackSetUp gave it (unkD0; its
+   motion does not move it), and turns toward its target. A crow whose unk_4 is not 0 stays 20 game units under the
+   room's ceiling (D_0047092C). When the half-second countdown runs out it tips over (motion 10) with a cry (sound 8)
+   and goes on to piece 2. Runs once a frame in that piece of attack steps 0 and 1.
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-void func_005B7A30(Thing *t) {
+void Crow_AttackClimb(Thing *t) {
     t->skipRootMotion = 1; /* its animation does not move it this frame */
     t->pos[1] += t->unkD0;
     if (t->unk_4 != 0 && D_0047092C[0] - 20.0f <= t->pos[1]) {
         t->pos[1] = D_0047092C[0] - 20.0f;
     }
     t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnSpeed2);
-    Actor_AdvanceMotionTracks((Enemy *)t, 1.0f); /* move the animation on by one frame */
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
     if (--t->timer1 < 0) {
         t->act[2]++; /* on to the next piece */
-        Crow_SetMotion(t, 0xA, 0.0f);
+        Crow_SetMotion(t, 10, 0.0f);
         Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
         request_spatial_actor_sound_bank12(t, 8, 0);
     }
@@ -151,7 +150,7 @@ void Crow_AttackStep1(Thing *t) {
         Crow_AttackSetUp(t);
         break;
     case 1:
-        func_005B7A30(t);
+        Crow_AttackClimb(t);
         break;
     case 2:
         Crow_StartDiveAtTarget(t);
@@ -209,14 +208,14 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
             t->timer1 = 2;
             Crow_SetMotion(t, 14, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
-            Effect_SpawnFallingSpinners(t, 1);
+            Crow_SpawnFeathers(t, 1);
         } else if (--t->timer2 <= 0) {
             Crow_StartActionF2(t, 1, 8);
             CROW_PECK_DONE(t);
         }
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 1 && --t->timer1 <= 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1 && --t->timer1 <= 0) {
             t->timer0--;
             if (t->timer0 <= 0 || (t->timer0 < 2 && t->grabAnswer == 4)) {
                 t->act[2] += 2;
@@ -227,12 +226,12 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
                 t->act[2]++; /* on to the next piece */
                 Crow_SetMotion(t, 9, 0.0f);
                 Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
-                Effect_SpawnFallingSpinners(t, 1);
+                Crow_SpawnFeathers(t, 1);
             }
         }
         break;
     case 3:
-        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->act[2] = 2;
             t->timer1 = 2;
             Crow_SetMotion(t, 14, 0.0f);
@@ -240,7 +239,7 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
         }
         break;
     case 4:
-        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             Crow_SetMotion(t, 7, 20.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t); /* mark every animation layer to start over */
             Crow_StartActionF2(t, 1, 8);
@@ -278,14 +277,14 @@ void Crow_PeckGrabbedPlayer2(Thing *t) {
             t->timer1 = 2;
             Enemy_SetMotion(t, 14, 0.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t);
-            Effect_SpawnFallingSpinners(t, 1);
+            Crow_SpawnFeathers(t, 1);
         } else if (--t->timer2 <= 0) {
             Enemy_EnterActionStep(t, 1, 8);
         }
         break;
     case 2:
         Enemy_StayAtTargetHead(t);
-        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 1 && --t->timer1 <= 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1 && --t->timer1 <= 0) {
             t->timer0--;
             if (t->timer0 <= 0 || (t->timer0 < 2 && t->grabAnswer == 4)) {
                 t->act[2] += 2;
@@ -296,13 +295,13 @@ void Crow_PeckGrabbedPlayer2(Thing *t) {
                 t->act[2]++;
                 Enemy_SetMotion(t, 9, 0.0f);
                 Actor_SetTrackRestartMarks((DrawObjFull *)t);
-                Effect_SpawnFallingSpinners(t, 1);
+                Crow_SpawnFeathers(t, 1);
             }
         }
         break;
     case 3:
         Enemy_StayAtTargetHead(t);
-        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->act[2] = 2;
             t->timer1 = 2;
             Enemy_SetMotion(t, 14, 0.0f);
@@ -310,7 +309,7 @@ void Crow_PeckGrabbedPlayer2(Thing *t) {
         }
         break;
     case 4:
-        if (Actor_AdvanceMotionTracks((Enemy *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             Enemy_SetMotion(t, 7, 20.0f);
             Actor_SetTrackRestartMarks((DrawObjFull *)t);
             Enemy_EnterActionStep(t, 1, 8);

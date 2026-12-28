@@ -60,7 +60,7 @@ void Licker_GlideToSentPose(Thing *t) {
         }
         break;
     case 1:
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Vec3_Add(t->pos, t->slideStep, t->pos);
         t->rot[1] = t->rot[1] + t->slideTurn;
         if (--t->slideTime <= 0) {

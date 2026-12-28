@@ -91,9 +91,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `ClassifyUse` | Says whether one use of a weapon costs one off its count: 1 (one comes off) for the kinds whose row has flag 0x01000000 or any of 0x100000, 0x200000 and ... |
 | `ItemSlot_TakeUseCost` | Takes the cost of one use off a carried weapon's count |
 | `Combine_ChangeLauncherRounds` | Combination kinds 7 and 8: loads other rounds into a grenade launcher (kind 8 is kind 7 with the two items the other way round) |
+| `ItemSlot_UseOnceByKind` | Uses an item up by its kind: one comes off an item that gets used up (row flag 0x40000; the last one goes), or the item turns into its next item (row flag ... |
 | `ItemSlot_MovePairQuantity` | Moves some of one carried item's count to another, the way the two combine (the combination kind the scenario's item table gives the pair): kind 13 ("fill up ... |
-
-Drafts that do not match the game yet: `ItemSlot_UseOnceByKind`.
 
 ### [inventory_f2.c](inventory_f2.c)
 
@@ -218,6 +217,14 @@ Drafts that do not match the game yet: `ItemSlot_UseOnceByKind`.
 |---|---|
 | `Item_FindTapeCombine` | David's own combinations: with his vinyl tape (item 0x199, at least one length left, among his extra items), some items can be made into weapons |
 
+### [item_record_combine_in_file_f1.c](item_record_combine_in_file_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Item_RecordCombineInFile` | Records a combination in the player's file (the game's log of what each player did; Log_EventRecordWithValues), for the ones the file lists |
+
 ### [item_slot_swap.c](item_slot_swap.c)
 
 | Function | What it does |
@@ -255,7 +262,5 @@ Drafts that do not match the game yet: `ItemSlot_UseOnceByKind`.
 | `ItemSlot_SetModelShown` | Hides or shows the model of the item in slot i (a held item during an animation, for example) |
 | `ItemActor_FindNearestToPos` | Finds the nearest item model of one kind to a point, for enemies that go for it: in File 1 the placed Leech Man's item 0x3200, in File 2 item 0x2B01 (a ... |
 | `Char_TickTimedItems` | File 2 has no timed items: it keeps this function, which does nothing and answers 0 |
-
-Drafts that do not match the game yet: `Item_RecordCombineInFile`.
 
 Made by `tools/signs.py`.

@@ -89,9 +89,9 @@ Source: File 1: `jtbl_00707AE0` in `src/game/enemies/thanatos/step_tables_f1.c`.
 |---|---|---|---|
 | 0 (0x0) | `Thanatos_WanderStep` | nil (no row) | Action 1, step 0: wanders from node to node of the room's route map, turning to the next one when it is within 100. |
 | 1 (0x1) | `Thanatos_TurnAndWaitStep` | nil (no row) | Action 1, step 1: turns round with motion 7, then waits for a target (action 5). |
-| 2 (0x2) | `func_006BFE80` | nil (no row) | no C yet |
-| 3 (0x3) | `func_006BFE80` | nil (no row) | no C yet |
-| 4 (0x4) | `func_006C0220` | nil (no row) | no C yet |
+| 2 (0x2) | `Thanatos_StepWalkAbout` | nil (no row) | no C yet |
+| 3 (0x3) | `Thanatos_StepWalkAbout` | nil (no row) | no C yet |
+| 4 (0x4) | `Thanatos_StepGoToSpot` | nil (no row) | no C yet |
 
 ### The steps of action 2
 

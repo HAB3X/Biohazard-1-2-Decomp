@@ -7,6 +7,7 @@
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
 #include "netwk_widget.h"
@@ -143,12 +144,14 @@ s32 MsgDialog_StepMenu(NetF2Work *w, NetF2Dialog *d) {
         d->step++;
         break;
     case 1:
+#if !defined(NETFRONT_REGIONAL)
         cursor_nav_byte(d->unkE, 1, 3);
-        if (input_pressed(0x20) != 0) {
+#endif
+        if (input_pressed(PAD_OK) != 0) {
             d->step++;
             d->timer = 8;
             request_bank12_sound_by_event(1);
-        } else if (input_pressed(0x10) != 0) {
+        } else if (input_pressed(PAD_BACK) != 0) {
             d->state = 0;
             d->step = 0;
             w->unk443 = 1;
@@ -186,7 +189,7 @@ s32 FriendPage_StepDelete(NetF2Work *w, NetF2Dialog *d) {
         w->yesNoCursor = 1;
         d->timer = 0x10;
         spawn_message_widget_with_data(0x3C, &w->yesNoCursor, &tmp_friend_data[d->top + d->sel]);
-        memset(&w->edit, 0, 0x9D);
+        memset(&w->edit, 0, F2_WEST(0x9D, 0xA5));
         strncpy(w->edit.id, tmp_friend_data[d->top + d->sel].id, 8);
         strncpy(w->edit.name, tmp_friend_data[d->top + d->sel].name, 0x10);
         break;
@@ -234,7 +237,7 @@ s32 FriendPage_StepDelete(NetF2Work *w, NetF2Dialog *d) {
            comes out in another order from the original's. */
         pos = d->top + d->sel;
         next = pos + 1;
-        memcpy(&tmp_friend_data[pos], &tmp_friend_data[next], (0x32 - next) * 0x30);
+        memcpy(&tmp_friend_data[pos], &tmp_friend_data[next], (0x32 - next) * F2_WEST(0x30, 0x38));
         memset(&tmp_friend_data[0x31], 0, sizeof(NetF2Friend));
         d->step++;
         d->sub = 0;
@@ -398,7 +401,7 @@ void UserSearch_StepAsk(NetF2Work *w, NetF2Dialog *d) {
                 request_bank12_sound_by_event(4);
                 return;
             }
-            if (w->target[w->unk13F0].id[0] != 0) {
+            if (NETF2_TARGET_KEY(w->target[w->unk13F0])[0] != 0) {
                 break;
             }
             w->unk13F0++;
@@ -406,7 +409,7 @@ void UserSearch_StepAsk(NetF2Work *w, NetF2Dialog *d) {
         d->sub = 1;
         start_request_timeout();
         w->request = 0x1E;
-        LobbyReq_SearchUser(w->target[w->unk13F0].id, UserSearch_TakeAnswer);
+        LobbyReq_SearchUser(NETF2_TARGET_KEY(w->target[w->unk13F0]), UserSearch_TakeAnswer);
         break;
     case 1:
         /* Sub-step 1: the answer. 1: not found (mark -1, step 3). 2: found (mark 1, step 2). */

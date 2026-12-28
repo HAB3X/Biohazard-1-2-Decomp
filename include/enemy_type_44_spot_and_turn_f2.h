@@ -27,7 +27,7 @@ s8 Enemy44_AdvanceMotions(Thing *t, f32 speed);
 void Enemy44_PickMotion();
 s32 Actor_StartMotionTrack(DrawObjFull *, MotionSet *, s32, u16, f32, f32);
 s32 advance_track_and_extract_motion(DrawObjFull *, u16, f32);
-void func_0070D990();
+void Enemy44_ChooseNextStep();
 
 void Enemy44_StepWalkToSpot(ActorF2 *o);
 void Enemy44_StepTurnToPlayer(ActorF2 *o);

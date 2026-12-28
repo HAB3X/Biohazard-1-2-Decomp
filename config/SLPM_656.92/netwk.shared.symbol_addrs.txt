@@ -1692,7 +1692,8 @@ JoinedRoom_AskMatchEntry = 0x005ACF50; // type:func
 JoinedRoom_WaitMatchEntry = 0x005ACFB0; // type:func
 // src: BEHAVIOUR the room's member screen: time left, summary, member records
 RoomMembers_RunScreen = 0x005AD020; // type:func
-func_005B2660 = 0x005AD860; // type:func
+// src: BEHAVIOUR step 7 of the joined room: takes the room's match entry back, then leaves the room
+JoinedRoom_CancelMatchEntry = 0x005AD860; // type:func
 // src: BEHAVIOUR shows the server's message for 76 frames, then asks to leave the room
 Room_ShowMessageThenLeave = 0x005AD930; // type:func
 enter_room_leave_flow = 0x005ADA00; // type:func guess
@@ -5296,3 +5297,4 @@ InetDNAS2ConnectInstall = 0x006AF0A0; // type:func
 func_006AF1D0 = 0x006AF1D0; // type:func
 // src: TWIN File 2's SaveScreen_Run
 SaveScreen_RunF2 = 0x001C2E20; // type:func
+D_005E8360 = 0x005E6E70;

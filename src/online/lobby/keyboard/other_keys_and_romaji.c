@@ -386,7 +386,7 @@ void hk_key_r_cursor(void) {
         if ((u8)lpSKey->kana[0] != 0) {
             if (CursorBefore(lpSKey->kanaPos, lpSKey->kana)) {
                 if (!hk_ctrl_key_ck()) {
-                    lpSKey->kanaPos += 2;
+                    lpSKey->kanaPos += US_F1(1, 2);
                 } else {
                     lpSKey->kanaPos = strlen(lpSKey->kana);
                 }
@@ -395,9 +395,13 @@ void hk_key_r_cursor(void) {
             }
         } else if (lpSKey->textPos < (u16)strlen(lpSKey->text)) {
             if (!hk_ctrl_key_ck()) {
+#if defined(VERSION_F1_US) || (defined(NETFRONT_REGIONAL) && defined(VERSION_F2))
+                lpSKey->textPos++;
+#else
                 u16 *cursor = &lpSKey->textPos;
 
                 *cursor = *cursor + sk_letlenU(lpSKey->text, *cursor);
+#endif
             } else {
                 lpSKey->textPos = strlen(lpSKey->text);
             }
@@ -442,7 +446,7 @@ void hk_key_l_cursor(void) {
         if ((u8)lpSKey->kana[0] != 0) {
             if (lpSKey->kanaPos != 0) {
                 if (!hk_ctrl_key_ck()) {
-                    lpSKey->kanaPos -= 2;
+                    lpSKey->kanaPos -= US_F1(1, 2);
                 } else {
                     lpSKey->kanaPos = 0;
                 }
@@ -451,9 +455,13 @@ void hk_key_l_cursor(void) {
             }
         } else if (lpSKey->textPos != 0) {
             if (!hk_ctrl_key_ck()) {
+#if defined(VERSION_F1_US) || (defined(NETFRONT_REGIONAL) && defined(VERSION_F2))
+                lpSKey->textPos--;
+#else
                 u16 *cursor = &lpSKey->textPos;
 
                 *cursor = *cursor - sk_letlenB((u8 *)lpSKey->text, *cursor);
+#endif
             } else {
                 lpSKey->textPos = 0;
             }
@@ -874,11 +882,17 @@ void kbd_disp_input(f32 x, s16 y) {
     }
     /* Draw the text from the first letter shown; a password shows as stars. */
     len = strlen(lpSKey->text);
+#ifdef VERSION_F1_US    /* US File 1 types single bytes, so it never has half a letter to trim */
+    first = &lpSKey->firstShown;
+    if (*first < len) {
+        strncpy(shown, &lpSKey->text[*first], 44);
+#else
     if (lpSKey->firstShown < len) {
         if (lpSKey->firstShown > 0 && sk_letlenU(lpSKey->text, lpSKey->firstShown) < 0) {
             lpSKey->firstShown--;
         }
         strncpy(shown, &lpSKey->text[lpSKey->firstShown], 44);
+#endif
         shown[44] = 0;
         inputMode = lpSKey->inputMode;
         if (inputMode == 5 || inputMode == 10) {
@@ -887,9 +901,13 @@ void kbd_disp_input(f32 x, s16 y) {
                 shown[col] = '*';
             }
         }
+#ifdef VERSION_F1_US
+        strlen(shown);
+#else
         if (strlen(shown) == 44 && sk_letlenU(shown, 43) == 2) {
             shown[43] = 0;
         }
+#endif
         set_second_font_clut(0);
         ui_draw_set_color(0);
         set_active_font_cursor_xy_second_entry(x, y);
@@ -913,10 +931,12 @@ void kbd_disp_input(f32 x, s16 y) {
                 count = 44 - col;
                 strncpy(shown, &line[off], count);
                 shown[count] = 0;
+#ifndef VERSION_F1_US
                 off = 43 - col;
                 if (sk_letlenU(shown, off) == 2) {
                     shown[off] = 0;
                 }
+#endif
                 set_second_font_clut(1);
                 ui_draw_set_color(5);
                 set_active_font_cursor_xy_second_entry(x + col * charWidth, y);
@@ -938,10 +958,12 @@ void kbd_disp_input(f32 x, s16 y) {
                 count = 44 - col;
                 strncpy(shown, &lpSKey->clause[off], count);
                 shown[count] = 0;
+#ifndef VERSION_F1_US
                 off = 43 - col;
                 if (sk_letlenU(shown, off) == 2) {
                     shown[off] = 0;
                 }
+#endif
                 lpSKey->candCol = col;
                 set_second_font_clut(1);
                 ui_draw_set_color(3);
@@ -954,10 +976,12 @@ void kbd_disp_input(f32 x, s16 y) {
                 count = 44 - col;
                 strncpy(shown, lpSKey->clauseAfter, count);
                 shown[count] = 0;
+#ifndef VERSION_F1_US
                 off = 43 - col;
                 if (sk_letlenU(shown, off) == 2) {
                     shown[off] = 0;
                 }
+#endif
                 set_second_font_clut(1);
                 ui_draw_set_color(5);
                 set_active_font_cursor_xy_second_entry(x + col * charWidth, y);
@@ -970,7 +994,7 @@ void kbd_disp_input(f32 x, s16 y) {
     if (kb->converting == 0 && kb->cursorShown != 0 && !(kb->blink & 0x20)) {
         set_second_font_clut(0);
         ui_draw_set_color(0);
-        set_font_glyph_sizes(4, 22);
+        set_font_glyph_sizes(F1_US(4, 10), 22);
         set_active_font_cursor_xy_second_entry(
             (s16)(x + ((lpSKey->textPos + lpSKey->kanaPos) - lpSKey->firstShown) * charWidth), y);
         set_active_font_draw_order_second_entry(-26);
@@ -1177,7 +1201,9 @@ void hk_kbd_input(char *unused) {
     case USB_KEY_SPACE: hk_key_space(0); return;
     case USB_KEY_LBRACKET: hk_key_dakuten(); return;
     case USB_KEY_RBRACKET: hk_key_handakuten(); return;
+#ifndef VERSION_F1_US   /* US File 1 has no width key */
     case USB_KEY_GRAVE: hk_key_han_zen(); return;
+#endif
     case USB_KEY_CAPS_LOCK: hk_key_eisuu(); return;
     case USB_KEY_F1: hk_key_f1(); return;
     case USB_KEY_F2: hk_key_f2(); return;

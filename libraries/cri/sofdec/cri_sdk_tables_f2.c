@@ -44,7 +44,6 @@ extern char D_0021A628[];
 extern char D_0021A650[];
 extern char D_0021A888[];
 extern char D_0021A8B8[];
-extern unsigned int D_0021AF30[];
 extern char D_0021B8E8[];
 extern char D_0021B9A8[];
 extern char D_0021B9D8[];
@@ -2561,10 +2560,6 @@ unsigned int PIo2[16] = {
     0x1FC40000U, 0x1BC5FFFFU, 0x17440000U, 0x00000000U, 0x3F800000U, 0x43800000U, 0x3B800000U, 0x00000000U,
 };
 
-unsigned int D_0021AF30[2] = {
-    0x8800759BU, 0x7E37E43CU,
-};
-
 char D_0021B8E8[56] = "E9040801:partition ID is range outside.(adxf_ChkPrmPt)";
 
 char D_0021B9A8[48] = "E0042401:multi-load partition.(load partition)";
@@ -3284,6 +3279,11 @@ char gCardDirPatternFmt[8] = "%s/*";
 char gTwoTextsFmt[8] = "%s%s";
 
 char D_002323A8[16] = "rom0:ROMVER";
+
+/* The number of days in each month (adddate and subdate step a date by one day). */
+unsigned char D_002323B8[16] = {
+    31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
+};
 
 char D_0023EA38[8] = "\202\315\202\242";
 

@@ -16,6 +16,10 @@
 #include "src/engine/memory_cards/card_jobs.h"
 #include "src/engine/memory_cards/save_work.h"
 
+/* Used by the US and PAL code below only. */
+void ADXM_Lock(void);
+void ADXM_Unlock(void);
+
 s32 mc_format(McJob *mc);
 s32 mc_unformat(McJob *mc);
 s32 mc_delete_dir(McJob *mc);
@@ -537,9 +541,17 @@ void McActInit(s32 layout) {
    Games: Both games.
    Versions: Japanese. */
 void McActMain(void) {
+#ifdef VERSION_F2_PAL
+    ADXM_Lock();
+#else
     adxm_lock_counted();
+#endif
     mc_act_jmp[MemcardWork.job](&MemcardWork);
+#ifdef VERSION_F2_PAL
+    ADXM_Unlock();
+#else
     adxm_unlock_counted();
+#endif
 }
 
 /* McActStopSet: memory card job, stop set.

@@ -6,30 +6,23 @@
    Versions: Japanese. */
 
 #include "common.h"
-#include "options.h"
-#include "scene.h"
-#include "object.h"
 #include "effect.h"
-#include "thing.h"
-#include "item.h"
-#include "game.h"
-#include "gamedecl.h"
-#include "vu0.h"
-#include "effect_pool.h"
 #include "effect_update_fog_flash_f1_decls.h"
-
+#include "gamedecl.h"
+#include "scene.h"
 
 /* Runs the room flash for one frame.
 
    What the player sees: the room brightens with a yellowish light and the fog falls away over 10 frames (a third of a
    second at 30 frames a second); over the next 90 frames (3 seconds) the light and the fog ease back to how the room
    was.
-   When the game runs it: once a frame while the flash effect exists. One of the contact effect starters (not
-   decompiled yet) makes the flash with this as its every-frame update.
+   When the game runs it: once a frame while the flash effect exists. Effect_SpawnWeaponHit makes the
+   flash, with this as its every-frame update, together with effect 0x49; if one is
+   running already, it is sent to step 10 instead.
    In: e, the effect. Out: nothing; it changes the room's light settings (gSceneLights), and frees itself at the end.
 
    The steps, by the number in e->act[0]:
-        0   set up: no extra light yet; wait 5 frames (a sixth of a second)
+        0   set up: no extra light yet; wait 6 frames (a fifth of a second)
         1   the wait
         10  start again from the brightening (no "break": step 2 follows at once)
         2   brighten for 10 frames: the extra light climbs to 60, 60, 40 (red, green, blue, out of 255) and the two fog
@@ -45,9 +38,9 @@ void Effect_UpdateFogFlash(Obj250L *e) {
     Scene *s = &gSceneLights;
 
     /* Remember the room's own fog distances: at the start, and again whenever something else changed them. */
-    if (fe->fogNearSaved != gSceneLights.fogNear || fe->fogFarSaved != s->fogFar || e->act[0] == 0) {
-        e->ofs[0] = s->fogNear;
-        e->ofs[1] = s->fogFar;
+    if (fe->fogNearSaved != s->fogNear || fe->fogFarSaved != s->fogFar || e->act[0] == 0) {
+        fe->roomFogNear = s->fogNear;
+        fe->roomFogFar = s->fogFar;
     }
     switch (e->act[0]) {
     case 0:
@@ -123,9 +116,10 @@ void Effect_UpdateFogFlash(Obj250L *e) {
     case 3:
         if (--e->timer0 < 0) {
             /* Put the room's own light set back. The number of the light set in use is cleared first, because
-               RoomLight_SetCurrent does nothing when asked for the set already in use. */
-            u8 old = gSceneLights.unk31D;
-            gSceneLights.unk31D = -1;
+               RoomLight_SetCurrent does nothing when asked for the set already in use.
+               match: this part names gSceneLights itself; through s the function is one or two instructions short. */
+            u8 old = gSceneLights.lightSet;
+            gSceneLights.lightSet = -1;
             RoomLight_SetCurrent(old);
             gSceneLights.offset0[0] = 0;
             gSceneLights.offset0[1] = 0;
@@ -151,16 +145,16 @@ void Effect_UpdateFogFlash(Obj250L *e) {
         }
         {
             f32 d = 1.0f + (f32)e->timer0;
-            fe->fogStep[0] = (e->ofs[0] - s->fogNear) / d;
-            fe->fogStep[1] = (e->ofs[1] - s->fogFar) / d;
+            fe->fogStep[0] = (fe->roomFogNear - s->fogNear) / d;
+            fe->fogStep[1] = (fe->roomFogFar - s->fogFar) / d;
         }
         s->fogNear += fe->fogStep[0];
         s->fogFar += fe->fogStep[1];
-        if (s->fogNear > e->ofs[0]) {
-            s->fogNear = e->ofs[0];
+        if (s->fogNear > fe->roomFogNear) {
+            s->fogNear = fe->roomFogNear;
         }
-        if (s->fogFar < e->ofs[1]) {
-            s->fogFar = e->ofs[1];
+        if (s->fogFar < fe->roomFogFar) {
+            s->fogFar = fe->roomFogFar;
         }
         break;
     }

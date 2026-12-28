@@ -20,6 +20,14 @@
 #include "options.h"
 #include "item_label_decls.h"
 
+/* The PAL disc loads the file of the chosen language. */
+#ifdef VERSION_F2_PAL
+char *localize_file_name(char *name);
+#define IN_LANGUAGE(name) localize_file_name(name)
+#else
+#define IN_LANGUAGE(name) (name)
+#endif
+
 /* An entry of a picture bundle's list: where a picture is in the file and how long it is. */
 typedef struct F2BundleEntry {
     s32 offset;
@@ -61,7 +69,7 @@ s32 load_archive_pictures_to_memory(u32 where) {
 
     /* The shared file: copy its last piece to the start of the memory. */
     gLabelFile[0] = (u8 *)dst;
-    if (gfx_decode_image_dispatch(D_002474D0, buf, 1, 0) != 0) {
+    if (gfx_decode_image_dispatch(IN_LANGUAGE(D_002474D0), buf, 1, 0) != 0) {
         e = (F2BundleEntry *)(buf + 8);
         for (i = 0; i < *(s32 *)(buf + 4) - 1; i++) {
             e++;
@@ -74,7 +82,7 @@ s32 load_archive_pictures_to_memory(u32 where) {
     /* The scenario's file: its fourth piece goes next. */
     D_00313868[0] = dst;
     sprintf(name, D_00247500, gOptionsScenario[0]);
-    if (gfx_decode_image_dispatch(name, buf, 0x10001, 0) == 0) {
+    if (gfx_decode_image_dispatch(IN_LANGUAGE(name), buf, 0x10001, 0) == 0) {
         return total;
     }
     e = (F2BundleEntry *)(buf + 8);

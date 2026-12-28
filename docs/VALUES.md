@@ -541,7 +541,7 @@ are functions nobody has named yet; many of the long lower-case names are old gu
 | 0x64 | 100 | `Char_GoToDoorAndTurnAround` | same | Written this way so it rebuilds the original exactly; the game plays the same. |
 | 0x65 | 101 | `Char_WalkOutThroughDoor` | same | Normal action, steps 0x42 and 0x65: a character walks out through a door. |
 | 0x66 | 102 | `actor_action_one_states43_66_offset_motion2021_recovery_candidate` | same | no C yet |
-| 0x67 | 103 | `actor_action_one_state67_align_wait_and_consume_root_distance_candidate` | same | no C yet |
+| 0x67 | 103 | `Char_WalkThroughDoorAndLeave` | same | no C yet |
 | 0x68 | 104 | `Char_WalkOnThroughDoorway` | `func_00646710` | no C yet File 2: no C yet. |
 | 0x69 | 105 | `Char_StepDoorMotion` | same | Walks to the door spot, then plays the door's motion from the table and starts the door at the motion's event frame. |
 | 0x6A | 106 | `Char_StepDoorMotion` | same | Walks to the door spot, then plays the door's motion from the table and starts the door at the motion's event frame. |
@@ -590,15 +590,15 @@ are functions nobody has named yet; many of the long lower-case names are old gu
 | 0x95 | 149 | `play_visual33_exit_descriptors` | same | Plays the motion that ends an interaction (steps 0x92 to 0x95, another one when in danger), then stands; the first two also make a sound (kind 0 in File 1, 3 in File 2) and log event 0x12 for our player. |
 | 0x96 | 150 | `play_visual34_descriptor16d` | `Char_StepStand` | File 1: Plays the motion D_006DC2C0 of action 0x34, then puts the actor back in action 1, standing (motion 0x2050). File 2: Idles in the standing pose: starts the stand motion, then plays it out and its follow-up. |
 | 0x97 | 151 | `play_visual34_descriptor16e` | `Char_StepStand` | File 1: As play_visual34_descriptor16d, with the motion D_006DC2C8. File 2: Idles in the standing pose: starts the stand motion, then plays it out and its follow-up. |
-| 0x98 | 152 | `Player_StepPairedAction` | `func_00608D70` | Keeps two characters in a paired action together: ends it when the partner leaves, otherwise plays both motions. File 2: no C yet. |
-| 0x99 | 153 | `Player_StepPairedAction` | `func_00608D70` | Keeps two characters in a paired action together: ends it when the partner leaves, otherwise plays both motions. File 2: no C yet. |
-| 0x9A | 154 | `Player_StepPairedAction` | `func_00608D70` | Keeps two characters in a paired action together: ends it when the partner leaves, otherwise plays both motions. File 2: no C yet. |
-| 0x9B | 155 | `Player_StepPairedAction` | `func_00608D70` | Keeps two characters in a paired action together: ends it when the partner leaves, otherwise plays both motions. File 2: no C yet. |
-| 0x9C | 156 | `Player_StepPairedAction` | `func_00608D70` | Keeps two characters in a paired action together: ends it when the partner leaves, otherwise plays both motions. File 2: no C yet. |
-| 0x9D | 157 | `Player_StepPairedAction` | `func_00608D70` | Keeps two characters in a paired action together: ends it when the partner leaves, otherwise plays both motions. File 2: no C yet. |
-| 0x9E | 158 | `Player_StepPairedAction` | `func_00608D70` | Keeps two characters in a paired action together: ends it when the partner leaves, otherwise plays both motions. File 2: no C yet. |
-| 0x9F | 159 | `Player_StepPairedAction` | `func_00608D70` | Keeps two characters in a paired action together: ends it when the partner leaves, otherwise plays both motions. File 2: no C yet. |
-| 0xA0 | 160 | `Player_StepPairedAction` | `func_00608D70` | Keeps two characters in a paired action together: ends it when the partner leaves, otherwise plays both motions. File 2: no C yet. |
+| 0x98 | 152 | `Char_StepSupportPartner` | `func_00608D70` | Keeps two characters in a paired action together: ends it when the partner leaves, otherwise plays both motions. File 2: no C yet. |
+| 0x99 | 153 | `Char_StepSupportPartner` | `func_00608D70` | Keeps two characters in a paired action together: ends it when the partner leaves, otherwise plays both motions. File 2: no C yet. |
+| 0x9A | 154 | `Char_StepSupportPartner` | `func_00608D70` | Keeps two characters in a paired action together: ends it when the partner leaves, otherwise plays both motions. File 2: no C yet. |
+| 0x9B | 155 | `Char_StepSupportPartner` | `func_00608D70` | Keeps two characters in a paired action together: ends it when the partner leaves, otherwise plays both motions. File 2: no C yet. |
+| 0x9C | 156 | `Char_StepSupportPartner` | `func_00608D70` | Keeps two characters in a paired action together: ends it when the partner leaves, otherwise plays both motions. File 2: no C yet. |
+| 0x9D | 157 | `Char_StepSupportPartner` | `func_00608D70` | Keeps two characters in a paired action together: ends it when the partner leaves, otherwise plays both motions. File 2: no C yet. |
+| 0x9E | 158 | `Char_StepSupportPartner` | `func_00608D70` | Keeps two characters in a paired action together: ends it when the partner leaves, otherwise plays both motions. File 2: no C yet. |
+| 0x9F | 159 | `Char_StepSupportPartner` | `func_00608D70` | Keeps two characters in a paired action together: ends it when the partner leaves, otherwise plays both motions. File 2: no C yet. |
+| 0xA0 | 160 | `Char_StepSupportPartner` | `func_00608D70` | Keeps two characters in a paired action together: ends it when the partner leaves, otherwise plays both motions. File 2: no C yet. |
 | 0xA1 | 161 | `Char_ShoulderPartner` | same | Action 1, step 0x97: waits for the partner, steps beside it while both turn, plays the motions that put its arm over the character's shoulder, and goes on to step 0x98. |
 | 0xA2 | 162 | `Char_StepReleasePair` | same | Releases a paired actor: plays the release motion and clears the hold flag on both characters. |
 | 0xA3 | 163 | `Char_StepBeingRevived` | `func_006098B0` | Normal action, steps 0xA3 to 0xAC: a character on the ground is helped up by another. File 2: no C yet. |
@@ -611,7 +611,7 @@ are functions nobody has named yet; many of the long lower-case names are old gu
 | 0xAA | 170 | `Char_StepBeingRevived` | `func_006098B0` | Normal action, steps 0xA3 to 0xAC: a character on the ground is helped up by another. File 2: no C yet. |
 | 0xAB | 171 | `Char_StepBeingRevived` | `func_006098B0` | Normal action, steps 0xA3 to 0xAC: a character on the ground is helped up by another. File 2: no C yet. |
 | 0xAC | 172 | `Char_StepBeingRevived` | `func_006098B0` | Normal action, steps 0xA3 to 0xAC: a character on the ground is helped up by another. File 2: no C yet. |
-| 0xAD | 173 | `restore_pair_partner_class_then_play_descriptorbc_and_return_candidate` | same | no C yet |
+| 0xAD | 173 | `Char_StepGetRevived` | same | no C yet |
 | 0xAE | 174 | `Char_HoldAtGrid` | same | Turns o square to the grid and holds motion D_006DC360 at a room grid object; when the object is gone o stands. |
 | 0xAF | 175 | `Char_PlayAtPushBox` | `Char_PlayAtPushBoxF2` | File 1: Plays motion D_006DC368 at a room grid object; when the object is gone o stands. File 2: The character plays one animation (D_0071DE98) at a thing in the room that can be pushed; if the thing is gone, it stands. |
 | 0xB0 | 176 | `Char_PushBoxWithSound` | `Char_PushBoxWithSoundF2` | File 1: Plays the room grid object's sound and motion D_006DC370, sends request 4 about the object, then stands. File 2: The character plays a pushable thing's sound and the animation D_0071DEA0, sends "request 4" about the thing to the other players, then stands. |
@@ -633,7 +633,7 @@ are functions nobody has named yet; many of the long lower-case names are old gu
 | 0xC0 | 192 | `play_hidden_flag_action30` | same | Plays motion D_006D5960 without a shadow, then goes on to step 0xC8. |
 | 0xC1 | 193 | `Player_InteractionMotionB` | `func_0055C870` | File 1: As Player_InteractionMotionA, with the motion D_006D5968. File 2: Plays another motion of action 0x30 once, runs func_00590380 and returns the actor to its standing action and motion 0x2050; a motion change on the way ends it early. |
 | 0xC2 | 194 | `Char_AlignAction30ToGoal` | same | Written this way so it rebuilds the original exactly; the game plays the same. |
-| 0xC3 | 195 | `align_action30_offset_goal_wait_with_timeout_then_play_two_stage_exit_motion` | same | no C yet |
+| 0xC3 | 195 | `Char_WaitByGoalThenTurnAway` | same | no C yet |
 | 0xC4 | 196 | `delay_action3d_motion` | same | Waits D_0023A7F8 frames, plays motion D_006D5980 without a shadow, completes the event job's request and stands. |
 | 0xC5 | 197 | `hold_action30_descriptor7092c8` | `func_0055D440` | File 1: Plays the motion D_006D5998 of action 0x30 and stays in it. File 2: Plays one motion of action 0x30 and ticks its animation. |
 | 0xC6 | 198 | `play_ba0_flagged_action30` | same | Plays motion D_006D5988 without a shadow, completes the event job's request and stands. |
@@ -677,7 +677,7 @@ set them, which say which moves use them.
 
 | Value (hex) | Value | Name | Places that set it | Set by, for example | Tested by, for example |
 |---|---|---|---|---|---|
-| 0x00 | 0 | nothing special | 206 | `Player_StepPairedAction`, `play_visual_42_then_return` | none found |
+| 0x00 | 0 | nothing special | 206 | `Char_StepSupportPartner`, `play_visual_42_then_return` | none found |
 | 0x01 | 1 | not named yet | 3 | `Char_StepWalk`, `Partner_SetActionForMoveStep2` | none found |
 | 0x02 | 2 | not named yet | 2 | `actor_action_one_states_09_0a_0b` | `Player_SetStickButtons`, `Char_CheckObstacle` |
 | 0x03 | 3 | not named yet | 3 | `Char_StepRun`, `Partner_SetActionForMoveStep2` | `Dog_ChooseTargetAction` |

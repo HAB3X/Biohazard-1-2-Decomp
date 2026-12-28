@@ -21,13 +21,14 @@
 #include "game_items_inventory_decls.h"
 #include "game_not_sorted_yet_types.h"
 #include "enemy_ai.h"
+#include "game_types.h"
 #include "motion_set9_and_room_records_f2_decls.h"
 #include "enums/scenario.h"
 
 void Actor_SoundAtFrame(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
 void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed);
-void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
-void func_00663560(void);
+void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, u16 b, s32 c, f32 speed);
+void Crowd_DebugMoveFigure(void);
 void start_door_slot_program_from_zone(u8 i);
 
 /* Answers 1 when a condition's result is not the one its record expects (`expect`). Script_CheckCharacterCondition
@@ -44,7 +45,7 @@ static inline s32 Cond_Differs(s32 result, s32 expect) {
    pass; the first number of each call is the animation frame. The floor marks are effect 6, the mark
    create_random_surface_mark lays, with settings 0x81 and 0x82 or 0x41 and 0x42 (by the pairs, probably the two feet;
    not confirmed). MotionEvents_Dispatch runs it every frame the character moves.
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void MotionEvents_Set9(DrawObjFull *o, f32 speed) {
@@ -135,50 +136,51 @@ s32 Script_CheckCharacterCondition(DrawObjFull *o, CheckRec *rec) {
 /* Runs the room's 16 door and switch records once a frame (records of 0x60 bytes in the room work area, D_00470090).
    Game_UpdateFrame and GamePhase_PlayMessage call it every frame.
    Steps:
-   - when a drawing style for all models is set (the word at 0x894 is not -1), it gives it to all 128 models;
-   - in the scenario "Outbreak", room 0x19, it would run func_00663560, but only while a debug switch is on
+   - when a drawing style for all models is set (styleForAll is not -1), it gives it to all 128 models;
+   - in the scenario "Outbreak", room 0x19, it would run Crowd_DebugMoveFigure, but only while a debug switch is on
      (disabled_feature_query_zero(0x64), which always answers 0), so this never runs;
-   - for each record that is waiting to start (its byte 0x4F4B set) and idle (byte 0x4F43 clear), it starts the
-     record's program (start_door_slot_program_from_zone) and clears the wait; when the record's state (byte 0x4F55)
-     is 0 or 0x80 it gets a delay of 40 frames (1.3 seconds at 30 a second), else no delay and its state goes back to 0;
-   - it runs func_005A8A90 (what that does is not known yet);
-   - it clears 32 two-byte counts at 0x4F00 of the room work area.
-   Name: worked out from what it does (first given by a fan's label list).
+   - for each record that is waiting to start (startPending set) and idle (state 0), it starts the record's program
+     (start_door_slot_program_from_zone) and clears the wait; when its hit mark is 0 or 0x80, the mark is
+     cleared 40 frames later (1.3 seconds at 30 a second), else it is cleared at once;
+   - it moves the switches on by one frame (Switch_UpdateAll);
+   - it sets 32 counts of the room work area back to 0 (what they count is not known).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void Room_UpdateDoorsAndSwitches(void) {
     s32 i;
-    u8 *records;
+    RoomSwitchWork *work;
     u8 *pending;
-    u8 *rec;
-    u8 *state;
+    u8 *hitMark;
 
-    records = D_00470090;
-    if (FIELD(D_00470090, s32, 0x894) != -1) {
+    work = (RoomSwitchWork *)D_00470090;
+    /* match: here and at the end the work area is reached by its own name; through work, 74 instructions differ here
+       and 16 at the end. */
+    if (((RoomSwitchWork *)D_00470090)->styleForAll != -1) {
         for (i = 0; i < 128; i++) {
-            *(s32 *)(records + i * 4 + 0x920) = FIELD(records, s32, 0x894);
+            work->styles[i] = work->styleForAll;
         }
     }
     if (disabled_feature_query_zero(0x64) != 0 && gOptions.scenario == SCENARIO_OUTBREAK && gOptions.room == 0x19) {
-        func_00663560();
+        Crowd_DebugMoveFigure();
     }
     for (i = 0; i < 16; i++) {
-        rec = records + i * 0x60;
-        if (*(pending = rec + 0x4F4B) != 0 && rec[0x4F43] == 0) {
+        pending = &work->switches[i].startPending;
+        if (*pending != 0 && work->switches[i].state == 0) {
             start_door_slot_program_from_zone(i);
             *pending = 0;
-            state = rec + 0x4F55;
-            if (*state == 0x80 || *state == 0) {
-                *(s16 *)(rec + 0x4F56) = 0x28;
+            hitMark = &work->switches[i].hitMark;
+            if (*hitMark == 0x80 || *hitMark == 0) {
+                work->switches[i].hitMarkTime = 40;
             } else {
-                *(s16 *)(rec + 0x4F56) = 0;
-                *state = 0;
+                work->switches[i].hitMarkTime = 0;
+                *hitMark = 0;
             }
         }
     }
-    func_005A8A90(); /* (what this does is not known yet) */
+    Switch_UpdateAll();
     for (i = 31; i >= 0; i--) {
-        *(s16 *)(D_00470090 + i * 2 + 0x4F00) = 0;
+        ((RoomSwitchWork *)D_00470090)->counts[i] = 0;
     }
 }
 
@@ -189,7 +191,7 @@ void Room_UpdateDoorsAndSwitches(void) {
    character leaves that step or gets mark 0x2000000 (its flags). The step's own code
    (Char_StepUseHandItem) starts it. (The name's "nine" is a fan label's guess;
    the code shows step 0x24.)
-   Name: worked out from what it does (first given by a fan's label list).
+   Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
 void tick_item_action_nine_task(DrawObjFull *o) {

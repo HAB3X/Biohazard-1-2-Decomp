@@ -28,7 +28,7 @@ void update_unread_marker(s8 *w) {
     case 1:
         if (D_0062EBB0[0] > w[3]) {
             w[1] = 1;
-            if (D_0062EBB4[w[3] * 0x9D] == 0) {
+            if (D_0062EBB4[w[3] * F2_WEST(0x9D, 0xA5)] == 0) {
                 *(s16 *)(w + 0x22) = BY_GAME(0x7A, 0x82);
             } else {
                 *(s16 *)(w + 0x22) = BY_GAME(0x7B, 0x83);
@@ -99,7 +99,7 @@ s32 FriendList_IsNewName(char *name) {
     s32 i;
 
     for (i = 0; i < 50; i++) {
-        if (strncmp((char *)&D_006A7330[i], name, 8) == 0) {
+        if (strncmp((char *)&D_006A7330[i] + F2_WEST(0, 0x10), name, F2_WEST(8, 0x10)) == 0) {
             return 0;
         }
         if (strcmp(D_0062FC0C, name) == 0) {
@@ -136,7 +136,7 @@ s32 find_first_name_row(NetListName *list, u8 count, char *name) {
     s32 i;
 
     for (i = 0; i < count; i++) {
-        if (list[i].name[0] != 0 && strncmp((char *)list[i].name, name, 8) == 0) {
+        if (list[i].name[NET_KEY_OFS] != 0 && strncmp((char *)list[i].name + NET_KEY_OFS, name, NET_KEY_LEN) == 0) {
             return i;
         }
     }
@@ -363,8 +363,13 @@ void draw_friend_list_heading(NetWidget *w) {
             ui_draw_set_size(line[0].size);
             ui_draw_set_color((s8)line[0].unk2);
             if ((page = D_0062EB14[0]) != 0) {
+#if defined(NETFRONT_REGIONAL) && defined(VERSION_F2)
+                /* the US and PAL discs' page line has two words fewer */
+                sprintf(buf, D_005FA808, line[0].text, (s8)D_0062EB05[0], (s16)page, line[3].text);
+#else
                 sprintf(buf, D_005FA808, line[0].text, (s8)D_0062EB05[0], line[1].text, line[2].text, (s16)page,
                         line[3].text);
+#endif
             } else {
                 sprintf(buf, D_005FA818, line[0].text, (s8)D_0062EB05[0], line[1].text, D_005DE1D4[0][0]);
             }
@@ -413,3 +418,8 @@ void show_friend_row(u8 *o) {
         break;
     }
 }
+
+/* Texts this file uses. */
+char D_005FA808[] = "%s%4d%s%s%2d%s";
+char D_005FA818[] = "%s%4d%s    %s";
+char D_005FA828[] = "%s%2d%s";

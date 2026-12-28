@@ -5,6 +5,7 @@
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/types_4.h"
 #include "netwk_f2.h"
 #include "options.h"
@@ -130,7 +131,7 @@ void Notice_StepConfirm(NetF2Work *w) {
     switch (w->unk79CF) {
     case 0:
         /* Part 0: confirm closes the box and starts the count; each frame, draw the line under the box. */
-        if (input_pressed(0x20) != 0) {
+        if (input_pressed(PAD_OK) != 0) {
             w->unk79CF++;
             request_bank12_sound_by_event(1);
             w->unk79D4 = 6;
@@ -138,7 +139,7 @@ void Notice_StepConfirm(NetF2Work *w) {
         }
         ui_draw_set_color(4);
         ui_draw_set_size(0x14);
-        draw_lobby_text(0xD2, 0x160, 2, *D_005DCD94[0]);
+        draw_lobby_text(F2_US(0xD2, 0xA0), 0x160, 2, *D_005DCD94[0]);
         break;
     case 1:
         /* Part 1: after the count, answer the server, mark it answered and go on to the notice's next step. */
@@ -173,7 +174,7 @@ void Download_StepFiles(NetF2Work *w) {
         /* Part 1: ask for the files; part 2 waits for them. */
         w->unk76B2++;
         start_request_timeout();
-        async_request_begin((u32)gOptions.script + 0x2100, advance_download_sub_step);
+        async_request_begin((u32)gOptions.script + F2_WEST(0x2100, 0x8000), advance_download_sub_step);
         break;
     case 2:
         wait_request_or_leave();
@@ -226,7 +227,7 @@ void Notice_StepMessage(NetF2Work *w) {
     case 1:
         /* Part 1: wait for the confirm button. When pressed: play the "chosen" sound, start a countdown of 7 frames
            (6 down to below 0) and close the box (0x4C closes every box). */
-        if (input_pressed(0x20) != 0) {
+        if (input_pressed(PAD_OK) != 0) {
             w->unk76B2++;
             request_bank12_sound_by_event(1);
             w->unk76B4 = 6;
@@ -236,7 +237,7 @@ void Notice_StepMessage(NetF2Work *w) {
            and 352 down. */
         ui_draw_set_color(4);
         ui_draw_set_size(0x14);
-        draw_lobby_text(0xD2, 0x160, 2, *D_005DCD94[0]);
+        draw_lobby_text(F2_US(0xD2, 0xA0), 0x160, 2, *D_005DCD94[0]);
         break;
     case 2:
         /* Part 2: let the countdown run out (the box needs the frames to close), then go on to the entry's next

@@ -32,6 +32,7 @@ from region_progress import REGIONS, game_starts, gameplay_tools, inventory
 from versions import RELEASES, for_disc
 
 US = REGIONS["US"]
+WORK = ROOT / "build/us/obj"      # main() gives each set of discs its own folder, so runs can go side by side
 
 
 def verified_source(row):
@@ -58,7 +59,7 @@ def regional_flags(source):
     if source.startswith("src/game/enemies/giant_bee/"):
         return " -DkTwoPi=giant_bee_full_turn"
     # Both Leechman grabs share the same local copy of 2 pi on each regional disc.
-    if source == "src/game/enemies/leechman/leechman_6_f1.c":
+    if source == "src/game/enemies/leechman/leechman_grabs_f1.c":
         return " -DkTwoPi=leechman_full_turn"
     # The 60BD20 actor has its own minimum drop and full turn on regional discs.
     if source == "src/game/enemies/type_30/flight.c":
@@ -88,6 +89,201 @@ class Function:
     ro_symbols: tuple = ()
     game: str = ""
     jp_address: int = 0
+    literals: tuple = ()
+    tables: tuple = ()
+
+
+def split_jump_tables(path):
+    """Give each switch jump table of a multi-switch function its own .rodata.<func>.<n> section.
+
+    mwo_sections.rename names every jump table right before .text.<func> as .rodata.<func>.
+    When a function has two or more switch tables, distinct section names let GNU ld place each
+    verified table independently. Single-switch functions keep .rodata.<func> unchanged.
+    Returns {func_name: (("@<n>", section_name, table_bytes), ...)}.
+    """
+    d = bytearray(Path(path).read_bytes())
+    assert d[:4] == b"\x7fELF" and d[4] == 1 and d[5] == 1, "ELF32 LE only"
+    e_shoff, = struct.unpack_from("<I", d, 0x20)
+    e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", d, 0x2E)
+    shdrs = [list(struct.unpack_from("<10I", d, e_shoff + i * e_shentsize)) for i in range(e_shnum)]
+    shstr = bytearray(d[shdrs[e_shstrndx][4]:shdrs[e_shstrndx][4] + shdrs[e_shstrndx][5]])
+
+    def sec_name(idx):
+        off = shdrs[idx][0]
+        return shstr[off:shstr.index(b"\0", off)].decode()
+
+    sym_idx = next((i for i, s in enumerate(shdrs) if s[1] == mwo_sections.SHT_SYMTAB), None)
+    if sym_idx is None:
+        return {}
+    sym_sh = shdrs[sym_idx]
+    str_sh = shdrs[sym_sh[6]]
+    symtab = bytes(d[sym_sh[4]:sym_sh[4] + sym_sh[5]])
+    strtab = bytes(d[str_sh[4]:str_sh[4] + str_sh[5]])
+
+    def sym_name(idx):
+        st_name, = struct.unpack_from("<I", symtab, idx * 16)
+        return strtab[st_name:strtab.index(b"\0", st_name)].decode()
+
+    at_by_sec = {}
+    for k in range(len(symtab) // 16):
+        st_name, st_value, _, st_info, _, st_shndx = struct.unpack_from("<IIIBBH", symtab, k * 16)
+        if st_value == 0 and (st_info & 0xf) == mwo_sections.STT_OBJECT and 0 < st_shndx < e_shnum:
+            nm = strtab[st_name:strtab.index(b"\0", st_name)].decode()
+            if nm.startswith("@"):
+                at_by_sec[st_shndx] = nm
+
+    rel_by_target = {s[7]: i for i, s in enumerate(shdrs) if s[1] == mwo_sections.SHT_REL}
+    by_fn = defaultdict(list)
+    for i, s in enumerate(shdrs):
+        sname = sec_name(i)
+        if sname.startswith(".rodata.") and i in rel_by_target:
+            by_fn[sname[len(".rodata."):]].append(i)
+
+    out = {}
+    renamed = False
+    for fn, sec_indices in by_fn.items():
+        if len(sec_indices) < 2:
+            continue
+        entries = []
+        ok = True
+        for sec_i in sec_indices:
+            sec = shdrs[sec_i]
+            rel_sh = shdrs[rel_by_target[sec_i]]
+            at_sym = at_by_sec.get(sec_i)
+            if not at_sym or sec[5] == 0 or sec[5] % 4 or rel_sh[5] != (sec[5] // 4) * 8:
+                ok = False
+                break
+            rels = []
+            for off in range(rel_sh[4], rel_sh[4] + rel_sh[5], 8):
+                r_off, r_info = struct.unpack_from("<II", d, off)
+                rels.append((r_off, r_info & 0xff, sym_name(r_info >> 8)))
+            if sorted(rels) != [(k, 2, fn) for k in range(0, sec[5], 4)]:
+                ok = False
+                break
+            entries.append((sec_i, rel_by_target[sec_i], at_sym, bytes(d[sec[4]:sec[4] + sec[5]])))
+        if not ok:
+            continue
+        fn_tables = []
+        for sec_i, rel_i, at_sym, raw in entries:
+            new_ro = f".rodata.{fn}.{at_sym[1:]}"
+            new_rel = f".rel{new_ro}"
+            shdrs[sec_i][0] = len(shstr)
+            shstr += new_ro.encode() + b"\0"
+            shdrs[rel_i][0] = len(shstr)
+            shstr += new_rel.encode() + b"\0"
+            fn_tables.append((at_sym, new_ro, raw))
+            renamed = True
+        out[fn] = tuple(fn_tables)
+
+    if renamed:
+        if len(d) % 4:
+            d += bytes(4 - len(d) % 4)
+        shdrs[e_shstrndx][4], shdrs[e_shstrndx][5] = len(d), len(shstr)
+        d += shstr
+        for i, s in enumerate(shdrs):
+            struct.pack_into("<10I", d, e_shoff + i * e_shentsize, *s)
+        Path(path).write_bytes(d)
+    return out
+
+
+def externalize_literals(path):
+    """Rewrite per-function 4/8-byte @<n> float/double literal relocations to undefined global symbols.
+
+    Under -sdatathreshold 0, MWCC emits non-immediate float and double constants as 4- or 8-byte
+    unrelocated .rodata/.lit4/.lit8 sections owned by local @<n> symbols. Giving each function's
+    reference its own undefined symbol lets table_matches and retail_evidence verify the exact
+    IEEE-754 bytes in the retail overlay while GNU ld resolves the HI16/LO16 pair from link.ld.
+    Returns {func_name: ((sym_name, literal_bytes), ...)}.
+    """
+    d = bytearray(Path(path).read_bytes())
+    assert d[:4] == b"\x7fELF" and d[4] == 1 and d[5] == 1, "ELF32 LE only"
+    e_shoff, = struct.unpack_from("<I", d, 0x20)
+    e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", d, 0x2E)
+    shdrs = [list(struct.unpack_from("<10I", d, e_shoff + i * e_shentsize)) for i in range(e_shnum)]
+    shstr = bytes(d[shdrs[e_shstrndx][4]:shdrs[e_shstrndx][4] + shdrs[e_shstrndx][5]])
+
+    def sec_name(idx):
+        off = shdrs[idx][0]
+        return shstr[off:shstr.index(b"\0", off)].decode()
+
+    rel_targets = {s[7] for s in shdrs if s[1] == mwo_sections.SHT_REL}
+    sym_idx = next((i for i, s in enumerate(shdrs) if s[1] == mwo_sections.SHT_SYMTAB), None)
+    if sym_idx is None:
+        return {}
+    sym_sh = shdrs[sym_idx]
+    str_idx = sym_sh[6]
+    str_sh = shdrs[str_idx]
+    symtab = bytearray(d[sym_sh[4]:sym_sh[4] + sym_sh[5]])
+    strtab = bytearray(d[str_sh[4]:str_sh[4] + str_sh[5]])
+
+    lit_by_sym = {}
+    for k in range(len(symtab) // 16):
+        st_name, st_value, st_size, st_info, _, st_shndx = struct.unpack_from("<IIIBBH", symtab, k * 16)
+        if st_value != 0 or st_info != mwo_sections.STT_OBJECT or not 0 < st_shndx < e_shnum:
+            continue
+        if st_shndx in rel_targets:
+            continue
+        sname = sec_name(st_shndx)
+        if sname not in (".rodata", ".lit4", ".lit8") and not sname.startswith(".rodata."):
+            continue
+        sec = shdrs[st_shndx]
+        if sec[5] not in (4, 8) or st_size not in (0, sec[5]) or sec[8] not in (4, 8):
+            continue
+        nm = strtab[st_name:strtab.index(b"\0", st_name)].decode()
+        if not nm.startswith("@"):
+            continue
+        raw = bytes(d[sec[4]:sec[4] + sec[5]])
+        if raw == bytes(len(raw)):
+            continue
+        lit_by_sym[k] = (nm[1:], raw)
+
+    if not lit_by_sym:
+        return {}
+
+    tag = re.sub(r"\W", "_", Path(path).stem)
+    out = {}
+    rewrote = False
+    for i, s in enumerate(shdrs):
+        if s[1] != mwo_sections.SHT_REL:
+            continue
+        rname = sec_name(i)
+        if not rname.startswith(".rel.text."):
+            continue
+        fn = rname[len(".rel.text."):]
+        assigned = {}
+        for off in range(s[4], s[4] + s[5], 8):
+            r_offset, r_info = struct.unpack_from("<II", d, off)
+            old_sym = r_info >> 8
+            if old_sym not in lit_by_sym:
+                continue
+            num, raw = lit_by_sym[old_sym]
+            if old_sym not in assigned:
+                new_name = f"__lit_{tag}_{fn}_{num}"
+                name_off = len(strtab)
+                strtab += new_name.encode() + b"\0"
+                new_sym_idx = len(symtab) // 16
+                symtab += struct.pack("<IIIBBH", name_off, 0, 0, 0x10, 0, 0)
+                assigned[old_sym] = (new_sym_idx, new_name, raw)
+            new_sym_idx = assigned[old_sym][0]
+            struct.pack_into("<II", d, off, r_offset, (new_sym_idx << 8) | (r_info & 0xff))
+            rewrote = True
+        if assigned:
+            out[fn] = tuple((nm, raw) for _, nm, raw in sorted(assigned.values(), key=lambda x: x[1]))
+
+    if rewrote:
+        if len(d) % 4:
+            d += bytes(4 - len(d) % 4)
+        sym_sh[4], sym_sh[5] = len(d), len(symtab)
+        d += symtab
+        str_sh[4], str_sh[5] = len(d), len(strtab)
+        d += strtab
+        for i, s in enumerate(shdrs):
+            struct.pack_into("<10I", d, e_shoff + i * e_shentsize, *s)
+        Path(path).write_bytes(d)
+    return out
+
+
+PAL_OLD_BUILD, PAL_BUILD = "mwcps2-3.0b38-030307", "mwcps2-3.0b52-030722"
 
 
 def japanese(game):
@@ -95,10 +291,12 @@ def japanese(game):
     return next(r for r in RELEASES if r.game == game and r.region == "JP")
 
 
-def compile_gameplay(release, manifest, *, trial=()):
+def compile_gameplay(release, manifest, *, trial=(), newer_compiler=False, only_naming=""):
     """Compile the gameplay C that the release's game links in its Japanese build with the release's names from
-    config/versions.json, plus `trial`: names no release defines (PAL_ENEMY_VER), for a layout search. A source that
-    does not compile with a trial name has no such variant and is left out."""
+    config/versions.json, plus `trial`: names no release defines (PAL_ENEMY_VER), for a layout search.
+    `newer_compiler` builds just the files that need PAL_OLD_BUILD in Japan, with PAL_BUILD. `only_naming` builds just
+    the files that ask about that name. A source that does not compile for a regional release has no such variant: it
+    is left out and named in the output."""
     game = release.game
     elf = build.VERSIONS[game]["elf"]
     path = ROOT / "config/progress" / (elf + ".csv")
@@ -112,11 +310,21 @@ def compile_gameplay(release, manifest, *, trial=()):
             files[row["source"]].add(row["name"])
 
     compilers = ROOT / "tools/compilers"
-    output = ROOT / "build" / release.region.lower() / "_".join([release.name, *map(str.lower, trial)])
+    output = WORK / "_".join(
+        [release.name, *map(str.lower, trial), *(["newer"] if newer_compiler else [])])
     output.mkdir(parents=True, exist_ok=True)
     defines = [f"-D{name}" for name in (*release.defines, *trial)]
     for source, names in sorted(files.items()):
+        if only_naming and only_naming not in (ROOT / source).read_text(errors="replace"):
+            continue
         cc, flags = build.compiler_for(ROOT / source, game)
+        if newer_compiler:
+            # The PAL disc of File 2 came later than the Japanese one. Where a Japanese file needs the March 2003
+            # build of the compiler, PAL code fits the July build that the rest of the game uses (the March build
+            # writes `addi` for a subtracted constant where the PAL code has `addiu`). Same options otherwise.
+            if cc != PAL_OLD_BUILD:
+                continue
+            cc = PAL_BUILD
         # The regional overlays use absolute loads for small globals that the JP
         # compiler addresses through GP, including the enemy route motion IDs.
         if "-sdatathreshold" not in flags:
@@ -126,7 +334,8 @@ def compile_gameplay(release, manifest, *, trial=()):
         obj = output / (source.replace("/", "_") + ".o")
         raw = obj.with_suffix(".raw.o")
         result = build.run_mwcc(compilers, cc, exe, flags, defines, raw, source, dict(os.environ, MWCIncludes="."))
-        if result.returncode and trial:
+        if result.returncode and release.region != "JP":
+            print(f"{release.name}: no variant of {source}: it does not compile with {' '.join(defines)}")
             continue  # VER() of something that is not a number: no such variant
         if result.returncode:
             raise SystemExit(source + "\n" + result.stdout + result.stderr)
@@ -139,6 +348,9 @@ def compile_gameplay(release, manifest, *, trial=()):
             unused = [s[6:] for s in sections if s.startswith(".text.") and s[6:] not in names]
             if unused:
                 build.run([build.CROSS + "objcopy", *(f"--weaken-symbol={n}" for n in unused), obj])
+        literals_by_fn = externalize_literals(obj)
+        multi_tables = split_jump_tables(obj)
+        sections = dict(mwo_sections.sections(obj))
         rels = defaultdict(list)
         for line in build.run([build.CROSS + "readelf", "-Wr", obj]).splitlines():
             if line.startswith("Relocation section "):
@@ -152,11 +364,16 @@ def compile_gameplay(release, manifest, *, trial=()):
             text = ".text." + name
             table = ".rodata." + name
             code = mwo_sections.section_bytes(obj, text)
-            data = mwo_sections.section_bytes(obj, table) if table in sections else b""
+            if name in multi_tables:
+                yield Function(name, source, obj, code, rels[text], b"", local,
+                               game=game, jp_address=japanese[name],
+                               literals=literals_by_fn.get(name, ()), tables=multi_tables[name])
+                continue
+            data = mwo_sections.section_bytes(obj, table) if table in sections and rels[table] else b""
             if data and sorted(rels[table]) != [(i, "R_MIPS_32", name) for i in range(0, len(data), 4)]:
                 continue
             yield Function(name, source, obj, code, rels[text], data, local,
-                           game=game, jp_address=japanese[name])
+                           game=game, jp_address=japanese[name], literals=literals_by_fn.get(name, ()))
 
 
 def shape(code):
@@ -215,8 +432,38 @@ def references(function, block):
         return symbols
 
 
+def literals_match(f, refs, overlay, base, size):
+    """Verify every compiler-emitted 4/8-byte float or double literal against the retail data."""
+    for sym, value in f.literals:
+        target = refs.get(sym)
+        if not value or value == bytes(len(value)) or target is None or target % len(value):
+            return False
+        offset = target - base + 64
+        if not 64 + size <= offset <= len(overlay) - len(value):
+            return False
+        if overlay[offset:offset + len(value)] != value:
+            return False
+    return True
+
+
 def table_matches(f, start, refs, overlay, base, size):
-    """Check every relocated case against the disc before using a switch as evidence."""
+    """Check every relocated case and float literal against the disc before using a placement."""
+    if not literals_match(f, refs, overlay, base, size):
+        return False
+    if f.tables:
+        if {name for name in refs if name.startswith("@")} != {sym for sym, _, _ in f.tables}:
+            return False
+        for sym, _, tbytes in f.tables:
+            if not tbytes or len(tbytes) % 4:
+                return False
+            offset = refs[sym] - base + 64
+            if not 64 + size <= offset <= len(overlay) - len(tbytes):
+                return False
+            for i, (delta,) in enumerate(struct.iter_unpack("<I", tbytes)):
+                if (delta % 4 or delta >= len(f.code)
+                        or struct.unpack_from("<I", overlay, offset + 4 * i)[0] != start + delta):
+                    return False
+        return True
     tables = [a for name, a in refs.items() if name.startswith("@")]
     if not f.table:
         return not tables
@@ -231,7 +478,7 @@ def table_matches(f, start, refs, overlay, base, size):
     return True
 
 
-def called_placements(functions, placed, base, text, starts, alignment):
+def called_placements(functions, placed, base, text, starts, alignment, overlay=None, size=None):
     """Resolve small or repeated bodies from direct calls in uniquely placed functions."""
     calls = defaultdict(lambda: defaultdict(set))
     names = defaultdict(set)
@@ -251,6 +498,8 @@ def called_placements(functions, placed, base, text, starts, alignment):
     for f in functions:
         if f.name in occupied or f.name not in calls or len(calls[f.name]) != 1 or f.table:
             continue
+        if f.literals and overlay is None:
+            continue
         (address, callers), = calls[f.name].items()
         n = len(f.code)
         if (n < 8 or address % alignment or len(names[address]) != 1
@@ -265,6 +514,8 @@ def called_placements(functions, placed, base, text, starts, alignment):
         block = text[offset:offset + n]
         refs = references(f, block)
         if refs is None or any(name.startswith(LOCAL_RODATA) for name in refs):
+            continue
+        if f.literals and not literals_match(f, refs, overlay, base, size):
             continue
         # A single caller can identify an exact, unique leaf. Repeated stubs
         # and functions with relocations require two different calling bodies.
@@ -337,8 +588,8 @@ def flight_tables(game, jp, load, text_size, unique):
     # Entry and retry use identical velocities. Only the entire group distinguishes them.
     for start, size, names in (
         (slots, 10 * 16, [(slot_symbol, 0)]),
-        (vectors, 0x80, [("D_006DAD50", 0), ("D_006DADA0", 0x50),
-                         ("D_006DADB0", 0x60), ("D_006DADC0", 0x70)]),
+        (vectors, 0x80, [("gEnemy30JumpInStep", 0), ("gEnemy30LetGoStep", 0x50),
+                         ("gEnemy30LetGoOffset", 0x60), ("gEnemy30JumpStep", 0x70)]),
     ):
         offset = start - load
         if not 64 + text_size <= offset <= len(jp) - size:
@@ -448,8 +699,8 @@ def field_addresses(game, uses, symbols):
         ("gOptions", "gOptionsScenario", 0x1A,
          {"D_003065A8": 0x18, "D_003065B2": 0x22, "D_003065F8": 0x78 if f2 else 0x68}),
         ("gGame", "gGameDifficulty", 0xBA,
-         {"D_0048BF9A": 0x3A, "D_0048C007": 0xA7, ("D_0049135E" if f2 else "D_0048C01E"): 0xBE}),
-        ("D_0048AC10", "gEventFlags", 0x180,
+         {"D_0048BF9A": 0x3A, "gGameOwnCharOut": 0xA7, ("D_0049135E" if f2 else "D_0048C01E"): 0xBE}),
+        ("gWorldState", "gEventFlags", 0x180,
          {"D_0048FE74": 4, "D_0048FFFC": 0x18C} if f2 else {"D_0048AC14": 4, "D_0048AD9C": 0x18C}),
     ]
 
@@ -462,7 +713,8 @@ def field_addresses(game, uses, symbols):
     file1 = {
         "gEnemySets": 0x71A030, "gEnemySetsDead": 0x71A075,
         "gOptions": 0x306590, "gOptionsScenario": 0x3065AA,
-        "gGame": 0x48BF60, "gGameDifficulty": 0x48C01A, "gEventFlags": 0x48AD90,
+        "gGame": 0x48BF60, "gGameDifficulty": 0x48C01A, "gGameOwnCharOut": 0x48C007,
+        "gWorldState": 0x48AC10, "gEventFlags": 0x48AD90,
     }
 
     def japanese(name):
@@ -592,7 +844,11 @@ def fingerprints(game, jp_images, us_images, uses, symbols, rows, starts=None):
                 continue
             pattern = jb[s:s + w]
             # Zero runs, fills and single repeated floats are not distinctive.
-            if len(set(pattern)) < 4 or jb.count(pattern) != 1:
+            distinct = len(set(pattern))
+            words = {pattern[k:k + 4] for k in range(0, w, 4)} if w % 4 == 0 else set()
+            if distinct < 3 or (distinct == 3 and (back != 0 or w < 16 or len(words) < 3)):
+                continue
+            if jb.count(pattern) != 1:
                 continue
             pos = ub.find(pattern)
             if pos >= 0 and ub.rfind(pattern) == pos:
@@ -675,6 +931,7 @@ def switch_tables(game, uses, rows, jp, jload, jdata, overlay, load, symbols, el
             return int(m.group(1), 16)
         return None
 
+    sym_addrs = set(symbols.values())
     anchors = sorted((s, next(iter(seen))) for name, seen in uses.items()
                      if len(seen) == 1 and len(next(iter(seen.values()))) >= 2
                      and (s := source_of(name)) is not None and jdata <= s < jload + len(jp))
@@ -692,7 +949,7 @@ def switch_tables(game, uses, rows, jp, jload, jdata, overlay, load, symbols, el
                 by_start[start] = rows[name]
                 placed[rows[name]["address"]] = start
     for name, seen in uses.items():
-        if not name.startswith(("jtbl_", "D_")) or len(seen) != 1:
+        if name in rows or len(seen) != 1:
             continue
         (target, refs), = seen.items()
         if len(refs) != 1:
@@ -711,6 +968,8 @@ def switch_tables(game, uses, rows, jp, jload, jdata, overlay, load, symbols, el
         lo, hi = row["address"], row["address"] + row["size"]
         checked, i = 0, 0
         while j + 4 * i + 4 <= len(table) and u + 4 * i + 4 <= len(overlay) and i < 256:
+            if i > 0 and (source + 4 * i) in sym_addrs and checked >= 2:
+                break
             entry, = struct.unpack_from("<I", table, j + 4 * i)
             regional, = struct.unpack_from("<I", overlay, u + 4 * i)
             if entry == 0 or regional == 0:
@@ -791,14 +1050,14 @@ def pointer_windows(game, jp_image, us_image, uses, symbols):
                 break
 
 
-def bss_brackets(game, jp_main, us_main, uses, symbols, span=0x100):
+def bss_brackets(game, jp_main, us_main, uses, symbols, span=0x100, confirmed=None):
     """Locate a lone reference into the main executable's uninitialized data by its neighbours.
 
     jp_main and us_main are (text address, text, data). The label must lie between two
     labels that at least two callers each confirm, at most span bytes apart in Japan, and
     all three must have moved by the same distance. Equal distances leave no room for a
-    variable added or removed between the two confirmed labels. Only addresses come from
-    this.
+    variable added or removed between the two confirmed labels. confirmed, {name: address},
+    adds labels that another module's relink confirmed. Only addresses come from this.
     """
     def source(name):
         if name in symbols:
@@ -823,6 +1082,10 @@ def bss_brackets(game, jp_main, us_main, uses, symbols, span=0x100):
             anchors.append((s, target))
         else:
             lone.append((name, s, target))
+    for name, target in (confirmed or {}).items():
+        s = source(name)
+        if s is not None and bss(s, jp_main) and bss(target, us_main):
+            anchors.append((s, target))
     anchors.sort()
     for name, s, target in lone:
         delta = target - s
@@ -834,8 +1097,32 @@ def bss_brackets(game, jp_main, us_main, uses, symbols, span=0x100):
             yield name, target
 
 
-def retail_evidence(game, overlay, load, size, uses, us_main=None, us_more=None):
-    """Find independent addresses for unlinked calls and tables. No donor bytes enter the link."""
+def linked_labels(elf, module):
+    """{name: address} of the labels in a Japanese link map (build/<ELF>/<module>/link.map)."""
+    path = ROOT / "build" / elf / module / "link.map"
+    if not path.exists():
+        return {}
+    return {m.group(2): int(m.group(1), 16)
+            for m in re.finditer(r"^\s+0x([0-9a-f]{8,16})\s+([A-Za-z_]\w*)\s*$", path.read_text(), re.M)}
+
+
+def retail_evidence(game, overlay, load, size, uses, us_main=None, us_more=None, resident=None, literals=None):
+    """Find independent addresses for unlinked calls and tables. No donor bytes enter the link.
+
+    resident, {name: address}, holds what region_objects.py confirmed while relinking the
+    resident modules (main, submain, single) of the same disc. A lone reference to the same
+    address is confirmed by it."""
+    if literals:
+        for name, seen in uses.items():
+            base_name, _, _ = name.partition("__")
+            val = literals.get(name) or literals.get(base_name)
+            if val is None or len(seen) != 1 or val == bytes(len(val)):
+                continue
+            (target, _), = seen.items()
+            u = target - load
+            if (target % len(val) == 0 and 64 + size <= u <= len(overlay) - len(val)
+                    and overlay[u:u + len(val)] == val):
+                yield name, target
     spec = build.VERSIONS[game]
     elf = spec["elf"]
     rows = bytematch.staged_rows(ROOT / "config/progress" / (elf + ".csv"), game)["game"]
@@ -873,7 +1160,9 @@ def retail_evidence(game, overlay, load, size, uses, us_main=None, us_more=None)
             yield name, target
 
     data = overlay[64 + size:]
-    symbols = build.symbol_lists(game + ".game")
+    # Labels the C defines are missing from the symbol lists. The Japanese link map gives
+    # their Japanese addresses.
+    symbols = {**linked_labels(elf, "game"), **build.symbol_lists(game + ".game")}
     yield from field_addresses(game, uses, symbols)
     cfg = yaml.safe_load((ROOT / "config" / elf / "game.yaml").read_text())
     gp = cfg["options"].get("gp_value")
@@ -881,7 +1170,7 @@ def retail_evidence(game, overlay, load, size, uses, us_main=None, us_more=None)
     offset, vram, _, length = struct.unpack_from("<4I", main, phoff + 4)
 
     def literal(symbol, n):
-        addr = int(symbol[2:], 16) if game == "f1" else symbols.get(symbol)
+        addr = int(symbol[2:], 16) if game == "f1" and symbol.startswith("D_") else symbols.get(symbol)
         if addr is None or not vram <= addr <= vram + length - n:
             return b""
         i = offset + addr - vram
@@ -962,8 +1251,13 @@ def retail_evidence(game, overlay, load, size, uses, us_main=None, us_more=None)
                 jp_images[module], us_images[module] = jp_loaded[module], image
         every = {r["name"]: r for module in jp_images for r in staged[module]}
         yield from fingerprints(game, jp_images, us_images, uses, symbols, every, starts)
-        yield from bss_brackets(game, jp_images["main"], us_main, uses, symbols)
+        yield from bss_brackets(game, jp_images["main"], us_main, uses, symbols, confirmed=resident)
+        yield from bss_brackets(game, jp_images["game"], us_images["game"], uses, symbols)
         yield from data_brackets(game, jp_images, us_images, uses, symbols)
+
+    for name, seen in uses.items():
+        if resident and (address := resident.get(name)) in seen:
+            yield name, address
 
     jp_main = loaded_sections(elf)["main"]
     yield from switch_tables(game, uses, functions, jp, jload, jload + 64 + jsize, overlay, load, symbols,
@@ -972,22 +1266,88 @@ def retail_evidence(game, overlay, load, size, uses, us_main=None, us_more=None)
 
     # A per-file copy of a constant that Japan pools in main (private_constants, or a
     # regional object that keeps it in the overlay) holds the same value as the Japanese
-    # original. Only words that are not zero count.
+    # original. Only words that are not zero count. A word that points into the Japanese
+    # overlay counts when the regional word moved as far as the nearest label at or below
+    # the Japanese target, at most 0x100 below it, that two callers confirm, or points
+    # directly at a confirmed target or at the static record right before the pointer.
+    main_symbols = {**symbols, **linked_labels(elf, "main")}
+
+    def jp_address(name):
+        base_name = name.partition("__")[0]
+        if base_name in main_symbols:
+            return main_symbols[base_name]
+        if re.fullmatch(r"(?:D|jtbl)_[0-9A-F]{6,8}", base_name):
+            return int(base_name.split("_")[1], 16)
+        return None
+
+    # Under -sdatathreshold 0, 4- and 8-byte uninitialized globals that Japan places in
+    # main .sbss move into the regional gameplay overlay's .bss in declaration order.
+    jm_bss = jp_main[0] + len(jp_main[1]) + len(jp_main[2])
+    ov_bss = load + len(overlay)
+    sb_anchors, sb_lone = [], []
+    for name, seen in uses.items():
+        if len(seen) != 1:
+            continue
+        (target, srcs), = seen.items()
+        s = jp_address(name)
+        if s is not None and jm_bss <= s < 0x260000 and ov_bss <= target < 0x2000000:
+            if len(srcs) >= 2:
+                sb_anchors.append((s, target))
+            else:
+                sb_lone.append((name, s, target))
+    sb_anchors.sort()
+    for name, s, target in sb_lone:
+        delta = target - s
+        k = bisect_right(sb_anchors, (s, float("inf")))
+        lo_sb = [p for p in sb_anchors[:k] if p[0] < s][-1:]
+        hi_sb = [p for p in sb_anchors[k:] if p[0] > s][:1]
+        if (lo_sb and hi_sb and hi_sb[0][0] - lo_sb[0][0] <= 0x100
+                and lo_sb[0][1] - lo_sb[0][0] == delta == hi_sb[0][1] - hi_sb[0][0]):
+            yield name, target
+
+    anchors = dict(anchors)
+    for name, seen in uses.items():
+        if len(seen) == 1:
+            (target, sources), = seen.items()
+            if len(sources) >= 2 and (j := jp_address(name)) is not None:
+                anchors[j] = target
+    below = sorted(anchors)
     for name, seen in uses.items():
         base_name, sep, _ = name.partition("__")
         if len(seen) != 1:
             continue
         (target, _), = seen.items()
-        if re.fullmatch(r"D_[0-9A-F]{6,8}", base_name):
-            value = literal(base_name, 4)
-        elif (addr := symbols.get(base_name)) is not None and vram <= addr <= vram + length - 4:
-            value = main[offset + addr - vram:offset + addr - vram + 4]
-        else:
+        addr = jp_address(base_name)
+        if addr is None or not vram <= addr <= vram + length - 4:
             continue
+        value = main[offset + addr - vram:offset + addr - vram + 4]
         u = target - load
-        if len(value) == 4 and value != bytes(4) and 64 + size <= u <= len(overlay) - 4 \
-                and overlay[u:u + 4] == value:
+        if len(value) != 4 or value == bytes(4) or not 64 + size <= u <= len(overlay) - 4:
+            continue
+        if overlay[u:u + 4] == value:
             yield name, target
+            continue
+        pointer = int.from_bytes(value, "little")
+        rptr = int.from_bytes(overlay[u:u + 4], "little")
+        if target % 4 == 0 and anchors.get(pointer) == rptr:
+            yield name, target
+            continue
+        if target % 4 == 0 and 16 <= target - rptr <= 128:
+            span = target - rptr
+            if (jload + 64 + jsize <= pointer <= jload + len(jp) - span
+                    and load + 64 + size <= rptr
+                    and data.count(struct.pack("<I", rptr)) == 1):
+                rec = jp[pointer - jload:pointer - jload + span]
+                if any(rec) and overlay[rptr - load:target - load] == rec:
+                    yield name, target
+                    continue
+        if not jload + 64 <= pointer < jload + len(jp) or target % 4:
+            continue
+        i = bisect_right(below, pointer)
+        if i and pointer - below[i - 1] <= 0x100:
+            j0 = below[i - 1]
+            if rptr - pointer == anchors[j0] - j0:
+                yield name, target
 
     if game == "f1":
         yield from leechman_offsets(jp, jload, jsize, unique)
@@ -1009,8 +1369,8 @@ def retail_evidence(game, overlay, load, size, uses, us_main=None, us_more=None)
 
     # The death speed follows the six-way joint oscillator switch. The float
     # alone occurs repeatedly, so require the whole table and its adjacent 2pi.
-    speed = "D_00239D4C" if game == "f1" else "D_249198"
-    floats = literal("D_00239D4C", 4) + bytes(4) + literal("D_00239E18", 4)
+    speed = "kPointEight"
+    floats = literal(speed, 4) + bytes(4) + literal("D_00239E18", 4)
     switches = uses.get("QueenLeech_StepJointSwing", {})
     if len(switches) == 1 and len(floats) == 12:
         oscillator = next(iter(switches))
@@ -1023,8 +1383,8 @@ def retail_evidence(game, overlay, load, size, uses, us_main=None, us_more=None)
     # materializes its flag-pair address in the prologue instead of using GP.
     if gp is None:
         return
-    if game == "f1" and "func_005457D0" in functions:
-        name = "func_005457D0"
+    if game == "f1" and "Hive_SetRoomFlag" in functions:
+        name = "Hive_SetRoomFlag"
         row = functions[name]
         j = row["address"] - jload - 64
         tail = jp_shape[j + 20:j + row["size"]]
@@ -1038,22 +1398,22 @@ def retail_evidence(game, overlay, load, size, uses, us_main=None, us_more=None)
                     and pair_address(us_text, u + 52, u + 60) - 0x1c == known.get("gOptions")
                     and call_address(us_text, u + 100) == known.get("EvFlag_PutAsOurs")):
                 yield name, load + 64 + u
-    elif game == "f2" and "func_00587840" in functions and "func_005877E0" in functions:
+    elif game == "f2" and "Combine_ChangeLauncherRoundsF2" in functions and "ItemSlot_ConvertTo" in functions:
         # File 2's item-quantity handler has one additional LUI before
         # the player-count load. Check the same global and all branches
         # that cross this instruction, as well as both neighboring handlers.
-        name = "func_00587840"
+        name = "Combine_ChangeLauncherRoundsF2"
         row = functions[name]
         j = row["address"] - jload - 64
         u = us_text.find(jp_text[j:j + 52])
         if u >= 0 and row["size"] == 524 and us_text.count(jp_text[j:j + 52]) == 1:
             target = load + 64 + u
             n = row["size"]
-            prior = functions["func_005877E0"]["address"]
-            if (target in starts and target - (row["address"] - prior) == known.get("func_005877E0")
+            prior = functions["ItemSlot_ConvertTo"]["address"]
+            if (target in starts and target - (row["address"] - prior) == known.get("ItemSlot_ConvertTo")
                     and target + n + 4 == known.get("func_00587A50")
                     and gp + struct.unpack_from("<h", jp_text, j + 0xec)[0] == symbols.get("gCharacterCount")
-                    and pair_address(us_text, u + 0xe8, u + 0xf0) == known.get("D_0023BE14")
+                    and pair_address(us_text, u + 0xe8, u + 0xf0) == known.get("gCharacterCount")
                     and quantity_handler(jp_shape[j:j + n], us_shape[u:u + n + 4])):
                 yield name, target
 
@@ -1089,9 +1449,14 @@ def quantity_handler(jp, us):
     return True
 
 
-def corroborate(placements, evidence=None, confirmed_out=None):
+def corroborate(placements, evidence=None, confirmed_out=None, unique=(), lone_out=None):
     """Every external address needs a second caller, a known body or independent retail evidence.
-    confirmed_out, a dict, receives every confirmed name and address."""
+    confirmed_out, a dict, receives every confirmed name and address.
+
+    unique names the functions whose code fits exactly one place on the disc. Such a function may also refer
+    to an address that nothing else confirms (a lone reference), as long as no other placement puts that label
+    somewhere else. lone_out, a set, receives the names of the functions accepted that way. A lone reference
+    confirms nothing: it never enters confirmed_out."""
     uses = defaultdict(lambda: defaultdict(set))
     for start, f, symbols in placements:
         uses[f.name][start].add(start)
@@ -1103,18 +1468,52 @@ def corroborate(placements, evidence=None, confirmed_out=None):
             if not own_rodata(f, name) or name.startswith(".rodata."):
                 uses[name][address].add(start)
     if evidence is not None:
-        for name, a in list(evidence(uses)):
-            uses[name][a].add("retail")
-    confirmed = {name: a for name, seen in uses.items() for a, sources in seen.items()
-                 if len(seen) == 1 and len(sources) >= 2}
+        # A label the discs confirm can anchor the next pass, as a second caller would.
+        for _ in range(4):
+            found = [(name, a) for name, a in list(evidence(uses)) if "retail" not in uses[name][a]]
+            if not found:
+                break
+            for name, a in found:
+                uses[name][a].add("retail")
+    confirmed = {
+        name: a
+        for name, seen in uses.items()
+        for a, sources in seen.items()
+        if len(sources) >= 2 and (
+            len(seen) == 1
+            or ("retail" in sources and all(len(s2) == 1 and "retail" not in s2 for a2, s2 in seen.items() if a2 != a))
+        )
+    }
     if confirmed_out is not None:
         confirmed_out.update(confirmed)
+
+    def accepted(f, external):
+        """An address that only this function refers to passes when the function's code fits one place only."""
+        alone = False
+        for name, a in external.items():
+            if confirmed.get(name) == a:
+                continue
+            if f.name not in unique or name in confirmed or len(uses[name]) != 1:
+                return False
+            alone = True
+        if alone and lone_out is not None:
+            lone_out.add(f.name)
+        return True
+
     for start, f, symbols in placements:
+        if f.tables:
+            own = {name: address for name, address in symbols.items() if own_rodata(f, name)}
+            if own.keys() != {sym for sym, _, _ in f.tables}:
+                continue
+            external = {name: a for name, a in symbols.items() if not own_rodata(f, name)}
+            if accepted(f, external):
+                yield start, f, external, tuple((own[sym], sec_name, tbytes) for sym, sec_name, tbytes in f.tables)
+            continue
         tables = [address for name, address in symbols.items() if own_rodata(f, name)]
         if len(tables) != (1 if f.table else 0):
             continue
         external = {name: a for name, a in symbols.items() if not own_rodata(f, name)}
-        if all(confirmed.get(name) == a for name, a in external.items()):
+        if accepted(f, external):
             yield start, f, external, tables[0] if tables else None
 
 
@@ -1127,7 +1526,12 @@ def link(directory, overlay, load, size, selected, header=64):
     for start, f, symbols, table in selected:
         sections.append((start, f.obj, ".text." + f.name, len(f.code)))
         externs.update(symbols)
-        if table is not None:
+        if isinstance(table, tuple):
+            for t_addr, sec_name, t_bytes in table:
+                if not load + header + size <= t_addr <= load + len(overlay) - len(t_bytes):
+                    raise ValueError(f"{f.name}: table outside initialized data")
+                sections.append((t_addr, f.obj, sec_name, len(t_bytes)))
+        elif table is not None:
             if not load + header + size <= table <= load + len(overlay) - len(f.table):
                 raise ValueError(f"{f.name}: table outside initialized data")
             sections.append((table, f.obj, ".rodata." + f.name, len(f.table)))
@@ -1136,9 +1540,9 @@ def link(directory, overlay, load, size, selected, header=64):
         # Supply its verified entry address to those outside callers as well.
         if f.name not in f.local and externs.pop(f.name, start) != start:
             raise ValueError(f"{f.name}: inconsistent target")
-        if table is not None and externs.pop(".rodata." + f.name, table) != table:
-            raise ValueError(f"{f.name}: inconsistent shared rodata target")
-        if table is not None:
+        if isinstance(table, int):
+            if externs.pop(".rodata." + f.name, table) != table:
+                raise ValueError(f"{f.name}: inconsistent shared rodata target")
             for st_val, ro_sym in f.ro_symbols:
                 if externs.pop(ro_sym, table + st_val) != table + st_val:
                     raise ValueError(f"{f.name}: inconsistent rodata symbol {ro_sym}")
@@ -1229,17 +1633,41 @@ def neighbour_placements(functions, placed, text, base, starts, fits, game, step
             start, refs = places[0]
             if start - prev_us == f.jp_address - prev_jp or next_us - start == next_jp - f.jp_address:
                 yield start, f, refs
-            continue
+                continue
         # Several look-alikes (such as system call wrappers): the gap between the
         # neighbours must be exactly as long as in Japan, and every candidate the
         # Japanese gap holds must fit at its own Japanese distance from them.
+        in_gap = by_address[bisect_right(addresses, prev_jp):bisect_right(addresses, next_jp - 1)]
         expected = prev_us + f.jp_address - prev_jp
-        if next_us - prev_us != next_jp - prev_jp or expected not in dict(places):
+        if next_us - prev_us == next_jp - prev_jp and expected in dict(places):
+            if all(references(g, text[prev_us + g.jp_address - prev_jp - base:
+                                      prev_us + g.jp_address - prev_jp - base + len(g.code)]) is not None
+                   for g in in_gap):
+                yield expected, f, dict(places)[expected]
             continue
-        if all(references(g, text[prev_us + g.jp_address - prev_jp - base:
-                                  prev_us + g.jp_address - prev_jp - base + len(g.code)]) is not None
-               for g in by_address[bisect_right(addresses, prev_jp):bisect_right(addresses, next_jp - 1)]):
-            yield expected, f, dict(places)[expected]
+        # Under -sdatathreshold 0, consecutive look-alikes can grow while still tiling
+        # [prev_end, next_us) at exact aligned entry points with zero-filled padding.
+        cursor = (prev_end + step - 1) & ~(step - 1)
+        if text[prev_end - base:cursor - base] != bytes(cursor - prev_end) or not in_gap:
+            continue
+        slots, target_slot, ok_gap = [], None, True
+        for g in in_gap:
+            end_g = cursor + len(g.code)
+            next_slot = (end_g + step - 1) & ~(step - 1)
+            if next_slot > next_us or text[end_g - base:next_slot - base] != bytes(next_slot - end_g):
+                ok_gap = False
+                break
+            g_refs = references(g, text[cursor - base:end_g - base])
+            if g_refs is None or not fits(g, cursor, g_refs):
+                ok_gap = False
+                break
+            if g.name == f.name:
+                target_slot = cursor
+            slots.append(cursor)
+            cursor = next_slot
+        gap_starts = starts[bisect_right(starts, prev_end - 1):bisect_right(starts, next_us - 1)]
+        if ok_gap and cursor == next_us and gap_starts == slots and target_slot in dict(places):
+            yield target_slot, f, dict(places)[target_slot]
 
 
 def by_neighbours(functions, found, text, base, starts, fits, game, step=16):
@@ -1261,11 +1689,14 @@ def by_neighbours(functions, found, text, base, starts, fits, game, step=16):
     return found
 
 
-def find_placements(functions, overlay, base, size, game=None):
+def find_placements(functions, overlay, base, size, game=None, unique_out=None):
+    """unique_out, a set, receives the names of the functions whose code fits exactly one place."""
     text = overlay[64:64 + size]
     starts = game_starts(base, text)
     found = list(locate(functions, overlay, base, size))
-    extra = called_placements(functions, found, base, text, starts, 16)
+    if unique_out is not None:
+        unique_out.update(f.name for _, f, _ in found)
+    extra = called_placements(functions, found, base, text, starts, 16, overlay, size)
     found = sorted(found + list(extra), key=lambda p: p[0])
     pointers = {word for word, in struct.iter_unpack("<I", overlay[64 + size:])} | starts
 
@@ -1276,25 +1707,41 @@ def find_placements(functions, overlay, base, size, game=None):
 
 
 def pal_layouts(early, late):
-    """Choose one layout per source file. Keep every existing placement and its references."""
+    """Choose one layout per source file. Keep every existing placement and the addresses it refers to. A label
+    the two builds name differently (VER_LABEL) at the same address is the same reference. A label the existing
+    placements already put at different addresses can never be confirmed (corroborate), so an existing placement
+    that refers to one earns nothing and need not be kept."""
+    seen = defaultdict(set)
+    for start, f, refs in early:
+        for name, address in refs.items():
+            seen[name].add(address)
     def index(rows):
-        return {(f.source, f.name): (start, len(f.code), refs) for start, f, refs in rows}
+        return {(f.source, f.name): (start, len(f.code), sorted(refs.values())) for start, f, refs in rows}
 
     before, after = index(early), index(late)
     added = {source for source, name in after.keys() - before.keys()}
-    conflicts = {key[0] for key, value in before.items() if after.get(key) != value}
-    return added - conflicts
+    creditable = {(f.source, f.name) for start, f, refs in early
+                  if all(n.startswith(".") or len(seen[n]) < 2 for n in refs)}
+    conflicts = {key[0] for key, value in before.items() if key in creditable and after.get(key) != value}
+    # A source that keeps its placements but moves an uncreditable one's references may resolve the ambiguity.
+    moved = {key[0] for key, value in before.items() if key not in creditable and after.get(key, value) != value}
+    return (added | moved) - conflicts
 
 
-def file1_pal(functions, later, actors, overlay, base, size, enemy_ver=()):
+def file1_pal(functions, later, actors, overlay, base, size, enemy_ver=(), same_game=None):
     # SLES_515.89 uses the later layout in parts of GAME.BIN (e.g. Enemy.group at 0xBC1).
     # Try only the very same C functions already verified in File 1. Never mix objects within
     # a file. Recheck all placements together before corroborating relocations and linking.
     eligible = {(f.source, f.name) for f in functions}
     for variants in (later, actors, enemy_ver):
         shared = [f for f in variants if (f.source, f.name) in eligible]
-        chosen = pal_layouts(find_placements(functions, overlay, base, size),
-                             find_placements(shared, overlay, base, size))
+        if not shared:
+            continue
+        game = shared[0].game if shared[0].game == "f1" else same_game
+        rebuilt = {f.source for f in shared}
+        mixed = [f for f in functions if f.source not in rebuilt] + shared
+        chosen = pal_layouts(find_placements(functions, overlay, base, size, game),
+                             find_placements(mixed, overlay, base, size, game))
         functions = ([f for f in functions if f.source not in chosen] +
                      [f for f in shared if f.source in chosen])
     return functions
@@ -1353,7 +1800,7 @@ def private_constants(placements, game, data_start, data_end, directory):
     return result
 
 
-def verify(version, functions, inputs, later=(), actors=(), enemy_ver=()):
+def verify(version, functions, inputs, later=(), actors=(), enemy_ver=(), us_layout=()):
     spec = VERSIONS[version]
     directory = ROOT / "build" / spec["region"].lower() / version
     directory.mkdir(parents=True, exist_ok=True)
@@ -1369,13 +1816,25 @@ def verify(version, functions, inputs, later=(), actors=(), enemy_ver=()):
     base = load + 64
     if version == "SLES_515.89":
         functions = file1_pal(functions, later, actors, overlay, base, size, enemy_ver)
-    placements = find_placements(functions, overlay, base, size, spec["game"])
+    elif us_layout:
+        # The same whole-file choice for a US File 1 disc (VERSION_F1_US) and for the US and PAL discs of File 2
+        # (VERSION_F2_US, VERSION_F2_PAL): a file is rebuilt with the disc's own layout only where that adds
+        # placements and moves none. For PAL File 2, enemy_ver holds the files rebuilt with the later compiler
+        # build as well (compile_gameplay newer_compiler), chosen by the same rule.
+        functions = file1_pal(functions, (), us_layout, overlay, base, size, enemy_ver,
+                              same_game="f2" if spec["game"] == "f2" else None)
+    unique, lone = set(), set()
+    placements = find_placements(functions, overlay, base, size, spec["game"], unique)
     placements = private_constants(placements, spec["game"], base + size, base + size + data, directory)
     us_main = loaded_sections(version)["main"]
     loaded = loaded_sections(version)
     us_more = {m: loaded[m] for m in ("submain", "single") if m in loaded}
-    evidence = partial(retail_evidence, spec["game"], overlay, load, size, us_main=us_main, us_more=us_more)
-    selected = list(corroborate(placements, evidence))
+    confirmed = ROOT / "build/regions" / version / "confirmed.json"
+    resident = json.loads(confirmed.read_text()) if confirmed.exists() else None
+    literals = {sym: val for _, f, _ in placements for sym, val in f.literals}
+    evidence = partial(retail_evidence, spec["game"], overlay, load, size, us_main=us_main, us_more=us_more,
+                       resident=resident, literals=literals)
+    selected = list(corroborate(placements, evidence, unique=unique, lone_out=lone))
     # A static helper cannot resolve to a linker-script symbol. If a helper
     # remains in retail, retain the callers that require its original object too.
     while selected:
@@ -1389,15 +1848,28 @@ def verify(version, functions, inputs, later=(), actors=(), enemy_ver=()):
         raise ValueError(f"{version}: no gameplay matches")
     link(directory, overlay, load, size, selected)
     matches = [dict(name=f.name, source=f.source, address=start, size=len(f.code)) for start, f, _, _ in selected]
-    tables = [dict(name=f.name, address=table, size=len(f.table))
-              for _, f, _, table in selected if table is not None]
+    tables = []
+    for _, f, _, table in selected:
+        if isinstance(table, tuple):
+            for t_addr, _, t_bytes in table:
+                tables.append(dict(name=f.name, address=t_addr, size=len(t_bytes)))
+        elif table is not None:
+            tables.append(dict(name=f.name, address=table, size=len(f.table)))
     tables.sort(key=lambda entry: entry["address"])
     doc = dict(version=version, module="game", address=base, inputs=inputs, tools=gameplay_tools(), tables=tables,
                text_sha256=hashlib.sha256(overlay[64:64 + size]).hexdigest(),
-               overlay_sha256=hashlib.sha256(overlay).hexdigest(), matches=matches)
+               overlay_sha256=hashlib.sha256(overlay).hexdigest(), matches=matches,
+               lone=sorted(lone & {m["name"] for m in matches}))
     inventory(base, overlay[64:64 + size], matches)
     report.write_text(json.dumps(doc, indent=2) + "\n")
-    print(f"{version}: OK {len(matches)} functions, {sum(m['size'] for m in matches):,} code bytes")
+    print(f"{version}: OK {len(matches)} functions, {sum(m['size'] for m in matches):,} code bytes"
+          f" ({len(doc['lone'])} of the functions rest on a lone reference)")
+
+
+def file2_pal(functions, layout):
+    """Replace whole translation units so PAL and US sections never mix within a file."""
+    sources = {"src/game/player/player_4.c"}
+    return [f for f in functions if f.source not in sources] + [f for f in layout if f.source in sources]
 
 
 def main():
@@ -1411,16 +1883,19 @@ def main():
     versions = supported if args.all_regions else (args.versions or US)
     if not set(versions) <= set(supported):
         parser.error("expected a US or PAL version from config/bytematch.json")
+    global WORK
+    WORK = ROOT / "build/us/obj" / "_".join(versions)
     inputs = bytematch.input_digest()
     manifest = bytematch.read_manifest(bytematch.PROGRESS)
     if manifest["inputs"] != inputs:
         raise ValueError("stale JP progress, stage the Japanese builds first")
     compiled = {}
 
-    def gameplay(release, trial=()):
-        if (release, trial) not in compiled:
-            compiled[release, trial] = list(compile_gameplay(release, manifest, trial=trial))
-        return compiled[release, trial]
+    def gameplay(release, **variant):
+        key = release, *sorted(variant.items())
+        if key not in compiled:
+            compiled[key] = list(compile_gameplay(release, manifest, **variant))
+        return compiled[key]
 
     for version in versions:
         release = for_disc(version)
@@ -1428,9 +1903,17 @@ def main():
             # The disc mixes layouts (file1_pal): start from the Japanese one, then try File 2's, the disc's own and
             # the disc's own with the enemy layout trial.
             verify(version, gameplay(japanese("f1")), inputs, gameplay(japanese("f2")), gameplay(release),
-                   gameplay(release, ("PAL_ENEMY_VER",)))
+                   gameplay(release, trial=("PAL_ENEMY_VER",)))
+        elif version == "SLES_533.19":
+            verify(version, file2_pal(gameplay(japanese("f2")), gameplay(release)), inputs, us_layout=gameplay(release),
+                   enemy_ver=gameplay(release, newer_compiler=True))
+        elif version == "SLUS_207.65_v2.00":
+            # Both US discs share most gameplay code. The files that ask about v2.00 are built with its own names too,
+            # and chosen by the same whole-file rule.
+            verify(version, gameplay(japanese("f1")), inputs, us_layout=gameplay(for_disc("SLUS_207.65_v1.01")),
+                   enemy_ver=gameplay(release, only_naming=release.defines[-1]))
         else:
-            verify(version, gameplay(release), inputs)
+            verify(version, gameplay(japanese(release.game)), inputs, us_layout=gameplay(release))
 
 
 if __name__ == "__main__":

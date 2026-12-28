@@ -13,6 +13,7 @@
    Versions: Japanese. */
 
 #include "common.h"
+#include "script_args.h"
 #include "ver.h"
 #include "options.h"
 #include "game.h"
@@ -33,6 +34,9 @@
 #include "game_items_room_items_decls.h"
 #include "enums/character.h"
 #include "world_state.h"
+
+/* Used by the US and PAL code below only. */
+extern u32 D_0048ACD0[];
 
 #define CUR ((u8)gScript.cur)
 #define BIT_SET(a, n) ((a)[(u32)(n) >> 5] |= 1 << ((n) & 0x1F))
@@ -356,13 +360,41 @@ s32 Scr_FlagOp(u32 *args) {
     }
     return 0;
 }
+#ifdef VERSION_F2_PAL
+/* Scr_SetFlag: room script command set flag.
+   The PAL build reads the list into locals through a stepping copy of its pointer.
+   Games: File 2 only.
+   Versions: The PAL release only. */
+s32 Scr_SetFlag(u32 *args) {
+    u32 *q = args;
+    u32 a0 = *q++;
+    u32 a1 = *q++;
+    u32 a2 = *q++;
+
+    u32 n = a1;
+    s32 v = a2;
+
+    if (a0 == 0) {
+        if (v == 0) {
+            gGlobalFlags[n >> 5] &= ~(1 << (n & 0x1F));
+        } else {
+            gGlobalFlags[n >> 5] |= 1 << (n & 0x1F);
+        }
+    } else if (v == 0) {
+        D_0048ACD0[n >> 5] &= ~(1 << (n & 0x1F));
+    } else {
+        D_0048ACD0[n >> 5] |= 1 << (n & 0x1F);
+    }
+    return 0;
+}
+#else
 
 /* Room script op 0x0C: sets (args[2] not 0) or clears (0) flag number args[1] of the game-wide flags (args[0] 0), or
    of the world state's fourth group of flags (any other args[0]). Unlike op 0x0B it reaches these two other groups
    of flags, and notes no player. Returns 0 (the script goes on).
    Name: worked out from what it does.
    Games: Both games.
-   Versions: Japanese. */
+   Versions: Japanese; not in File 2's PAL release. */
 s32 Scr_SetFlag(u32 *args) {
     u32 n = args[1];
     s32 v = args[2];
@@ -380,6 +412,7 @@ s32 Scr_SetFlag(u32 *args) {
     }
     return 0;
 }
+#endif
 
 /* Room script op 0x0D: jumps to the start of the next routine, as op 0x07 does; the interpreter stops this script for
    the frame. Returns 1.
@@ -957,11 +990,11 @@ s32 Scr_SetFlagWhenInZone(u32 *args) {
     Zone *z;
     DrawObjFull *p;
 
-    id = args[0];
-    scene = args[1];
-    flag = args[2];
-    bySlot = args[3];
-    who = args[4];
+    id = SCR_NEXT(args, 0);
+    scene = SCR_NEXT(args, 1);
+    flag = SCR_NEXT(args, 2);
+    bySlot = SCR_NEXT(args, 3);
+    who = SCR_NEXT(args, 4);
 
     if (gFreeZoneCount == 0x80) {
         return 0;
@@ -1186,9 +1219,9 @@ s32 Scr_IfPlayerTest(u32 *args) {
    Games: Both games.
    Versions: Japanese. */
 s32 Scr_IfPlayerInRoom(u32 *args) {
-    s32 n = args[0];
-    u16 id = args[1];
-    s32 v = args[2];
+    s32 n = SCR_NEXT(args, 0);
+    u16 id = SCR_NEXT(args, 1);
+    s32 v = SCR_NEXT(args, 2);
 
     if (n == 4) {
         n = gGame.playerNo;
@@ -1342,9 +1375,9 @@ s32 Scr_IfDifficulty(u32 *args) {
    Games: File 1 only.
    Versions: Japanese. */
 s32 Scr_SetCounterByDifficulty(s32 *args) {
-    s32 a = args[0];
-    s32 b = args[1];
-    s32 v = args[2];
+    s32 a = SCR_NEXT(args, 0);
+    s32 b = SCR_NEXT(args, 1);
+    s32 v = SCR_NEXT(args, 2);
 
     if (v < 100) {
         gRoomCounters[a][b] = D_006E36D0[gGame.difficulty].v[v & 0xF];
@@ -1506,9 +1539,9 @@ extern u16 D_0048AFB4[][6];
    Games: Both games.
    Versions: Japanese. */
 s32 script_op_condition_strided_halfword(u32 *args) {
-    s32 row = args[0];
-    s32 bit = args[1];
-    s32 v = args[2];
+    s32 row = SCR_NEXT(args, 0);
+    s32 bit = SCR_NEXT(args, 1);
+    s32 v = SCR_NEXT(args, 2);
     u16 *w;
 
     gScript.ifDepth[CUR]++;
@@ -1544,10 +1577,10 @@ s32 script_op_condition_strided_halfword(u32 *args) {
    Games: Both games.
    Versions: Japanese. */
 s32 Scr_SetOption(s32 *args) {
-    s32 f = args[0];
-    s32 a = args[1];
-    u32 i = args[2];
-    s32 w = args[3];
+    s32 f = SCR_NEXT(args, 0);
+    s32 a = SCR_NEXT(args, 1);
+    u32 i = SCR_NEXT(args, 2);
+    s32 w = SCR_NEXT(args, 3);
     u16 v;
 
     if (i >= 8) {
@@ -1665,10 +1698,10 @@ s32 Scr_GiveCindyExtraItems(u32 *args) {
    Games: Both games.
    Versions: Japanese. */
 s32 Scr_AddRoomPair(u32 *args) {
-    s32 room = args[0];
+    s32 room = SCR_NEXT(args, 0);
     s32 i;
-    u16 a = args[1];
-    u16 b = args[2];
+    u16 a = SCR_NEXT(args, 1);
+    u16 b = SCR_NEXT(args, 2);
 
     for (i = 0; i < 4; i++) {
         if (D_0048A010[room][i].a == 0xFFFF && D_0048A010[room][i].b == 0xFFFF) {
@@ -1858,9 +1891,9 @@ s32 script_op_change_global_byte(u32 *args) {
    Versions: Japanese. */
 s32 Scr_SetZoneFlags(u32 *args) {
     Zone *z;
-    s32 id = args[0];
-    s32 a = args[1];
-    s32 b = args[2];
+    s32 id = SCR_NEXT(args, 0);
+    s32 a = SCR_NEXT(args, 1);
+    s32 b = SCR_NEXT(args, 2);
 
     if (gFreeZoneCount == 0x80) {
         return 0;
@@ -2113,9 +2146,9 @@ s32 Scr_SetExamine(u32 *args) {
     u16 v;
     s16 w;
 
-    id = args[0];
-    v = args[1];
-    w = args[2];
+    id = SCR_NEXT(args, 0);
+    v = SCR_NEXT(args, 1);
+    w = SCR_NEXT(args, 2);
     if (gFreeZoneCount == 0x80) {
         return 0;
     }
@@ -2156,9 +2189,9 @@ s32 Scr_ArmZoneSlot(u32 *args) {
     u16 v;
     s32 slot;
 
-    id = args[0];
-    v = args[1];
-    slot = args[2];
+    id = SCR_NEXT(args, 0);
+    v = SCR_NEXT(args, 1);
+    slot = SCR_NEXT(args, 2);
     if (gFreeZoneCount == 0x80) {
         return 0;
     }

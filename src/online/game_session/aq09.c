@@ -119,11 +119,17 @@ void dispatch_received_gameplay_message(s32 n, u8 *m) {
 #endif
                 break;
             case 6:
+#ifdef VERSION_F2_PAL
+                gRandomByte = m[4];
+                gRandomSeed = *(u16 *)&m[6];
+                gGame.unkC5 = 1;
+#else
                 if (from != gGame.playerNo) {
                     /* Kind 6: a random byte from another player; gGame.unkC5 notes it came. */
                     gRandomByte = m[4];
                     gGame.unkC5 = 1;
                 }
+#endif
                 break;
             case 7:
                 /* Kind 7: in set-up step 3, marks the sender in gGame.unkB6 (a bit per player). */

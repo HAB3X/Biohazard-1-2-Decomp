@@ -172,7 +172,9 @@ void apply_stick_dead_zone(s32 player, s32 which, PadStick *out) {
 void update_player_ctrls(void) {
     s32 i;
     PadStick sticks[2];
+#ifndef VERSION_F2_PAL
     PadStick *left = &sticks[1];
+#endif
 
     for (i = 0; i < gPlayerCount; i++) {
         /* No pad: clear both of this player's records. */
@@ -184,7 +186,11 @@ void update_player_ctrls(void) {
            record. */
         CTRL_UPDATE(gCtrl[i], gPadInputPorts[i]);
         apply_stick_dead_zone(i, 0, &sticks[0]);
+#ifdef VERSION_F2_PAL
+        apply_stick_dead_zone(i, 1, &sticks[1]);
+#else
         apply_stick_dead_zone(i, 1, left);
+#endif
         CTRL_UPDATE(D_00306410[i], gPadInputs[i]);
     }
 }
@@ -219,6 +225,21 @@ void repeat_menu_directions(Ctrl *c) {
     c->repeat = c->repeat | (c->pressed & 0x8FF0);
 }
 
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+/* What the shoulder and trigger buttons do in each button layout. The western discs map 0x200 as well. */
+typedef struct {
+    u32 act100;
+    u32 act200;
+    u32 act10;
+    u32 act20;
+} ButtonType;
+
+extern ButtonType gButtonTypes[];
+#define MAPPED_BUTTONS 0x330
+#else
+#define MAPPED_BUTTONS 0x130
+#endif
+
 /* Copies a character's controls for this frame from its controller into the character's own control record, with the
    three buttons the button-layout option moves (button codes 0x20, confirm; 0x10, cancel in menus and run in play;
    0x100, a third button not named yet) swapped for the ones of the player's chosen layout. Online (session mode 1:
@@ -233,6 +254,9 @@ void copy_mapped_input_to_actor(DrawObjFull *p) {
     Ctrl *c;
     u32 cur;
     u32 mapped;
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    u32 act200;
+#endif
     u32 act100;
     u32 act10;
     u32 act20;
@@ -261,19 +285,31 @@ void copy_mapped_input_to_actor(DrawObjFull *p) {
     c->prev[0] = c->cur;
     cur = D_00306418[n].v;
     mapped = 0;
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    act100 = gButtonTypes[gOptions.buttonType].act100;
+    act200 = gButtonTypes[gOptions.buttonType].act200;
+    act10 = gButtonTypes[gOptions.buttonType].act10;
+    act20 = gButtonTypes[gOptions.buttonType].act20;
+#else
     act100 = D_002168C0[gOptions.buttonType].v;
     act10 = D_002168C4[gOptions.buttonType].v;
     act20 = D_002168C8[gOptions.buttonType].v;
+#endif
     if (cur & 0x100) {
         mapped |= act100;
     }
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    if (cur & 0x200) {
+        mapped |= act200;
+    }
+#endif
     if (cur & 0x10) {
         mapped |= act10;
     }
     if (cur & 0x20) {
         mapped |= act20;
     }
-    c->cur = (cur & ~0x130) | mapped;
+    c->cur = (cur & ~MAPPED_BUTTONS) | mapped;
     /* Pressed and let go this frame, then the sticks. */
     c->pressed = c->cur & ~c->prev[0];
     c->released = c->prev[0] & ~c->cur;
@@ -296,11 +332,20 @@ void copy_mapped_input_to_actor(DrawObjFull *p) {
    Games: Both games.
    Versions: Japanese. */
 void build_menu_input_snapshot(void) {
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    u32 v;
+    u32 t0;
+    u32 t3;
+    u32 t1;
+    u32 t2;
+    u32 pressed;
+#else
     u32 v;
     u32 pressed;
     u32 t2;
     u32 t0;
     u32 t1;
+#endif
 
     gMenuPad.prev[2] = gMenuPad.prev[1];
     gMenuPad.prev[1] = gMenuPad.prev[0];
@@ -322,19 +367,31 @@ void build_menu_input_snapshot(void) {
     gMenuPad.cur |= (gMenuPad.cur & 0xF0000) >> 16;
     pressed = gMenuPad.pressed;
     gMenuPad.repeat |= (gMenuPad.repeat & 0xF0000) >> 16;
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    t0 = gButtonTypes[gOptions.buttonType].act100;
+    t3 = gButtonTypes[gOptions.buttonType].act200;
+    t1 = gButtonTypes[gOptions.buttonType].act10;
+    t2 = gButtonTypes[gOptions.buttonType].act20;
+#else
     /* The menu word: the pressed buttons with the three mapped ones swapped by the layout. */
     t0 = D_002168C0[gOptions.buttonType].v;
     t1 = D_002168C4[gOptions.buttonType].v;
     t2 = D_002168C8[gOptions.buttonType].v;
+#endif
     v = 0;
     if (pressed & 0x100) {
         v |= t0;
     }
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+    if (pressed & 0x200) {
+        v |= t3;
+    }
+#endif
     if (pressed & CTRL_RUN) {
         v |= t1;
     }
     if (pressed & CTRL_CONFIRM) {
         v |= t2;
     }
-    D_48C020[0] = (pressed & ~0x130) | v;
+    D_48C020[0] = (pressed & ~MAPPED_BUTTONS) | v;
 }

@@ -24,9 +24,8 @@ s32 Vec3_StepTowardIfClose(const f32 *from, const f32 *to, f32 *out, f32 step, f
 s32 Hit_TestSegmentSphere(f32 radius, const f32 *a, const f32 *b, const f32 *center, f32 *out);
 s32 Hit_FindPointOnBall(f32 r, const f32 *from,
         const f32 *to, const f32 *center, f32 *out, f32 margin);
-s32 resolve_directed_angular_volume_contact_point_candidate(f32 radius, const f32 *center,
-        const f32 *from, s32 a2, f32 arg2, f32 arg3, f32 *out);
-void create_traced_surface_mark_with_forward_and_downward_fallback_candidate(f32 *pos, f32 *dir);
+s32 Hit_FindBallInCone(f32 radius, const f32 *center, const f32 *from, f32 *aim, f32 range, f32 width, f32 *out);
+void Effect_LeaveTracedMark(f32 *pos, f32 *dir);
 void PointToPoint(f32 *out, const f32 *a, const f32 *b);
 
 #endif

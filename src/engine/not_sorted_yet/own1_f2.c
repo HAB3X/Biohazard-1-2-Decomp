@@ -121,7 +121,11 @@ s32 open_archive_member_by_name(s32 arg0, s32 arg1) {
    Games: File 2 only.
    Versions: Japanese. */
 void reset_session_state(void) {
+#ifdef VERSION_F2_PAL
+    memset(&gOptions, 0, 0x108);
+#else
     memset(&gOptions, 0, 0x100);
+#endif
     clear_heap_checkpoints();
 }
 
@@ -211,6 +215,13 @@ void func_001B2A80(void) {
 }
 
 #pragma push
+#ifdef VERSION_F2_PAL
+#define TYPE_WANTED gWorldState.type[g]
+#define AREA_HERE gWorldState.area[group][gOptions.room]
+#else
+#define TYPE_WANTED (*type)
+#define AREA_HERE (*area)
+#endif
 /* match: built at optimisation level 4; the normal level gives a different program. */
 #pragma optimization_level 4
 /* Collects the enemy kinds and models one enemy group (1 to 3) of the room's enemy sets has now, so the room loads
@@ -231,9 +242,13 @@ void f2_func_001B2B50(u8 group) {
     s32 i;
     s32 j;
     s32 found;
+#ifndef VERSION_F2_PAL
     u16 *area;
+#endif
     u16 cur;
+#ifndef VERSION_F2_PAL
     u16 *type;
+#endif
 
     /* Note when the room's area for this group changed since last time. */
     cur = D_00490810[group][gOptions.room];
@@ -251,8 +266,12 @@ void f2_func_001B2B50(u8 group) {
        (unless it is always there) or whose flag is not set. */
     nk = 0;
     nm = 0;
+#ifdef VERSION_F2_PAL
+    for (e = gEnemySets, i = 0; i < gGame.enemySetCount; i++, e++) {
+#else
     for (e = gEnemySets, i = 0, type = &gWorldState.type[g]; i < gGame.enemySetCount; i++, e++) {
-        if (Enemy_IsTypeAllowed(e->type) == 0 || e->type != *type) {
+#endif
+        if (Enemy_IsTypeAllowed(e->type) == 0 || e->type != TYPE_WANTED) {
             continue;
         }
         if (gWorldState.area[group][e->room] != gWorldState.area[group][gOptions.room]) {
@@ -282,15 +301,17 @@ void f2_func_001B2B50(u8 group) {
         if (nm == 0) {
             gRoomEnemyKinds.models[g][nm++] = gWorldState.model[g][gWorldState.area[group][gOptions.room]];
         } else {
+#ifndef VERSION_F2_PAL
             area = &gWorldState.area[group][gOptions.room];
+#endif
             found = 0;
             for (j = 0; j < nm; j++) {
-                if (gRoomEnemyKinds.models[g][j] == gWorldState.model[g][*area]) {
+                if (gRoomEnemyKinds.models[g][j] == gWorldState.model[g][AREA_HERE]) {
                     found = 1;
                 }
             }
             if (found == 0) {
-                gRoomEnemyKinds.models[g][nm++] = gWorldState.model[g][*area];
+                gRoomEnemyKinds.models[g][nm++] = gWorldState.model[g][AREA_HERE];
             }
         }
     }
@@ -317,11 +338,25 @@ void func_001B2B20(void) {
    Games: File 2 only.
    Versions: Japanese. */
 void free_image_buffer(void) {
+#ifdef VERSION_F2_PAL
+    if (gOptions.fontBlock != 0) {
+        flPS2ReleaseSystemMemory(gOptions.fontBlock);
+#else
     if (D_0024AD48 != 0) {
         flPS2ReleaseSystemMemory(D_0024AD48);
+#endif
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+        flCompact();
+#endif
+#ifndef VERSION_F2_PAL
         D_0024AD48 = 0;
         gOptions.fontLoaded = 0;
+#endif
     }
+#ifdef VERSION_F2_PAL
+    gOptions.fontBlock = 0;
+    gOptions.unkF4 = 0;
+#endif
 }
 
 /* Turns the shadow of the current draw list's text off (nonzero) or on.
@@ -393,6 +428,13 @@ void draw_transition_panel_10(void) {
 void release_list_screen_assets(void) {
     release_list_channels_and_flush();
 }
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)
+#define MESSAGE_SIZE 0x100
+#define MESSAGE_SECOND 0x2E
+#else
+#define MESSAGE_SIZE 0x108
+#define MESSAGE_SECOND 0x18
+#endif
 
 /* Returns the first message string of entry n of the message table, decoded, or NULL when there is no table.
    Called when an item's text, a file's title or the select screen's texts are shown.
@@ -403,7 +445,7 @@ char *get_message_table_entry_text(s32 arg0) {
     if (gMessageTable[0] == 0) {
         return NULL;
     }
-    decode_ff_xor_message_string(gMessageTable[0] + (arg0 * 0x108) + 4, gMessageText);
+    decode_ff_xor_message_string(gMessageTable[0] + (arg0 * MESSAGE_SIZE) + 4, gMessageText);
     return gMessageText;
 }
 
@@ -416,7 +458,7 @@ char *get_message_string_second(s32 arg0) {
     if (gMessageTable[0] == 0) {
         return NULL;
     }
-    decode_ff_xor_message_string(gMessageTable[0] + (arg0 * 0x108) + 0x18, gMessageText);
+    decode_ff_xor_message_string(gMessageTable[0] + (arg0 * MESSAGE_SIZE) + MESSAGE_SECOND, gMessageText);
     return gMessageText;
 }
 
@@ -447,6 +489,9 @@ s32 get_card_job_save_block(void *work) {
 void restore_saved_options_from_block(s32 arg0) {
     memcpy(gSavedOptions, arg0, 0x10);
     apply_saved_options();
+#ifdef VERSION_F2_PAL
+    load_overlay(gOptions.language + 9);   /* the language's overlay */
+#endif
 }
 
 /* Copies the system save (gSystemSave: the records and unlocks, 5,236 bytes, 0x1474) from a block of a save just
@@ -466,7 +511,7 @@ void copy_game_state_from_block(s32 arg0) {
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-s32 verify_save_block_84d0(void *work) {
+s32 SaveData_VerifyScenarioPart(void *work) {
     return -(Profile_DecodeInPlace(*(s32 *)((u8 *)work + 0xEC), 0x84D0, *(s32 *)((u8 *)work + 0x20)) < 0);
 }
 
@@ -495,12 +540,26 @@ s32 verify_and_restore_update_patch_block(void *work) {
    Versions: Japanese. */
 s32 verify_and_restore_flag_block(void *work) {
     s32 base;
+#ifdef VERSION_F2_PAL
+    s32 records;
+#endif
 
     base = *(s32 *)((u8 *)work + 0xEC);
+#ifdef VERSION_F2_PAL
+    /* the records start at 0x4A: they are copied to an aligned place and back */
+    if (Profile_DecodeInPlace(base, 0x248A, *(s32 *)((u8 *)work + 0x20)) < 0) {
+        return -1;
+    }
+    records = *(s32 *)((u8 *)work + 0xE8);
+    memcpy((s32 *)records, base + 0x4A, 0x2440);
+    merge_save_flags_into_game_state(records);
+    memcpy((s32 *)(base + 0x4A), records, 0x2440);
+#else
     if (Profile_DecodeInPlace(base, 0x3FCC8, *(s32 *)((u8 *)work + 0x20)) < 0) {
         return -1;
     }
     merge_save_flags_into_game_state(base + 0x108);
+#endif
     return 0;
 }
 

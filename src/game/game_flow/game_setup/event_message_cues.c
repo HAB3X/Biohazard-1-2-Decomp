@@ -262,7 +262,11 @@ void MsgPlay_StartDueCues(void) {
         base = gOptions.speech;
         tab = (s32 *)(base + 4);
         memset(&gMsgCueFx, 0, sizeof(gMsgCueFx));
+#ifdef VERSION_F1_PAL
+        if (tab[gMsgCueFx.index * 2] != 0) {    /* SLES_515.89 reads the entry through the index it has just cleared */
+#else
         if (*tab != 0) {
+#endif
 #ifdef VERSION_F2
             /* File 2 halves the duration only at the half frame rate. */
             if (gOptions.halfRate != 0) {
@@ -276,11 +280,21 @@ void MsgPlay_StartDueCues(void) {
             gMsgCueFx.index = e->fx;
             gMsgCueFx.data = (s32 *)(base + tab[gMsgCueFx.index * 2]);
             n = tab[gMsgCueFx.index * 2 + 1];
+#ifdef VERSION_F1_PAL
+            if (n != 0 && n < 4) {    /* SLES_515.89 shows one to three lines only */
+                pp = D_0023A948 + n - 1;
+                for (i = 0; i < n; i++) {
+                    create_text_message_unless_suppressed(0, 0, *pp + i * 0x16, Identity_S32(gMsgCueFx.dur), 0x18,
+                            base + gMsgCueFx.data[i]);
+                }
+            }
+#else
             pp = D_0023A948 + n - 1;
             for (i = 0; i < n; i++) {
                 create_text_message_unless_suppressed(0, 0, *pp + i * 0x16, Identity_S32(gMsgCueFx.dur), 0x18,
                         base + gMsgCueFx.data[i]);
             }
+#endif
         }
         /* Move on to the next caption; 0xFFFF ends the list. */
         e++;

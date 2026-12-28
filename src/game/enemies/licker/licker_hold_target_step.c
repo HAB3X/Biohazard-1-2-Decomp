@@ -40,7 +40,7 @@ void Licker_HoldTargetStep(Thing *t) {
         if (t->grabAnswer == 4 || target->motionKind != 0xB0) {
             t->act[2]++; /* on to the next piece */
             VER(Licker_SetMotion, Licker_SetMotionF2)(t, 0x1E, 0.0f);
-        } else if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
+        } else if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2) {
             if (--t->timer1 <= 0) {
                 t->act[2]++; /* on to the next piece */
                 target->unkB1C[2] = 0x63; /* the held character's grab answer (0xB1E): 0x63 (99), the hold is over,
@@ -70,7 +70,7 @@ void Licker_HoldTargetStep(Thing *t) {
         flmatScaleFactor33(((ModelBones *)t->model)->unk890 + 1, 1.0f, 1.0f, t->unkC40);
         break;
     case 2: /* let go (motion 0x1E), shrinking the stretch back; then crouch (step 13), or fall with no health */
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->hp > 0) {
                 VER(Licker_ChangeAction, Licker_StartActionSavingOld)(t, 1, VER(0xD, 0xA));
                 t->act[2] = 2;

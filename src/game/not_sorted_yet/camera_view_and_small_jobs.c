@@ -46,7 +46,7 @@ extern struct {
 } gRoomCameraUse[];
 extern FlagPair D_0023A7B4;
 extern s32 gJobHooks[];
-void spawn_table_counted_directional_type19_effect_burst_candidate(f32 *pos, s32 yaw, s32 n);
+void Effect_SpawnBurstForward();
 void Mtx_RotAngles(s16 rx, s16 ry, s16 rz, Mat44 *m);
 
 typedef struct Obj250L Obj250L;
@@ -98,6 +98,11 @@ void Job_StartKind6AAndFree(void *job) {
     Job_Clear(job);
 }
 
+#ifdef VERSION_F1_PAL
+/* SLES_515.89: the widths of the choice cursor on its two words, per language. */
+extern s8 gChoiceCursorWidths[][2];
+#endif
+
 /* NOT USED BY FILE 2: its own is in game/rooms/script_job_hooks_f2.c. */
 /* Draws the cursor box of a two-way choice on the screen: when the first of the job draw hooks (the "draw me" mark
    a job sets; gJobHooks[0]) is set, the left box (at x 392, y 408 on the screen; 0x188, 0x198) if its job's choice
@@ -110,13 +115,27 @@ void Job_StartKind6AAndFree(void *job) {
    Versions: Japanese. */
 void draw_choice_cursor(void) {
     u8 *e = (u8 *)gJobHooks[1];
+#ifdef VERSION_F1_PAL
+    s16 width;
+#endif
 
     if (e != NULL && gJobHooks[0] != 0) {
+#ifdef VERSION_F1_PAL
+        /* SLES_515.89: each language has its own widths for the two words, as in File 2. */
+        if (FIELD(e, s16, 0xC) == 0) {
+            width = gChoiceCursorWidths[gOptions.language][0];
+            Prompt_DrawBox(0x188, 0x198, width, 1, 0xC0C00000);
+        } else {
+            width = gChoiceCursorWidths[gOptions.language][1];
+            Prompt_DrawBox(0x1D0, 0x198, width, 1, 0xC0C00000);
+        }
+#else
         if (FIELD(e, s16, 0xC) == 0) {
             Prompt_DrawBox(0x188, 0x198, 2, 1, 0xC0C00000);
         } else {
             Prompt_DrawBox(0x1D0, 0x198, 3, 1, 0xC0C00000);
         }
+#endif
         gJobHooks[0] = 0;
     }
 }
@@ -164,7 +183,7 @@ void Effect_SpawnTurned5CAndBurst(f32 *pos, s32 yaw) {
     flmatInit((f32 *)&m);
     Mtx_RotAngles(0, yaw, 0, &m);
     Effect_SpawnStandard(&m, pos, D_006DE4DC[0], 0x5C, 0, 0x1A193);
-    spawn_table_counted_directional_type19_effect_burst_candidate(pos, yaw, 5);
+    Effect_SpawnBurstForward(pos, yaw, 5);
 }
 
 #ifndef VERSION_F2

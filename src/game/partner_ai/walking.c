@@ -29,7 +29,7 @@ s32 check_yaw_opposite_heading(DrawObjFull *obj, s32 a, f32 r);
    for (100 while it goes through a door, flag 0x10000, or climbs, motion kind 0x1A), it plans the next one
    (refresh_single_actor_route_and_action); heights do not count while it goes through a door or turns (motion kinds
    0x21 to 0x24). Answers 1 when it has reached the goal, -1 when the way is shut (or, in the room on screen, while
-   its "pushed back" mark unk10A9 is on: push_walls.c puts it on when a wall pushes a character back), else 0.
+   its "pushed back" mark pushedBack is on: push_walls.c puts it on when a wall pushes a character back), else 0.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -61,7 +61,7 @@ s32 advance_single_actor_navigation(DrawObjFull *obj) {
     if (admit_single_room_node_edge(obj, obj->searchPlace, obj->nextPlace, obj->room) == 0) {
         return -1;
     }
-    if (obj->room == gOptions.room && obj->unk10A9 != 0) {
+    if (obj->room == gOptions.room && obj->pushedBack != 0) {
         return -1;
     }
     /* Another room: plan on once it stands at the next place. Same room: plan on when near the next place, or answer 1
@@ -169,7 +169,7 @@ s32 refresh_single_actor_route_and_action(DrawObjFull *obj) {
    ways when that place is both within a quarter turn of the direction of the way on and 50 game units or more off
    (100 while it goes through a door or climbs); on a climbing way (kinds 1, 2, 8, 9) by heights instead, when that
    place and the next place are both above it or both below it. Answers 0, or -1 when there is no way (also while
-   its "pushed back" mark unk10A9 is on).
+   its "pushed back" mark pushedBack is on).
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
@@ -275,7 +275,7 @@ s32 set_single_actor_navigation_destination(DrawObjFull *obj, f32 *pos, s32 room
                     *(F3 *)obj->nextPos = *(F3 *)v;
                 }
             }
-            if (obj->unk10A9 != 0) {
+            if (obj->pushedBack != 0) {
                 return -1;
             }
         }

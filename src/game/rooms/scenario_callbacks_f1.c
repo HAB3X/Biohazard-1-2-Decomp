@@ -6,26 +6,26 @@
 #include "scenario_callbacks.h"
 
 /* Outbreak */
-ScenarioTask D_006DA3A0[3] = {
+ScenarioTask D_006DA3A0[8] = {
     (ScenarioTask)repeat_npc_sound,
     (ScenarioTask)emit_random_sound_below_height,
     (ScenarioTask)tick_position_sounds,
 };
 
 /* Hellfire */
-ScenarioTask D_006D4F20[2] = {
+ScenarioTask D_006D4F20[8] = {
     (ScenarioTask)update_periodic_sound_effect,
     (ScenarioTask)update_z_crossing_sound_effect,
 };
 
 /* The Hive */
-ScenarioTask D_006FD7C0[2] = {
+ScenarioTask D_006FD7C0[8] = {
     (ScenarioTask)hive_play_height_sound,
     (ScenarioTask)hive_play_ambient_sound,
 };
 
 /* Below Freezing Point */
-ScenarioTask D_006FD720[8] = {
+ScenarioTask D_006FD720[10] = {
     (ScenarioTask)below_freezing_play_yaw_limit_sound,
     (ScenarioTask)below_freezing_play_ambient_sound,
     (ScenarioTask)below_freezing_play_kind16_sound,
@@ -37,7 +37,7 @@ ScenarioTask D_006FD720[8] = {
 };
 
 /* Decisions, Decisions */
-ScenarioTask D_00707F30[2] = {
+ScenarioTask D_00707F30[8] = {
     (ScenarioTask)Eff_PlaySoundCrossHeight,
     (ScenarioTask)Task_PlaySoundAtFollowedPart,
 };

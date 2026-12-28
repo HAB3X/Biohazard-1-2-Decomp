@@ -17,6 +17,10 @@
 #include "offline_mode_decls.h"
 #include "geom_decls.h"
 
+/* Used by the US and PAL code below only. */
+extern s32 gBigFontMemory;
+void release_big_font(void);
+
 /* Sofdec (CRI movie player) start-up parameters: mwPlyInitSfdFx's MwsfdInitPrm */
 typedef struct {
     f32 vhz;           /* display refresh rate */
@@ -90,7 +94,11 @@ void clear_frame_callbacks(void) {
 
     gFrameCallbackCount = 0;
     D_0023BB2C = 0;
+#ifdef VERSION_F2_PAL
+    for (i = 0; i < 8; i++) {
+#else
     for (i = 7; i >= 0; i--) {
+#endif
         gFrameCallbacks[i] = NULL;
     }
 }
@@ -218,6 +226,11 @@ void start_boot_systems(void) {
     func_001B28A0();
     clear_fade_work();
 }
+/* match: US File 1 keeps load_font_file's n in one register only with opt_propagation off. */
+#pragma push
+#ifdef VERSION_F1_US
+#pragma opt_propagation off
+#endif
 
 /* Reads font file n into the work memory, 0xA0000 bytes (640 KB) in, makes it the font the text is drawn with and
    resets the text settings. n's highest bit is ignored (only its value without that bit picks the file). The file
@@ -227,14 +240,36 @@ void start_boot_systems(void) {
    Games: Both games.
    Versions: Japanese. */
 void load_font_file(u32 n) {
+#ifdef VERSION_F1_US
+    u8 *buf;
+
+    if (gBigFontMemory != 0) {
+        release_big_font();
+    }
+    buf = (u8 *)(gOptions.workMemory + 0xA0000);
+    n &= 0x7FFFFFFF;
+#else
+#ifndef VERSION_F2_PAL
     u32 id = n & 0x7FFFFFFF;
+#endif
     u8 *buf = (u8 *)(gOptions.workMemory + 0xA0000);
+#endif
+
+#ifdef VERSION_F1_US
+    if (gfx_decode_image_dispatch(D_00216C20[n], buf, 1, 0) > 0) {
+        set_up_main_list_in_own_memory(n, buf, 0x400, gOptions.fontTbp);
+#elif defined(VERSION_F2_PAL)
+    if (gfx_decode_image_dispatch(D_00216C20[0], buf, 1, 0) > 0) {
+        set_up_main_list_in_own_memory(0, buf, 0x400, gOptions.fontTbp);
+#else
 
     /* Only when the file was read: give the font 0x400 bytes of letter list and its place in the graphics chip's
        memory. */
     if (gfx_decode_image_dispatch(D_00216C20[id], buf, 1, 0) > 0) {
         set_up_main_list_in_own_memory(id, buf, 0x400, gOptions.fontTbp);
+#endif
         begin_immediate_text_list();
         set_active_font_render_flag(0);
     }
 }
+#pragma pop

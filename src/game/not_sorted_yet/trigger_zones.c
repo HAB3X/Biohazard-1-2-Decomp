@@ -116,7 +116,7 @@ void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void install_job(u8 slot, u8 kind,
         void (*fn)(Job *j), u8 player);
 void EvFlag_PutAsOurs(s32 id, s32 arg);
-void Zone_SetFlagOnEntry(ZoneSnd *z);
+void Zone_SetFlagOnEntry(void *zone);
 void Zone_ShowMessageOnEntry(ZoneMsg *z);
 void set_missing_session_flag(s32 a, s32 b);
 Aot *Zone_Alloc(s32 a);
@@ -211,6 +211,11 @@ Aot *Zone_Alloc(s32 at) {
 }
 
 #define SCRIPT_FIRST_TABLE 0x8000 /* where the room script keeps the pointer to its first table */
+
+#pragma push
+#pragma optimization_level 4
+#pragma optimize_for_size on
+#pragma opt_dead_assignments off
 /* Makes the room's zones from its zone data when the room loads (the room loader calls it from its list of room parts,
    part 10). Each zone gets its kind, four corners, heights and 128 bytes of settings; then each kind gets set up. Kind
    0, a door: its room model from the room script's first list, its state written to the room's work, and the zone of
@@ -221,24 +226,32 @@ Aot *Zone_Alloc(s32 at) {
    half of the script's list (it also calls reproject_only_proxy_corners_one, which in the end changes nothing). Kind 7,
    a thing a character uses: its model from the script's list, and for some of its own kinds its state. Kinds 8, 11, 12
    and 13 (room marks, a shutter that hits): start switched off; kind 10 also notes its height.
-   Not finished: a first draft that does not rebuild the original yet (123 of its 216 instructions differ), so the game
-   uses the original's code.
    Name: worked out from what it does.
-   Games: Both games.
+   match: optimisation level 4 for size and opt_dead_assignments off; the list's start and the script's list are taken
+   in steps of their own.
+   Games: File 1 only.
    Versions: Japanese. */
-#ifdef NON_MATCHING /* first draft; 123 instructions differ (original: 216) */
 void Zone_LoadRoomZones(AotFile *f) {
-    u32 i = 0;
-    u32 n = f->n;
-    u8 *st = *(u8 **)(gOptions.script + SCRIPT_FIRST_TABLE);
-    s32 *off = f->offs;
-    AotDef *d;
     Aot *a;
+    u32 n;
+    u32 i;
+    AotDef *d;
+    u8 *script;
+    u8 *st;
+    s32 *off;
+    u8 *base;
+
+    i = 0;
+    script = gOptions.script + SCRIPT_FIRST_TABLE;
+    off = (s32 *)f;
+    n = f->n;
+    base = (u8 *)f;
+    st = *(u8 **)script;
 
     /* For each zone in the room's data: take a zone from the pool and copy in its kind, corners, heights and
        settings. */
-    for (; i < n; i++, off++) {
-        d = (AotDef *)((u8 *)f + *off);
+    for (off += 2; i < n; i++, off++) {
+        d = (AotDef *)(base + *off);
         a = Zone_Alloc(0);
         a->type = d->type;
         a->unk31 = d->unk4;
@@ -265,8 +278,12 @@ void Zone_LoadRoomZones(AotFile *f) {
         case 1:
             a->on = 1;
             a->p.h[0x23] = 0xFFFF;
-            if (a->p.w[0xB] == 8 || a->p.w[0xB] == 7 || a->p.w[0xB] == 0) {
+            switch (a->p.w[0xB]) {
+            case 0:
+            case 7:
+            case 8:
                 a->p.w[0xA] = (u16)(a->p.w[6] - 0x8000);
+                break;
             }
             break;
         /* Kind 2, a door a character touches: the same, with a helper zone of kind 0x85. */
@@ -311,8 +328,8 @@ void Zone_LoadRoomZones(AotFile *f) {
             case 2:
             case 3:
             case 4:
-            case 0xD:
             case 0xE:
+            case 0xD:
                 D_00470090.flags[a->p.w[0xE]] = a->p.w[0xD];
                 break;
             }
@@ -334,32 +351,30 @@ void Zone_LoadRoomZones(AotFile *f) {
         }
     }
 }
-#endif
+#pragma pop
 
-/* For a door zone (kind 0), makes the zone of kind 0x84 where a character must stand to use the door. It measures the
-   door zone's four corners from the door model (as if facing the door), finds the two corners nearest the door, and
-   moves those half the zone's depth out toward the door and the other two four depths back into the room, so the zone
-   covers the floor in front of the door. Zone_LoadRoomZones calls it for each door.
-   Not finished: a first draft that does not rebuild the original yet (as long as the original, but its working stores
-   are used in another order), so the game uses the original's code.
+/* For a door zone (kind 0), makes the zone of kind 0x84 a character must be in to use the door: the door's box
+   turned into the door model's own frame, its two corners nearest the door pushed half the box's depth out and the
+   other two four depths in (the depth is 40 game units when it cannot be measured).
+   When it runs: Zone_LoadRoomZones calls it for each door as a room loads; in play the door's prompt then shows
+   only when the character stands in this zone.
+   In: a, the door zone. Out: the new zone (it keeps a as its first word), or NULL when no zone is free.
+   Code note (match): each corner is copied to a local before it is used, as the original does.
    Name: worked out from what it does (first given by a fan's label list).
    Games: Both games.
    Versions: Japanese. */
-#ifdef NON_MATCHING   /* first draft: same length, registers and stack differ */
 Aot *create_type84_proxy(Aot *a) {
+    Vec3 t;
+    Vec3 v;
+    Vec3 p;
+    Vec3 loc[4];
     f32 r[16];
-    f32 loc[4][3];
-    f32 p[4];
-    f32 v[4];
-    f32 t[4];
     Aot *c;
     u32 i;
-    u8 i0;
     u8 i1;
+    u8 i0;
     f32 best;
     f32 depth;
-    f32 far;
-    f32 near;
 
     c = Zone_Alloc(0);
     if (c == NULL) {
@@ -370,17 +385,15 @@ Aot *create_type84_proxy(Aot *a) {
     c->unk3D = 0;
     c->unk32 = a->unk32;
     /* Turn the door zone's four corners into the door model's own frame (its depth axis is z). */
-    flmatGetTrans(t, D_00470090.mats[a->p.w[3]]);
+    flmatGetTrans(&t.x, D_00470090.mats[a->p.w[3]]);
     flmatInvert(r, D_00470090.mats[a->p.w[3]]);
     for (i = 0; i < 4; i++) {
-        v[0] = a->corner[i][0];
-        v[1] = 0.0f;
-        v[2] = a->corner[i][1];
-        Vec3_Sub(v, v, t);
-        flvecApplyMat33(p, v, r);
-        loc[i][0] = p[0];
-        loc[i][1] = p[1];
-        loc[i][2] = p[2];
+        v.x = a->corner[i][0];
+        v.y = 0.0f;
+        v.z = a->corner[i][1];
+        Vec3_Sub(&v.x, &v.x, &t.x);
+        flvecApplyMat33(&p.x, &v.x, r);
+        loc[i] = p;
     }
     /* Find the two corners nearest the door's plane. */
     i1 = 0xFF;
@@ -388,7 +401,7 @@ Aot *create_type84_proxy(Aot *a) {
     best = 10000;
     for (i = 0; i < 4; i++) {
         if (i0 != i) {
-            f32 d = flAbs(loc[i][2]);
+            f32 d = flAbs(loc[i].z);
 
             if (!(best <= d)) {
                 best = d;
@@ -399,7 +412,7 @@ Aot *create_type84_proxy(Aot *a) {
     best = 10000;
     for (i = 0; i < 4; i++) {
         if (i0 != i && i1 != i) {
-            f32 d = flAbs(loc[i][2]);
+            f32 d = flAbs(loc[i].z);
 
             if (!(best <= d)) {
                 best = d;
@@ -410,39 +423,34 @@ Aot *create_type84_proxy(Aot *a) {
     /* The box's depth: from the nearest corner to one of the other two (40 game units if none). */
     depth = 40.0f;
     for (i = 0; i < 4; i++) {
-        p[0] = loc[i][0];
-        p[1] = loc[i][1];
-        p[2] = loc[i][2];
+        p = loc[i];
         if (i0 != i && i1 != i) {
-            depth = p[2] - loc[i0][2];
+            depth = p.z - loc[i0].z;
             break;
         }
     }
-    /* Push the two near corners half a depth out and the other two four depths in, then turn them back to the room. */
-    far = -4.0f * depth;
-    near = 0.5f * depth;
+    /* Push the two near corners half a depth out and the other two four depths in, then turn them back to the room's
+       frame. */
     for (i = 0; i < 4; i++) {
-        p[0] = loc[i][0];
-        p[1] = loc[i][1];
-        p[2] = loc[i][2];
+        p = loc[i];
         if (i0 != i && i1 != i) {
-            p[2] = far + loc[i0][2];
+            p.z = -4.0f * depth + loc[i0].z;
         } else {
-            p[2] = near + loc[i0][2];
+            p.z = 0.5f * depth + loc[i0].z;
         }
-        flvecApplyMat33(v, p, D_00470090.mats[a->p.w[3]]);
-        Vec3_Add(p, t, v);
-        c->corner[i][0] = p[0];
-        c->corner[i][1] = p[2];
+        flvecApplyMat33(&v.x, &p.x, D_00470090.mats[a->p.w[3]]);
+        Vec3_Add(&p.x, &t.x, &v.x);
+        c->corner[i][0] = p.x;
+        c->corner[i][1] = p.z;
     }
     c->unk20[0] = a->unk20[0];
     c->unk20[1] = a->unk20[1];
+    /* Remember which door it belongs to and switch it on. */
     memset(&c->p, 0, sizeof(c->p));
     c->p.w[0] = (s32)a;
     c->on = 1;
     return c;
 }
-#endif
 
 /* match: (kept this way to rebuild the original exactly) create_inactive_type85_proxy is built with the compiler's
    optimisation level 4; without it 103 of its 122 instructions differ. */
@@ -681,21 +689,23 @@ void Zone_RunKindCallback(Aot *a) {
     D_006D6D00[a->type](a);
 }
 
-/* The step of a flag zone (kind 3): when a player steps in, sets the flag the zone names (a number from 0 to 511) for
-   the players it is for, so the room's script knows someone has been there (for example, that a player reached a spot).
-   Who it is for: test 0 anyone; 1 a player number and 2 a character, each "is" or, when the zone says so (not), "is
-   not"; 3 only computer partners, offline; 4 only our own player. What it sets: mode 0 an event flag (told to the other
-   players); 1 a player flag (offline for that player, online only our own); 2 and 3 the same, and the zone's message
-   for 60 frames (2 seconds).
-   Not finished: a first draft that does not rebuild the original yet (two of the processor's registers are swapped), so
-   the game uses the original's code.
+/* The kind-3 zone handler: when a player steps in, sets the flag the zone names (its low 9 bits) for the players it
+   is for. Who: test 0 anyone, 1 by player number, 2 by character (each as "is" or, with not set, "is not"), 3 only
+   computer partners offline, 4 only our own character. Mode 0 sets an event flag and tells the other players; 1 sets
+   a player flag (offline for that player, online only our own); 2 and 3 do the same and show the zone's message for
+   60 frames (2 seconds at 30 a second).
+   When it runs: from the zone table, each frame a character stands in such a zone; the player may see the message.
+   Code note (match): the zone comes in as a plain pointer (the zone table calls every kind the same way); the
+   character is read through it before the zone is copied to its own typed local, and each "is it the one"
+   test is kept in a local first; both give the original's code.
    Name: worked out from what it does.
    Games: Both games.
    Versions: Japanese. */
-#ifdef NON_MATCHING   /* registers: z and o swapped (s1/s2) */
-void Zone_SetFlagOnEntry(ZoneSnd *z) {
-    DrawObjFull *o = z->who;
+void Zone_SetFlagOnEntry(void *zone) {
+    DrawObjFull *o = ((ZoneSnd *)zone)->who; /* who stepped in */
+    ZoneSnd *z = (ZoneSnd *)zone;
     s32 id;
+    s32 differs;
 
     if (o->type != ACTOR_TYPE_PLAYER) {
         return;
@@ -706,12 +716,14 @@ void Zone_SetFlagOnEntry(ZoneSnd *z) {
     case 0:
         break;
     case 1:
-        if ((o->kind != z->val) != z->not) {
+        differs = o->kind != z->val;
+        if (differs != z->not) {
             return;
         }
         break;
     case 2:
-        if ((o->character != z->val) != z->not) {
+        differs = o->character != z->val;
+        if (differs != z->not) {
             return;
         }
         break;
@@ -759,7 +771,6 @@ void Zone_SetFlagOnEntry(ZoneSnd *z) {
         break;
     }
 }
-#endif
 
 /* The step of a message zone (kind 5): when our own player steps in, shows the zone's message for 60 frames (2
    seconds). A flag can change what happens: 0x8000 and a map floor (the second message when that floor is on the map
@@ -773,93 +784,6 @@ void Zone_SetFlagOnEntry(ZoneSnd *z) {
    Name: worked out from what it does.
    Games: File 1 only.
    Versions: Japanese. */
-#ifdef NON_MATCHING   /* first draft: the player index's dead else, the count's sign extension, branch layout */
-void Zone_ShowMessageOnEntry(ZoneMsg *z) {
-    DrawObjFull *o = z->who;
-    u16 msg;
-    u8 kind;
-    s32 p;
-
-    if (o->type != ACTOR_TYPE_PLAYER) {
-        return;
-    }
-    if (is_locally_controlled_actor(o) == 0) {
-        return;
-    }
-    kind = gPlayers[gGame.playerNo].character;
-    msg = z->msg;
-    p = 0;
-    if (is_session_offline() == 1) {
-        p = o->kind;
-    }
-    /* A flag can pick the second message, or hand the zone to a job that gives an item file or shows the message
-       once. */
-    if (z->flag != 0xFFFF) {
-        if (z->flag & 0x8000) {
-            if (Map_IsLevelShown(z->flag & 0x3FFF) != 0) {
-                msg = z->msg2;
-            } else {
-                Map_ShowLevel(z->flag & 0x3FFF);
-            }
-        } else if (z->flag & 0x4000) {
-            if (gWorldState.fileCount >= 8) {
-                return;
-            }
-            install_job(8, 8, D_006D67C0[0], o->kind);
-            gJobs[p][8].args[0] = z->flag & 0x3FFF;
-            gJobs[p][8].args[1] = (s32)z;
-            return;
-        } else if (FlagBank_Test(z->flag) != 0) {
-            msg = z->msg2;
-        } else {
-            install_job(8, 7, D_006D67BC[0], o->kind);
-            gJobs[p][8].args[0] = z->flag;
-            gJobs[p][8].args[1] = msg;
-            FlagBank_Set(z->flag);
-            return;
-        }
-    }
-    /* Characters with their own message: others get nothing. */
-    if (z->mask != 0) {
-        if (!(z->mask & (1 << kind))) {
-            return;
-        }
-        msg = z->msgBy[kind];
-    }
-    /* Once the run of messages has reached its end, set the zone's flag. */
-    if (z->mode != -1 && z->count >= z->max) {
-        if (z->mode == 0) {
-            EvFlag_PutAsOurs(z->val, 1);
-        } else if (z->mode == 1) {
-            if (is_session_offline() == 1) {
-                PlayerFlag_Put(z->val, 1, o->kind);
-            } else {
-                PlayerFlag_Put(z->val, 1, 0);
-            }
-        }
-    }
-    /* A run of messages: show the next one each visit, stopping at the last. */
-    if (z->max != 0) {
-        msg += z->count;
-        if (z->count < z->max) {
-            z->count++;
-        } else {
-            z->count = z->max;
-        }
-    }
-    if (z->flag != 0xFFFF) {
-        TimedText_ShowMode0WithPriority(msg, 0x3C, 2);
-    } else {
-        TimedText_ShowMode0WithPriority(msg, 0x3C, 4);
-    }
-    if (z->snd != 0xFF) {
-        Camera_ForceRoomCamera(z->snd, z->arg);
-    }
-    if (z->once != 0) {
-        z->on = 0;
-    }
-}
-#endif
 
 #pragma push
 /* match: (kept this way to rebuild the original exactly) set_missing_session_flag is built with the compiler's

@@ -13,17 +13,17 @@ extern NpcRecord gNpcRecords[];
 
 void Npc_StepFollowPlayer();
 void func_006F8750();
-void func_006F89F0();
-void func_006F8AF0();
+void Npc_WalkToRoomSpot();
+void Npc37_WaitToArrive();
 void func_006F8730();
 void Npc_SendActionToOthers();
-void func_006F93C0();
+void Npc37_ReturnIfStrayed();
 void func_006F8C00();
 void func_006F8C80();
 void func_006F8D40();
 void func_006F8DE0();
 void Npc_WalkFixedRoute();
-void func_006F91F0();
+void Npc37_WaitForFlag84();
 void func_006F92F0();
 void EvFlag_PutAsOurs();
 

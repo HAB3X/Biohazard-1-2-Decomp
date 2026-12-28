@@ -8,7 +8,7 @@
 /* Draws a player's items in a column of the item screen, under that player's name: the icons two by two, and the item
    carried apart. While the local player chooses an item for a container, that one's cells are drawn instead. Notes the
    cells the cursor is on and was on.
-   Runs when func_006B5B60 calls it.
+   Runs when Menu_DrawPlayerItems calls it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -62,10 +62,10 @@ void ItemScreen_DrawPlayerItems(s32 who, s32 column) {
                         slot->cell = cell;
                     }
                 }
-                draw_item_icon_entry(col, D_0073FF60[n % 2 + column * 2], D_0024A218[n / 2], (IconEntry *)cell, chosen,
+                draw_item_icon_entry(col, D_0073FF60[n % 2 + column * 2], D_0024A218[n / 2], cell, chosen,
                                      who == gUiScreen->sel);
                 n++;
-                if (col == 0 && (((IconEntry *)cell)->used & 0x80)) {
+                if (col == 0 && (cell->present & 0x80)) {
                     break;
                 }
                 if (col == 1) {
@@ -93,7 +93,7 @@ void ItemScreen_DrawPlayerItems(s32 who, s32 column) {
                         cursor->who = who;
                         cursor->cell = cell;
                     }
-                    draw_item_icon_entry(col, D_0073FF60[n % 2 + column * 2], D_0024A218[n / 2], (IconEntry *)cell,
+                    draw_item_icon_entry(col, D_0073FF60[n % 2 + column * 2], D_0024A218[n / 2], cell,
                                          chosen, 1);
                     n++;
                     if (col == 1) {
@@ -112,7 +112,7 @@ void ItemScreen_DrawPlayerItems(s32 who, s32 column) {
                         cursor->who = who;
                         cursor->cell = cell;
                     }
-                    draw_item_icon_entry(col, D_0073FF60[n % 2 + column * 2], D_0024A218[n / 2], (IconEntry *)cell,
+                    draw_item_icon_entry(col, D_0073FF60[n % 2 + column * 2], D_0024A218[n / 2], cell,
                                          chosen, 1);
                     cell += 9;
                     n++;

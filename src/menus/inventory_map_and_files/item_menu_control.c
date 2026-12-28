@@ -639,8 +639,14 @@ static void reset_selected_player_if_unlisted(void) {
     u8 *owner;
     UiScreen *p;
 
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+    sel = gGamePlayerNo[0];    /* SLES_515.89 reads these the other way round */
+    p = gUiScreen;
+#else
+
     p = gUiScreen;
     sel = gGamePlayerNo[0];
+#endif
     if (p->sel != sel) {
         owner = &p->sel;
         for (i = 0; i < 4; i++) {
@@ -661,6 +667,11 @@ static void reset_selected_player_if_unlisted(void) {
 static inline s32 takes_two_cells(u8 present) {
     return present & 0x80;
 }
+
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+/* the menu's itemModelShown, by its own label (gItemModelShown on the Japanese disc) */
+extern u8 gItemModelShownFlag[];
+#endif
 
 /* Runs the item page of the in-game menu for one frame: the cursor over the carried items and over the bag, and the box
    of actions of the item chosen (ItemMenu_RunBox).
@@ -699,7 +710,7 @@ void ItemMenu_Run(void) {
         /* START: clear the page's state and put the cursor on the carried items (picking one up at once when the
            character's motion kind is 9). */
         memset(gItemSelection, 0, 0x5C);
-        memset(gUiScreen, 0, 0x3138);
+        memset(gUiScreen, 0, MENU_AT(0x3138));
         gUiScreen->sel = gGamePlayerNo[0];
         gUiScreen->itemCursor[0] = 4;
         gUiScreen->itemCursor[1] = 4;
@@ -715,7 +726,7 @@ void ItemMenu_Run(void) {
             D_0048C015[0] = 0;
             D_00723F96[0] = 0;
             D_00723F97[0] = 0;
-            cell = &gUiScreen->unk1CA0;
+            cell = &gUiScreen->offeredCell;
             cell->present = 0;
             cell->content = c->pickUpItem;
             info = ItemSlot_GetInfo(cell->content);
@@ -759,7 +770,7 @@ void ItemMenu_Run(void) {
         if (menu->partStep != PARTSTEP_ROWS) {
             CHOOSE_CARRIED();
         } else {
-            gUiScreen->unk1CA0.present = 1;
+            gUiScreen->offeredCell.present = 1;
         }
         switch (menu->partStep) {
         case PARTSTEP_CURSOR:
@@ -901,6 +912,14 @@ void ItemMenu_Run(void) {
 #endif
                     gUiScreen->canTake = 1;
                     gItemCellA[0] = &gUiScreen->storage[gItemCursor.item - 4];
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+                    /* The US and PAL discs show the turning model only while the offered cell holds an item. */
+                    if (gUiScreen->offeredCell.present == 1) {
+                        gItemModelShownFlag[0] = 1;
+                        return;
+                    }
+                    gItemModelShownFlag[0] = 0;
+#endif
                     return;
                 } else if (gItemCursor.item < 4) {
                     cell = gItemCellA[0];
@@ -967,8 +986,14 @@ void ItemMenu_Run(void) {
             CHANGE_PAGE();
             gItemPagePart[0] = 1;
             place_inventory_cursor(menu->boxRow, &menu->boxRow, gUiScreen->sel, 1, 0);
+#if defined(VERSION_F1_PAL) || defined(VERSION_F1_US)
+    /* match: the US and PAL discs read the row once */
+            gItemCellA[0] = &gUiScreen->storage[i = gItemRequestRow[0]];
+            gUiScreen->unk306B = i;
+#else
             gItemCellA[0] = &gUiScreen->storage[gItemRequestRow[0]];
             gUiScreen->unk306B = gItemRequestRow[0];
+#endif
             if (menu->pressed & (CTRL_MENU_CLOSE | CTRL_MENU_CANCEL)) {
                 close_status_menu();
                 return;

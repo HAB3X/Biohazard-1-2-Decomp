@@ -46,7 +46,7 @@ void PlazaList_StepEnterChosen(NetF2Work *w) {
         gLobbyArea[0] = 0;
         gLobbyFloor[0] = 0;
         memset(f2_D_0062CAE0, 0, sizeof(f2_D_0062CAE0));
-        memset(gLobbyRecords, 0, 0x1464);
+        memset(gLobbyRecords, 0, F2_WEST(0x1464, 0x828));
         for (i = 9; i >= 0; i--) {
             f2_D_0062CAE0[i].status = 0;
         }

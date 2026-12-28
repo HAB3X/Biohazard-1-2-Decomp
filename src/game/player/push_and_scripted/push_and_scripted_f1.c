@@ -101,7 +101,7 @@ s32 Grid_SettleSharedPusher(DrawObjFull *o) {
                        and the step sits 9 bytes into it. match: (kept this way to rebuild the original exactly) the
                        game reads the other player's step afresh after setting its own, so the code reaches it
                        through this list of steps */
-                    u8 (*steps)[0x10E0] = (u8 (*)[0x10E0])((u8 *)gPlayers + 9);
+                    u8 (*steps)[CHARACTER_SIZE] = (u8 (*)[CHARACTER_SIZE])((u8 *)gPlayers + 9);
 
                     /* the leader is pushing (step 0xB2): push with it */
                     switch (steps[i][0]) {
@@ -246,7 +246,7 @@ s32 Char_JoinSharedGridPush(DrawObjFull *o) {
                        and the step sits 9 bytes into it. match: (kept this way to rebuild the original exactly) the
                        game reads the other player's step afresh after setting its own, so the code reaches it
                        through this list of steps */
-                    u8 (*steps)[0x10E0] = (u8 (*)[0x10E0])((u8 *)gPlayers + 9);
+                    u8 (*steps)[CHARACTER_SIZE] = (u8 (*)[CHARACTER_SIZE])((u8 *)gPlayers + 9);
 
                     /* the leader is pushing (step 0xB2): push with it */
                     switch (steps[i][0]) {

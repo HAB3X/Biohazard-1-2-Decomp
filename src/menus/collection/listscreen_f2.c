@@ -8,6 +8,7 @@
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
+#include "menu_ver.h"
 #include "options.h"
 #include "collection.h"
 #include "vu0.h"
@@ -25,6 +26,10 @@
 #include "engine_drawing_decls.h"
 #include "menus_collection_f2_decls.h"
 #include "ctrl_bits.h"
+
+/* Used by the US and PAL code below only. */
+extern char gShopTwoTexts[];       /* two texts on one line */
+char *localize_file_name(char *name);
 
 extern u32 gShopPoints[];
 extern s32 gOptionsWorkMemory[];        /* File 2's gOptions (Options) at 0x5C; include/options.h lacks File 2's
@@ -67,6 +72,10 @@ void Shop_DrawSoundPlayer(ShopWork *w);
 void Shop_LeaveStep(ShopWork *w, u16 pad);
 void Shop_ApplyAndLeave(ShopWork *w, u16 pad);
 void Shop_DrawMovieList(ShopWork *w);
+#define PICTURE_GROUP_NAMES kShopMovieGroupNames
+#define PROMPT_BOXES(jp, pal) &gCollectionLayout[jp]
+#define LAST_LINE 2
+#define SHOP_TEXT(first, n) (first)
 
 /* The id of entry i of a shop list. The shop asks it while the player browses (Shop_BrowseStep, Shop_ReadPickedEntry).
    Name: worked out from what it does.
@@ -408,7 +417,11 @@ void Collection_LoadPictures(void) {
     char buf[256];
 
     gOptions.scenario = 0xFFFF;
+#ifdef VERSION_F2_PAL
+    strcpy(buf, localize_file_name(D_0056BC40));
+#else
     sprintf(buf, D_0056BC40);
+#endif
     file = (u8 *)gOptionsWorkMemory[0];
     if (gfx_decode_image_dispatch(buf, file, 0x10001, 0) > 0) {
         n = ((s32 *)file)[1];
@@ -583,11 +596,11 @@ void Shop_DrawScreen(void) {
                             }
                             set_active_font_packed_rgba(0x80000080);
                             set_active_font_cursor_xy(x, y);
-                            draw_text_at_cursor(kShopObtained[0]);
+                            draw_text_at_cursor(SHOP_TEXT(kShopObtained, 5)[0]);
                             set_active_font_packed_rgba(0x80808080);
                         }
-                        sprintf(buf, D_0056BF10, w->cost, kShopListPtsUnit[0]);
-                        set_active_font_cursor_xy(0x120, 0x134);
+                        sprintf(buf, D_0056BF10, w->cost, SHOP_TEXT(kShopListPtsUnit, 14)[0]);
+                        set_active_font_cursor_xy(JP_PAL_F2(0x120, 0x128), 0x134);
                         draw_text_at_cursor(buf);
                     }
                 }
@@ -879,7 +892,7 @@ void Shop_BrowseStep(ShopWork *w, u16 pad) {
         Shop_ChangeList(w, 1);
     } else {
         /* Confirm: an obtained extra opens in its list's viewer... */
-        if (pad & CTRL_CONFIRM) {
+        if (pad & PAD_OK) {
             id = ItemId((ShopItem *)w->entries, w->sel);
             if (CollectionFlagsB_IsSetByte(w->list, id)) {
                 switch (w->list) {
@@ -913,7 +926,7 @@ void Shop_BrowseStep(ShopWork *w, u16 pad) {
             }
         }
         /* Cancel: "return to the title screen?" (state 6). */
-        if (gMenuPad.pressed & CTRL_MENU_CANCEL) {
+        if (gMenuPad.pressed & PAD_BACK) {
             w->next = 6;
             w->sub = 0;
             request_bank_twelve_sound_by_event(7);
@@ -994,7 +1007,7 @@ void Shop_ConfirmPurchase(ShopWork *w, u16 pad) {
         w->cursor ^= 1;
         request_bank_twelve_sound_by_event(0);
     }
-    if (pad & CTRL_CONFIRM) {
+    if (pad & PAD_OK) {
         if (w->cursor == 0) {
             if (w->points >= w->cost) {
                 w->sub++;
@@ -1021,7 +1034,7 @@ void Shop_ConfirmPurchase(ShopWork *w, u16 pad) {
         }
         return;
     }
-    if (pad & CTRL_MENU_CANCEL) {
+    if (pad & PAD_BACK) {
         w->sub = 6;
         w->subStep = 0;
         w->timer = 5;
@@ -1036,7 +1049,7 @@ void Shop_ConfirmPurchase(ShopWork *w, u16 pad) {
    Versions: Japanese. */
 void Shop_CountPointsDown(ShopWork *w, u16 pressed) {
     w->points -= w->speed;
-    if (w->points <= w->countEnd || (pressed & CTRL_CONFIRM)) {
+    if (w->points <= w->countEnd || (pressed & PAD_OK)) {
         w->sub = 6;
         w->timer = 10;
         gShopPoints[0] = w->countEnd;
@@ -1144,17 +1157,20 @@ void Shop_DrawPrompts(ShopWork *w) {
     char **prompt;
 
     draw_collection_layout_spritesF2(D_00565FA4, gCollectionFonts, 3, -1);
-    prompt = kShopPrompts;
+    prompt = SHOP_TEXT(kShopPrompts, 15);
     set_active_font_draw_order(-2);
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(0x80808080);
     set_font_square_size(0x12);
-    set_active_font_cursor_xy(0xC8, 0x1A8);
+    set_active_font_cursor_xy(JP_US_PAL_F2(0xC8, 0xC0, 0x80), JP_WEST_F2(0x1A8, 0x1A0));
     draw_text_at_cursor(prompt[0]);
-    set_active_font_cursor_xy(0x160, 0x1A8);
+    set_active_font_cursor_xy(JP_US_PAL_F2(0x160, 0x168, 0x158), JP_WEST_F2(0x1A8, 0x1A0));
     draw_text_at_cursor(prompt[1]);
-    set_active_font_cursor_xy(0x1B8, 0x1A8);
-    draw_text_at_cursor(prompt[2]);
+#ifdef VERSION_F2_PAL
+    prompt += 2;
+#endif
+    set_active_font_cursor_xy(JP_US_PAL_F2(0x1B8, 0x1BE, 0x1DF), JP_WEST_F2(0x1A8, 0x1A0));
+    draw_text_at_cursor(prompt[LAST_LINE]);
 }
 #pragma pop
 
@@ -1210,7 +1226,7 @@ void Shop_DrawLeavePrompt(ShopWork *w) {
             rec.x += 0x80;
         }
         draw_collection_layout_spritesF2(&rec, gCollectionFonts, 1, -1);
-        msg = D_00568488;
+        msg = SHOP_TEXT(D_00568488, 2);
         set_active_font_draw_order(-2);
         set_active_font_palette_index(0);
         set_active_font_packed_rgba(0x80808080);
@@ -1219,8 +1235,11 @@ void Shop_DrawLeavePrompt(ShopWork *w) {
         draw_text_at_cursor(msg[0]);
         set_active_font_cursor_xy(0xEE, 0xDC);
         draw_text_at_cursor(msg[1]);
+#ifdef VERSION_F2_PAL
+        msg += 2;
+#endif
         set_active_font_cursor_xy(0x16E, 0xDC);
-        draw_text_at_cursor(msg[2]);
+        draw_text_at_cursor(msg[LAST_LINE]);
         break;
     }
 }
@@ -1376,7 +1395,9 @@ void Shop_DrawList(ShopWork *w) {
    Versions: Japanese. */
 void Shop_DrawBuyWindow(ShopWork *w) {
     char text[256];
+#ifndef VERSION_F2_PAL
     char conv[256];
+#endif
     MenuText2 rec;
     char **msg;
     s32 y;
@@ -1398,10 +1419,10 @@ void Shop_DrawBuyWindow(ShopWork *w) {
         set_active_font_palette_index(0);
         set_active_font_packed_rgba(0x80808080);
         set_font_square_size(0x14);
-        msg = kShopBuyQuestion;
+        msg = SHOP_TEXT(kShopBuyQuestion, 6);
         set_active_font_cursor_xy((0x280 - measure_text_width(msg[0]) * 20 / 2) / 2, 0xE6);
         draw_text_at_cursor(msg[0]);
-        msg = kShopYesNo;
+        msg = SHOP_TEXT(kShopYesNo, 3);
         set_active_font_cursor_xy(0xEE, 0xFA);
         draw_text_at_cursor(msg[0]);
         set_active_font_cursor_xy(0x16E, 0xFA);
@@ -1424,22 +1445,24 @@ void Shop_DrawBuyWindow(ShopWork *w) {
         }
         set_font_square_size(0x14);
         set_active_font_cursor_xy(0x1E0, 0xA8);
-        draw_text_at_cursor(kShopBuyPtsUnit[0]);
+        draw_text_at_cursor(SHOP_TEXT(kShopBuyPtsUnit, 13)[0]);
         cost = w->cost;
         if (cost <= 0) {
             cost = 0;
         }
         sprintf(text, D_0056BF60, cost);
+#ifndef VERSION_F2_PAL
         Text_WidenToDoubleByte(text, conv);
-        set_active_font_cursor_xy(0x140, 0xA8);
-        draw_text_at_cursor(conv);
+#endif
+        set_active_font_cursor_xy(JP_PAL_F2(0x140, 0x186), 0xA8);
+        draw_text_at_cursor(JP_PAL_F2(conv, text));
         break;
     }
     set_active_font_packed_rgba(0x80808080);
     if (w->unk84 != 0) {
         draw_collection_layout_spritesF2(&gCollectionLayout[57], gCollectionFonts, 6, -1);
-        set_active_font_cursor_xy(0x148, 0x114);
-        draw_text_at_cursor(kShopNotEnoughPoints[0]);
+        set_active_font_cursor_xy(JP_WEST_F2(0x148, 0x12A), 0x114);
+        draw_text_at_cursor(SHOP_TEXT(kShopNotEnoughPoints, 1)[0]);
     }
 }
 #pragma pop
@@ -1631,12 +1654,12 @@ void Shop_MoviesStep(ShopWork *w, u16 pad) {
                 w->groupTop++;
             }
         }
-        if (gMenuPad.pressed & CTRL_CONFIRM) {
+        if (gMenuPad.pressed & PAD_OK) {
             w->sub = 8;
             w->rowTop = 0;
             w->row = 0;
             request_bank_twelve_sound_by_event(1);
-        } else if (gMenuPad.pressed & CTRL_MENU_CANCEL) {
+        } else if (gMenuPad.pressed & PAD_BACK) {
             request_bank_twelve_sound_by_event(7);
             w->sub = 10;
             w->subStep = 0;
@@ -1668,14 +1691,14 @@ void Shop_MoviesStep(ShopWork *w, u16 pad) {
                 w->rowTop++;
             }
         }
-        if (gMenuPad.pressed & CTRL_CONFIRM) {
+        if (gMenuPad.pressed & PAD_OK) {
             unregister_render_callback(draw_scrolling_menu_background);
             unregister_render_callback(Shop_DrawScreen);
             w->sub++;
             w->subStep = 0;
             w->unk7C = 1;
             request_bank_twelve_sound_by_event(1);
-        } else if (gMenuPad.pressed & CTRL_MENU_CANCEL) {
+        } else if (gMenuPad.pressed & PAD_BACK) {
             w->sub = 3;
             w->subStep = 0;
             request_bank_twelve_sound_by_event(7);
@@ -1769,7 +1792,7 @@ void Shop_PlayMovie(ShopWork *w, u16 pad) {
             w->timer = 10;
             w->subStep++;
         } else if ((D_0024B07C == 0 && gCollectionWork->unk22E0 / 60 * 30 >= 0x1848)
-                   || (gMenuPad.pressed & (CTRL_CONFIRM | CTRL_MENU_CANCEL))) {
+                   || (gMenuPad.pressed & (PAD_OK | PAD_BACK))) {
             clear_message_queue();
             unregister_render_callback(draw_queued_messages);
             Lists_StopMusicAndMovie();
@@ -1903,7 +1926,7 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
                     w->shown[w->pick].setting = 0;
                 }
             }
-            if (gMenuPad.pressed & CTRL_CONFIRM) {
+            if (gMenuPad.pressed & PAD_OK) {
                 request_bank_twelve_sound_by_event(1);
                 w->unk7C = 1;
                 u = D_00568440[w->shown[w->pick].id];
@@ -1915,7 +1938,7 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
                 } else {
                     play_sound_table_entry(u[1], At16(u, w->shown[w->pick].setting + 2));
                 }
-            } else if (gMenuPad.pressed & CTRL_MENU_CANCEL) {
+            } else if (gMenuPad.pressed & PAD_BACK) {
                 request_bank_twelve_sound_by_event(7);
                 w->sub++;
                 w->subStep = 0;
@@ -1932,7 +1955,7 @@ void Shop_SoundPlayerStep(ShopWork *w, u16 pad) {
             break;
         case 2:
             /* Confirm or cancel stops it, with a fade. */
-            if (gMenuPad.pressed & (CTRL_CONFIRM | CTRL_MENU_CANCEL)) {
+            if (gMenuPad.pressed & (PAD_OK | PAD_BACK)) {
                 w->subStep++;
                 w->timer = 0xF;
                 configure_stream_channel_level_ramp(0, 0, 0x14);
@@ -2034,18 +2057,23 @@ void Shop_DrawSoundPlayer(ShopWork *w) {
             set_active_font_cursor_xy(0x186, i * 0x18 + 0xAA);
             draw_text_at_cursor(buf);
         }
-        draw_collection_layout_spritesF2(&gCollectionLayout[110], gCollectionFonts, 4, -1);
-        strcpy(buf, kShopPlayKey[0]);
+        draw_collection_layout_spritesF2(PROMPT_BOXES(110, 0x84), gCollectionFonts, 4, -1);
+        strcpy(buf, SHOP_TEXT(kShopPlayKey, 7)[0]);
         set_active_font_cursor_xy(0xA2, 0x108);
         draw_text_at_cursor(buf);
-        strcpy(buf, kShopHideWindowKey[0]);
+        strcpy(buf, SHOP_TEXT(kShopHideWindowKey, 8)[0]);
         set_active_font_cursor_xy(0x128, 0x108);
         draw_text_at_cursor(buf);
-        strcpy(buf, kShopBgmPlaying[0]);
+#ifdef VERSION_F2_PAL
+        sprintf(buf, gShopTwoTexts, SHOP_TEXT(kShopBgmPlaying, 18)[0], SHOP_TEXT(kShopStopKey, 10)[0]);
+        set_active_font_cursor_xy(0x88, 0x118);
+#else
+        strcpy(buf, SHOP_TEXT(kShopBgmPlaying, 18)[0]);
         set_active_font_cursor_xy(0xAA, 0x118);
         draw_text_at_cursor(buf);
-        strcpy(buf, kShopStopKey[0]);
-        set_active_font_cursor_xy(0x154, 0x118);
+        strcpy(buf, SHOP_TEXT(kShopStopKey, 10)[0]);
+        set_active_font_cursor_xy(JP_US(0x154, 0x134), 0x118);
+#endif
         draw_text_at_cursor(buf);
         break;
     }
@@ -2084,7 +2112,7 @@ void Shop_LeaveStep(ShopWork *w, u16 pad) {
             w->cursor ^= 1;
             request_bank_twelve_sound_by_event(0);
         }
-        if (gMenuPad.pressed & CTRL_CONFIRM) {
+        if (gMenuPad.pressed & PAD_OK) {
             if (w->cursor != 0) {
                 w->sub++;
                 w->subStep = 0;
@@ -2098,7 +2126,7 @@ void Shop_LeaveStep(ShopWork *w, u16 pad) {
             configure_stream_channel_level_ramp(0, 0, 0xA);
             request_bank_twelve_sound_by_event(1);
             AreaFade_Start(7);
-        } else if (gMenuPad.pressed & CTRL_MENU_CANCEL) {
+        } else if (gMenuPad.pressed & PAD_BACK) {
             w->sub++;
             w->subStep = 0;
             w->timer = 5;
@@ -2242,7 +2270,7 @@ void Shop_DrawMovieList(ShopWork *w) {
                 if (w->groups[idx].id == -1) {
                     break;
                 }
-                strcpy(buf, kShopMovieGroupNames[w->groups[idx].id]);
+                strcpy(buf, PICTURE_GROUP_NAMES[w->groups[idx].id]);
                 width = measure_text_width(buf);
                 if (width != 0) {
                     width = (0x280 - width * 8) / 2;
@@ -2257,11 +2285,11 @@ void Shop_DrawMovieList(ShopWork *w) {
             rec.y += (s16)((w->group - w->groupTop) * 0x18);
             draw_shaded_boxes(&rec, gCollectionFonts, 1, 0xFFFF0000, 0, 0xFFFF0000, 0);
             draw_collection_layout_spritesF2(&gCollectionLayout[106], gCollectionFonts, 2, -1);
-            strcpy(buf, kShopOkKey[0]);
+            strcpy(buf, SHOP_TEXT(kShopOkKey, 11)[0]);
             set_active_font_cursor_xy(0xA2, 0x108);
             draw_text_at_cursor(buf);
-            strcpy(buf, kShopHideWindowKey[0]);
-            set_active_font_cursor_xy(0x128, 0x108);
+            strcpy(buf, SHOP_TEXT(kShopHideWindowKey, 8)[0]);
+            set_active_font_cursor_xy(JP_US_PAL_F2(0x128, 0x120, 0x13A), 0x108);
             draw_text_at_cursor(buf);
         } else if (w->sub == 8) {
             /* Picking a movie: the movies' names. */
@@ -2291,18 +2319,23 @@ void Shop_DrawMovieList(ShopWork *w) {
             rec = gCollectionLayout[125];
             rec.y += (s16)((w->row - w->rowTop) * 0x18);
             draw_shaded_boxes(&rec, gCollectionFonts, 1, 0xFFFF0000, 0, 0xFFFF0000, 0);
-            draw_collection_layout_spritesF2(&gCollectionLayout[108], gCollectionFonts, 4, -1);
-            strcpy(buf, kShopPlayKey[0]);
+            draw_collection_layout_spritesF2(PROMPT_BOXES(108, 0x82), gCollectionFonts, 4, -1);
+            strcpy(buf, SHOP_TEXT(kShopPlayKey, 7)[0]);
             set_active_font_cursor_xy(0xA2, 0x108);
             draw_text_at_cursor(buf);
-            strcpy(buf, kShopBackKey[0]);
+            strcpy(buf, SHOP_TEXT(kShopBackKey, 12)[0]);
             set_active_font_cursor_xy(0x128, 0x108);
             draw_text_at_cursor(buf);
-            strcpy(buf, kShopPlaying[0]);
-            set_active_font_cursor_xy(0xE0, 0x118);
+#ifdef VERSION_F2_PAL
+            sprintf(buf, gShopTwoTexts, SHOP_TEXT(kShopPlaying, 9)[0], SHOP_TEXT(kShopStopKey, 10)[0]);
+            set_active_font_cursor_xy(0x88, 0x118);
+#else
+            strcpy(buf, SHOP_TEXT(kShopPlaying, 9)[0]);
+            set_active_font_cursor_xy(JP_US(0xE0, 0xC0), 0x118);
             draw_text_at_cursor(buf);
-            strcpy(buf, kShopStopKey[0]);
-            set_active_font_cursor_xy(0x154, 0x118);
+            strcpy(buf, SHOP_TEXT(kShopStopKey, 10)[0]);
+            set_active_font_cursor_xy(JP_US(0x154, 0x134), 0x118);
+#endif
             draw_text_at_cursor(buf);
         }
         break;

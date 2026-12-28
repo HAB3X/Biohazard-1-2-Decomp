@@ -27,8 +27,10 @@
 #include "neptune_shark.h"
 #include "game_items_room_items_decls.h"
 #include "scripts_12_f1_decls.h"
+#include "game_enemies_thanatos_file_types.h"
 
-extern Thing *D_0023C028;
+extern ThanatosMotionRow D_00709500[];     /* his motions, by the number Enemy_StartMotionForSet takes */
+extern Thing *gScriptedThanatosTarget;
 void Enemy_StartMotionForSet(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 void Enemy_RecoverFromHit(Thing *t);
 Obj250L *Effect_SpawnWithCounter(s32 id, Mat44 *m, f32 *ofs, s32 counter);

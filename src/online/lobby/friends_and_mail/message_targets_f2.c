@@ -6,6 +6,7 @@
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
 #include "netwk_f2.h"
@@ -43,7 +44,8 @@ s32 MsgTarget_StepFriendPicker(NetF2Work *w, NetF2Dialog *d) {
         }
         for (i = 0; i < m; i++) {
             if (gFriendTimers[d->top + i].frames <= 0) {
-                FriendCheck_SetNext(&tmp_friend_data[d->top + i], (s8)(d->top + i));
+                FriendCheck_SetNext(F2_WEST(&tmp_friend_data[d->top + i], (void *)tmp_friend_data[d->top + i].name),
+                                    (s8)(d->top + i));
                 return 0;
             }
         }
@@ -54,16 +56,16 @@ s32 MsgTarget_StepFriendPicker(NetF2Work *w, NetF2Dialog *d) {
     if (n != 0) {
         Menu_MoveListCursor(&d->top, &d->sel, n, 7, 0);
     }
-    if (d->count != 0 && input_pressed(0x20) != 0) {
+    if (d->count != 0 && input_pressed(PAD_OK) != 0) {
         d->state++;
         d->step = 0;
         request_bank12_sound_by_event(1);
         strncpy(w->edit.id, tmp_friend_data[d->top + d->sel].id, 8);
         strncpy(w->edit.name, tmp_friend_data[d->top + d->sel].name, 0x10);
-    } else if (input_pressed(0x10) != 0) {
+    } else if (input_pressed(PAD_BACK) != 0) {
         request_bank12_sound_by_event(2);
         return 1;
-    } else if (d->count != 0 && input_pressed(0x200) != 0) {
+    } else if (d->count != 0 && input_pressed(F2_WEST(0x200, 0x20)) != 0) {
         d->state = 3;
         d->step = 0;
         d->sub = 0;

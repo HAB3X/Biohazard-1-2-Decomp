@@ -55,6 +55,18 @@ void Actor_StartMotionOnAllTracks(DrawObjFull *o, MotionSet *ms, s32 motion,
 #include "player_action_one_steps_decls.h"
 #include "world_state.h"
 
+/* Both games. */
+static inline f32 State5f_Add(f32 a, f32 b) {
+    return a + b;
+}
+
+/* Both games. */
+static inline void State5f_VecAdd(Vec3 *a, const Vec3 *b) {
+    a->x += b->x;
+    a->y += b->y;
+    a->z += b->z;
+}
+
 void Effect_RecordHeight(Actor *o);
 
 
@@ -257,6 +269,103 @@ void Player_UseDoor(DrawObjFull *o) {
     }
 }
 
+/* Action one, step 0x5F: plays the door-opening motion at the stand spot, offsets the character's position by the
+   first root travel and applies the inverse scaled travel to the root and hip bones each frame until the motion ends.
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
+void Char_StepOpenDoorFromSpot(DrawObjFull *o) {
+    f32 v[3];
+    f32 d[3];
+    Mat44 m;
+    DoorModelAnim *ma;
+    f32 *r;
+
+    o->moveFlags |= 0xD;
+    o->flags |= 0x10000;
+    o->unk31[1] = 0xFF;
+    if (Char_TakeMotionChange(o)) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        Player_SetHealthClass(o);
+        o->motionKind = 0xA;
+        o->unkD10[0] = 1;
+        Char_SaveStart(o);
+        start_actor_ce8_highbyte_increase(o, 0, gOptionsHalfRate[0] != 0 ? 0xF : 0x1E);
+        o->motionSpeed = 1.0f;
+        Char_StartMotion(o, D_006E78F0[o->doorAction].motion, 0.0f, 0.0f);
+        ma = (DoorModelAnim *)((u8 *)o->model + 0x820);
+        *(Vec3 *)o->pos = *(Vec3 *)o->standPos;
+        o->unk92 = o->standHeading;
+        flCalcTransVelocity(0.0f, *(f32 *)((u8 *)o + 0x1E8), o->moveSum, ma->root);
+        flmatInit((f32 *)&m);
+        Mtx_SetAngles(0, o->unk92, 0, &m);
+        flvecApplyMat33(v, o->moveSum, (f32 *)&m);
+        State5f_VecAdd((Vec3 *)o->pos, (Vec3 *)v);
+        *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
+        o->moveSum[0] *= -1.0f;
+        o->moveSum[1] *= -1.0f;
+        o->moveSum[2] *= -1.0f;
+        ((Vec3 *)&d[0])->x = o->moveSum[0] * (1.0f / o->scale[1]);
+        ((Vec3 *)&d[0])->y = o->moveSum[1] * (1.0f / o->scale[1]);
+        ((Vec3 *)&d[0])->z = o->moveSum[2] * (1.0f / o->scale[1]);
+        r = ma->bones;
+        r[0x11C / 4] += d[0];
+        r = ma->bones;
+        r[0x120 / 4] += d[1];
+        r = ma->bones;
+        r[0x124 / 4] += d[2];
+        r = ma->bones;
+        r[0x70 / 4] += d[0];
+        r = ma->bones;
+        r[0x74 / 4] += d[1];
+        r = ma->bones;
+        r[0x78 / 4] += d[2];
+        o->unk4E4[0] = 0;
+        o->unk4E4[1] = 0;
+        o->unk4E4[2] = 0;
+        break;
+    case 1:
+        if (Motion_PassesFrame(o, 0, D_006E78F0[o->doorAction].frame[(u8)o->motionGroup],
+                o->motionSpeed)) {
+            Actor_StartDoorModelProgram(o, o->doorModel);
+        }
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
+            o->act[2] = 0xFF;
+        }
+        ma = (DoorModelAnim *)((u8 *)o->model + 0x820);
+        o->moveSum[0] += *(f32 *)&o->unk4E4[0];
+        o->moveSum[1] = State5f_Add(o->moveSum[1], *(f32 *)&o->unk4E4[1]);
+        o->moveSum[2] = State5f_Add(o->moveSum[2], *(f32 *)&o->unk4E4[2]);
+        ((Vec3 *)&d[0])->x = o->moveSum[0] * (1.0f / o->scale[1]);
+        ((Vec3 *)&d[0])->y = o->moveSum[1] * (1.0f / o->scale[1]);
+        ((Vec3 *)&d[0])->z = o->moveSum[2] * (1.0f / o->scale[1]);
+        r = ma->bones;
+        r[0x11C / 4] += d[0];
+        r = ma->bones;
+        r[0x120 / 4] += d[1];
+        r = ma->bones;
+        r[0x124 / 4] += d[2];
+        r = ma->bones;
+        r[0x70 / 4] += d[0];
+        r = ma->bones;
+        r[0x74 / 4] += d[1];
+        r = ma->bones;
+        r[0x78 / 4] += d[2];
+        o->unk4E4[0] = 0;
+        o->unk4E4[1] = 0;
+        o->unk4E4[2] = 0;
+        break;
+    case 0xFF:
+        o->unk31[1] = gOptionsHalfRate[0] != 0 ? 0x1E : 0x3C;
+        RETURN_TO_ACTION_ONE_IDLE(o, 10.0f);
+        break;
+    }
+}
+
 /* Action 1's step 0x1B (File 1's step table D_006DED10): the character plays animation 0x204B, which carries it
    sideways, until it has moved 120 game units across; then it plays animation 0x2024, tells the room job waiting for
    it (Job_SendOwnKind4ToStep5) and stands. What the move looks like in the game is not known yet. Walls do not stop it
@@ -316,7 +425,7 @@ void actor_action_one_step1b_root_distance(DrawObjFull *o) {
     case 0xFF:
         /* on our own machine, clear byte 0xFAA of the character (not known yet) */
         if (is_locally_controlled_actor(o) == 1) {
-            FIELD(o, u8, 0xFAA) = 0;
+            FIELD(o, u8, CHR(0xFAA)) = 0;
         }
         RETURN_TO_ACTION_ONE_IDLE(o, 10.0f);
         break;
@@ -620,11 +729,11 @@ void actor_action_one_states21_22_motion(DrawObjFull *o) {
         switch (o->act[1]) {
         case 0x21:
             o->motionKind = 0x12; /* what others see it doing: number 0x12 (not named yet) */
-            FIELD(o, MotRec *, 0xB8C) = D_006DF0A0;
+            FIELD(o, MotRec *, CHR(0xB8C)) = D_006DF0A0;
             break;
         case 0x22:
             o->motionKind = 0x13; /* what others see it doing: number 0x13 (not named yet) */
-            FIELD(o, MotRec *, 0xB8C) = D_006DF0C0;
+            FIELD(o, MotRec *, CHR(0xB8C)) = D_006DF0C0;
             break;
         }
     case 2:
@@ -632,18 +741,19 @@ void actor_action_one_states21_22_motion(DrawObjFull *o) {
         o->motionSpeed = 1.0f; /* animations play at normal speed */
         /* match: (kept this way to rebuild the original exactly) the list's place is read again from the character
            each time, worked out by hand from its address, as the original does. */
-        Char_StartMotion(o, (s16)(*(MotRec **)((s32)o + 0xB8C))->motion, (*(MotRec **)((s32)o + 0xB8C))->start,
-                (*(MotRec **)((s32)o + 0xB8C))->blend);
-        FIELD(o, MotRec *, 0xB8C) += 1;
+        Char_StartMotion(o, (s16)(*(MotRec **)((s32)o + CHR(0xB8C)))->motion,
+                         (*(MotRec **)((s32)o + CHR(0xB8C)))->start,
+                (*(MotRec **)((s32)o + CHR(0xB8C)))->blend);
+        FIELD(o, MotRec *, CHR(0xB8C)) += 1;
         if (o->kind != gGame.playerNo) {
-            FIELD(o, s16, 0xC4E) = 0;
+            FIELD(o, s16, CHR(0xC4E)) = 0;
             o->timer0 = 0;
         }
         break;
     case 3:
         if (o->timer0 != 0) {
             o->timer0--;
-            o->rot[1] += FIELD(o, s16, 0xC4E);
+            o->rot[1] += FIELD(o, s16, CHR(0xC4E));
         }
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
             o->act[2]++; /* on to the next piece */
@@ -651,12 +761,12 @@ void actor_action_one_states21_22_motion(DrawObjFull *o) {
         break;
     case 4:
         if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
-            if ((*(MotRec **)((s32)o + 0xB8C))->motion == 0xFFFF) {
+            if ((*(MotRec **)((s32)o + CHR(0xB8C)))->motion == 0xFFFF) {
                 o->act[2]++; /* on to the next piece */
             } else {
-                Char_StartMotion(o, (s16)(*(MotRec **)((s32)o + 0xB8C))->motion,
-                        (*(MotRec **)((s32)o + 0xB8C))->start, (*(MotRec **)((s32)o + 0xB8C))->blend);
-                FIELD(o, MotRec *, 0xB8C) += 1;
+                Char_StartMotion(o, (s16)(*(MotRec **)((s32)o + CHR(0xB8C)))->motion,
+                        (*(MotRec **)((s32)o + CHR(0xB8C)))->start, (*(MotRec **)((s32)o + CHR(0xB8C)))->blend);
+                FIELD(o, MotRec *, CHR(0xB8C)) += 1;
             }
         }
         break;
@@ -882,6 +992,78 @@ void actor_action_one_step46_motion2018(DrawObjFull *o) {
         break;
     }
 }
+
+#ifdef VERSION_F1
+/* Action 1 sub-action 0x2E, a scripted pick-up: (0) plays the pick-up motion for its height (act[3]; 5 and over
+   only wait), (1) until the frame it takes the item at, (2) waits for the scripted reaction (unkBD0) to clear,
+   telling the others (online only our own player), (3-4) plays the rest of the motion, then stands.
+   Name: worked out from what it does.
+   Games: File 1 only.
+   Versions: Japanese. */
+void Char_StepHoldMotionUntilTold(DrawObjFull *o) {
+    u8 cond = o->condition;
+
+    if (o->status & 8) {
+        cond = 3;
+    }
+    o->moveFlags |= 0xC;
+    o->noHitTimer = 0xFF;
+    if (Char_TakeMotionChange(o)) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        o->motionKind = 0xF0;
+        o->unkD10[0] = 1;
+        Char_SaveStart(o);
+        o->motionSpeed = 1.0f;
+        if (o->act[3] > 4) {
+            o->act[2] = 10;
+            break;
+        }
+        or_primary_motion_track_flags_82(o);
+        Char_StartMotion(o, D_006E77E0[o->act[3]], 0.0f, 10.0f);
+        break;
+    case 1:
+        if (!(o->motionTracks[0].frame < D_006E76F0[(u8)o->motionGroup][cond][o->act[3]])) {
+            o->act[2]++;
+        }
+        Actor_AdvanceMotionTracks(o, o->motionSpeed);
+        break;
+    case 2:
+        if (is_session_submode_1_or_2() == 1) {
+            if (o->kind == gGame.playerNo && o->unkBD0 == 0) {
+                o->act[2]++;
+                Char_SendUpdate(o, 1);
+            }
+        } else if (o->unkBD0 == 0) {
+            o->act[2]++;
+            Char_SendUpdate(o, 1);
+        }
+        break;
+    case 3:
+        o->act[2]++;
+        or_primary_motion_track_flags_82(o);
+        Char_StartMotion(o, D_006E77E0[o->act[3]], D_006E76F0[(u8)o->motionGroup][cond][o->act[3]], 10.0f);
+    case 4:
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed)) {
+            o->act[2] = 0xFF;
+        }
+        break;
+    case 10:
+        if (o->unkBD0 == 0) {
+            o->act[2] = 0xFF;
+        }
+        Actor_AdvanceMotionTracks(o, o->motionSpeed);
+        break;
+    case 0xFF:
+    default:
+        RETURN_TO_ACTION_ONE_IDLE(o, 10.0f);
+        break;
+    }
+}
+#endif
 
 /* Action 1's step 0x31 (both games' step tables): the character plays the start of animation 0x2017 (others see
    motion kind 0x19, not named yet) and stands again once the animation reaches its 18th animation frame (or ends
@@ -1160,7 +1342,7 @@ void actor_action_one_states48_49_direct(DrawObjFull *o) {
     case 2:
         if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
             if (o->motionTracks[0].restart == 0) {
-                FIELD(o, u8, 0xFB8)++;
+                FIELD(o, u8, CHR(0xFB8))++;
             }
         }
         break;
@@ -1720,94 +1902,6 @@ void Net_SendFlagWord(s32 row, s32 bit, s32 on, s32 col) {
 
    Games: File 1 only.
    Versions: Japanese. */
-#ifdef NON_MATCHING /* not matching: 105 instructions differ (original: 258) */
-void Net_RecvFlagMsg(u8 *m) {
-    s32 i;
-    u8 *b;
-
-    if (is_session_submode_1_or_2() == 0) {
-        return;
-    }
-    switch (m[0]) {
-    case 0:
-        if (m[6] != 0) {
-            gEventFlagOwners[*(u16 *)&m[4]] = m[2] + 1;
-            EvFlag_Set(*(u16 *)&m[4]);
-            return;
-        }
-        EvFlag_Clear(*(u16 *)&m[4]);
-        break;
-    case 1:
-        if (m[6] != 0) {
-            FlagWord_Set(m[4], m[5], m[7]);
-            if (m[7] == 2) {
-                Switch_PlayByFlag(m[4], m[5]);
-            }
-        } else {
-            FlagWord_Clear(m[4], m[5], m[7]);
-        }
-        break;
-    case 2:
-        b = m + 4;
-        if (is_session_up() == 0) {
-            break;
-        }
-        if (b[1] != 0) {
-            if (gClaimHolders[b[0]] == 0xFF || gClaimHolders[b[0]] == m[2]) {
-                gClaimHolders[b[0]] = m[2];
-                D_0048AE50[b[0]] = *(s16 *)&b[2];
-                route_claim_slot_owner_timer_update(b[0], m[2], 0, *(s16 *)&b[2]);
-            } else {
-                route_claim_slot_owner_timer_update(b[0], m[2], 1, *(s16 *)&b[2]);
-            }
-        } else if (gClaimHolders[b[0]] == m[2] && D_0048AE50[b[0]] == *(s16 *)&b[2]) {
-            gClaimHolders[b[0]] = 0xFF;
-            D_0048AE50[b[0]] = -1;
-            route_claim_slot_owner_timer_update(b[0], 0xFF, 0, -1);
-        }
-        break;
-    case 3:
-        b = m + 4;
-        if (m[6] != 0) {
-            if (gGame.playerNo == b[1] && gClaimCounts[b[0]] == *(s16 *)&b[4]) {
-                gClaimTimes[b[0]] = 0;
-            }
-        } else if (is_session_up() == 0) {
-            if (gGame.playerNo == b[1] && gClaimCounts[b[0]] != *(s16 *)&b[4]) {
-                Claim_RequestOrRelease(b[0], 0, 0);
-                break;
-            }
-            gClaimHolders[b[0]] = b[1];
-            D_0048AE50[b[0]] = *(s16 *)&b[4];
-        }
-        break;
-    case 4:
-        for (i = 0; i < m[4]; i++) {
-            RoomCounter_Decrease(m[8 + i * 4], m[9 + i * 4], *(s16 *)&m[0xA + i * 4]);
-        }
-        break;
-    case 5:
-        if (is_session_up() != 0) {
-            invalidate_registry_owner(m[2]);
-        }
-        break;
-    case 6:
-        gNetMsg[m[4]][0x5E] = m[5];
-        break;
-    case 7:
-        Door_SetLockedAndBindPose(m[4], m[5], m[6]);
-        break;
-    case 9:
-        Item_RunRemoteOperation(*(u16 *)&m[4], m[6], m[7], (f32 *)(m + 8));
-        break;
-    case 10:
-        D_0048BE24[m[2]][m[5]] = m[4];
-        D_0048BE28[m[2]][m[5]] = m[6];
-        D_0048BE2C[m[2]][m[5]] = *(u16 *)&m[8];
-        break;
-    }
-}
-#endif
 
 /* Answers who holds claim i (a lock one player takes on a room-script interaction, gClaimHolders; not a room mark):
    0 our player holds it (online only when our claim is the latest: its request count, gClaimCounts, equals the count

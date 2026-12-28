@@ -29,7 +29,7 @@ void func_005C3950(DrawObjFull *o, s32 a);
    Out, mode 0: 1 when the player backed out (the question is over), 0 while it is still up.
    Out, mode 1: always 1; the item has been taken.
 
-   It keeps two bytes in gGame.unkB4 (not named yet): [0] the question's stage, [1] which take sound to play.
+   It keeps two bytes in gGame: pickUpStep, the question's stage, and pickUpAnswer, which take sound to play.
    File 1's copy is in menu_sprite_packets_f1.c; it differs only in where those two bytes are kept.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -43,10 +43,10 @@ s32 update_item_prompt(DrawObjFull *o, s32 mode) {
     case 0:
         /* A call to an empty function (it has no name yet); the game still makes it. */
         func_005C3950(o, 0);
-        /* gGame.unkB4[0] is the question's stage. While it is under 2, the player's own buttons count: the cancel
+        /* gGame.pickUpStep is the question's stage. While it is under 2, the player's own buttons count: the cancel
            button (the same button as "run"), pressed without the confirm button, backs out. Backing out tells the
            other players, by network message 2, that this item is free again. */
-        if (gGame.unkB4[0] < 2) {
+        if (gGame.pickUpStep < 2) {
             flags = o->ctrl.pressed;
             if (!(flags & CTRL_CONFIRM)) {
                 if (flags & CTRL_RUN) {
@@ -64,9 +64,9 @@ s32 update_item_prompt(DrawObjFull *o, s32 mode) {
         }
         break;
     case 1:
-        /* A sound for the take: sound 5 when gGame.unkB4[1] is 1, else sound 8 (what each sounds like is not
+        /* A sound for the take: sound 5 when gGame.pickUpAnswer is 1, else sound 8 (what each sounds like is not
            known yet). */
-        if (gGame.unkB4[1] == 1) {
+        if (gGame.pickUpAnswer == 1) {
             play_bank_sound_default(5, 0);
         } else {
             play_bank_sound_default(8, 0);
@@ -81,7 +81,7 @@ s32 update_item_prompt(DrawObjFull *o, s32 mode) {
             clear_answer_and_send_item_message(o, 2, item);
         }
         clear_answer_and_send_item_message(o, 2, o->pickUpItem);
-        gGame.unkB4[0] = 0;
+        gGame.pickUpStep = 0;
         return 1;
     }
     return 0;

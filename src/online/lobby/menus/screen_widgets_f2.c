@@ -58,10 +58,10 @@ void ServerMessageBox_Run(u8 *w) {
         /* Step 0: open the box with the best text there is and wait 17 frames (about half a second). */
         m->step++;
         m->timer = 0x10;
-        if ((s8)w[0x66B0] != 0) {
-            create_modal_for_tagged_text(0x14, w + 0x66B0);
-        } else if ((s8)w[0x4E3C] != 0) {
-            create_modal_for_tagged_text(0x14, w + 0x4E3C);
+        if ((s8)w[F2_WEST(0x66B0, 0x5194)] != 0) {
+            create_modal_for_tagged_text(0x14, w + F2_WEST(0x66B0, 0x5194));
+        } else if ((s8)w[F2_WEST(0x4E3C, 0x4096)] != 0) {
+            create_modal_for_tagged_text(0x14, w + F2_WEST(0x4E3C, 0x4096));
         } else {
             create_predefined_modal_text_callback(-0x70);
         }
@@ -83,7 +83,7 @@ void ServerMessageBox_Run(u8 *w) {
         }
         ui_draw_set_size(0x14);
         ui_draw_set_color(0x15);
-        draw_lobby_text(0xDC, 0x160, 2, *D_005DCDE4[0]);
+        draw_lobby_text(F2_WEST(0xDC, 0xE1), 0x160, 2, *D_005DCDE4[0]);
         break;
     case 3:
         /* Step 3: a 9-frame wait (8 down to below 0) for the box to close, then end the task. */
@@ -102,11 +102,18 @@ void ServerMessageBox_Run(u8 *w) {
    Games: File 2 only.
    Versions: Japanese. */
 void PlazaSettings_TakeChanged(NetResult res) {
+#if defined(NETFRONT_REGIONAL)
+    /* the US and PAL discs do not compare the tables first */
+    memset(f2_D_006354A0, 0, 0xC);
+    f2_D_006354A0[0] = 1;
+    cnLBS_Get_ServerMessage(gNetFrontServerMessage);
+#else
     if (PlazaTable_IsChanged() != 0) {
         memset(f2_D_006354A0, 0, 0xC);
         f2_D_006354A0[0] = 1;
         cnLBS_Get_ServerMessage(gNetFrontServerMessage);
     }
+#endif
 }
 
 /* Widget callback for one of the two cursor pictures of a yes/no box: it sits beside the answer chosen (the box's
@@ -166,7 +173,7 @@ void draw_yes_no_cursor(NetWidget *w) {
 void spawn_clock_widget(void) {
     NetWidget *widget;
 
-    widget = allocate_first_free_overlay_callback();
+    widget = (NetWidget *)allocate_first_free_overlay_callback();
     if (widget != NULL) {
         widget->inUse = 1;
         widget->task = clock_widget_cb;
@@ -279,7 +286,7 @@ void Widget_DrawDisplayList(NetWidget *w) {
 void ui_alloc_render_record(s32 target, s8 channel) {
     NetWidget *widget;
 
-    widget = allocate_first_free_overlay_callback();
+    widget = (NetWidget *)allocate_first_free_overlay_callback();
     if (widget != NULL) {
         widget->inUse = 1;
         widget->drawn = 0;
@@ -316,7 +323,7 @@ void create_two_modal_choice_cursor_callbacks(s32 owner, s32 kind, s32 obj) {
 
     D_0062E66F[0] = 0;
     /* The first picture. */
-    w = allocate_first_free_overlay_callback();
+    w = (NetWidget *)allocate_first_free_overlay_callback();
     if (w != NULL) {
         w->inUse = 1;
         w->unk30 = 0;
@@ -333,7 +340,7 @@ void create_two_modal_choice_cursor_callbacks(s32 owner, s32 kind, s32 obj) {
         w->unk10 = (void *)obj;
         w->task = draw_yes_no_cursor;
         /* The second, blinking picture. */
-        w = allocate_first_free_overlay_callback();
+        w = (NetWidget *)allocate_first_free_overlay_callback();
         if (w != NULL) {
             w->inUse = 1;
             w->unk30 = 0;
@@ -367,7 +374,7 @@ void spawn_message_widget_with_data(s32 id, s32 arg, void *data) {
     D_0062E66F[0] = 0;
     gModalCloseId[0] = -1;
     D_0062E66E[0] = 1;
-    w = allocate_first_free_overlay_callback();
+    w = (NetWidget *)allocate_first_free_overlay_callback();
     if (w != NULL) {
         w->inUse = 1;
         w->unk30 = 0;

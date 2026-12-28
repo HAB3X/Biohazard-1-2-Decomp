@@ -86,9 +86,9 @@ typedef struct {
     StepVec3 curRoot;
     u8 pad508[0x524 - 0x508];
     u8 layerCount;
-    u8 pad525[0xBC8 - 0x525];
+    u8 pad525[CHR(0xBC8) - 0x525];
     s16 angA;
-    u8 padBCA[0xCD4 - 0xBCA];
+    u8 padBCA[CHR(0xCD4) - 0xBCA];
     s16 angB;
 } DirPoseActor;
 
@@ -103,9 +103,9 @@ typedef struct {
     s16 timer;
     u8 pad14[0x54F - 0x14];
     u8 motionKind;
-    u8 pad550[0xCDD - 0x550];
+    u8 pad550[CHR(0xCDD) - 0x550];
     s8 cdd;
-    u8 padCDE[0xF78 - 0xCDE];
+    u8 padCDE[CHR(0xF78) - CHR(0xCDE)];
     u32 pressedBtns;      /* 0xF78: buttons pressed this frame (ctrl.pressed) */
     u8 padF7C[4];
     u32 heldBtns;         /* 0xF80: buttons held (ctrl.cur) */

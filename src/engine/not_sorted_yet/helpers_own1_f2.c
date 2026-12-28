@@ -408,8 +408,13 @@ void unlock_collection_entry(EntryRecord *r);
    Games: File 2 only.
    Versions: Japanese. */
 void Results_AddToSystemSave(u8 block) {
+#if defined(VERSION_F2_US) || defined(VERSION_F2_PAL)  /* match: this order sets the registers. */
+    s32 i;
+    DrawObjFull *p;
+#else
     DrawObjFull *p;
     s32 i;
+#endif
     GameState *g = &gGame;
     SystemSave *save = &gSystemSave;
     ScoreRecords *rec = &gScoreRecords;
@@ -722,6 +727,9 @@ s32 Score_CalcTotalF2(u8 k) {
     if (!(flFraction(total) < 0.5f)) {
         score++;
     }
+#ifdef VERSION_F2_PAL
+    score = FROM_0_TO(score, 99999999);
+#endif
     return score;
 }
 
@@ -788,6 +796,9 @@ s32 Score_CalcScenarioF2(u8 k) {
     if (!(flFraction(total) < 0.5f)) {
         score++;
     }
+#ifdef VERSION_F2_PAL
+    score = FROM_0_TO(score, 99999999);
+#endif
     return score;
 }
 
@@ -1164,6 +1175,12 @@ typedef struct {
 
 #define REC(at, member) (save->player1[at].member | save->player0.stage[at].member)
 
+#ifdef VERSION_F2_PAL
+#define MY_CHARACTER gPlayers[gGame.playerNo].unkB98
+#else
+#define MY_CHARACTER (*(u8 *)(u32)&gPlayers[gGame.playerNo].unkB98)
+#endif
+
 /* Checks every COLLECTION unlock and marks the ones now earned; you then find them new in the COLLECTION. Each entry
    of each unlock list (the table D_0035DA40) starts with a number that says how its conditions count (0: every
    condition must hold, else any one), then its conditions, one 4-byte number each: the condition's kind, then two
@@ -1386,7 +1403,7 @@ void Unlocks_CheckAll(SystemSave *sys) {
                     }
                     break;
                 case 16:
-                    if (a == *(u8 *)(u32)&gPlayers[gGame.playerNo].unkB98 && gScoreRecords.cleared != 0) {
+                    if (a == MY_CHARACTER && gScoreRecords.cleared != 0) {
                         ok = 1;
                     }
                     break;
@@ -1396,7 +1413,7 @@ void Unlocks_CheckAll(SystemSave *sys) {
                     }
                     break;
                 case 18:
-                    if (a == *(u8 *)(u32)&gPlayers[gGame.playerNo].unkB98 && gBootInfo.file == b &&
+                    if (a == MY_CHARACTER && gBootInfo.file == b &&
                         gScoreRecords.cleared != 0) {
                         ok = 1;
                     }

@@ -210,6 +210,11 @@ s32 validate_single_picture_tim2_header(Tim2File *tim) {
     u32 fmt;
 
     if (tim->magic[0] != 'T' || tim->magic[1] != 'I' || tim->magic[2] != 'M' || tim->magic[3] != '2') {
+#ifdef VERSION_F2_PAL
+        if (tim->magic[0] == 'C' && tim->magic[1] == 'L' && tim->magic[2] == 'T' && tim->magic[3] == '2') {
+            return 0;       /* a file with only a palette */
+        }
+#endif
         return 0;
     }
     fmt = tim->format;
@@ -299,8 +304,12 @@ u8 *locate_tim2_mip_pixels(Tim2File *tim, s32 index, s32 mip) {
     if (picture[0x11] > 1) { /* byte 0x11 of the picture header is its level count (Tim2Picture.mipmaps) */
         n = picture[0x11];
         for (i = 0, k = n - 1; i < k; i++) {
+#ifdef VERSION_F2_PAL
+            sizes[i] = (u8 *)((i << 2) + (u32)picture + sizeof(Tim2Picture) + (u32)&((Tim2MipHeader *)0)->sizes);
+#else
             /* Where level i's size is kept: 16 bytes into the mipmap header, 4 bytes a level. */
             sizes[i] = (u8 *)((u32)data + (i << 2) + (u32)&((Tim2MipHeader *)0)->sizes);
+#endif
         }
         if (n < 5) {
             mipHeaderSize = 0x20;

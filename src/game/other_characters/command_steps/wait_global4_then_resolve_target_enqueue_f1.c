@@ -13,7 +13,7 @@ typedef struct {
     u8 pad[0xABC];
     Vec3 saved;
     s32 savedYaw;
-    u8 padAC8[0xFB7 - 0xAC8 - 4];
+    u8 padAC8[CHR(0xFB7) - 0xAC8 - 4];
     u8 mode;
     s8 sub;
     u8 padFB9[0x1124 - 0xFB9];
@@ -35,7 +35,7 @@ extern u8 D_0070C180[];
 void wait_global4_then_resolve_target_enqueue(Thing *t) {
     WaitGoalView *g = (WaitGoalView *)t;
 
-    if (!(FIELD(t, s32, 0xBA0) & 0x80000)) {
+    if (!(FIELD(t, s32, CHR(0xBA0)) & 0x80000)) {
         if (g->mode != 0) {
             t->act[0] = 0;
             t->act[1] = 0;

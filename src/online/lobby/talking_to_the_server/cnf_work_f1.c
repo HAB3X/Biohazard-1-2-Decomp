@@ -252,8 +252,8 @@ s32 NetFile_RunScreen(void) {
             break;
         case 1:
             net_common_w.step++;
-            net_common_w.unk14 = file[0xC76];
-            memcpy(net_common_w.unk23, &file[0xC77], 5);
+            net_common_w.unk14 = file[F1_US(0xC76, 0xE06)];
+            memcpy(net_common_w.unk23, &file[F1_US(0xC77, 0xE07)], 5);
             break;
         case -1:
             result = -1;
@@ -282,13 +282,13 @@ s32 NetFile_RunScreen(void) {
         Ncm_mssage_disp_req(0x35);
         switch (net_common_w.cursor) {
         case 0:
-            Ncm_mssage_disp_req(0x98);
+            Ncm_mssage_disp_req(NET_MSG(0x98));
             break;
         case -255:
             Ncm_mssage_disp_req(4);
             break;
         default:
-            Ncm_mssage_disp_req(0x97);
+            Ncm_mssage_disp_req(NET_MSG(0x97));
             break;
         }
         Ncm_menu_disp_req(4);
@@ -383,8 +383,8 @@ s32 NetFile_RunScreen(void) {
             break;
         case 1:
             net_common_w.step++;
-            net_common_w.unk14 = file[0xC76];
-            memcpy(net_common_w.unk23, &file[0xC77], 5);
+            net_common_w.unk14 = file[F1_US(0xC76, 0xE06)];
+            memcpy(net_common_w.unk23, &file[F1_US(0xC77, 0xE07)], 5);
             break;
         case -1:
             if (net_common_w.sub == 0x2F) {

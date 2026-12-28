@@ -46,4 +46,6 @@ s32 addr;
 } HostEntry;
 extern HostEntry gNetHostCache[8];
 
+int prot_02(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s16 *retries, s16 *retries2, s8 *err);
+
 #endif

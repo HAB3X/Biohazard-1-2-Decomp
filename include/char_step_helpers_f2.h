@@ -2,7 +2,8 @@
 #ifndef CHAR_STEP_HELPERS_F2_H
 #define CHAR_STEP_HELPERS_F2_H
 
-/* What nearly every step of a character in File 2 does: starting a step, standing again, easing over to a spot. */
+/* What nearly every step of a character in File 2 does: starting a step, standing again, easing over to a spot.
+   grabbed.h has start_step and stand_again for the files of both games. */
 
 #include "common.h"
 #include "options.h"
@@ -32,32 +33,34 @@ s32 flCalcTransVelocity(f32, f32, f32 *, FlBone *);
 void interpolate_position_smooth(f32 *, f32 *, f32 *, f32, f32);
 void Angle_Ease(s16 *, s16 *, s16 *, f32, f32);
 
-/* Lets the character stand again, its motion blended in over so many frames.
+#define MOTION_STAND 0x2050     /* the standing animation */
+
+/* Lets the character stand again (action 1, moving about), the standing animation blended in over `blend` frames.
    Games: Both games.
    Versions: Japanese. */
 static inline void stand_again(DrawObjFull *o, f32 blend) {
-    ActorF2 *a = (ActorF2 *)o;
-
-    a->motionKind = 0;
-    o->actionFlags &= ~1;
-    a->act[0] = 1;
-    a->act[1] = 0;
-    a->act[2] = 1;
-    a->act[3] = 0;
+    o->motionKind = 0;
+    o->actionFlags &= ~1; /* it is no longer tilting to the ground */
+    o->act[0] = 1;
+    o->act[1] = 0;
+    o->act[2] = 1;
+    o->act[3] = 0;
     Char_SaveStart(o);
-    Char_StartMotion(o, 0x2050, 0.0f, blend);
+    Char_StartMotion(o, MOTION_STAND, 0.0f, blend);
     Actor_SetTrackRestartMarks(o);
 }
 
-/* Clears the motion's own movement of this frame.
-   File 2 only. */
+/* Stops the animation from moving the character this frame: clears the move of its root bone.
+   Games: Both games.
+   Versions: Japanese. */
 static inline void stop_root(DrawObjFull *o) {
     o->rootMove[0] = 0.0f;
     o->rootMove[1] = 0.0f;
     o->rootMove[2] = 0.0f;
 }
 
-/* How a step blends in from walking: over 16 frames in danger, else over 8.
+/* How a step's animation blends in from walking: over 16 frames in danger, else over 8. The number is negative, which
+   asks for the game's other way to blend (it sets flag 0x10 of the motion track; what that changes is not known).
    File 2 only. */
 static inline f32 Char_GetBlendByCondition(DrawObjFull *o) {
     if (o->condition == CONDITION_DANGER) {
@@ -66,7 +69,7 @@ static inline f32 Char_GetBlendByCondition(DrawObjFull *o) {
     return -8.0f;
 }
 
-/* Starts a step of an action.
+/* Starts a step of an action from its first part, and notes where the character stands as it begins.
    Games: Both games.
    Versions: Japanese. */
 static inline void start_step(DrawObjFull *o, s32 action, s32 step) {
@@ -77,12 +80,17 @@ static inline void start_step(DrawObjFull *o, s32 action, s32 step) {
     Char_SaveStart(o);
 }
 
-/* Begins to ease over from here to the goal (moveStart, moveHeading).
+/* How long a character takes to ease over to a goal, in frames: a third of a second. */
+#define EASE_FRAMES (gOptions.halfRate ? 10 : 20)
+
+/* Begins to ease over from here to the goal. While a character eases over, moveStart and moveHeading hold the goal,
+   moveSum and easeHeading hold where it began, and timer3 the frames left. (Going through a door uses the same members
+   for other things, and is where their names come from.)
    File 2 only. */
 static inline void start_ease(DrawObjFull *o) {
     *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
     o->easeHeading = o->rot[1];
-    o->timer3 = gOptions.halfRate ? 10 : 20;
+    o->timer3 = EASE_FRAMES;
 }
 
 /* Puts the character at the goal.
@@ -95,13 +103,13 @@ static inline void place_at_goal(DrawObjFull *o) {
 /* Eases the character on to the goal, a frame a call; at the last one it stands there.
    File 2 only. */
 static inline void ease_to_goal(DrawObjFull *o) {
-    f32 nf;
+    f32 frames;
 
     if (o->timer3 != 0) {
-        nf = gOptions.halfRate ? 10 : 20;
+        frames = EASE_FRAMES;
         o->timer3--;
-        interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, nf - (f32)o->timer3, nf);
-        Angle_Ease(&o->rot[1], &o->easeHeading, &o->moveHeading, nf - (f32)o->timer3, nf);
+        interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, frames - (f32)o->timer3, frames);
+        Angle_Ease(&o->rot[1], &o->easeHeading, &o->moveHeading, frames - (f32)o->timer3, frames);
         stop_root(o);
         if (o->timer3 == 0) {
             place_at_goal(o);
@@ -118,10 +126,12 @@ static inline void goal_from_spot(DrawObjFull *o) {
     o->moveHeading = o->standHeading;
 }
 
-/* Moves the goal by `v`, which is given ahead of the character as it is to stand there.
+/* Moves the goal by `v`, a distance given as the character will face at the goal (z is ahead of it). `v` itself is
+   turned to the room's directions on the way, so the caller cannot use it again.
    File 2 only. */
 static inline void add_to_goal(DrawObjFull *o, f32 *v) {
     flvecRotY(v, kGpTwoPi * (f32)(s32)(u16)o->moveHeading / 65536.0f);
+    /* match: added as points; as arrays Char_WalkToSpotAndWaitThere is 6 instructions too long. */
     ((Vec3 *)o->moveStart)->x += ((Vec3 *)v)->x;
     ((Vec3 *)o->moveStart)->y += ((Vec3 *)v)->y;
     ((Vec3 *)o->moveStart)->z += ((Vec3 *)v)->z;

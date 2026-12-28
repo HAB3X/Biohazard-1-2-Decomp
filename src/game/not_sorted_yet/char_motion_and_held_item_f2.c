@@ -4,7 +4,7 @@
    item shown in the hand, the hit softened on Easy or by the charm, and whether an enemy may still pick a character.
    Words: a character's action is four small numbers (act[0] the action, act[1] its step, docs/VALUES.md, "Player
    actions"): action 1 is the normal actions (standing, walking, using things), action 3 the hurt action (being hit,
-   knocked down), action 4 the dead action. In File 2, func_0059CC00 runs action 3 and Char_RunDeathAction action 4;
+   knocked down), action 4 the dead action. In File 2, Char_RunHurtStep runs action 3 and Char_RunDeathAction action 4;
    neither is turned into C yet. A "motion kind" is the short code others read to see what a character is doing
    (docs/VALUES.md, "Motion kinds").
    Games: File 2 only.
@@ -145,7 +145,7 @@ void Char_EndSlot7Job(Thing *o) {
 
 /* Kills a character at once: on its first frame it sets health to 0, sets two status marks (0x210000 and 0x40; not
    named yet), drops everything it holds, starts action 4 (dead) with its motion kind set to 0xA0 ("dying", what
-   others see), and, online, sends the change to the other players' machines. File 2's hurt action (func_0059CC00)
+   others see), and, online, sends the change to the other players' machines. File 2's hurt action (Char_RunHurtStep)
    runs it each frame while this step lasts.
    Name: worked out from what it does.
    Games: File 2 only.
@@ -174,7 +174,7 @@ void Char_KillAndDropItems(DrawObjFull *o) {
 }
 
 /* Runs the step of a character that is hit (Char_StepStruckF2) and nothing else; the second number is passed but
-   never read. File 2's hurt action (func_0059CC00) calls it. Its name says "set model", which it does not do: the
+   never read. File 2's hurt action (Char_RunHurtStep) calls it. Its name says "set model", which it does not do: the
    name stays until a rename batch (proposed: Char_StepStruckOnly).
    Name: worked out from what it does.
    Games: File 2 only.
@@ -431,7 +431,7 @@ void Char_RunActionOneChecks(ActorD *a) {
 
 /* Tells an enemy whether a character can still be picked as its target: 0 when the character has status mark 0x400
    or 8 (two states not named yet), is out of the game, or has motion kind 65 (0x41, not named yet); otherwise 1. A
-   File 2 routine not yet turned into C (func_006B3030) asks it.
+   File 2 routine not yet turned into C (Enemy_StepShootAtPlayer) asks it.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

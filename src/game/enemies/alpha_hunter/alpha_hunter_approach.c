@@ -73,7 +73,7 @@ void AlphaHunter_ApproachTarget(Thing *t) {
             AlphaHunter_ClearAim(t);
             break;
         }
-        Actor_AdvanceMotionTracks(t, 1.0f); /* move the animation on by one frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f); /* move the animation on by one frame */
         Enemy_UpdateChaseGoal(t, 1);
         AlphaHunter_TurnTowardPoint(t, t->goalPos, 0x200);
         AlphaHunter_AimBodyAtTarget(t, 1);
@@ -94,7 +94,7 @@ void AlphaHunter_ApproachTarget(Thing *t) {
         }
         break;
     case 2:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2] = 1;
             t->rot[1] = t->rot[1] - 0x8000;
             AlphaHunter_ChangeMotionNoBlend(t, 3);
@@ -140,10 +140,10 @@ void AlphaHunter_AppearAfterDelay(Thing *t) {
             t->unkC2B = 0;
             Enemy_SendChangedMessage(t, 0x32);
         }
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, 0.0f); /* speed 0: hold the animation on its frame */
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f); /* speed 0: hold the animation on its frame */
         frames = t->timer1 - 1;
         t->timer1 = frames;
         if ((s16)frames <= 0) {
@@ -168,7 +168,7 @@ void AlphaHunter_AppearAfterDelay(Thing *t) {
         if ((s16)frames <= 0) {
             t->act[2]++; /* on to the next piece */
         }
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2] = 5;
             t->parts[1] = 0;
             FADE_MODE(t) = -1;
@@ -182,7 +182,7 @@ void AlphaHunter_AppearAfterDelay(Thing *t) {
         } else {
             FADE_ALPHA(t) = 0;
         }
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++; /* on to the next piece */
             t->parts[1] = 0;
             FADE_MODE(t) = -1;
@@ -192,7 +192,7 @@ void AlphaHunter_AppearAfterDelay(Thing *t) {
         }
         break;
     case 5:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             AlphaHunter_StartIdleOrRoam(t);
         }
         break;

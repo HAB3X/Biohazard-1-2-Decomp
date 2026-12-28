@@ -80,7 +80,7 @@ s32 Item_UsePickedSlot(ActorF2 *o, u8 *slot) {
             if (Char_IsBusyForItem(o) != 0) {
                 return 1;
             }
-            if (func_0061FFC0(o, s->itemC8F) != 0) {
+            if (Char_StartItemStep(o, s->itemC8F) != 0) {
                 if (is_locally_controlled_actor(o) == 1) {
                     ItemMenu_CloseStatus();
                 }

@@ -38,7 +38,7 @@
 #include "game_enemies_common_update_f2_decls.h"
 #include "enemy_messages_f2_externs.h"
 #include "enums/actor_type.h"
-void func_006F04C0(ActorF2 *a, u8 *out);
+#include "enemy_pack_interest_f2.h"
 
 void EnemySet_ClearFollowFlag(u8 *w);
 
@@ -537,7 +537,7 @@ ActorF2 *Enemy_ApplyPlaceValueMsg58(NetRecord *rec, u8 *src) {
 
 /* Message 59, write: puts the enemy's position and heading in its set and the message. The message also gets its goal
    (where it is heading), timer, first two action numbers, two bytes not known yet (unkCB7, unk1F2) and its route node
-   (a point on the paths it walks, written by func_006F04C0).
+   (a point on the paths it walks, written by Enemy_PackTopInterests).
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
@@ -558,7 +558,7 @@ void Enemy_WriteRouteMsg59(ActorF2 *a, NetRecord *rec) {
     D_00760619[0] = a->act[1];
     D_0076061A[0] = a->unkCB7;
     D_0076061B[0] = a->unk1F2;
-    func_006F04C0(a, D_0076061C);
+    Enemy_PackTopInterests((InterestedEnemy *)a, (u16 *)D_0076061C);
 }
 
 /* Message 60, write: puts the enemy's position and heading in its set and the message, with its two action numbers and
@@ -577,7 +577,7 @@ void Enemy_WritePlaceActionMsg60(ActorF2 *a, NetRecord *rec) {
     *(s16 *)D_0071A00C = a->rot[1];
     D_00760610[0] = a->act[0];
     D_00760611[0] = a->act[1];
-    func_006F04C0(a, D_00760612);
+    Enemy_PackTopInterests((InterestedEnemy *)a, (u16 *)D_00760612);
     if (a->kind == 0x2B) {
         D_0071A00E[0] = ((ActorAltF2 *)a)->unkD6E;
     }

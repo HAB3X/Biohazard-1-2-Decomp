@@ -136,7 +136,7 @@ void Enemy41_Start(ActorF2 *o) {
         o->noHitTimer = 0xFF;
         o->contactFlags |= 1;
         o->enemyFlags |= 0x201;
-        func_00701F10((Thing *)o, 10, 0, 328.0f, 10.0f);
+        Enemy41_StartMotion((Thing *)o, 10, 0, 328.0f, 10.0f);
         Actor_ClearTrackRestartMarks(o);
         return;
     }
@@ -150,7 +150,7 @@ void Enemy41_Start(ActorF2 *o) {
         o->noHitTimer = 0xFF;
         o->visible = 1;
         o->castsShadow = 1;
-        func_00701F10((Thing *)o, 0, 0, 0.0f, 0.0f);
+        Enemy41_StartMotion((Thing *)o, 0, 0, 0.0f, 0.0f);
         break;
     case 2:
         o->act[0] = 9;
@@ -182,7 +182,7 @@ void Enemy41_Start(ActorF2 *o) {
         o->moveFlags = 0xF;
         o->noHitTimer = 0xFF;
         o->timer1 = (s16)gEnemySetsStartDelay[o->set].v * 60 / gFrameStep;
-        func_00701F10((Thing *)o, 0, 0, 0.0f, 0.0f);
+        Enemy41_StartMotion((Thing *)o, 0, 0, 0.0f, 0.0f);
         break;
     case 0:
     default:
@@ -193,7 +193,7 @@ void Enemy41_Start(ActorF2 *o) {
         o->moveFlags = 0xF;
         o->noHitTimer = 0xFF;
         o->unkC55 = 1;
-        func_00701F10((Thing *)o, 0, 0, 0.0f, 0.0f);
+        Enemy41_StartMotion((Thing *)o, 0, 0, 0.0f, 0.0f);
         break;
     }
     o->moveScale = 1.0f;
@@ -259,7 +259,7 @@ void Enemy41_StartB(ActorF2 *o) {
         o->noHitTimer = 0xFF;
         o->contactFlags |= 1;
         o->enemyFlags |= 0x201;
-        func_00708360((Thing *)o, 10, 0, 328.0f, 10.0f);
+        Enemy41_StartMotionB((Thing *)o, 10, 0, 328.0f, 10.0f);
         Actor_ClearTrackRestartMarks(o);
         return;
     }
@@ -323,7 +323,7 @@ void Enemy41_StartB(ActorF2 *o) {
         o->noHitTimer = 0xFF;
         break;
     }
-    func_00708360((Thing *)o, 0, 0, 0.0f, 0.0f);
+    Enemy41_StartMotionB((Thing *)o, 0, 0, 0.0f, 0.0f);
     o->moveScale = 1.0f;
     o->unkC9C = 0;
     o->motion = -1;

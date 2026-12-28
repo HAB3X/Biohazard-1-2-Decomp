@@ -3,6 +3,7 @@
    Games: File 1 only.
    Versions: Japanese; not in the PAL release. */
 #include "common.h"
+#include "menu_ver.h"
 #include "netwk_lobby_screens.h"
 #include "lobby_rooms_and_floors_f1_decls.h"
 
@@ -51,7 +52,7 @@ s32 PagedList_Scroll(u8 *source, PagedList *list) {
         break;
     case 1:
         /* Cancel: close the list with a sound. */
-        if (input_pressed(0x10) != 0) {
+        if (input_pressed(PAD_BACK) != 0) {
             list->unk0 = 0;
             list->step = 0;
             list->unk2 = 0;

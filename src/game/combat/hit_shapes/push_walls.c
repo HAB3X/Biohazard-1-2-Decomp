@@ -3,9 +3,9 @@
 
    The game has room for one such wall (gPushWalls) and uses it for one kind only, kind 0. The Queen Leech turns it on
    when it starts (set_push_wall) and off when it dies or leaves (clear_push_wall). While it is on, run_push_wall (once
-   a frame, from the frame's update in actor_pushing.c) calls push_players_behind_wall, which moves any player with y
-   below -870 whose z is past the point 200 units before the leech's z back to that point. The clear function at the end
-   empties the table when a room is set up. */
+   a frame, from the frame's update in actor_pushing.c) calls push_players_behind_wall, which moves players with y below
+   -870 whose z is past the point 200 units before the leech's z back to that point: offline the players in the room on
+   screen, online only our own. clear_push_walls empties the table when a room is set up. */
 
 #include "common.h"
 #include "options.h"
@@ -56,57 +56,56 @@ void clear_push_wall(s8 kind) {
     }
 }
 
-/* Empties the table of walls (turns every wall off); run when a room is set up. Each game names its own copy
-   differently (both are the same call), so the two are not shared.
-   File 2 only. */
-#ifdef VERSION_F2
-/* File 1's copy of the same call: turns every wall off.
-   File 2 only. */
-void clear_push_walls(void) {
-    memset(gPushWalls, 0, sizeof(gPushWalls));
-}
-#else
-/* File 1's copy of the same call: turns every wall off.
-   File 1 only. */
-void clear_push_walls(void) {
-    memset(gPushWalls, 0, sizeof(gPushWalls));
-}
-#endif
-
-/* Holds the players back from the wall at actor wall->obj: a player with y below -870 is moved to 200 units before
-   the actor's z when it has got past that point. Offline it holds back every player in the room the game is in, online
-   only our own player; each one it moves is marked in unk10A9 (set to 1; what that byte is for is not known).
-   Draft: the registers differ (the original keeps the address of the player's z for the store).
+/* Empties the table of walls (turns every wall off); run when a room is set up.
    Both games. */
-#ifdef NON_MATCHING   /* registers; the original keeps &p->unk38[2] for the store */
+void clear_push_walls(void) {
+    memset(gPushWalls, 0, sizeof(gPushWalls));
+}
+
+/* The wall holds back players whose height (y) is under this, */
+#define PUSH_WALL_Y -870.0f
+/* and keeps them this far before it, along z. Game units. */
+#define PUSH_WALL_GAP 200.0f
+
+/* match: this one function is built at level 4; at the file's level 13 instructions differ. */
+#pragma push
+#pragma optimization_level 4
+
+/* Keeps the players from walking through a moving wall: a player whose height (y) is under -870 game units and who
+   has got past the line 200 game units before the wall along z is put back on that line.
+   When it runs: every frame the wall is active, from run_push_wall; the player feels the wall push them along.
+   In: wall, whose obj is the actor that is the wall. Offline it holds back every player in the room on screen;
+   online only our own player, whatever room they are in (each console moves its own). Each one it moves is marked
+   pushedBack, which makes a computer partner give up its way (walking.c).
+   Name: worked out from what it does.
+   Games: Both games.
+   Versions: Japanese. */
 void push_players_behind_wall(PushWall *wall) {
     DrawObjFull *o = wall->obj;
-    DrawObjFull *p;
     u32 i;
     f32 z;
-    u16 room;
-    u32 n;
 
+    /* match: z is worked out inside both tests; on a line of its own before them 8 instructions differ in File 1 and
+       File 2 gets one too many. */
+    /* Offline: every player in the room on screen. */
     if (is_session_offline() == 1) {
-        room = gOptions.room;
-        n = gCharacterCount;
-        for (i = 0; i < n; i++) {
-            p = &gPlayers[i];
-            z = o->pos[2] - 200.0f;
-            if (z < p->pos[2] && p->pos[1] < -870.0f && room == p->room) {
-                p->pos[2] = z;
-                p->unk10A9 = 1;
+        for (i = 0; i < gCharacterCount; i++) {
+            if ((z = o->pos[2] - PUSH_WALL_GAP) < gPlayers[i].pos[2] && gPlayers[i].pos[1] < PUSH_WALL_Y &&
+                gOptions.room == gPlayers[i].room) {
+                gPlayers[i].pos[2] = z;
+                gPlayers[i].pushedBack = 1;
             }
         }
     } else {
-        z = o->pos[2] - 200.0f;
-        if (z < gPlayers[gGame.playerNo].pos[2] && gPlayers[gGame.playerNo].pos[1] < -870.0f) {
+        /* Online: only our own player. */
+        if ((z = o->pos[2] - PUSH_WALL_GAP) < gPlayers[gGame.playerNo].pos[2] &&
+            gPlayers[gGame.playerNo].pos[1] < PUSH_WALL_Y) {
             gPlayers[gGame.playerNo].pos[2] = z;
-            gPlayers[gGame.playerNo].unk10A9 = 1;
+            gPlayers[gGame.playerNo].pushedBack = 1;
         }
     }
 }
-#endif
+#pragma pop
 
 /* Runs the wall once a frame: keeps the players behind it while it is on.
    Both games. */

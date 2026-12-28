@@ -63,6 +63,9 @@ typedef struct {
     u8 pad54C[3];
     u8 grabLock;            /* 0x54F */
     u8 pad550[0x5CC];
+#ifdef VERSION_F1_PAL
+    u8 padToPartner[0x18];
+#endif
     u8 grabActive;          /* 0xB1C */
     u8 grabEnemySet;        /* 0xB1D */
     u8 grabSignal;          /* 0xB1E */
@@ -70,9 +73,6 @@ typedef struct {
     u8 grabResponseKind;    /* 0xB20 */
     u8 padB21[1];
     s16 grabTimer;          /* 0xB22 */
-#ifdef VERSION_F1_PAL
-    u8 padToPartner[0x18];
-#endif
     void *grabPartner;      /* 0xB24 / 0xB3C */
     PairedGrabVec3 partnerOfs; /* 0xB28 / 0xB40 */
     u8 padToFx[CHR(0xB90) - CHR(0xB34)];
@@ -143,5 +143,12 @@ f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 typedef struct SndOwner SndOwner;
 void Sound_StartFromBank(SndOwner *owner, s32 id, u8 table);
 void Effect_Spawn41AtActor(DrawObjFull *o);
+
+typedef struct {
+    u8 pad0[ENM(0xBF8)];
+    s16 interest[2][10];
+    u8 playerSight;
+    u8 npcSight;
+} EnemyRankInterestView;
 
 #endif

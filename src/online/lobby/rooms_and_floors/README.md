@@ -168,7 +168,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `JoinedRoom_WaitMatchEntry` | Waits for the server's answer to entering the match; then goes on to the member screen with its four cursors cleared (the record page, the shown line and two ... |
 | `RoomMembers_RunScreen` | The room's member screen, once a frame: the room's summary, or each member's details and play record |
 | `RoomListMenu_RunF2` | File 2's room menu (File 1's is RoomListMenu_Run), once a frame: a row of choices, with two more beside the last |
-| `func_005B2660` | Cancels the room's match entry: asks the server, waits for the answer, then after 11 frames (10 down to below 0, about a third of a second) leaves the room |
+| `JoinedRoom_CancelMatchEntry` | Takes the room back out of the match it was entered for, then leaves the room: asks the server, waits for the answer, waits a moment and leaves |
 | `Room_ShowMessageThenLeave` | Shows the server's message for 77 frames (about 2.5 seconds; the count runs from 76 to below 0), then asks to leave the room and waits for the answer |
 | `enter_room_leave_flow` | Starts leaving the room (step2 8): with again 0 at its sub-step 2, with again 1 from the start (and the work's request mark set to 1) |
 | `init_handoff_frontend_14` | Opens front end screen 14 (12 in File 2), the hand-over screen before a match, from the start: clears its steps and the member list, resets the background, and ... |
@@ -513,7 +513,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `RoomRecord_ReadPasswordInfo` | Handles news kind 0x1E: copies the password mark of the room it names (whether the room needs a password) into that room's record |
 | `PlazaScreen_TakeNotice` | Handles news kind 9 on the plaza menu (screen 2): the first time it comes (a "notice taken" mark in the front end's work is still 0; this sets it), it copies ... |
 | `RoomScreen_ReadJoinCount` | In a room (screen 4) or the automatic room choice (screen 14), copies the two counts of players entered for the match in the room the server named last into ... |
-| `Panel_StartRow` | Starts a widget (a small task that draws one part of the screen each frame) that draws the caption line, the line of help under a menu, for the row the cursor ... |
+| `Panel_StartRow` | Puts up the plaza menu's help line: a small job (a widget) that each frame draws the line of help for the row the cursor is on |
 | `RoomScreen_DrawCaption` | Runs every frame for the widget Panel_StartRow made: draws the caption line for the row under the cursor (row 0 when there is no cursor), at caption place 5 |
 
 ### [room_make_and_enter_f2.c](room_make_and_enter_f2.c)

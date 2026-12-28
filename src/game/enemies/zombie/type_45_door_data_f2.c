@@ -17,7 +17,7 @@ typedef struct {
     u8 index;
 } DoorTarget;
 
-DoorTarget D_0071CD80[] = {
+DoorTarget D_0071CD80[40] = {
     /* Rooms 0 to 7 */
     { 0, 0 }, { 0, 0 }, { 0,  0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 16 }, { 0,  0 },
     /* Rooms 8 to 15 */

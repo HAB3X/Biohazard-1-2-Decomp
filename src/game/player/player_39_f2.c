@@ -87,54 +87,6 @@ typedef struct {
 } SavedRec;
 extern SavedRec gNpcRecords[];
 
-#ifdef NON_MATCHING
-
-/* File 2's draft of the timed button press of step 0xBE (File 1's, also a draft, is in player_start_action_steps.c).
-   In step 0xBE the character steps into a spot and plays one long move there (Char_SlideIntoSpotThenEndAction); during
-   it the player can press the action button (confirm, bit 0x20 of the controls) at the right moment. This check runs
-   every frame beside the step, in its piece 2: a press between animation frames 120 and 130 (4 to 4.3 seconds into
-   the animation at 30 a second) is in time and goes to piece 3, which ends in step 0xBF; an earlier press is too soon
-   and goes to piece 4, which ends in step 0xC0; either way the other machines are told. With no press the move ends
-   in step 0xC1. A computer partner (unkBB4 set) does not press: it rolls against its chance of success for its
-   character and health level (the table D_006D58F0; level 4 while bleeding, 5 while poisoned). Out: 1 when a
-   player's press was sent, else 0.
-   Name: worked out from what it does.
-   Code note: a draft. It does what the original does, but 2 of its machine instructions differ.
-
-   Games: File 2 only.
-   Versions: Japanese. */
-s32 choose_step_3_or_4_by_chance_or_frames(ActorM *a) {
-    s32 level;
-
-    if (a->act[2] != 2) {
-        return 0;
-    }
-    if (a->unkBB4 != 0) {
-        if (a->unkBB8 & 1) {
-            level = 4;
-        } else if (a->unkBB8 & 2) {
-            level = 5;
-        } else {
-            level = Player_GetHealthLevel(a->kind);
-        }
-        if ((f32)(random_number(1) % 100) < D_006D58F0[a->unkBB1][level]) {
-            a->act[2] = 3;
-        } else {
-            a->act[2] = 4;
-        }
-    } else if (a->unk1E4 < 130.0f && (a->unkF88 & 0x20)) {
-        if (!(a->unk1E4 < 120.0f) && a->unk1E4 < 130.0f) {
-            a->act[2] = 3;
-            Char_SendUpdate((DrawObjFull *)a, 1);
-        } else {
-            a->act[2] = 4;
-            Char_SendUpdate((DrawObjFull *)a, 1);
-        }
-        return 1;
-    }
-    return 0;
-}
-#endif
 
 /* Action 1, step 0xC2 in File 2: the character lines up at a spot a room script saved for it (its place and facing,
    savedPos and savedYaw) and plays one animation there (kept in D_006D5970; others see motion kind 0x30, an

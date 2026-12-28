@@ -27,7 +27,7 @@ void Npc_SendActionToOthers(Thing *t, u8 kind);
 
 extern Vec3 D_006FB678;
 typedef struct {
-    u8 pad[0xFB7];
+    u8 pad[CHR(0xFB7)];
     u8 held;
     s8 heldB;
 } ScriptedHeldView;
@@ -36,9 +36,9 @@ void Npc_WalkTo(Thing *t, f32 *pos);
 
 /* The fields of an actor that runs a scripted motion. */
 typedef struct {
-    u8 pad0[0xBA0];
+    u8 pad0[CHR(0xBA0)];
     s32 bits; /* 0xBA0: 0x80000 holds the actor's mode */
-    u8 padBA4[0xFB7 - 0xBA4];
+    u8 padBA4[CHR(0xFB7) - CHR(0xBA4)];
     u8 mode; /* 0xFB7 */
     s8 step; /* 0xFB8: the mode's own step */
     u8 padFB9[0xFCC - 0xFB9];
@@ -144,11 +144,11 @@ void Npc_WalkToScriptPosition(Thing *t, s32 idx) {
     ScriptedPos3 p = D_006FB690;
     ScriptedHeldView *v = (ScriptedHeldView *)t;
 
-    FIELD(t, f32, 0x1124) = p.v[idx].x;
-    FIELD(t, f32, 0x1128) = p.v[idx].y;
-    FIELD(t, f32, 0x112C) = p.v[idx].z;
+    FIELD(t, f32, CHR(0x1124)) = p.v[idx].x;
+    FIELD(t, f32, CHR(0x1128)) = p.v[idx].y;
+    FIELD(t, f32, CHR(0x112C)) = p.v[idx].z;
     Npc_WalkTo(t, &p.v[idx].x);
-    if (!(FIELD(t, s32, 0xBA0) & 0x80000)) {
+    if (!(FIELD(t, s32, CHR(0xBA0)) & 0x80000)) {
         if (v->held != 1) {
             t->act[0] = 0;
             t->act[1] = 0;

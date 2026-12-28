@@ -5,6 +5,7 @@
    Games: File 2 only.
    Versions: Japanese. */
 #include "common.h"
+#include "menu_ver.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
 #include "netwk_widget.h"
@@ -92,7 +93,7 @@ s32 run_chat_line(void) {
         } else {
             request_bank12_sound_by_event(1);
         }
-    } else if (gChatFocus[0] != 0 && input_pressed(0x10) != 0) {
+    } else if (gChatFocus[0] != 0 && input_pressed(PAD_BACK) != 0) {
         gChatFocus[0] = 0;
         request_bank12_sound_by_event(2);
         return 1;
@@ -124,7 +125,7 @@ void ChatLog_SpawnLineObjs(s32 side) {
         break;
     }
     for (i = 0; i < n; i++) {
-        w = allocate_first_free_overlay_callback();
+        w = (NetWidget *)allocate_first_free_overlay_callback();
         if (w == 0) {
             break;
         }

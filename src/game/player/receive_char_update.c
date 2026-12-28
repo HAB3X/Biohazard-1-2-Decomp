@@ -17,6 +17,7 @@
 #include "actord.h"
 #include "grabbed.h"
 #include "receive_char_update.h"
+#include "char_swap_item.h"
 
 #define TWO_PI 6.2831855f
 
@@ -183,7 +184,7 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
                 case 0x12:
                 case 0x15:
                 case 0x32:
-                    who->f2_unkBD3[0] = u->state.chance;
+                    who->doubleDamageRolls = u->state.chance;
                     break;
                 }
             }
@@ -361,8 +362,7 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
                 Item_SwapRoomItemAndLog(o, 1, o->itemA, o->itemB);
             }
             if (o->itemEvents & 4) {
-                swap_owned_resource_contents_with_peer_claims_and_authority_reporting_candidate(o, 1, o->itemHolder,
-                                                                                                o->itemA, o->itemB);
+                Char_SwapItemWithPlayer(o, 1, o->itemHolder, o->itemA, o->itemB);
                 if (o->itemHolder) {
                     gPlayers[o->itemHolder - 1].pickUpAsked = 2;
                     gPlayers[o->itemHolder - 1].pickUpHeight = 1;
@@ -470,7 +470,7 @@ void Char_ReceiveUpdate(s32 from, CharUpdateMsg *msg, s32 own) {
                 Char_ThrowHeldItem(o, 1);
             }
             if (o->itemEvents & 0x400) {
-                consume_actor_content_one_nine_eight_with_parameterized_instance_paths_candidate(o, 1);
+                Char_ThrowItem198(o, 1);
             }
             if (o->itemEvents & 0x800) {
                 Item_RemoveFromRoomForActor(o, 1, o->itemA);

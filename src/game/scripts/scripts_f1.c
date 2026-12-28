@@ -13,6 +13,7 @@
 #include "object.h"
 #include "gamedecl.h"
 #include "script.h"
+#include "item.h"
 #include "job.h"
 #include "crow_actions.h"
 #include "enemy_update.h"
@@ -25,15 +26,7 @@
 #include "tentacle_tip.h"
 
 
-typedef struct {
-    u8 pad0[3];
-    s8 live;
-    u16 key;
-    u16 id;
-    u8 pad8[0x34];
-} ResRecord;
 extern ResNode *gZoneList;
-extern ResRecord gRoomItems[];
 
 
 void Effects_EndFlaggedEffects(s32 n);
@@ -66,7 +59,7 @@ extern u16 D_00470928[];
 extern EnemySet gEnemySets[0x100];
 extern Thing gEnemyPool[0x32];
 
-void *ItemPlace_SetNoGlint(s32 place, s32 on);
+ItemSlot *ItemPlace_SetNoGlint(s16 place, s32 on);
 void Char_StartReaction(DrawObjFull *o);
 void Partner_SetGoal(DrawObjFull *o, u16 a);
 
@@ -74,7 +67,7 @@ void Partner_EnterOrLeaveRoom(DrawObjFull *p, s32 a);
 s32 func_00829690(s32 room, s32 place);
 s32 func_00829830(DrawObjFull *o, s32 a);
 extern void (*D_0023B3A0[2])(Thing *t);
-extern Thing *D_0023C028;
+extern Thing *gScriptedThanatosTarget;
 extern void (*D_00709240[])(Thing *t);
 void Enemy_RecoverFromHit(void);
 void Thanatos_PickActionFromTable();
@@ -89,7 +82,7 @@ s8 Actor_FindPlayerBehind(Thing *t);
    Games: File 1 only.
    Versions: Japanese. */
 s32 script_op_set_matching_resource_triplet(u16 *args) {
-    ResRecord *rec;
+    ItemSlot *rec;
     u16 a;
     u16 b;
     u16 c;
@@ -106,7 +99,7 @@ s32 script_op_set_matching_resource_triplet(u16 *args) {
     n = gZoneList;
     while (n != NULL) {
         rec = &gRoomItems[n->recIdx];
-        if (n->kind == 0x80 && rec->key == key && rec->live != 0) {
+        if (n->kind == 0x80 && rec->place == key && rec->inRoom != 0) {
             n->mode = 1;
             n->a = a;
             n->b = b;
@@ -125,7 +118,7 @@ s32 script_op_set_matching_resource_triplet(u16 *args) {
    Games: File 1 only.
    Versions: Japanese. */
 s32 script_op_set_matching_resource_two(u16 *args) {
-    ResRecord *rec;
+    ItemSlot *rec;
     u16 a;
     u16 b;
     u16 c;
@@ -142,7 +135,7 @@ s32 script_op_set_matching_resource_two(u16 *args) {
     n = gZoneList;
     while (n != NULL) {
         rec = &gRoomItems[n->recIdx];
-        if (n->kind == 0x80 && rec->key == key && rec->live != 0) {
+        if (n->kind == 0x80 && rec->place == key && rec->inRoom != 0) {
             n->mode = 2;
             n->a = a;
             n->b = b;
@@ -576,7 +569,7 @@ s32 script_op_set_armed_type33_toggle(u8 *args) {
    Games: File 1 only.
    Versions: Japanese. */
 s32 script_op_resource_signed_byte_adapter(s16 *args) {
-    ItemPlace_SetNoGlint(args[0], FIELD(args, s8, 4));
+    ItemPlace_SetNoGlint((s32)args[0], FIELD(args, s8, 4)); /* match: the cast widens the number again */
     return 0;
 }
 
@@ -720,11 +713,11 @@ void func_006D1150(Thing *t) {
    Games: File 1 only.
    Versions: Japanese. */
 void func_006D20F0(Thing *t) {
-    if ((D_0023C028 = t->target) == NULL) {
+    if ((gScriptedThanatosTarget = t->target) == NULL) {
         Enemy_RecoverFromHit();
         return;
     }
-    t->goalPosVec = *(Vec3 *)D_0023C028->pos;
+    t->goalPosVec = *(Vec3 *)gScriptedThanatosTarget->pos;
     D_0023B3A0[t->act[1]](t);
 }
 

@@ -275,8 +275,8 @@ void Task_SoundAtEffectStage(FollowTask *t) {
 /* Starts effect 0x41 under a bone of an actor: at the bone's place across the floor, at the actor's own height,
    scaled by scale unless that is 1 (full size). Actor_StartBoneEffectOnFrame (an animation event),
    Effect_Spawn41AtActor (the fall, knock-down and grab steps) and three File 2 routines not yet turned into C
-   (AlphaHunter_KnockBackStepF2, func_005ED090, Zombie_FallBySide) call it; which picture effect 0x41 is has not been
-   checked in the game.
+   (AlphaHunter_KnockBackStepF2, AlphaHunter_StepThrown, Zombie_FallBySide) call it; which picture effect 0x41 is has
+   not been checked in the game.
    Name: worked out from what it does. Games: File 2 only. Versions: Japanese.
    Games: File 2 only.
    Versions: Japanese. */
@@ -428,8 +428,8 @@ void Effect_StartPairAtPoint(f32 *pos) {
 }
 
 /* Starts three effects at a point: 0x87 30 game units above it and two of 0x92 at it, the second held back for 3
-   frames (0.1 seconds at 30 a second). A File 2 routine not yet turned into C calls it (func_006825F0), so what the
-   player sees is not worked out yet.
+   frames (0.1 seconds at 30 a second). A File 2 routine not yet turned into C calls it (Zombie_StepHideThenBurstUp),
+   so what the player sees is not worked out yet.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */

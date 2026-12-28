@@ -39,8 +39,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Placement_CreateRoomEnemies` | Creates the enemies of the room the players have just come into |
 | `Enemy_LoadTargetPriorities` | Gives an enemy the order in which it tries the four players as targets, from the target-order table D_006FB4E0 |
 | `Enemy_SetUpFromSet` | Sets an enemy up from its row in the room's record |
-
-Drafts that do not match the game yet: `Enemy_UpdateAll`.
+| `Enemy_UpdateAll` | Runs every enemy in the room for one frame |
 
 ### [placement_alloc_f2.c](placement_alloc_f2.c)
 
@@ -79,9 +78,8 @@ Drafts that do not match the game yet: `Enemy_UpdateAll`.
 
 | Function | What it does |
 |---|---|
+| `Placement_LoadEnemyList` | Loads the scenario's list of enemies and fills the room's record from it |
 | `Enemy_FindRouteIndex` | Finds where an enemy's own room comes in the list of rooms of its route (the rooms an enemy that follows the players walks through), and keeps the answer in ... |
-
-Drafts that do not match the game yet: `Placement_LoadEnemyList`.
 
 ### [placement_frame_f2.c](placement_frame_f2.c)
 
@@ -94,6 +92,14 @@ Drafts that do not match the game yet: `Placement_LoadEnemyList`.
 | `Enemy_MarkBeatenSets` | Notes which groups of enemies have been beaten |
 | `Enemy_GetBitMask` | Returns a number with only one yes/no mark set: mark n (1, 2, 4, 8 and so on: 1 doubled n times) |
 
+### [placement_load_enemy_list_f2.c](placement_load_enemy_list_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Placement_LoadEnemyList` | Loads the scenario's list of enemies and sets up those that belong to the difficulty and to the chance of this game: place, health and way |
+
 ### [placement_pool.c](placement_pool.c)
 
 | Function | What it does |
@@ -105,7 +111,7 @@ Drafts that do not match the game yet: `Placement_LoadEnemyList`.
 | Function | What it does |
 |---|---|
 | `Enemy_SaveRoomToSets` | Writes every enemy's place, heading, health, posture and target back into the room's record, so the room is the same when it is entered again |
-| `Enemy_AllocModelNode` | Makes an enemy for a scripted scene or a scripted prop |
+| `Enemy_AllocModelNode` | Makes a whole enemy for a message (a short scripted scene): takes one from the enemy pool, loads its textures, model and data, shows all its parts at full ... |
 
 ### [placement_script_flags.c](placement_script_flags.c)
 

@@ -705,6 +705,11 @@ void dispatch_actor_action_unless_paused(DrawObjFull *obj) {
         D_00839460[obj->aiStep](obj);
     }
 }
+#ifdef VERSION_F1_PAL
+#define RIGHT_STICK 0xFA8
+#else
+#define RIGHT_STICK 0xF98
+#endif
 
 /* One frame of a computer partner's brain. Runs every frame for each partner. Its pad is cleared, then it looks,
    thinks and moves (see the file top), and its moves press its buttons and stick. It does nothing while the game is
@@ -726,10 +731,10 @@ void Partner_StepFrame(DrawObjFull *obj) {
         /* Written this way so it rebuilds the original exactly; the game plays the same. Code note: the stick is
            found by counting bytes from the start of the character (8 bytes per stick); naming the field builds one
            machine step differently. */
-        ((CtrlStick *)((u8 *)obj + i * 8 + 0xF98))->mag = 0;
-        ((CtrlStick *)((u8 *)obj + i * 8 + 0xF98))->angle = 0;
-        ((CtrlStick *)((u8 *)obj + i * 8 + 0xF98))->x = 0;
-        ((CtrlStick *)((u8 *)obj + i * 8 + 0xF98))->y = 0;
+        ((CtrlStick *)((u8 *)obj + i * 8 + RIGHT_STICK))->mag = 0;
+        ((CtrlStick *)((u8 *)obj + i * 8 + RIGHT_STICK))->angle = 0;
+        ((CtrlStick *)((u8 *)obj + i * 8 + RIGHT_STICK))->x = 0;
+        ((CtrlStick *)((u8 *)obj + i * 8 + RIGHT_STICK))->y = 0;
     }
     /* The run mark (unkFF2[0]: 1 run, 0 walk; goal 2 clears it near its goal) back to run, unkFF2[1] to 0; no ad-lib
        to call yet this frame (unk1098). */

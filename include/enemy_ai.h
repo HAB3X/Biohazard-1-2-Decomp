@@ -196,7 +196,7 @@ s32 Grid_ShortenSegment(
 void Quat_AlignToAxis(f32 *q, f32 *v, s8 mode);
 void Quat_FromDirections(f32 *a, f32 *b, f32 *q);
 s32 GiantBee_FindWall(Actor *t, f32 *normal, f32 *point);
-s32 select_interaction_response_code_from_actor_policy_and_contact_candidate(Thing *t, s32 range, s32 a, f32 far);
+s32 Enemy_ChooseAnswerToTarget(Thing *t, s32 range, s32 a, f32 far);
 void GiantBee_SetStepTimers(Thing *t);
 void GiantBee_ChooseIdle(Thing *t);
 void GiantBee_PlayMotionNoBlend(Thing *t, s32 motion, f32 start);

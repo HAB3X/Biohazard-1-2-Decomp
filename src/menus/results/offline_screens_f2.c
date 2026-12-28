@@ -44,6 +44,12 @@ char D_007F26B0[] = "data\\rom\\scene\\item_msg\\newfact.dat";
 #define LOAD_BUFFERED 1                 /* the flags every gfx_decode_image_dispatch call here passes */
 #define TEXTURE_UNPACK_OFFSET 1048576   /* a texture is unpacked 1 MiB into the options work memory */
 #define TEXTURE_FIRST_ID 0x2600         /* the textures are the rescache entries from here on */
+#ifdef VERSION_F2_PAL
+char *localize_file_name(char *name);
+#define LOCAL_NAME(name) localize_file_name(name)
+#else
+#define LOCAL_NAME(name) (name)
+#endif
 
 /* Loads the results screen's pictures from result.tex: a pack whose head gives the number of pictures and where each
    one starts. Each is unpacked (it is stored squeezed, lz_decompress_halfwords) 1 MB into the work memory, put in the
@@ -65,7 +71,7 @@ void ResultsScreen_LoadTextures(void) {
     set_current_asset_registry_key(TEXTURE_FIRST_ID);
     file = (u8 *)gOptionsWorkMemory[0];
     out = (u8 *)(gOptionsWorkMemory[0] + TEXTURE_UNPACK_OFFSET);
-    strcpy(path, gResultTexturePath);
+    strcpy(path, LOCAL_NAME(gResultTexturePath));
     /* The pack loaded: unpack and keep each picture in turn. */
     if (gfx_decode_image_dispatch(path, file, LOAD_BUFFERED, 0) != 0) {
         n = ((PackHeader *)file)->count;
@@ -94,9 +100,9 @@ void ResultsScreen_Init(void) {
     gSglText = (SglText *)D_00313814[0];
     memset(gSglText, 0, sizeof(SglText));
     gSglText->text = (void *)D_0031381C[0];
-    n = gfx_decode_image_dispatch(gChapterTextPath, gSglText->text, LOAD_BUFFERED, 0);
+    n = gfx_decode_image_dispatch(LOCAL_NAME(gChapterTextPath), gSglText->text, LOAD_BUFFERED, 0);
     gSglText->notes = (void *)((s32)gSglText->text + n);
-    gfx_decode_image_dispatch(gNotesPath, gSglText->notes, LOAD_BUFFERED, 0);
+    gfx_decode_image_dispatch(LOCAL_NAME(gNotesPath), gSglText->notes, LOAD_BUFFERED, 0);
     func_001DAC80();
     ResultsScreen_LoadTextures();
     gSglText->unk90 = (void *)get_first_screen_pack();

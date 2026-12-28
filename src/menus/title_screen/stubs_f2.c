@@ -93,6 +93,9 @@ void Render_EmptyCallbackF2(void) {
    Games: File 2 only.
    Versions: Japanese. */
 void ModeList_Leave(ListTask *task) {
+#ifdef VERSION_F2_PAL
+    Frame_RunSystemFrames(3);
+#endif
     unregister_render_callback(func_00554870);
     Frame_RunSystemFrames(3);
     Fade_ResetAll();

@@ -35,7 +35,7 @@ extern u8 *D_0023BFC0;
 s32 start_files_background(void);
 
 extern u8 D_00723FA0[];    /* the page-turn request: 1 on, 2 back (cycle_ui_subpage) */
-void append_consecutive_item_icon_uploads(s32 id, s32 b, s32 n, s32 x, s32 y, s32 mode);
+void append_consecutive_item_icon_uploads(s32 first, s32 palette, s32 count, s32 adjX, s32 adjY, s32 flag);
 void reset_ui_state_for_previous_subpage(void);
 
 /* load_screen_data_packs: loads what the in-game menu needs to show items, files and the map.
@@ -238,30 +238,30 @@ void cycle_ui_subpage(void) {
     v->changePage = 0;
 }
 
-/* Draws an item's icon at x, y (dots) for an item cell in use whose icon record names a picture (an empty record
-   holds 255): from the item icon pictures (append_consecutive_item_icon_uploads), or from the second icon sheet
-   (draw_item_atlas_icon) when the cell's sheet mark is on. mode is passed on to the drawing. The item pages call it for
-   each icon.
+/* Draws the icon of the item in one cell of the item screen, at x, y (dots), unless the cell or its picture is empty.
+   Most icons come from the item pictures; an item that belongs to the room (fromScene) has its icon on a second sheet.
+   In: mode 1 draws it solid, any other half see-through. The callers also pass the cell's column and whether it is
+   chosen, which this ignores. The item pages call it for each icon, every frame.
    Name: worked out from what it does.
    Games: File 2 only.
    Versions: Japanese. */
-void draw_item_icon_entry(s32 unused, s32 x, s32 y, IconEntry *e, s32 unused2, s32 mode) {
-    u8 *d;
-    s32 id;
-    s32 b;
-    s32 n;
+void draw_item_icon_entry(s32 column, s32 x, s32 y, InvCell *cell, s32 chosen, s32 mode) {
+    ItemPictureRef *icon;
+    s32 picture;
+    s32 palette;
+    s32 extraCells;
 
-    if (e->used != 0) {
-        d = e->icon;
-        if (d != NULL) {
-            id = d[1];
-            if (id != 0xFF) {
-                b = d[0];
-                n = d[2];
-                if (e->alternate == 0) {
-                    append_consecutive_item_icon_uploads(id, b, n + 1, x, y, mode);
+    if (cell->present != 0) {
+        icon = (ItemPictureRef *)cell->icon;
+        if (icon != NULL) {
+            picture = icon->picture;
+            if (picture != 0xFF) {
+                palette = icon->palette;
+                extraCells = icon->extraCells;
+                if (cell->fromScene == 0) {
+                    append_consecutive_item_icon_uploads(picture, palette, extraCells + 1, x, y, mode);
                 } else {
-                    draw_item_atlas_icon(id, b, n + 1, x, y, mode);
+                    draw_item_atlas_icon(picture, palette, extraCells + 1, x, y, mode);
                 }
             }
         }

@@ -40,7 +40,12 @@ void FriendTimers_Fill(void) {
     n = count_nonempty_names(tmp_friend_data, 0x32);
     for (i = 0; i < n; i++) {
         gFriendTimers[i].on = 1;
+#if defined(NETFRONT_REGIONAL) && defined(VERSION_F2)
+        /* by name on the US and PAL discs */
+        memcpy(&gFriendTimers[i], ((NetF2Friend *)tmp_friend_data)[i].name, 0x10);
+#else
         memcpy(&gFriendTimers[i], ((NetF2Friend *)tmp_friend_data)[i].id, 8);
+#endif
     }
 }
 

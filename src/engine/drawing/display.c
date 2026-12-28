@@ -12,6 +12,9 @@
 #include "engine_memory_decls.h"
 #include "display_decls.h"
 
+/* Used by the US and PAL code below only. */
+extern s32 D_0027E578;   /* not 0: leave the sound library's v-blank work out */
+
 
 /* flPS2VramFullClear: Capcom's PS2 hardware code, graphics memory full clear.
    Wipes all of the graphics chip's memory to black, so nothing left over can flash up. The game
@@ -90,9 +93,15 @@ s32 flPS2VSyncCallback(s32 cause) {
     if (flPs2State.vcount > flPs2State.swapWait && flPs2State.swapRequest == 1) {
         flPs2State.swapRequest = 0;
         flPs2State.swapWait = flPs2State.nextSwapWait;
+#ifdef VERSION_F2_PAL
+        if (flPs2State.videoMode != 1)
+#endif
         flPs2State.dispBuffer ^= 1;
         Gs_ShowFrame(flPs2State.dispBuffer, 0);
     }
+#ifdef VERSION_F2_PAL
+    if (D_0027E578 == 0)
+#endif
     /* The sound streaming's turn. Then switch interrupts back on before leaving (SYNC_EI: an interrupt is the console
        stopping the game for a moment to run a short task like this one; they are held off while it runs). */
     service_adx_vblank();

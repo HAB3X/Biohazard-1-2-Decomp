@@ -3,7 +3,15 @@
 #define INVENTORY_UI_SCREEN_H
 
 #include "common.h"
+#include "menu_ver.h"
 #include "map_view.h"
+
+/* The picture of an item on the item screen (InvCell.icon). */
+typedef struct {
+    u8 palette;         /* 0x00: its colours */
+    u8 picture;         /* 0x01: its first picture, 0xFF for none */
+    u8 extraCells;      /* 0x02: how many cells it takes beside the first (1 for a wide item) */
+} ItemPictureRef;
 
 /* One cell of an item list on the inventory screen (stride 0x98): a player's pocket or a room storage slot. */
 typedef struct InvCell {
@@ -16,11 +24,11 @@ typedef struct InvCell {
     s32 flags;          /* 0x48: item_shows_count reads them */
     u8 itemId;          /* 0x4C: the item's type */
     u8 fromScene;       /* 0x4D: a room's own item, named by the room's scene record */
-    u8 unk4E;
+    u8 loadKind;
     s8 unk4F;           /* 0x4F */
     u8 unk50[4];
-    char text[0x40];    /* 0x54: what the item is */
-    u8 *icon;           /* 0x94: its icon's record (draw_item_icon_entry) */
+    char text[0x40 + INVCELL_EXTRA];    /* 0x54: what the item is */
+    u8 *icon;           /* 0x94: its icon's record, an ItemPictureRef (draw_item_icon_entry) */
 } InvCell;
 
 /* The item lists of the in-game menu: what each player carries, the room's storage, and where the cursors are. It is
@@ -34,14 +42,15 @@ typedef struct UiScreen {
     u8 unk2[3];
     u8 sel;                 /* 0x0005: the player whose items are shown */
     u16 itemSpin;           /* 0x0006: the turn of the item's 3D picture: +0x100 each frame, 0x10000 a full turn */
-    u8 unk8[0x11 - 8];
+    s16 messageTimer;       /* 0x0008: frames the message page stays (150) */
+    u8 unkA[0x11 - 0xA];
     u8 cursor;              /* 0x0011 */
     u8 slot;                /* 0x0012: the highlighted slot */
     u8 unk13;
     u8 players[4];          /* 0x0014: the players in the list (0xFF: none) */
     u8 unk18[0x20 - 0x18];
     InvCell items[4][12];   /* 0x0020: each player's pockets (0x720 bytes a player) */
-    InvCell unk1CA0;        /* 0x1CA0: the cell the screen picks for the local player */
+    InvCell offeredCell;        /* 0x1CA0: the cell the screen picks for the local player */
     InvCell storage[32];    /* 0x1D38: the room's storage slots; the first is the one drawn for the local player */
     u8 step;                /* 0x3038: the screen's step */
     u8 unk3039;
@@ -66,7 +75,7 @@ typedef struct UiScreen {
     u8 unk306F[2];
     u8 unk3071;             /* 0x3071 */
     u8 unk3072;
-    u8 unk3073;             /* 0x3073 */
+    u8 wordsWait;          /* 0x3073: frames before the page writes its words */
     s8 unk3074;             /* 0x3074 */
     s8 unk3075;             /* 0x3075 */
     u8 row;                 /* 0x3076: (lists) the selected row of the visible window (0 to 5) */
@@ -80,7 +89,8 @@ typedef struct UiScreen {
     s32 *pages;             /* 0x3100: (file reader) start offsets of the file's pages in the text bank */
     u8 *bankEnd;            /* 0x3104: (file reader) end of the text bank */
     u8 unk3108;             /* 0x3108 */
-    u8 itemCursor[4];       /* 0x3109: per player, the item cursor */
+    union { u8 itemCount[4]; u8 itemCursor[4]; };  /* 0x3109: per player, how many item cells there are: 4, or 8 with
+                                                       extra room */
     u8 unk310D;             /* 0x310D */
     char names[4][10];      /* 0x310E: per player, the name shown over the pockets */
     u8 unk3136[2];
@@ -108,7 +118,7 @@ typedef struct Menu {
     u8 unk6[0x10 - 6];
     UiScreen ui;            /* 0x0010: the item lists; gUiScreen points here */
     MapView map;            /* 0x3148: the opened map; gMapDefinition points here */
-    u8 unk32BC[4];
+    f32 textWidth;          /* 0x32BC: how wide the text is: 1, or 0.8 on the narrower screen */
     u16 pressed;            /* 0x32C0: buttons that went down this frame */
     u16 held;               /* 0x32C2: buttons that are down (the two the button setting swaps already swapped) */
     u16 repeat;             /* 0x32C4: buttons that went down, or have been held long enough to count again */

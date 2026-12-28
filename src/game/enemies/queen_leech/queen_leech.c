@@ -223,7 +223,7 @@ void QueenLeech_Init(Thing *t) {
     v->floorHeight = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
     t->pos[1] = 20.0f + v->floorHeight;
     for (gQueenLeechLoop = 0; gQueenLeechLoop < t->anims->per; gQueenLeechLoop++) {
-        t->motionTracks[gQueenLeechLoop].unk1B = 0;
+        t->motionTracks[gQueenLeechLoop].keepMotion = 0;
     }
     /* Its shadow, the shapes attacks can hit, and its body sphere (the ball round its body that hits and walls test:
        four numbers kept in

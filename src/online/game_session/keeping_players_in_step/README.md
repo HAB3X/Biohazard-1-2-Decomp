@@ -123,8 +123,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Licker_CheckSavedPose` | Answers 1 when a licker can slide to the pose another console sent: it has one saved, of one of the listed kinds (0 to 13 and 18 to 20), and the place is more ... |
 | `Licker_EnterStep15` | Puts the licker in step 21 (0x15) of action 1 (its slide to the saved pose) |
 | `Char_StartJointAction` | Starts an action between two characters, from the action button (Char_CheckActionButton): character o goes into step 161 (0xA1) of action 1 (sub-step 2 when p ... |
-
-Drafts that do not match the game yet: `Char_PickPlayerToHelp`.
+| `Char_PickPlayerToHelp` | Picks a player within 100 game units that this character can help: one standing, walking or in motion kind 3 who is in danger or dying |
 
 ### [online_f2.c](online_f2.c)
 

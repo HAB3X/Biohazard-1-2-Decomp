@@ -60,7 +60,7 @@ void Licker_ChangeSurfaceStep(Thing *t) {
         }
         break;
     case 4:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->skipRootMotion = 1;
             t->prevAct[0] = t->act[0];
             t->prevAct[1] = t->act[1];
@@ -74,7 +74,7 @@ void Licker_ChangeSurfaceStep(Thing *t) {
         }
         break;
     case 5:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->skipRootMotion = 1;
             t->prevAct[0] = t->act[0];
             t->prevAct[1] = t->act[1];
@@ -92,7 +92,7 @@ void Licker_ChangeSurfaceStep(Thing *t) {
         }
         break;
     case 6:
-        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->skipRootMotion = 1;
             t->prevAct[0] = t->act[0];
             t->prevAct[1] = t->act[1];

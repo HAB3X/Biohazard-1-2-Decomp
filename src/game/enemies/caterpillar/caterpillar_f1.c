@@ -200,7 +200,7 @@ void Caterpillar_Init(Thing *t) {
     t->maxHp = t->hp;
     /* Clear a mark (byte 0x1B) on each of its animation layers. */
     for (gCaterpillarLoop = 0; gCaterpillarLoop < ((u8 *)t->anims)[1]; gCaterpillarLoop++) {
-        t->motionTracks[gCaterpillarLoop].unk1B = 0;
+        t->motionTracks[gCaterpillarLoop].keepMotion = 0;
     }
     /* No shadow shape, one hit sphere (radius 30 game units, 20 up: the first of its two hit shapes, D_0023A840), and
        its collision sphere (radius 30: from the game's table of collision spheres, D_006F4CA8), kept at 0xC70 and as

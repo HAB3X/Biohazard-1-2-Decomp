@@ -232,7 +232,11 @@ void cmd_delete(void) {
         } else {
             pos = lpSKey->textPos;
             s = lpSKey->text;
+#ifdef VERSION_F1_US    /* US File 1 types single bytes */
+            n = 1;
+#else
             n = sk_letlenU(s, pos);
+#endif
         }
         /* Inside the text: close the gap over the letter. */
         if (pos < (int)strlen(s)) {

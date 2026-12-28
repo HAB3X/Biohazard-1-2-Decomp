@@ -44,8 +44,8 @@ void Room_Reload(void) {
     gOptions.unk10[2] = 0;
 }
 
-/* Phase 5, before an online game starts: clears the "end the scenario" request (gGame.unk29), opens the message screen,
-   starts the in-game drawing
+/* Phase 5, before an online game starts: clears the "end the scenario" request (gGame.endScenario), opens the message
+   screen, starts the in-game drawing
    and goes straight on to phase 7 (the wait for the other players). Its steps 0 to 2 run on into each other in one
    frame. GameTask_RunPhase runs it.
    Name: worked out from what it does.
@@ -56,8 +56,8 @@ void GamePhase_BeforeOnlineWait(void) {
 
     switch (gGame.step) {
     case 0:
-        if (gGame.unk29 != 0) {
-            gGame.unk29 = 0;
+        if (gGame.endScenario != 0) {
+            gGame.endScenario = 0;
         }
         MessageScreen_Start();
         g->step++;
@@ -311,7 +311,7 @@ void GamePhase_ChangeRoom(void) {
         play_health_state_sound(1);
         LevelFade_FromColour(0x78, 0xFF000000);
         GamePhase_Enter(GAME_PHASE_PLAYING);
-        gOptions.unk18 = 0;
+        gOptions.doorTaken = 0;
         Ingame_StartDrawing();
         clear_text_window();
         select_font6_reset_text_workspace();

@@ -86,32 +86,24 @@ void select_top_two_eligible_lights(f32 *p, s32 group);
 void publish_global_light_parameter_blocks(void);
 
 void Lights_Init(void);
-/* Sets up the scene's lighting and fog to the game's starting values, and empties the room's light lists. No light of
-   a room is lit until the room's own light sets are loaded.
-   What the player sees: nothing by itself; it gives every room the same plain start (white and grey lights, dark
-   fog) before the room's own lighting is put in.
-   When the game runs it: when a game starts and every part of the game is cleared (Game_ClearAllSubsystems).
-   What it sets (the lines below keep the original's own order, which mixes the lights):
-     a[0]  colour white (1, 1, 1), second colour grey (0.2), reach 100 game units, the rest 0; on as set (enable 2)
-     a[1], a[2]  colour grey (0.2), second colour 0.01, pointing straight back (0, 0, -1); on, pointed by angles
-     b[0]  colour grey (0.2), second colour 0.01, pointing straight back; on, pointed by angles
-     b[1]  colour white, second colour 0.1, pointing straight back, at the place (1785, 132, 340), reach 0.01; on as set
-     b[2]  colour white, no second colour, pointing straight back, at 0, reach 0.01; on as set
-     the renderer's ambient colour: grey 0x80 (render state 0xE)
-     fog: colour black, from 100 to 4300 game units; ambient[] (mode 0's fog colour, see below) 7, 10, 20, 0x80
-     color1 (mode 1's ambient) white 0xFF; color2 (mode 2's ambient) grey 0x80; every offset, unk304 and unk310 0
-     both lists of 64 lights and their counts emptied; gRoomLights (the room's light sets) emptied
-     mode -1 (none sent to the renderer yet), unk31D and unk31E -1, unk32C 1, flags 0 (the second set does not follow
-     the camera), unk320, unk324 and unk328 0 (what those six hold is not worked out yet)
-   Name: worked out from what it does.
-   Code note: not yet rebuilt exactly (NON_MATCHING): 58 of the original's 325 compiled instructions differ; the values
-   are the same, but the original works out the numbers (0x4304, 0x6F9 as decimals) and writes the colours in another
-   order, so the game uses the original's own code.
 
+/* Puts the scene's lighting back to its starting values: the six light slots (three in set a, three in set b), the
+   fog, the ambient and tint colours, and the lists of room lights, all emptied or set to their defaults.
+   When it runs: when the game clears every subsystem before a scenario or a new start (Game_ClearAllSubsystems).
+   The player sees nothing yet; the room that loads next fills the lights in.
+   What it leaves: fog from 100 to 4,300 game units, black; ambient colour (7, 10, 20) with alpha 0x80; first tint
+   white, second tint mid grey (0x80); render state 0xE set to 0xFF808080; no room lights (D_007131A0, D_007123A0,
+   gRoomLights cleared, counts 0); mode and the two unk31 bytes -1 (none chosen).
+   The numbered words of a light slot are not named yet (w[13] to w[15] get 0, 0, -1, which looks like a
+   direction).
+   Code note (match): the stores are written in the original's order, which is not slot by slot.
+   Name: worked out from what it does.
+   How the games differ: File 2 also resets eight bytes at 0x334 to 0x33B (four to -1, four to 0), and sets mode
+   and unk32C in the other order.
    Games: Both games.
    Versions: Japanese. */
-#ifdef NON_MATCHING
 void Lights_Init(void) {
+    /* The six light slots: their starting numbers. */
     gSceneLights.a[0].w[7] = 0;
     gSceneLights.a[0].w[6] = 0;
     gSceneLights.a[0].w[3] = 1.0f;
@@ -121,13 +113,10 @@ void Lights_Init(void) {
     gSceneLights.a[0].w[5] = 0;
     gSceneLights.a[0].w[0] = 0;
     gSceneLights.a[0].w[18] = 0;
-    gSceneLights.b[1].w[17] = 132.0f;
     gSceneLights.a[0].w[17] = 0;
-    gSceneLights.b[1].w[18] = 340.0f;
     gSceneLights.a[0].w[16] = 0;
     gSceneLights.a[0].w[19] = 0;
     gSceneLights.a[0].w[21] = 0;
-    gSceneLights.b[1].w[16] = 1785;
     gSceneLights.a[1].w[7] = 0;
     gSceneLights.a[1].w[6] = 0;
     gSceneLights.a[1].w[5] = 0;
@@ -144,6 +133,9 @@ void Lights_Init(void) {
     gSceneLights.a[2].w[0] = 0;
     gSceneLights.enable[0] = 2;
     gSceneLights.enable[2] = 1;
+    gSceneLights.b[1].w[16] = 1785;
+    gSceneLights.b[1].w[17] = 132.0f;
+    gSceneLights.b[1].w[18] = 340.0f;
     gSceneLights.enable[1] = 1;
     gSceneLights.enable[3] = 1;
     gSceneLights.b[0].w[7] = 0;
@@ -211,10 +203,12 @@ void Lights_Init(void) {
     gSceneLights.b[1].w[9] = 0.1f;
     gSceneLights.b[1].w[20] = 0.01f;
     gSceneLights.b[2].w[20] = 0.01f;
+    /* Fog, ambient and the two tints. */
     flSetRenderState(0xE, 0xFF808080);
     gSceneLights.fogColor[0] = 0;
     gSceneLights.unk31D = -1;
     gSceneLights.fogNear = 100.0f;
+    gSceneLights.fogFar = 4300;
     gSceneLights.fogColor[1] = 0;
     gSceneLights.fogColor[2] = 0;
     gSceneLights.ambient[0] = 7;
@@ -222,7 +216,6 @@ void Lights_Init(void) {
     gSceneLights.ambient[2] = 0x14;
     gSceneLights.ambient[3] = 0x80;
     gSceneLights.color1[0] = 0xFF;
-    gSceneLights.fogFar = 4300;
     gSceneLights.color1[1] = 0xFF;
     gSceneLights.color1[2] = 0xFF;
     gSceneLights.color1[3] = 0xFF;
@@ -230,6 +223,7 @@ void Lights_Init(void) {
     gSceneLights.color2[0] = 0x80;
     gSceneLights.color2[1] = 0x80;
     gSceneLights.color2[2] = 0x80;
+    /* No offsets, no room lights. */
     memset(&gSceneLights.offset1, 0, sizeof(gSceneLights.offset1));
     memset(&gSceneLights.offset2, 0, sizeof(gSceneLights.offset2));
     memset(&gSceneLights.unk310, 0, sizeof(gSceneLights.unk310));
@@ -241,15 +235,30 @@ void Lights_Init(void) {
     gLightSlotsUsed = 0;
     D_0023BF5C = 0;
     memset(gRoomLights, 0, sizeof(gRoomLights));
+    /* Nothing chosen yet. */
     gSceneLights.unk328 = 0;
     gSceneLights.unk31E = -1;
+#ifdef VERSION_F1
     gSceneLights.mode = -1;
     gSceneLights.unk32C = 1;
+#else
+    gSceneLights.unk32C = 1;
+    gSceneLights.mode = -1;
+#endif
     gSceneLights.unk324 = 0;
     gSceneLights.unk320 = 0;
     gSceneLights.flags = 0;
-}
+#ifdef VERSION_F2
+    gSceneLights.unk334[3] = -1;
+    gSceneLights.unk334[2] = -1;
+    gSceneLights.unk334[1] = -1;
+    gSceneLights.unk334[0] = -1;
+    gSceneLights.unk338[3] = 0;
+    gSceneLights.unk338[2] = 0;
+    gSceneLights.unk338[1] = 0;
+    gSceneLights.unk338[0] = 0;
 #endif
+}
 
 /* Adds a value to one part of a colour (red, green, blue or alpha, each 0 to 255) and keeps the result within 0 to
    255 (a sum below 0 becomes 0, above 255 becomes 255). The three lighting modes use it to add a room's colour

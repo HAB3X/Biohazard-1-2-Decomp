@@ -20,3 +20,6 @@ WallProbes gGiantBeeWallProbes = { {
 
 Vec3 D_006FC280 = { 0.0f, 1.0f, 0.0f };  /* straight up (GiantBee_GetYawToPoint) */
 Vec3 D_006FC290 = { 0.0f, -1.0f, 0.0f }; /* straight down (GiantBee_GetYawToPoint) */
+
+/* The point the bees fly about: 4,504 across, 3,200 up (up is minus) and 3,526 along. */
+f32 gGiantBeeHoverPoint[3] = { 4504.0f, -3200.0f, 3526.0f };

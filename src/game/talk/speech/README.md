@@ -60,8 +60,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Talk_IsSpeaker` | Answers 1 when one of the two speaking now (channel 1's or channel 0's speaker) is character id (by 0) or the non-player character with model id (by not 0) |
 | `Talk_FindHistorySlot` | Finds line id in the line history (D_00717B20, 1000 entries), or puts it in the first free (negative) entry |
 
-Drafts that do not match the game yet: `Speech_Update`.
-
 ### [speech_f1.c](speech_f1.c)
 
 **File 1 only.**
@@ -107,9 +105,24 @@ Drafts that do not match the game yet: `Speech_Update`.
 | Function | What it does |
 |---|---|
 | `Raised` | Adds rise to height; the curve step adds a channel offset to a room part's height through it so the code rebuilds the same |
+| `SlotTask_TurnSlotMatrix` | Turns a part of the room along a list of keyed angles, for example a door that swings: about the up axis for lists 0 and 3, about the sideways axis for the ... |
 | `SceneCurve_StepSlotMatrix` | A room-part curve task, every frame while it lives: moves a part of the room's model, such as a door or a lift (one of the room's model slots: its position and ... |
 
-Drafts that do not match the game yet: `SlotTask_TurnSlotMatrix`.
+### [speech_update_f1.c](speech_update_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Speech_Update` | Every frame (from Speech_UpdateAll), plays speech s on screen on channel ch (0 our own player's; 1 the others', one line lower): each line of its text fades in ... |
+
+### [speech_update_f2.c](speech_update_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Speech_Update` | Runs what someone says for a frame: fades a line in, shows its letters one by one, some of them spoilt for one who talks badly, and fades it out for the next |
 
 ### [spk_text_and_history.c](spk_text_and_history.c)
 

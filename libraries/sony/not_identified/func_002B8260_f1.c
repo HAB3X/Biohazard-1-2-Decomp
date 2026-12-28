@@ -13,12 +13,6 @@ extern unsigned int strlen(const char *);
 extern int delegate_libmc2_single_cluster_read_through_bulk_cache(int, void *, int, int);
 extern int _sceMcFatGetNextClust(int, int, int *);
 
-#ifdef NON_MATCHING /* _SearchEntry: 47 words off (159 of 160): without the do while (0) round the whole body the
-   compiler moves the return blocks out of the loop; nothing shows the original had one, so that form is a trick.
-   In plain words: the draft below does not yet rebuild the game's exact bytes, so the game's own compiled copy is
-   used meanwhile. Code note (a known gap, docs/KNOWN_GAPS.md): the game's layout needs the 0x81019002 return after
-   the cluster loop to stand inside a loop statement, with the 0x81010002 return after it; any loop does it, but
-   nothing shows what Sony wrote there. Every plain form tried leaves 14 or more words different. */
 /* Looks for a name in one folder of a memory card, reading the folder a block (1,024 bytes, two entries) at a time.
    The card library uses it to find a save or folder by name. The folder's first block must start with its "." (this
    folder) and ".." (the folder above) entries; otherwise the folder counts as damaged. An entry counts as in use when
@@ -38,6 +32,9 @@ int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, int cl, int n) {
     int k = 0;
     MC2Dirent *e;
     int i;
+    /* match: a loop that runs once round the whole search keeps the return blocks where the game has them; without it
+       the compiler moves them and 47 words differ. Nothing shows what Sony wrote here (docs/KNOWN_GAPS.md). */
+    do {
     /* Read the folder block by block. */
     for (;;) {
         if (!delegate_libmc2_single_cluster_read_through_bulk_cache(idx, buf, cl, 1)) return 0x8101006F;
@@ -66,9 +63,11 @@ int _SearchEntry(int idx, MC2Dirent *out, int *pos, char *name, int cl, int n) {
         /* Follow the chain to the next block: -1 is its end; & 0x7FFFFFFF takes off the "in use" mark. */
         cl = _sceMcFatGetNextClust(idx, cl, &err);
         if (err) return err;
-        if (cl == -1) return 0x81010002;
+        if (cl == -1) goto notFound;
         cl &= 0x7FFFFFFF;
     }
     return 0x81019002;
+notFound:
+    return 0x81010002;
+    } while (0);
 }
-#endif

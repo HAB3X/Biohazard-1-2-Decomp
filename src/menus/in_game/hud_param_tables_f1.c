@@ -651,3 +651,20 @@ char D_0070DED0[16] = "MONAURAL";
 char D_0070DEE0[16] = "BGM VOLUME";
 
 char D_0070DF40[16] = "Y:%d";
+
+/* How far ahead Effect_SpawnThreeAtSpot looks. */
+Vec3 D_006D7D98 = { 0.0f, 0.0f, 100.0f };
+
+/* Three orders of pictures for a moving object of a room; 255 ends each. */
+u8 D_006FD4F8[11] = { 80, 78, 80, 81, 82, 81, 80, 83, 84, 85, 255 };
+u8 D_006FD508[15] = { 80, 81, 82, 81, 83, 84, 85, 86, 91, 89, 88, 87, 88, 89, 255 };
+u8 D_006FD518[9] = { 80, 81, 82, 81, 80, 83, 84, 85, 255 };
+
+/* Zone_StartReactionOnTouch: how far behind the character the reaction starts. */
+Vec3 D_006D77B8 = { 0.0f, 0.0f, -50.0f };
+
+/* Two numbers no code uses. */
+f32 D_006D77C8[2] = { 0.0f, 50.0f };
+
+/* The motions of a character that aims (Char_StepAim). */
+u8 D_006DC468[8] = { 0x20, 0, 0, 0, 0x31, 1, 0x31, 1 };

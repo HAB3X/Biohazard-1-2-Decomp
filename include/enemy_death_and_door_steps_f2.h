@@ -39,7 +39,7 @@ s16 Enemy_TurnTowardPosF2();
 s16 Enemy_RandomWaitFrames();
 s16 Enemy_RollWaitByDifficulty();
 void Scissortail_PickStepVariantF2();
-void func_00701F10(Thing *, s32, u8, f32, f32);
+void Enemy41_StartMotion(Thing *, s32, u8, f32, f32);
 s32 read_zone_link_endpoint();
 void func_00701FE0();
 void Npc_PickRouteSpot();

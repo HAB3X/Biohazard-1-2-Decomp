@@ -20,6 +20,22 @@
 #include "engine_drawing_decls.h"
 #include "menus_collection_f2_decls.h"
 
+/* The notices shown one after another, by their picture's number, and the state of the last one. US File 2 has two
+   more. */
+#ifdef VERSION_F2_US
+#define FIRST_NOTICE 1
+#define SECOND_NOTICE 2
+#define THIRD_NOTICE 5
+#define LAST_NOTICE 11
+#define BOOT_CONTINUE 0x10
+#else
+#define FIRST_NOTICE 3
+#define SECOND_NOTICE 1
+#define THIRD_NOTICE 2
+#define LAST_NOTICE 9
+#define BOOT_CONTINUE 0x20
+#endif
+
 void clear_four_option_pairs(void);
 void Boot_DrawNotice(void);
 void draw_text_list_fixed_lines(void);
