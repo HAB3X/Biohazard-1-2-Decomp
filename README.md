@@ -27,9 +27,10 @@ release to build ([docs/VERSIONS.md](docs/VERSIONS.md)).
 | Biohazard / Resident Evil Outbreak File #2 | 1.03 (`SLPM_656.92`) | 1.05 (`SLUS_209.84`) | 1.02 |
 
 - **Japan:** both games rebuild byte for byte from this tree. The progress tables below count these.
-- **USA and PAL:** the code for them comes from [zm2283145's fork](https://github.com/zm2283145/Biohazard-1-2-Decomp),
-  whose ByteMatch reports measure them against the retail discs. We have only Japanese discs, so we have not checked
-  the USA and PAL parts ourselves yet. Until we have, they are his results, not ours.
+- **USA and PAL:** much of the code for them comes from
+  [zm2283145's fork](https://github.com/zm2283145/Biohazard-1-2-Decomp). We now check it against our own copies of all
+  five discs. They are not finished: before the newest regional code went in, 82% to 89% of each disc's functions
+  matched, leaving out Sony's disc check. We are counting again with that code in and will put the new numbers here.
 
 ## How far along we are
 
@@ -72,6 +73,12 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 | Other | 35 / 35 (100.0%) | 0 | 112 / 112 (100.0%) | 0 | 0 / 0 |
 <!-- /progress -->
 
+The few still "left" are not waiting for anyone: each program has one piece of blank filler, and the rest are Sony routines
+written in assembly that our counting does not recognise as such. About 25 library functions per game count as matching
+although their source is the original assembly pasted into a C file. What does remain is most of Sony's online disc check
+(NETDNAS and the File 2 installer): this table lists only a small part of it, and several hundred of its functions still
+build from the game's own assembly.
+
 All 19 programs on the two discs (each game's main program and its overlays, the parts it loads from disc as it
 needs them) already rebuild byte for byte. Some of that still comes from assembly rather than C, and that part is
 what "Left" counts. It includes functions that have draft C which is close but not yet exact.
@@ -100,8 +107,8 @@ reviewer who does not read code. Each reviewer scored the comments and listed ev
 code; a fixer then worked through each list. That pass corrected about 680 comments that said something the code
 does not do, gave times in seconds at the game's real speed of 30 frames a second, added where each name came from
 and when each function runs, and marked more of the original game's own bugs in
-[docs/ORIGINAL_BUGS.md](docs/ORIGINAL_BUGS.md). About 320 better names are listed for a later pass. Next, fresh
-reviewers will read the fixed code again to check it.
+[docs/ORIGINAL_BUGS.md](docs/ORIGINAL_BUGS.md). About 320 better names are listed for a later pass. Fresh
+reviewers are now reading all of it once more, and what they find false or missing is being fixed.
 
 ## What comes next
 
