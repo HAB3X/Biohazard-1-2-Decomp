@@ -2,7 +2,7 @@
 
 Set up and build first: [README](../README.md#start-here). Every line of the build must say `OK`.
 
-The Japanese function lists are finished, so `tools/todo.py` prints 0. What is left:
+The Japanese function lists are finished. What is left:
 
 - functions of the USA and Europe discs, below
 - DNAS: `NETDNAS` and File 2's `INSDNAS`. The code is obfuscated and mostly not split into functions, so the lists do
@@ -71,14 +71,11 @@ Unfinished C goes under a guard, and the build uses the original:
 
 ## Finding existing C
 
-- `python -I tools/draft.py f1.game Moth_DieInAir` prints an m2c draft. Clone
-  [m2c](https://github.com/matt-kempster/m2c) next to this project.
 - `python -I tools/xmatch.py game --list` pairs File 2 functions with identical File 1 ones.
-- `python -I tools/donors.py --function NAME` ranks similar functions in this project and in other Capcom decomps:
-  mh2-decomp (CC0), mh1-xbox (MIT), dmc3-decomp (CC0), god-hand-decomp (MIT) and recvx-decomp (MIT). Clone them next to
-  this project. Name the donor and its licence on a `src:` line.
-- `python -I tools/capcom_debug.py` proposes names and structs from Capcom prototypes with debug data.
-- `python -I tools/struct_import.py --struct NAME` proposes members from the Monster Hunter structs. Needs clang.
+- Other Capcom decomps often have the same function: mh2-decomp (CC0), mh1-xbox (MIT), dmc3-decomp (CC0),
+  god-hand-decomp (MIT) and recvx-decomp (MIT). Name the one you used and its licence on a `src:` line.
+- `python -I tools/struct_import.py --struct NAME` proposes members from the Monster Hunter structs. It needs clang, and
+  mh2-decomp and mh1-xbox cloned next to this project.
 
 ## Names and declarations
 

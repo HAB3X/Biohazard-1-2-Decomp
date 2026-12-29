@@ -11,6 +11,7 @@ skip list or moving files. Only comments change; the build has to show that no b
 was. It needs no disc.
 """
 import argparse
+import collections
 import re
 import sys
 from pathlib import Path
@@ -19,7 +20,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import csource  # noqa: E402
 import folders  # noqa: E402
 import game_lines  # noqa: E402
-import todo  # noqa: E402
 import versions  # noqa: E402
 import where  # noqa: E402
 
@@ -29,18 +29,42 @@ MARK = re.compile(rf"/\* NOT USED BY FILE [12]: [^\n]*?(?:\n   {versions.LINE})?
 SHOWN = 10
 
 
+class Source:
+    """The C of one game: its finished functions and its drafts."""
+
+    def __init__(self, game, files):
+        self.finished, self.drafts = collections.defaultdict(dict), collections.defaultdict(dict)     # program: {name: Function}
+        elf = where.GAMES[game]
+        owners = {folders.ONLY[elf], folders.BOTH}
+        for path, text in files.items():
+            if path.startswith("include/") or not path.endswith(".c"):
+                continue
+            whose = folders.owner(path)
+            if whose not in owners:
+                continue
+            target = folders.program_of(path)
+            skipped = folders.skips(elf, target) if whose == folders.BOTH else {}
+            f = csource.parse(path, text, game)
+            # the name of the function in the game, where the C gives it another
+            real = dict(re.findall(r"(?m)^[ \t]*#[ \t]*define[ \t]+(\w+)[ \t]+(\w+)[ \t]*$", f.code))
+            for fn in f.functions:
+                name = real.get(fn.name, fn.name)
+                side = self.drafts if fn.draft or name in skipped else self.finished
+                side[target].setdefault(name, fn)
+
+
 def unused(files):
     """{path: [(function, the line to put above it)]} of the shared functions a game has its own version of."""
     out = {}
     for game, elf in where.GAMES.items():
-        source = todo.Source(game, files)
+        source = Source(game, files)
         for program in folders.PROGRAMS:
-            for name in todo.skips(elf, program):
+            for name in folders.skips(elf, program):
                 shared, own = source.drafts[program].get(name), source.finished[program].get(name)
                 if not shared or folders.owner(shared.file.path) != folders.BOTH or csource.is_library(shared.file.path):
                     continue
                 place = f"its own is in {own.file.path.removeprefix('src/')}" if own else "its own is not finished yet"
-                line = f"/* NOT USED BY {todo.GAMES[game].upper()}: {place}. */\n"
+                line = f"/* NOT USED BY FILE {game[1]}: {place}. */\n"
                 out.setdefault(shared.file.path, []).append((shared.name, line))
     return out
 

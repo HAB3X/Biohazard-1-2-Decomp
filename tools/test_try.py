@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Check that tools/drafts.py refuses a draft that does not compile and lets a good one through, and that the draft
-switch both it and tools/try.py use keeps a comment that runs on from the #ifdef line.
+"""Check that the draft switch tools/try.py uses keeps a comment that runs on from the #ifdef line.
 
-    python3 -I tools/test_drafts.py
+    python3 -I tools/test_try.py
 
-Each test writes a small C file under build/, runs the real tool on it for File 1, and reads its answer. Without the
-Metrowerks compilers the tests are skipped (tools/drafts.py cannot compile either).
+One test writes a small C file under build/ and runs the real tool on it for File 1. Without the Metrowerks compilers
+that test is skipped.
 """
 import os
 import shutil
@@ -16,7 +15,7 @@ from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
-HERE = ROOT / "build" / "test_drafts"
+HERE = ROOT / "build" / "test_try"
 GOOD = """/* A test file. */
 typedef int s32;
 
@@ -33,7 +32,6 @@ s32 add_two(s32 x) {
 }
 #endif
 """
-BROKEN = GOOD.replace("return add_one(add_one(x));", "return add_one(x) + renamed_away;")
 
 
 class SwitchOn(unittest.TestCase):
@@ -57,26 +55,8 @@ def have_compiler():
 
 @unittest.skipUnless(have_compiler(), "no Metrowerks compiler here (python3 configure.py --compilers)")
 class Drafts(unittest.TestCase):
-    def run_tool(self, text):
-        HERE.mkdir(parents=True, exist_ok=True)
-        f = HERE / "sample.c"
-        f.write_text(text)
-        return subprocess.run([sys.executable, "-I", str(TOOLS / "drafts.py"), str(f), "--games", "f1"], cwd=ROOT,
-                              capture_output=True, text=True, env=dict(os.environ, BUILD_CACHE="0"))
-
     def tearDown(self):
         shutil.rmtree(HERE, ignore_errors=True)
-
-    def test_good_draft_passes(self):
-        r = self.run_tool(GOOD)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("every draft compiles", r.stdout)
-
-    def test_broken_draft_is_refused(self):
-        r = self.run_tool(BROKEN)
-        self.assertNotEqual(r.returncode, 0, r.stdout)
-        self.assertIn("draft add_two (f1) does not compile", r.stdout)
-        self.assertIn("renamed_away", r.stdout)
 
     def test_try_compiles_draft_with_comment_running_on(self):
         # try.py tries a draft alone when the whole file fails: the other draft here does not compile, and add_two must
@@ -87,10 +67,6 @@ class Drafts(unittest.TestCase):
         r = subprocess.run([sys.executable, "-I", str(TOOLS / "try.py"), "f1.main", str(f), "add_two"], cwd=ROOT,
                            capture_output=True, text=True, env=dict(os.environ, BUILD_CACHE="0"))
         self.assertNotIn("does not compile", r.stdout + r.stderr)
-
-    def test_matched_code_is_not_judged(self):
-        r = self.run_tool(GOOD.replace("#ifdef NON_MATCHING", "#ifdef SOMETHING_ELSE"))
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 
 if __name__ == "__main__":

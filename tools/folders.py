@@ -11,6 +11,7 @@ libraries/<company>/<library>/. Both games share one tree:
 The rest of the project uses the names on the disc: the games' executables (SLPM_654.28 is Biohazard Outbreak, File 1;
 SLPM_656.92 is File 2) and their programs (GAME.BIN is `game`).
 """
+import functools
 import json
 import re
 import sys
@@ -334,3 +335,16 @@ def about(path):
 def spoken(name):
     """A folder's name as it reads in a sentence."""
     return name.replace("_", " ")
+
+
+@functools.cache
+def skips(elf, target):
+    """{function: why} of the shared functions a game has its own version of."""
+    path = ROOT / "config" / elf / f"{target}.shared_skip.txt"
+    return read_skips(path.read_text() if path.exists() else "")
+
+
+def read_skips(text):
+    """{function: why} of one shared_skip.txt's text."""
+    lines = [line.partition("#") for line in text.splitlines()]
+    return {name.strip(): why.strip() for name, _, why in lines if name.strip()}

@@ -3,7 +3,7 @@
 
     python -I tools/functions.py --from-disc     # makes config/<ELF>/functions.tsv again (needs configure.py and build.py)
 
-config/<ELF>/functions.tsv is the list that tools/todo.py, tools/where.py and tools/map.py read when there is no asm/
+config/<ELF>/functions.tsv is the list that tools/where.py and tools/map.py read when there is no asm/
 folder. It holds no code. Names come from the symbol lists, so a renamed function shows its new name at once; the table's
 own name is only for functions the lists do not name. Make it again after the split changes (configure.py) and now and
 then as functions are finished, so that the callers it records stay current.

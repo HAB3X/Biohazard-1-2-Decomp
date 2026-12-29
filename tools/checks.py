@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CHECKS = (("firewall.py",), ("ratchet.py",), ("names.py", "--check"), ("bugs.py", "--check"),
-          ("versions.py", "--check"), ("skipped.py", "--check"), ("todo.py", "--check"), ("drafts.py",),
+          ("versions.py", "--check"), ("skipped.py", "--check"),
           ("enums.py", "--check"), ("naming.py", "--check"))
 
 

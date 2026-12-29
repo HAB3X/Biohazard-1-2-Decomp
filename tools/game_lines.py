@@ -34,7 +34,6 @@ import csource  # noqa: E402
 import folders  # noqa: E402
 import functions as function_list  # noqa: E402
 import signs  # noqa: E402
-import todo  # noqa: E402
 import versions  # noqa: E402
 
 SHOWN = 10
@@ -61,7 +60,7 @@ def what_games_have():
         for row in function_list.rows(game):
             listed[game, row.program].add(row.name)
         for program in folders.PROGRAMS:
-            skipped[game, program] = set(todo.skips(elf, program))
+            skipped[game, program] = set(folders.skips(elf, program))
     return listed, skipped
 
 

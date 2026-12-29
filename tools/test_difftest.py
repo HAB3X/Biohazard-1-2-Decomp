@@ -120,7 +120,7 @@ class Interpreter(unittest.TestCase):
 
 def have_games():
     cc, _ = difftest._build.compiler_for(DOOR, "f1")
-    return shutil.which("clang") and not difftest.drafts.missing_compiler(cc) and all(
+    return shutil.which("clang") and not difftest.missing_compiler(cc) and all(
         (ROOT / "asm" / v["elf"] / "game/text.s").exists() for v in difftest._build.VERSIONS.values())
 
 

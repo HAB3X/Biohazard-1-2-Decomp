@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that tools/functions.py --from-disc refuses a build that was not made from HEAD.
+"""Check that tools/functions.py --from-disc refuses a build that was not made from HEAD, and tells padding from a function.
 
     python3 -I tools/test_functions.py
 """
@@ -44,6 +44,12 @@ class Freshness(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             (Path(folder) / build.BUILT_FROM).write_text(said)
             self.assertEqual(functions.stale(Path(folder), head) is None, said.endswith("changes none\n"))
+
+
+class Padding(unittest.TestCase):
+    def test_padding(self):
+        self.assertTrue(functions.padding([("nop", ""), ("nop", "")]))
+        self.assertFalse(functions.padding([("jr", "$ra"), ("nop", "")]))         # an empty function is a function
 
 
 if __name__ == "__main__":

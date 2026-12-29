@@ -8,7 +8,7 @@ RENAMES.tsv rows (tab-separated; lines starting # are left out):
     old <TAB> new <TAB> game (f1, f2 or empty) <TAB> src line (optional, without "// src: ") <TAB> program (optional)
 
 It refuses the whole file when one row is refused (--apply-rest applies the others), and writes nothing with --dry.
-Then write the generated lists again (tools/signs.py, bugs.py --write, todo.py --write, versions.py), run
+Then write the generated lists again (tools/signs.py, bugs.py --write, versions.py), run
 tools/checks.py and build both games.
 
 How it decides, occurrence by occurrence (docs/CHECKS.md, "Renaming"):
@@ -65,8 +65,8 @@ CONDITIONAL = re.compile(r"^[ \t]*#[ \t]*(if|ifdef|ifndef|elif|else|endif)\b(.*)
 ENTRY = re.compile(r"^(\w+)( = 0x[0-9A-Fa-f]+;)(.*)$")
 EDITED = re.compile(r"\.(c|h|s|inc|txt|tsv|md)$")
 # written by the tools; never edited here
-GENERATED = re.compile(r"^(config/ratchet\.tsv|config/drafts_broken\.txt|config/[^/]+/functions\.tsv|config/progress/.*"
-                       r"|config/donors(\.tsv|/.*)|docs/UNFINISHED\.md|docs/unfinished/.*|docs/ORIGINAL_BUGS\.md"
+GENERATED = re.compile(r"^(config/ratchet\.tsv|config/[^/]+/functions\.tsv|config/progress/.*"
+                       r"|docs/ORIGINAL_BUGS\.md"
                        r"|docs/VERSIONS\.md|(src|libraries|include)/.+/README\.md)$")
 ANY = "*"                                                        # an occurrence with no program (a header, a doc)
 # The list only main reads, for an overlay's data that main's C names: main's own list is read by every overlay, so an

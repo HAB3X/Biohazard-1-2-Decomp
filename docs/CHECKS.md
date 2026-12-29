@@ -17,8 +17,6 @@ all 19 programs must say `OK`.
 | `bugs.py --check` | an old ORIGINAL_BUGS.md | `tools/bugs.py --write` |
 | `versions.py --check` | a missing or wrong first comment, an unknown `VERSION_` name, an old VERSIONS.md | `tools/signs.py`, `tools/versions.py` |
 | `skipped.py --check` | a shared function without its `NOT USED BY` line | `tools/skipped.py --mark` |
-| `todo.py --check` | old UNFINISHED.md pages | `tools/todo.py --write` |
-| `drafts.py` | a draft that doesn't compile | [below](#drafts) |
 | `enums.py --check` | a bare number that has a name | [below](#named-numbers) |
 | `game_lines.py --check`, `name_lines.py --check` | a missing or wrong label | [below](#labels-over-a-functions-comment) |
 
@@ -121,8 +119,7 @@ FOLDER` lists a folder's older names, `--exceptions` the names kept in another f
 - `tools/name_lines.py` spells out a name that has a short form, a tag or a Japanese word, using only
   [GLOSSARY.md](GLOSSARY.md).
 
-`--mark` writes them, `--check` reports missing ones. After `--mark`, run `tools/bugs.py --write`, `tools/todo.py
---write` and `tools/signs.py`.
+`--mark` writes them, `--check` reports missing ones. After `--mark`, run `tools/bugs.py --write` and `tools/signs.py`.
 
 ## Named numbers
 
@@ -142,12 +139,6 @@ place. A wrong declaration changes what a call passes.
 
 `config/<ELF>/<program>.shared_skip.txt` lists shared functions that a game replaces with its own. `tools/skipped.py`
 shows where each game's own version is, and `--mark` writes a line above the shared copy.
-
-## Drafts
-
-`tools/drafts.py` compiles the code under `#ifdef NON_MATCHING`, which the build leaves out. It needs the compilers
-(`python3 configure.py --compilers`) and is skipped without them. A draft usually breaks because a member or function
-was renamed. After mending one that `config/drafts_broken.txt` lists, run `tools/drafts.py --known`.
 
 ## Renaming
 
@@ -173,7 +164,6 @@ recompiles every hit and stops at a difference (`0.02` does a random 2%).
 |---|---|
 | `tools/where.py NAME_OR_ADDRESS` | file, neighbours, callers and calls of a function |
 | `tools/map.py` | `build/map.html`, every part with its C and readable share |
-| `tools/todo.py [WORDS] [--game f1]` | unfinished functions of the Japanese lists |
 | `tools/part.py FOLDER_OR_FILE [-v]` | what a part still needs, by the numbers below |
 | `tools/names.py NAME` | evidence for a name |
 | `tools/export_names.py` | names for PCSX2's debugger and for Ghidra, in `build/names/` |
@@ -209,5 +199,5 @@ discarded section", run `python -I tools/build.py f1.nethttp`, then
 | 16 | An `#if` holds whole statements or functions |
 | 17 | File 1's and File 2's versions have the same names and comments, and are shared where the bytes allow |
 | 19 | The part is in [GUIDE.md](GUIDE.md) |
-| 20 | Unfinished functions are in [UNFINISHED.md](UNFINISHED.md) |
+| 20 | No function of the part is unfinished (kind `left` in `config/<ELF>/functions.tsv`) |
 | 26 | Library code names its source and licence |

@@ -73,6 +73,3 @@ How a function is placed:
 - File 1 Europe has File 2's layout for some actors: the enemy's scene flag is at 0xBC1, not 0xBA9. The tools try both
   layouts per file and keep the later one only when it adds a match and changes no other.
 - File 1 Europe's player record is 0x10F0 bytes. The character ID and status move by 0x18, the item in hand by 0x10.
-
-`tools/ci/bytematch.yml` is a GitHub workflow that makes the seven reports on a push to `main`. It has to be copied to
-`.github/workflows/` to run.

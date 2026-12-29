@@ -1,6 +1,6 @@
 """Read the project's C files: which functions are in them, what is written above each, and which are only drafts.
 
-Used by the tools that count things in the source (ratchet.py, readable.py, duplicates.py, todo.py). It reads the text; it
+Used by the tools that count things in the source (ratchet.py, readable.py, duplicates.py). It reads the text; it
 does not run the compiler, so it needs no disc.
 """
 import bisect

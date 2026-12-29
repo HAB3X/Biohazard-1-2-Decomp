@@ -6,7 +6,7 @@ Sony's GCC, 2.9 or 2.96 (libraries). A habit without a compiler is for MWCC, and
 ## Before you try forms
 
 - Look for existing C first: the other game's copy, or another program of the same game, since overlays share code. Then
-  `tools/donors.py --function NAME`. Open a donor with the same name even when its score is low.
+  look in the other Capcom decomps ([DECOMPILING.md](DECOMPILING.md#finding-existing-c)).
 - `try.py` compares word by word, so one missing instruction makes every later word differ. Align the two sides with a
   diff before you judge the distance.
 - Check each call's argument registers. A value in `a1` or `a2` for no reason is often an argument you don't pass. If

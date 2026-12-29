@@ -27,7 +27,6 @@ import folders  # noqa: E402
 import functions  # noqa: E402
 import game_lines  # noqa: E402
 import problems  # noqa: E402
-import todo  # noqa: E402
 from problems import PROBLEMS  # noqa: E402
 
 ROOT = csource.ROOT
@@ -203,7 +202,7 @@ def skipped_at(commit=None):
     for path, text in found.items():
         m = SKIP_LIST.match(path)
         if m and m["elf"] in games:
-            out[games[m["elf"]], m["program"]] |= set(todo.read_skips(text))
+            out[games[m["elf"]], m["program"]] |= set(folders.read_skips(text))
     return out
 
 

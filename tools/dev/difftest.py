@@ -42,6 +42,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from functools import cache
 from pathlib import Path
@@ -49,7 +50,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import build as _build  # noqa: E402
 import csource  # noqa: E402
-import drafts  # noqa: E402
 import eegcc  # noqa: E402
 import folders  # noqa: E402
 import survey  # noqa: E402
@@ -58,6 +58,7 @@ import yaml  # noqa: E402
 trying = importlib.import_module("try")                      # tools/try.py: its compiler call
 ROOT = csource.ROOT
 WORK = ROOT / "build" / "difftest"
+ONE_AT_A_TIME = threading.Lock()                             # ee-gcc runs in one VM: two at once lose their output
 WORKERS = 4                                                  # the machine is shared
 LOCAL = 0x0A000000                                           # difftest.c has the same numbers
 POINTERS = 0x01000000
@@ -146,6 +147,12 @@ def clang():
 
 DATA_LABEL = re.compile(r"^[a-z]*label (\w+)\n\s*/\* (?:[0-9A-F]+ )?([0-9A-F]{8})\b", re.M)
 AUTO = re.compile(r"^(\w+) = (0x[0-9A-Fa-f]+);", re.M)
+
+
+def missing_compiler(cc):
+    if eegcc.is_eegcc(cc):
+        return sys.platform == "darwin" and not shutil.which("limactl")
+    return not (ROOT / "tools/compilers" / cc / "mwccps2.exe").exists()
 
 
 def without_padding(words):
@@ -442,7 +449,7 @@ def compiled(text, path, game, names):
         with tempfile.TemporaryDirectory(prefix="cc-", dir=WORK) as own:
             alone, out = Path(own) / "draft.c", Path(own) / "draft.o"
             alone.write_text(source, errors="surrogateescape")
-            with drafts.ONE_AT_A_TIME if eegcc.is_eegcc(cc) else contextlib.nullcontext():
+            with ONE_AT_A_TIME if eegcc.is_eegcc(cc) else contextlib.nullcontext():
                 errors = trying.compile_errors(alone, cc, flags + more, out)
             return (None, errors) if errors else (out.read_bytes(), "")
 
@@ -732,7 +739,7 @@ def main():
     if not chosen:
         sys.exit("difftest: nothing to test")
     if missing := sorted({cc for path, label, _ in chosen
-                          if drafts.missing_compiler(cc := _build.compiler_for(path, label[:2])[0])}):
+                          if missing_compiler(cc := _build.compiler_for(path, label[:2])[0])}):
         sys.exit(f"difftest: no compiler here ({', '.join(missing)}): python3 configure.py --compilers")
     interpreter()
     for label in {label for _, label, _ in chosen}:          # read once, before the threads ask for them

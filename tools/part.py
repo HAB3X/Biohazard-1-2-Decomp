@@ -15,11 +15,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import csource  # noqa: E402
+import functions  # noqa: E402
 import names  # noqa: E402
 import problems  # noqa: E402
 import readable  # noqa: E402
 import skipped  # noqa: E402
-import todo  # noqa: E402
 
 READER = {                                                   # what no script can judge
     1: "tools/build.py says 19 of 19, and no finished function is lost",
@@ -47,6 +47,21 @@ def inside(path, part):
     if part.endswith((".c", ".h")):
         return ("/" + path).endswith("/" + part)
     return path.startswith((f"{part}/", f"src/{part}/"))
+
+
+def unfinished(files, part):
+    """[draft or None] for each function that config/<ELF>/functions.tsv calls left and no C here finishes. One without a draft
+    belongs to the file of the finished function before it in the game."""
+    out = []
+    for game in functions.GAMES:
+        source, after = skipped.Source(game, files), {}
+        for row in functions.rows(game):
+            finished, draft = source.finished[row.program], source.drafts[row.program].get(row.name)
+            if row.name in finished:
+                after[row.program] = finished[row.name]
+            elif row.kind == "left" and (near := draft or after.get(row.program)) and inside(near.file.path, part):
+                out.append(draft)
+    return out
 
 
 def left(files, part):
@@ -77,10 +92,10 @@ def main():
     if not mine:
         sys.exit(f"part: there is no folder or file called {part}")
     found = [(f, why) for f, why in readable.results(files) if inside(f.file.path, part)]
-    unfinished = [f for f in todo.left(files) if f.file and inside(f.file, part)]
+    not_done = unfinished(files, part)
     good, count = readable.share(found)
     print(f"{part}: {len(mine)} files, {count} finished functions, {good} of them readable; "
-          f"{len(unfinished)} unfinished, {sum(bool(f.draft) for f in unfinished)} of them with C to start from")
+          f"{len(not_done)} unfinished, {sum(map(bool, not_done))} of them with C to start from")
     items = left(files, part)
     print("\nNot right yet, as far as a script can see")
     for (line, what), n in sorted(collections.Counter((i.line, i.what) for i in items).items()):
@@ -88,9 +103,9 @@ def main():
         if args.verbose:
             places = [i for i in items if (i.line, i.what) == (line, what)]
             print("".join(f"               {i.path}:{i.at}: {i.text}\n" for i in places), end="")
-    if unfinished:
-        print(f"  20  {len(unfinished):5}  unfinished function, on the list in docs/UNFINISHED.md")
-    if not items and not unfinished:
+    if not_done:
+        print(f"  20  {len(not_done):5}  unfinished function (kind left in config/<ELF>/functions.tsv)")
+    if not items and not not_done:
         print("      nothing")
     print("\nFor a reader")
     print("\n".join(f"{line:4}  {what}" for line, what in READER.items()))

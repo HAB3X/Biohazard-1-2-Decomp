@@ -588,27 +588,88 @@ def donor_symbols(repo, label):
     return out
 
 
+KEYWORDS = {"if", "while", "for", "switch", "return", "sizeof", "do", "else", "case", "defined", "asm", "__asm__"}
+HEAD = re.compile(r"(\w+)\s*\(([^()]|\([^()]*\))*\)\s*$")
+K_AND_R = re.compile(r"(\w+)\s*\([\w\s,]+\)\s*(?:[\w\s*\[\],]+;\s*)+$")     # f(a, b) char *a; int b;
+
+
+def strip_comments(text):
+    """C text with comments as spaces, strings and characters kept."""
+    out, i, n = [], 0, len(text)
+    while i < n:
+        c = text[i]
+        if c == "/" and text.startswith("//", i):
+            j = text.find("\n", i)
+            i = n if j < 0 else j
+        elif c == "/" and text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            i = n if j < 0 else j + 2
+            out.append(" ")
+        elif c in "\"'":
+            j = i + 1
+            while j < n and text[j] != c and text[j] != "\n":
+                j += 2 if text[j] == "\\" else 1
+            out.append(text[i:j + 1])
+            i = j + 1
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
+def c_functions(text):
+    """[(name, body)] of the function definitions in C text."""
+    code = "\n".join("" if line.lstrip().startswith("#") else line for line in strip_comments(text).splitlines())
+    out, depth, start, last, outside = [], 0, 0, 0, 0     # outside: where the code after the last body begins
+    i, n = 0, len(code)
+    while i < n:
+        c = code[i]
+        if c in "\"'":
+            j = i + 1
+            while j < n and code[j] != c and code[j] != "\n":
+                j += 2 if code[j] == "\\" else 1
+            i = j + 1
+            continue
+        if c == "{":
+            if depth == 0:
+                head = code[last:i]
+                m = HEAD.search(head)
+                if not m and (m := K_AND_R.search(code[outside:i])):
+                    head = m[0]
+                start = i if m and "=" not in head and not re.search(r"\b(struct|union|enum)\s*\w*\s*$", head) else -1
+                name = m[1] if m else ""
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                if start >= 0 and name not in KEYWORDS:
+                    out.append((name, code[start:i + 1]))
+                last = outside = i + 1
+        elif c == ";" and depth == 0:
+            last = i + 1
+        i += 1
+    return out
+
+
 def donor_definitions(repo, label, cache):
     """{function name: [C file]} for the donor's own C (cached by the files' sizes and times)."""
-    import donors
     files = [p for sub in DONORS[label][2] for p in sorted((repo / sub).rglob("*.c"))]
     stamp = hashlib.sha1("".join(f"{p}{p.stat().st_size}{p.stat().st_mtime_ns}" for p in files).encode()).hexdigest()
 
     def make():
         out = collections.defaultdict(list)
         for p in files:
-            for name, _ in donors.c_functions(p.read_text(errors="replace")):
+            for name, _ in c_functions(p.read_text(errors="replace")):
                 out[name].append(p.relative_to(repo).as_posix())
         return out
     return cached(cache, f"defs|{label}|{stamp}", make)
 
 
-def pair_sources(units, symbols, defs, donors_tsv):
+def pair_sources(units, symbols, defs):
     """{(path, function): {(label, donor function, why)}}: the donor functions ours were ported from or share a name
     with. why: "src" (a `src: MH1 0x...` line above ours: the donor at that address), "name" (the same name, which our
-    function has from the donor's symbol table), "donors" (rank 1 in config/donors/ with a score of 0.45 or more)."""
+    function has from the donor's symbol table)."""
     import csource
-    import donors
     out = collections.defaultdict(set)
     for (path, fname), sources in src_lines(units).items():
         for label, address in sources:
@@ -621,15 +682,6 @@ def pair_sources(units, symbols, defs, donors_tsv):
         for label in DONORS:
             if fname in defs[label] and not csource.ADDRESS_NAME.fullmatch(fname):
                 out.update({(p, fname): out[p, fname] | {(label, fname, "name")} for p in paths})
-    if donors_tsv.exists():
-        for row in donors.read_table(donors_tsv).splitlines()[donors.HEAD_LINES:]:
-            cells = row.split("\t")
-            if len(cells) > 7 and cells[4] == "MH" and cells[5] == "1" and float(cells[7]) >= 0.45:
-                label, where = cells[6].split(" ", 1)
-                name = where.rsplit(":", 1)[-1]
-                for p in ours.get(cells[2], ()):
-                    if label in DONORS and name in defs[label]:
-                        out[p, cells[2]].add((label, name, "donors"))
     return out
 
 
@@ -1065,12 +1117,12 @@ def write_md(proposals, out, header):
 def header_text(units, pairs):
     errors = sum(1 for u in units if u[2]["errors"])
     longs = sorted({k for u in units for k in u[2].get("longs", ())})
-    kinds = {k: sum(1 for v in pairs.values() if any(s[2] == k for s in v)) for k in ("src", "name", "donors")}
+    kinds = {k: sum(1 for v in pairs.values() if any(s[2] == k for s in v)) for k in ("src", "name")}
     fields, offsets = unfixed_totals(units)
     return ("# Struct proposals from Monster Hunter (tools/struct_import.py)\n\n"
             f"Read {len(units)} file builds of ours ({errors} with clang errors, read in part). {len(pairs)} of our "
             f"functions are paired with a donor function: {kinds['src']} by a `src:` line, {kinds['name']} by the same "
-            f"name, {kinds['donors']} by config/donors/. Donors: MH2 (mh2-decomp, CC0) and MH1 (mh1-xbox, MIT). "
+            "name. Donors: MH2 (mh2-decomp, CC0) and MH1 (mh1-xbox, MIT). "
             f"Our matched code has {fields} places that use an unnamed member and {offsets} that use a raw offset on a "
             f"known pointer. Left out: {len(longs)} structs of ours that hold a `long` (8 bytes on the EE, 4 for clang), "
             "and functions clang could not read.")
@@ -1089,7 +1141,7 @@ def main():
     units = our_units(args.clang, args.jobs, args.cache)
     symbols = {label: donor_symbols(args.repos / DONORS[label][0], label) for label in DONORS}
     defs = {label: donor_definitions(args.repos / DONORS[label][0], label, args.cache) for label in DONORS}
-    pairs = pair_sources(units, symbols, defs, ROOT / "config" / "donors")
+    pairs = pair_sources(units, symbols, defs)
     wanted = collections.defaultdict(set)
     for sources in pairs.values():
         for label, name, _ in sources:
